@@ -1,4 +1,4 @@
-# Color picker: `OneColorPicker`
+# Colour picker: `OneColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

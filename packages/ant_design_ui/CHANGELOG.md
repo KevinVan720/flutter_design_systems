@@ -17,8 +17,16 @@
   mouse, right to left too. It was 12 to 20. On a phone, where the field is as high as the button needs, both are 12; an
   icon's button had 16 after it.
 - At 200 % text size an `AntMultiSelect` is as high as an `AntInput`. It was 2 px higher.
+- On a phone an `AntInputNumber` is wider where its number needs it. It cut off a number of five digits.
 - On a phone the spinner over a picture that `AntUploadPictures` is sending is white. It was grey on its dark layer, and
   with high contrast black, so that nobody saw it.
+- In a browser the page stands still for less time when a visit begins and when the first menu opens: the engine
+  compiled a program for each kind of soft shadow. The shadow of a card, a menu, a drawer, a dialog or a slider's handle
+  is drawn without a blur now (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
+- In a browser the first scroll and the first change of page of a visit compile fewer programs: every rounded clip takes
+  the same one now, wherever it lies (`RawClipRRect` of ui_core 3.22.0).
+- In a browser the gradients of a skeleton, a picker and a heatmap are compiled sooner (`RawGradient` of ui_core
+  3.22.0). They look the same.
 
 ## 1.2.0
 

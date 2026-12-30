@@ -5,7 +5,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawChartBounds, RawDialPicker, RawGauge, RawWidgetsLocalizations;
+    show
+        RawChartBounds,
+        RawDialPicker,
+        RawGauge,
+        RawLinearGradient,
+        RawWidgetsLocalizations;
 
 import '../helpers/icon_slot.dart';
 
@@ -233,7 +238,7 @@ class _DialPainter extends CustomPainter {
     }
   }
 
-  Shader _gradient(Offset a, Offset b) => LinearGradient(
+  Shader _gradient(Offset a, Offset b) => RawLinearGradient(
     colors: [c.markHi, c.mark],
   ).createShader(Rect.fromPoints(a, b), textDirection: TextDirection.ltr);
 

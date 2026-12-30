@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawClipRRect, RawBoxDecoration;
 
 import '../theme/metrics.dart';
 import '../theme/style.dart';
@@ -263,7 +264,7 @@ class AntTableLook {
     final edge = bordered || part.look.side != null
         ? part.rimOr(part.colors.borderSecondary)
         : BorderSide.none;
-    Widget ground = ClipRRect(
+    Widget ground = RawClipRRect(
       borderRadius: corners,
       child: ColoredBox(
         color: part.look.backgroundColor ?? part.colors.container,
@@ -280,7 +281,7 @@ class AntTableLook {
     );
     if (part.look.shadows case final shadows?) {
       ground = DecoratedBox(
-        decoration: BoxDecoration(borderRadius: corners, boxShadow: shadows),
+        decoration: RawBoxDecoration(borderRadius: corners, boxShadow: shadows),
         child: ground,
       );
     }

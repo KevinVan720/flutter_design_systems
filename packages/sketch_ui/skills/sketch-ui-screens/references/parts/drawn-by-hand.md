@@ -25,6 +25,7 @@ A pencil frame round something of your own.
 - `Widget Function(BuildContext, Color)? builder`: Builds the content in place of `child`, with the current text colour.
 - `int? seed`: The number that decides how the lines wobble; null gives each surface its own.
 - `({double dampingRatio, double stiffness})? spring`: The spring of a change; null uses `SketchMotion.state`.
+- `double extendBelow = 0`: How far it is drawn on below its box, 0 by default.
 
 ## `SketchDecoration`
 

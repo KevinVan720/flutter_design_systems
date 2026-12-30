@@ -229,7 +229,7 @@ class AntProgress extends StatelessWidget {
       );
     } else {
       final round = BorderRadius.circular(thick);
-      bar = ClipRRect(
+      bar = RawClipRRect(
         borderRadius: round,
         child: ColoredBox(
           color: rail,
@@ -415,7 +415,7 @@ class _Filled extends StatelessWidget {
       widthFactor: now,
       child: child,
     ),
-    child: ClipRRect(
+    child: RawClipRRect(
       borderRadius: corners,
       child: ColoredBox(
         color: color,

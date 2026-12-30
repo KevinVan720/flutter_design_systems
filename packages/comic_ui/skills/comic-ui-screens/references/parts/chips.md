@@ -17,13 +17,13 @@ Chips are small labels that each turn a filter on or off.
 - `Widget label`: Condition applied by the chip.
 - `VoidCallback? onPressed`
 - `bool selected = false`: Whether the saved-items filter is active.
-- `VoidCallback? onDeleted`: Removes this chip through a separate control.
-- `String? deleteButtonTooltipMessage`: Overrides the localized removal name; also shows a disabled remove control.
-- `Widget? icon`: Optional mark before the label.
-- `FocusNode? focusNode`: The caller's focus node for the chip's press, if any.
+- `VoidCallback? onDeleted`: Called by a button at the end that removes the chip; null shows no button.
+- `String? deleteButtonTooltipMessage`: The name of the button that removes the chip, for a screen reader; in the app's language when null.
+- `Widget? icon`: An icon before the label.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`ComicChip.filter(…)`: Creates a filter chip: a choice the reader turns on and off, highlighted when `selected`. Also takes `required ValueChanged<bool>? onSelected`. Without `onPressed`, `onDeleted`, `deleteButtonTooltipMessage`.
+`ComicChip.filter(…)`: A chip that is switched on and off, such as a filter. Also takes `required ValueChanged<bool>? onSelected`. Without `onPressed`, `onDeleted`, `deleteButtonTooltipMessage`.
 
 ## Filter saved items
 

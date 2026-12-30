@@ -176,16 +176,14 @@ class _RailPainter extends CustomPainter {
             : Rect.fromLTRB(0, 0, s.width + 64, s.height),
       );
       final shade = rtl ? c.highlight : c.shadow;
-      canvas.drawRect(
-        box.shift(Offset((rtl ? -16 : 16) * elevation.depth, 0)),
-        Paint()
-          ..color = shade.withValues(
-            alpha: math.min(1, shade.a * elevation.strength),
-          )
-          ..maskFilter = MaskFilter.blur(
-            BlurStyle.normal,
-            18 * elevation.depth * elevation.blur,
-          ),
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectXY(box, 0, 0),
+        color: shade.withValues(
+          alpha: math.min(1, shade.a * elevation.strength),
+        ),
+        sigma: 18 * elevation.depth * elevation.blur,
+        offset: Offset((rtl ? -16 : 16) * elevation.depth, 0),
       );
       canvas.restore();
     }
@@ -1485,7 +1483,7 @@ class _ActKey extends StatelessWidget {
               height: 44,
               child: Container(
                 decoration: ShapeDecoration(
-                  gradient: LinearGradient(
+                  gradient: RawLinearGradient(
                     begin: c.light,
                     end: -c.light,
                     colors: [c.pigment, c.pigmentDk],
@@ -1699,7 +1697,7 @@ class NeumorphicScaffold extends StatelessWidget {
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
+                      gradient: RawLinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [ground, ground.withValues(alpha: 0)],

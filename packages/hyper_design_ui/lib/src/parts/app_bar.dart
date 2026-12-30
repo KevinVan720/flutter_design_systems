@@ -288,7 +288,7 @@ class HyperBarVeil extends StatelessWidget {
     Color at(double alpha) => ground.withValues(alpha: alpha * share * shown);
     final veil = DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [at(1), at(0.985), at(0.74), at(0.35), at(0)],
@@ -315,7 +315,7 @@ class HyperBarVeil extends StatelessWidget {
             child: RawBackdropBlur(
               sigma: sigma * blur,
               grouped: RawBackdropScope.shares,
-              mask: LinearGradient(
+              mask: RawLinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
@@ -327,7 +327,7 @@ class HyperBarVeil extends StatelessWidget {
             ),
           ),
         HyperGroundSlice(
-          fades: LinearGradient(
+          fades: RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [

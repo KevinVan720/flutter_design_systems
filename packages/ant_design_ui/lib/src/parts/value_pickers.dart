@@ -32,7 +32,7 @@ class _Faded extends StatelessWidget {
       final share = whole <= 0 ? 0.0 : (length(whole) / whole).clamp(0.0, 0.5);
       const full = Color(0xFF000000);
       const clear = Color(0x00000000);
-      return LinearGradient(
+      return RawLinearGradient(
         colors: const [clear, clear, full, full, clear, clear],
         stops: [0, share * empty, share, 1 - share, 1 - share * empty, 1],
       ).createShader(rect);

@@ -422,17 +422,22 @@ class _OneHostState extends State<OneHost> {
   @override
   Widget build(BuildContext context) {
     final data = _themeIn(context);
-    return ScrollConfiguration(
-      behavior: widget.scrollBehavior,
-      child: OneTheme(
-        data: data,
-        child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: _statusBarOver(data.colors.page),
-          child: OneFirstUse(
-            child: RawBackdropScope(
-              color: data.colors.page,
-              child: OneToaster(
-                child: FocusTraversalGroup(policy: _order, child: widget.child),
+    return RawGradientHost(
+      child: ScrollConfiguration(
+        behavior: widget.scrollBehavior,
+        child: OneTheme(
+          data: data,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: _statusBarOver(data.colors.page),
+            child: OneFirstUse(
+              child: RawBackdropScope(
+                color: data.colors.page,
+                child: OneToaster(
+                  child: FocusTraversalGroup(
+                    policy: _order,
+                    child: widget.child,
+                  ),
+                ),
               ),
             ),
           ),

@@ -1,7 +1,9 @@
 // No line in Stint ends inside a word: at the end of every line, on every
 // page, in every edition, stands a space, a hyphen, a slash or another sign.
 // English, Spanish and Arabic, on two phones, in three narrow windows, on a
-// tablet and a desktop, at the text's own size and half as large again.
+// tablet and a desktop, at the text's own size and half as large again. The keys
+// under a file keep their words whole on the narrowest phone, at twice the size
+// too.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -12,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 
 final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
     .cast<String>()
@@ -185,5 +188,62 @@ void main() {
       }
       expect(problems, isEmpty, reason: problems.join('\n'));
     }, timeout: const Timeout(Duration(minutes: 10)));
+
+    testWidgets('$look: the keys under a file keep their words', (
+      tester,
+    ) async {
+      addTearDown(tester.view.reset);
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(360, 740);
+      final problems = <String>[];
+      for (final language in StintLanguage.values) {
+        for (final scale in const [1.0, 1.5, 2.0]) {
+          final app = await tester.runAsync(
+            () => studies.openStudy(
+              look,
+              StintLaunch(
+                place: Place.settings,
+                language: language,
+                scale: scale,
+              ),
+            ),
+          );
+          await tester.pumpWidget(app!);
+          await tester.pump(const Duration(seconds: 1));
+          final host = tester
+              .widget<StudioScope>(find.byType(StudioScope).first)
+              .host
+              .currentState!;
+          final files = host.c.data.tasks
+              .map((task) => host.c.attachments(task.id))
+              .firstWhere((files) => files.length > 1);
+          host.kit.showFiles(host.context, files, 0, onRemove: (_) {});
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          final words = StintWords(language);
+          // Liquid Glass's are signs, without words.
+          if (look != 'liquid_glass') {
+            expect(
+              find.textContaining(
+                RegExp(words.removeFile, caseSensitive: false),
+                findRichText: true,
+              ),
+              findsWidgets,
+              reason: language.name,
+            );
+          }
+          problems.addAll([
+            for (final word in _brokenWords(tester))
+              for (final key in [words.removeFile, words.close])
+                if (word.toLowerCase().endsWith('"${key.toLowerCase()}"'))
+                  '${language.name}, text at ${(scale * 100).round()} %: $word',
+          ]);
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump(const Duration(seconds: 1));
+        }
+      }
+      expect(problems, isEmpty, reason: problems.join('\n'));
+    });
   }
 }

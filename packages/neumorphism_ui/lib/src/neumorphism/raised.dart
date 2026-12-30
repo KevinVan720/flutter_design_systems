@@ -515,7 +515,7 @@ class _Actions extends StatelessWidget {
 // A sheet below a desktop's width (showNeumorphicBottomSheet), on ui_core's RawBottomSheetRoute: it stands on the
 // shell's tab bar and a page's foot standing on it, or on the keyboard where that is taller, the bar whole under the
 // veil (a tap there closes it, as anywhere on the veil). The whole slab drags, and a drag down closes it. It rises on a
-// spring as long as the theme's raise and fades in as it rises; the newest raised surface takes Escape first. From a
+// spring as long as the theme's raise, whole all the way; the newest raised surface takes Escape first. From a
 // desktop's width the sheet floats in the middle of the window ([_RaisedRoute]).
 class _SheetRoute<T> extends RawBottomSheetRoute<T> with _EscapeCloses<T> {
   _SheetRoute({
@@ -540,14 +540,11 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> with _EscapeCloses<T> {
          barrierBuilder: (context, animation) =>
              carried.wrap(NeumorphicVeil(animation: animation)),
          builder: (context, details) => carried.wrap(
-           FadeTransition(
-             opacity: details.animation,
-             child: PrimaryScrollController(
-               controller: details.scrollController,
-               child: _SheetPlace(
-                 close: barrierDismissible ? details.close : null,
-                 child: Builder(builder: builder),
-               ),
+           PrimaryScrollController(
+             controller: details.scrollController,
+             child: _SheetPlace(
+               close: barrierDismissible ? details.close : null,
+               child: Builder(builder: builder),
              ),
            ),
          ),
@@ -1490,7 +1487,7 @@ class _MenuRowRelief extends CustomPainter {
               alpha: math.min(1, colors.shadowInset.a * 2),
             )
           : null,
-      surface: LinearGradient(colors: [tint, tint]).createShader(box),
+      surface: RawLinearGradient(colors: [tint, tint]).createShader(box),
       tone: neumorphicIsColourSurface(fill, colors) ? fill : null,
       elevation: elevation,
     );

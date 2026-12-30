@@ -312,7 +312,7 @@ class _AntInputNumberState extends State<AntInputNumber> {
       variant == AntFieldVariant.underlined ? 0 : part.radius - edge,
     );
     Widget clipped(Widget child, {required bool start, required bool end}) =>
-        ClipRRect(
+        RawClipRRect(
           borderRadius: BorderRadiusDirectional.horizontal(
             start: start ? round : Radius.zero,
             end: end ? round : Radius.zero,
@@ -512,18 +512,21 @@ class _AntInputNumberState extends State<AntInputNumber> {
           if (before != null) aside(before),
           AntSurface(
             face: part.face(AntFace(radius: part.corner(2))),
-            child: ClipRRect(
+            child: RawClipRRect(
               borderRadius: BorderRadius.circular(part.corner(2)),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 2,
                 children: [
                   less,
-                  Container(
-                    width: scaler.scale(40),
-                    height: scaler.scale(28),
-                    color: part.colors.fillTertiary,
-                    child: Center(child: field),
+                  // Wider where the number needs it.
+                  IntrinsicWidth(
+                    child: Container(
+                      constraints: BoxConstraints(minWidth: scaler.scale(40)),
+                      height: scaler.scale(28),
+                      color: part.colors.fillTertiary,
+                      child: Center(child: field),
+                    ),
                   ),
                   more,
                 ],

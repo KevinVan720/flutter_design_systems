@@ -26,7 +26,7 @@ All in [rows-and-forms.md](parts/rows-and-forms.md).
 All in [drawn-by-hand.md](parts/drawn-by-hand.md).
 
 - `SketchIcon`: An icon drawn in pencil. First `icon`, without its name. Takes `size`, `color`, `textDirection`, `applyTextScaling`.
-- `SketchFrame`: A pencil frame round something of your own. Needs `decoration`. Takes `child`, `foreground`, `builder`, `seed`, `spring`.
+- `SketchFrame`: A pencil frame round something of your own. Needs `decoration`. Takes `child`, `foreground`, `builder`, `seed`, `spring`, `extendBelow`.
 - `SketchDecoration`: What a SketchFrame draws: its paper, its line, its hatching. Takes `fill`, `edge`, `stroke`, `emphasis`, `emphasisColor`, `overlay`, `hatch`, `hatchBand` and 7 more.
 - `SketchHatch`: How hatching fills a patch. Takes `pattern`, `spacing`, `angle`, `weight`.
 - `SketchRule`: One pencil line along a side. Needs `color`. Takes `side`, `width`, `seed`, `child`.
@@ -83,7 +83,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Wheel picker](parts/wheel-picker.md), `SketchWheelPicker`: A wheel picker turns through a list of values, one step at a time. Use it for a short list with an order people know, such as the days of the week. Needs `columns`, `selection`, `onChanged`. Takes `visibleItemCount`.
 - [Ruler picker](parts/ruler-picker.md), `SketchRulerPicker`: A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure. Use it for a long range with small steps, such as a weight or a length. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `majorEvery`, `label`, `valueFormat`, `onChangeStart`, `onChangeEnd`.
 - [Dial picker](parts/dial-picker.md), `SketchDialPicker`: A dial picker sets a number by turning a knob, as on a thermostat. Use it where people know the value from a real dial, such as the temperature of a room. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `pageStep`, `label`, `valueFormat`, `tickCount`, `size` and 2 more.
-- [Color picker](parts/color-picker.md), `SketchColorPicker`: A colour picker takes a colour and shows its hex code. Use it for a colour people mix or match themselves, such as the colour of a label. Needs `value`, `onChanged`. Takes `showAlpha`.
+- [Colour picker](parts/color-picker.md), `SketchColorPicker`: A colour picker takes a colour and shows its hex code. Use it for a colour people mix or match themselves, such as the colour of a label. Needs `value`, `onChanged`. Takes `showAlpha`.
 - [Form field](parts/form-field.md), `SketchTextField`: A form field puts a label, a hint and an error message around one input. Use it around each input in a form. Takes `controller`, `labelText`, `label`, `hintText`, `hint`, `helperText`, `helper`, `errorText` and 19 more.
 
 ## Navigation

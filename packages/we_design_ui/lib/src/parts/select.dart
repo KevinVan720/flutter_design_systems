@@ -337,7 +337,7 @@ class WeMenuPanel extends StatelessWidget {
     return WeOpening(
       face: face,
       animation: animation,
-      child: ClipRRect(
+      child: RawClipRRect(
         borderRadius: face.corners ?? BorderRadius.circular(part.corners.menu),
         child: WeGround.raised(
           child: linedAlike

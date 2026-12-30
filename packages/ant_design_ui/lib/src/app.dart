@@ -378,29 +378,31 @@ class _AntHostState extends State<AntHost> {
   @override
   Widget build(BuildContext context) {
     final data = _themeIn(context);
-    return ScrollConfiguration(
-      behavior: widget.scrollBehavior,
-      child: AntTheme(
-        data: data,
-        // The signs of a phone's status bar stand out from the page.
-        child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle(
-            statusBarColor: const Color(0x00000000),
-            statusBarBrightness: data.colors.brightness,
-            statusBarIconBrightness: data.colors.isDark
-                ? Brightness.light
-                : Brightness.dark,
-          ),
-          child: ColoredBox(
-            color: data.colors.layout,
-            child: RawDrawAhead(
-              pieces: antDrawnAhead,
-              windowPieces: antDrawnOnWindow,
-              child: AntMessenger(
-                child: AntPressPlace(
-                  child: FocusTraversalGroup(
-                    policy: _order,
-                    child: widget.child,
+    return RawGradientHost(
+      child: ScrollConfiguration(
+        behavior: widget.scrollBehavior,
+        child: AntTheme(
+          data: data,
+          // The signs of a phone's status bar stand out from the page.
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: const Color(0x00000000),
+              statusBarBrightness: data.colors.brightness,
+              statusBarIconBrightness: data.colors.isDark
+                  ? Brightness.light
+                  : Brightness.dark,
+            ),
+            child: ColoredBox(
+              color: data.colors.layout,
+              child: RawDrawAhead(
+                pieces: antDrawnAhead,
+                windowPieces: antDrawnOnWindow,
+                child: AntMessenger(
+                  child: AntPressPlace(
+                    child: FocusTraversalGroup(
+                      policy: _order,
+                      child: widget.child,
+                    ),
                   ),
                 ),
               ),

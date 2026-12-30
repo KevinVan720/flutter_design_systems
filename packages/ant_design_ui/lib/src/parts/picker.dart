@@ -199,7 +199,7 @@ class _VeilPainter extends BoxPainter {
     void half(Rect part, Alignment from, Alignment to) => canvas.drawRect(
       part,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: from,
           end: to,
           colors: [
@@ -305,7 +305,7 @@ class _AntPickerPanelState extends State<AntPickerPanel> {
     final title = widget.title;
     return part.surface(
       face,
-      child: ClipRRect(
+      child: RawClipRRect(
         borderRadius: part.cornersOf(face),
         child: SafeArea(
           top: false,

@@ -592,7 +592,7 @@ Widget _thumb(
         builder: (context, d, _) => SizedBox.square(
           dimension: d,
           child: DecoratedBox(
-            decoration: ShapeDecoration(
+            decoration: RawShapeDecoration(
               color: fill,
               shape: shape,
               shadows: thumb.shadows,

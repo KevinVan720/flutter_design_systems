@@ -350,17 +350,21 @@ void renderDirectories() {
       <p class="lead">$lead</p>${lookNote(id) == null ? '' : '\n      <p class="look-note">${escape(lookNote(id)!)}</p>'}</div>
       <div class="look-bar"><div class="look-pick">${lookPicker('look-directory', selected: id)}</div></div>
       ${actions(['<a class="primary-link" data-follow-look href="../../stint/?look=$id">${studyPackages.containsKey(id) ? 'Try Stint' : 'Explore Stint'} <span aria-hidden="true">→</span></a>', '<div class="look-links">${external('https://pub.dev/packages/$package', 'On pub.dev')}${reference == null ? external('$repository/tree/main/packages/$package', 'Source on GitHub') : ''}</div>'])}
-      ${lookWordsHtml(id)}
       ${reference == null ? lookFacts(id, e.value) : ''}
-      ${reference == null ? addHtml(package, skillOf(id)) : ''}
+      ${reference == null ? addHtml(id, package, skillOf(id)) : ''}
+      ${lookWordsHtml(id)}
+      ${reference == null ? lookPartsHtml(e.value) : ''}
       <section class="directory-section"><h2>Components in $name</h2>${componentDirectory('../../', look: id)}</section>''',
     );
   }
 }
 
 /// A look's page, how the package gets into an app, and its [skill] into the hands of a coding agent.
-String addHtml(String package, String? skill) =>
-    '<section class="look-facts" id="add"><h2>Add it to your app</h2>${commandBox('flutter pub add $package')}${skill == null ? '' : '${skillHtml(skillCommand(skill))}<p>${inlineCode(skillHint)}</p>'}</section>';
+String addHtml(String id, String package, String? skill) =>
+    '<section class="look-facts" id="add"><h2>Add it to your app</h2>${commandBox('flutter pub add $package')}${switch (lookNeeds(id)) {
+      final needs? => '<p>${inlineCode(needs)}</p>',
+      _ => '',
+    }}${skill == null ? '' : '${skillHtml(skillCommand(skill))}<p>${inlineCode(skillHint)}</p>'}</section>';
 
 /// The names of the styles that offer palettes of their own.
 List<String> stylesWithPalettes(Json look) =>
@@ -402,7 +406,7 @@ String fontUse(Json font) => switch (font['sets']) {
 String styleCreditsHtml(String id, Json look) {
   final credits = (look['styleCredits'] as Json?) ?? const {};
   if (credits.isEmpty) return '';
-  return '<ul class="style-credits">${[for (final MapEntry(key: style, value: credit) in credits.entries) '<li data-style="$style"><a href="../../presets/$id/$style/">${escape(look['styles'][style])}</a>, after ${external(credit['url'], credit['after'])} (${escape(credit['licence'])})</li>'].join()}</ul>\n';
+  return '<ul class="style-credits">${[for (final MapEntry(key: style, value: credit) in credits.entries) '<li data-style="$style"><a href="../../presets/$id/$style/">${escape(look['styles'][style])}</a>, based on ${external(credit['url'], credit['after'])} (${escape(credit['licence'])})</li>'].join()}</ul>\n';
 }
 
 String lookFacts(String id, Json look) {
@@ -461,12 +465,6 @@ String lookFacts(String id, Json look) {
     final relative = file.path.substring(source.path.length);
     return '<li><a href="code/$relative" download>${escape(relative)}</a></li>';
   }).join();
-  final parts = (look['parts'] as Map).entries
-      .map(
-        (entry) =>
-            '<li><a href="https://pub.dev/documentation/$package/latest/${entry.value}"><code>${escape(entry.key)}</code></a>: ${escape((look['partLines'] as Map)[entry.key] as String)}</li>',
-      )
-      .join();
   final recipeCode = <String, String>{};
   for (final item in (look['recipeSources'] as Map).entries) {
     final parts = (item.value as String).split('#');
@@ -553,7 +551,21 @@ ${look['corners'] == null ? '' : '<p>${escape(look['corners'])}</p>'}
 ${presets ? '</section>\n<section class="look-facts" id="palettes"><h2>Palettes</h2><p>' : '<p id="palettes">'}$palettesNote$ownPalettes Select a swatch to preview it above.</p>
 <div id="palette-swatches" class="swatch-grid"></div>
 ${shipped ? '' : '<details><summary>Copy palette definitions</summary><button type="button" class="copy" data-copy-palette>Copy Dart</button><pre tabindex="0"><code id="all-palette-code">${escape(paletteCode)}</code></pre></details>'}</section>
-$themeSettings${parts.isEmpty ? '' : '<section class="look-facts"><h2>More in $name</h2><ul>$parts</ul></section>'}''';
+$themeSettings''';
+}
+
+/// The classes of [look] beyond the components that every look has, a line
+/// each; empty where it has none.
+String lookPartsHtml(Json look) {
+  final package = look['package'] as String;
+  final parts = [
+    for (final MapEntry(key: name, value: page)
+        in (look['parts'] as Map).entries)
+      '<li><a href="https://pub.dev/documentation/$package/latest/$page"><code>${escape(name as String)}</code></a>: ${escape((look['partLines'] as Map)[name] as String)}</li>',
+  ].join();
+  return parts.isEmpty
+      ? ''
+      : '<section class="look-facts"><h2>More in ${escape(look['name'])}</h2><ul>$parts</ul></section>';
 }
 
 void renderStint() {

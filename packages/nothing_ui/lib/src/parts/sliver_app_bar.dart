@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawLinearGradient;
 
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -251,7 +252,7 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
           // What scrolls under the bar goes out at its foot.
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
+              gradient: RawLinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [page, page, page.withValues(alpha: 0)],

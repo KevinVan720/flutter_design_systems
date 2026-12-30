@@ -72,13 +72,39 @@ class _ProjectTable extends StatelessWidget {
       builder: (context, box) {
         final columns =
             box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 760;
-        final names = ExcludeSemantics(
-          child: _Columns([
-            for (final name in [w.name, w.stage, w.hoursSeries, w.due, w.team])
-              Text(name, maxLines: 1, style: kit.text(context).quiet),
-          ], room: _boxed(context) ? 0 : MinimalSpacing.s8),
+        // A stage and a date are single words: their columns are as wide as they
+        // are, and the others share the rest.
+        final text = kit.text(context);
+        double widest(String name, Iterable<String> words) => [
+          widthOfAll(context, [TextSpan(text: name)], text.quiet),
+          for (final word in words)
+            widthOfAll(context, [TextSpan(text: word)], text.reading),
+        ].reduce(math.max).ceilToDouble();
+        final own = (
+          stage: widest(w.stage, [
+            for (final plan in under) w.stageName(plan.stage),
+          ]),
+          due: widest(w.due, [for (final plan in under) w.shortDate(plan.end)]),
         );
-        final lines = _Ruled([for (final plan in under) _ProjectLine(plan)]);
+        final names = ExcludeSemantics(
+          child: _Columns(
+            [
+              for (final name in [
+                w.name,
+                w.stage,
+                w.hoursSeries,
+                w.due,
+                w.team,
+              ])
+                Text(name, maxLines: 1, style: text.quiet),
+            ],
+            own: own,
+            room: _boxed(context) ? 0 : MinimalSpacing.s8,
+          ),
+        );
+        final lines = _Ruled([
+          for (final plan in under) _ProjectLine(plan, own: own),
+        ]);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: MinimalSpacing.s32,
@@ -110,16 +136,24 @@ class _ProjectTable extends StatelessWidget {
   }
 }
 
+/// How wide the words of the table's stages and dates are.
+typedef _OwnWidths = ({double stage, double due});
+
 /// The five columns of the projects' table.
 class _Columns extends StatelessWidget {
-  const _Columns(this.cells, {this.room = MinimalSpacing.s8});
+  const _Columns(
+    this.cells, {
+    required this.own,
+    this.room = MinimalSpacing.s8,
+  });
 
   final List<Widget> cells;
+  final _OwnWidths own;
 
   /// The room over and under them.
   final double room;
 
-  static const _flex = [32, 18, 26, 12, 24];
+  static const _flex = [32, 0, 26, 0, 24];
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -128,13 +162,21 @@ class _Columns extends StatelessWidget {
       spacing: MinimalSpacing.s24,
       children: [
         for (final (i, cell) in cells.indexed)
-          Expanded(
-            flex: _flex[i],
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: cell,
+          if (switch (i) {
+                1 => own.stage,
+                3 => own.due,
+                _ => null,
+              }
+              case final width?)
+            SizedBox(width: width, child: cell)
+          else
+            Expanded(
+              flex: _flex[i],
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: cell,
+              ),
             ),
-          ),
       ],
     ),
   );
@@ -143,9 +185,10 @@ class _Columns extends StatelessWidget {
 /// A project at a glance: how far it is, its hours, until when, who is on it,
 /// and what waits for Maya in it.
 class _ProjectLine extends StatelessWidget {
-  const _ProjectLine(this.plan);
+  const _ProjectLine(this.plan, {required this.own});
 
   final ProjectPlan plan;
+  final _OwnWidths own;
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +271,7 @@ class _ProjectLine extends StatelessWidget {
                 face: (who) => _Face(who, size: 24),
                 more: (count) => _Face.more(count, size: 24),
               ),
-            ]),
+            ], own: own),
           ),
         ),
       ),

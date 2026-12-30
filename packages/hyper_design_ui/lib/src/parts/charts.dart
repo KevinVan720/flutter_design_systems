@@ -1106,7 +1106,7 @@ class _PlotPainter extends CustomPainter {
         canvas.drawPath(
           _under(points, base),
           Paint()
-            ..shader = LinearGradient(
+            ..shader = RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [

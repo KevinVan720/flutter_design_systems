@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawLinearGradient;
 
 import 'controls.dart';
 import 'frames.dart';
@@ -548,7 +549,7 @@ class _Creases extends CustomPainter {
       line
         ..strokeWidth = 1.5
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1)
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [

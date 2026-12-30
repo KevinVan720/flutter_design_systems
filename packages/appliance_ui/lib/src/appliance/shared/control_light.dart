@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawRadialGradient;
 
 import '../finish.dart';
 import '../material.dart';
@@ -78,7 +79,7 @@ class ApplianceControlLamp extends StatelessWidget {
   }
 }
 
-Gradient _brighten(Color light, double amount) => RadialGradient(
+Gradient _brighten(Color light, double amount) => RawRadialGradient(
   colors: [
     Color.lerp(light, const Color(0xFFFFFFFF), 0.65)!.withValues(alpha: amount),
     light.withValues(alpha: amount * 0.45),

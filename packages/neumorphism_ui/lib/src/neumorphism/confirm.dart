@@ -658,7 +658,7 @@ class _SplitInk extends StatelessWidget {
     // One tree whether it is split or not.
     return ShaderMask(
       blendMode: split ? BlendMode.srcIn : BlendMode.dst,
-      shaderCallback: (box) => LinearGradient(
+      shaderCallback: (box) => RawLinearGradient(
         begin: AlignmentDirectional.centerStart,
         end: AlignmentDirectional.centerEnd,
         colors: [filled, filled, ahead, ahead],

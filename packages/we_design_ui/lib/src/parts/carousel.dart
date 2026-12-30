@@ -111,7 +111,7 @@ class WeCarousel extends StatelessWidget {
       slidePadding: EdgeInsets.symmetric(horizontal: peeks ? 4 : 0),
       clipBehavior: peeks ? Clip.hardEdge : Clip.none,
       itemBuilder: (context, index) => peeks
-          ? ClipRRect(
+          ? RawClipRRect(
               borderRadius: corner(WePart(context, layers, const {})),
               child: itemBuilder(context, index),
             )
@@ -125,7 +125,7 @@ class WeCarousel extends StatelessWidget {
           radius: part.corners.card,
           child: peeks
               ? viewport
-              : ClipRRect(borderRadius: corner(part), child: viewport),
+              : RawClipRRect(borderRadius: corner(part), child: viewport),
         );
         return LayoutBuilder(
           builder: (context, box) {

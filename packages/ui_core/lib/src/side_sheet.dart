@@ -13,6 +13,7 @@ import 'internal/kept_clear.dart';
 import 'internal/painted_barrier.dart';
 import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
+import 'internal/taken_pointer.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'open_request.dart';
@@ -181,6 +182,7 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   final bool _dismissOnBarrier;
   final ValueNotifier<double?> _drag = ValueNotifier(null);
   final GestureFocus _gestureFocus = GestureFocus();
+  final TakenPointer _finger = TakenPointer();
   late final RouteSpring _spring = RouteSpring(
     motion: motion,
     closeMotion: closeMotion,
@@ -454,10 +456,12 @@ class _DragToClose extends StatelessWidget {
       onHorizontalDragStart: (_) => route._dragStart(),
       onHorizontalDragUpdate: (d) =>
           route._dragUpdate(d.primaryDelta! * sign / width),
-      onHorizontalDragEnd: (d) =>
-          route._dragEnd(d.primaryVelocity! * sign / width),
+      // A call that takes the finger closes nothing.
+      onHorizontalDragEnd: (d) => route._finger.isTaken
+          ? route._dragEnd(0, settle: true)
+          : route._dragEnd(d.primaryVelocity! * sign / width),
       onHorizontalDragCancel: () => route._dragEnd(0, settle: true),
-      child: child,
+      child: route._finger.listen(child),
     );
   }
 }

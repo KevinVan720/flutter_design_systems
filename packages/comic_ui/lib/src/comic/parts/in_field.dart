@@ -2,11 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// Round what stands beside a field's words: a button in it is at most [most] high,
-/// so that it stands clear of the field's edge. A finger reaches it from edge to
-/// edge all the same. Not exported.
+/// Limits the height of a button in a text field.
 class ComicInField extends InheritedWidget {
-  /// Round [child], in a field with room for a button of [most].
+  /// Limits the buttons in [child] to a height of [most].
   const ComicInField({
     super.key,
     required this.most,
@@ -14,7 +12,7 @@ class ComicInField extends InheritedWidget {
     required super.child,
   });
 
-  /// A button's greatest height.
+  /// The greatest height of a button.
   final double most;
 
   /// Whether a button is at the end of the area that can be pressed, not in its
@@ -26,13 +24,13 @@ class ComicInField extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<ComicInField>()?.atEnd ??
       false;
 
-  /// [height], a button's own, or what the field round [context] has room for.
+  /// The [height] of a button, or less when it is in a field.
   static double heightOf(BuildContext context, double height) => math.min(
     height,
     context.dependOnInheritedWidgetOfExactType<ComicInField>()?.most ?? height,
   );
 
-  /// Whether [context] is in a field, where a button's glyph and the room round it are smaller.
+  /// Whether [context] is in a text field.
   static bool isRound(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ComicInField>() != null;
 

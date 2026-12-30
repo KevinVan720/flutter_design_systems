@@ -17,6 +17,8 @@
 
 ### Fixed
 
+- A sheet and an action sheet stay solid while a finger drags them on a phone, and as they open and close. The page's
+  text showed through them.
 - The arrows of a `GlossBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The arrows of `GlossBreadcrumb` are vertically centred on the text. They were 1 px too high.
@@ -25,6 +27,8 @@
   filled.
 - `GlossScatter` and `GlossHeatmap` take the app's own colours, as the other charts do. They kept four of their own, so
   a series had one colour in a bar chart and another in a scatter chart.
+- In dark mode the first colour of a chart, the app's own, is as light as the others. The first line, the end of a
+  `GlossSparkline`, a small slice and their marks in the legend were hard to see, most with a dark accent colour.
 - A `GlossSearchField` is a stop of its own for a screen reader. Words that stood beside it were read as part of its
   name.
 - The examples of `GlossMentions` and `GlossListTile.leadingSize` compile.

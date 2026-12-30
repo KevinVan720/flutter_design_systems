@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
+import 'package:ui_core/ui_core.dart' show RawGradientHost, rawReduceMotionOf;
 import 'package:ui_core/ui_core.dart' show RawShapeScheme;
 
 import 'knobs.dart' show NeumorphicDensity;
@@ -65,27 +65,31 @@ class NeumorphicHost extends StatelessWidget {
         : chosen.copyWith(density: density, shapeScheme: shapeScheme);
     // Light to dark, or one palette to another, eases over a route's travel;
     // a cut under Reduce Motion.
-    return AnimatedNeumorphicTheme(
-      data: data,
-      duration: rawReduceMotionOf(context) ? Duration.zero : data.motion.travel,
-      curve: data.motion.standard,
-      child: Builder(
-        builder: (context) {
-          final t = NeumorphicTheme.of(context);
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: _statusBarOver(t.colors.background),
-            child: ColoredBox(
-              color: t.colors.background,
-              child: DefaultTextStyle(
-                style: t.textTheme.body,
-                child: IconTheme(
-                  data: IconThemeData(color: t.colors.text, size: 22),
-                  child: NeumorphicToaster(child: child),
+    return RawGradientHost(
+      child: AnimatedNeumorphicTheme(
+        data: data,
+        duration: rawReduceMotionOf(context)
+            ? Duration.zero
+            : data.motion.travel,
+        curve: data.motion.standard,
+        child: Builder(
+          builder: (context) {
+            final t = NeumorphicTheme.of(context);
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: _statusBarOver(t.colors.background),
+              child: ColoredBox(
+                color: t.colors.background,
+                child: DefaultTextStyle(
+                  style: t.textTheme.body,
+                  child: IconTheme(
+                    data: IconThemeData(color: t.colors.text, size: 22),
+                    child: NeumorphicToaster(child: child),
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

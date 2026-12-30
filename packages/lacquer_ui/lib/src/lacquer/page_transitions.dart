@@ -168,7 +168,7 @@ class _PageSettleState extends State<_PageSettle> {
                   child: IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
+                        gradient: RawLinearGradient(
                           begin: Alignment(x - 0.45, -0.2),
                           end: Alignment(x + 0.45, 0.2),
                           colors: [

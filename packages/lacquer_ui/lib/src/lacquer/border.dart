@@ -6,7 +6,6 @@
 import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -137,7 +136,7 @@ class _Ops {
     _add(
       local,
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           from,
           to,
           colors,

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -244,25 +243,32 @@ class _BarsPainter extends CustomPainter {
       final to = math.min(size.width, played + (isRecording ? 0 : _ahead));
       final span = _span(size, from, to);
       if (!span.isEmpty) {
+        // The canvas moves and not the gradients, which a browser would keep once
+        // for every place.
+        final box = Offset.zero & span.size;
         canvas
-          ..saveLayer(span, Paint()..color = Color.fromRGBO(0, 0, 0, light))
-          ..clipRect(span)
+          ..save()
+          ..translate(span.left, 0)
+          ..saveLayer(box, Paint()..color = Color.fromRGBO(0, 0, 0, light))
+          ..clipRect(box)
           ..drawPath(
-            bars,
-            Paint()..shader = auroraInkShader(inks, span.left, _back + _ahead),
+            bars.shift(Offset(-span.left, 0)),
+            Paint()..shader = auroraInkShader(inks, 0, _back + _ahead),
           )
           // It fades out behind the sound, and in the bar or two before it.
+          ..scale(box.width, 1)
           ..drawRect(
-            span,
+            Rect.fromLTWH(0, 0, 1, box.height),
             Paint()
               ..blendMode = BlendMode.dstIn
-              ..shader = ui.Gradient.linear(
-                isRtl ? span.centerRight : span.centerLeft,
-                isRtl ? span.centerLeft : span.centerRight,
+              ..shader = RawGradient.linear(
+                Offset(isRtl ? 1 : 0, 0),
+                Offset(isRtl ? 0 : 1, 0),
                 const [Color(0x00000000), Color(0xFF000000), Color(0xFF000000)],
                 const [0, 0.55, 1],
               ),
           )
+          ..restore()
           ..restore();
       }
     }

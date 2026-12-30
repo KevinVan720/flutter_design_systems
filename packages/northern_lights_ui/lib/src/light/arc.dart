@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawSweepGradient;
 
 import 'lights.dart';
 
@@ -55,7 +56,7 @@ void auroraPaintArcLight(
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = width
-      ..shader = SweepGradient(
+      ..shader = RawSweepGradient(
         colors: [
           set.first.withValues(alpha: 0),
           set.first.withValues(alpha: 0),

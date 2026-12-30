@@ -98,7 +98,7 @@ const rows = id => {
   const phones = MODES.map(mode => ['<p>', ...Object.entries(PAGES).map(([page, title]) =>
     `<a href="${home}?look=${id}&page=${page}"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/${at}/${page}_${mode}.webp" width="96" alt="${title}, ${mode} mode"></a>`),
   '</p>'].join('\n')).join('\n');
-  return `[Stint](${home}?look=${id}), a sample app, in light and dark mode:\n\n${phones}\n`;
+  return `[Stint](${home}?look=${id}), a sample app for planning a team's work, in light and dark mode:\n\n${phones}\n`;
 };
 
 // The words: a README's alt texts and its row of small phones, and the descriptions of a pubspec's screenshots.
@@ -106,7 +106,7 @@ if (!args.out) {
   for (const id of new Set(jobs.map(job => job.id))) {
     const folder = new URL(looks[id].package + '/', packages);
     const readme = new URL('README.md', folder), pubspec = new URL('pubspec.yaml', folder);
-    const old = /^(\[Stint\]\(\S+\)|Stint), a sample app, in light and dark mode:\n\n(<p>\n(<a .*\n)+<\/p>\n)+/m;
+    const old = /^(\[Stint\]\(\S+\)|Stint), a sample app[^:]*:\n\n(<p>\n(<a .*\n)+<\/p>\n)+/m;
     let page = fs.readFileSync(readme, 'utf8'), spec = fs.readFileSync(pubspec, 'utf8');
     if (!old.test(page)) throw new Error(`${looks[id].package}/README.md has no row of Stint's pages`);
     page = page.replace(old, () => rows(id));

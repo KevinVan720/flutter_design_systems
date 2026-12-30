@@ -290,13 +290,10 @@ class RenderAntSurface extends RenderProxyBox {
           );
       }
       for (final shadow in f.shadows) {
-        if (shadow.color.a <= 0) continue;
-        canvas.drawRRect(
-          RawCornerBorder.outsetRRect(
-            box.shift(shadow.offset),
-            shadow.spreadRadius,
-          ),
-          shadow.toPaint(),
+        paintBoxShadow(
+          canvas,
+          RawCornerBorder.outsetRRect(box, shadow.spreadRadius),
+          shadow,
         );
       }
       if (cut) canvas.restore();

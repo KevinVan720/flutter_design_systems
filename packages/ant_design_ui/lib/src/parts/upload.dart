@@ -646,7 +646,7 @@ class _SquareState extends State<_Square> {
                   padding: phone
                       ? EdgeInsets.zero
                       : EdgeInsets.all(part.metrics.xs + 1),
-                  child: ClipRRect(
+                  child: RawClipRRect(
                     borderRadius: BorderRadius.circular(
                       phone ? part.corner(4) : 0,
                     ),

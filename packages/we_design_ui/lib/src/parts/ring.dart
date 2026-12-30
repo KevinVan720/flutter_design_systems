@@ -69,7 +69,7 @@ class _RingPainter extends CustomPainter {
     final wide = size.width * weight, box = Offset.zero & size;
     final ring = box.deflate(wide / 2);
     Color at(double share) => color.withValues(alpha: color.a * share);
-    ui.Shader fall(double from, double to) => ui.Gradient.linear(
+    ui.Shader fall(double from, double to) => RawGradient.linear(
       Offset(0, size.height * 0.08),
       Offset(0, size.height * 0.95),
       [at(from), at(to)],

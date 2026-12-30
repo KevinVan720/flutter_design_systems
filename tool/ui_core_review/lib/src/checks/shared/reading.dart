@@ -779,6 +779,8 @@ bool _paints(RenderObject parent, RenderObject child) {
   return _paintsLaidOut(parent, child);
 }
 
+// For any other render object, what it says of itself, such as a toolbar of a
+// button it has no room for.
 bool _paintsLaidOut(RenderObject parent, RenderObject child) =>
     switch (parent) {
       RenderViewportBase() =>
@@ -792,7 +794,7 @@ bool _paintsLaidOut(RenderObject parent, RenderObject child) =>
       RenderSliverOpacity(:final opacity) => opacity > 0,
       RenderSliverAnimatedOpacity(:final opacity) => opacity.value > 0,
       RenderIndexedStack() => _shownByStack(parent, child),
-      _ => true,
+      _ => parent.paintsChild(child),
     };
 
 // Whether [transform] draws [child] with an area: a scale to nothing on

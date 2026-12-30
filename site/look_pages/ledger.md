@@ -1,8 +1,18 @@
-One large number is what a page is about, and dots lead from a name to its amount. It suits an app with money or records, such as a budget, invoices or a reading list.
+The most important number of a page is large, and dots lead from a name to its amount. It suits an app with money or records, such as a budget, invoices or a reading list.
+
+## Build an app
+
+`LedgerApp` takes the place of `MaterialApp`; for a router there is `LedgerApp.router`. To keep your `MaterialApp`, put a `LedgerHost` in its `builder:`.
+
+`LedgerAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a bar at the side from 1024. With `LedgerAppShell.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `LedgerScreen`: a top bar, the content and a `footer` for its buttons. Its body scrolls by itself. It is as wide as the window, so keep a page to 1200 with a `ConstrainedBox`. A form is a `LedgerScreen.form`, at most 640 wide.
+
+A `LedgerSection` has a heading over `LedgerRows`.
 
 ## Money
 
-Every amount is written in the app's `currency`, a code such as `'USD'`, `'EUR'` or `'JPY'`, and in the reader's language.
+`LedgerAmount` is an amount in a row, `LedgerFigure` the large one of a page, and `LedgerLeaderLine` a name and its amount with dots between them. They are written in the app's `currency`, a code such as `'USD'`, `'EUR'` or `'JPY'`, and in the reader's language.
 
 ## Change the colours
 
@@ -34,11 +44,11 @@ LedgerApp(
 | Value | What it changes |
 | --- | --- |
 | `marks` | What makes the page an account book: its lines, dots and margins. |
-| `density` | How tall buttons and rows are: `RawDensity.standard`, `comfortable` or `compact`, which a desktop has. |
+| `density` | How tall buttons and rows are: `RawDensity.standard`, `comfortable` or `compact`, the default on a desktop. |
 | `typeface` | `LedgerTypeface(sans:, serif:, mono:)`, your own typefaces. |
-| `shapeScheme` | The corners. |
+| `shapeScheme` | How round the corners are. |
 | `glyphs` | Your own icons. |
-| `motion` | How things move. `LedgerMotion.off` stops it. |
+| `motion` | The animations. `LedgerMotion.off` turns them off. |
 | `components` | A style for every component of one kind. |
 
 A component's own `style` changes that one:
@@ -55,21 +65,13 @@ LedgerButton(
 )
 ```
 
-To change more, copy a component into your app and import `package:ledger_ui/ledger_parts.dart`, which has what it is drawn with.
-
-## Build an app
-
-`LedgerAppShell` shows an app's main pages in a bar at the bottom of a phone, in a rail from 600 wide and in a bar at the side from 1024. With `LedgerAppShell.branches` each keeps its own pages.
-
-Each page is a `LedgerScreen`: a top bar, the content and a `footer` for its buttons. Its body scrolls by itself. It is as wide as the window, so hold a page to 1200 with a `ConstrainedBox`. A form is a `LedgerScreen.form`, at most 640 wide.
-
-A `LedgerSection` has a heading over `LedgerRows`.
+To change more, copy a component's source into your app. What it is drawn with is in `package:ledger_ui/ledger_parts.dart`.
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core: run `flutter pub add ui_core` and import `package:ui_core/ui_core.dart`.
 - Give every control without text a `semanticLabel`.
-- A ring round the control shows the focus. Tab and the arrow keys reach every control.
+- A ring around the control shows the focus.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
 
 In a widget test that draws text, load the fonts first: `setUpAll(ledgerLoadFonts)`.

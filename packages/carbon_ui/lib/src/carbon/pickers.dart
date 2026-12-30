@@ -797,8 +797,12 @@ class CarbonDateRangePicker extends StatelessWidget {
             icon: carbonGlyph(context, CarbonGlyph.dateRange),
             text: span == null
                 ? null
-                : '${words.formatMediumDate(span.start)} – '
-                      '${words.formatMediumDate(span.end)}',
+                : rangeWords(
+                    context,
+                    words.formatMediumDate(span.start),
+                    words.formatMediumDate(span.end),
+                  ),
+            lines: 4,
             spoken: span == null
                 ? null
                 : '${words.formatFullDate(span.start)} – '

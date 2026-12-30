@@ -16,12 +16,12 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 - `Widget? title`: Heading inside the sheet.
 - `Widget? child`: Details shown below the heading.
-- `List<Widget>? slivers`: A scrollable sliver body and its optional controller.
-- `ScrollController? controller`: The caller-owned editing controller.
-- `List<Widget> actions = const []`: Actions below its content.
+- `List<Widget>? slivers`: The content as slivers, such as for a long list, instead of `child`.
+- `ScrollController? controller`: The scroll controller of the content.
+- `List<Widget> actions = const []`: The buttons at the bottom, the main one last.
 - `VoidCallback? onClose`: Handles the close button.
-- `String? closeLabel`: Overrides the localized close label.
-- `bool showClose = true`: Whether to offer a close button when the route supplies its callback.
+- `String? closeLabel`: The name of the close button for a screen reader; "Close" in the app's language when null.
+- `bool showClose = true`: Whether it has a close button.
 
 Used with it: [`ComicButton`](button.md).
 

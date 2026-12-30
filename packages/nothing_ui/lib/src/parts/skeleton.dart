@@ -199,7 +199,9 @@ class _BlockPainter extends CustomPainter {
   final bool mirrored;
 
   Color _tone(double x) {
-    final at = wave.value + (mirrored ? x : -x) / _length;
+    // One of 240 moments: a browser keeps each different gradient.
+    final now = (wave.value * 240).round() / 240;
+    final at = now + (mirrored ? x : -x) / _length;
     return Color.lerp(low, high, 0.5 + 0.5 * math.cos(2 * math.pi * at))!;
   }
 
@@ -212,7 +214,7 @@ class _BlockPainter extends CustomPainter {
         Radius.circular(math.min(radius, size.shortestSide / 2)),
       ),
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           colors: [for (var i = 0; i <= 4; i++) _tone(size.width * i / 4)],
         ).createShader(box),
     );

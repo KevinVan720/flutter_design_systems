@@ -1,8 +1,20 @@
-Buttons jump rather than glide, and what somebody says is in a balloon that points at them. It suits an app that tells a story or wants to make people smile, such as a game, a club or a diary.
+Buttons jump rather than glide, and what somebody says is in a balloon that points at them. It suits an app that tells a story or makes people smile, such as a game or a club.
+
+## Build an app
+
+`ComicApp` takes the place of `MaterialApp`; for a router there is `ComicApp.router`. To keep your `MaterialApp`, put a `ComicHost` in its `builder:`.
+
+`ComicAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and as links at the top from 1024. With `ComicAppShell.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `ComicScaffold`. Its body scrolls by itself; give a form `maxWidth: 760`.
+
+`ComicSwipeActions` hides a row's actions behind it, so give people with a mouse a button for them too.
+
+`ComicTextField` and `ComicDateField` take part in a `RawForm`. For other controls, check the value when the form is sent and give the error as `errorText`.
 
 ## Change the colours
 
-The ink is yellow, pink and blue on warm paper. `ComicThemeData.from` makes a theme from one colour of yours, with outlines, status and chart colours that go with it:
+The colours are yellow, pink and blue on warm paper. `ComicThemeData.from` makes a theme from one colour of yours, with outlines, status and chart colours that go with it:
 
 ```dart
 ComicApp(
@@ -28,13 +40,13 @@ ComicApp(
 | `screen` | The shade: `ComicDots`, `ComicLines`, `ComicCrosshatch`, `ComicStipple` or `ComicScreen.flat`. |
 | `print` | Where the shadow falls, how deep it is and its colour. |
 | `focusForm` | How the focus shows: the control pops up, or has a ring. |
-| `shapeScheme` | The corners, the thickness of the lines and the depth. |
+| `shapeScheme` | How round the corners, how thick the lines and how deep the shadows are. |
 | `typeface` | `ComicTypeface`, one for titles and one for text. |
 | `density` | How tall controls are: `ComicDensity.standard`, `comfortable` or `compact`. |
-| `motion` | How things move. `ComicMotion.none` stops it. |
+| `motion` | The animations. `ComicMotion.none` turns them off. |
 | `glyphs` | Your own icons. |
 
-A `style` changes one component or, from the theme's `components`, all of its kind. A balloon can be round, oval, a cloud or jagged:
+A component's `style` changes only that component. In the theme's `components`, a style changes all components of its kind. With one, a balloon can be round, oval, a cloud or jagged:
 
 ```dart
 ComicStyle(
@@ -46,23 +58,13 @@ ComicStyle(
 )
 ```
 
-To change more, copy a component into your app and import `package:comic_ui/comic_parts.dart`, which has what it is drawn with.
-
-## Build an app
-
-`ComicAppShell` shows an app's main pages in a bar at the bottom of a phone, in a rail from 600 wide and as links at the top from 1024. With `ComicAppShell.branches` each keeps its own pages.
-
-Each page is a `ComicScaffold`. Its body scrolls by itself; give a form `maxWidth: 760`.
-
-`ComicSwipeActions` hides a row's actions behind it, so give people with a mouse a button for them too.
-
-`ComicTextField` and `ComicDateField` take part in a `RawForm`. For other controls check the value when the form is sent and give the problem to `errorText`.
+To change more, copy a component's source into your app. What it is drawn with is in `package:comic_ui/comic_parts.dart`.
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core, which the package exports.
 - Give every control without text a `semanticLabel`.
-- The focused control pops up from the page. Tab and the arrow keys reach every control.
+- The focused control pops up from the page.
 - The lettering has Latin letters only. Other scripts take the typefaces of the device.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
 

@@ -11,13 +11,13 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'fonts.dart';
+import 'shared/corners.dart';
+import 'shared/glyph_slot.dart';
+import 'shared/mound.dart';
 import 'shared/page_column.dart';
+import 'shared/slot.dart';
 import 'surface.dart';
 import 'theme.dart';
-import 'shared/glyph_slot.dart';
-import 'shared/slot.dart';
-import 'shared/corners.dart';
-import 'shared/mound.dart';
 
 /// The bar at the top of a page, with a back button, the [title] and buttons,
 /// [actions]. With [large] the title is below the bar in a larger size, except
@@ -1381,7 +1381,7 @@ class _Dock extends StatelessWidget {
                 Opacity(opacity: visibility.value.clamp(0.0, 1.0), child: fade),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                gradient: LinearGradient(
+                gradient: RawLinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [ground.withValues(alpha: 0), ground],

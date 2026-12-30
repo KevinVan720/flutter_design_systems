@@ -523,7 +523,7 @@ class _DotWell extends CustomPainter {
       c,
       light: (const Offset(-1, -1), 1.5),
       dark: (const Offset(1, 1), 1.5),
-      surface: LinearGradient(colors: [face, face]).createShader(box),
+      surface: RawLinearGradient(colors: [face, face]).createShader(box),
       tone: near > .5 ? pill : null,
       flat: flat,
       elevation: elevation,

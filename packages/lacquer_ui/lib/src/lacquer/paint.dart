@@ -8,12 +8,12 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
-import 'package:ui_core/ui_core.dart' show paintSoftShadow;
+import 'package:ui_core/ui_core.dart' show paintSoftShadow, RawGradient;
 
 import 'theme.dart';
 
 /// The brass fill: lit at its top, shaded at its foot.
-Shader lacquerBrassShader(LacquerColors c, Rect rect) => ui.Gradient.linear(
+Shader lacquerBrassShader(LacquerColors c, Rect rect) => RawGradient.linear(
   rect.topCenter,
   rect.bottomCenter,
   [c.metalLight, c.metal, c.metalDark],
@@ -129,7 +129,7 @@ void lacquerPaintOverlay(
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, Radius.circular(radius)),
         Paint()
-          ..shader = ui.Gradient.linear(
+          ..shader = RawGradient.linear(
             ltr ? rect.centerLeft : rect.centerRight,
             ltr ? rect.centerRight : rect.centerLeft,
             [
@@ -160,7 +160,7 @@ void lacquerPaintOverlay(
         rect.center,
         r,
         Paint()
-          ..shader = ui.Gradient.radial(
+          ..shader = RawGradient.radial(
             rect.center,
             r,
             [
@@ -184,7 +184,7 @@ void lacquerPaintOverlay(
         Offset.zero,
         oval.width / 2,
         Paint()
-          ..shader = ui.Gradient.radial(
+          ..shader = RawGradient.radial(
             Offset.zero,
             oval.width / 2,
             [
@@ -263,7 +263,7 @@ void lacquerPaintKnob(
     glint,
     radius * 0.32,
     Paint()
-      ..shader = ui.Gradient.radial(glint, radius * 0.32, [
+      ..shader = RawGradient.radial(glint, radius * 0.32, [
         const Color(0xBFFFFFFF).withValues(alpha: 0.75 * (1 - off * 0.6)),
         const Color(0x00FFFFFF),
       ]),
@@ -294,7 +294,7 @@ void lacquerPaintCabochon(
     centre,
     r,
     Paint()
-      ..shader = ui.Gradient.radial(
+      ..shader = RawGradient.radial(
         centre.translate(0, r * 0.2),
         r,
         [lit, deep],
@@ -307,7 +307,7 @@ void lacquerPaintCabochon(
     glint,
     r * 0.3,
     Paint()
-      ..shader = ui.Gradient.radial(glint, r * 0.3, [
+      ..shader = RawGradient.radial(glint, r * 0.3, [
         const Color(0xCCFFFFFF),
         const Color(0x00FFFFFF),
       ]),
@@ -619,7 +619,7 @@ void lacquerPaintSunburst(
   canvas.drawPath(
     rays,
     Paint()
-      ..shader = ui.Gradient.linear(hub.translate(0, -r), hub, [
+      ..shader = RawGradient.linear(hub.translate(0, -r), hub, [
         c.metalLight,
         c.metalDark,
       ]),
@@ -840,7 +840,7 @@ void lacquerPaintZigzagBand(Canvas canvas, Rect band, LacquerColors c) {
     band,
     Paint()
       ..blendMode = BlendMode.dstIn
-      ..shader = ui.Gradient.linear(
+      ..shader = RawGradient.linear(
         band.centerLeft,
         band.centerRight,
         const [
@@ -864,7 +864,7 @@ void lacquerPaintSpeedLines(
 }) {
   final ltr = direction == TextDirection.ltr;
   final paint = Paint()
-    ..shader = ui.Gradient.linear(
+    ..shader = RawGradient.linear(
       ltr ? rect.centerLeft : rect.centerRight,
       ltr ? rect.centerRight : rect.centerLeft,
       [color, color, color.withValues(alpha: 0)],

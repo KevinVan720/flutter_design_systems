@@ -376,18 +376,23 @@ class _NothingHostState extends State<NothingHost> {
   @override
   Widget build(BuildContext context) {
     final data = _themeIn(context);
-    return ScrollConfiguration(
-      behavior: widget.scrollBehavior,
-      child: NothingTheme(
-        data: data,
-        child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: _statusBarOver(data.colors.page),
-          child: RawDrawAhead(
-            pieces: nothingDrawnAhead,
-            child: RawBackdropScope(
-              color: data.colors.page,
-              child: NothingToaster(
-                child: FocusTraversalGroup(policy: _order, child: widget.child),
+    return RawGradientHost(
+      child: ScrollConfiguration(
+        behavior: widget.scrollBehavior,
+        child: NothingTheme(
+          data: data,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: _statusBarOver(data.colors.page),
+            child: RawDrawAhead(
+              pieces: nothingDrawnAhead,
+              child: RawBackdropScope(
+                color: data.colors.page,
+                child: NothingToaster(
+                  child: FocusTraversalGroup(
+                    policy: _order,
+                    child: widget.child,
+                  ),
+                ),
               ),
             ),
           ),

@@ -30,7 +30,7 @@ String _wholePreset(String id, Json look, String style) {
     if (style == (look['styles'] as Map).keys.first)
       '// ${look['name']} as it ships.'
     else
-      '// $name, a preset of ${look['name']}${credit == null ? '' : ' after ${credit['after']} (${credit['licence']})'}.',
+      '// $name, a preset of ${look['name']}${credit == null ? '' : ' based on ${credit['after']} (${credit['licence']})'}.',
     if (note != null) '// $note',
     '// Add the package first: flutter pub add $package',
     for (final font in fontsOf(look, style))

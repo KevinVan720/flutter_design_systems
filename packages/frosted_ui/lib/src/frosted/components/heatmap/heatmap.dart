@@ -2,7 +2,6 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -398,7 +397,7 @@ void _glassCell(
     ..drawRRect(
       box,
       Paint()
-        ..shader = ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
+        ..shader = RawGradient.linear(rect.topCenter, rect.bottomCenter, [
           hue.b.withValues(alpha: hue.b.a * strength),
           hue.a.withValues(alpha: hue.a.a * strength),
         ]),
@@ -413,7 +412,7 @@ void _glassCell(
         rect.top + rect.height * 0.6,
       ),
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           rect.topCenter,
           Offset(rect.center.dx, rect.top + rect.height * 0.6),
           [
@@ -470,14 +469,13 @@ class _HeatPainter extends CustomPainter {
     if (d.active case final a? when d.valueAt(a) != null) {
       final box = piece(a);
       final (hue, _) = _step(t, d.valueAt(a)!, lo, hi);
-      canvas
-        ..drawRRect(
-          box.inflate(5),
-          Paint()
-            ..color = hue.a.withValues(alpha: 0.35)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-        )
-        ..drawRRect(box.inflate(2.5), Paint()..color = t.charts.endRing);
+      paintSoftShadow(
+        canvas,
+        box.inflate(5),
+        color: hue.a.withValues(alpha: 0.35),
+        sigma: 4,
+      );
+      canvas.drawRRect(box.inflate(2.5), Paint()..color = t.charts.endRing);
       _glassCell(canvas, box, t, hue, 1);
     }
     _paintLabels(canvas, d, rowLabels, columnLabels, labels, scaler);

@@ -30,6 +30,9 @@
 - `testSelectBesideCombobox` presses the arrow at the end of a combobox too: its list opens, as on a press on its text.
 - `testSheetOverBar` in `sheet.dart`: on a phone a sheet and an action sheet cover the design system's navigation bar.
   They stand where they do without a bar, clear of the home indicator, with no line along the bottom of the screen.
+  While a finger drags one it stays as it is: the page doesn't show through it, and nothing on it disappears.
+- `whole_numbers.dart` with `testWholeNumbers`: a number field shows its whole number, with one, two and four digits, at
+  200 % text size too. A field as wide as its digits cuts them off when it leaves no room for the text cursor.
 - `field_height.dart` with `testFieldHeight`: a text field, a search field, a select, a tag input and a date field are as
   high as each other, with a button, a tag or a cross in them as without, at a finger's sizes as at a pointer's, at 200 %
   text size too. What lies in a field stands 4 px or more from its edge; `onEdge` names the fields in which it is joined
@@ -45,6 +48,8 @@
 
 - `DesignLabelCheck` and `DesignFaceInsetCheck` pass over a `CustomPaint` that draws nothing that shows, such as the one
   round the scale of a `RawRulerPicker` in ui_core 3.22.0: its box is no surface for the text in it.
+- The checks pass over what a render object lays out and doesn't paint, as its `paintsChild` says: a button that a
+  `RawToolbarOverflow` has no room for, say. They read it as if it were on the screen.
 
 ## 2.12.0
 

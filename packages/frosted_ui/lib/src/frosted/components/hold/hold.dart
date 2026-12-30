@@ -812,7 +812,7 @@ class FrostedTimeline extends StatelessWidget {
                                 child: SizedBox.square(
                                   dimension: dot,
                                   child: DecoratedBox(
-                                    decoration: ShapeDecoration(
+                                    decoration: RawShapeDecoration(
                                       shape: const CircleBorder(),
                                       gradient: (e.hue ?? t.hues.iris).band,
                                       shadows: [

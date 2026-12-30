@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawClipRRect;
 
 import 'icons/icons.dart';
 import 'parts/action_sheet.dart';
@@ -250,7 +251,7 @@ class _Question extends StatelessWidget {
     );
     return SizedBox(
       width: 300,
-      child: ClipRRect(
+      child: RawClipRRect(
         borderRadius: BorderRadius.circular(8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -349,7 +350,7 @@ class _Between extends StatelessWidget {
           ])
             Align(
               alignment: at,
-              child: ClipRRect(borderRadius: corners, child: cut),
+              child: RawClipRRect(borderRadius: corners, child: cut),
             ),
         ],
       ),

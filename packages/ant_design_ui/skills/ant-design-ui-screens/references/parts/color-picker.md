@@ -1,4 +1,4 @@
-# Color picker: `AntColorPicker`
+# Colour picker: `AntColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

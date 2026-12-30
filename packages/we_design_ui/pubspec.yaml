@@ -1,6 +1,6 @@
 name: we_design_ui
 description: >-
-  WeUI, the open-source design system of WeChat's mini programs, for Flutter: white rows on pale grey and one green
+  A design system for Flutter based on WeUI, that of WeChat's mini programs: white rows on pale grey and one green
   button. Not affiliated with or endorsed by Tencent.
 version: 1.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/weui/

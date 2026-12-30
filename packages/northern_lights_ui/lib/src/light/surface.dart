@@ -533,15 +533,13 @@ class RenderAuroraSurface extends RenderProxyBox {
     canvas.save();
     _keepOutside(canvas, sigma * 3 + _lift);
     if (program == null) {
-      canvas
-        ..drawRRect(
-          RRect.fromRectAndRadius(rect, Radius.circular(_corner)),
-          Paint()
-            ..color = Color.fromRGBO(0, 0, 0, a)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
-        )
-        ..restore();
-      return;
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectAndRadius(rect, Radius.circular(_corner)),
+        color: Color.fromRGBO(0, 0, 0, a),
+        sigma: sigma,
+      );
+      return canvas.restore();
     }
     // The one program draws it too: a browser would need seven others for a
     // blur, and build them while the first menu opens.
@@ -583,13 +581,12 @@ class RenderAuroraSurface extends RenderProxyBox {
     canvas.save();
     _keepOutside(canvas, _shadowReach);
     for (final shadow in shadows) {
-      canvas.drawRRect(
-        RawCornerBorder.outsetRRect(
-          box.shift(shadow.offset),
-          shadow.spreadRadius,
+      paintBoxShadow(
+        canvas,
+        RawCornerBorder.outsetRRect(box, shadow.spreadRadius),
+        shadow.copyWith(
+          color: shadow.color.withValues(alpha: shadow.color.a * shown),
         ),
-        shadow.toPaint()
-          ..color = shadow.color.withValues(alpha: shadow.color.a * shown),
       );
     }
     canvas.restore();

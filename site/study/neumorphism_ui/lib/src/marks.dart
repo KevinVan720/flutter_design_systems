@@ -472,7 +472,7 @@ class _Fades extends StatelessWidget {
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                  gradient: RawLinearGradient(
                     begin: top ? Alignment.topCenter : Alignment.bottomCenter,
                     end: top ? Alignment.bottomCenter : Alignment.topCenter,
                     colors: [ground, ground.withValues(alpha: 0)],

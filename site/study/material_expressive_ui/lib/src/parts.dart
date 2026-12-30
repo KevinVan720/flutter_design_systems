@@ -373,7 +373,7 @@ class _Lifted extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: ShapeDecoration(
+    decoration: RawShapeDecoration(
       color: context.colors.surfaceContainerHigh,
       shape: _round(20),
       shadows: [

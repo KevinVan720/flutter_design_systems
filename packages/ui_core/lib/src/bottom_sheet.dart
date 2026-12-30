@@ -20,6 +20,7 @@ import 'internal/range_cursor.dart';
 import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
 import 'internal/sheet_scroll.dart';
+import 'internal/taken_pointer.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'open_request.dart';
@@ -131,6 +132,8 @@ abstract interface class _SheetHost {
   Listenable get changes;
   ValueListenable<bool> get dragging;
   bool get canDrag;
+  // Whether the finger of a drag is being taken away.
+  bool get isTaken;
   void dragStart();
   void dragUpdate(double dy);
   void dragEnd(double velocity);
@@ -332,6 +335,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   final ValueNotifier<bool> _dragging = ValueNotifier(false);
   late final _SheetDrag _drag = _SheetDrag(this);
   late final _SheetHost _host = _RouteHost(this);
+  final TakenPointer _finger = TakenPointer();
   late final ScrollController _scroll = enableDrag
       ? SheetScrollController(_drag)
       : ScrollController();
@@ -626,6 +630,11 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     final s = _size!.value;
     final unit = _unit;
     final smallest = _min * unit;
+    // A call took the finger: nobody chose a size or closed it.
+    if (_finger.isTaken) {
+      _settle(_nearest(_from), 0, smallest, unit);
+      return;
+    }
     final slid = c.value < 1;
     double? to;
     if (velocity >= _fling) {
@@ -736,7 +745,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
             ? null
             : (d) => _dragEnd(d.primaryVelocity ?? 0),
         onVerticalDragCancel: dialog ? null : () => _dragEnd(0),
-        child: panel,
+        child: _finger.listen(panel),
       );
     }
     final sheet = _SheetScope(host: _host, isDialog: dialog, child: panel);
@@ -1200,6 +1209,9 @@ class _RouteHost implements _SheetHost {
   bool get canDrag => route.enableDrag && !route._dialog;
 
   @override
+  bool get isTaken => route._finger.isTaken;
+
+  @override
   void dragStart() => route._dragStart();
 
   @override
@@ -1558,7 +1570,9 @@ class _HandleDragState extends State<_HandleDrag> {
       MediaQuery.maybeGestureSettingsOf(context),
     );
     final pressed =
-        (_at - _from).abs() < slop && velocity.abs() < kMinFlingVelocity;
+        !widget.host.isTaken &&
+        (_at - _from).abs() < slop &&
+        velocity.abs() < kMinFlingVelocity;
     widget.host.dragEnd(pressed ? 0 : velocity);
     if (pressed) widget.onPressed();
   }

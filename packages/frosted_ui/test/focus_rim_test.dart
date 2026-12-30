@@ -283,7 +283,8 @@ void main() {
           expect(focused, lessThan(rest - .003), reason: 'rest $rest');
           expect(
             await clear(),
-            closeTo(restClear, .003),
+            // One step of 255.
+            closeTo(restClear, .009),
             reason: 'the lift stays close to the part',
           );
         } else {

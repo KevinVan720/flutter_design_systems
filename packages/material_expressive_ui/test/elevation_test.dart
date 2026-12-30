@@ -6,6 +6,7 @@ library;
 
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -98,6 +99,80 @@ void main() {
     final none = _RecordingCanvas();
     t.elevation.paintShadow(none, caster, 0, light: light);
     expect(none.paths, isEmpty);
+  });
+
+  // Without a blur: the first of a visit holds a page in a browser.
+  test('paintShapeShadow draws what paintShadow does', () async {
+    final elevation = ExpressiveThemeData.baseline(Brightness.light).elevation;
+    final light = ExpressiveShadowLight.overWindow(const Size(120, 120));
+    const box = Rect.fromLTWH(30, 24, 60, 44);
+    Future<List<int>> drawn(void Function(Canvas canvas) paint) async {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)
+        ..scale(2)
+        ..drawColor(const Color(0xFFFFFFFF), BlendMode.src);
+      paint(canvas);
+      final picture = recorder.endRecording();
+      final image = picture.toImageSync(240, 240);
+      final data = (await image.toByteData())!;
+      picture.dispose();
+      image.dispose();
+      return [for (var i = 1; i < data.lengthInBytes; i += 4) data.getUint8(i)];
+    }
+
+    for (final (name, shape) in const <(String, ShapeBorder)>[
+      (
+        'round corners',
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
+      ),
+      ('a pill', StadiumBorder()),
+      ('a circle', CircleBorder()),
+      (
+        'cut corners',
+        BeveledRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
+      ),
+      ('a star', StarBorder(points: 6, innerRadiusRatio: 0.7)),
+    ]) {
+      final path = shape.getOuterPath(box);
+      for (final dp in [1.0, 3.0, 12.0]) {
+        for (final clipUnder in [false, true]) {
+          final a = await drawn(
+            (canvas) => elevation.paintShadow(
+              canvas,
+              path,
+              dp,
+              light: light,
+              clipUnder: clipUnder,
+            ),
+          );
+          final b = await drawn(
+            (canvas) => elevation.paintShapeShadow(
+              canvas,
+              shape,
+              box,
+              dp,
+              light: light,
+              clipUnder: clipUnder,
+            ),
+          );
+          var most = 0;
+          for (var i = 0; i < a.length; i++) {
+            most = math.max(most, (a[i] - b[i]).abs());
+          }
+          // The engine's blur is off by itself, most round a small corner.
+          expect(most, lessThan(10), reason: '$name, $dp, $clipUnder');
+          // There is one at all.
+          expect(b.any((shade) => shade < 252), isTrue, reason: '$name, $dp');
+          final canvas = _RecordingCanvas();
+          elevation.paintShapeShadow(canvas, shape, box, dp, light: light);
+          expect(canvas.paths, isEmpty, reason: '$name, $dp');
+        }
+      }
+    }
   });
 
   testWidgets('a surface lights its shadow from its place in the window', (

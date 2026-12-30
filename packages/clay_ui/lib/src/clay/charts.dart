@@ -274,14 +274,14 @@ void _coil(
 
 /// Draws a small raised dot at [at], in the colour [ring].
 void _ball(Canvas canvas, ClayColors c, Offset at, Color ring, double r) {
+  paintSoftShadow(
+    canvas,
+    RRect.fromRectXY(Rect.fromCircle(center: at, radius: r + 1), r + 1, r + 1),
+    color: c.shadeOf(ring).withValues(alpha: 0.4),
+    sigma: r * 0.5,
+    offset: Offset(0, r * 0.35),
+  );
   canvas
-    ..drawCircle(
-      at + Offset(0, r * 0.35),
-      r + 1,
-      Paint()
-        ..color = c.shadeOf(ring).withValues(alpha: 0.4)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.5),
-    )
     ..drawCircle(at, r, Paint()..color = ring)
     ..drawCircle(at, r * 0.55, Paint()..color = c.risen);
 }

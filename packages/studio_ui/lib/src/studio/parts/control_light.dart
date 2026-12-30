@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawRadialGradient;
 
 import '../surface.dart';
 import '../theme.dart';
@@ -79,7 +80,7 @@ class StudioControlLamp extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(
+                gradient: RawRadialGradient(
                   colors: [
                     Color.lerp(
                       light,

@@ -1,4 +1,4 @@
-# Color picker
+# Colour picker
 
 A colour picker takes a colour and shows its hex code.
 

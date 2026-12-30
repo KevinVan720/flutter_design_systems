@@ -396,7 +396,8 @@ class _RunningTask extends StatelessWidget {
                     Expanded(child: words),
                   ],
                 ),
-          // The words of the two keys keep one size.
+          // The words of the two keys keep one size, and a narrow phone has room
+          // for each word whole.
           MediaQuery.withClampedTextScaling(
             maxScaleFactor: phone ? 1.3 : double.infinity,
             child: Row(
@@ -404,12 +405,14 @@ class _RunningTask extends StatelessWidget {
               children: [
                 Expanded(
                   child: LacquerButton.primary(
+                    style: phone ? _DeskKit.small : null,
                     onPressed: stop.$3,
                     child: Text(stop.$1),
                   ),
                 ),
                 Expanded(
                   child: LacquerButton(
+                    style: phone ? _DeskKit.small : null,
                     onPressed: choices.isEmpty ? null : pick,
                     child: Text(w.switchTask),
                   ),

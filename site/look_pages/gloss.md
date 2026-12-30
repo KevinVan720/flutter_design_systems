@@ -1,8 +1,18 @@
-Buttons stand up from the page and lists and fields are pressed into it, so people see at once what can be used. It suits apps with one clear action on a page and values that are good to look at: a tracker, a player, a recipe book.
+Buttons stand up from the page, and lists and fields are pressed into it. It suits an app with one main button on a page and a few values to show, such as a tracker, a player or a recipe book.
+
+## Build an app
+
+`GlossApp` takes the place of `MaterialApp`; for a router there is `GlossApp.router`. To keep your `MaterialApp`, put a `GlossHost` in its `builder:`.
+
+`GlossAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a sidebar from 1024. Each of them keeps the pages that were opened from it; for go_router's `StatefulShellRoute` use `GlossAppShell.router`.
+
+Each page is a `GlossScreen`: a top bar, the content, at most 1080 wide, and a `footer` for its main action. Rows go in a `GlossWell`, one object goes in a `GlossCard`.
+
+A swipe on a `GlossSwipeRow` shows its actions, but nothing tells people with a mouse that it does. Give the row a `GlossMenu` with the same ones.
 
 ## Change the colours
 
-Jade is the default. For your own accent colour, make both themes from it; `finish` tints the page and the panels as well. Success stays green whatever the accent colour is.
+Jade green is the default. `gel` is the accent colour, and `finish` tints the page and the panels as well. Success stays green whatever the accent colour is.
 
 ```dart
 GlossApp(
@@ -24,12 +34,12 @@ GlossApp(
 | `glaze` | How glossy buttons are: `GlossGlaze.glossy`, `candy`, `satin` or `matte`. |
 | `pageTexture` | The page: `GlossPageTexture.plain`, `brushed`, `linen`, `pinstripes()`, or a picture with `decoration()`. |
 | `wellDepth` | How deep lists and fields are pressed in. |
-| `shapeScheme` | The corners. |
+| `shapeScheme` | How round the corners are. |
 | `density` | How tall controls are. |
 | `typeface`, `glyphs` | Your own typeface and icons. |
-| `motion` | How things move. `GlossMotion.none` turns it off. |
+| `motion` | The animations. `GlossMotion.none` turns them off. |
 
-Every component also has a `style`, for one of them or, from the theme, for all of its kind:
+A component's `style` changes only that component. In the theme, a style changes all components of its kind:
 
 ```dart
 GlossButton(
@@ -39,21 +49,13 @@ GlossButton(
 )
 ```
 
-To change more, copy a component into your app and import `package:gloss_ui/gloss_parts.dart`, which has what it is drawn with.
-
-## Build an app
-
-`GlossAppShell` shows an app's main pages in a bar at the bottom of a phone, in a rail from 600 wide and in a sidebar from 1024. Each keeps its own pages; for go_router's `StatefulShellRoute` use `GlossAppShell.router`.
-
-Each page is a `GlossScreen`: a top bar, the content, at most 1080 wide, and a `footer` for its main action. Rows go in a `GlossWell`, one object goes in a `GlossCard`.
-
-A swipe on a `GlossSwipeRow` shows its actions, but nothing tells people with a mouse that it does. Give the row a `GlossMenu` with the same ones.
+To change more, copy a component's source into your app. What it is drawn with is in `package:gloss_ui/gloss_parts.dart`.
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core, which the package exports.
 - Give an icon button a `tooltip` and other controls without text a `semanticLabel`.
-- A focused control lights up instead of having an outline. Tab and the arrow keys reach all of them, and F6 moves between the navigation and the page.
+- A focused control lights up instead of having an outline. F6 moves between the navigation and the page.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
 
 In a widget test that draws text, load the fonts first: `setUpAll(glossLoadFonts)`.

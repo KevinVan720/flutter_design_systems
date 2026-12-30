@@ -637,7 +637,13 @@ class _BodyPainter extends CustomPainter {
       Offset.zero & size,
       textDirection: textDirection,
     );
-    elevation.paintShadow(canvas, path, elevationDp);
+    elevation.paintShapeShadow(
+      canvas,
+      shape,
+      Offset.zero & size,
+      elevationDp,
+      textDirection: textDirection,
+    );
     canvas.drawPath(path, Paint()..color = color);
     shape.paint(canvas, Offset.zero & size, textDirection: textDirection);
   }

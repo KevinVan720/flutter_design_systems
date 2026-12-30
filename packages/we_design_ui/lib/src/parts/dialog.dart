@@ -61,7 +61,7 @@ class WeDialog extends StatelessWidget {
       child: WeOpening(
         animation: _DialogScope.maybeOf(context),
         face: face,
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius:
               face.corners ?? BorderRadius.circular(part.corners.dialog),
           child: RawScrollingBody(

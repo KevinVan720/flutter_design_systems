@@ -1,10 +1,10 @@
 // The rows of every open list: what is marked as it opens with a press, after
 // an arrow key and under the pointer.
+import 'package:ant_design_ui/ant_design_ui.dart';
+import 'package:ant_design_ui/src/parts/dropdown.dart' show AntRow;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ant_design_ui/ant_design_ui.dart';
-import 'package:ant_design_ui/src/parts/dropdown.dart' show AntRow;
 
 import 'support.dart';
 

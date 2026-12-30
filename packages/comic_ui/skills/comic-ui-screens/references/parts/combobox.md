@@ -15,19 +15,19 @@ A combobox is a field that suggests matching items from a list as people type.
 `ComicCombobox<T>(…)`
 
 - `required List<T> options`: The three city suggestions.
-- `String Function(T)? displayStringForOption`: An option's words in the field and in the list; `toString` when absent.
+- `String Function(T)? displayStringForOption`: The text of an option; its `toString` when null.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
 - `String? labelText`: Names the field.
-- `String? hintText`: Shown while it is empty.
-- `String? helperText`: The help text under it.
-- `String? errorText`: What is wrong, under the field, as a text field shows it: its field takes the danger ink and says it is invalid.
-- `String? initialValue`: Its starting text; the text of one of `options` start it on that option, taken.
-- `int maxOptions = 6`: How many matches typed words show at most.
-- `bool Function(T)? isOptionEnabled`: Whether an option can be taken; null: all can.
+- `String? hintText`: A hint while it is empty.
+- `String? helperText`: A text below the field.
+- `String? errorText`: The error text under it; null when there is no error.
+- `String? initialValue`: The text at the start.
+- `int maxOptions = 6`: The most options to show for a typed text.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; all can when null.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `RawOptionSearch<T>? search`: Finds the options for the typed words in place of matching `options`: ui_core's `RawCombobox.search`.
-- `Duration? debounceDuration`: How long typing rests before `search` runs: one search a pause, not one a letter.
+- `RawOptionSearch<T>? search`: Finds the options for the typed text, instead of `options`.
+- `Duration? debounceDuration`: How long the user must stop typing before `search` runs; null searches after every change.
 
 ## Find a city
 

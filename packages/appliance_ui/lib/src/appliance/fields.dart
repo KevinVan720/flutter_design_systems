@@ -15,82 +15,13 @@ import 'material.dart';
 import 'select.dart' show ApplianceSelect;
 import 'shared/corners.dart';
 import 'shared/field_frame.dart';
+import 'shared/field_key.dart';
 import 'shared/slot.dart';
 import 'shared/window.dart';
 import 'text_field.dart';
 import 'theme.dart';
 import 'shared/field_text.dart';
 import 'text_selection.dart';
-
-/// A small button in a text field, as to clear it.
-class _WellKey extends StatelessWidget {
-  const _WellKey({
-    this.style,
-    required this.icon,
-    required this.semanticLabel,
-    required this.onPressed,
-    this.latched = false,
-  });
-
-  // The field's style: its `tapTargetSize` raises the key's target.
-  final ApplianceStyle? style;
-  final Widget icon;
-  final String semanticLabel;
-  final VoidCallback? onPressed;
-  final bool latched;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ApplianceTheme.of(context).colors;
-    return RawButton(
-      onPressed: onPressed,
-      semanticLabel: semanticLabel,
-      excludeSemantics: true,
-      // A latched key (the eye, revealing) is a button that is selected.
-      semanticSelected: latched ? true : null,
-      builder: (context, states, _) {
-        final down = latched || states.contains(WidgetState.pressed);
-        final disabled = states.contains(WidgetState.disabled);
-        final face =
-            (down
-                    ? ApplianceSurfaceDecoration.keyDown(
-                        c,
-                        radius: ApplianceTheme.of(context).radiusSmallKey,
-                      )
-                    : ApplianceSurfaceDecoration.key(
-                        c,
-                        radius: ApplianceTheme.of(context).radiusSmallKey,
-                      ))
-                .copyWith(
-                  lift: disabled ? 0.3 : null,
-                  foreground: disabled ? c.textDisabled : c.textMuted,
-                  focus: states.contains(WidgetState.focused)
-                      ? c.focus
-                      : c.focus.withValues(alpha: 0),
-                );
-        return applianceTapTarget(
-          context,
-          RawStyleOf([
-            style,
-            ApplianceTheme.of(context).textFieldStyle,
-          ], states),
-          child: SizedBox.square(
-            dimension: 28,
-            child: AnimatedApplianceSurface(
-              decoration: face,
-              child: Center(
-                child: IconTheme.merge(
-                  data: IconThemeData(size: 16, color: face.foreground),
-                  child: icon,
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
 
 /// A search field, with an icon and a button to clear it. Use [onSubmitted] to
 /// search on Enter, or [onChanged] to search while the user types.
@@ -213,7 +144,7 @@ class _ApplianceSearchFieldState extends State<ApplianceSearchField> {
     leading: ApplianceTheme.of(context).glyphs.build(context, RawGlyph.search),
     trailing: _controller.text.isEmpty || !widget.enabled
         ? null
-        : _WellKey(
+        : ApplianceFieldKey(
             style: widget.style,
             icon: ApplianceTheme.of(context).glyphs
                 .build(context, RawGlyph.clear),
@@ -332,7 +263,7 @@ class AppliancePasswordField extends StatelessWidget {
       onSubmitted: onSubmitted,
       enabled: enabled,
       style: style,
-      trailing: _WellKey(
+      trailing: ApplianceFieldKey(
         style: style,
         icon: ApplianceTheme.of(context).glyphs.build(
           context,

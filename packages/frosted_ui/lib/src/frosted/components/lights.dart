@@ -1,7 +1,6 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawGradient, paintSoftShadow;
 
 import '../chrome_metrics.dart';
 import '../theme.dart';
@@ -148,13 +147,13 @@ class FrostedLightPainter extends CustomPainter {
       final fromRight = w.fromEnd != (textDirection == TextDirection.rtl);
       final left = fromRight ? size.width - w.x - w.diameter : w.x;
       final rect = Rect.fromLTWH(left, top + w.y, w.diameter, w.diameter);
-      canvas.drawOval(
-        rect,
-        Paint()
-          ..color = colors[i].withValues(
-            alpha: colors[i].a * w.opacity * lights.strength,
-          )
-          ..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, blur),
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectXY(rect, w.diameter / 2, w.diameter / 2),
+        color: colors[i].withValues(
+          alpha: colors[i].a * w.opacity * lights.strength,
+        ),
+        sigma: blur,
       );
     }
     const keep = Color(0xFFFFFFFF), gone = Color(0x00FFFFFF);
@@ -162,7 +161,7 @@ class FrostedLightPainter extends CustomPainter {
       field,
       Paint()
         ..blendMode = BlendMode.dstIn
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           field.topCenter,
           field.bottomCenter,
           const [keep, keep, gone],

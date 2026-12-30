@@ -1,4 +1,4 @@
-# Color picker: `CivicColorPicker`
+# Colour picker: `CivicColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

@@ -266,7 +266,7 @@ class _Channel extends CustomPainter {
       c,
       light: (const Offset(-2, -2), 5),
       dark: (const Offset(2, 2), 5),
-      surface: LinearGradient(colors: [face, face])
+      surface: RawLinearGradient(colors: [face, face])
           .createShader(channel.getBounds()),
       flat: flat,
       elevation: elevation.copyWith(

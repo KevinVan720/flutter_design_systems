@@ -577,7 +577,8 @@ class HologramSheet extends StatelessWidget {
   /// content then moves the sheet.
   final ScrollController? scrollController;
 
-  /// The animation in which its light comes up from the bottom.
+  /// The animation in which its light builds up, as a dialog in the middle of a
+  /// wide window. At the bottom the whole sheet moves, and this has no effect.
   final Animation<double>? animation;
 
   /// Its style, over [HologramThemeData.sheetStyle].
@@ -598,7 +599,7 @@ class HologramSheet extends StatelessWidget {
     return _SheetLight(
       edge: dialog ? null : AxisDirection.down,
       look: look,
-      animation: animation,
+      animation: dialog ? animation : null,
       child: SafeArea(
         top: false,
         child: RawScrollingBody(
@@ -928,7 +929,8 @@ class HologramActionSheet extends StatelessWidget {
   /// language.
   final Widget? cancelLabel;
 
-  /// The animation in which its light comes up.
+  /// The animation in which its light builds up, as a dialog in the middle of a
+  /// wide window. At the bottom the whole sheet moves, and this has no effect.
   final Animation<double>? animation;
 
   /// Its style, over [HologramThemeData.actionSheetStyle].
@@ -945,11 +947,12 @@ class HologramActionSheet extends StatelessWidget {
     final look = RawStyleOf([style, theme.actionSheetStyle], const {});
     final heading = title;
     final says = message;
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     return SafeArea(
       top: false,
       // Its own margin, or the home bar's room where that is more; round a dialog
       // the route leaves the room.
-      minimum: EdgeInsets.all(RawBottomSheetRoute.isDialogOf(context) ? 0 : 12),
+      minimum: EdgeInsets.all(dialog ? 0 : 12),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         // More actions than fit scroll under the title.
@@ -958,7 +961,9 @@ class HologramActionSheet extends StatelessWidget {
           color: look.sideColor,
           effects: look.effects,
           radius: hologramRadiusOf(look, hologramRounder(theme.panelRadius, 2)),
-          build: animation,
+          // Never null at the bottom, so that the actions keep their state as the
+          // window's width changes.
+          build: dialog ? animation : kAlwaysCompleteAnimation,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: RawScrollingBody(

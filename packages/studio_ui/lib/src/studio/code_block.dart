@@ -136,7 +136,7 @@ class StudioCodeBlock extends StatelessWidget {
         ),
         child: StudioGroundScope(
           ground: StudioGround.glass,
-          child: ClipRRect(
+          child: RawClipRRect(
             borderRadius:
                 glass.borderRadius ?? BorderRadius.circular(glass.radius),
             child: Column(
