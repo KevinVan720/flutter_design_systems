@@ -339,13 +339,10 @@ void wePaintShadows(
   }
   for (final shadow in shadows) {
     final color = shadow.color;
-    canvas.drawRRect(switch (shadow.spreadRadius) {
-      >= 0 && final out => RawCornerBorder.outsetRRect(
-        box.shift(shadow.offset),
-        out,
-      ),
-      final further => box.shift(shadow.offset).inflate(further),
-    }, shadow.toPaint()..color = color.withValues(alpha: color.a * shown));
+    paintBoxShadow(canvas, switch (shadow.spreadRadius) {
+      >= 0 && final out => RawCornerBorder.outsetRRect(box, out),
+      final further => box.inflate(further),
+    }, shadow.copyWith(color: color.withValues(alpha: color.a * shown)));
   }
   if (isClear) canvas.restore();
 }

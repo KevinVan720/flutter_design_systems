@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawBoxDecoration;
 
 import '../surface/face.dart';
 import '../surface/surface.dart';
@@ -186,7 +187,7 @@ class WeSliverListGroup extends StatelessWidget {
     return look.shadows == null
         ? ruled
         : DecoratedSliver(
-            decoration: BoxDecoration(
+            decoration: RawBoxDecoration(
               boxShadow: look.shadows,
               borderRadius: look.corners,
             ),
