@@ -221,40 +221,14 @@ class MinimalMenu extends StatefulWidget {
     required WidgetBuilder builder,
     double width = _MenuMetrics.width,
     MinimalStyle? style,
-  }) {
-    final navigator = Navigator.of(context, rootNavigator: true);
-    // The route mounts on the ROOT navigator, which may sit above a host
-    // that knows nothing of Minimal; carry the inherited themes across,
-    // as showDialog and showModalBottomSheet do. The card itself is built
-    // inside them too, so its surface and its content read one scope.
-    final themes = InheritedTheme.capture(from: context, to: navigator.context);
-    // Closed, the keys go back where they were: the control that opened it.
-    final returnTo = FocusManager.instance.primaryFocus;
-    // From a control in a popover (a select in a filter popover), the popover
-    // stays open under it.
-    return RawPopover.stayOpenWhile(
-      context,
-      navigator.push<T>(
-        _PopoverRoute<T>(
-          anchor: anchor,
-          label: semanticLabel,
-          dismissLabel:
-              '${MinimalLocalizations.of(context).dismiss} $semanticLabel',
-          width: width,
-          duration: MinimalMotion.of(context).fast,
-          themes: themes,
-          builder: builder,
-          style: style,
-        ),
-      ),
-    ).whenComplete(() {
-      if (returnTo != null &&
-          (returnTo.context?.mounted ?? false) &&
-          returnTo.canRequestFocus) {
-        returnTo.requestFocus();
-      }
-    });
-  }
+  }) => minimalPopover(
+    context,
+    anchor: anchor,
+    semanticLabel: semanticLabel,
+    builder: builder,
+    width: width,
+    style: style,
+  );
 
   @override
   State<MinimalMenu> createState() => _MinimalMenuState();
@@ -625,6 +599,53 @@ abstract final class _MenuMetrics {
 /// The popover's route: a transparent, dismissible barrier and the card
 /// laid out against the control that opened it. Minimal motion is a fade,
 /// never a scale.
+/// [MinimalMenu.popover]; with [isWhole] the card has the window's whole height
+/// where neither side of the control holds it, and lies over the control as far
+/// as it must: a picker's buttons stay on the screen. Not exported.
+Future<T?> minimalPopover<T>(
+  BuildContext context, {
+  required Rect anchor,
+  required String semanticLabel,
+  required WidgetBuilder builder,
+  double width = _MenuMetrics.width,
+  MinimalStyle? style,
+  bool isWhole = false,
+}) {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  // The route mounts on the ROOT navigator, which may sit above a host
+  // that knows nothing of Minimal; carry the inherited themes across,
+  // as showDialog and showModalBottomSheet do. The card itself is built
+  // inside them too, so its surface and its content read one scope.
+  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  // Closed, the keys go back where they were: the control that opened it.
+  final returnTo = FocusManager.instance.primaryFocus;
+  // From a control in a popover (a select in a filter popover), the popover
+  // stays open under it.
+  return RawPopover.stayOpenWhile(
+    context,
+    navigator.push<T>(
+      _PopoverRoute<T>(
+        anchor: anchor,
+        label: semanticLabel,
+        dismissLabel:
+            '${MinimalLocalizations.of(context).dismiss} $semanticLabel',
+        width: width,
+        duration: MinimalMotion.of(context).fast,
+        themes: themes,
+        builder: builder,
+        style: style,
+        isWhole: isWhole,
+      ),
+    ),
+  ).whenComplete(() {
+    if (returnTo != null &&
+        (returnTo.context?.mounted ?? false) &&
+        returnTo.canRequestFocus) {
+      returnTo.requestFocus();
+    }
+  });
+}
+
 class _PopoverRoute<T> extends PopupRoute<T> {
   _PopoverRoute({
     required this.anchor,
@@ -635,6 +656,7 @@ class _PopoverRoute<T> extends PopupRoute<T> {
     required this.themes,
     required this.builder,
     this.style,
+    this.isWhole = false,
   });
 
   final Rect anchor;
@@ -647,6 +669,7 @@ class _PopoverRoute<T> extends PopupRoute<T> {
   final CapturedThemes themes;
   final WidgetBuilder builder;
   final MinimalStyle? style;
+  final bool isWhole;
 
   @override
   Color? get barrierColor => null;
@@ -677,6 +700,8 @@ class _PopoverRoute<T> extends PopupRoute<T> {
           anchor: anchor,
           width: width,
           direction: Directionality.of(context),
+          // What is typed stays in view over an on-screen keyboard.
+          isWhole: isWhole && m.viewInsets.bottom == 0,
           safe: EdgeInsets.fromLTRB(
             m.padding.left,
             m.padding.top,
@@ -752,12 +777,14 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
     required this.anchor,
     required this.width,
     required this.direction,
+    required this.isWhole,
     required this.safe,
   });
 
   final Rect anchor;
   final double width;
   final TextDirection direction;
+  final bool isWhole;
   final EdgeInsets safe;
 
   double _top() => safe.top + _MenuMetrics.edge;
@@ -776,7 +803,9 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
     final whole = math.max(0.0, _bottom(size) - _top());
     return BoxConstraints(
       maxWidth: math.max(0, w),
-      maxHeight: room.clamp(math.min(MinimalChromeMetrics.row, whole), whole),
+      maxHeight: isWhole
+          ? whole
+          : room.clamp(math.min(MinimalChromeMetrics.row, whole), whole),
     );
   }
 
@@ -809,6 +838,7 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
       anchor != old.anchor ||
       width != old.width ||
       direction != old.direction ||
+      isWhole != old.isWhole ||
       safe != old.safe;
 }
 

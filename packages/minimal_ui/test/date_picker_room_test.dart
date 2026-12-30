@@ -72,6 +72,31 @@ Future<Rect> _open(WidgetTester tester, String kind, double above) async {
 }
 
 void main() {
+  testWidgets('in a low window a date with a time keeps its buttons in view', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 620);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _host(
+        250,
+        MinimalDateTimePicker(
+          labelText: 'Call at',
+          value: DateTime(2026, 11, 20, 9),
+          firstDate: DateTime(2026),
+          lastDate: DateTime(2027, 12, 31),
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(MinimalIconButton));
+    await tester.pumpAndSettle();
+    expect(find.text('OK').hitTestable(), findsOneWidget);
+    expect(tester.getRect(find.text('OK')).bottom, lessThan(620 - 8));
+  });
+
   for (final kind in _pickers.keys) {
     for (final above in [300.0, 350.0, 400.0, 450.0, 500.0, 550.0, 600.0]) {
       testWidgets("a $kind field ${above.round()} down: its whole calendar "

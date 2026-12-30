@@ -5,6 +5,8 @@
 - In an `ExpressiveBoard` the focus ring round a column's first card is whole; the cards' list cut a pixel of it. The
   place that opens for a card has the card's shape, also where a style gives it one.
 - The focus ring keeps its distance along a cut corner, as it does round a round one.
+- In a low window what an `ExpressiveDateTimePicker` opens stays whole, over its field where it has to. It shrank and
+  scrolled, and Cancel and OK were cut off.
 
 ## 5.6.2
 
