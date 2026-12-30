@@ -1,6 +1,6 @@
 # one_design_ui
 
-A design system for Flutter after One UI 9, made for one hand: large titles above, white groups within reach of the
+A design system for Flutter based on One UI 9, made for one hand: large titles above, white groups within reach of the
 thumb. A page starts with its title in an empty upper third, so that what people press is lower down. It suits an app
 for a large phone, such as settings, health or a gallery.
 
@@ -13,9 +13,9 @@ for a large phone, such as settings, health or a gallery.
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/phone_dark.webp" width="26%" alt="One UI on a 402 × 874 phone in dark mode: the week's total alone in the upper third, the days as bars under it, and a floating bar.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui) · [API reference](https://pub.dev/documentation/one_design_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui/) · [Try the sample app](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui) · [API reference](https://pub.dev/documentation/one_design_ui/latest/)
 
-[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui), a sample app, in light and dark mode:
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui), a sample app for planning a team's work, in light and dark mode:
 
 <p>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
@@ -34,7 +34,7 @@ for a large phone, such as settings, health or a gallery.
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
 </p>
 
-An independent design system for Flutter after One UI 9, not affiliated with or endorsed by Samsung. It has none of
+Not affiliated with or endorsed by Samsung. It has none of
 Samsung's artwork, icons or typefaces.
 
 ## Install
@@ -43,7 +43,8 @@ Samsung's artwork, icons or typefaces.
 flutter pub add one_design_ui
 ```
 
-For a coding agent, the package has a skill: `dart run skills@ get --skill one-design-ui-screens` puts it in your app.
+For a coding agent there is a [skill](https://pub.dev/packages/skills), instructions that it reads:
+`dart run skills@ get --skill one-design-ui-screens`
 
 ## A first app
 
@@ -66,25 +67,31 @@ void main() => runApp(
 );
 ```
 
-`OneApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
-`WidgetsApp`, put a `OneHost` in the `builder:`.
+`OneApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:
+
+```dart
+MaterialApp(
+  builder: (context, child) => OneHost(child: child!),
+  home: const Placeholder(),
+)
+```
 
 ## Components
 
 | Group | Components |
 |---|---|
 | Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
-| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, colour picker, form field |
 | Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
-| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list (stays at its end), arriving text (text that streams in), code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
 | Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
-| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark (the state of a task), swap (one thing changes into another), meter |
 | Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
 ## Documentation
 
-- [One UI's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui/): its colours, what else can be changed, and how to build an
-  app with it.
+- [One UI's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui/): how to change its colours and shapes, and build
+  an app with it.
 - [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
 - [API reference](https://pub.dev/documentation/one_design_ui/latest/)
 

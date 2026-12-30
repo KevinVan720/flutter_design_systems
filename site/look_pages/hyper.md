@@ -1,4 +1,4 @@
-A button grows into its menu, and over a picture cards and bars turn to clear glass. It suits an app that people open many times a day, such as weather, music or notes, on phones, tablets and desktops.
+A button grows into its menu, and over a picture cards and bars turn to clear glass. It suits an app that people open many times a day, such as weather, music or notes.
 
 ## A page with a large title
 

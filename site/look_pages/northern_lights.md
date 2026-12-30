@@ -1,4 +1,4 @@
-The colours come in patches with dark between them, so no two edges are alike. It suits an app that people work in for a while, such as a planner, an editor or a tool for developers.
+The light has several colours, with dark gaps between them. It suits an app that people work in for a while, such as a planner, an editor or a tool for developers.
 
 ## The colours of the light
 

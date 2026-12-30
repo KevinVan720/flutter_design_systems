@@ -1,4 +1,4 @@
-# Color picker: `GlossColorPicker`
+# Colour picker: `GlossColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

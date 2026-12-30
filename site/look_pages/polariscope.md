@@ -1,4 +1,4 @@
-The colours are those of plastic between two polarising filters, and labels stay plain on the clear middle. It suits an app to play with, such as music, a puzzle or an exhibition.
+You see such colours in clear plastic between two polarising filters. Labels are on the clear middle, where they are easy to read. It suits an app to play with, such as music, a puzzle or an exhibition.
 
 ## Change the bands
 

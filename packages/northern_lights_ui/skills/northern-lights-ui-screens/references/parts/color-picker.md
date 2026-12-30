@@ -1,4 +1,4 @@
-# Color picker: `AuroraColorPicker`
+# Colour picker: `AuroraColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

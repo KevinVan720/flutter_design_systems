@@ -1,8 +1,7 @@
 # material_expressive_ui
 
-Google's Material 3 Expressive for Flutter: large round shapes, heavy text and buttons that change shape when pressed.
-Size and shape say what matters most, and the rest of a page stays plain Material. It suits an Android app, or any app
-that should feel lively.
+A design system for Flutter based on Google's Material 3 Expressive: large shapes, heavy text and buttons that change
+shape when pressed. Size and shape say what matters most. It suits an Android app, or any app that should feel lively.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_light.webp" width="71.9%" alt="Material 3 Expressive on a 1024 × 768 desktop in light mode: the running timer in a scalloped pink shape beside questions from agents.">
@@ -13,9 +12,9 @@ that should feel lively.
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_dark.webp" width="26%" alt="Material 3 Expressive on a 402 × 874 phone in dark mode: the running timer in a large scalloped shape over Switch task and Stop.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive) · [API reference](https://pub.dev/documentation/material_expressive_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/) · [Try the sample app](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive) · [API reference](https://pub.dev/documentation/material_expressive_ui/latest/)
 
-[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive), a sample app, in light and dark mode:
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive), a sample app for planning a team's work, in light and dark mode:
 
 <p>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
@@ -34,8 +33,7 @@ that should feel lively.
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
 </p>
 
-An independent implementation of Google's Material 3 Expressive for Flutter, after Android's Jetpack Compose, not
-affiliated with or endorsed by Google.
+The code follows Android's Jetpack Compose. Not affiliated with or endorsed by Google.
 
 ## Install
 
@@ -43,7 +41,8 @@ affiliated with or endorsed by Google.
 flutter pub add material_expressive_ui
 ```
 
-For a coding agent, the package has a skill: `dart run skills@ get --skill material-expressive-ui-screens` puts it in your app.
+For a coding agent there is a [skill](https://pub.dev/packages/skills), instructions that it reads:
+`dart run skills@ get --skill material-expressive-ui-screens`
 
 ## A first app
 
@@ -60,27 +59,34 @@ void main() => runApp(
 );
 ```
 
-`ExpressiveApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
-`WidgetsApp`, put an `ExpressiveHost` in the `builder:`.
+`ExpressiveApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your
+`MaterialApp`:
+
+```dart
+MaterialApp(
+  builder: (context, child) => ExpressiveHost(child: child!),
+  home: const Placeholder(),
+)
+```
 
 ## Components
 
 | Group | Components |
 |---|---|
 | Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
-| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, colour picker, form field |
 | Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
-| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list (stays at its end), arriving text (text that streams in), code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
 | Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
-| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark (the state of a task), swap (one thing changes into another), meter |
 | Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
 It also has 35 shapes in `ExpressiveMaterialShape`, and the icons of `ExpressiveSymbols`.
 
 ## Documentation
 
-- [Material 3 Expressive's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/): its colours, what else can be changed, and how to build an
-  app with it.
+- [Material 3 Expressive's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/): how to change its colours and shapes, and build
+  an app with it.
 - [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
 - [API reference](https://pub.dev/documentation/material_expressive_ui/latest/)
 

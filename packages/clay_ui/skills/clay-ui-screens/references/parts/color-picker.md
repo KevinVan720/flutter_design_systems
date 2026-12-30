@@ -1,4 +1,4 @@
-# Color picker: `ClayColorPicker`
+# Colour picker: `ClayColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

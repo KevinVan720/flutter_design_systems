@@ -1,4 +1,4 @@
-# Color picker: `SketchColorPicker`
+# Colour picker: `SketchColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

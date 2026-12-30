@@ -1,4 +1,4 @@
-Colour is kept for what people make and for the one button that a page is for. It suits an app in which people create or manage things, such as an editor or a library of pictures.
+Only the main button and what people make have colour. It suits an app in which people create or manage things, such as an editor or a library of pictures.
 
 ## Choose the button
 
