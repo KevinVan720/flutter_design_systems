@@ -183,23 +183,27 @@ class NothingStepProgress extends StatelessWidget {
       ),
       child: SizedBox.square(
         dimension: _size,
-        child: Center(
-          child: done
-              ? NothingIcon(
-                  NothingIcons.check,
-                  size: 14,
-                  weight: 2,
-                  applyTextScaling: false,
-                  color: part.iconInk(c.ink),
-                )
-              : Text(
-                  number,
-                  textScaler: TextScaler.noScaling,
-                  style: part.type.caption.copyWith(
-                    color: here ? c.onMain : c.inkMuted,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+        child: NothingTurn(
+          part: part,
+          on: here,
+          builder: (context, part, here) => Center(
+            child: done
+                ? NothingIcon(
+                    NothingIcons.check,
+                    size: 14,
+                    weight: 2,
+                    applyTextScaling: false,
+                    color: part.iconInk(c.ink),
+                  )
+                : Text(
+                    number,
+                    textScaler: TextScaler.noScaling,
+                    style: part.type.caption.copyWith(
+                      color: here ? c.onMain : part.quietInk,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
-                ),
+          ),
         ),
       ),
     );

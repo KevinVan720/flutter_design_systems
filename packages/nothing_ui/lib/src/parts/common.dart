@@ -408,17 +408,27 @@ class _NothingTurnState extends State<NothingTurn>
   late bool _on = widget.on;
   NothingColors? _colors;
 
-  // How much of the way the ground has gone when it is as far from one ink as
-  // from the other: contrast is counted in light, so nearer to the dark end.
-  double get _middle => switch ((widget.part.colors.isDark, widget.on)) {
-    (false, true) => 0.53,
-    (false, false) => 0.47,
-    (true, true) => 0.33,
-    (true, false) => 0.67,
-  };
+  // Whether the ink of now reads better than the one before on the ground as it
+  // is by now.
+  bool get _turned {
+    final c = widget.part.colors;
+    final bare = c.main.withValues(alpha: 0);
+    final (a, b, onA, onB) = widget.on
+        ? (c.ink, c.onMain, bare, c.main)
+        : (c.onMain, c.ink, c.main, bare);
+    return b ==
+        RawPalette.lerpForeground(
+          a,
+          b,
+          _clock!.value,
+          onA: onA,
+          onB: onB,
+          page: c.card,
+        );
+  }
 
   void _tick() {
-    if (_on != widget.on && _clock!.value >= _middle || _clock!.isCompleted) {
+    if (_on != widget.on && _turned || _clock!.isCompleted) {
       setState(() => _on = widget.on);
     }
   }
