@@ -111,7 +111,8 @@ class _Chevron extends StatelessWidget {
   }
 }
 
-/// A small key with a glyph: a calendar's month keys, a time's up and down.
+/// A small key with a glyph: a calendar's month keys, a time's up and down. It
+/// has the shape and the colours a theme gives its icon buttons.
 class _SmallKey extends StatelessWidget {
   const _SmallKey({
     required this.semanticLabel,
@@ -131,22 +132,24 @@ class _SmallKey extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ApplianceTheme.of(context).colors;
+    final theme = ApplianceTheme.of(context);
     return RawButton(
       onPressed: onPressed,
       semanticLabel: semanticLabel,
       excludeSemantics: true,
       builder: (context, states, _) {
-        final face = applianceKeyDecoration(
-          c,
-          down: states.contains(WidgetState.pressed),
-          disabled: onPressed == null,
-          focused: states.contains(WidgetState.focused),
-          radius: ApplianceTheme.of(context).radiusSmallKey,
+        final face = RawStyleOf([theme.iconButtonStyle], states).on(
+          applianceKeyDecoration(
+            theme.colors,
+            down: states.contains(WidgetState.pressed),
+            disabled: onPressed == null,
+            focused: states.contains(WidgetState.focused),
+            radius: theme.radiusSmallKey,
+          ),
         );
         return applianceTapTarget(
           context,
-          RawStyleOf([style, ApplianceTheme.of(context).calendarStyle], states),
+          RawStyleOf([style, theme.calendarStyle], states),
           child: SizedBox.square(
             dimension: size,
             child: AnimatedApplianceSurface(
