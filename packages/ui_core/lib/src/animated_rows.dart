@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
 import 'motion.dart';
 
 /// Builds the row of [item] in a [RawAnimatedRows].
@@ -522,7 +523,8 @@ class _RowsBox extends MultiChildRenderObjectWidget {
 class _RenderRows extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _RowSlotData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _RowSlotData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _RowSlotData>
+    implements RawPaintsNothing {
   _RenderRows({
     required this._order,
     required this.opened,

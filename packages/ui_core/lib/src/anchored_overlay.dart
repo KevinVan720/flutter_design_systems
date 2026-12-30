@@ -29,6 +29,7 @@ import 'internal/focus_visible.dart';
 import 'internal/held_key.dart';
 import 'internal/kept_clear.dart';
 import 'internal/placement.dart';
+import 'internal/flutter_portal.dart';
 import 'internal/quiet_focus.dart';
 import 'internal/row_actions.dart';
 import 'internal/surface_focus.dart';
@@ -2148,112 +2149,114 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     final around = Focus.maybeOf(context, scopeOk: true);
     return Semantics(
       container: _apart,
-      child: RawMenuAnchor(
-        controller: _controller,
-        consumeOutsideTaps: _consumesTaps,
-        useRootOverlay: widget.useRootOverlay,
-        onOpenRequested: _onOpenRequested,
-        onCloseRequested: _onCloseRequested,
-        onOpen: _onOpen,
-        onClose: _onClose,
-        overlayBuilder: _surface,
-        builder: (context, controller, _) {
-          _inSurface =
-              context.getInheritedWidgetOfExactType<_InSurface>() != null;
-          _traversalParent = _traversalParentOf(context);
-          void toggle() => _open
-              ? _closeFor(RawOpenChangeReason.anchor)
-              : _openFor(RawOpenChangeReason.anchor);
-          Widget anchor = widget.anchorBuilder(
-            context,
-            RawOverlayAnchor(
-              controller: controller,
-              isOpen: _open,
-              open: () => _openFor(RawOpenChangeReason.anchor),
-              close: () => _closeFor(RawOpenChangeReason.anchor),
-              toggle: toggle,
-            ),
-          );
-          final hover = _intent;
-          if (hover != null && !RowActionsScope.isIn(context)) {
-            // A screen reader has no pointer to rest there, and no long press on
-            // iOS: an action on the anchor's own node opens it.
-            final words = RawWidgetsLocalizations.of(context);
-            anchor = RowActions(
-              actions: {
-                CustomSemanticsAction(label: words.showMoreLabel):
-                    hover.openNow,
-              },
-              child: RowActionsScope(child: anchor),
-            );
-          }
-          anchor = Listener(
-            onPointerDown: (event) {
-              _anchorPressed = true;
-              _pressedAt = event.position;
-            },
-            onPointerUp: (_) => _anchorReleased(),
-            onPointerCancel: (_) => _anchorReleased(),
-            child: MouseRegion(
-              onEnter: (_) => _anchorHovered = true,
-              onExit: (_) => _anchorHovered = false,
-              child: Focus(
-                focusNode: _anchorArea,
-                includeSemantics: false,
-                child: anchor,
+      child: FlutterPortal(
+        child: RawMenuAnchor(
+          controller: _controller,
+          consumeOutsideTaps: _consumesTaps,
+          useRootOverlay: widget.useRootOverlay,
+          onOpenRequested: _onOpenRequested,
+          onCloseRequested: _onCloseRequested,
+          onOpen: _onOpen,
+          onClose: _onClose,
+          overlayBuilder: _surface,
+          builder: (context, controller, _) {
+            _inSurface =
+                context.getInheritedWidgetOfExactType<_InSurface>() != null;
+            _traversalParent = _traversalParentOf(context);
+            void toggle() => _open
+                ? _closeFor(RawOpenChangeReason.anchor)
+                : _openFor(RawOpenChangeReason.anchor);
+            Widget anchor = widget.anchorBuilder(
+              context,
+              RawOverlayAnchor(
+                controller: controller,
+                isOpen: _open,
+                open: () => _openFor(RawOpenChangeReason.anchor),
+                close: () => _closeFor(RawOpenChangeReason.anchor),
+                toggle: toggle,
               ),
-            ),
-          );
-          if (widget.arrowKeyNavigation) {
-            anchor = Actions(
-              actions: {DirectionalFocusIntent: _LeaveArrows()},
-              child: anchor,
             );
-          }
-          anchor = AnchorOpen(
-            open: _open || AnchorOpen.of(context),
-            child: anchor,
-          );
-          final intent = _intent;
-          if (intent != null) {
-            anchor = MouseRegion(
-              onEnter: (_) => intent.enter(),
-              onExit: (_) => intent.exit(),
-              child: Focus(
-                canRequestFocus: false,
-                skipTraversal: true,
-                includeSemantics: false,
-                onFocusChange: (focused) {
-                  // A keyboard's focus shows the card; a tap's or a click's
-                  // does not, as for :focus-visible, nor focus given back.
-                  final keyboard = RawFocusVisible.keyboardArrival;
-                  if (focused && keyboard) {
-                    intent.enter();
-                  } else if (!focused && !intent.isKept) {
-                    intent.closeNow();
-                  }
+            final hover = _intent;
+            if (hover != null && !RowActionsScope.isIn(context)) {
+              // A screen reader has no pointer to rest there, and no long press on
+              // iOS: an action on the anchor's own node opens it.
+              final words = RawWidgetsLocalizations.of(context);
+              anchor = RowActions(
+                actions: {
+                  CustomSemanticsAction(label: words.showMoreLabel):
+                      hover.openNow,
                 },
-                child: GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  excludeFromSemantics: true,
-                  onLongPress: intent.openNow,
+                child: RowActionsScope(child: anchor),
+              );
+            }
+            anchor = Listener(
+              onPointerDown: (event) {
+                _anchorPressed = true;
+                _pressedAt = event.position;
+              },
+              onPointerUp: (_) => _anchorReleased(),
+              onPointerCancel: (_) => _anchorReleased(),
+              child: MouseRegion(
+                onEnter: (_) => _anchorHovered = true,
+                onExit: (_) => _anchorHovered = false,
+                child: Focus(
+                  focusNode: _anchorArea,
+                  includeSemantics: false,
                   child: anchor,
                 ),
               ),
             );
-          }
-          return Focus(
-            parentNode: around,
-            canRequestFocus: false,
-            skipTraversal: true,
-            includeSemantics: false,
-            child: Shortcuts(
-              shortcuts: _open ? _anchorKeys : const {},
-              includeSemantics: false,
+            if (widget.arrowKeyNavigation) {
+              anchor = Actions(
+                actions: {DirectionalFocusIntent: _LeaveArrows()},
+                child: anchor,
+              );
+            }
+            anchor = AnchorOpen(
+              open: _open || AnchorOpen.of(context),
               child: anchor,
-            ),
-          );
-        },
+            );
+            final intent = _intent;
+            if (intent != null) {
+              anchor = MouseRegion(
+                onEnter: (_) => intent.enter(),
+                onExit: (_) => intent.exit(),
+                child: Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  includeSemantics: false,
+                  onFocusChange: (focused) {
+                    // A keyboard's focus shows the card; a tap's or a click's
+                    // does not, as for :focus-visible, nor focus given back.
+                    final keyboard = RawFocusVisible.keyboardArrival;
+                    if (focused && keyboard) {
+                      intent.enter();
+                    } else if (!focused && !intent.isKept) {
+                      intent.closeNow();
+                    }
+                  },
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    excludeFromSemantics: true,
+                    onLongPress: intent.openNow,
+                    child: anchor,
+                  ),
+                ),
+              );
+            }
+            return Focus(
+              parentNode: around,
+              canRequestFocus: false,
+              skipTraversal: true,
+              includeSemantics: false,
+              child: Shortcuts(
+                shortcuts: _open ? _anchorKeys : const {},
+                includeSemantics: false,
+                child: anchor,
+              ),
+            );
+          },
+        ),
       ),
     );
   }

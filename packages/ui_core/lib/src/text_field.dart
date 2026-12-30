@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart' show RawPopoverTapRegion;
+import 'backdrop_blur.dart';
 import 'form_field.dart';
 import 'internal/announce.dart';
 import 'internal/mentions_scope.dart';
@@ -399,7 +400,7 @@ class _CaretPastEdge extends SingleChildRenderObjectWidget {
   ) => renderObject.room = room;
 }
 
-class _RenderCaretPastEdge extends RenderProxyBox {
+class _RenderCaretPastEdge extends RenderProxyBox implements RawPaintsNothing {
   _RenderCaretPastEdge(this._room);
 
   double _room;

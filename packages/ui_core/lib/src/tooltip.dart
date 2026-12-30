@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart';
 import 'internal/anchor_open.dart';
+import 'internal/flutter_portal.dart';
 import 'internal/focus_visible.dart';
 import 'internal/page_in_use.dart';
 import 'internal/placement.dart';
@@ -470,7 +471,11 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
     return _TipSide(
       notifier: _side,
       anchor: _anchor,
-      child: Builder(builder: (context) => widget.builder(context, _position)),
+      child: FlutterPortal(
+        child: Builder(
+          builder: (context) => widget.builder(context, _position),
+        ),
+      ),
     );
   }
 }

@@ -10,6 +10,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
+
 /// A row of actions that stacks when it does not fit: a dialog's or a
 /// sheet's actions, laid out the same in every design system. The design
 /// system styles each action (its rank, its destructive tone); the bar draws
@@ -131,7 +133,8 @@ class _ActionBarParentData extends ContainerBoxParentData<RenderBox> {}
 class _RenderActionBar extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _ActionBarParentData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _ActionBarParentData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _ActionBarParentData>
+    implements RawPaintsNothing {
   _RenderActionBar({
     required this._spacing,
     required this._overflowSpacing,

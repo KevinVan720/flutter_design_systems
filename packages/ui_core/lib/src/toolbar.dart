@@ -11,6 +11,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
 import 'internal/toolbar_scope.dart';
 import 'pressable.dart' show RawButton;
 import 'roving_focus.dart' show RawRovingFocusGroup;
@@ -665,7 +666,8 @@ typedef _LaidLine = ({
 class _RenderOverflowLine extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _OverflowParentData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _OverflowParentData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _OverflowParentData>
+    implements RawPaintsNothing {
   _RenderOverflowLine({
     required this._direction,
     required this._spacing,

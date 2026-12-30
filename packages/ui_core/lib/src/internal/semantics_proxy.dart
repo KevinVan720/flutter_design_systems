@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/rendering.dart';
 
+import '../backdrop_blur.dart';
 import '../form_field.dart' show RawInputDecorator;
 import '../pressable.dart' show RawButton;
 import '../tabs.dart' show RawTabGroup;
@@ -27,7 +28,8 @@ import '../tabs.dart' show RawTabGroup;
 ///
 /// A design system never makes one; an app's own may extend it to be looked
 /// through the same way.
-abstract class RenderSemanticsProxy extends RenderSemanticsAnnotations {
+abstract class RenderSemanticsProxy extends RenderSemanticsAnnotations
+    implements RawPaintsNothing {
   /// Wraps [child], adding only the semantics a subclass describes.
   RenderSemanticsProxy([RenderBox? child])
     : super(

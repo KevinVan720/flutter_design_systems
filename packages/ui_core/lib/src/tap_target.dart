@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart';
 import 'internal/face_scope.dart';
 import 'internal/line_target.dart';
 import 'platform.dart';
@@ -483,7 +484,8 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
 /// sent to the child's centre.
 ///
 /// {@category Accessibility}
-class RenderTapTargetPadding extends RenderShiftedBox {
+class RenderTapTargetPadding extends RenderShiftedBox
+    implements RawPaintsNothing {
   /// The old name of [visibleRectOf].
   @Deprecated('Use visibleRectOf. This was renamed in ui_core 3.1.0.')
   static Rect faceRectOf(RenderBox box) => visibleRectOf(box);
