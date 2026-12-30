@@ -1,3 +1,10 @@
+## 5.7.3
+
+### Fixed
+
+- An arrow key goes on from the value in the list of a `PixelSelect` that a click opened, as it does in one opened from the
+  keyboard. The first press landed on the value itself, as if it had done nothing.
+
 ## 5.7.2
 
 ### Fixed
