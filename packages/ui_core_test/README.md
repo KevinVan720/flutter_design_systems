@@ -162,6 +162,10 @@ such a field is as high as a text field and starts where its words do.
 message growing at the foot of a page that scrolls stays whole in view with its send button, from one line to six, at
 100 % and at 200 % text size.
 
+`package:ui_core_test/drawn.dart` reads what a painter draws from its pixels, whichever calls it draws with:
+`readDrawnHole` gives the outline that a shadow, a glow or a focus ring goes round, for a test that they follow their
+part's corners.
+
 `package:ui_core_test/states_read.dart` tests the parts whose drawing changes as they are used: `testStatesRead` holds
 that every word of a row, a select, a menu or a tab can be read at rest, with the keyboard's focus on it, chosen, under
 the pointer and held, in light, dark and high contrast, and so in the list it opens.
