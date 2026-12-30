@@ -67,9 +67,7 @@ class HyperFieldButton extends StatelessWidget {
       semanticSelected: isSelected,
       selected: isSelected ?? false,
       builder: (context, states, _) => HyperPressable(
-        minSize: Size.square(
-          RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30,
-        ),
+        minSize: Size.square(hyperKeyExtent(context)),
         child: hyperFieldKey(context, icon, states, style: style),
       ),
     ),
@@ -86,6 +84,10 @@ class HyperFieldButton extends StatelessWidget {
       );
   }
 }
+
+/// How high and wide a [HyperFieldButton] is to press. Not exported.
+double hyperKeyExtent(BuildContext context) =>
+    RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30;
 
 /// The room after a [HyperFieldButton] at a field's end, so that its icon ends
 /// where the arrows of a select do. Not exported.
