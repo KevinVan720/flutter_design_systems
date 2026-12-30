@@ -105,11 +105,19 @@ void main() {
     expect(colon.left, greaterThanOrEqualTo(hour.right));
     expect(colon.left - hour.right, lessThan(4));
     // The figures at the edge stand where a field's words do.
-    final words = tester.getRect(find.byType(EditableText).first);
+    final words = tester
+        .state<EditableTextState>(find.byType(EditableText).first)
+        .renderEditable;
+    final edge = words
+        .getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: 5),
+        )
+        .last
+        .right;
     for (final last in ['15', '2026']) {
       expect(
         tester.getRect(find.text(last)).right,
-        moreOrLessEquals(words.right, epsilon: 2),
+        moreOrLessEquals(words.localToGlobal(Offset(edge, 0)).dx, epsilon: 1),
         reason: last,
       );
     }
