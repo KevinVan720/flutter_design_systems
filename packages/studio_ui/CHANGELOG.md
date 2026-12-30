@@ -2,8 +2,8 @@
 
 ### Added
 
-- `RawStatGroup` round `StudioStat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `StudioStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
+  tile, so the longer number was the smaller one.
 - The skill `studio-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
@@ -12,7 +12,7 @@
 - The arrows of a `StudioBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The arrows of a `StudioBreadcrumb` stand in the middle of the words. They were 1 px over it.
-- The figures of a time and a date stand together: 8:30, not 8 : 30.
+- The digits of a time and a date stand together: 8:30, not 8 : 30.
 - The README says `RawTapTargets.sizeOn`, where it said `floorOn`.
 - The shadows of keys and pills, the shade in a recess and the light round a lamp cost a phone's browser less: the
   engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are drawn

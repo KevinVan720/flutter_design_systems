@@ -2,8 +2,8 @@
 
 ### Added
 
-- `RawStatGroup` round `RetroDesktopStat`s that stand beside each other draws their figures in one size. Each shrank to
-  its own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `RetroDesktopStat`s that stand side by side shows their numbers in one size. Each shrank to fit
+  its own tile, so the longer number was the smaller one.
 - The skill `retro-desktop-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks
   like the package's.
 
@@ -16,7 +16,7 @@
 - The marks of a `RetroDesktopBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The edge of a `RetroDesktopTabBar`'s panel goes on into the first tab while that is open. It had a gap of 2 px there.
-- The figure of a `RetroDesktopNumberField` stands in the middle. It stood 1.5 px to the left.
+- The number in a `RetroDesktopNumberField` stands in the middle. It stood 1.5 px to the left.
 - The rows of a `RetroDesktopCombobox`'s list are a `RetroDesktopSelect`'s: as high, with their check at the same place.
   They were 2 px lower each.
 - A press on the arrows of a `RetroDesktopCombobox` opens its list. It did nothing.

@@ -2,8 +2,8 @@
 
 ### Added
 
-- `RawStatGroup` round `NeumorphicStatTile`s that stand beside each other draws their figures in one size. Each shrank
-  to its own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `NeumorphicStatTile`s that stand side by side shows their numbers in one size. Each shrank to fit
+  its own tile, so the longer number was the smaller one.
 - The skill `neumorphism-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 
@@ -22,7 +22,7 @@
   `NeumorphicTextField`, 60. They were 44 to 64.
 - The count of a place in a `NeumorphicNavigationBar` or a `NeumorphicNavigationRail` lies on its icon's corner. It
   covered half of the icon.
-- The figure of a `NeumorphicNumberField` stands in the middle. It stood 1.25 px to the left.
+- The number in a `NeumorphicNumberField` stands in the middle. It stood 1.25 px to the left.
 - The light and the shade of raised and sunken parts, and of one the pointer or the keys are on cost a phone's browser
   less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are
   drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.

@@ -2,8 +2,8 @@
 
 ### Added
 
-- `HyperStatGroup` round `HyperStat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
+- `HyperStatGroup` round `HyperStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
+  own tile, so the longer number was the smaller one.
 - `HyperSurface.builder` builds what stands on the surface with the foreground of the moment, for words on a surface
   that goes from light to dark: they change on the way, when both colours can be read.
 - The skill `hyper-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks
@@ -26,7 +26,7 @@
 - The chosen word of a `HyperToggleGroup` can be read as well under a pointer and with the keyboard's focus as at rest.
   The grey behind it came close to its blue.
 - A short step of a `HyperBreadcrumb` is easier to press: a tap beside its word reaches it.
-- The strokes of a date are as close to a day or a month of one figure as to one of two. A press beside the figures goes
+- The slashes of a date are as close to a day or a month of one digit as to one of two. A press beside the digits goes
   to the nearest.
 - Under a pointer a `HyperTimeField` and a `HyperDateField` are as high as a `HyperTextField`. They were 2 px higher.
 - The words on a piece that turns blue as it is chosen can be read all the way: a day of a `HyperCalendar`, a

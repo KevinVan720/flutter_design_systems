@@ -2,8 +2,8 @@
 
 ### Added
 
-- `RawStatGroup` round `CivicKeyFigure`s that stand beside each other draws their figures in one size. Each shrank to
-  its own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `CivicKeyFigure`s that stand side by side shows their numbers in one size. Each shrank to fit its
+  own tile, so the longer number was the smaller one.
 - The skill `civic-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
@@ -13,7 +13,7 @@
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The page you are on stands on one line with the links before it in `CivicBreadcrumbs`, and the arrows in the middle of
   the words. It was 2 px lower.
-- With a finger the figures of a time and a date stand together, as under a pointer: 8:30, not 8 : 30. A press beside
+- With a finger the digits of a time and a date stand together, as under a pointer: 8:30, not 8 : 30. A press beside
   them goes to the nearest.
 - A chosen `CivicIconButton` stays blue under a pointer and while it is pressed. The highlight took the blue's place,
   and in dark mode the icon could not be seen.

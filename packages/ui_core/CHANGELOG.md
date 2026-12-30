@@ -11,9 +11,9 @@
   (`RawTapTargets.reachOn`), and half way to the next target at most.
 - `RawWholeInView` keeps all of a message field in view as it grows. A page that scrolls goes to the caret alone, and
   near the bottom of the window the send button under the words stayed out of sight.
-- `RawStatGroup` draws the figures of the stats under it in one size: each `RawStatValue` with `fit` is shrunk as far as
-  the one that needs it most. In a row of two the longer figure was the smaller one. A figure that runs, a timer's say,
-  doesn't move the others back and forth.
+- `RawStatGroup` shows the numbers of the stats under it in one size: each `RawStatValue` with `fit` is shrunk as far as
+  the one that needs it most. In a row of two the longer number was the smaller one. A number that runs, such as a
+  timer's, doesn't move the others back and forth.
 - `paintSoftShadow`, `paintInnerShadow` and `paintSoftBorder`: the shadow round a rounded box, the shade inside one
   and a glow along its edge, as `MaskFilter.blur` draws them, without a blur. In a browser the engine blurs the shadow
   of a pill, a key or any small box in passes of its own, and again in every frame, also while a page only scrolls.
@@ -65,9 +65,9 @@
   painted.
 - The parts of a `RawDateField` and a `RawTimeField` share one tap target, the field: a press beside them goes to the
   nearest, or to the first empty one. It always went to the first. So the least size their builders read has no width
-  any more (`RawTapTargets.inLine`), which had moved the figures of a time apart: 8 : 30.
+  any more (`RawTapTargets.inLine`), which had moved the digits of a time apart: 8 : 30.
 - The whole frame of a `RawDateTimeField` takes a press, as a `RawDateField`'s does, and gives it to the nearest part.
-  Beside the figures nothing happened.
+  Beside the digits nothing happened.
 - The numbers of a `RawRulerPicker` are whole in a browser under a mask that fades the scale out. The bottom of a "g"
   was cut off.
 - Right to left the words of a `RawTextField` begin at its edge, in line with its hint and its label, and the caret of an

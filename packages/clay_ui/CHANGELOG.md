@@ -2,8 +2,8 @@
 
 ### Added
 
-- `RawStatGroup` round `ClayStat`s that stand beside each other draws their figures in one size. Each shrank to its own
-  tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `ClayStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
+  tile, so the longer number was the smaller one.
 - `AnimatedClaySurface.builder` builds what stands on the surface with the foreground of the moment, for words on a
   surface that goes from light to dark: they change on the way, when both colours can be read.
 - The skill `clay-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
@@ -15,11 +15,11 @@
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The last step of a `ClayBreadcrumb` stands on one line with the links before it. It was half a pixel lower.
 - The last step of a `ClayBreadcrumb` is as far from its arrow as the others. It was 4 px nearer.
-- The figures of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure
-  than from the minutes. A press beside them goes to the nearest.
+- The digits of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one digit than
+  from the minutes. A press beside them goes to the nearest.
 - The row under the pointer keeps inside its menu, its list of options, its command palette and its card in a theme with
   corners rounder than Clay's own. It reached out of them at the corners.
-- The figure of a day in a `ClayCalendar` can be read as the day is chosen. In dark mode it was gone while the ball
+- The number of a day in a `ClayCalendar` can be read as the day is chosen. In dark mode it was gone while the ball
   coloured.
 - The glow of what has the focus, the light along a glazed part and the shadow of a mention cost a phone's browser
   less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are

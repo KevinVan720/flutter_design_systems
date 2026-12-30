@@ -2,8 +2,8 @@
 
 ### Added
 
-- `RawStatGroup` round `CyberdeckStat`s that stand beside each other draws their figures in one size. Each shrank to
-  its own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `CyberdeckStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
+  own tile, so the longer number was the smaller one.
 - The skill `cyberdeck-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 
@@ -11,7 +11,7 @@
 
 - The arrows of a `CyberdeckBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The colon of a time stands in the middle between the hour and the minutes. It was further from an hour of one figure.
+- The colon of a time stands in the middle between the hour and the minutes. It was further from an hour of one digit.
 - What a pointer and a press bring on the header of a `CyberdeckDisclosure` keeps to the cut corners of its panel, in a
   `CyberdeckAccordion` too. It filled them.
 - The glow of `CyberdeckLineStyle.glow` costs a phone's browser less: the engine blurred each line in passes of its

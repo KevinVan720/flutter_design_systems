@@ -2,8 +2,8 @@
 
 ### Added
 
-- `RawStatGroup` round `ComicStat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `ComicStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
+  tile, so the longer number was the smaller one.
 - The skill `comic-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
@@ -11,7 +11,7 @@
 
 - The arrows of a `ComicBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The figures of a `ComicDateTimePicker` stand together: 8:30, not 8 : 30. A press beside them goes to the nearest.
+- The digits of a `ComicDateTimePicker` stand together: 8:30, not 8 : 30. A press beside them goes to the nearest.
 - An arrow key goes on from the value in the list of a `ComicSelect` that a click opened, as it does in one opened from the
   keyboard. The first press landed on the value itself, as if it had done nothing.
 - In a `ComicMenu` with a chosen item the arrow keys go on from that item, too.

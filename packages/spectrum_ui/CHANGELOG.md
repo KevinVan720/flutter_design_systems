@@ -2,8 +2,8 @@
 
 ### Added
 
-- `SpectrumStatGroup` round `SpectrumStat`s that stand beside each other draws their figures in one size. Each shrank
-  to its own tile, so the longer figure was the smaller one.
+- `SpectrumStatGroup` round `SpectrumStat`s that stand side by side shows their numbers in one size. Each shrank to fit
+  its own tile, so the longer number was the smaller one.
 - The skill `spectrum-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 

@@ -2,8 +2,8 @@
 
 ### Added
 
-- `RawStatGroup` round `SketchStat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `SketchStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
+  tile, so the longer number was the smaller one.
 - `SketchFrame.builder` builds what stands on the surface with the foreground of the moment, for words on a surface
   that goes from light to dark: they change on the way, when both colours can be read.
 - The skill `sketch-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
@@ -14,8 +14,8 @@
 - The slashes of a `SketchBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The last step of a `SketchBreadcrumb` is as far from its slash as the others. It was 2 px nearer.
-- The figures of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure
-  than from the minutes. A press beside them goes to the nearest.
+- The digits of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one digit than
+  from the minutes. A press beside them goes to the nearest.
 - What a pointer and a press bring on a half of a `SketchSplitButton`, in a `SketchButtonGroup` and in a
   `SketchSegmentedButton` keeps to the `shape` a style gives them. It filled the corners outside it.
 - The number of a step in a `SketchStepProgress` can be read as the step is reached, while its circle fills.

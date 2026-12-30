@@ -2,8 +2,8 @@
 
 ### Added
 
-- `HologramStatGroup` round `HologramStat`s that stand beside each other draws their figures in one size. Each shrank
-  to its own tile, so the longer figure was the smaller one.
+- `HologramStatGroup` round `HologramStat`s that stand side by side shows their numbers in one size. Each shrank to fit
+  its own tile, so the longer number was the smaller one.
 - The skill `hologram-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 
@@ -16,10 +16,10 @@
 
 - The arrows of a `HologramBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The figures of a time stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure than from the
+- The digits of a time stand together: 8:30, not 8 : 30. The colon was further from an hour of one digit than from the
   minutes. A press beside them goes to the nearest.
-- A figure too long for its place in a `HologramStat` steps down whole, as in the other design systems. It broke into two
-  lines.
+- A number too long for its place in a `HologramStat` gets smaller as a whole, as in the other design systems. It broke
+  into two lines.
 - A button in a `HologramInputGroup` takes the field's height, 40. It made the field 52. A `HologramTagInput` is 40
   under a finger too, with a tag as without one.
 - At 200 % text size a `HologramSelect`, a `HologramDatePicker` and a `HologramTimeField` grow as a `HologramTextField`

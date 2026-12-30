@@ -2,8 +2,8 @@
 
 ### Added
 
-- `RawStatGroup` round `BrutalStat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `BrutalStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
+  tile, so the longer number was the smaller one.
 - `AnimatedBrutalSurface.builder` builds what stands on the surface with the foreground of the moment, for words on a
   surface that goes from light to dark: they change on the way, when both colours can be read.
 - The skill `brutal-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the

@@ -2,8 +2,8 @@
 
 ### Added
 
-- `AuroraStatGroup` round `AuroraStat`s that stand beside each other draws their figures in one size. Each shrank to
-  its own tile, so the longer figure was the smaller one.
+- `AuroraStatGroup` round `AuroraStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
+  own tile, so the longer number was the smaller one.
 - The skill `northern-lights-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks
   like the package's.
 
@@ -11,7 +11,7 @@
 
 - The arrows of an `AuroraBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The figures of a time and a date stand together under a finger too, and a day of one figure is as close to its strokes
+- The digits of a time and a date stand together under a finger too, and a day of one digit is as close to its slashes
   as one of two: 8:30, 8/20/2026. A press beside them goes to the nearest.
 - The example of `AuroraSurface` compiles.
 - Any button at the end of an `AuroraTextField` with several lines takes the height of one line, as an

@@ -2,8 +2,8 @@
 
 ### Added
 
-- `RawStatGroup` round `GlossStat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `GlossStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
+  tile, so the longer number was the smaller one.
 - `AnimatedGlossSurface.builder` builds what stands on the surface with the foreground of the moment, for words on a
   surface that goes from light to dark: they change on the way, when both colours can be read.
 - The skill `gloss-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
@@ -14,8 +14,8 @@
 - The arrows of a `GlossBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The arrows of a `GlossBreadcrumb` stand in the middle of the words. They were 1 px over it.
-- The figures of a time and a date stand together: 8:30, not 8 : 30.
-- The figure of a day in a `GlossCalendar` can be read as the day is chosen. In light mode it was gone while the day
+- The digits of a time and a date stand together: 8:30, not 8 : 30.
+- The number of a day in a `GlossCalendar` can be read as the day is chosen. In light mode it was gone while the day
   filled.
 - `GlossScatter` and `GlossHeatmap` take the app's own colours, as the other charts do. They kept four of their own, so
   a series had one colour in a bar chart and another in a scatter chart.

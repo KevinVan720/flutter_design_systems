@@ -3,16 +3,16 @@
 ### Added
 
 - `even_gaps.dart` with `testCrumbGaps` and `testTypedGaps`: the arrow between two steps of a breadcrumb stands in the
-  middle, as far from a step of one letter as from one of ten, and the colon of a time and the strokes of a date as close
-  to the figures before as after. A time or date field is as high as a text field, and its first figure starts where the
-  words of one do. The steps of a breadcrumb stand on one line, with the arrows in the middle of their capitals, and a tap
-  beside a short one reaches it. It needs ui_core 3.22.0.
+  middle, as far from a step of one letter as from one of ten, and the colon of a time and the slashes of a date as
+  close to the figures before as after. A time or date field is as high as a text field, and its first digit starts
+  where the words of one do. The steps of a breadcrumb stand on one line, with the arrows in the middle of their
+  capitals, and a tap beside a short one reaches it. It needs ui_core 3.22.0.
 - `message_in_view.dart` with `testMessageInView`: a message that grows at the bottom of a page stays whole in view,
   with the button that sends it, from one line to six, on a phone and on a computer, at 200 % text size too. A field
   that fails it wants a `RawWholeInView` round it, from ui_core 3.22.0.
-- `DesignTapTargetGuideline` in `guidelines.dart`: Flutter's `MinimumTapTargetGuideline` for screens with typed dates and
-  times too. The parts of one are as wide as their figures and share one target, so the field is held to the size and its
-  parts are left out.
+- `DesignTapTargetGuideline` in `guidelines.dart`: Flutter's `MinimumTapTargetGuideline` for screens with typed dates
+  and times too. The parts of one are as wide as their digits and share one target, so the field is held to the size and
+  its parts are left out.
 - `testRowCorners` in `select_beside_combobox.dart`: the first row and the last of a list, a menu and a command palette
   keep to its corners under the pointer. Run it in the roundest theme a design system has.
 - `shader_pixels.dart` with `shaderScreens`: how many times over a window's pixels go through the design system's own
