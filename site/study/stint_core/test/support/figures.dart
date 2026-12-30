@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stint_core/stint_core.dart';
 
 // Hours, minutes, a clock's time and one count of another, in the four languages.
 final _counted = RegExp(
@@ -7,6 +8,18 @@ final _counted = RegExp(
   r'\p{Nd}\s*(/|of|de|من)\s*\p{Nd}',
   unicode: true,
 );
+
+// A day of a month, in the four languages.
+final _date = () {
+  final months = [
+    for (final language in StintLanguage.values)
+      if (language != StintLanguage.zh) ...StintWords(language).monthNames,
+  ].join('|');
+  return RegExp(
+    '\\p{Nd}\\s($months)|($months)\\s\\p{Nd}|\\p{Nd}\\u{2060}?月',
+    unicode: true,
+  );
+}();
 
 // Word joiners, isolates and the marks of a direction.
 final _unseen = RegExp(
@@ -23,7 +36,9 @@ Iterable<String> cutFigures(WidgetTester tester) sync* {
   for (final words in tester.allRenderObjects.whereType<RenderParagraph>()) {
     if (!words.attached || !words.hasSize) continue;
     final said = words.text.toPlainText();
-    if (!said.contains(_counted)) continue;
+    if (!said.contains(_counted) && !said.contains(_date)) continue;
+    // A letter none of the fonts has is drawn as a wide box here.
+    if (said.contains(_arabic) && _boxes(words.text.style)) continue;
     if (said.contains(_unseen) && _closer(words.text) > .025) {
       yield '"$said", its last letter';
       continue;
@@ -35,6 +50,23 @@ Iterable<String> cutFigures(WidgetTester tester) sync* {
       yield '"$said", in ${words.size.width.round()}';
     }
   }
+}
+
+final _arabic = RegExp(r'(?=\p{L})\p{Script=Arabic}', unicode: true);
+
+// Whether [style] has no Arabic letters: a narrow one is as wide as a wide one.
+bool _boxes(TextStyle? style) {
+  double wide(String letter) {
+    final line = TextPainter(
+      text: TextSpan(text: letter, style: style),
+      textDirection: TextDirection.rtl,
+    )..layout();
+    final width = line.width;
+    line.dispose();
+    return width;
+  }
+
+  return wide('ا') == wide('ص');
 }
 
 // How much closer than usual the letters of [text] are set, of their size.

@@ -130,7 +130,8 @@ class _Page extends StatelessWidget {
                       name,
                       Text(
                         facts!,
-                        maxLines: 1,
+                        // Large words go on under each other.
+                        maxLines: largeText(context) ? 2 : 1,
                         overflow: TextOverflow.ellipsis,
                         style: type.secondary,
                       ),
