@@ -81,9 +81,13 @@ export async function camera({reducedMotion = 'reduce'} = {}) {
         draw.drawImage(image, 0, 0, width, height);
       }
       const {data} = draw.getImageData(0, 0, width, height);
-      // One string of bytes: a list of so many numbers takes a second to hand over.
+      // One string of bytes: a list of so many numbers takes a second to hand over. A clear pixel counts as black: what
+      // colour it has besides is chance.
       let seen = '';
-      for (let at = 0; at < data.length; at += 4 * 7) seen += String.fromCharCode(data[at], data[at + 1], data[at + 2]);
+      for (let at = 0; at < data.length; at += 4 * 7) {
+        const solid = data[at + 3] / 255;
+        seen += String.fromCharCode(data[at] * solid, data[at + 1] * solid, data[at + 2] * solid);
+      }
       return {webp: sheet.toDataURL('image/webp', quality).split(',')[1], seen: btoa(seen)};
     }, [shot, width, height, quality, type, inPhone && body]);
     return {webp, seen: Buffer.from(seen, 'base64')};
