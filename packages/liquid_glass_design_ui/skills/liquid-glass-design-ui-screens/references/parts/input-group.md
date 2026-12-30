@@ -15,7 +15,7 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `TextEditingController? controller`: The text; the field keeps its own when null.
 - `FocusNode? focusNode`
 - `String? hintText`: Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.
-- `GlassTextFieldStyle fieldStyle = GlassTextFieldStyle.filled`: A soft grey capsule, a white box with a hairline, a capsule of glass, or no box.
+- `GlassTextFieldStyle? fieldStyle`: A soft grey capsule, a white box with a hairline, a capsule of glass, or no box.
 - `bool enabled = true`: Whether it can be used; it is faint when not.
 - `bool readOnly = false`: Whether its text can be selected but not changed.
 - `bool obscureText = false`: Whether its text is hidden, as a password's.

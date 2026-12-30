@@ -60,6 +60,7 @@ class Ring extends StatefulWidget {
     required this.shown,
     this.shape = const GlassShape.capsule(),
     this.lap = 0,
+    this.out = 0,
     required this.child,
   }) : outline = null,
        follows = null;
@@ -72,7 +73,8 @@ class Ring extends StatefulWidget {
     this.follows,
     required this.child,
   }) : shape = const GlassShape.capsule(),
-       lap = 0;
+       lap = 0,
+       out = 0;
 
   /// Whether the keyboard is here.
   final bool shown;
@@ -82,6 +84,10 @@ class Ring extends StatefulWidget {
 
   /// How far a ring round the part lies over its edge, in points. With [wide] it is inside: for a part with no room round it, such as a row.
   final double lap;
+
+  /// How far out of the part a ring drawn within its outline begins, in points: [within] for one whose drawing goes to its edge, such as the
+  /// lines of a ruler, so that the ring lies on none of it.
+  final double out;
 
   /// What it follows, given the size of [child] and whether the ring lies round it; null for nothing.
   final Path? Function(Size size, {required bool round})? outline;
@@ -94,6 +100,9 @@ class Ring extends StatefulWidget {
 
   /// How wide a ring round a part is, in points.
   static const wide = 3.5;
+
+  /// How wide one drawn within the outline is.
+  static const within = 4.0;
 
   @override
   State<Ring> createState() => _RingState();
@@ -163,7 +172,7 @@ class _RingState extends State<Ring> with SingleTickerProviderStateMixin {
   Path? _outline(Size size, {required bool round}) => switch (widget.outline) {
     final outline? => outline(size, round: round),
     null => widget.shape.path(
-      (Offset.zero & size).deflate(round ? widget.lap / _drawn() : 0),
+      (Offset.zero & size).deflate(round ? widget.lap / _drawn() : -widget.out),
     ),
   };
 
@@ -226,7 +235,12 @@ class _RingPainter extends CustomPainter {
   // Two rings, each 2 wide. Half of each stroke lies outside and is cut off.
   void _inside(Canvas canvas, Path path) {
     canvas.clipPath(path);
-    _line(canvas, path, 4, Color.lerp(accent, const Color(0xFFEEE9E4), .6)!);
+    _line(
+      canvas,
+      path,
+      Ring.within,
+      Color.lerp(accent, const Color(0xFFEEE9E4), .6)!,
+    );
     _line(canvas, path, 2, accent);
   }
 

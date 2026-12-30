@@ -83,6 +83,14 @@ GlassLook lookOf(
   );
 }
 
+/// Whether a clear pane at [context] is dark on a light page too, with white words on it: for everyone who asks for less transparency or more
+/// contrast, and where it isn't glass, which has the colours of glass with less transparency.
+bool clearTurnsDark(BuildContext context, GlassKind kind) {
+  if (kind != GlassKind.clear) return false;
+  final needs = Needs.of(context);
+  return needs.dense || needs.contrast || !isGlass(context);
+}
+
 /// The colour of a pane of [kind] at [context] that isn't glass and has no tint, [dark] from light (0) to dark mode (1): opaque, so that what
 /// lies on it can be drawn in a colour of its own rather than as a step from what is under it. Null where the panes are glass.
 Color? groundOffGlass(BuildContext context, GlassKind kind, double dark) {

@@ -194,8 +194,8 @@ class _TalkField extends StatelessWidget {
           ),
       ],
     );
-    // On a card it stands clear of what was said last.
-    final clear = _Floats.of(context) ? field : Padding(padding: const EdgeInsets.only(top: 8), child: field);
+    // On a card it stands clear of what was said last, its ring as well, and as far from the card's foot as from its sides.
+    final clear = _Floats.of(context) ? field : Padding(padding: desk ? const EdgeInsets.only(top: 16, bottom: 4) : const EdgeInsets.only(top: 8), child: field);
     return triggers.isEmpty ? clear : GlassMentions(triggers: triggers, child: clear);
   }
 }

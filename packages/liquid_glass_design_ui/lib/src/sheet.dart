@@ -40,6 +40,7 @@ import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'source.dart';
+import 'status_bar.dart';
 import 'stays_under.dart';
 import 'tone.dart';
 import 'traversal.dart';
@@ -1049,7 +1050,8 @@ class GlassSheet extends StatefulWidget {
   /// opaque, it is then the grouped page colour under the cards rather than white, as Apple's sheet is under a Form.
   final bool grouped;
 
-  /// What lies on it. It is as wide as the sheet, which is as high as this wants to be, up to the room there is.
+  /// What lies on it. It is as wide as the sheet, which is as high as this wants to be, up to the room there is. While the sheet is open, a tap
+  /// on an iPhone's status bar takes a list on it to its top, one with no controller of its own.
   final WidgetBuilder content;
 
   /// What is there before.
@@ -1081,6 +1083,9 @@ class _GlassSheetState extends State<GlassSheet>
     skipTraversal: true,
   );
   late final _motion = SheetMotion(this)..addListener(_moved);
+  // The list on it, where that has no controller of its own: the sheet's and not the page's, so that a tap on the status bar takes it alone to
+  // its top.
+  final _list = ScrollController(debugLabel: 'GlassSheet');
   TintRaise? _tint; // the tint under it greys while it is there
   late final GlassMotion _touched = GlassMotion(this, (size) {
     // Opaque when the finger takes it, it stays as it is until the answer has run out. Glass answers less as it turns opaque.
@@ -1486,6 +1491,7 @@ class _GlassSheetState extends State<GlassSheet>
     }
     _source?.lent = false;
     _passage?.dispose();
+    _list.dispose();
     _inside.dispose();
     _child.dispose();
     _motion.dispose();
@@ -1736,9 +1742,14 @@ class _GlassSheetState extends State<GlassSheet>
     assert(_checked());
     // Over a page that has been made darker, regular glass is a little closer to that page.
     // A sheet is a large pane (see GlassPanel).
+    // A clear one is regular glass where clear glass would be dark on a light page: what lies on it is drawn for a light one, and at its full
+    // height it is white.
     final look = lookOf(
           context,
-          widget.kind == GlassKind.regular ? GlassKind.sheet : widget.kind,
+          widget.kind == GlassKind.regular ||
+                  clearTurnsDark(context, widget.kind)
+              ? GlassKind.sheet
+              : widget.kind,
           widget.brightness,
           null,
           1,
@@ -1990,6 +2001,12 @@ class _GlassSheetState extends State<GlassSheet>
                                                     : page,
                                                 words: fades ? page : 1.0,
                                               ),
+                                            // An opaque card on an iPad has no rim and no shadow of glass: they go as the last of the glass does.
+                                            _ when card && !desk => (
+                                              glass: ((1 - _motion.opaque) * 10)
+                                                  .clamp(0.0, 1.0),
+                                              words: 1.0,
+                                            ),
                                             _ => null,
                                           },
                                           child: CustomPaint(
@@ -2024,6 +2041,7 @@ class _GlassSheetState extends State<GlassSheet>
                                                   _motion,
                                                   shape,
                                                   there: _thereNow,
+                                                  desk: desk,
                                                 ),
                                                 child: pane,
                                               )
@@ -2133,10 +2151,13 @@ class _GlassSheetState extends State<GlassSheet>
                                                                           ? _coverTop
                                                                           : 0,
                                                                     ),
-                                                                    child: Builder(
-                                                                      builder:
-                                                                          widget
-                                                                              .content,
+                                                                    child: PrimaryScrollController(
+                                                                      controller:
+                                                                          _list,
+                                                                      child: Builder(
+                                                                        builder:
+                                                                            widget.content,
+                                                                      ),
                                                                     ),
                                                                   ),
                                                                 ),
@@ -2161,6 +2182,7 @@ class _GlassSheetState extends State<GlassSheet>
                           },
                         ),
                       ),
+                      if (!_clear) StatusBarTop(controller: _list),
                     ],
                   ),
                 ),
@@ -2334,13 +2356,15 @@ class _Opaque extends CustomPainter {
       old.motion != motion;
 }
 
-// An opaque card casts a wide shadow all round, beside what its glass casts, and outside it only (over grey: as dark for some 30 points
-// out, half that 57 points out: 13 % black spread 57 points past its outline, blurred by 29, not offset).
+// An opaque card casts a wide shadow all round and outside it only, not offset: on an iPad 7 % black at its edge, half that 45 points out and
+// nothing past 120. On a Mac it is darker, and stands beside what its glass casts.
 class _Lifted extends CustomPainter {
-  _Lifted(this.motion, this.shape, {required this.there})
+  _Lifted(this.motion, this.shape, {required this.there, required this.desk})
     : super(repaint: motion);
 
-  static const _spread = 57.0, _blur = 29.0;
+  final bool desk;
+  double get _spread => desk ? 57 : 42;
+  double get _blur => desk ? 29 : 34;
 
   final SheetMotion motion;
   final GlassShape shape;
@@ -2365,15 +2389,18 @@ class _Lifted extends CustomPainter {
       ..drawRRect(
         shape.cornersOn(wide.size).toRRect(wide).scaleRadii(),
         Paint()
-          ..color = Color.fromRGBO(0, 0, 0, .132 * share)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, _blur),
+          ..color = Color.fromRGBO(0, 0, 0, (desk ? .132 : .08) * share)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, _blur),
       )
       ..restore();
   }
 
   @override
   bool shouldRepaint(_Lifted old) =>
-      old.shape != shape || old.there != there || old.motion != motion;
+      old.shape != shape ||
+      old.there != there ||
+      old.desk != desk ||
+      old.motion != motion;
 }
 
 /// Puts its child where the sheet is.

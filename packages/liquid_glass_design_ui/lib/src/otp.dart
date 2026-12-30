@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'change.dart' show clearTurnsDark;
 import 'endless.dart';
 import 'faint.dart';
 import 'glass.dart';
@@ -162,10 +163,7 @@ class _GlassOtpFieldState extends State<GlassOtpField>
     final dark =
         (widget.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
         Brightness.dark;
-    final shade =
-        widget.kind == GlassKind.clear &&
-        (GlassScope.reduceTransparencyOf(context) ||
-            GlassScope.highContrastOf(context));
+    final shade = clearTurnsDark(context, widget.kind);
     final ink = dark || shade
             ? const Color(0xFFFFFFFF)
             : const Color(0xFF000000),

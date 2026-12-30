@@ -16,7 +16,7 @@ A text area takes an answer of several lines.
 - `TextEditingController? controller`: The text; the field keeps its own when null.
 - `FocusNode? focusNode`
 - `String? hintText`: Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.
-- `GlassTextFieldStyle fieldStyle = GlassTextFieldStyle.filled`: A soft grey capsule, or a white box with a hairline.
+- `GlassTextFieldStyle? fieldStyle`: A soft grey capsule, or a white box with a hairline.
 - `bool enabled = true`: Whether it can be used; it is faint when not.
 - `bool readOnly = false`: Whether its text can be selected but not changed.
 - `bool obscureText = false`: Whether its text is hidden, as a password's.

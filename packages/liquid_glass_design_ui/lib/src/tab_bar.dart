@@ -17,6 +17,7 @@ import 'concentric.dart';
 import 'dim.dart' show Tinted, greyed;
 import 'faint.dart';
 import 'button.dart' show GlassButton;
+import 'change.dart' show clearTurnsDark;
 import 'fields.dart' show GlassSearchField, searchCloseGlyph, searchLensGlyph;
 import 'page_follow.dart';
 import 'group.dart';
@@ -342,6 +343,9 @@ class GlassTabBar extends StatelessWidget {
         most: 104.0,
       );
 
+  // A strip's names, but for the chosen one's.
+  static const _stripWeight = FontWeight.w500;
+
   // A rail's name under its icon, read at arm's length.
   static const _railName = TextStyle(
     fontSize: 12,
@@ -451,15 +455,43 @@ class GlassTabBar extends StatelessWidget {
           padding: EdgeInsets.symmetric(
             horizontal: GlassSizes.isDesktopOf(context) ? 14 : 16,
           ),
+          // Its place is as wide as its name in the weight of the others, as Apple's: chosen, the bolder one reaches a little over that.
           child: WholeWords(
-            child: Text(
-              tab.label,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: name,
-                fontWeight: chosen ? FontWeight.w600 : FontWeight.w500,
-                color: ink,
-              ),
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                Visibility.maintain(
+                  visible: !chosen,
+                  child: ExcludeSemantics(
+                    excluding: chosen,
+                    child: Text(
+                      tab.label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: name,
+                        fontWeight: _stripWeight,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+                ),
+                if (chosen)
+                  Positioned.fill(
+                    child: OverflowBox(
+                      maxWidth: double.infinity,
+                      child: Text(
+                        tab.label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: name,
+                          fontWeight: FontWeight.w600,
+                          color: ink,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -510,11 +542,8 @@ class GlassTabBar extends StatelessWidget {
       'The index must be one of a tab.',
     );
     final choose = onChanged;
-    // Clear glass is dark for everyone who asks for less transparency or more contrast, and so are the lens and the names on it.
-    final shade =
-        kind == GlassKind.clear &&
-        (GlassScope.reduceTransparencyOf(context) ||
-            GlassScope.highContrastOf(context));
+    // Where clear glass is dark, so are the lens and the names on it.
+    final shade = clearTurnsDark(context, kind);
     final dark = shade ? Brightness.dark : brightness,
         compact = !_strip && tabs.length <= 3;
     if (_rail) return _buildRail(context, choose, dark);
@@ -628,15 +657,13 @@ class GlassTabBar extends StatelessWidget {
                     return _Pages(
                       chosen: at,
                       widths: [
-                        for (final (i, tab) in tabs.indexed)
+                        for (final tab in tabs)
                           _nameWidth(
                                 tab.label,
                                 words.merge(
                                   TextStyle(
                                     fontSize: name,
-                                    fontWeight: i == at
-                                        ? FontWeight.w600
-                                        : FontWeight.w500,
+                                    fontWeight: _stripWeight,
                                   ),
                                 ),
                                 Directionality.of(context),

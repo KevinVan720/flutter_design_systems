@@ -23,6 +23,7 @@ import 'over_all.dart';
 import 'popover.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart' show GlassSizes;
 
 /// A card that comes out of a link while a pointer rests on it, and points at it with its tail: the glass and the spring of a [GlassPopover].
 ///
@@ -190,6 +191,11 @@ class _GlassHoverCardState extends State<GlassHoverCard>
     }
   }
 
+  // What the card points at: with a Mac's sizes the wash under the link and the keyboard's ring round that, not into them.
+  Rect _box(Rect link) => !GlassSizes.isDesktopOf(context)
+      ? link
+      : _Wash.box(link.size).shift(link.topLeft).inflate(_ring ? Ring.wide : 0);
+
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event.logicalKey != LogicalKeyboardKey.escape || !_open) {
       return KeyEventResult.ignored;
@@ -263,7 +269,7 @@ class _GlassHoverCardState extends State<GlassHoverCard>
                       child: PopoverPlace(
                         motion: _motion,
                         tail: _tail,
-                        at: info.anchorRect.shift(-_inset),
+                        at: _box(info.anchorRect).shift(-_inset),
                         margin: EdgeInsets.all(widget.margin),
                         child: MouseRegion(
                           onEnter: (_) {
@@ -321,9 +327,12 @@ class _GlassHoverCardState extends State<GlassHoverCard>
           ),
           child: Ring.along(
             shown: _ring,
+            // Drawn within its outline it is wider by itself, so that it lies beside the words there too.
             outline: (size, {required round}) =>
-                const GlassShape.rounded(8)
-                    .path(round ? Offset.zero & size : _Wash.box(size)),
+                const GlassShape.rounded(8).path(
+                  EdgeInsets.symmetric(horizontal: round ? 0 : Ring.within)
+                      .inflateRect(_Wash.box(size)),
+                ),
             child: child,
           ),
         ),

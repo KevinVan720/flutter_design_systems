@@ -1,8 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'menu.dart';
 import 'menu_item.dart';
+import 'opened_by.dart' show openedByKeys;
 import 'over_all.dart' show navigatorOver;
 import 'stay_route.dart';
 
@@ -43,10 +43,7 @@ Future<void> showGlassMenu(
   Brightness? brightness,
 }) {
   final (navigator, look) = navigatorOver(context);
-  // A key that is down now, or a screen reader, is what opened it: the keyboard then starts on the first row.
-  final keys =
-      HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty ||
-      MediaQuery.accessibleNavigationOf(context);
+  final keys = openedByKeys(context);
   return navigator.push(
     StayRoute<void>(
       look: look,

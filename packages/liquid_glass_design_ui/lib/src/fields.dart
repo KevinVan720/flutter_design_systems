@@ -26,9 +26,11 @@ import 'hover.dart' show presentsAsDesktop;
 import 'laws.dart';
 import 'line.dart';
 import 'mac_bezel.dart';
+import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'over_all.dart' show navigatorOver;
 import 'ring.dart';
+import 'row_picture.dart';
 import 'run.dart';
 import 'scroll_edge.dart';
 import 'search_tokens.dart' show TokenText;
@@ -223,10 +225,11 @@ mixin _KeyRing<T extends StatefulWidget> on State<T> {
 
 /// A field to type in: one line, several ([maxLines]), or a password ([obscureText]).
 ///
-/// What is typed lies on a plain surface, as on Apple's: [GlassTextFieldStyle.filled] is a soft grey capsule that reads on glass and on a page,
-/// [GlassTextFieldStyle.bordered] a white box with a hairline. [GlassTextFieldStyle.glass] is glass, as Messages' field is. The caret and the selection take the page's accent
-/// ([GlassScope.accentOf]). The ring shows only when the keyboard brought the focus; with a Mac's sizes ([GlassSizes]) it is round every field
-/// that is typed in but one in a row. Needs a [GlassScope] above it.
+/// What is typed lies on a plain surface, as on Apple's: on a phone and a tablet a soft grey capsule that reads on glass and on a page
+/// ([GlassTextFieldStyle.filled]), with a Mac's sizes ([GlassSizes]) a white box with a hairline ([GlassTextFieldStyle.bordered]).
+/// [GlassTextFieldStyle.glass] is glass, as Messages' field is. The caret and the selection take the page's accent ([GlassScope.accentOf]).
+/// The ring shows only when the keyboard brought the focus; with a Mac's sizes it is round every field that is typed in but one in a row.
+/// Needs a [GlassScope] above it.
 ///
 /// ```dart
 /// GlassTextField(hintText: 'Name', onChanged: (name) => setState(() => this.name = name))
@@ -238,7 +241,7 @@ class GlassTextField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.hintText,
-    this.fieldStyle = GlassTextFieldStyle.filled,
+    GlassTextFieldStyle? fieldStyle,
     this.enabled = true,
     this.readOnly = false,
     this.obscureText = false,
@@ -261,7 +264,8 @@ class GlassTextField extends StatefulWidget {
     this.suggestion,
     this.errorText,
     this.brightness,
-  });
+  }) : fieldStyle = fieldStyle ?? GlassTextFieldStyle.filled,
+       _named = fieldStyle != null;
 
   /// The text; the field keeps its own when null.
   final TextEditingController? controller;
@@ -272,8 +276,11 @@ class GlassTextField extends StatefulWidget {
   /// Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.
   final String? hintText;
 
-  /// A soft grey capsule, a white box with a hairline, a capsule of glass, or no box.
+  /// A soft grey capsule, a white box with a hairline, a capsule of glass, or no box. A field that names none is the grey capsule; with a
+  /// Mac's sizes it is the white box ([GlassTextFieldStyle.bordered]) that the other fields are there, but in a bar.
   final GlassTextFieldStyle fieldStyle;
+
+  final bool _named;
 
   /// Whether it can be used; it is faint when not.
   final bool enabled;
@@ -412,9 +419,13 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
 
   @override
   Widget build(BuildContext context) {
-    final bordered = widget.fieldStyle == GlassTextFieldStyle.bordered,
-        plain = widget.fieldStyle == GlassTextFieldStyle.plain,
-        glass = widget.fieldStyle == GlassTextFieldStyle.glass;
+    // In a bar it is as high as the keys beside it and keeps its round ends.
+    final style = widget._named || inGlassBar(context)
+        ? widget.fieldStyle
+        : fieldStyleOf(context, null);
+    final bordered = style == GlassTextFieldStyle.bordered,
+        plain = style == GlassTextFieldStyle.plain,
+        glass = style == GlassTextFieldStyle.glass;
     final single = widget.maxLines == 1,
         faint = !widget.enabled && !bordered && !glass;
     final composer =
@@ -698,7 +709,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
       errorText: widget.errorText,
       enabled: widget.enabled,
       focusNode: widget.focusNode,
-      start: FieldWithError.startOf(context, widget.fieldStyle),
+      start: FieldWithError.startOf(context, style),
       brightness: widget.brightness,
       child: Focus(
         canRequestFocus: false,
@@ -1196,57 +1207,67 @@ class _GlassSearchFieldState extends State<GlassSearchField> {
           width: double.infinity,
           height: high,
           child: RepaintBoundary(
-            child: GlassGroup.internal(
-              // Apple's: 12 points between the field and its round button. Its button comes out of it without leaning it: Apple's search bar
-              // moves its field one way only.
-              spacing: widget.apart,
-              lean: false,
-              child: Row(
-                children: [
-                  Expanded(child: _field(high)),
-                  if (close != null)
-                    // The field gives up room as the round button comes out of it; the glass is drawn by the group, so nothing here clips it.
-                    Eased(
-                      to: _used ? 1 : 0,
-                      seconds: Moves.of(context) == Moves.none ? 0 : _roomTime,
-                      curve: Curves.easeOutCubic,
-                      builder: (context, t, child) => SizedBox(
-                        width: t * (high + widget.apart),
-                        height: high,
-                        child: OverflowBox(
-                          alignment: AlignmentDirectional.centerEnd,
-                          minWidth: high + widget.apart,
-                          maxWidth: high + widget.apart,
-                          child: child,
+            // Its button is a part of it: were it done with as the keyboard goes on to the button, the button would go and give the focus back,
+            // and Tab would never leave the field.
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              includeSemantics: false,
+              onFocusChange: _focusChanged,
+              child: GlassGroup.internal(
+                // Apple's: 12 points between the field and its round button. Its button comes out of it without leaning it: Apple's search bar
+                // moves its field one way only.
+                spacing: widget.apart,
+                lean: false,
+                child: Row(
+                  children: [
+                    Expanded(child: _field(high)),
+                    if (close != null)
+                      // The field gives up room as the round button comes out of it; the glass is drawn by the group, so nothing here clips it.
+                      Eased(
+                        to: _used ? 1 : 0,
+                        seconds: Moves.of(context) == Moves.none
+                            ? 0
+                            : _roomTime,
+                        curve: Curves.easeOutCubic,
+                        builder: (context, t, child) => SizedBox(
+                          width: t * (high + widget.apart),
+                          height: high,
+                          child: OverflowBox(
+                            alignment: AlignmentDirectional.centerEnd,
+                            minWidth: high + widget.apart,
+                            maxWidth: high + widget.apart,
+                            child: child,
+                          ),
                         ),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: widget.apart,
-                        ),
-                        child: GlassButton.round(
-                          onPressed: widget.enabled ? _close : null,
-                          diameter: high,
-                          kind: widget.kind,
-                          brightness: widget.brightness,
-                          shown: _used,
-                          semanticLabel:
-                              widget.closeLabel ??
-                              RawWidgetsLocalizations.of(context)
-                                  .closeButtonLabel,
-                          icon: Builder(
-                            builder: (context) => _glyph(
-                              _Glyph.cross,
-                              IconTheme.of(context).color ?? _black,
-                              GlassSizes.isDesktopOf(context)
-                                  ? 24 * high / 44
-                                  : 24,
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: widget.apart,
+                          ),
+                          child: GlassButton.round(
+                            onPressed: widget.enabled ? _close : null,
+                            diameter: high,
+                            kind: widget.kind,
+                            brightness: widget.brightness,
+                            shown: _used,
+                            semanticLabel:
+                                widget.closeLabel ??
+                                RawWidgetsLocalizations.of(context)
+                                    .closeButtonLabel,
+                            icon: Builder(
+                              builder: (context) => _glyph(
+                                _Glyph.cross,
+                                IconTheme.of(context).color ?? _black,
+                                GlassSizes.isDesktopOf(context)
+                                    ? 24 * high / 44
+                                    : 24,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -1267,7 +1288,6 @@ class _GlassSearchFieldState extends State<GlassSearchField> {
     brightness: widget.brightness,
     onChanged: widget.onChanged,
     onSubmitted: widget.onSubmitted,
-    onFocusChange: _focusChanged,
     onEscape: widget.onClose == null ? null : _close,
   );
 }
@@ -1435,11 +1455,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
   Widget build(BuildContext context) => TonesChange(
     brightness: widget.brightness,
     builder: (context, dark, strong) {
-      // Clear glass is dark for everyone who asks for less transparency or more contrast: its words turn light then, as a button's do.
-      final shade =
-          widget.kind == GlassKind.clear &&
-          (GlassScope.highContrastOf(context) ||
-              GlassScope.reduceTransparencyOf(context));
+      final shade = clearTurnsDark(context, widget.kind);
       final light = shade ? 1.0 : dark,
           ink = Color.lerp(_black, _white, light)!,
           accent = GlassScope.accentOf(context);
@@ -1634,7 +1650,18 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                               ),
                                             );
                                           },
-                                          child: Text(hint),
+                                          child: Text(
+                                            hint,
+                                            // Stronger in the bar of an iPad.
+                                            style:
+                                                !desk &&
+                                                    inGlassBar(context) &&
+                                                    wideMenus(context)
+                                                ? const TextStyle(
+                                                    fontWeight: FontWeight.w500,
+                                                  )
+                                                : null,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -4016,7 +4043,9 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                                           color: color,
                                           applyTextScaling: true,
                                         ),
-                                        child: Center(child: c.icon),
+                                        child: Center(
+                                          child: RowPicture(child: c.icon!),
+                                        ),
                                       ),
                               ),
                             Expanded(

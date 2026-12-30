@@ -703,12 +703,7 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
   // Words and icons without a colour of their own are in full ink on glass, also where a Mac's page has them softer. Clear glass turns dark
   // for people who ask for less transparency or more contrast, and they turn white with it.
   Widget _words(GlassLook look, Widget child) {
-    final clear = widget.kind == GlassKind.clear,
-        turned =
-            clear &&
-            (look.dense || look.contrast) &&
-            !look.dark &&
-            (look.tint?.a ?? 0) == 0;
+    final clear = widget.kind == GlassKind.clear, turned = _turned(look);
     const white = Color(0xFFFFFFFF);
     return GlassWords(
       brightness: look.dark || turned ? Brightness.dark : Brightness.light,
@@ -723,6 +718,52 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
           data: IconThemeData(
             color: turned ? white : inkOnGlass(IconTheme.of(context).color),
           ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Whether clear glass of [look] is dark on a light page; see [clearTurnsDark]. In a colour of its own it isn't.
+bool _turned(GlassLook look) =>
+    look.kind == GlassKind.clear &&
+    (look.dense || look.contrast) &&
+    !look.dark &&
+    (look.tint?.a ?? 0) == 0;
+
+/// Marks [child] as lying on a pane of [look] that a part draws itself; see [GlassWords]. Where clear glass has turned dark, words and icons
+/// without a colour of their own are white. Not exported.
+class OnPane extends StatelessWidget {
+  /// Marks it.
+  const OnPane({
+    super.key,
+    required this.look,
+    this.panel = false,
+    required this.child,
+  });
+
+  /// What the pane is made of.
+  final GlassLook look;
+
+  /// See [GlassWords.panel].
+  final bool panel;
+
+  /// What lies on it.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final white = _turned(look) ? const Color(0xFFFFFFFF) : null;
+    return GlassWords(
+      brightness: look.dark || white != null
+          ? Brightness.dark
+          : Brightness.light,
+      panel: panel,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: white),
+        child: IconTheme.merge(
+          data: IconThemeData(color: white),
           child: child,
         ),
       ),

@@ -658,14 +658,32 @@ class _GlassKit extends StudioKit {
     String? sender,
     DateTime? time,
     RawChatStatus? status,
-  }) => GlassChatBubble(
-    side: own ? RawChatSide.outgoing : RawChatSide.incoming,
-    text: text,
-    position: position,
-    sender: own ? null : sender,
-    time: time,
-    status: status,
-  );
+  }) {
+    final said = GlassChatBubble(
+      side: own ? RawChatSide.outgoing : RawChatSide.incoming,
+      text: text,
+      position: position,
+      sender: own ? null : sender,
+      time: time,
+      status: status,
+    );
+    final begins = position == RawChatRunPosition.single || position == RawChatRunPosition.first;
+    if (own || sender == null || !begins) return said;
+    // Who says it, over the first of what they say in one go, as in a chat of several.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 10, bottom: 3),
+            child: Text(sender, style: this.text(context).small),
+          ),
+        ),
+        said,
+      ],
+    );
+  }
 
   /// What an agent says comes in its bubble, as anybody's words do.
   @override

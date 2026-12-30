@@ -27,6 +27,12 @@ A bar chart compares amounts by the length of their bars.
 
 ## Its pieces
 
+`GlassChartCallout(…)`
+
+- `required String title`: What was picked ("Wed").
+- `required String value`: Its value ("6,100 steps").
+- `Brightness? brightness`: Light or dark; the platform's when null.
+
 `GlassChartSeries(…)`
 
 - `required String label`: Its name ("Steps"), in the legend and said by a screen reader.
@@ -69,8 +75,18 @@ class _CompareQuartersState extends State<CompareQuarters> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('$period · monthly orders'),
-          const SizedBox(height: 12),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text('$period · monthly orders'),
+          ),
+          // Room for the callout over a picked value, 10 above the plot.
+          const Padding(
+            padding: EdgeInsets.only(top: 4, bottom: 10),
+            child: Opacity(
+              opacity: 0,
+              child: GlassChartCallout(title: '', value: ''),
+            ),
+          ),
           SizedBox(
             height: 160,
             child: GlassBarChart(

@@ -127,9 +127,11 @@ void main() {
             .first,
       )
       .opacity;
-  Finder shade(double alpha) => find.byWidgetPredicate(
-    (w) => w is ColoredBox && w.color == Color.fromRGBO(0, 0, 0, alpha),
+  // The shade on the page; in light the sidebar's glass sees less of it.
+  final shade = find.byWidgetPredicate(
+    (w) => w is CustomPaint && '${w.painter.runtimeType}' == '_PageShade',
   );
+  Color black(double alpha) => Color.fromRGBO(0, 0, 0, alpha);
 
   for (final size in [mini, eleven]) {
     testWidgets(
@@ -159,17 +161,41 @@ void main() {
           );
         }
         expect(find.text('inset 0.0'), findsOneWidget);
-        expect(shade(.2), findsOneWidget);
+        expect(
+          shade,
+          paints
+            ..drrect(
+              outer: RRect.fromRectAndRadius(Offset.zero & size, Radius.zero),
+              inner: RRect.fromLTRBR(0, 0, 280, size.height, Radius.zero),
+              color: black(.2),
+            )
+            ..rrect(color: black(.09)),
+        );
         // All but unseen: still painted under the shade, for the picture of its names that goes back into it.
         expect(stripShows(t), 1 / 255);
         await t.tapAt(Offset(size.width - 100, size.height / 2));
         await t.pumpAndSettle();
         expect(changes, [GlassSplitColumns.detailOnly]);
         expect(side, findsNothing);
-        expect(shade(.2), findsNothing);
+        expect(shade, findsNothing);
         expect(stripShows(t), 1);
       },
     );
+  }
+
+  for (final way in TextDirection.values) {
+    testWidgets('Hide Sidebar ends where its places do, ${way.name}', (
+      t,
+    ) async {
+      await pad(t, app(), size: eleven, way: way);
+      await t.tap(find.bySemanticsLabel('Show Sidebar'));
+      await t.pumpAndSettle();
+      final hide = t.getRect(find.bySemanticsLabel('Hide Sidebar'));
+      expect(
+        way == TextDirection.ltr ? hide.right : eleven.width - hide.left,
+        264,
+      );
+    });
   }
 
   testWidgets('a place chosen in it sends it back, and so does Hide Sidebar', (
@@ -256,7 +282,7 @@ void main() {
     await pad(t, app(), light: Brightness.dark);
     await t.tap(find.bySemanticsLabel('Show Sidebar'));
     await t.pumpAndSettle();
-    expect(shade(.48), findsOneWidget);
+    expect(shade, paints..rect(color: black(.48)));
   });
 
   testWidgets('right to left it comes over the page at the right', (t) async {
@@ -279,7 +305,7 @@ void main() {
       await pad(t, app(), size: const Size(1024, 768));
       await t.tap(find.bySemanticsLabel('Show Sidebar'));
       await t.pumpAndSettle();
-      expect(shade(.2), findsNothing);
+      expect(shade, findsNothing);
       expect(find.text('inset 280.0'), findsOneWidget);
     },
   );

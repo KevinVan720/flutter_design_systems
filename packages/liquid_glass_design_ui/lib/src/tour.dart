@@ -15,7 +15,7 @@ import 'package:ui_core/ui_core.dart'
         RawWidgetsLocalizations;
 
 import 'button.dart';
-import 'change.dart' show GlassPanel;
+import 'change.dart' show clearTurnsDark, GlassPanel;
 import 'glass.dart';
 import 'laws.dart';
 import 'popover.dart';
@@ -458,7 +458,9 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
                       child: GlassSolid(
                         shape: shape,
                         child: TonesChange(
-                          brightness: tour.brightness,
+                          brightness: clearTurnsDark(context, tour.kind)
+                              ? Brightness.dark
+                              : tour.brightness,
                           builder: (context, dark, strong) {
                             final ink = _ink.at(dark, strong);
                             return SizedBox(

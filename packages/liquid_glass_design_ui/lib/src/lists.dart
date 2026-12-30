@@ -1058,6 +1058,14 @@ const _deskGap = 10.0;
 double _cardGap(BuildContext context) =>
     GlassSizes.isDesktopOf(context) ? _deskGap : 17.5;
 
+/// The room a Mac's tree leaves over and under itself on a section's card, as much as beside its rows; none where another row is, or no card.
+EdgeInsets treeRoomOf(BuildContext context) {
+  final place = context.dependOnInheritedWidgetOfExactType<_Place>();
+  return place == null || !place.onCard
+      ? EdgeInsets.zero
+      : EdgeInsets.only(top: place.first ? 10 : 0, bottom: place.last ? 10 : 0);
+}
+
 // Where a row stands on its card, or in a list's [column]: whether it is the first or the last, how far its words are set in
 // (a disclosure's rows), and how strong the separator under it is: none under a card's last, and between while the rows after it come or go.
 class _Place extends InheritedWidget {
@@ -3108,6 +3116,8 @@ class _Row extends StatelessWidget {
         return Ring(
           shown: focused,
           shape: place.shape(context),
+          // Within the row: round it, it would lie on the rows beside it, or under a ground of theirs.
+          lap: Ring.wide,
           child: CustomPaint(
             painter: held == null && chosen == null
                 ? rule
@@ -4459,6 +4469,7 @@ class _TableRowState extends State<_TableRow>
       content = Ring(
         shown: _focused,
         shape: const GlassShape.rounded(0),
+        lap: Ring.wide,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: sizes.row),
           child: Padding(
@@ -4501,6 +4512,7 @@ class _TableRowState extends State<_TableRow>
           child: Ring(
             shown: _focused,
             shape: GlassShape.rounded(desk ? 8 : height / 2),
+            lap: Ring.wide,
             child: desk
                 ? Row(
                     children: [

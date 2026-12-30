@@ -16,7 +16,7 @@ import 'app.dart' show bringsOut, markLargeTitle, setComesOut;
 import 'bar_flight.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
-import 'change.dart' show lookOf;
+import 'change.dart' show clearTurnsDark, lookOf;
 import 'style.dart' show isGlass;
 import 'dim.dart' show greyed;
 import 'glass.dart';
@@ -36,6 +36,7 @@ import 'run.dart';
 import 'scroll_edge.dart';
 import 'shade.dart';
 import 'sizes.dart';
+import 'status_bar.dart';
 import 'toggle_group.dart';
 import 'tone.dart' show GlassStep, GlassStepFill, Toned;
 import 'tones.dart';
@@ -819,11 +820,10 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     final darker = tint == null || on || dark || tint == accent
         ? 0.0
         : _darker(tint);
-    // Clear glass is dark for everyone who asks for less transparency or more contrast, and what is on it white.
+    // Off glass its buttons have no background unless they are tinted, and are in the page's ink.
     final shade =
-        widget.kind == GlassKind.clear &&
-        (GlassScope.reduceTransparencyOf(context) ||
-            GlassScope.highContrastOf(context));
+        clearTurnsDark(context, widget.kind) &&
+        (isGlass(context) || tint != null);
     final words = tint == null
             ? null
             : wordsOn(tint, dark || shade ? Brightness.dark : Brightness.light),
@@ -1217,6 +1217,8 @@ class _ButtonState extends State<_Button>
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
+                  // A letter is narrower than its place.
+                  mainAxisAlignment: MainAxisAlignment.center,
                   spacing: 6,
                   children: [
                     ?icon,
@@ -2332,7 +2334,8 @@ class GlassNavigationBar extends StatefulWidget {
   /// there, and one without has its title on a line of its own under the buttons, in the middle, the bar [lineHeight] higher.
   final bool smallTitle;
 
-  /// What scrolls under the bar, for a [large] title to go up with it, and for the soft edge to come once something is under the bar.
+  /// What scrolls under the bar, for a [large] title to go up with it, and for the soft edge to come once something is under the bar. A tap on
+  /// an iPhone's status bar takes it to its top.
   final ScrollController? controller;
 
   /// Whether the bar goes away while the page of [controller] scrolls down, as on iOS, and comes back, by the rules a [GlassTabBar] that
@@ -3140,6 +3143,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
+                          if (bar.controller case final list?)
+                            StatusBarTop(controller: list),
                           if (!NoScrollEdge.of(context) &&
                               (under > 0
                                   ? bar.scrollEdge || dense || contrast
@@ -4362,10 +4367,7 @@ class GlassBarStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final keys = _Keys.of(context, _Place.of(context) ?? GlassBarPlace.bottom);
-    final shade =
-        kind == GlassKind.clear &&
-        (GlassScope.reduceTransparencyOf(context) ||
-            GlassScope.highContrastOf(context));
+    final shade = clearTurnsDark(context, kind);
     return _capped(
       context,
       Glass(

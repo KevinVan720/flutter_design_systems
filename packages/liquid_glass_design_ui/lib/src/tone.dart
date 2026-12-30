@@ -685,13 +685,15 @@ class GlassStepLayer extends GlassToneLayer {
   Offset offset = Offset.zero;
   ui.Picture? _picture;
 
-  // Whether something between it and the glass draws what it holds in a layer of its own, as an app's Opacity does while it fades.
+  // Whether something between it and the glass draws what it holds in a layer of its own, as an app's Opacity does while it fades and as the
+  // rows of glass that unfolds are drawn while it moves.
   bool get _apart {
     for (Layer? up = parent; up != null && up is! GlassLayer; up = up.parent) {
       if (up is OpacityLayer && up.alpha != 255 ||
           up is ColorFilterLayer ||
           up is ImageFilterLayer ||
-          up is ShaderMaskLayer) {
+          up is ShaderMaskLayer ||
+          up is OwnWordsLayer && up.draws) {
         return true;
       }
     }

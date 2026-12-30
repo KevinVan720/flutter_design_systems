@@ -357,6 +357,7 @@ class _BarState extends State<_Bar> {
             child: Ring(
               shown: details.states.contains(WidgetState.focused),
               shape: GlassShape.rounded(desk ? 4 : 3),
+              out: Ring.within,
               child: Stack(
                 fit: StackFit.expand,
                 children: [

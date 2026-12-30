@@ -1,3 +1,44 @@
+## 1.0.1
+
+- **Words on clear glass can be read with Reduce Transparency and Increase Contrast**, which make it dark on a light page too: on the button of a
+  `GlassMenu` and a `GlassMenuPicker`, on a `GlassUnfold` and on a tip of a `GlassTour` they were black there. A `GlassSheet` of clear glass is
+  regular glass then.
+- **So they can where clear glass is off** (`GlassSettings(glass: false)`): on a button, a tab bar, a search field, a one-time code, a split button
+  and words in a toolbar they were black on dark grey in light mode.
+- **A `GlassButtonGroup` of clear glass without its glass shows its words with Increase Contrast.** They were white on a white page.
+- **A tap on an iPhone's status bar takes the list in front to its top**: a page's list that has no controller, the one that is a
+  `GlassNavigationBar`'s `controller`, and, while a `GlassSheet` is open, the list on it.
+- **A `GlassPopover` from a button in a bar grows out of the button's glass and lies over it**, as a menu does. It hung under the button by a
+  tail. On a page it points at its button as before.
+- **The answers of a `GlassConfirmationDialog` that opens out of a bar's button are right from the start.** They were almost black until it was
+  open.
+- **A picture before a row's words keeps its proportions** in menus, sidebars, trees, command palettes and suggestions. A square one was
+  squashed.
+- **A Mac's menu opened with a click marks no row** until the pointer or a key goes to one, also with a screen reader on and from a button
+  that shows a `GlassContextMenu`.
+- **On an iPad** the sidebar of tabs that lies over the page is lighter in light mode, ends in a clean edge without a shadow on the page, Hide
+  Sidebar ends where its places do, and a place in it goes faint under a finger. In the sidebar of a `GlassSplitView` the chosen place is
+  named heavier, and the headings and counts are plain grey. A `GlassConfirmationDialog` is wider, a form sheet's shadow is lighter, and page
+  dots, the word in a search field in a bar and a menu from a bar are as Apple's.
+- **Segments that are as wide as their words, and tabs along the top, are as wide as Apple's.**
+- **The half of a `GlassStepper` under a finger shows on a photograph too.**
+- **A `GlassTextField` with a Mac's sizes is the white box the fields beside it are.** It was a grey capsule there among a password, a combo box and
+  a date in their boxes. One with a `fieldStyle` of its own keeps it, and in a bar it is as high as the keys, as before.
+- **The keyboard's ring on a row lies within the row**, with a Mac's sizes: in a list, a table, a sidebar and a `GlassTabBar.rail` it lay on the
+  rows beside it, or was cut off by them. In a `GlassBreadcrumb` it touches neither the word nor the chevron, on a `GlassLink` and a `GlassHoverCard`
+  not the words, and on a `GlassFileDrop` it takes the place of the dashes.
+- **On an iPhone and an iPad the ring lies on nothing a part draws at its edge**: the lines of a `GlassRulerPicker`, the parts of a
+  `GlassMeter.parts`, the eye of a password, the words of a link. On a `GlassPicker` it is as wide as the band under the chosen row.
+- **The line of a `GlassStepProgress` goes from circle to circle** whatever the steps are called: it stopped where a name under it began. A step's
+  number stands in the middle of its circle.
+- **A word narrower than its button in a bar stands in its middle**, a B for bold for one: in a `GlassButtonGroup` it stood some points towards the
+  start, off the middle of the mark that shows it is on.
+- **`GlassPageDots` can be reached with the keyboard while a screen reader is on**, on the web too, and show it.
+- **A `GlassTree` on a section's card** has room over its first and under its last row with a Mac's sizes. The chosen row's colour ended at the
+  card's edge.
+- **Tab goes on from a `GlassSearchField` with an `onClose`**, to its round button and past it. The button went away as the focus came to it
+  and gave the focus back, so that Tab never left the field.
+
 ## 1.0.0
 
 From this version on nothing is renamed or removed before 2.0. It needs ui_core 3.20.

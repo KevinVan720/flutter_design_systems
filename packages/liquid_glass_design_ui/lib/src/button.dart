@@ -399,12 +399,9 @@ class _GlassButtonState extends State<GlassButton>
         dark =
             (button.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark;
-    // Clear glass is dark for everyone who asks for less transparency or more contrast.
     final glassy = isGlass(context),
         contrast = GlassScope.highContrastOf(context),
-        shade =
-            button.kind == GlassKind.clear &&
-            (contrast || GlassScope.reduceTransparencyOf(context));
+        shade = clearTurnsDark(context, button.kind);
     // Off glass a button has Apple's own face (see _bordered); in a bar one without a colour of its own has none, and clear glass keeps the
     // colours of glass.
     final bordered =

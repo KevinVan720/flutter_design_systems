@@ -10,6 +10,7 @@ import 'float.dart' show MenuChevron, MenuLine, menuRed, menuWidth;
 import 'glass.dart';
 import 'menu.dart' show MenuCheck, MenuPlaces, MenuWords;
 import 'menu_item.dart';
+import 'row_picture.dart';
 import 'rows.dart';
 import 'submenu.dart';
 import 'tone.dart' show ColourOnGlass, GlassTextTone, glassTextStyle;
@@ -205,7 +206,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
                   ),
                   child: SizedBox.square(
                     dimension: places.icon(k),
-                    child: Center(child: icon),
+                    child: Center(child: RowPicture(child: icon)),
                   ),
                 ),
               ),

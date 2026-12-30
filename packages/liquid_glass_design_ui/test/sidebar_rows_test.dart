@@ -209,7 +209,7 @@ void main() {
           await open(t, tabs: tabs, platform: platform, mac: rows);
           final (today, corner) = plate(t, 'Today');
           final (tasks, _) = plate(t, 'Tasks');
-          expect((today.left, today.right), (inset, 280 - inset));
+          expect((today.left, today.right), (inset, 264));
           expect(tasks.top - today.top, tall);
           expect(corner, tall / 2);
           expect(
@@ -258,7 +258,7 @@ void main() {
       addTearDown(t.view.reset);
       for (final (platform, middle, first, grey) in [
         (TargetPlatform.macOS, 32.0, 60.0, 0x21FFFFFF),
-        (TargetPlatform.iOS, 30.0, 73.0, 0x17FFFFFF),
+        (TargetPlatform.iOS, 32.0, 73.0, 0x17FFFFFF),
       ]) {
         await t.pumpWidget(
           Directionality(

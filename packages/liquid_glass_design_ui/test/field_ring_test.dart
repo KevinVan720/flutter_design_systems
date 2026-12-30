@@ -66,7 +66,10 @@ void main() {
       hintText: 'Name',
       fieldStyle: GlassTextFieldStyle.bordered,
     ),
-    'a capsule': const GlassTextField(hintText: 'Name'),
+    'a capsule': const GlassTextField(
+      hintText: 'Name',
+      fieldStyle: GlassTextFieldStyle.filled,
+    ),
     'a capsule of glass': const GlassTextField(
       hintText: 'Message',
       fieldStyle: GlassTextFieldStyle.glass,

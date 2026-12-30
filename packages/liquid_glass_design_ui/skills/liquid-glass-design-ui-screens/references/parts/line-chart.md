@@ -28,6 +28,12 @@ A line chart shows how a value rises and falls over time.
 
 ## Its pieces
 
+`GlassChartCallout(…)`
+
+- `required String title`: What was picked ("Wed").
+- `required String value`: Its value ("6,100 steps").
+- `Brightness? brightness`: Light or dark; the platform's when null.
+
 `GlassChartSeries(…)`
 
 - `required String label`: Its name ("Steps"), in the legend and said by a screen reader.
@@ -67,8 +73,18 @@ class _CompareBalancesState extends State<CompareBalances> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('$period · daily balance'),
-          const SizedBox(height: 12),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text('$period · daily balance'),
+          ),
+          // Room for the callout over a picked value, 10 above the plot.
+          const Padding(
+            padding: EdgeInsets.only(top: 4, bottom: 10),
+            child: Opacity(
+              opacity: 0,
+              child: GlassChartCallout(title: '', value: ''),
+            ),
+          ),
           SizedBox(
             height: 160,
             child: GlassLineChart(

@@ -1518,6 +1518,19 @@ class _Wheels extends StatelessWidget {
             DefaultTextStyle.of(context).style.merge(_words(size, ink)),
             Directionality.of(context),
           );
+          final shift = Directionality.of(context) == TextDirection.rtl
+              ? -bandShift
+              : bandShift;
+          // Where a wheel's piece of the band starts, and how wide it is.
+          (double, double) ringed(_Spot spot) {
+            final left = math.max(spot.left, bandInset + shift),
+                right = math.min(
+                  spot.left + spot.width,
+                  width - bandInset + shift,
+                );
+            return (left, math.max(0, right - left));
+          }
+
           return SizedBox(
             width: width,
             height: _height,
@@ -1577,17 +1590,18 @@ class _Wheels extends StatelessWidget {
                             ],
                           );
                         },
-                        // The keyboard's ring round a focused wheel's middle row.
+                        // The keyboard's ring round a focused wheel's middle row: the wheel's piece of the band, and the band itself for a wheel
+                        // alone.
                         columnBuilder: (context, d, wheel) => Stack(
                           fit: StackFit.expand,
                           children: [
                             wheel,
                             Positioned(
                               left:
-                                  spots[d.column].left -
+                                  ringed(spots[d.column]).$1 -
                                   spots[d.column].middle +
                                   spots[d.column].reach,
-                              width: spots[d.column].width,
+                              width: ringed(spots[d.column]).$2,
                               top: (_height - band) / 2,
                               height: band,
                               child: IgnorePointer(

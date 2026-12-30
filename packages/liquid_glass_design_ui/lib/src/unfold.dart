@@ -898,10 +898,10 @@ class GlassUnfold extends StatefulWidget {
   @internal
   final double? below;
 
-  /// Where set, the button stands in a bar: how far the open glass goes past the button's side at the start or at the end, level with the
-  /// button's top or its foot and no further than the safe area. It keeps no other distance there. Null: the button lies on a page.
+  /// Where set, the button stands in a bar: how far the open glass goes past the button's side at the start or at the end, and over the
+  /// button's top or past its foot, no further than the safe area. It keeps no other distance there. Null: the button lies on a page.
   @internal
-  final ({double start, double end})? past;
+  final ({double start, double end, double over})? past;
 
   /// Hears which way the glass opens.
   @internal
@@ -1221,10 +1221,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         motion: _motion,
         look: _motion.sourceWords,
         dpr: dpr,
-        child: GlassWords(
-          brightness: look.dark ? Brightness.dark : Brightness.light,
-          child: widget.child,
-        ),
+        child: OnPane(look: look, child: widget.child),
       ),
     ),
   );
@@ -1265,13 +1262,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
               side: widget.side,
               child: content == null
                   ? null
-                  : GlassWords(
-                      brightness: look.dark
-                          ? Brightness.dark
-                          : Brightness.light,
-                      panel: look.thin > 0,
-                      child: content,
-                    ),
+                  : OnPane(look: look, panel: look.thin > 0, child: content),
             ),
           ),
         ),
@@ -1535,12 +1526,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
                                 shape: _shape,
                                 child: Faint(
                                   off: choose == null,
-                                  child: GlassWords(
-                                    brightness: look.dark
-                                        ? Brightness.dark
-                                        : Brightness.light,
-                                    child: _named,
-                                  ),
+                                  child: OnPane(look: look, child: _named),
                                 ),
                               ),
                             ),
@@ -1881,7 +1867,7 @@ class UnfoldWords extends SingleChildRenderObjectWidget {
   final double? below;
 
   /// With [content], see [GlassUnfold.past].
-  final ({double start, double end})? past;
+  final ({double start, double end, double over})? past;
 
   /// Which way the page reads: where the start of [past] is.
   final TextDirection way;
@@ -1951,7 +1937,10 @@ class _RenderWords extends RenderProxyBox {
         ? 0.0
         : (start ? past.start : past.end) * at.x;
     final left = from.left + (from.width - s.width) * (at.x + 1) / 2 + reach,
-        top = fits ? under : (below ? from.top : from.bottom - s.height);
+        over = past?.over ?? 0,
+        top = fits
+            ? under
+            : (below ? from.top - over : from.bottom - s.height + over);
     // Measured on Apple's: a menu over a bar that is nearer to the keyboard than that goes down as far as the bar.
     final foot = fits || below
         ? all.height
