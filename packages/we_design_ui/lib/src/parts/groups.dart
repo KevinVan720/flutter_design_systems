@@ -103,6 +103,7 @@ class WeButtonGroup extends StatelessWidget {
                 label: item.label,
                 icon: item.icon,
                 iconOnly: iconsOnly,
+                acts: true,
               ),
             ),
         ],

@@ -371,6 +371,7 @@ class WeDialPicker extends StatelessWidget {
                     ? on.withValues(alpha: on.a * weOffShare)
                     : on,
                 off: c.line,
+                mark: c.inkFaint,
               ),
             ),
           ),
@@ -420,11 +421,12 @@ class _DialPainter extends CustomPainter {
     required this.marks,
     required this.on,
     required this.off,
+    required this.mark,
   });
 
   final double start, sweep, at;
   final int marks;
-  final Color on, off;
+  final Color on, off, mark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -441,7 +443,7 @@ class _DialPainter extends CustomPainter {
       ..drawArc(ring, start, at - start, false, pen..color = on);
     pen
       ..strokeWidth = 1
-      ..color = off;
+      ..color = mark;
     for (var i = 0; i < marks && marks > 1; i++) {
       final angle = start + sweep * i / (marks - 1);
       final way = Offset(math.cos(angle), math.sin(angle));
@@ -460,7 +462,8 @@ class _DialPainter extends CustomPainter {
       old.at != at ||
       old.marks != marks ||
       old.on != on ||
-      old.off != off;
+      old.off != off ||
+      old.mark != mark;
 }
 
 /// One wheel of a [WeWheelPicker]: how many rows it has and their words.

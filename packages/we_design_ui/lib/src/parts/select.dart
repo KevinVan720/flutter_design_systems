@@ -6,6 +6,7 @@ import '../icons/icon_data.dart';
 import '../icons/icons.dart';
 import '../surface/face.dart';
 import '../surface/surface.dart';
+import '../theme/colors.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -377,6 +378,15 @@ Widget weOptions(Widget list, {Animation<double>? animation, WeStyle? style}) =>
       child: list,
     );
 
+// The greys of a row under a pointer, and of one that is held or that the arrow
+// keys are at. In the dark WeUI's two greys are one: a step to either side of it.
+({Color over, Color held}) _greysOf(WeColors c) => c.fill == c.line
+    ? (
+        over: c.fill.withValues(alpha: c.fill.a * 2 / 3),
+        held: c.line.withValues(alpha: c.line.a * 4 / 3),
+      )
+    : (over: c.fill, held: c.line);
+
 /// A row of a menu, across its whole width: 48 high, a green tick at the end of
 /// the one chosen.
 class WeMenuRow extends StatelessWidget {
@@ -429,6 +439,7 @@ class WeMenuRow extends StatelessWidget {
       {...states, if (chosen ?? false) WidgetState.selected},
     );
     final c = part.colors;
+    final greys = _greysOf(c);
     final ink = part.ink(isDestructiveAction ? c.danger : c.ink);
     final row = WeSurface(
       // The row the arrow keys are at is as grey as one that is held.
@@ -436,9 +447,9 @@ class WeMenuRow extends StatelessWidget {
         veil: part.isDisabled
             ? null
             : part.isPressed || part.isFocused
-            ? c.line
+            ? greys.held
             : part.isHovered
-            ? c.fill
+            ? greys.over
             : null,
         radius: 0,
       ),
