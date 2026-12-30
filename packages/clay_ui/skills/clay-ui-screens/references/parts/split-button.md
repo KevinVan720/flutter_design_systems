@@ -13,10 +13,10 @@ A split button joins an action with a menu of its variants.
 
 `ClaySplitButton(…)`
 
-- `required Widget label`: The main action's label.
-- `required VoidCallback? onPressed`: The main action; null disables the main part (the menu stays).
+- `required Widget label`: The label of the first button.
+- `required VoidCallback? onPressed`: Called when the first button is pressed; null disables it, but not the menu.
 - `required List<RawSplitAction> actions`: The menu's actions.
-- `String? menuLabel`: What a screen reader calls the menu part.
+- `String? menuLabel`: The name of the menu's button for a screen reader.
 
 `ClaySplitButton.filled(…)`: In the accent colour, for the main action of a screen.
 

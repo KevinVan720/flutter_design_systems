@@ -1,8 +1,8 @@
 {
   "widget": "BrutalTag",
-  "parameters": {
-    "label": "Supplies the displayed text.",
-    "tone": "How it reads.",
-    "style": "Its style, over BrutalThemeData.tagStyle."
-  }
+  "parameters": [
+    "label",
+    "tone",
+    "style"
+  ]
 }

@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `GlossBreadcrumb(…)`
 
-- `required List<GlossCrumb> crumbs`: Path from the outermost folder to the current location.
+- `required List<GlossCrumb> crumbs`: The steps, from the top down.
 
 ## Its pieces
 

@@ -21,9 +21,9 @@ A date-time picker takes a day and a time as one answer.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `bool required = false`: Whether it must be filled in.
-- `DateTime? currentDate`: Today, marked in the calendar.
-- `ComicTime? initialTime = const ComicTime(9, 0)`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `ComicTime? initialTime = const ComicTime(9, 0)`: The time the dialog offers while `value` is null; null leaves it empty.
+- `bool? alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
 
 ## Its pieces
 

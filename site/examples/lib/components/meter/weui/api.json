@@ -1,13 +1,13 @@
 {
   "widget": "WeMeter",
-  "parameters": {
-    "value": "The reading.",
-    "min": "The least it can be.",
-    "max": "The most it can be.",
-    "low": "Under this the reading is low.",
-    "high": "Over this the reading is high.",
-    "optimum": "The best reading: it says which end of the scale is the good one.",
-    "semanticLabel": "Its name for a screen reader.",
-    "semanticValue": "The reading for a screen reader; null, its share of the scale."
-  }
+  "parameters": [
+    "value",
+    "min",
+    "max",
+    "low",
+    "high",
+    "optimum",
+    "semanticLabel",
+    "semanticValue"
+  ]
 }

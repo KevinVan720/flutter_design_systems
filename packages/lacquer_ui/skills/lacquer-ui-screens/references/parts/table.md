@@ -15,8 +15,8 @@ A table sets the same facts of several items side by side.
 `LacquerTable(…)`
 
 - `required List<LacquerTableColumn> columns`: The columns.
-- `required List<List<Widget>> rows`: The rows, each a word per column.
-- `double minColumnWidth = 96`: The narrowest a column gets before the table scrolls.
+- `required List<List<Widget>> rows`: The rows, each with a cell for every column.
+- `double minColumnWidth = 96`: The least width of a column, below which the table scrolls.
 
 ## Its pieces
 

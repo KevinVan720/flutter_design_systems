@@ -12,8 +12,8 @@ A colour picker takes a colour and shows its hex code.
 
 `KeycapColorPicker(…)`
 
-- `required RawColorController controller`: The colour.
-- `bool showAlpha = false`: Whether it has an alpha channel.
+- `required RawColorController controller`: Holds the colour.
+- `bool showAlpha = false`: Whether it has a slider for the opacity.
 - `double areaHeight = 160`: The height of the area.
 
 ## Choose a colour

@@ -13,10 +13,10 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `CyberdeckButtonGroup(…)`
 
-- `required List<Widget> children`: Bold, Italic and Underline icon buttons that invert while `isSelected`, and Clear formatting.
+- `required List<Widget> children`: The buttons.
 - `double spacing = CyberdeckSpacing.small`: The space between them, also between two rows.
-- `bool framed = false`: Sets the controls on a quiet cut bar.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
+- `bool framed = false`: Whether there is a panel around them.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`CyberdeckButton`](button.md), [`CyberdeckIconButton`](icon-button.md).
 

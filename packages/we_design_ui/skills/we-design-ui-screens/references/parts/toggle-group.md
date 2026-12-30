@@ -14,14 +14,14 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `WeToggleGroup<T>(…)`
 
-- `required List<WeSegment<T>> options`: The choices.
-- `required Set<T> selected`: What is on.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with what is on after a press; null turns the group off.
-- `bool multiSelectionEnabled = true`: Whether more than one can be on.
-- `bool emptySelectionAllowed = true`: Whether none can be on.
-- `bool iconsOnly = false`: Whether an option with an icon shows that alone.
+- `required List<WeSegment<T>> options`: The options, in order.
+- `required Set<T> selected`: The values that are on.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with all the values that are on after a press; null disables it.
+- `bool multiSelectionEnabled = true`: Whether several can be on.
+- `bool emptySelectionAllowed = true`: Whether all of them can be off.
+- `bool iconsOnly = false`: Whether options with an icon show only the icon.
 - `bool expand = false`: Whether they share the whole width.
-- `String? semanticLabel`: The group's name for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

@@ -14,18 +14,18 @@ A checkbox group is one question with several answers, any number of which can b
 
 `TermCheckboxGroup<T>(…)`
 
-- `required List<T> options`: Orders, Messages and Offers, in reading order.
-- `required String Function(T) labelOf`: Each option's words.
-- `Set<T>? value`: The checked options.
+- `required List<T> options`: The options.
+- `required String Function(T) labelOf`: The label of an option.
+- `Set<T>? value`: The checked options, if you keep them yourself; null leaves that to the group.
 - `Set<T> initialValue = const {}`: The options that begin checked, for a group without `value`.
-- `ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press.
-- `String? labelText`: The legend: the question the boxes answer.
-- `String? helperText`: Says what to choose.
-- `String? errorText`: Says what to fix after a ✗ in the danger colour; every box shows its ✗.
+- `ValueChanged<Set<T>>? onChanged`: Called with the checked options; null disables them.
+- `String? labelText`: The label above them.
+- `String? helperText`: The help text under them.
+- `String? errorText`: The error text under them, in place of `helperText`.
 - `bool required = false`: Whether an answer is needed.
 - `bool Function(T)? isEnabled`: Whether an option can be checked; null allows all.
-- `String? selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
-- `Axis direction = Axis.vertical`: Down a column, or along a row.
+- `String? selectAllLabel`: The label of a checkbox that checks all of them; null shows none.
+- `Axis direction = Axis.vertical`: Whether they are below each other or side by side.
 - `String? semanticLabel`: The name for a screen reader, for a group without `labelText`.
 
 ## Choose alerts

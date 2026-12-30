@@ -13,18 +13,18 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `WeScatterChart(…)`
 
-- `required List<RawChartSeries> series`: The groups: each a `WeChartSeries` of points at x and y.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `String Function(double)? formatX`: Writes an x value; null, the reader's numbers.
-- `bool yIncludesZero = false`: Whether the scale of the values begins at 0.
-- `double? height`: The chart's height.
-- `WeChartValueFormat? valueFormat`: How a value is written on the axis and in the readout.
-- `WeChartPointRef? highlighted`: The point with a mark while none is picked.
-- `String? semanticSummary`: What a screen reader hears of the data; null: a sentence built from it.
-- `WeChartInteraction interaction = WeChartInteraction.tapAndDrag`: What touches and clicks do: `WeChartInteraction.tapOnly` leaves drags to a list that scrolls.
-- `String? emptyLabel`: What stands in the chart while there is no data.
-- `ValueChanged<WeChartPointRef?>? onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
-- `VoidCallback? onShowTable`: Called when a screen reader asks for the data as a table.
+- `required List<RawChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
+- `String Function(double)? formatX`: Writes a value of x; when null, a number in the app's language.
+- `bool yIncludesZero = false`: Whether the values start at 0.
+- `double? height`: The height without the legend; when null, 200, or as much as the rows of a horizontal bar chart need.
+- `WeChartValueFormat? valueFormat`: How values are written; as plain numbers when null.
+- `WeChartPointRef? highlighted`: The point that is highlighted while none is picked, such as the one of today.
+- `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `WeChartInteraction interaction = WeChartInteraction.tapAndDrag`: Which gestures pick a point.
+- `String? emptyLabel`: The text when there are no values; "No results" in the app's language when null.
+- `ValueChanged<WeChartPointRef?>? onActivePointChanged`: Called with the picked point, and with null when none is picked.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

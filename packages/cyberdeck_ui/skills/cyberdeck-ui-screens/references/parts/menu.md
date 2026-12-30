@@ -14,11 +14,11 @@ A menu is a list of commands or choices that opens from a button.
 
 `CyberdeckMenu(…)`
 
-- `required List<CyberdeckMenuItem> items`: Menu entries. `checked` marks the one in force.
-- `required RawOverlayAnchorBuilder anchorBuilder`: Builds the button or widget that toggles the menu.
-- `MenuController? controller`: Optional controller.
-- `RawPopoverPlacement placement`: Placement relative to the anchor.
-- `String? semanticLabel`: Semantic label for the popup menu.
+- `required List<CyberdeckMenuItem> items`: The rows in their order.
+- `required RawOverlayAnchorBuilder anchorBuilder`: Builds the button that opens it.
+- `MenuController? controller`: Opens and closes it from outside.
+- `RawPopoverPlacement placement`: Where it is beside the button.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

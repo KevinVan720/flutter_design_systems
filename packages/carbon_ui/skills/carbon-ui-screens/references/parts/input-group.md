@@ -13,22 +13,22 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `CarbonInputGroup(…)`
 
-- `TextEditingController? controller`: Controls the text; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
-- `String? labelText`: The label above the field.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
-- `String? hintText`: The hint shown while the field is empty.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
+- `Widget? label`: The label above it, in place of `labelText`.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
-- `String? helperText`: Help under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `String? prefixText`: The add-on before the label.
-- `String? suffixText`: The add-on after the text.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: The help text under it, in place of `helperText`.
+- `String? errorText`: The error text under it.
+- `Widget? error`: The error text under it, in place of `errorText`.
+- `String? prefixText`: The text before the field.
+- `String? suffixText`: The text after the field.
 - `TextInputType? keyboardType`: The keyboard to show.
-- `List<TextInputFormatter>? inputFormatters`: Rules for what may be entered.
-- `ValueChanged<String>? onChanged`: Called when the text changes.
-- `bool enabled = true`: Whether it takes input.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
+- `ValueChanged<String>? onChanged`: Called with the new text.
+- `bool enabled = true`: Whether it can be used.
 
 ## Weigh a parcel
 

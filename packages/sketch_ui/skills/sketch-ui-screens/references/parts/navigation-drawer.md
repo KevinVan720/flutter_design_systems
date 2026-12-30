@@ -14,12 +14,12 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `SketchSideNavigation(…)`
 
-- `required List<SketchDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `Widget? header`: What sits above the destinations (the app's name).
-- `Widget? action`: A key under the header (a screen's main action).
-- `Widget? footer`: What sits at the foot of the column.
+- `required List<SketchDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
+- `Widget? header`: The app's name or logo at the top, on one line, such as `Text('Shelf')`.
+- `Widget? action`: A button below the `header`, for the app's main action.
+- `Widget? footer`: A widget at the bottom, such as the user's account.
 
 Used with it: [`SketchDestination`](page.md), [`SketchIcon`](drawn-by-hand.md).
 

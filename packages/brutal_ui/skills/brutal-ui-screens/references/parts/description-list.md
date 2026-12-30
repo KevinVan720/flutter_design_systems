@@ -14,7 +14,7 @@ A description list sets labels and their values in pairs.
 
 `BrutalDescriptionList(…)`
 
-- `required List<BrutalDescription> entries`: The terms, top to bottom.
+- `required List<BrutalDescription> entries`: The terms, from the top.
 
 ## Its pieces
 

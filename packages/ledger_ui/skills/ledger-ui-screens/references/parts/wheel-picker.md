@@ -13,11 +13,11 @@ A wheel picker turns through a list of values, one step at a time.
 
 `LedgerDatePicker(…)`
 
-- `required DateTime? value`: Selected date.
-- `required ValueChanged<DateTime>? onChanged`: Receives the date after an adjustment.
+- `required DateTime? value`: The day and the time; null for none yet.
+- `required ValueChanged<DateTime>? onChanged`: Called with the new value; null disables it.
 - `String? labelText`: The label, and the title of the sheet; null takes `LedgerLocalizations.date`.
 - `LedgerDatePickerMode mode = LedgerDatePickerMode.date`: Whether it picks a day, a time or both.
-- `LedgerDatePickerPresentation presentation = LedgerDatePickerPresentation.compact`: Shows the wheel.
+- `LedgerDatePickerPresentation presentation = LedgerDatePickerPresentation.compact`: Its form.
 - `DateTime? firstDate`: The first day that can be chosen.
 - `DateTime? lastDate`: The last day that can be chosen.
 - `DateTime? currentDate`: The day marked as today; null marks none.

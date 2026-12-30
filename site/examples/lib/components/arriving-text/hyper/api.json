@@ -1,11 +1,11 @@
 {
   "widget": "HyperArrivingText",
-  "parameters": {
-    "text": "All the text so far.",
-    "done": "Whether that is all of it.",
-    "isNew": "Whether the words it starts with come in as well.",
-    "textStyle": "The style of the text. By default the body text.",
-    "style": "Only its `motion` counts: how the words come in."
-  },
+  "parameters": [
+    "text",
+    "done",
+    "isNew",
+    "textStyle",
+    "style"
+  ],
   "keyboardNote": "New words come in clear and take the colour of the text."
 }

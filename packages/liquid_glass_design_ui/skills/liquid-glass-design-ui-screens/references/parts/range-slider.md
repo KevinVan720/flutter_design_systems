@@ -20,12 +20,12 @@ A range slider sets a lowest and a highest value on one track.
 - `double min = 0`: The values at the two ends.
 - `double max = 1`: The values at the two ends.
 - `double minGap = 0`: How close the two values may come.
-- `double? step`: How far the values a knob can rest on are apart; anywhere when null.
-- `List<GlassSliderTick>? ticks`: Marks under the line, as a slider's.
+- `double? step`: How far the values a knob can rest on are apart, and how far an arrow key or a screen reader goes at once, as `GlassSlider.step`.
+- `List<GlassSliderTick>? ticks`: Marks under the line, as `GlassSlider.ticks`; none when null.
 - `Color? color`: The colour of the line between the knobs; the page's accent when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `String? startLabel`: What a screen reader calls the lower and the upper knob; the words of `RawWidgetsLocalizations` when null.
-- `String? endLabel`: What a screen reader calls the lower and the upper knob; the words of `RawWidgetsLocalizations` when null.
+- `String? startLabel`: What a screen reader calls the lower knob.
+- `String? endLabel`: What a screen reader calls the upper knob.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says a value; as a share of the way in percent when null.
 - `String Function(RawRangeValues)? spanLabel`: Words above the span while a knob is pulled, such as "3 nights"; none when null.
 

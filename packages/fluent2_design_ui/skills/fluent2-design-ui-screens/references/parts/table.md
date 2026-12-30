@@ -16,14 +16,14 @@ A table sets the same facts of several items side by side.
 
 - `required List<Fluent2TableColumn> columns`: The columns, in order.
 - `required List<Fluent2TableRow> rows`: The rows, in order.
-- `int? sortColumn`: The sorted column's index.
-- `Fluent2SortDirection sortDirection = Fluent2SortDirection.ascending`: Which way the sorted column runs.
-- `ValueChanged<int>? onSort`: Asked to sort by the column pressed.
-- `Set<int>? selected`: Indicates whether the item is selected.
-- `ValueChanged<Set<int>>? onSelectionChanged`: Receives the updated row selection.
-- `Fluent2TableSize size = Fluent2TableSize.medium`: Selects the size of the component.
-- `Fluent2TableSelectionAppearance selectionAppearance = Fluent2TableSelectionAppearance.neutral`: The fill a selected row wears.
-- `String? semanticLabel`: What a screen reader calls the table.
+- `int? sortColumn`: The index of the column by which the rows are sorted, marked with an arrow.
+- `Fluent2SortDirection sortDirection = Fluent2SortDirection.ascending`: The direction of the arrow.
+- `ValueChanged<int>? onSort`: Called with the index of a `Fluent2TableColumn.sortable` column when its heading is pressed.
+- `Set<int>? selected`: The indexes of the selected rows.
+- `ValueChanged<Set<int>>? onSelectionChanged`: Called with the new selection; null disables the check boxes.
+- `Fluent2TableSize size = Fluent2TableSize.medium`: The height of the rows.
+- `Fluent2TableSelectionAppearance selectionAppearance = Fluent2TableSelectionAppearance.neutral`: The colour of a selected row.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

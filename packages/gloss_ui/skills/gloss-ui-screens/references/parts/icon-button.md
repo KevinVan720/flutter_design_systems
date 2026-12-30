@@ -13,12 +13,12 @@ An icon button is a button with a symbol in place of words.
 
 `GlossIconButton(…)`
 
-- `required VoidCallback? onPressed`: Adds one day to the current loan period.
-- `required Widget icon`: Plus symbol for extending the loan.
-- `required String tooltip`: Accessible name for the icon-only action.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `required Widget icon`: The icon.
+- `required String tooltip`: What the button does, in a `GlossTooltip` and as its name for a screen reader.
 - `bool? isSelected`: Whether a toggle button is on; null when it isn't one, as `IconButton.isSelected`.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `GlossIconButton.filled(…)`: A round button in the accent colour, for the one main action on a screen. Without `isSelected`.
 

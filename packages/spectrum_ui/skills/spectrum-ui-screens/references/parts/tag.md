@@ -14,12 +14,12 @@ A tag is a word or two that says what state or kind an item is.
 
 `SpectrumBadge(…)`
 
-- `required Widget child`: The word, usually a `Text`.
-- `Widget? icon`: An icon before the word.
-- `SpectrumTone tone = SpectrumTone.neutral`: What kind of message it is: neutral, informative, positive, notice or negative.
-- `SpectrumHue? hue`: One of Spectrum’s colours instead of the tone’s, for a label that is only a kind.
-- `SpectrumBadgeFill fillStyle = SpectrumBadgeFill.bold`: Filled, pale, or with an outline.
-- `SpectrumSize size = SpectrumSize.s`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
+- `required Widget child`: The label.
+- `Widget? icon`: An icon before the label.
+- `SpectrumTone tone = SpectrumTone.neutral`: The status, which sets the colour.
+- `SpectrumHue? hue`: A colour for a category, instead of `tone`.
+- `SpectrumBadgeFill fillStyle = SpectrumBadgeFill.bold`: How it shows its colour.
+- `SpectrumSize size = SpectrumSize.s`: The size.
 
 ## Its pieces
 

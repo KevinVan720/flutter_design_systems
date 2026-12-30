@@ -1,19 +1,19 @@
 {
   "widget": "WeAreaChart",
-  "parameters": {
-    "series": "The series: each a `WeChartSeries` with a label and its points.",
-    "categories": "The names along the x axis, one per point.",
-    "semanticLabel": "What the chart shows, for a screen reader.",
-    "valueFormat": "How a value is written on the axis and in the readout.",
-    "height": "The chart's height.",
-    "onActivePointChanged": "Receives the picked point as a pointer or the arrow keys move.",
-    "highlighted": "The point with a mark while none is picked, such as today.",
-    "emptyLabel": "What stands in the chart while there is no data.",
-    "xAxis": "What the x values are where there are no `categories`.",
-    "formatX": "Writes an x value; null, the reader's numbers or dates.",
-    "semanticSummary": "What a screen reader hears of the data; null: a sentence built from it.",
-    "interaction": "What touches and clicks do: `WeChartInteraction.tapOnly` leaves drags to a list that scrolls.",
-    "onShowTable": "Called when a screen reader asks for the data as a table."
-  },
+  "parameters": [
+    "series",
+    "categories",
+    "semanticLabel",
+    "valueFormat",
+    "height",
+    "onActivePointChanged",
+    "highlighted",
+    "emptyLabel",
+    "xAxis",
+    "formatX",
+    "semanticSummary",
+    "interaction",
+    "onShowTable"
+  ],
   "keyboardNote": "Point at the chart to pick a point and read its value. The arrow keys move from point to point."
 }

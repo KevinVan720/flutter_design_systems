@@ -13,13 +13,13 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `TermRating(…)`
 
-- `required int value`: Score currently shown by the marks.
-- `required ValueChanged<int>? onChanged`: Receives the new score.
-- `required String semanticLabel`: Names what the reader is rating.
+- `required int value`: The rating, from 0 to `max`.
+- `required ValueChanged<int>? onChanged`: Called with the new rating; null makes it only a mark.
+- `required String semanticLabel`: What is rated, as the name for a screen reader.
 - `int max = 5`: The best rating.
 - `bool showCount = true`: Whether the rating is also written, as in "3/5".
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Rate a guide
 

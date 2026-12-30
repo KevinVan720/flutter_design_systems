@@ -14,9 +14,9 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `MinimalRadioGroup<T>(…)`
 
-- `required List<MinimalRadioOption<T>> options`: Pickup and Courier in reading order.
-- `required T? value`: The single chosen delivery method.
-- `ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
+- `required List<MinimalRadioOption<T>> options`: The options.
+- `required T? value`: The value of the chosen option; null when there is none.
+- `ValueChanged<T>? onChanged`: Called with the value that is chosen; null only shows the choice.
 - `Axis direction = Axis.vertical`: Whether the options stand below each other or in a row, which continues on the next line when it is full.
 - `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`: The focus node of the chosen option, or of the first enabled one; null creates one.

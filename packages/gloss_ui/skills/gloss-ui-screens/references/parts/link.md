@@ -12,8 +12,8 @@ A link is text that takes people somewhere else.
 
 `GlossLink(label, …)`
 
-- `Widget label`: Destination name shown to the reader.
-- `required VoidCallback? onPressed`: Opens the guide or returns to the library.
+- `Widget label`: The text.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the link.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
 Used with it: [`GlossPageRoute`](page.md).

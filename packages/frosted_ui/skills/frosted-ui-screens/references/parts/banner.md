@@ -14,9 +14,9 @@ A banner is a message in the page that stays while it matters.
 
 `FrostedBanner(…)`
 
-- `required Widget icon`: Mark beside the notice.
-- `required Widget title`: Names the condition.
-- `required Widget body`: Explains what will happen to the edits.
+- `required Widget icon`: The icon.
+- `required Widget title`: The title.
+- `required Widget body`: The text.
 - `EdgeInsetsGeometry? padding`: The padding; null uses 14 above and below and 16 at the sides.
 
 Used with it: [`FrostedButton`](button.md).

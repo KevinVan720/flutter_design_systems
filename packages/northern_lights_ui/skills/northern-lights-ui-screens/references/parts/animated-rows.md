@@ -14,10 +14,10 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 
 `AuroraAnimatedRows<T>(…)`
 
-- `required List<T> items`: The rows as they are now, in order.
-- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds a row.
-- `Object? Function(T)? keyOf`: What identifies a row, when the items themselves do not.
-- `double spacing = 0`: The space between rows.
+- `required List<T> items`: The items in their order.
+- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds the row of an item.
+- `Object? Function(T)? keyOf`: What identifies an item; null takes the item itself.
+- `double spacing = 0`: The space between two rows.
 
 Used with it: [`AuroraButton`](button.md), [`AuroraListTile`](list-row.md).
 

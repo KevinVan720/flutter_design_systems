@@ -13,10 +13,10 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `RetroDesktopTooltip(…)`
 
-- `required String message`: Hint for the button in its current state.
+- `required String message`: The text.
 - `Widget? content`: A widget in place of `message`.
-- `required Widget child`: The control that owns the hint.
-- `Duration waitDuration = const Duration(milliseconds: 400)`: Delay before the hint appears on hover.
+- `required Widget child`: What it is about.
+- `Duration waitDuration = const Duration(milliseconds: 400)`: How long the mouse must be over `child`.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

@@ -13,11 +13,11 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `TermScrollArea(…)`
 
-- `required ScrollController controller`: The scroll position shared with the child scroll view.
-- `required Widget child`: Supplies the contents of the component.
-- `Axis axis = Axis.vertical`: The direction the content scrolls.
-- `RawScrollbarVisibility visibility = RawScrollbarVisibility.auto`: Controls when the scrollbar is visible.
-- `String? semanticLabel`: Names the component for a screen reader.
+- `required ScrollController controller`: The scroll controller of `child`.
+- `required Widget child`: The scroll view.
+- `Axis axis = Axis.vertical`: Whether it scrolls down or sideways.
+- `RawScrollbarVisibility visibility = RawScrollbarVisibility.auto`: When the scroll bar is shown.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse the stops
 

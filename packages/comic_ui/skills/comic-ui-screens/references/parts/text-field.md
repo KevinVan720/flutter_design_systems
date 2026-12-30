@@ -17,8 +17,8 @@ A text field takes an answer of a few words on one line.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `String? initialValue`: The text at first, when there is no `controller`.
 - `String? hintText`: Shown while it is empty.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
-- `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
+- `String? suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `Widget? trailing`: Content after the main words.
 - `Widget? leading`: Content before the main words.
@@ -29,7 +29,7 @@ A text field takes an answer of a few words on one line.
 - `TextDirection? textDirection`: The direction of the text; the app's when null.
 - `bool onPaper = false`: Whether its background is the colour of paper, in light mode.
 - `bool obscureText = false`: Whether the text is hidden, as a password is.
-- `String? labelText`: Visible name of the editable field.
+- `String? labelText`: The label above it.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `bool enabled = true`: Whether it can be used.

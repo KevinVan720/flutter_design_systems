@@ -13,16 +13,16 @@ A time picker takes a time of day.
 
 `SpectrumTimeField(…)`
 
-- `required SpectrumTimeOfDay? value`: The chosen time.
-- `required ValueChanged<SpectrumTimeOfDay?>? onChanged`: Called with the new time, or null when it is cleared. Null disables the field.
-- `bool showSeconds = false`: Whether to show seconds as well.
-- `bool? alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
-- `String? labelText`: The label above the field.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The outline turns red.
+- `required SpectrumTimeOfDay? value`: The time; null while it isn't complete.
+- `required ValueChanged<SpectrumTimeOfDay?>? onChanged`: Called with the time when it is complete, and with null when a part of it is deleted; null disables it.
+- `bool showSeconds = false`: Whether it has seconds too.
+- `bool? alwaysUse24HourFormat`: Whether it uses 24 hours; as the device does when null.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
 - `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
-- `String? semanticLabel`: The name of the field, for a screen reader. By default the label.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
 
 ## Its pieces
 

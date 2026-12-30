@@ -14,17 +14,17 @@ A line chart shows how a value rises and falls over time.
 
 `StreamlineLineChart(…)`
 
-- `required List<RawChartSeries> series`: The series: each a `StreamlineChartSeries` with a label and its points.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `StreamlineChartXAxis xAxis = RawChartXAxis.linear`: How x runs: linear, by time, or in bands one per category.
-- `List<String>? categories`: The names along the x axis, one per point.
-- `String Function(double)? formatX`: How an x value is written on the axis and in the readout.
-- `String Function(double)? formatY`: How a value is written on the axis and in the readout.
-- `bool yIncludesZero = false`: Whether the y axis always reaches zero.
-- `double height = 230`: The chart's height.
-- `String? semanticSummary`: A sentence a screen reader gives after the label.
-- `ValueChanged<StreamlineChartPointRef?>? onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
-- `String? emptyLabel`: What shows when there are no points.
+- `required List<RawChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
+- `StreamlineChartXAxis xAxis = RawChartXAxis.linear`: What the x values are.
+- `List<String>? categories`: The names of whole x values, as days or months.
+- `String Function(double)? formatX`: Writes an x value.
+- `String Function(double)? formatY`: Writes a y value.
+- `bool yIncludesZero = false`: Whether the y scale starts at zero.
+- `double height = 230`: The height of the chart.
+- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `ValueChanged<StreamlineChartPointRef?>? onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
+- `String? emptyLabel`: The text in a chart without values; null says "No results" in the user's language.
 
 Used with it: [`StreamlineButton`](button.md).
 

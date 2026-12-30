@@ -1,8 +1,8 @@
 {
   "widget": "SketchTable",
-  "parameters": {
-    "columns": "Its columns.",
-    "rows": "Its rows, a cell's text per column.",
-    "minWidth": "The least width it keeps before it scrolls sideways."
-  }
+  "parameters": [
+    "columns",
+    "rows",
+    "minWidth"
+  ]
 }

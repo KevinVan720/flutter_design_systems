@@ -13,15 +13,15 @@ A range slider sets a lowest and a highest value on one track.
 
 `NothingRangeSlider(…)`
 
-- `required NothingRangeValues values`: The current start and end.
-- `required ValueChanged<NothingRangeValues>? onChanged`: Called with the new range as a knob moves. Null disables the slider.
+- `required NothingRangeValues values`: The chosen range.
+- `required ValueChanged<NothingRangeValues>? onChanged`: Called with the new range while a knob moves; null disables it.
 - `double min = 0`: The lowest value.
 - `double max = 1`: The highest value.
-- `int? divisions`: The number of steps. Null allows any value.
-- `double minGap = 0`: The smallest distance between the two knobs.
-- `String? startLabel`: The name of the first knob, for a screen reader.
-- `String? endLabel`: The name of the second knob, for a screen reader.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader reads a value.
+- `int? divisions`: How many steps it has; null for none.
+- `double minGap = 0`: The smallest distance between the two values.
+- `String? startLabel`: The name of the first knob for a screen reader.
+- `String? endLabel`: The name of the second knob for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: What a screen reader reads for a value.
 - `ValueChanged<NothingRangeValues>? onChangeStart`: Called when a drag starts.
 - `ValueChanged<NothingRangeValues>? onChangeEnd`: Called when a drag ends.
 

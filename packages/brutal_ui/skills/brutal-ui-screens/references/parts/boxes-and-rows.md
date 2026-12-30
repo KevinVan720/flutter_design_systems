@@ -22,7 +22,7 @@ A button that has to be held, for a step that takes something away.
 - `Widget? icon`: The icon before the label; null for none.
 - `bool isDestructiveAction = false`: Whether this destroys something; the button is then red.
 - `RawConfirmErrorCallback? onError`: Called with an error of `onConfirm`; null reports it to Flutter.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`BrutalDisclosure`](disclosure.md).

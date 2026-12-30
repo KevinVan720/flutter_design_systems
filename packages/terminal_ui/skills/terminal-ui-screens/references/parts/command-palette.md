@@ -13,9 +13,9 @@ A command palette finds a command by its name and runs it.
 
 `TermCommandPalette(…)`
 
-- `required List<RawCommand> commands`: Searchable action names and callbacks.
+- `required List<RawCommand> commands`: The commands, in the order they have before anything is typed.
 - `ValueChanged<RawCommand>? onSelected`: Called with the command that is chosen; null calls its own `RawCommand.onPressed`.
-- `String? hintText`: Prompt in the search field.
+- `String? hintText`: Shown while nothing is typed; null takes `TermLocalizations.commandHint`.
 - `String? emptyText`: Shown when nothing is found; null takes `TermLocalizations.noCommandLabel`.
 - `String? title`: The title in the frame; null takes `TermLocalizations.commandsLabel`.
 - `int maxLines = 10`: The most lines it shows before the list scrolls.

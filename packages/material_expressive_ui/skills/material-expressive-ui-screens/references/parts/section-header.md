@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `ExpressiveSectionHeader(label, …)`
 
-- `Widget label`: The title.
-- `Widget? trailing`: An action at the end of the line ("See all").
+- `Widget label`: The heading.
+- `Widget? trailing`: Something at the end, such as a button "See all".
 
 Used with it: [`ExpressiveOutlinedButton`](buttons.md).
 

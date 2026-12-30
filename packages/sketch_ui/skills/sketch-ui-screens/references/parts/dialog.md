@@ -14,9 +14,9 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `SketchDialog(…)`
 
-- `Widget? title`: The dialog's question or name.
-- `Widget? content`: What it says.
-- `List<Widget> actions = const []`: Its keys, the main one last.
+- `Widget? title`: The title, usually a `Text`.
+- `Widget? content`: The content below the title.
+- `List<Widget> actions = const []`: The buttons, the main one last.
 
 Used with it: [`SketchButton`](button.md).
 

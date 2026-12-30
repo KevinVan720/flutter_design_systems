@@ -14,21 +14,21 @@ A slider sets a value by moving a handle along a track.
 
 `MinimalSlider(…)`
 
-- `Widget? label`: Names the volume control.
-- `required double value`: Current volume on the track.
-- `ValueChanged<double>? onChanged`: Receives the new volume.
+- `Widget? label`: The label above it, also the name for a screen reader.
+- `required double value`: The value, from `min` to `max`.
+- `ValueChanged<double>? onChanged`: Called with the new value; null disables it.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when a change is finished: after a drag, a press or a key.
-- `double min = 0`: The least value the thumb reaches (0 by default).
-- `double max = 1`: Highest volume the thumb can reach.
-- `int? divisions`: Number of equal intervals on the track.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `int? divisions`: The number of steps between `min` and `max`; null for any value.
 - `String? valueLabel`: The text of the current value, ignored with a `format`.
-- `String Function(double)? format`: How each figure prints ((v) => '${(v * 100).round()}%'), on the line and to a screen reader. Figures and symbols only.
-- `String? unit`: The word after the figure ("pages", "min"), announced with every value.
+- `String Function(double)? format`: The text of a value, such as `20` or `70%`.
+- `String? unit`: The unit after the value, such as `pages`.
 - `Widget? leadingIcon`: An icon before the track.
 - `Widget? trailingIcon`: An icon after the track.
 - `bool showLabel = true`: Whether the label and the value are shown above it.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `MouseCursor? mouseCursor`: The mouse cursor.
 
 ## Set the volume

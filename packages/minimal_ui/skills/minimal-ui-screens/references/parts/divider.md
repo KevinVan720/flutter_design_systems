@@ -13,10 +13,10 @@ A divider is a line between two parts of a page.
 
 `MinimalDivider(…)`
 
-- `Widget? label`: Text the rule breaks for, in the middle.
-- `double indent = 0`: Space before it.
-- `double endIndent = 0`: Space after it.
-- `double? space`: The extent it takes across its line, the rule in the middle.
+- `Widget? label`: The text in the middle of the line.
+- `double indent = 0`: The space before the line, or above a vertical one.
+- `double endIndent = 0`: The space after the line, or below a vertical one.
+- `double? space`: Its height with the space around the line, or its width when it is vertical; null uses the style's size, or 16.
 
 `MinimalDivider.vertical(…)`: A line from top to bottom, for a row of controls. Without `label`.
 

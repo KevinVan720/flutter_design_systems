@@ -13,7 +13,7 @@ A tour leads people through a screen, one part at a time.
 
 `FrostedTour(…)`
 
-- `required List<FrostedTourStep> steps`: The steps in order, each a FrostedTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
+- `required List<FrostedTourStep> steps`: The steps.
 - `required int? step`: The index of the current step; null for no tour.
 - `required ValueChanged<int?> onStepChanged`: Called with the index of the next step, or null at the end.
 - `required Widget child`: The page.

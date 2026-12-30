@@ -1,4 +1,7 @@
 {
   "widget": "AuroraKbd",
-  "parameters": {}
+  "parameters": [
+    "label",
+    "semanticLabel"
+  ]
 }

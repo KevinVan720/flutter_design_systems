@@ -14,11 +14,11 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `LedgerSheet.show<T>(context, …)` gives `Future<T?>`: Shows a sheet with `title`, the content of `builder` and the buttons of `foot`.
 
-- `BuildContext context`
-- `required String title`: Heading at the top of the panel.
-- `required List<Widget> Function(BuildContext) builder`: Builds the content inside the sheet.
-- `List<Widget> Function(BuildContext)? foot`: Builds actions below the scrolling body.
-- `bool close = true`: Shows the close button in the heading.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required String title`: The title of the sheet.
+- `required List<Widget> Function(BuildContext) builder`: Builds the content of the sheet.
+- `List<Widget> Function(BuildContext)? foot`: Builds the buttons at the bottom of the sheet.
+- `bool close = true`: Whether the sheet has a close button.
 - `bool confirm = false`
 
 Used with it: [`LedgerButton`](button.md).

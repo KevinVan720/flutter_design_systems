@@ -1,9 +1,9 @@
 {
   "widget": "GlassCounter",
-  "parameters": {
-    "value": "The number it goes to.",
-    "format": "Writes the number, with a currency or a unit.",
-    "style": "The style of the digits, over that of the text around it.",
-    "stagger": "How much later than the one before it each digit sets out."
-  }
+  "parameters": [
+    "value",
+    "format",
+    "style",
+    "stagger"
+  ]
 }

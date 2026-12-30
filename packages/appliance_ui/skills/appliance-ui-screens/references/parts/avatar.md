@@ -13,9 +13,9 @@ An avatar stands for a person, with a photo or initials.
 
 `ApplianceAvatar(…)`
 
-- `required String name`: Names the person and supplies the fallback initials where supported.
-- `ImageProvider<Object>? image`: Supplies the image provider for the picture.
-- `double size = 40`: Its diameter.
+- `required String name`: The name of the person, for the letters and for a screen reader.
+- `ImageProvider<Object>? image`: The picture; null shows the letters.
+- `double size = 40`: The diameter.
 
 Used with it: [`ApplianceButton`](button.md).
 

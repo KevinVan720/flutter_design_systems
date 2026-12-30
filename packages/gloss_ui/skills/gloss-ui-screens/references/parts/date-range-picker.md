@@ -13,10 +13,10 @@ A date range picker takes a first and a last day.
 
 `GlossDateRangePicker(…)`
 
-- `required GlossDateRange? value`: Selected arrival and departure dates.
-- `required ValueChanged<GlossDateRange>? onChanged`: Receives the chosen interval.
-- `required DateTime firstDate`: First available day.
-- `required DateTime lastDate`: Last available day.
+- `required GlossDateRange? value`: The chosen range.
+- `required ValueChanged<GlossDateRange>? onChanged`: Called with the range chosen; null disables the field.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `Widget? label`: Custom label content.
 - `String? labelText`: The label above it.
 - `Widget? hint`: Custom hint content.
@@ -26,7 +26,7 @@ A date range picker takes a first and a last day.
 - `Widget? error`: Custom error content.
 - `String? errorText`: The error text under it.
 - `DateTime? currentDate`: The day marked as today; null takes the device's date.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days", listed beside or above the calendar.
 
 ## Its pieces
 

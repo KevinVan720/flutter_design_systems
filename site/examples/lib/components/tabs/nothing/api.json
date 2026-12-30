@@ -1,10 +1,10 @@
 {
   "widget": "NothingTabBar",
-  "parameters": {
-    "tabs": "The tabs. Each `NothingTab` has a label.",
-    "selectedIndex": "The index of the chosen tab.",
-    "onChanged": "Called with the index of the chosen tab.",
-    "semanticLabel": "The name of the tabs, for a screen reader.",
-    "expand": "Whether the tabs share the full width."
-  }
+  "parameters": [
+    "tabs",
+    "selectedIndex",
+    "onChanged",
+    "semanticLabel",
+    "expand"
+  ]
 }

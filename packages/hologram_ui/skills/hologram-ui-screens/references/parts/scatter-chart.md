@@ -13,17 +13,17 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `HologramScatterChart(…)`
 
-- `required List<HologramScatterSeries> series`: The series, each a `HologramScatterSeries` of x and y points; with more than one, a legend stands under the plot.
-- `required String semanticLabel`: What it shows, said first by a screen reader.
-- `double height = 200`: Its height, the labels included.
-- `HologramChartValueFormat? valueFormat`: How its y values are written, with their unit.
-- `String Function(double)? formatX`: How its x values are written; the reader's numbers when null.
-- `String? semanticSummary`: The data in a sentence for a screen reader, in place of its own.
-- `HologramChartInteraction interaction = HologramChartInteraction.tapAndDrag`: What touches and clicks do.
-- `String? emptyLabel`: What the plot says with nothing to show.
-- `ValueChanged<HologramChartPoint?>? onActivePointChanged`: Called when the picked point changes.
-- `FocusNode? focusNode`: Its focus, to move it from outside.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `required List<HologramScatterSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
+- `double height = 200`: The height, with the labels.
+- `HologramChartValueFormat? valueFormat`: How the y values are written.
+- `String Function(double)? formatX`: The text for an x value; null writes the number as in the user's language.
+- `String? semanticSummary`: What a screen reader says about the values; null describes them.
+- `HologramChartInteraction interaction = HologramChartInteraction.tapAndDrag`: How it reacts to the pointer and to touch.
+- `String? emptyLabel`: The text when there are no values; null uses "No results" in the user's language.
+- `ValueChanged<HologramChartPoint?>? onActivePointChanged`: Called with the highlighted point, or with null when there is none.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

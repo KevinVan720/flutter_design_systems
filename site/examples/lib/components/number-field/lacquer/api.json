@@ -1,17 +1,17 @@
 {
   "widget": "LacquerNumberField",
-  "parameters": {
-    "value": "The number; null for none yet.",
-    "onChanged": "Called with the new number; null turns the field off.",
-    "min": "The least it may be.",
-    "max": "The most it may be.",
-    "step": "How far a plate or an arrow moves it.",
-    "fractionDigits": "How many digits it keeps after the decimal point.",
-    "width": "The field's width between the buttons.",
-    "controller": "Its text, when the caller reads or sets them.",
-    "focusNode": "Supplies a focus node owned and disposed by the caller.",
-    "autofocus": "Requests focus when the control first appears.",
-    "semanticLabel": "Its name to a screen reader.",
-    "style": "Overrides, over `LacquerThemeData.textFieldStyle`: `backgroundColor` the field, `foregroundColor` the plates' icons."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "min",
+    "max",
+    "step",
+    "fractionDigits",
+    "width",
+    "controller",
+    "focusNode",
+    "autofocus",
+    "semanticLabel",
+    "style"
+  ]
 }

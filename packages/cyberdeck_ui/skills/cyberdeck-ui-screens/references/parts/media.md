@@ -14,10 +14,10 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `CyberdeckMedia(…)`
 
-- `required String semanticLabel`: Accessible description and fallback caption.
-- `ImageProvider<Object>? image`: The picture, such as an AssetImage or a NetworkImage; null shows the placeholder plate.
-- `double aspectRatio = 16 / 9`: Frame aspect ratio.
-- `BoxFit fit = BoxFit.cover`: Image fit inside the cut frame.
+- `required String semanticLabel`: What the picture shows, for a screen reader.
+- `ImageProvider<Object>? image`: The picture; null shows its name.
+- `double aspectRatio = 16 / 9`: Its width divided by its height.
+- `BoxFit fit = BoxFit.cover`: How the picture fits into the frame.
 
 Used with it: [`CyberdeckButton`](button.md), [`CyberdeckSlider`](slider.md).
 

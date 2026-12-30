@@ -14,13 +14,13 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `BrutalCombobox<T>(…)`
 
-- `Iterable<T> options = const []`: The three city suggestions.
+- `Iterable<T> options = const []`: The options, when there is no `search`.
 - `RawOptionSearch<T>? search`: Finds the options for a text, instead of `options`.
 - `Duration? debounceDuration`: How long the user has to stop typing before `search` runs; null runs it for every letter.
 - `required String Function(T) displayStringForOption`: The text of an option.
 - `T? value`: The selected option.
-- `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
-- `String? labelText`: Names the field.
+- `ValueChanged<T>? onSelected`: Called with the option that the user selects.
+- `String? labelText`: The label above the field.
 - `String? hintText`: The text in the empty field.
 - `String? helperText`: The help text below the field.
 - `String? errorText`: The error text below the field.

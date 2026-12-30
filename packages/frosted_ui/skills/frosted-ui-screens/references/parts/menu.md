@@ -14,18 +14,18 @@ A menu is a list of commands or choices that opens from a button.
 
 `FrostedMenu<T>(…)`
 
-- `required List<FrostedMenuItem<T>> items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`. `checked` marks the one in force.
+- `required List<FrostedMenuItem<T>> items`: The items.
 - `required ValueChanged<T> onSelected`: Called with the value of the selected item.
-- `Widget? title`: Optional heading above the commands.
-- `String? semanticLabel`: Accessible name for the menu.
+- `Widget? title`: The title above the items.
+- `String? semanticLabel`: Its name for a screen reader; null uses the `title`.
 - `double? width`: The width; null uses 288.
 
 `FrostedMenu.show<T>(context, …)` gives `Future<T?>`: Opens a menu below the control at `context`, which has to be the context of a `Builder` round that control, not that of the page.
 
 - `BuildContext context`
-- `required List<FrostedMenuItem<T>> items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`. `checked` marks the one in force.
-- `String? title`: Optional heading above the commands.
-- `String? semanticLabel`: Accessible name for the menu.
+- `required List<FrostedMenuItem<T>> items`: The items.
+- `String? title`: The title above the items.
+- `String? semanticLabel`: Its name for a screen reader; null uses the `title`.
 - `BuildContext? anchor`
 - `bool fitAnchor = false`
 

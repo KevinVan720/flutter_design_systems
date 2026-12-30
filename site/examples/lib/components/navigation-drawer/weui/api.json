@@ -1,12 +1,12 @@
 {
   "widget": "WeNavigationRail",
-  "parameters": {
-    "extended": "Whether the names stand beside the icons, as in a sidebar.",
-    "destinations": "The places.",
-    "selectedIndex": "The open one.",
-    "onDestinationSelected": "Called with the place that is pressed; null turns the rail off.",
-    "header": "What stands over the places.",
-    "footer": "What stands at the rail's foot."
-  },
+  "parameters": [
+    "extended",
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "header",
+    "footer"
+  ],
   "keyboardNote": "WeUI has no part of its own for this: a `WeNavigationRail` stands in a `WeSideSheet`."
 }

@@ -13,15 +13,15 @@ A range slider sets a lowest and a highest value on one track.
 
 `TermRangeSlider(…)`
 
-- `required RawRangeValues values`: Lower and upper prices on the track.
-- `required ValueChanged<RawRangeValues>? onChanged`: Receives the updated bounds.
+- `required RawRangeValues values`: The range.
+- `required ValueChanged<RawRangeValues>? onChanged`: Called with the new range; null disables it.
 - `double min = 0`: The least value.
-- `double max = 1`: Largest allowed price.
+- `double max = 1`: The greatest value.
 - `int? divisions`: How many steps there are; null for any value.
 - `double minGap = 0`: The least distance between the two values.
-- `String? startLabel`: Names the lower price.
-- `String? endLabel`: Names the upper price.
-- `String Function(double)? semanticFormatterCallback`: Formats the selected price in dollars.
+- `String? startLabel`: The name of the lower thumb for a screen reader.
+- `String? endLabel`: The name of the upper thumb for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: Writes a value for a screen reader.
 
 ## Choose a price range
 

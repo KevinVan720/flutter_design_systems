@@ -15,9 +15,9 @@ A button group joins a few buttons that act on the same thing.
 `WeButtonGroup(…)`
 
 - `required List<WeButtonGroupItem> items`: The buttons.
-- `bool iconsOnly = false`: Whether an item with an icon shows that alone.
+- `bool iconsOnly = false`: Whether buttons with an icon show only the icon.
 - `bool expand = false`: Whether they share the whole width.
-- `String? semanticLabel`: The group's name for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

@@ -1,18 +1,18 @@
 {
   "widget": "AntInput",
-  "parameters": {
-    "suffix": "What stands after the text and is not part of it: a unit, an icon.",
-    "prefix": "What stands before the text and is not part of it: an icon, or words such as a currency.",
-    "labelText": "Its name, over it.",
-    "keyboardType": "The keyboard a phone shows.",
-    "onChanged": "Called with the text at each change."
-  },
+  "parameters": [
+    "suffix",
+    "prefix",
+    "labelText",
+    "keyboardType",
+    "onChanged"
+  ],
   "also": [
     {
       "widget": "AntCompact",
-      "parameters": {
-        "children": "The controls; one in an `Expanded` takes the room that is left."
-      }
+      "parameters": [
+        "children"
+      ]
     }
   ]
 }

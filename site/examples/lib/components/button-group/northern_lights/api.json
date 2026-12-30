@@ -1,9 +1,9 @@
 {
   "widget": "AuroraButtonGroup",
-  "parameters": {
-    "items": "The buttons, in reading order.",
-    "iconsOnly": "Whether to show only the icons. A screen reader still reads the labels.",
-    "expand": "Whether the buttons share the whole width.",
-    "semanticLabel": "The name of the group, for a screen reader."
-  }
+  "parameters": [
+    "items",
+    "iconsOnly",
+    "expand",
+    "semanticLabel"
+  ]
 }

@@ -13,18 +13,18 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `MinimalResizable(…)`
 
-- `required Widget first`: The first pane (the start side, or the top).
+- `required Widget first`: The first pane, at the start or at the top.
 - `required Widget second`: The second pane.
-- `Axis axis = Axis.horizontal`: Side by side (Axis.horizontal) or stacked.
-- `double? fraction`: The first pane's share, when the app holds it.
-- `double initialFraction = 0.5`: Where a split that holds its own share starts.
-- `ValueChanged<double>? onChanged`: A drag's, a key's or a screen reader's new share.
-- `double minFirst = 0`: The minimum extent of the first pane.
-- `double minSecond = 0`: The minimum extent of the second pane.
-- `bool handle = false`: Whether a grip shows on the divider's middle.
-- `String? semanticLabel`: Supplies the component’s accessible label.
-- `FocusNode? focusNode`: The divider's keyboard stop (the arrows move it).
-- `bool autofocus = false`: Whether the divider takes focus when it first shows.
+- `Axis axis = Axis.horizontal`: Whether the panes stand side by side or below each other.
+- `double? fraction`: The first pane's share of the size, from 0 to 1; null keeps it inside, starting with `initialFraction`.
+- `double initialFraction = 0.5`: The first pane's share at first, when `fraction` is null.
+- `ValueChanged<double>? onChanged`: Called with the first pane's new share.
+- `double minFirst = 0`: The least size of the first pane.
+- `double minSecond = 0`: The least size of the second pane.
+- `bool handle = false`: Whether the divider has a grip.
+- `String? semanticLabel`: The divider's name for a screen reader; `MinimalLocalizations.resize` when null.
+- `FocusNode? focusNode`: The divider's focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Resize the panes
 

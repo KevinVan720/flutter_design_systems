@@ -14,11 +14,11 @@ A table sets the same facts of several items side by side.
 
 `CarbonTable(…)`
 
-- `required List<CarbonTableColumn> columns`: Its columns.
-- `required List<List<String>> rows`: Its rows, a cell's text per column.
-- `double minWidth = 320`: The least width it keeps before it scrolls sideways.
-- `Widget Function(BuildContext, int, int)? cellBuilder`: What the cell at a row and a column (their indexes) shows, in place of its text.
-- `CarbonTableSize size = CarbonTableSize.lg`: Carbon's row height: xs 24, sm 32, md 40, lg 48 (Carbon's default), xl 64.
+- `required List<CarbonTableColumn> columns`: The columns.
+- `required List<List<String>> rows`: The rows, with a text for each column.
+- `double minWidth = 320`: The least width of the table; where there is less room it scrolls sideways.
+- `Widget Function(BuildContext, int, int)? cellBuilder`: Builds a cell from the indexes of its row and column, in place of its text.
+- `CarbonTableSize size = CarbonTableSize.lg`: The height of a row, from 24 to 64.
 
 ## Its pieces
 

@@ -1,4 +1,7 @@
 {
   "widget": "OneKbd",
-  "parameters": {}
+  "parameters": [
+    "label",
+    "semanticLabel"
+  ]
 }

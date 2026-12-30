@@ -1,11 +1,11 @@
 {
   "widget": "CarbonTable",
-  "parameters": {
-    "columns": "Its columns.",
-    "rows": "Its rows, a cell's text per column.",
-    "minWidth": "The least width it keeps before it scrolls sideways.",
-    "cellBuilder": "What the cell at a row and a column (their indexes) shows, in place of its text.",
-    "size": "Carbon's row height: xs 24, sm 32, md 40, lg 48 (Carbon's default), xl 64.",
-    "style": "Overrides, over `CarbonThemeData.tableStyle`: the cells' text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the lines (the ruled one under the headings and the light ones between rows: `RawStyle.side`, else `RawStyle.sideColor`), each cell's padding (`RawStyle.padding`) and its size."
-  }
+  "parameters": [
+    "columns",
+    "rows",
+    "minWidth",
+    "cellBuilder",
+    "size",
+    "style"
+  ]
 }

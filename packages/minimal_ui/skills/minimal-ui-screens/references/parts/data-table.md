@@ -13,16 +13,16 @@ A data table is a table whose rows people can sort.
 
 `MinimalDataTable<R>(…)`
 
-- `required List<R> rows`: Every row, unsorted.
-- `required List<MinimalDataColumn<R>> columns`: The columns, in order.
-- `Object Function(R)? rowKey`: Tells rows apart when rows is replaced (the row itself unstated).
-- `int? pageSize`: Limits the number of rows on each page.
-- `String query = ''`: Supplies the text used to filter rows.
-- `bool Function(R, String)? filter`: Decides whether a row matches the current query.
+- `required List<R> rows`: All rows, in the order they have when nothing is sorted.
+- `required List<MinimalDataColumn<R>> columns`: The columns.
+- `Object Function(R)? rowKey`: What tells the rows apart when `rows` changes, such as an id; null uses the row itself.
+- `int? pageSize`: How many rows a page has; null shows all rows.
+- `String query = ''`: The text the rows are filtered by; empty shows all rows.
+- `bool Function(R, String)? filter`: Whether a row matches `query`; null looks for it in the text of every column.
 - `bool selectable = true`: Whether rows can be selected.
-- `ValueChanged<List<R>>? onSelectionChanged`: Called with the selected rows as the selection changes.
-- `ValueChanged<R>? onRowActivated`: A row's Enter, or its press when the table does not select.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
+- `ValueChanged<List<R>>? onSelectionChanged`: Called with the selected rows when they change, also because one of them is no longer in `rows`.
+- `ValueChanged<R>? onRowActivated`: Called with the row on Enter, or on a press when it isn't `selectable`.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row with the arrow at its start; return null for a row that doesn't open.
 
 ## Its pieces
 

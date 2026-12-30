@@ -1,14 +1,14 @@
 {
   "widget": "AntPieChart",
-  "parameters": {
-    "slices": "The parts, the greatest first where their order is free.",
-    "semanticLabel": "The chart's name for a screen reader, which then says what the data shows.",
-    "innerRadius": "How much of the radius stays open in the middle, from 0 to 1.",
-    "center": "What stands in the open middle: a total.",
-    "size": "How wide it is.",
-    "legend": "Whether the names of the slices stand over it.",
-    "valueFormat": "How the amounts are written.",
-    "onActiveSliceChanged": "Called with the picked slice's place, or null when it is let go."
-  },
+  "parameters": [
+    "slices",
+    "semanticLabel",
+    "innerRadius",
+    "center",
+    "size",
+    "legend",
+    "valueFormat",
+    "onActiveSliceChanged"
+  ],
   "keyboardNote": "Point at a part to pick it. The other parts fade. With an `innerRadius` it is a ring."
 }

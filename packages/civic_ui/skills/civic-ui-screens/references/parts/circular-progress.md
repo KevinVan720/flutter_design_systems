@@ -14,8 +14,8 @@ Circular progress shows in a small space that a task is running.
 
 `CivicSpinner(…)`
 
-- `Widget? label`: Says what is happening, beside the spinner and to a screen reader.
-- `double size = 24`: The spinner’s width and height.
+- `Widget? label`: The text; "Loading" in the app's language when null.
+- `double size = 24`: The size of the spinner.
 
 Used with it: [`CivicButton`](button.md).
 

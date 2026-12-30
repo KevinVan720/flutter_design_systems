@@ -13,15 +13,15 @@ A time picker takes a time of day.
 
 `WeTimeField(…)`
 
-- `required WeTimeOfDay? value`: The time; null while the field is not filled.
-- `required ValueChanged<WeTimeOfDay?>? onChanged`: Called with the time once it is whole, or null when a part is taken away; null turns the field off.
-- `bool showSeconds = false`: Whether it has seconds.
-- `bool? alwaysUse24HourFormat`: Whether the hours go to 24; as the device has it when null.
-- `String? labelText`: Its name, before what is in it.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
-- `bool required = false`: Whether it has to be filled in.
-- `String? semanticLabel`: Its name for a screen reader, where no `labelText` shows one.
+- `required WeTimeOfDay? value`: The time; null while it isn't complete.
+- `required ValueChanged<WeTimeOfDay?>? onChanged`: Called with the time when it is complete, and with null when a part of it is deleted; null disables it.
+- `bool showSeconds = false`: Whether it has seconds too.
+- `bool? alwaysUse24HourFormat`: Whether it uses 24 hours; as the device does when null.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `bool required = false`: Whether it must be filled in.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
 
 ## Set a reminder time
 

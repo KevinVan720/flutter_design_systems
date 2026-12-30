@@ -15,12 +15,12 @@ A reorderable list lets people put its rows in their own order.
 `ApplianceReorderableList<T>(…)`
 
 - `required List<T> items`: The items, in order.
-- `required void Function(int, int) onReorder`: Moves the item at the first index to the second.
-- `required String Function(T) labelOf`: An item's name for a screen reader.
-- `String Function(T)? title`: A row's label.
-- `String? Function(T)? subtitle`: A row's second line.
+- `required void Function(int, int) onReorder`: Called with the index a row had and its new one.
+- `required String Function(T) labelOf`: The name of an item for a screen reader.
+- `String Function(T)? title`: The title of a row; `itemBuilder` comes before it.
+- `String? Function(T)? subtitle`: A second line under the title; null for none.
 - `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row; null shows `title` and `subtitle`.
-- `bool shrinkWrap = true`: Whether it is as tall as its rows (inside another scroll view).
+- `bool shrinkWrap = true`: Whether it is as high as its rows, as in another scroll view.
 
 Used with it: [`ApplianceButton`](button.md).
 

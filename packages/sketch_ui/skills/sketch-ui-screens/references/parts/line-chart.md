@@ -15,15 +15,15 @@ A line chart shows how a value rises and falls over time.
 `SketchLineChart(…)`
 
 - `required List<RawChartSeries> series`: The series.
-- `required String semanticLabel`: The chart's name, for a screen reader.
-- `SketchChartXAxis xAxis = RawChartXAxis.linear`: How x reads.
-- `List<String>? categories`: The categories' names, with `RawChartXAxis.band`.
-- `String Function(double)? formatX`: An x value as text.
-- `String Function(double)? formatY`: A y value as text.
-- `bool yIncludesZero = false`: Whether the y axis starts at 0.
+- `required String semanticLabel`: The name for a screen reader.
+- `SketchChartXAxis xAxis = RawChartXAxis.linear`: What the x values are.
+- `List<String>? categories`: The names of whole x values, such as days or months.
+- `String Function(double)? formatX`: Writes an x value; null writes the category, the date or the number in the user's language.
+- `String Function(double)? formatY`: Writes a y value; null writes the number in the user's language.
+- `bool yIncludesZero = false`: Whether the y scale starts at zero.
 - `double height = 220`: Its height.
-- `String? semanticSummary`: What it shows, in a sentence, for a screen reader.
-- `ValueChanged<SketchChartPointRef?>? onActivePointChanged`: Called as a point is picked (null when none is).
+- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `ValueChanged<SketchChartPointRef?>? onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.
 

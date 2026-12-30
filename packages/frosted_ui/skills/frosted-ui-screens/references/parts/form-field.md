@@ -13,24 +13,24 @@ A form field puts a label, a hint and an error message around one input.
 
 `FrostedTextField(…)`
 
-- `String? labelText`: Visible name for the entry.
+- `String? labelText`: The label above the field.
 - `Widget? label`: The label as a widget, instead of `labelText`.
 - `String? value`: The text, when your app keeps it.
-- `ValueChanged<String>? onChanged`: Validates the project name as it is edited.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text at Enter, and then the field loses the focus.
 - `VoidCallback? onEditingComplete`: Called at Enter instead of `onSubmitted`, for a field that keeps the focus, as to add one thing after another.
 - `TextEditingController? controller`: The controller of the text; null uses its own.
 - `FocusNode? focusNode`: The focus node; null uses its own.
 - `String? hintText`: The hint in the empty field.
 - `Widget? hint`: The hint as a widget, instead of `hintText`.
-- `String? helperText`: Instruction displayed beside the entry.
+- `String? helperText`: The help text below it.
 - `Widget? helper`: The help text as a widget, instead of `helperText`.
 - `Widget? leading`: An icon or a word before the text.
 - `Widget? trailing`: A control after the text.
 - `TextInputType? keyboardType`: The type of the on-screen keyboard.
 - `TextInputAction? textInputAction`: The action button of the on-screen keyboard.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
-- `String? errorText`: Validation message for a one-letter project name.
+- `String? errorText`: The error message below the field, instead of `helperText`; the border has its colour too.
 - `Widget? error`: The error message as a widget, instead of `errorText`.
 - `bool enabled = true`: Whether it can be used.
 - `bool obscureText = false`: Whether the text is hidden, as for a passcode.

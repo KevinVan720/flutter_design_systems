@@ -14,8 +14,8 @@ Swipe actions are commands that appear when a row is pulled aside.
 `BrutalSwipeRow(…)`
 
 - `required Widget child`: The row.
-- `List<BrutalSwipeAction> startActions = const []`: Behind the start edge, shown by a swipe toward the end.
-- `List<BrutalSwipeAction> endActions = const []`: Behind the end edge, shown by a swipe toward the start.
+- `List<BrutalSwipeAction> startActions = const []`: The actions at the start, shown by a swipe towards the end.
+- `List<BrutalSwipeAction> endActions = const []`: The actions at the end, shown by a swipe towards the start.
 
 ## Its pieces
 

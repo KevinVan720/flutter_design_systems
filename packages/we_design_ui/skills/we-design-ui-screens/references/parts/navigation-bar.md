@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `WeNavigationBar(…)`
 
-- `required List<WeDestination> destinations`: The places, three to five of them.
-- `required int selectedIndex`: The open one.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the place that is pressed; null turns the bar off.
+- `required List<WeDestination> destinations`: The destinations, usually three to five.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination; null disables all of them.
 
 Used with it: [`WeDestination`](page.md), [`WeIcon`](page.md).
 

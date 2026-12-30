@@ -14,10 +14,10 @@ A button group joins a few buttons that act on the same thing.
 
 `NothingButtonGroup(…)`
 
-- `required List<NothingButtonGroupItem> items`: The buttons, in reading order.
-- `bool iconsOnly = false`: Whether to show only the icons. A screen reader still reads the labels.
-- `bool expand = false`: Whether the buttons share the whole width.
-- `String? semanticLabel`: The name of the group, for a screen reader.
+- `required List<NothingButtonGroupItem> items`: The buttons.
+- `bool iconsOnly = false`: Whether only the icons are shown, where a button has one.
+- `bool expand = false`: Whether they fill the width.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

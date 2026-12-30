@@ -13,8 +13,8 @@ A command palette finds a command by its name and runs it.
 
 `ComicCommand(…)`
 
-- `required List<RawCommand> commands`: Searchable action names and callbacks.
-- `String? hintText`: Prompt in the search field.
+- `required List<RawCommand> commands`: The commands, in the order they have before a search.
+- `String? hintText`: The hint in the field; `ComicLocalizations.searchCommands` when null.
 - `String? semanticLabel`: The name for a screen reader; ui_core's when null.
 - `ValueChanged<RawCommand>? onRun`: Called with the chosen command, in place of its own `onPressed`.
 - `TextEditingController? controller`: The controller of the text; null creates one.

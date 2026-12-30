@@ -12,9 +12,9 @@ A colour picker takes a colour and shows its hex code.
 
 `GlossColorPicker(…)`
 
-- `required Color value`: The current colour.
-- `required ValueChanged<Color> onChanged`: Receives the chosen colour.
-- `bool showAlpha = false`: Includes a control for opacity.
+- `required Color value`: The colour.
+- `required ValueChanged<Color> onChanged`: Called with the chosen colour.
+- `bool showAlpha = false`: Whether the opacity can be changed.
 
 ## Choose a colour
 

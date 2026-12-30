@@ -14,9 +14,9 @@ A skeleton shows the shape of content that is still loading.
 
 `SpectrumSkeleton(…)`
 
-- `double? width`: The width of the bar. Null fills the row.
-- `double height = 96`: The height of the bar. `SpectrumSkeleton.circle` makes a round one.
-- `String? semanticLabel`: What is loading, for a screen reader.
+- `double? width`: The width; all the available space when null.
+- `double height = 96`: The height.
+- `String? semanticLabel`: The name for a screen reader, such as "Loading"; null says nothing.
 
 `SpectrumSkeleton.text(…)`: A line of text. Also takes `TextStyle? textStyle`. Without `height`.
 

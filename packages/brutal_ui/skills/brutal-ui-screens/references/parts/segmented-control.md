@@ -14,9 +14,9 @@ A segmented control is a row of short options, one of which is always on.
 
 `BrutalSegmentedButton<T>(…)`
 
-- `required List<BrutalSegment<T>> segments`: Available reporting periods in reading order.
-- `required T value`: Period currently selected.
-- `required ValueChanged<T>? onChanged`: Receives the chosen period.
+- `required List<BrutalSegment<T>> segments`: The choices, in their order.
+- `required T value`: The selected value.
+- `required ValueChanged<T>? onChanged`: Called with the selected value; null disables the control.
 - `bool? expand`: Whether it fills the width; null does so in a window below 600.
 - `String? semanticLabel`: The name for a screen reader.
 

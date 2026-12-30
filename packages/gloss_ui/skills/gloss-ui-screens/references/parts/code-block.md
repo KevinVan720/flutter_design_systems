@@ -14,12 +14,12 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `GlossCodeBlock(code, …)`
 
 - `String code`
-- `String? label`: The name of the file.
-- `bool lineNumbers = false`: Shows the numbers.
+- `String? label`: The code's name: its language or a file name.
+- `bool lineNumbers = false`: Whether the lines are numbered.
 - `bool wrap = false`: Whether long lines wrap.
 - `TextDirection? textDirection`: The direction of the lines, left to right when null.
 - `bool copyable = true`: Whether there is a copy button.
-- `VoidCallback? onCopy`: Called after the code was copied.
+- `VoidCallback? onCopy`: Called after copying.
 - `String? copyLabel`: The copy button's label; ui_core's when null.
 - `String? copiedLabel`: The copy button's label just after copying; ui_core's when null.
 

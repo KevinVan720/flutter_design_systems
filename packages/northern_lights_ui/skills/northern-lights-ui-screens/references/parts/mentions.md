@@ -14,9 +14,9 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `AuroraMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `AuroraLights Function(RawMention)? lightsOf`: The colours under a mention in the text.
-- `required Widget child`: The text field, with a RawMentionsController.
+- `required List<RawMentionTrigger> triggers`: The signs, and what is offered after each.
+- `AuroraLights Function(RawMention)? lightsOf`: The colours of a mention, such as others for people than for commands; null takes the theme's.
+- `required Widget child`: What has the text field in it.
 
 Used with it: [`AuroraLights`](light.md), [`AuroraTextField`](form-field.md).
 

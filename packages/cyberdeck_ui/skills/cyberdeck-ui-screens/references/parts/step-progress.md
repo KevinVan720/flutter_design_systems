@@ -14,8 +14,8 @@ Step progress shows the steps of a task and which one people are at.
 
 `CyberdeckStepProgress(…)`
 
-- `required List<CyberdeckStep> steps`: Ordered steps.
-- `required int currentStep`: Zero-based active step index.
+- `required List<CyberdeckStep> steps`: The steps in their order.
+- `required int currentStep`: The index of the current step.
 
 ## Its pieces
 

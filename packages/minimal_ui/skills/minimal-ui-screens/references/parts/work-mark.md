@@ -17,10 +17,10 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 - `MinimalTaskStatus status`: The status it shows; with `work`, the one closest to it.
 - `double? size`: Its width and height, which grow with the reader's text size; null uses the style's, or 18.
 - `VoidCallback? onPressed`: Called when pressed; null for an icon that can't be pressed.
-- `String? semanticLabel`: What a screen reader says in place of the state.
+- `String? semanticLabel`: The name for a screen reader; null says the status.
 - `bool? checked`: Whether it is checked, with `onPressed`.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `MinimalStatusIcon.work(…)`: The icon of work that runs by itself: it waits, runs, is paused, done or failed, or needs the reader. Also takes `RawWorkState work`. Without `status`, `onPressed`, `checked`, `focusNode`, `autofocus`.
 

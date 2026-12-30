@@ -13,9 +13,9 @@ An avatar group shows several people in little room.
 
 `StudioAvatarGroup(…)`
 
-- `required List<String> names`: The people.
-- `int max = 4`: The most portholes shown.
-- `double size = 36`: A porthole's diameter.
+- `required List<String> names`: The people's names.
+- `int max = 4`: How many avatars show at most.
+- `double size = 36`: The diameter of an avatar.
 
 Used with it: [`StudioButton`](button.md).
 

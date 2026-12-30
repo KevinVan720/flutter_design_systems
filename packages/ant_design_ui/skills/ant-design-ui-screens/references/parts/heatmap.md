@@ -13,16 +13,16 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 
 `AntHeatmap(…)`
 
-- `required List<List<double?>> values`: The values by row, then by column; null where one is missing.
+- `required List<List<double?>> values`: The values, a list for each row; null for a missing one.
 - `required List<String> rowLabels`: The names of the rows.
 - `required List<String> columnLabels`: The names of the columns.
-- `required String semanticLabel`: The chart's name for a screen reader, which then says what the data shows.
-- `double? min`: The value of the palest colour; null, the least of the values.
-- `double? max`: The value of the darkest colour; null, the greatest of the values.
+- `required String semanticLabel`: The name for a screen reader.
+- `double? min`: The value of the palest colour; the lowest of the `values` when null.
+- `double? max`: The value of the darkest colour; the highest of the `values` when null.
 - `double cellHeight = 28`: The height of a row, at least that of its name.
-- `AntChartValueFormat? valueFormat`: How values are written.
+- `AntChartValueFormat? valueFormat`: How a value is written; as a plain number when null.
 - `AntHeatmapCell? highlighted`: The cell with a ring while none is picked, such as the one of today.
-- `bool showLegend = false`: Whether a strip over it says what the colours stand for.
+- `bool showLegend = false`: Whether a legend above it shows what the colours stand for.
 - `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
 - `AntChartInteraction interaction = AntChartInteraction.tapAndDrag`: Which gestures pick a cell.
 - `ValueChanged<AntHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, and with null when none is picked.

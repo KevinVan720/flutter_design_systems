@@ -13,18 +13,18 @@ An area chart is a line chart with the space below the line filled.
 
 `AntAreaChart(…)`
 
-- `required List<RawChartSeries> series`: The data, each series in order along x.
-- `required String semanticLabel`: The chart's name for a screen reader, which then says what the data shows.
-- `List<String>? categories`: The names of the x values, where these are categories: a point's x is then its category's place, from 0.
+- `required List<RawChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
+- `List<String>? categories`: The categories below the chart.
 - `AntChartXAxis xAxis = AntChartXAxis.linear`: What the x values are, without `categories`.
 - `String Function(double)? formatX`: Writes a value of x; when null, a number or a date in the app's language.
-- `double? height`: How high it is, without its legend.
-- `AntChartValueFormat? valueFormat`: How values are written, on the axis, over a picked point and for a screen reader.
+- `double? height`: The height without the legend; when null, 300, or as much as the rows of a horizontal bar chart need.
+- `AntChartValueFormat? valueFormat`: How values are written; as plain numbers when null.
 - `AntChartPointRef? highlighted`: A point that stands out while none is picked, such as the one of today.
 - `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
 - `AntChartInteraction interaction = AntChartInteraction.tapAndDrag`: Which gestures pick a point.
 - `String? emptyLabel`: The text when there are no values; "No results" in the app's language when null.
-- `ValueChanged<AntChartPointRef?>? onActivePointChanged`: Called with the picked point, or null when it is let go.
+- `ValueChanged<AntChartPointRef?>? onActivePointChanged`: Called with the picked point, and with null when none is picked.
 - `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

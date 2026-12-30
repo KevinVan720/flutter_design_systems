@@ -14,13 +14,13 @@ A search field narrows a list to what matches the words typed into it.
 
 `NeumorphicSearchField(…)`
 
-- `required String hintText`: Prompt shown before a query is entered.
+- `required String hintText`: Shown while it is empty.
 - `String? labelText`: The label above it.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool enabled = true`: Whether it can be used.
-- `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
+- `ValueChanged<String>? onChanged`: Called as the text changes, also when it is cleared.
 - `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
 - `String? clearLabel`: The name of the button that clears it, for a screen reader; null uses a text in the user's language.
 - `VoidCallback? onEditingComplete`: Called when the user submits the text, before `onSubmitted`.

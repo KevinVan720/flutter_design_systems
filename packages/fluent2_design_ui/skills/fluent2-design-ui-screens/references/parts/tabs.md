@@ -14,13 +14,13 @@ Tabs switch between the sections of one page.
 
 `Fluent2TabList(…)`
 
-- `required List<Widget> tabs`: Labels in reading order.
-- `required int selectedIndex`: Index of the selected tab.
-- `ValueChanged<int>? onChanged`: Receives the chosen index.
-- `Fluent2TabAppearance appearance = Fluent2TabAppearance.transparent`: Selects the visual appearance of the tabs.
-- `Fluent2TabSize size = Fluent2TabSize.medium`: Selects the component’s size.
-- `bool vertical = false`: Lays tabs out in a column.
-- `String? semanticLabel`: Provides an accessible name for the tab list.
+- `required List<Widget> tabs`: The labels.
+- `required int selectedIndex`: The index of the selected tab.
+- `ValueChanged<int>? onChanged`: Called with the index of the pressed tab; null disables all of them.
+- `Fluent2TabAppearance appearance = Fluent2TabAppearance.transparent`: How the tabs are drawn.
+- `Fluent2TabSize size = Fluent2TabSize.medium`: The size of the tabs.
+- `bool vertical = false`: Whether the tabs are one below the other.
+- `String? semanticLabel`: The name for a screen reader.
 
 `Fluent2TabList.items(…)`: Tabs from `items`, which can have icons. Also takes `required List<Fluent2Tab> items`. Without `tabs`.
 

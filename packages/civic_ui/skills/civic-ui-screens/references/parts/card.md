@@ -14,8 +14,8 @@ A card holds one subject and its actions, apart from the rest of the page.
 `CivicSummaryCard(…)`
 
 - `required Widget title`: The title.
-- `required Widget child`: Supplies the content inside the component.
-- `List<Widget> actions = const []`: Links at the title's end.
+- `required Widget child`: The content, usually a `CivicSummaryList`.
+- `List<Widget> actions = const []`: Links after the title.
 
 Used with it: [`CivicButton`](button.md).
 

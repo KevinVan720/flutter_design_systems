@@ -14,8 +14,8 @@ A skeleton shows the shape of content that is still loading.
 
 `ApplianceSkeleton(…)`
 
-- `double? width`: Width of one placeholder line.
-- `required double height`: Thickness of that line.
+- `double? width`: The width; null fills the available width, or is 160 where that has no limit, as in a `Row`.
+- `required double height`: The height.
 - `bool circle = false`: Whether it is round, as for an avatar.
 
 Used with it: [`ApplianceButton`](button.md).

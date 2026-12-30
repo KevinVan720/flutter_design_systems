@@ -14,9 +14,9 @@ A switch turns one setting on or off, at once.
 `StreamlineSwitch(…)`
 
 - `required bool value`: Whether it is on.
-- `required ValueChanged<bool>? onChanged`: Receives the next value; null turns it off.
-- `Widget? label`: Words beside the switch, one target with it.
-- `String? semanticLabel`: Names the switch for a screen reader when it has no label.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `Widget? label`: The label beside it, which can be pressed too.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

@@ -1,14 +1,14 @@
 {
   "widget": "BrutalButton",
-  "parameters": {
-    "child": "The widget shown on the control.",
-    "onPressed": "Runs the action. Pass null to disable it.",
-    "isDestructiveAction": "Uses the destructive treatment for an irreversible action.",
-    "style": "Overrides the themed button style.",
-    "icon": "Adds an icon to the component.",
-    "focusNode": "Supplies the FocusNode owned by the caller.",
-    "autofocus": "Requests keyboard focus when the control first appears.",
-    "onLongPress": "Runs an alternate action on a held press.",
-    "busy": "Suppresses activation while the action is in progress."
-  }
+  "parameters": [
+    "child",
+    "onPressed",
+    "isDestructiveAction",
+    "style",
+    "icon",
+    "focusNode",
+    "autofocus",
+    "onLongPress",
+    "busy"
+  ]
 }

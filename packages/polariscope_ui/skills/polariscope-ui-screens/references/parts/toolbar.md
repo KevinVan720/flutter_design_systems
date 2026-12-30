@@ -14,11 +14,11 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `PolariscopeToolbar(…)`
 
-- `required List<Widget> children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
-- `Axis direction = Axis.horizontal`: Along a row, or down a column.
-- `RawToolbarOverflowBuilder? overflowBuilder`: Builds a more key for the keys that do not fit; null: the row scrolls instead.
-- `bool framed = true`: Whether the keys sit on a plate.
+- `required List<Widget> children`: The buttons and other controls, in order, with a `PolariscopeToolbarDivider` between groups.
+- `String? semanticLabel`: The name for a screen reader.
+- `Axis direction = Axis.horizontal`: Whether it is a row or a column.
+- `RawToolbarOverflowBuilder? overflowBuilder`: Builds the menu for the buttons without space, given their indexes in `children`; null lets the toolbar scroll.
+- `bool framed = true`: Whether it has a background.
 
 ## Its pieces
 

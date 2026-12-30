@@ -14,9 +14,9 @@ Circular progress shows in a small space that a task is running.
 
 `BrutalSpinner(…)`
 
-- `double size = 24`: Sets the spinner size.
-- `Color? color`: Overrides the spinner's colour.
-- `String? semanticLabel`: Names the operation while it is running.
+- `double size = 24`: The width and height.
+- `Color? color`: The colour; null uses that of the style, or of the text around it.
+- `String? semanticLabel`: What it waits for, for a screen reader; null when a text beside it says it.
 
 Used with it: [`BrutalButton`](button.md).
 

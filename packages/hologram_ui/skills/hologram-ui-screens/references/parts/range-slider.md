@@ -13,17 +13,17 @@ A range slider sets a lowest and a highest value on one track.
 
 `HologramRangeSlider(…)`
 
-- `required HologramRangeValues values`: Where the knobs are, a `HologramRangeValues`.
-- `required ValueChanged<HologramRangeValues>? onChanged`: Called as a knob moves; null turns it off.
-- `double min = 0`: The least value.
-- `double max = 1`: The most value.
-- `int? divisions`: How many steps; null for any value.
-- `double minGap = 0`: The least distance between the knobs.
+- `required HologramRangeValues values`: The two values.
+- `required ValueChanged<HologramRangeValues>? onChanged`: Called with the new values while a knob moves; null disables it.
+- `double min = 0`: The smallest value.
+- `double max = 1`: The largest value.
+- `int? divisions`: The number of steps; null allows any value.
+- `double minGap = 0`: The smallest distance between the two values.
 - `ValueChanged<HologramRangeValues>? onChangeStart`: Called when a drag starts.
 - `ValueChanged<HologramRangeValues>? onChangeEnd`: Called when a drag ends.
-- `String? startLabel`: What a screen reader calls the lower knob.
-- `String? endLabel`: What a screen reader calls the upper knob.
-- `String Function(double)? semanticFormatterCallback`: A value's words for a screen reader.
+- `String? startLabel`: The name of the lower knob for a screen reader.
+- `String? endLabel`: The name of the upper knob for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: What a screen reader says for a value.
 
 ## Choose a price range
 

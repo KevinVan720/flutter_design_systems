@@ -1,28 +1,28 @@
 {
   "widget": "HyperSlideToConfirm",
-  "parameters": {
-    "label": "What it asks for, such as “Slide to pay”.",
-    "onConfirm": "The action. It shows that it is working while the Future runs, and goes back if that throws.",
-    "workingLabel": "The words while the action runs.",
-    "doneLabel": "The words once it is done.",
-    "icon": "The sign at the end of the track. A tick by default.",
-    "isDestructiveAction": "Draws it in red, for an action that destroys something.",
-    "onError": "Hears what the action failed with.",
-    "style": "The feel for this slide: `accent` colours its signs, and `corners: 0` makes it square. `backgroundColor` is the track."
-  },
+  "parameters": [
+    "label",
+    "onConfirm",
+    "workingLabel",
+    "doneLabel",
+    "icon",
+    "isDestructiveAction",
+    "onError",
+    "style"
+  ],
   "also": [
     {
       "widget": "HyperHoldToConfirm",
-      "parameters": {
-        "label": "What it asks for, such as “Hold to delete”.",
-        "onConfirm": "The action. It shows that it is working while the Future runs, and goes back if that throws.",
-        "workingLabel": "The words while the action runs.",
-        "doneLabel": "The words once it is done.",
-        "isDestructiveAction": "Draws it in red, for an action that destroys something.",
-        "onError": "Hears what the action failed with.",
-        "duration": "How long to hold.",
-        "style": "The feel for this button: `accent` is what it fills with, and `corners` is how round it is."
-      }
+      "parameters": [
+        "label",
+        "onConfirm",
+        "workingLabel",
+        "doneLabel",
+        "isDestructiveAction",
+        "onError",
+        "duration",
+        "style"
+      ]
     }
   ]
 }

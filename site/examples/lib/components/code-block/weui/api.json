@@ -1,13 +1,13 @@
 {
   "widget": "WeCodeBlock",
-  "parameters": {
-    "label": "What the code is: its language, a file's name.",
-    "lineNumbers": "Whether the lines are numbered.",
-    "wrap": "Whether a long line goes on under itself instead of scrolling.",
-    "textDirection": "Which way the lines run; null: from left to right, as code does. Give the reader's direction to words that are no code, such as a changed text.",
-    "copyable": "Whether it offers a copy.",
-    "onCopy": "Told after the code was copied.",
-    "copyLabel": "The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`, in the reader's language.",
-    "copiedLabel": "The copy button's word for a moment after a copy; null: `RawWidgetsLocalizations.copiedLabel`."
-  }
+  "parameters": [
+    "label",
+    "lineNumbers",
+    "wrap",
+    "textDirection",
+    "copyable",
+    "onCopy",
+    "copyLabel",
+    "copiedLabel"
+  ]
 }

@@ -14,9 +14,9 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `SketchMedia(…)`
 
-- `required ImageProvider<Object>? image`: The picture; null (not chosen or not loaded yet) shows a picture icon in the frame, named `semanticLabel` all the same.
-- `required String semanticLabel`: What it shows, for a screen reader.
-- `double aspectRatio = 4 / 3`: Its width over its height.
+- `required ImageProvider<Object>? image`: The picture; null shows an icon.
+- `required String semanticLabel`: What the picture shows, for a screen reader.
+- `double aspectRatio = 4 / 3`: The width divided by the height.
 - `BoxFit fit = BoxFit.cover`: How the picture fills the frame.
 
 Used with it: [`SketchButton`](button.md), [`SketchSlider`](slider.md).

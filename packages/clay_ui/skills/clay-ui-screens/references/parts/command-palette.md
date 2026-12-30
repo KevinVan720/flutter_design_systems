@@ -13,9 +13,9 @@ A command palette finds a command by its name and runs it.
 
 `ClayCommandPalette(…)`
 
-- `required List<ClayCommand> commands`: The commands it searches.
+- `required List<ClayCommand> commands`: The commands, in order.
 - `ValueChanged<ClayCommand>? onSelected`: Called with the command the user chose, after its `ClayCommand.onPressed`.
-- `String? hintText`: What the empty field says; null: "Search".
+- `String? hintText`: Shown while the search field is empty; null says "Search" in the user's language.
 - `String? emptyText`: The text of the list when nothing matches; null says "No results" in the user's language.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

@@ -13,10 +13,10 @@ Page dots show how many pages a short series has, and which is in view.
 
 `WePageDots(…)`
 
-- `required int pageCount`: How many pages there are.
-- `required int page`: The open page; the first is 0.
-- `ValueChanged<int>? onPageChanged`: Called with the page of a dot that is pressed; null: they only show.
-- `String Function(int, int)? pageLabel`: What a screen reader says for a dot, given its page and how many there are.
+- `required int pageCount`: The number of pages.
+- `required int page`: The current page; the first is 0.
+- `ValueChanged<int>? onPageChanged`: Called with the page of the pressed dot; when null, the dots only show the page.
+- `String Function(int, int)? pageLabel`: The name of a dot for a screen reader; such as "Page 2 of 5" in the app's language when null.
 
 ## Browse three pages
 

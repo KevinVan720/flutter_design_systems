@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `ComicNavigationBar(…)`
 
-- `required List<ComicNavItem> destinations`: The destinations in reading order.
-- `int selectedIndex = 0`: Zero-based index of the visible page.
-- `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<ComicNavItem> destinations`: The destinations, in order.
+- `int selectedIndex = 0`: The index of the selected destination.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination, in place of its own `onPressed`.
 - `ComicAppAction? action`: The app's main action, in the middle of the bar.
 
 ## Its pieces

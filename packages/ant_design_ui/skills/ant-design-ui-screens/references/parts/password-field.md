@@ -13,22 +13,22 @@ A password field hides what is typed into it, and shows it when asked.
 
 `AntPassword(…)`
 
-- `TextEditingController? controller`: Its text; its own when null.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Its name, over it.
-- `String? hintText`: What stands in it while it is empty.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `Widget? prefix`: What is before the text, such as an icon.
-- `ValueChanged<String>? onChanged`: Called with the text at each change.
-- `ValueChanged<String>? onSubmitted`: Called with the text when the reader is done with it.
+- `ValueChanged<String>? onChanged`: Called with the text when it changes.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `TextInputAction? textInputAction`: What the button for done on an on-screen keyboard says.
-- `Iterable<String> autofillHints = const [AutofillHints.password]`: What a password manager can fill in; take `AutofillHints.newPassword` where an account is made.
+- `Iterable<String> autofillHints = const [AutofillHints.password]`: What a password manager can fill in.
 - `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool required = false`: Whether it must be filled in.
-- `bool hideOnBlur = true`: Whether the letters are dots again when the field loses the focus.
+- `bool hideOnBlur = true`: Whether the password is hidden again when the field loses the focus.
 - `AntSize? size`: The size; when null, that of its form, or `AntSize.middle` without one.
 - `AntFieldVariant? variant`: How the field looks; when null, as in its form.
 

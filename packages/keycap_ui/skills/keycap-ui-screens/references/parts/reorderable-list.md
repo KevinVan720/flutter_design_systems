@@ -14,9 +14,9 @@ A reorderable list lets people put its rows in their own order.
 
 `KeycapReorderableList<T>(…)`
 
-- `required List<T> items`: The rows.
-- `required String Function(T) title`: A row's label.
-- `required void Function(int, int) onReorder`: Called to move a row from one place to another.
+- `required List<T> items`: The rows, in order.
+- `required String Function(T) title`: Returns the text of a row.
+- `required void Function(int, int) onReorder`: Called with the old and the new index of a row that was moved.
 - `String? Function(T)? subtitle`: Returns a second text below the first one; null shows none.
 - `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row in place of `title` and `subtitle`.
 

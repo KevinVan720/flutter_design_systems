@@ -13,12 +13,12 @@ A split button joins an action with a menu of its variants.
 
 `WeSplitButton(…)`
 
-- `required String label`: The words.
-- `required VoidCallback? onPressed`: Called on a press on the words; null turns them off.
-- `required List<RawSplitAction> actions`: What the arrow opens.
-- `Widget? icon`: An icon before the words.
-- `String? menuLabel`: What a screen reader says for the arrow.
-- `WeStyle? menuStyle`: The menu's look over `WeThemeData.menuStyle`.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when the label is pressed; null disables it.
+- `required List<RawSplitAction> actions`: The actions in the menu.
+- `Widget? icon`: An icon before the label.
+- `String? menuLabel`: The name of the arrow for a screen reader.
+- `WeStyle? menuStyle`: The style of the menu, over `WeThemeData.menuStyle`.
 
 `WeSplitButton.primary(…)`: A green button, for the main action of a page.
 

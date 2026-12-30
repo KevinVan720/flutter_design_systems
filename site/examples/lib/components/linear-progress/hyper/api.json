@@ -1,8 +1,8 @@
 {
   "widget": "HyperProgressBar",
-  "parameters": {
-    "value": "How much is done, from 0 to 1. Null shows that work goes on when the amount is unknown.",
-    "semanticLabel": "What is in progress, for a screen reader.",
-    "style": "The feel for this bar: `accent` colours the value, and `corners: 0` gives it square ends. The height of `minimumSize` is how thick it is."
-  }
+  "parameters": [
+    "value",
+    "semanticLabel",
+    "style"
+  ]
 }

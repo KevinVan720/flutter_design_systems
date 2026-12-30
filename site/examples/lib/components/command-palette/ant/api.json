@@ -1,9 +1,9 @@
 {
   "widget": "showAntCommandPalette",
-  "parameters": {
-    "context": "The context of the page it opens over.",
-    "commands": "What can be found and run, each an `AntCommand`.",
-    "hintText": "Words in the empty field."
-  },
+  "parameters": [
+    "context",
+    "commands",
+    "hintText"
+  ],
   "keyboardNote": "Type to filter the commands, move with the arrow keys and press Enter to run one. The palette closes first."
 }

@@ -13,9 +13,9 @@ A divider is a line between two parts of a page.
 
 `ApplianceDivider(…)`
 
-- `double indent = 0`: The space before it.
-- `double endIndent = 0`: The space after it.
-- `bool vertical = false`: Whether it runs down instead of across.
+- `double indent = 0`: The space before the line.
+- `double endIndent = 0`: The space after the line.
+- `bool vertical = false`: Whether the line is vertical.
 
 Used with it: [`ApplianceButton`](button.md).
 

@@ -13,13 +13,13 @@ An icon button is a button with a symbol in place of words.
 
 `StreamlineIconButton(…)`
 
-- `required Widget icon`: The glyph: usually a `StreamlineIcon`.
-- `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
-- `String? semanticLabel`: What the key does, for a screen reader.
+- `required Widget icon`: The icon, usually a `StreamlineIcon`.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `String? semanticLabel`: The name for a screen reader.
 - `VoidCallback? onLongPress`: Called on a long press.
-- `bool primary = false`: Whether it is a catalin key in the accent.
-- `bool flat = false`: Whether it shows no key at rest, as a bar's quiet action.
-- `bool small = false`: The compact size.
+- `bool primary = false`: Whether it has the accent colour.
+- `bool flat = false`: Whether it has no surface of its own.
+- `bool small = false`: Whether it is 36 instead of 44 across.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The button's states, to read or to set.

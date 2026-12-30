@@ -13,17 +13,17 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `Fluent2InputGroup(…)`
 
-- `FocusNode? focusNode`
-- `bool autofocus = false`
-- `String? semanticLabel`: Identifies the value and its unit.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader.
 - `Widget? prefix`: A fixed text before the typed text.
-- `Widget? suffix`: Fixed kilogram unit beside the editable value.
+- `Widget? suffix`: A fixed text after the typed text.
 - `Widget? leading`: An icon or a small button before `prefix`.
 - `Widget? trailing`: An icon or a small button after `suffix`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: Shown instead of `hintText`, which still names the field for a screen reader.
 - `TextEditingController? controller`: The controller of the text; null creates one.
-- `ValueChanged<String>? onChanged`: Receives only the editable portion.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user submits it with the keyboard.
 - `bool enabled = true`: Whether it can be used.
 - `bool invalid = false`: Whether it has a red border for an error.

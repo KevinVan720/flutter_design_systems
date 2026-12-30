@@ -13,13 +13,13 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `Fluent2Sparkline(…)`
 
-- `required List<double> values`: Daily counts in chronological order.
+- `required List<double> values`: The values, the oldest first.
 - `Fluent2ChartHue hue = Fluent2ChartHue.brand`: The colour.
 - `bool area = false`: Whether the area below the line is coloured too.
-- `double height = 32`: Sets the height of the small plot.
-- `double? width`: Sets the width of the small plot.
+- `double height = 32`: The height.
+- `double? width`: The width; as wide as the parent when null.
 - `Color? background`: The background it is on, for the ring around the last point; the surface colour when null.
-- `String? semanticLabel`: Names the series and period.
+- `String? semanticLabel`: What the chart shows, for a screen reader.
 
 ## Its pieces
 

@@ -14,10 +14,10 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `RetroDesktopNavigationBar(…)`
 
-- `required List<RetroDesktopNavItem> items`: The destinations in reading order.
-- `int selectedIndex = 0`: Zero-based index of the visible page.
+- `required List<RetroDesktopNavItem> items`: The pages.
+- `int selectedIndex = 0`: The open page.
 - `RetroDesktopAppAction? action`: The main action of the app, a button in the middle of the bar.
-- `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `ValueChanged<int>? onDestinationSelected`: Called with the page that is pressed.
 
 ## Its pieces
 

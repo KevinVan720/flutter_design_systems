@@ -14,12 +14,12 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 `RetroDesktopScrollArea(…)`
 
 - `RetroDesktopStyle? trackStyle`: The style of the track, over `RetroDesktopThemeData.scrollTrackTheme`.
-- `required ScrollController controller`: Controls the scroll position. Give the child scroll view the same controller.
-- `required Widget child`: The scroll view, on controller.
-- `Axis axis = Axis.vertical`: Which way it scrolls.
-- `String? semanticLabel`: Its name for a screen reader.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `required ScrollController controller`: The scroll controller of `child`.
+- `required Widget child`: What scrolls.
+- `Axis axis = Axis.vertical`: Whether it scrolls up and down or sideways.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

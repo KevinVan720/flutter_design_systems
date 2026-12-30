@@ -1,7 +1,7 @@
 {
   "widget": "CyberdeckRefreshIndicator",
-  "parameters": {
-    "onRefresh": "Async refresh callback.",
-    "child": "Scrollable child."
-  }
+  "parameters": [
+    "onRefresh",
+    "child"
+  ]
 }

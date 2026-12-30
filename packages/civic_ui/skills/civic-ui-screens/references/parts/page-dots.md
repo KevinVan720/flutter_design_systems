@@ -13,10 +13,10 @@ Page dots show how many pages a short series has, and which is in view.
 
 `CivicPageDots(…)`
 
-- `required int pageCount`: How many pages there are.
-- `required int selectedIndex`: The page shown, from 0.
-- `ValueChanged<int>? onPageChanged`: Receives the page chosen.
-- `String Function(int, int)? pageLabel`: Says a page for a screen reader; null says “Page 2 of 3”.
+- `required int pageCount`: The number of pages.
+- `required int selectedIndex`: The index of the current page.
+- `ValueChanged<int>? onPageChanged`: Called with the index of a pressed mark; null makes the marks no buttons.
+- `String Function(int, int)? pageLabel`: The name of a mark for a screen reader, from its number and the number of pages; "Page 2 of 5" in the app's language when null.
 
 ## Browse three pages
 

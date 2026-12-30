@@ -13,18 +13,18 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 
 `CyberdeckHeatmap(…)`
 
-- `required List<List<double?>> values`: A list per row, in column order; null is a cell with no value, which the keys pass over.
+- `required List<List<double?>> values`: The values, a list for each row; null for a cell without one.
 - `required List<String> rowLabels`: The names of the rows.
 - `required List<String> columnLabels`: The names of the columns.
-- `required String semanticLabel`: Its name, said first: Commits.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
 - `double? min`: The lowest value of the colours; null takes the lowest of `values`.
 - `double? max`: The highest value of the colours; null takes the highest of `values`.
-- `RawChartValueFormat? valueFormat`: How a value is written in the readout, the legend and for a screen reader.
+- `RawChartValueFormat? valueFormat`: Writes a value.
 - `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
-- `bool showLegend = true`: Whether the steps from min to max stand under the grid.
+- `bool showLegend = true`: Whether there is a legend below the grid.
 - `ValueChanged<RawHeatmapCell?>? onActiveCellChanged`: Called with the chosen cell, or with null for none.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a cell: dragOnly leaves a tap to a card that holds the heatmap.
-- `VoidCallback? onShowTable`: Shows the values as a table ("Show data table").
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks choose a cell.
+- `VoidCallback? onShowTable`: Called to show the values as a table.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

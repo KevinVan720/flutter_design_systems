@@ -12,7 +12,7 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `MinimalRefreshIndicator(…)`
 
-- `required Future<void> Function() onRefresh`: Returns a future that completes when the list has finished updating.
+- `required Future<void> Function() onRefresh`: Called to refresh; a spinner shows until it completes.
 - `required Widget child`: The scroll view.
 
 Used with it: [`MinimalButton`](button.md), [`MinimalListTile`](list-row.md).

@@ -13,11 +13,11 @@ A data table is a table whose rows people can sort.
 
 `PixelDataTable<R>(…)`
 
-- `required PixelDataTableController<R> controller`: The columns, rows, sort and selection.
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell.
-- `bool selectable = true`: Whether rows can be chosen.
-- `ValueChanged<R>? onActivate`: Opens a row.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
+- `required PixelDataTableController<R> controller`: The rows and columns, with their sorting, selection and page.
+- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds the content of a cell, such as a `Text`.
+- `bool selectable = true`: Whether rows can be selected.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what a row shows when it is open; null for a row with nothing to show.
 - `int Function(RawDataColumn<R>)? flexOf`: The share of the width that a column gets.
 
 Used with it: [`PixelGapY`](page.md), [`PixelPagination`](pagination.md), [`PixelText`](drawn-in-pixels.md).

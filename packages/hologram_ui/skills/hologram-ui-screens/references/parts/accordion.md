@@ -13,13 +13,13 @@ An accordion is a stack of headings that each open their own text.
 
 `HologramAccordion<T>(…)`
 
-- `required List<Widget> children`: The disclosures, each with a `value`, in reading order.
-- `Set<T>? expanded`: The values open, when the app keeps them; null keeps them here.
-- `Set<T> initiallyExpanded = const {}`: The values open at first, when it keeps them.
+- `required List<Widget> children`: The `HologramDisclosure`s.
+- `Set<T>? expanded`: The values that are open, when the app remembers them; null leaves it to the component.
+- `Set<T> initiallyExpanded = const {}`: The values that are open at first, when `expanded` is null.
 - `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open values after a change.
-- `bool multiple = true`: Whether several may be open at once.
-- `bool collapsible = true`: Whether the last open one may close.
-- `bool framed = true`: Whether they stand in a plane.
+- `bool multiple = true`: Whether several can be open at once.
+- `bool collapsible = true`: Whether the last open one can be closed.
+- `bool framed = true`: Whether there is a surface behind them.
 
 Used with it: [`HologramDisclosure`](disclosure.md).
 

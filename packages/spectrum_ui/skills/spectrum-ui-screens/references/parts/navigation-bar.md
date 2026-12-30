@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `SpectrumNavigationBar(…)`
 
-- `required List<SpectrumDestination> destinations`: The pages to switch between, each with an icon and a label.
-- `required int selectedIndex`: The index of the page shown.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the chosen page.
+- `required List<SpectrumDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the current destination.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination; null disables all of them.
 
 Used with it: [`SpectrumDestination`](page.md), [`SpectrumIcon`](page.md).
 

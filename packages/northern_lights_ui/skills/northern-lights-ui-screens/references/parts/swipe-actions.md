@@ -13,12 +13,12 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `AuroraSwipeActions(…)`
 
-- `required Widget child`: The row to swipe.
-- `List<RawSwipeAction> startActions = const []`: The actions at the start of the row. They show when you swipe towards the end.
-- `List<RawSwipeAction> endActions = const []`: The actions at the end of the row. They show when you swipe towards the start.
-- `bool fullSwipe = true`: Whether a long swipe runs the outermost action at once.
-- `AuroraSwipeActionsController? controller`: Opens and closes the actions from your own code.
-- `ValueChanged<bool>? onOpenChanged`: Called when the actions open or close.
+- `required Widget child`: The row.
+- `List<RawSwipeAction> startActions = const []`: The actions at the start, from the edge of the row.
+- `List<RawSwipeAction> endActions = const []`: The actions at the end, from the edge of the row.
+- `bool fullSwipe = true`: Whether a long swipe calls the outermost action.
+- `AuroraSwipeActionsController? controller`: Opens and closes it from outside.
+- `ValueChanged<bool>? onOpenChanged`: Called with whether it is open now.
 
 Used with it: [`AuroraButton`](button.md), [`AuroraListTile`](list-row.md).
 

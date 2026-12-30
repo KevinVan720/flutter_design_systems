@@ -1,8 +1,8 @@
 {
   "widget": "Fluent2SectionHeader",
-  "parameters": {
-    "title": "The header's text.",
-    "aside": "A count or a note after the title.",
-    "action": "Supplies an action alongside the content."
-  }
+  "parameters": [
+    "title",
+    "aside",
+    "action"
+  ]
 }

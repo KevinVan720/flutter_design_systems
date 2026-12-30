@@ -14,18 +14,18 @@ A carousel shows a short series of items that people move through sideways.
 
 `HologramCarousel(…)`
 
-- `required int itemCount`: How many slides.
+- `required int itemCount`: The number of slides.
 - `required IndexedWidgetBuilder itemBuilder`: Builds a slide.
-- `HologramCarouselController? controller`: Turns it from outside: a `HologramCarouselController`.
-- `int initialPage = 0`: The slide it starts on.
-- `double aspectRatio = 16 / 9`: The frame's width over its height.
-- `bool loop = false`: Whether the last slide turns on to the first.
-- `Duration? autoplayInterval`: How long each slide stays when it plays by itself; null: it does not.
-- `ValueChanged<int>? onPageChanged`: Called with the slide shown.
-- `String? semanticLabel`: What a screen reader calls it.
-- `bool showControls = true`: Whether the keys and pips show under the frame.
-- `String playLabel = 'Play'`: What a screen reader calls the key that plays it.
-- `String pauseLabel = 'Pause'`: What a screen reader calls the key that pauses it.
+- `HologramCarouselController? controller`: Moves it from code.
+- `int initialPage = 0`: The index of the first slide to show.
+- `double aspectRatio = 16 / 9`: The width of the slides divided by their height.
+- `bool loop = false`: Whether the first slide follows the last one.
+- `Duration? autoplayInterval`: How long each slide stays before the next one comes; null doesn't change them.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the new slide.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool showControls = true`: Whether the buttons and dots are shown.
+- `String playLabel = 'Play'`: The name of the button that starts it, for a screen reader.
+- `String pauseLabel = 'Pause'`: The name of the button that pauses it, for a screen reader.
 
 Used with it: [`HologramButton`](button.md).
 

@@ -14,11 +14,11 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `RetroDesktopAppShell(…)`
 
-- `required List<RetroDesktopNavItem> destinations`: The destinations, each an icon and a label, in reading order.
-- `required int selectedIndex`: The place on screen.
-- `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
+- `required List<RetroDesktopNavItem> destinations`: The app's pages.
+- `required int selectedIndex`: The open page.
+- `required ValueChanged<int> onDestinationSelected`: Called with the page that is chosen.
 - `required Widget body`: The content; null with `RetroDesktopAppShell.branches`.
-- `String? brand`: Names the app beside its navigation on wider windows.
+- `String? brand`: The app's name, at the start of the menu bar.
 - `RetroDesktopAppAction? action`: The main action of the app.
 - `List<RetroDesktopUtility> utility = const []`: Small facts at the end of the menu bar, such as whether the app is synced.
 - `String? initials`: The initials of the user, at the end of the menu bar.

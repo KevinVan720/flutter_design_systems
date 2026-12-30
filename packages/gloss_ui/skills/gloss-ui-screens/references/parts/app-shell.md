@@ -14,11 +14,11 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `GlossAppShell(…)`
 
-- `required List<GlossDestination> destinations`: The destinations, each an icon and a label, in reading order.
-- `required List<Widget Function(BuildContext)> branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
-- `int? selectedIndex`: The place on screen.
-- `ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
-- `Widget? header`: Names the app beside its navigation on wider windows.
+- `required List<GlossDestination> destinations`: The app's main pages, two to five.
+- `required List<Widget Function(BuildContext)> branches`: The first page of each destination, in the same order; null in `GlossAppShell.router`.
+- `int? selectedIndex`: The selected destination; null keeps it inside, starting with the first.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the destination pressed.
+- `Widget? header`: What stands above the destinations in the rail and the sidebar: usually a `GlossBrand`.
 - `Widget? footer`: What stands at the bottom of the sidebar, such as the account.
 - `Widget? action`: The app's main action, a `GlossActKey`: at the end of the bottom bar, or under `header` in the rail and the sidebar.
 - `List<GlobalKey<NavigatorState>>? navigatorKeys`: Navigator keys for the destinations, to push a page from outside, as from a notification; null creates them.

@@ -8,15 +8,15 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `CyberdeckScaffold(…)`
 
-- `required List<CyberdeckDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
+- `required List<CyberdeckDestination> destinations`: The main pages.
+- `required int selectedIndex`: The index of the current page.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen page.
 - `required Widget body`: The current page; null for `CyberdeckScaffold.branches`.
-- `Widget? header`: The side column's header (from 1024): the app's name.
-- `Widget? action`: The main action, over the rail's destinations and under the side column's header.
-- `Widget? sideFooter`: The side column's foot.
-- `bool showNavigation = true`: Whether the navigation bar shows on a phone.
-- `RawNavigationModeForWidth modeForWidth = CyberdeckScaffold.modeFor`: How the destinations show at the shell's width.
+- `Widget? header`: What is at the top of the wide column, such as the app's name.
+- `Widget? action`: The main button, above the pages in the narrow column and below the `header` in the wide one.
+- `Widget? sideFooter`: What is at the bottom of the wide column.
+- `bool showNavigation = true`: Whether a phone's bar is shown.
+- `RawNavigationModeForWidth modeForWidth = CyberdeckScaffold.modeFor`: Which navigation is shown at a width.
 
 `CyberdeckScaffold.branches(…)`: An app frame in which every page in `branches` has its own navigator. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `bool hideBarOnPush = true`. Without `body`.
 

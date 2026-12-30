@@ -14,19 +14,19 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `LedgerDateField(…)`
 
-- `required DateTime? value`: Selected due date.
-- `required ValueChanged<DateTime>? onChanged`: Receives the chosen day.
+- `required DateTime? value`: The day; null for none yet.
+- `required ValueChanged<DateTime>? onChanged`: Called with the new day; null disables it.
 - `String? labelText`: The label above it, and the title of the sheet.
 - `String? hintText`: Shown while it is empty; null says "Select date" in the app's language.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `bool isRequired = false`: Whether a day must be chosen.
-- `DateTime? firstDate`: Earliest available date.
-- `DateTime? lastDate`: Latest available date.
+- `DateTime? firstDate`: The first day that can be chosen.
+- `DateTime? lastDate`: The last day that can be chosen.
 - `DateTime? currentDate`: The day marked as today; null marks none.
 - `VoidCallback? onClear`: Called when the day is cleared; null shows no button for it.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set a due date
 

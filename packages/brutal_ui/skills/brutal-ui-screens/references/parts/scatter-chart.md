@@ -13,16 +13,16 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `BrutalScatter(…)`
 
-- `required List<RawChartSeries> series`: The data, BrutalChartSeries of BrutalChartPoint, each series' points in order along x.
-- `required String semanticLabel`: Its name, said first: Age and weight.
+- `required List<RawChartSeries> series`: The series, with their points in the order of their x values.
+- `required String semanticLabel`: The name for a screen reader, such as "Steps by sleep".
 - `String Function(double)? formatX`: Writes an x value.
 - `String Function(double)? formatY`: Writes a y value.
 - `RawChartValueFormat? valueFormat`: Writes a y value for a screen reader and beside a selected point, instead of `formatY`.
 - `String? semanticSummary`: A sentence about the values for a screen reader.
-- `double height = 240`: The plot's height, its axes' words included.
+- `double height = 240`: The height with the labels of the axes.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the selected point, or null for none.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `VoidCallback? onShowTable`: Shows the points as a table ("Show data table").
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which taps and drags select a point.
+- `VoidCallback? onShowTable`: Shows the values as a table, for a screen reader; null doesn't offer it.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

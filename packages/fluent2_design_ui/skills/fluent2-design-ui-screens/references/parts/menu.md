@@ -14,17 +14,17 @@ A menu is a list of commands or choices that opens from a button.
 
 `Fluent2Menu<T>(…)`
 
-- `required List<Fluent2MenuItem<T>> items`: Commands and their return values. `checked` marks the one in force.
+- `required List<Fluent2MenuItem<T>> items`: The entries, in order.
 - `required ValueChanged<T> onSelected`: Called with the value of the chosen entry.
-- `Widget? title`: Optional heading above the commands.
-- `String? semanticLabel`: Accessible name for the menu.
+- `Widget? title`: A heading above the entries.
+- `String? semanticLabel`: The name for a screen reader; `title` when null.
 
 `Fluent2Menu.show<T>(context, …)` gives `Future<T?>`: Opens a menu under the button and returns the chosen value, or null when it is closed without a choice.
 
 - `BuildContext context`
-- `required List<Fluent2MenuItem<T>> items`: Commands and their return values. `checked` marks the one in force.
-- `String? title`: Optional heading above the commands.
-- `String? semanticLabel`: Accessible name for the menu.
+- `required List<Fluent2MenuItem<T>> items`: The entries, in order.
+- `String? title`: A heading above the entries.
+- `String? semanticLabel`: The name for a screen reader; `title` when null.
 - `BuildContext? anchor`
 - `RawPopoverAlign align = RawPopoverAlign.start`
 

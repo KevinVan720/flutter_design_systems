@@ -14,14 +14,14 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `showStreamlineSideSheet<T>(…)` gives `Future<T?>`: Shows a `StreamlineSideSheet` with what `builder` builds, over a darkened page.
 
-- `required BuildContext context`: A context under the app's navigator.
-- `required WidgetBuilder builder`: Builds the sheet's content.
-- `Widget? title`: The sheet's heading, with a close key beside it.
-- `List<Widget> footer = const []`: Keys at the foot of the sheet.
-- `String? semanticLabel`
-- `RawSheetEdge edge = RawSheetEdge.end`: The edge it slides from: the end of the reading direction by default.
-- `double width = 380`: The sheet's width.
-- `bool barrierDismissible = true`
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `Widget? title`: The title of the sheet.
+- `List<Widget> footer = const []`: The buttons at the bottom of the sheet.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `double width = 380`: The width of the sheet.
+- `bool barrierDismissible = true`: Whether a press outside closes the sheet.
 
 Used with it: [`StreamlineButton`](button.md).
 

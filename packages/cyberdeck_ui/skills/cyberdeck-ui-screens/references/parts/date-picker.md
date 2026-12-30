@@ -14,13 +14,13 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `CyberdeckDatePicker(…)`
 
-- `required DateTime? value`: Currently chosen date, or null.
-- `required ValueChanged<DateTime?>? onChanged`: Called when a date is chosen; null disables the picker.
-- `required DateTime firstDate`: Earliest selectable date.
-- `required DateTime lastDate`: Latest selectable date.
-- `String? labelText`: Optional label above the field.
-- `String? hintText`: Placeholder text when `value` is null.
-- `String? errorText`: Optional validation error message.
+- `required DateTime? value`: The chosen day; null for none.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the new day; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while there is no `value`; null takes `RawPickerWords.datePickerHelpText`, in the app's language.
+- `String? errorText`: The error text under it.
 - `Widget? label`: A widget above it, in place of `labelText`.
 - `Widget? hint`: A widget that is shown while there is no `value`, in place of `hintText`.
 - `Widget? error`: A widget under it for an error, in place of `errorText`.

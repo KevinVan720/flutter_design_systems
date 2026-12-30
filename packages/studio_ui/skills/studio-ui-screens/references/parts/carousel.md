@@ -14,12 +14,12 @@ A carousel shows a short series of items that people move through sideways.
 
 `StudioCarousel(…)`
 
-- `required int itemCount`: How many slides.
-- `required IndexedWidgetBuilder itemBuilder`: Builds slide i.
-- `double aspectRatio = 16 / 9`: The window's shape.
-- `String? semanticLabel`: What a screen reader calls it.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onPageChanged`: Called as a slide comes round.
+- `required int itemCount`: How many slides there are.
+- `required IndexedWidgetBuilder itemBuilder`: Builds a slide.
+- `double aspectRatio = 16 / 9`: The width of a slide divided by its height.
+- `String? semanticLabel`: The name for a screen reader.
+- `RawCarouselController? controller`: Moves the carousel from outside, as a `PageController` does a `PageView`, and tells which slide shows.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the slide that comes into view.
 
 Used with it: [`StudioButton`](button.md).
 

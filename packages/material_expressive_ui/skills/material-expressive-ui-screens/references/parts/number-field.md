@@ -14,12 +14,12 @@ A number field takes a number, typed or changed in steps.
 
 `ExpressiveNumberField(…)`
 
-- `required int value`: Current number of copies.
-- `required ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
-- `int min = 0`: Smallest quantity allowed.
-- `int max = 99`: Largest quantity allowed.
+- `required int value`: The number.
+- `required ValueChanged<int>? onChanged`: Called with the new number; null disables it.
+- `int min = 0`: The lowest number.
+- `int max = 99`: The highest number.
 - `int step = 1`: How much a press changes it.
-- `String? labelText`: Identifies the quantity being adjusted.
+- `String? labelText`: The name for a screen reader; "Quantity" when null.
 - `String Function(int)? format`: Writes the number, such as with a unit; null writes only the number.
 - `String? errorText`: The error text under it; null when there is no error.
 

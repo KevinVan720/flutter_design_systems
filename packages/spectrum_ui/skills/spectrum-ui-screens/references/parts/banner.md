@@ -14,13 +14,13 @@ A banner is a message in the page that stays while it matters.
 
 `SpectrumInlineAlert(…)`
 
-- `required Widget message`: The text of the banner.
-- `Widget? title`: A heading above the text.
-- `SpectrumTone tone = SpectrumTone.neutral`: What kind of message it is: neutral, informative, positive, notice or negative. It sets the icon and the colour.
-- `SpectrumAlertFill fillStyle = SpectrumAlertFill.border`: With a line round it, pale, or filled.
-- `Widget? icon`: An icon to show instead of the tone's own.
-- `List<Widget> actions = const []`: Buttons under the text.
-- `VoidCallback? onDismiss`: Called when the close button is pressed. Null hides the button.
+- `required Widget message`: The message.
+- `Widget? title`: A title above the message.
+- `SpectrumTone tone = SpectrumTone.neutral`: The kind of message, which sets the colour and the icon.
+- `SpectrumAlertFill fillStyle = SpectrumAlertFill.border`: How it shows its colour.
+- `Widget? icon`: An icon instead of the one of its `tone`.
+- `List<Widget> actions = const []`: Buttons under the message.
+- `VoidCallback? onDismiss`: Called when the close button is pressed; null shows no button.
 
 ## Its pieces
 

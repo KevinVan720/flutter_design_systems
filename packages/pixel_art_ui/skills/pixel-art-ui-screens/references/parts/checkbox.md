@@ -13,15 +13,15 @@ A checkbox answers one question with yes or no.
 
 `PixelCheckbox(…)`
 
-- `required bool? value`: Checked, unchecked, or (with tristate) null for mixed.
-- `required ValueChanged<bool?>? onChanged`: Called with the next value; null turns the checkbox off.
-- `bool tristate = false`: Whether a press passes through mixed.
-- `bool isError = false`: Whether it is in error: its edge, or its key, turns the danger colour.
-- `String? semanticLabel`: What it checks, for a screen reader.
+- `required bool? value`: Whether it is checked; null is partly checked, with `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
+- `bool tristate = false`: Whether it can be partly checked too, with the value null.
+- `bool isError = false`: Whether it has an error.
+- `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
-- `Widget? label`: Its words beside the box; the row is then the target, and the words its name.
+- `Widget? label`: The label.
 
 Used with it: [`PixelGapY`](page.md).
 

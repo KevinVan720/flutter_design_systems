@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showAntActionSheet(…)` gives `Future<void>`: Opens an `AntActionSheet` with `actions` at the bottom of the screen.
 
-- `required BuildContext context`: The context of the page it opens over.
-- `required List<AntAction> actions`: What it offers, each an `AntAction`.
-- `Widget? extra`: A quiet line over the actions.
-- `Widget? cancelLabel`: The words of the row that closes it.
-- `String? semanticLabel`: Its name for a screen reader.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<AntAction> actions`: The actions to choose from.
+- `Widget? extra`: A text above the actions.
+- `Widget? cancelLabel`: The label of the cancel button.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
 - `double? dialogFrom = 600`
 
 ## Its pieces

@@ -14,11 +14,11 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `ClayDatePicker(…)`
 
-- `required DateTime? value`: The chosen day.
-- `required ValueChanged<DateTime>? onChanged`: A day chosen; null disables it.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? labelText`: The label above the field.
+- `required DateTime? value`: The chosen day; null for none.
+- `required ValueChanged<DateTime>? onChanged`: Called with the chosen day; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
@@ -26,7 +26,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
-- `DateTime? currentDate`: Today; null: the clock's.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 
 ## Set a due date
 

@@ -14,18 +14,18 @@ A carousel shows a short series of items that people move through sideways.
 
 `MinimalCarouselView(…)`
 
-- `required List<Widget> children`: The slides, in order.
-- `double? height`: The slides' height.
+- `required List<Widget> children`: The slides.
+- `double? height`: The height of the slides; null uses the style's size, or 200.
 - `double viewportFraction = 1`: Each slide's share of the width.
-- `bool loop = false`: Whether the last slide turns on to the first, and back.
-- `Duration? autoplay`: Sets the interval between automatic advances.
-- `int initialPage = 0`: The slide it starts on.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onPageChanged`: Called when the slide shown changes.
-- `String? semanticLabel`: What a screen reader calls it.
-- `bool showControls = true`: Whether the arrows, dots and pause show under the slides.
-- `FocusNode? focusNode`: The carousel's keyboard stop (the arrow keys turn the slides).
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `bool loop = false`: Whether the first slide follows the last one.
+- `Duration? autoplay`: How long each slide shows before the next one; null doesn't turn by itself.
+- `int initialPage = 0`: The index of the first slide.
+- `RawCarouselController? controller`: Turns the slides from elsewhere, as a `PageController` does for a `PageView`.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the slide that shows.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool showControls = true`: Whether it has buttons and dots under the slides.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

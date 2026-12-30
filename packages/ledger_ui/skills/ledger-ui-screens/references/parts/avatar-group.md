@@ -13,11 +13,11 @@ An avatar group shows several people in little room.
 
 `LedgerAvatarStack(…)`
 
-- `required List<String> names`: The people, in display order.
-- `int max = 4`: The most discs shown before the count.
-- `int? total`: Sets the total number of people, including those without a visible avatar.
-- `double size = 32`: Each disc's width.
-- `String? semanticLabel`: Names the group for a screen reader.
+- `required List<String> names`: The people's names; their initials are shown.
+- `int max = 4`: How many avatars are shown at most.
+- `int? total`: How many people there are; null counts `names`.
+- `double size = 32`: The size of an avatar.
+- `String? semanticLabel`: The name for a screen reader; null reads the first names.
 
 Used with it: [`LedgerButton`](button.md).
 

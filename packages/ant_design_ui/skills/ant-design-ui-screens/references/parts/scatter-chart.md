@@ -13,17 +13,17 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `AntScatterChart(…)`
 
-- `required List<RawChartSeries> series`: The data, each series in order along x.
-- `required String semanticLabel`: The chart's name for a screen reader, which then says what the data shows.
-- `String Function(double)? formatX`: Writes an x value; null, the reader's numbers.
-- `bool yIncludesZero = false`: Whether the scale of the values begins at 0.
-- `double? height`: How high it is, without its legend.
-- `AntChartValueFormat? valueFormat`: How values are written, on the axis, over a picked point and for a screen reader.
+- `required List<RawChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
+- `String Function(double)? formatX`: Writes a value of x; when null, a number in the app's language.
+- `bool yIncludesZero = false`: Whether the values start at 0.
+- `double? height`: The height without the legend; when null, 300, or as much as the rows of a horizontal bar chart need.
+- `AntChartValueFormat? valueFormat`: How values are written; as plain numbers when null.
 - `AntChartPointRef? highlighted`: A point that stands out while none is picked, such as the one of today.
 - `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
 - `AntChartInteraction interaction = AntChartInteraction.tapAndDrag`: Which gestures pick a point.
 - `String? emptyLabel`: The text when there are no values; "No results" in the app's language when null.
-- `ValueChanged<AntChartPointRef?>? onActivePointChanged`: Called with the picked point, or null when it is let go.
+- `ValueChanged<AntChartPointRef?>? onActivePointChanged`: Called with the picked point, and with null when none is picked.
 - `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

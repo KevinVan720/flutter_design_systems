@@ -13,10 +13,10 @@ A hover card previews what is behind a name while someone points at it.
 
 `LacquerHoverCard(…)`
 
-- `required Widget child`: The widget that opens the card on hover or focus.
-- `required WidgetBuilder content`: What it holds.
+- `required Widget child`: The widget that the card is about.
+- `required WidgetBuilder content`: Builds the content.
 - `double width = 280`: Its width.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`LacquerLink`](link.md).
 

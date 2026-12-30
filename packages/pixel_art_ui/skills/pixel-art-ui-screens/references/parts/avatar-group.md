@@ -13,11 +13,11 @@ An avatar group shows several people in little room.
 
 `PixelAvatarGroup(…)`
 
-- `required List<Widget> children`: The people: PixelAvatars.
-- `int? max`: The most tiles shown before the count.
-- `int overlap = 4`: How far each tile sits over the one before, in art pixels.
-- `int size = 20`: A tile's side, in art pixels.
-- `String? semanticLabel`: The group's name, for a screen reader.
+- `required List<Widget> children`: The avatars.
+- `int? max`: How many are shown; the rest are counted.
+- `int overlap = 4`: How many art pixels of each are covered by the one before it.
+- `int size = 20`: The size of the avatars in art pixels.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`PixelAvatar`](avatar.md), [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

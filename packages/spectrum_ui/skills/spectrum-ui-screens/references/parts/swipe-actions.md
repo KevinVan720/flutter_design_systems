@@ -13,12 +13,12 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `SpectrumSwipeActions(…)`
 
-- `required Widget child`: The row to swipe.
-- `List<RawSwipeAction> startActions = const []`: The actions at the start of the row. They show when you swipe towards the end.
-- `List<RawSwipeAction> endActions = const []`: The actions at the end of the row. They show when you swipe towards the start.
-- `bool fullSwipe = true`: Whether a long swipe runs the outermost action at once.
-- `SpectrumSwipeActionsController? controller`: Opens and closes the actions from your own code.
-- `ValueChanged<bool>? onOpenChanged`: Called when the actions open or close.
+- `required Widget child`: The row.
+- `List<RawSwipeAction> startActions = const []`: The actions at the start of the row, with the outermost first.
+- `List<RawSwipeAction> endActions = const []`: The actions at the end of the row, with the outermost first.
+- `bool fullSwipe = true`: Whether a long swipe runs the outermost action.
+- `SpectrumSwipeActionsController? controller`: Opens and closes it from outside; null creates one.
+- `ValueChanged<bool>? onOpenChanged`: Called with true when it opens and false when it closes.
 
 Used with it: [`SpectrumButton`](button.md), [`SpectrumListTile`](list-row.md).
 

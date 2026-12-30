@@ -14,19 +14,19 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `PolariscopeCombobox<T>(…)`
 
-- `required Iterable<T> options`: The options, filtered by what is typed.
-- `required String Function(T) displayStringForOption`: An option's words.
-- `required ValueChanged<T>? onSelected`: Called with the option chosen.
-- `T? value`: The option chosen, marked in the list.
-- `String? label`: Its name, above it.
-- `String? hintText`: What shows while it is empty.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, under it.
-- `bool enabled = true`: Whether it takes input.
-- `bool requireSelection = false`: Whether the field keeps only an option's words when focus leaves.
-- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen.
-- `TextEditingController? controller`: The field's text; the combobox keeps its own when null.
-- `FocusNode? focusNode`: The field's focus node.
+- `required Iterable<T> options`: The options.
+- `required String Function(T) displayStringForOption`: The text of an option.
+- `required ValueChanged<T>? onSelected`: Called with the option the user chose.
+- `T? value`: The chosen option.
+- `String? label`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `bool enabled = true`: Whether it can be used.
+- `bool requireSelection = false`: Whether the field must have the text of an option when it loses the focus.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null for all.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `PolariscopeStyle? menuStyle`: The style of its list, over `PolariscopeThemeData.menuStyle`.
 
 ## Find a city

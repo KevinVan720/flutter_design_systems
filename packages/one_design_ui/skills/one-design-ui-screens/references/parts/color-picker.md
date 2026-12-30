@@ -12,9 +12,9 @@ A colour picker takes a colour and shows its hex code.
 
 `OneColorPicker(…)`
 
-- `required Color value`: The current colour.
-- `required ValueChanged<Color> onChanged`: Called with the new colour as it changes.
-- `bool showAlpha = false`: Whether to show a strip for the opacity.
+- `required Color value`: The chosen colour.
+- `required ValueChanged<Color> onChanged`: Called with the new colour while it changes.
+- `bool showAlpha = false`: Whether the opacity can be chosen.
 
 ## Choose a colour
 

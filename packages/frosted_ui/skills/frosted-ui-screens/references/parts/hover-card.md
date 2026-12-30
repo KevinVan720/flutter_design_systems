@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `FrostedHoverCard(…)`
 
-- `required Widget child`: The link that anchors the preview.
-- `required Widget content`: The short profile shown on pointer hover.
-- `double width = 300`: Maximum width of the card.
+- `required Widget child`: What the pointer has to be over.
+- `required Widget content`: What is in the card.
+- `double width = 300`: The width of the card.
 - `RawPopoverPlacement placement`: The side of the `child` and the distance from it.
 - `String? semanticLabel`: The name of the card for a screen reader.
 - `MenuController? controller`: Opens and closes the card from outside, as by a press on a phone; null uses its own.

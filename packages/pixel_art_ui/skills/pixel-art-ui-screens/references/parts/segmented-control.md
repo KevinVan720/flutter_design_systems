@@ -14,11 +14,11 @@ A segmented control is a row of short options, one of which is always on.
 
 `PixelSegmentedButton<T>(…)`
 
-- `required List<PixelToggleOption<T>> options`: The segments.
-- `required T? value`: The one chosen.
-- `required ValueChanged<T>? onChanged`: Called with the new choice; null turns the row off.
+- `required List<PixelToggleOption<T>> options`: The options, in order.
+- `required T? value`: The chosen value.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
 - `bool expanded = false`: Whether it fills the width.
-- `String? semanticLabel`: The row's name, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

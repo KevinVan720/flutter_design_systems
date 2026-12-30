@@ -13,8 +13,8 @@ A time picker takes a time of day.
 
 `ApplianceTimePicker(…)`
 
-- `required RawTimeOfDay value`: Hour and minute of the reminder.
-- `required ValueChanged<RawTimeOfDay>? onChanged`: Receives the updated reminder time.
+- `required RawTimeOfDay value`: The time.
+- `required ValueChanged<RawTimeOfDay>? onChanged`: Called with the new time; null disables it.
 - `int minuteStep = 5`: How many minutes a button or an arrow key adds.
 - `bool? twentyFourHour`: Whether the time has 24 hours, or 12 with buttons for morning and afternoon.
 - `String? semanticLabel`: The name for a screen reader; null uses the label of the `ApplianceField` round it.

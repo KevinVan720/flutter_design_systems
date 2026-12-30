@@ -14,13 +14,13 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `ApplianceCombobox<T>(…)`
 
-- `List<T> options = const []`: The three city suggestions.
+- `List<T> options = const []`: The options.
 - `RawOptionSearch<T>? search`: Finds the options for the text, in place of a filter over `options`.
 - `Duration? debounceDuration`: How long the user must stop typing before `search` runs; null runs it at once.
 - `T? value`: The chosen option, which has its light on in the list.
-- `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
+- `ValueChanged<T>? onSelected`: Called with the option the user chose.
 - `String Function(T)? displayStringForOption`: The text of an option; null uses its `toString`.
-- `String? labelText`: Names the field.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
@@ -33,7 +33,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `bool requireSelection = false`: Whether the text goes back to that of the chosen option when the user leaves the field.
 - `bool enabled = true`: Whether it can be used.
 - `TextEditingController? controller`: The controller for the text; null creates one.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Find a city
 

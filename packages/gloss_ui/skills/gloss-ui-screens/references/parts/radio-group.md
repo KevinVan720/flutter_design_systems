@@ -14,12 +14,12 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `GlossRadio<T>(…)`
 
-- `required T value`: Value represented by this radio.
-- `required T? groupValue`: Value currently shared by the group.
-- `required ValueChanged<T>? onChanged`: Updates the current delivery method.
-- `String? semanticLabel`: Spoken name of this option.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `required T value`: The value it stands for.
+- `required T? groupValue`: The group's value; the button is on when it equals `value`.
+- `required ValueChanged<T>? onChanged`: Called with `value` when chosen; null disables the button.
+- `String? semanticLabel`: The name for a screen reader, where no text beside it gives one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Choose a delivery method
 

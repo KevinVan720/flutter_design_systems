@@ -14,8 +14,8 @@ A button group joins a few buttons that act on the same thing.
 
 `SketchButtonGroup(…)`
 
-- `required List<SketchButtonGroupItem> items`: The keys, in order.
-- `bool iconsOnly = false`: Whether the keys show their icons alone (each item needs an icon).
+- `required List<SketchButtonGroupItem> items`: The buttons, in order.
+- `bool iconsOnly = false`: Whether the buttons show only their icons.
 
 ## Its pieces
 

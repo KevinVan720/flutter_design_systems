@@ -14,10 +14,10 @@ A tag is a word or two that says what state or kind an item is.
 
 `ComicTag(label, …)`
 
-- `Widget label`: The word printed by this label.
-- `ComicSpeaker? tone`: The semantic or surface tone of this component.
-- `Widget? icon`: The optional icon beside the label.
-- `bool iconEnd = false`: The icon after the word, for an arrow that says where a press goes.
+- `Widget label`: The label.
+- `ComicSpeaker? tone`: Its colour; null for none.
+- `Widget? icon`: An icon beside the label.
+- `bool iconEnd = false`: Whether the icon is after the label.
 
 ## Its pieces
 

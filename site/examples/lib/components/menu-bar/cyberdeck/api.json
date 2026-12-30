@@ -1,8 +1,8 @@
 {
   "widget": "CyberdeckMenuBar",
-  "parameters": {
-    "menus": "Top-level menu definitions.",
-    "semanticLabel": "Semantic label for the bar.",
-    "style": "Overrides, over `CyberdeckThemeData.menuStyle`."
-  }
+  "parameters": [
+    "menus",
+    "semanticLabel",
+    "style"
+  ]
 }

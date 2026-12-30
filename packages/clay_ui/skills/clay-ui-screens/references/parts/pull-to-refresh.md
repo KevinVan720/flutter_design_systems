@@ -12,8 +12,8 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `ClayPullToRefresh(…)`
 
-- `required Future<void> Function() onRefresh`: Fetches again.
-- `required Widget child`: The scrolling content.
+- `required Future<void> Function() onRefresh`: Refreshes the list.
+- `required Widget child`: The scrolling list.
 
 Used with it: [`ClayButton`](button.md), [`ClayListTile`](list-row.md).
 

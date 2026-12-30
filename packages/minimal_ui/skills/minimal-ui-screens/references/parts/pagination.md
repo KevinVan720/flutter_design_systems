@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `MinimalPagination(…)`
 
-- `required int page`: Current page, counted from 0.
-- `required int pageCount`: Total number of result pages.
-- `ValueChanged<int>? onPageChanged`: Receives the requested page.
+- `required int page`: The current page, counted from 0.
+- `required int pageCount`: How many pages there are.
+- `ValueChanged<int>? onPageChanged`: Called with the page that is pressed, counted from 0; null disables it.
 - `int siblings = 1`: How many numbers show on each side of the current one.
 
 ## Browse result pages

@@ -13,11 +13,11 @@ A split button joins an action with a menu of its variants.
 
 `AuroraSplitButton(…)`
 
-- `required String label`: The text of the main button.
-- `required VoidCallback? onPressed`: Called when the main button is pressed. Null disables it.
-- `required List<RawSplitAction> actions`: The other actions, shown in the menu.
-- `Widget? icon`: An icon before the text.
-- `String? menuLabel`: The name of the menu button, for a screen reader.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when the label is pressed; null disables that side.
+- `required List<RawSplitAction> actions`: The actions in the menu.
+- `Widget? icon`: The icon before the label.
+- `String? menuLabel`: The name of the arrow for a screen reader.
 - `AuroraStyle? menuStyle`: The style of the menu, over `AuroraThemeData.menuStyle`.
 
 `AuroraSplitButton.primary(…)`: A main button, with light at its lower edge.

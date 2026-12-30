@@ -13,13 +13,13 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `CarbonSegmentedButton<T>(…)`
 
-- `required List<CarbonSegment<T>> segments`: The segments, in order.
-- `required Set<T> selected`: The chosen values.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new choice; null turns the row off.
-- `bool multiSelectionEnabled = false`: Whether several can be chosen.
-- `bool emptySelectionAllowed = false`: Whether none may be.
-- `bool expand = true`: Whether the segments share the width they are given; when their text don't fit side by side they stack whatever this says.
-- `String? semanticLabel`: What a screen reader calls the row.
+- `required List<CarbonSegment<T>> segments`: The segments, at least two.
+- `required Set<T> selected`: The values of the selected segments.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the values selected after a press; null disables it.
+- `bool multiSelectionEnabled = false`: Whether more than one can be selected.
+- `bool emptySelectionAllowed = false`: Whether the last one can be deselected.
+- `bool expand = true`: Whether it fills the width; otherwise it is as wide as its labels.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

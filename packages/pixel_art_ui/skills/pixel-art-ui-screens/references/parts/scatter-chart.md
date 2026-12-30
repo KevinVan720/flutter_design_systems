@@ -13,15 +13,15 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `PixelScatterChart(…)`
 
-- `required List<PixelScatterSeries> series`: The series (PixelScatterSeries), each a name and a list of (x, y) points.
-- `required String semanticLabel`: What a screen reader calls the chart.
-- `int height = 80`: The chart's height, in art pixels.
-- `PixelChartValueFormat? valueFormat`: Writes the y values with their unit (" kg").
+- `required List<PixelScatterSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
+- `int height = 80`: The height in art pixels, with the labels but without the names of the series.
+- `PixelChartValueFormat? valueFormat`: How `y` values are written, such as with a unit; null writes only the number.
 - `String Function(double)? formatX`: Writes a value of x; when null, a number in the app's language.
 - `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
-- `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: What a tap or a drag does; tapOnly leaves drags to a list that scrolls.
+- `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: Which touches and clicks pick a point.
 - `String? emptyLabel`: Shown when there are no points; "No results" in the app's language when null.
-- `ValueChanged<PixelChartPoint?>? onActivePointChanged`: Called with the point picked, or null.
+- `ValueChanged<PixelChartPoint?>? onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

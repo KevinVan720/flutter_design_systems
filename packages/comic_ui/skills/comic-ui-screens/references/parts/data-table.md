@@ -13,11 +13,11 @@ A data table is a table whose rows people can sort.
 
 `ComicDataTable<R>(…)`
 
-- `required RawDataTableController<R> controller`: The rows, columns, sort, page and selection.
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds the widget for a row and column.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `bool selectable = true`: Whether a press and Space pick rows, with a box on each.
-- `ValueChanged<R>? onActivate`: A row's Enter, or its press when the table does not pick.
+- `required RawDataTableController<R> controller`: The rows, columns, order, page and selection.
+- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what a row shows when it is open; null for a row that can't be opened.
+- `bool selectable = true`: Whether rows can be selected, with a checkbox on each.
+- `ValueChanged<R>? onActivate`: Called with a row when the user presses Enter on it, or presses it when the rows aren't `selectable`.
 
 ## Sort the stock list
 

@@ -13,11 +13,11 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `AntSwipeAction(…)`
 
-- `List<AntSwipeButton> startActions = const []`: The actions a swipe towards the reading end shows, in reading order.
-- `List<AntSwipeButton> endActions = const []`: The actions a swipe towards the reading start shows, in reading order: the last stands at the edge.
+- `List<AntSwipeButton> startActions = const []`: The actions at the start of the row, in order.
+- `List<AntSwipeButton> endActions = const []`: The actions at the end of the row, in order.
 - `bool fullSwipe = false`: Whether a long swipe runs the outermost action.
-- `AntSwipeActionController? controller`: Opens and closes it from outside.
-- `ValueChanged<bool>? onOpenChanged`: Called when it opens or closes.
+- `AntSwipeActionController? controller`: The controller that opens and closes it; null creates one.
+- `ValueChanged<bool>? onOpenChanged`: Called with true when it opens and false when it closes.
 - `required Widget child`: The row.
 
 ## Its pieces

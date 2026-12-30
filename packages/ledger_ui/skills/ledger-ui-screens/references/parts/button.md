@@ -14,16 +14,16 @@ A button runs an action on the current screen.
 
 `LedgerButton(label, …)`
 
-- `Widget label`: Action in the button’s own type.
-- `required VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `Widget? icon`: Adds an icon to the component.
-- `bool iconAfter = false`: Places the icon after its label.
-- `bool expand = false`: Allows the control to fill the available width.
-- `bool isDestructiveAction = false`: Applies the destructive action treatment.
-- `LedgerButtonSize size = LedgerButtonSize.large`: Selects a button size.
-- `String? semanticLabel`: Supplies an accessible name.
-- `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
-- `bool autofocus = false`: Requests keyboard focus when the control first appears.
+- `Widget label`: Its label.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `Widget? icon`: Its icon.
+- `bool iconAfter = false`: Whether the icon is after the label.
+- `bool expand = false`: Whether it fills the width.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
+- `LedgerButtonSize size = LedgerButtonSize.large`: Its height.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `LedgerButton.filled(…)`: A green button, for the one main action of a page.
 

@@ -13,18 +13,18 @@ A text field takes an answer of a few words on one line.
 
 `NothingTextField(…)`
 
-- `TextEditingController? controller`: The controller of the text. By default the field has its own.
+- `TextEditingController? controller`: The text controller; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label above the field.
-- `String? hintText`: The hint in an empty field.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The edge turns red.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
-- `Widget? leading`: An icon before the text.
-- `Widget? trailing`: An icon or a `NothingFieldButton` after the text.
-- `String? prefixText`: Words before the text that are not part of it, for example a currency.
-- `String? suffixText`: Words after the text that are not part of it, for example a unit.
-- `ValueChanged<String>? onChanged`: Called with the text as it changes.
+- `Widget? leading`: What is before the text, such as an icon.
+- `Widget? trailing`: What is after the text, such as an icon or a `NothingFieldButton`.
+- `String? prefixText`: Text before the value that isn't part of it, such as a currency.
+- `String? suffixText`: Text after the value that isn't part of it, such as a unit.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when Enter is pressed.
 - `VoidCallback? onEditingComplete`: Called before `onSubmitted`.
 - `TextInputType? keyboardType`: The kind of keyboard.
@@ -34,18 +34,18 @@ A text field takes an answer of a few words on one line.
 - `Iterable<String>? autofillHints`: What the device can fill in.
 - `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether the text can be read and copied but not changed.
+- `bool readOnly = false`: Whether the text can be read and copied, but not changed.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `int? maxLines = 1`: The greatest number of lines; null grows with the text.
 - `int? minLines`: The smallest number of lines.
 - `int? maxLength`: The greatest number of characters.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows fainter.
+- `String? suggestion`: A suggestion for the whole text, from its first letter.
 - `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: Builds the menu of selected text.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 - `FormFieldValidator<String>? validator`: Checks the text in a `Form`, and returns what is wrong, or null.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
 - `AutovalidateMode? autovalidateMode`: When `validator` is called without submitting the `Form`.
-- `bool required = false`: Whether it has to be filled in. The name gets a star.
+- `bool required = false`: Whether it has to be filled in.
 
 Used with it: [`NothingButton`](button.md).
 

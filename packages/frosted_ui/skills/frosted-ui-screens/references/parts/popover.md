@@ -14,12 +14,12 @@ A popover is a small panel beside the thing that opened it.
 
 `FrostedPopover(…)`
 
-- `required Widget Function(BuildContext, MenuController, Widget?) builder`: Builds the trigger with the overlay controller.
-- `required Widget content`: The note displayed in the popover.
+- `required Widget Function(BuildContext, MenuController, Widget?) builder`: Builds the control.
+- `required Widget content`: What is in the panel.
 - `Widget? child`: A widget for `builder` that isn't built again with the control.
 - `double width = 288`: The width of the panel.
 - `RawPopoverPlacement placement`: The side of the control and the distance from it.
-- `String? semanticLabel`: Names the panel.
+- `String? semanticLabel`: The name of the panel for a screen reader.
 - `MenuController? controller`: Opens and closes the panel from outside; null uses its own.
 - `ValueChanged<bool>? onOpenChanged`: Called with whether the panel is open.
 

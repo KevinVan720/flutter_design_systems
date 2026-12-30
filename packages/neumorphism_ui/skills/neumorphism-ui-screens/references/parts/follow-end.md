@@ -13,12 +13,12 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 
 `NeumorphicFollowEnd(…)`
 
-- `required ScrollController controller`: The scroll controller of the list.
-- `required Widget child`: The list.
+- `required ScrollController controller`: The scroll controller of `child`.
+- `required Widget child`: The list, with the newest row last.
 - `GlobalKey<State<StatefulWidget>>? keepInView`: The key of a row that stays in view, such as the last question of a chat: the list stops when that row is at the top.
 - `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button is over the list.
-- `int newCount = 0`: How many rows came while the reader was elsewhere.
-- `ValueChanged<bool>? onFollowingChanged`: Receives whether the list follows its end.
+- `int newCount = 0`: How many rows came since the user scrolled away; 0 shows no number.
+- `ValueChanged<bool>? onFollowingChanged`: Called with false when the user scrolls away from the end, and with true when the list follows it again.
 - `String? semanticLabel`: The name of the button for a screen reader; null uses a text in the user's language.
 - `String Function(int)? newLabel`: The label of the button for a number of new rows; null uses a text in the user's language.
 

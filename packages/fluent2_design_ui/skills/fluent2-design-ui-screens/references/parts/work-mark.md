@@ -17,7 +17,7 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 - `Fluent2TaskStatus status`: The state of the task.
 - `String? label`: The label after the icon; null shows the icon alone.
 - `Fluent2StatusGlyphSize size = Fluent2StatusGlyphSize.medium`: The size.
-- `String? semanticLabel`: What a screen reader says in place of the state.
+- `String? semanticLabel`: The name for a screen reader; when null `label`, or else the state.
 
 `Fluent2StatusGlyph.work(…)`: An icon for work that runs by itself, in the state `work`. Also takes `RawWorkState work`. Without `status`.
 

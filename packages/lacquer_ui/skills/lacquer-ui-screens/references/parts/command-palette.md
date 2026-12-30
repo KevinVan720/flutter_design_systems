@@ -13,11 +13,11 @@ A command palette finds a command by its name and runs it.
 
 `LacquerCommandPalette(…)`
 
-- `required List<LacquerCommand> commands`: The commands it searches.
-- `ValueChanged<LacquerCommand>? onSelected`: A command run (after its own `LacquerCommand.onPressed`).
-- `String? hintText`: What the empty field says; null: "Search".
-- `Widget? empty`: The widget shown when there are no results.
-- `bool autofocus = false`: Whether the field takes the focus once built.
+- `required List<LacquerCommand> commands`: The commands to search in.
+- `ValueChanged<LacquerCommand>? onSelected`: Called with the command the user chose, after its own `LacquerCommand.onPressed`.
+- `String? hintText`: Shown while the field is empty; "Search" in the app's language when null.
+- `Widget? empty`: Shown when nothing matches; "No results" in the app's language when null.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

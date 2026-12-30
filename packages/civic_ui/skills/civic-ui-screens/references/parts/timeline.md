@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `CivicTimeline(…)`
 
-- `required List<CivicTimelineEntry> entries`: The events, newest first.
+- `required List<CivicTimelineEntry> entries`: The events, from top to bottom, usually with the newest one first.
 
 ## Its pieces
 

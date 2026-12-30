@@ -1,11 +1,11 @@
 {
   "widget": "SpectrumSegmentedControl",
-  "parameters": {
-    "value": "The chosen value.",
-    "onChanged": "Called with the chosen value. Null disables the control.",
-    "expand": "Whether the segments share the whole width.",
-    "semanticLabel": "The name of the group, for a screen reader.",
-    "segments": "The choices. Each `SpectrumSegment` has a value and a label."
-  },
+  "parameters": [
+    "value",
+    "onChanged",
+    "expand",
+    "semanticLabel",
+    "segments"
+  ],
   "keyboardNote": "The marker moves to the segment you choose."
 }

@@ -14,13 +14,13 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `ComicScrollArea(…)`
 
-- `required ScrollController controller`: The scroll view's controller.
+- `required ScrollController controller`: The controller of `child`.
 - `required Widget child`: The scroll view.
-- `Axis axis = Axis.vertical`: Which way it scrolls.
-- `RawScrollbarVisibility visibility = RawScrollbarVisibility.auto`: When the bar shows.
-- `String? semanticLabel`: What a screen reader calls the region.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `Axis axis = Axis.vertical`: The direction it scrolls in.
+- `RawScrollbarVisibility visibility = RawScrollbarVisibility.auto`: When the scroll bar shows.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Browse the stops
 

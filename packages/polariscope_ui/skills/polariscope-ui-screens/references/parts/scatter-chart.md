@@ -13,13 +13,13 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `PolariscopeScatterChart(…)`
 
-- `required List<RawChartSeries> series`: The groups: each a `PolariscopeChartSeries` of points at x and y.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `String Function(double)? formatX`: How an x value is written.
-- `String Function(double)? formatY`: How a value is written on the axis and in the readout.
-- `double height = 240`: The chart's height.
+- `required List<RawChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
+- `String Function(double)? formatX`: Writes an x value.
+- `String Function(double)? formatY`: Writes a y value.
+- `double height = 240`: Its height.
 - `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
-- `ValueChanged<PolariscopeChartPointRef?>? onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
+- `ValueChanged<PolariscopeChartPointRef?>? onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 - `String? emptyLabel`: Shown when there are no values; a text in the app's language when null.
 
 ## Compare pets' age and weight

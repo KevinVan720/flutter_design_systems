@@ -14,11 +14,11 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `LedgerToggleGroup<T>(…)`
 
-- `required List<T> options`: List and Grid, in reading order.
-- `required Set<T> selected`: Current layout.
-- `required String semanticLabel`: Names the group.
+- `required List<T> options`: The options.
+- `required Set<T> selected`: The chosen options.
+- `required String semanticLabel`: What is chosen, as the name for a screen reader.
 - `required String Function(T) labelOf`: The label of an option.
-- `ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
+- `ValueChanged<Set<T>>? onSelectionChanged`: Called with the new choice; null disables them.
 - `bool multiSelectionEnabled = false`: Whether several can be chosen.
 - `bool emptySelectionAllowed = false`: Whether pressing the only chosen one clears it.
 - `bool Function(T)? isEnabled`: Whether an option can be chosen; null allows all.

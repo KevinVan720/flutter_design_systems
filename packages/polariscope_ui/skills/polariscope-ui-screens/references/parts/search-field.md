@@ -14,15 +14,15 @@ A search field narrows a list to what matches the words typed into it.
 
 `PolariscopeSearchField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
-- `String? label`: Its name, above it.
-- `String? hintText`: What shows while it is empty.
-- `String? semanticLabel`: What a screen reader calls it; "Search" when there is no `label`.
-- `ValueChanged<String>? onChanged`: Called as the text changes (with '' when cleared).
-- `ValueChanged<String>? onSubmitted`: Called on the keyboard's search key.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? label`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? semanticLabel`: The name for a screen reader; `label` when null, or "Search" in the app's language without one.
+- `ValueChanged<String>? onChanged`: Called as the text changes, also when it is cleared.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Find a title
 

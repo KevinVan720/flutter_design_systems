@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `Fluent2Breadcrumb(…)`
 
-- `required List<Fluent2BreadcrumbItem> items`: Path from the outermost folder to the current location.
+- `required List<Fluent2BreadcrumbItem> items`: The pages, the current one last.
 - `Fluent2BreadcrumbSize size = Fluent2BreadcrumbSize.medium`: The size.
 - `int? maxDisplayedItems`: The most pages to show, the others are in the menu; as many as fit when null.
 - `String? semanticLabel`: The name for a screen reader; "Breadcrumb" in the app's language when null.

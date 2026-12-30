@@ -15,7 +15,7 @@ A text area takes an answer of several lines.
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The words over the well.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it; null when there is no error.
@@ -36,8 +36,8 @@ A text area takes an answer of several lines.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `int? maxLines = 1`: The most lines it grows to; above 1 it is a text area, null for no limit.
-- `int? minLines`: The fewest lines it shows.
+- `int? maxLines = 1`: The most lines it grows to; null for no limit.
+- `int? minLines`: The least lines it shows.
 - `int? maxLength`: The most characters; null for no limit.
 - `EditableTextContextMenuBuilder? contextMenuBuilder = PixelTextContextMenu.editable`: Builds the menu for selected text; null for none.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

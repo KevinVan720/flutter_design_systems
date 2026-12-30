@@ -14,9 +14,9 @@ A segmented control is a row of short options, one of which is always on.
 
 `ApplianceSegmentedButton<T>(…)`
 
-- `required List<ApplianceSegment<T>> segments`: Available reporting periods in reading order.
-- `required T value`: Period currently selected.
-- `required ValueChanged<T>? onChanged`: Receives the chosen period.
+- `required List<ApplianceSegment<T>> segments`: The buttons, in order.
+- `required T value`: The chosen value.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
 - `bool? expand`: Whether it fills the available width; null does so in a window under 600 wide.
 - `String? semanticLabel`: The name for a screen reader.
 

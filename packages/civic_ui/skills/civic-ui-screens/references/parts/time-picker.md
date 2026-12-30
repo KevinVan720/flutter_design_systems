@@ -13,13 +13,13 @@ A time picker takes a time of day.
 
 `CivicTimeInput(…)`
 
-- `required RawTimeOfDay? value`: The time; null while it is not given.
-- `required ValueChanged<RawTimeOfDay?>? onChanged`: Receives the time typed.
-- `String? labelText`: Asks for the time.
-- `String? helperText`: Gives an example (“For example, 9:30 AM”).
+- `required RawTimeOfDay? value`: The time; null for none.
+- `required ValueChanged<RawTimeOfDay?>? onChanged`: Called with the time when it is complete, and with null when a part of it is deleted.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under the label, such as an example.
 - `String? errorText`: The error text; null when there is no error.
-- `bool? alwaysUse24HourFormat`: Asks for the hour from 0 to 23, with no AM or PM.
-- `bool autofocus = false`
+- `bool? alwaysUse24HourFormat`: Whether it uses 24 hours; as the device or the language does when null.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set a reminder time
 

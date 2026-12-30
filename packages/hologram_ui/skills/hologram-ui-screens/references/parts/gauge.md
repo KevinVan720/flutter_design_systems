@@ -14,18 +14,18 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `HologramGauge(…)`
 
-- `required double value`: The reading.
-- `double min = 0`: The least it can be.
-- `double max = 1`: The most it can be.
-- `double? low`: Below this the value is in the low band.
-- `double? high`: Above this the value is in the high band.
-- `double? optimum`: The best value: its band is the good one.
-- `double size = 148`: Its width at the reader's usual text size; larger text grows it, as it grows the words in its middle.
-- `double thickness = 10`: The arc's thickness.
-- `String? label`: The words under its figure ("Focus").
-- `HologramChartValueFormat? valueFormat`: How its value is written, with its unit.
-- `String? semanticLabel`: What it measures, for a screen reader.
-- `String? semanticValue`: Its value as said, in place of the written one.
+- `required double value`: The value.
+- `double min = 0`: The smallest value.
+- `double max = 1`: The largest value.
+- `double? low`: Values below this are low.
+- `double? high`: Values above this are high.
+- `double? optimum`: The best value.
+- `double size = 148`: The width with a normal text size.
+- `double thickness = 10`: The width of the arc.
+- `String? label`: The text below the number, such as "Focus".
+- `HologramChartValueFormat? valueFormat`: How the value is written.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? semanticValue`: What a screen reader says for the value; null uses the one that is shown.
 
 Used with it: [`HologramButton`](button.md).
 

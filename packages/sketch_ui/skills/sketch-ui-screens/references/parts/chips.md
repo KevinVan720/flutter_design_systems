@@ -14,11 +14,11 @@ Chips are small labels that each turn a filter on or off.
 
 `SketchChip(…)`
 
-- `required Widget label`: Its text.
-- `required bool selected`: Whether it is chosen.
-- `required ValueChanged<bool>? onSelected`: Called with the next value; null turns it off.
-- `Widget? icon`: An icon before its text, when not chosen.
-- `Widget? avatar`: A small picture before its text (a palette's swatch), chosen or not; about 14 across.
+- `required Widget label`: The label, usually a `Text`, on one line.
+- `required bool selected`: Whether it is selected.
+- `required ValueChanged<bool>? onSelected`: Called with the new value; null disables it.
+- `Widget? icon`: An icon before the label.
+- `Widget? avatar`: A small widget before the label, about 14 wide, such as a `SketchPaletteSwatch`.
 - `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 

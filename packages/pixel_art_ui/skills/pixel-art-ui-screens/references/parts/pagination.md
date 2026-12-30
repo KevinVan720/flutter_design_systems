@@ -14,9 +14,9 @@ Pagination divides a long list into numbered pages.
 `PixelPagination(…)`
 
 - `required int page`: The current page, from 0.
-- `required int pageCount`: How many pages.
-- `required ValueChanged<int>? onPageChanged`: Called with the page to go to; null turns it off.
-- `String? semanticLabel`: The row's name, for a screen reader.
+- `required int pageCount`: The number of pages.
+- `required ValueChanged<int>? onPageChanged`: Called with the page to go to; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`PixelGapY`](page.md).
 

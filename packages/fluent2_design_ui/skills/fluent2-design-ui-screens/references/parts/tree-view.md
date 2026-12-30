@@ -14,12 +14,12 @@ A tree view shows items within items, which open and close in place.
 
 `Fluent2Tree<T>(…)`
 
-- `required List<Fluent2TreeItem<T>> items`: The top-level items, in order.
-- `T? value`: The selected leaf's value.
-- `ValueChanged<T>? onChanged`: Receives the updated value.
-- `Set<T>? initiallyExpanded`: The branches open on the first frame.
-- `Fluent2TreeSize size = Fluent2TreeSize.medium`: Selects the size of the component.
-- `String? semanticLabel`: What a screen reader calls the tree.
+- `required List<Fluent2TreeItem<T>> items`: The items at the top, in order.
+- `T? value`: The value of the selected item.
+- `ValueChanged<T>? onChanged`: Called with the value of a pressed item without children; null disables those.
+- `Set<T>? initiallyExpanded`: The values of the items that are open at first.
+- `Fluent2TreeSize size = Fluent2TreeSize.medium`: The height of the rows.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

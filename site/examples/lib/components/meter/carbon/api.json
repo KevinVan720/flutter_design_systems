@@ -1,17 +1,17 @@
 {
   "widget": "CarbonMeter",
-  "parameters": {
-    "value": "The measure.",
-    "label": "What it measures (a `Text` takes the body text style).",
-    "max": "The most it measures.",
-    "high": "From here the measure is high; null: never.",
-    "valueText": "The measure as text; null: a percentage in the app's localized text.",
-    "semanticLabel": "What a screen reader hears it named; null: `label`'s text.",
-    "style": "Overrides, over `CarbonThemeData.meterStyle`: the measure's colour below `high` (`RawStyle.foregroundColor`), the track it fills (its background `RawStyle.backgroundColor`, its line `RawStyle.side` or `RawStyle.sideColor`, its outline `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, `RawStyle.shadows`, its height and the padding round the colour, `RawStyle.padding`), the label's text (`RawStyle.textStyle`) and the warning icon (`RawStyle.iconColor`, `RawStyle.iconSize`).",
-    "parts": "The parts of a meter with several colours: a name and an amount each.",
-    "total": "The whole the parts belong to.",
-    "freeLabel": "Names what is left of the whole.",
-    "formatValue": "Writes an amount in words.",
-    "onActivePartChanged": "Receives the part people point at, tap or reach with the arrow keys."
-  }
+  "parameters": [
+    "value",
+    "label",
+    "max",
+    "high",
+    "valueText",
+    "semanticLabel",
+    "style",
+    "parts",
+    "total",
+    "freeLabel",
+    "formatValue",
+    "onActivePartChanged"
+  ]
 }

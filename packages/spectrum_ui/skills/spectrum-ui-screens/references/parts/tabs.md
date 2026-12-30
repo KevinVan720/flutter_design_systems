@@ -14,12 +14,12 @@ Tabs switch between the sections of one page.
 
 `SpectrumTabs(…)`
 
-- `required List<SpectrumTab> tabs`: The tabs. Each `SpectrumTab` has a label.
-- `required int selectedIndex`: The index of the chosen tab.
-- `required ValueChanged<int>? onChanged`: Called with the index of the chosen tab.
-- `SpectrumTabDensity density = SpectrumTabDensity.regular`: Whether the tabs stand closer together.
-- `Axis direction = Axis.horizontal`: In a row, or in a column at the side.
-- `String? semanticLabel`: The name of the tabs, for a screen reader.
+- `required List<SpectrumTab> tabs`: The tabs, in order.
+- `required int selectedIndex`: The index of the selected tab.
+- `required ValueChanged<int>? onChanged`: Called with the index of the pressed tab; null disables all of them.
+- `SpectrumTabDensity density = SpectrumTabDensity.regular`: The height of the tabs.
+- `Axis direction = Axis.horizontal`: Whether the tabs are in a row or in a column.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

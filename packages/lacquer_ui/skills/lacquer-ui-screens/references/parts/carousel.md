@@ -14,12 +14,12 @@ A carousel shows a short series of items that people move through sideways.
 
 `LacquerCarousel(…)`
 
-- `required int itemCount`: How many slides.
+- `required int itemCount`: The number of slides.
 - `required IndexedWidgetBuilder itemBuilder`: Builds a slide.
-- `double aspectRatio = 16 / 9`: The frame's shape.
-- `String? semanticLabel`: What a screen reader calls it.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onPageChanged`: A slide turned to.
+- `double aspectRatio = 16 / 9`: The width of a slide divided by its height.
+- `String? semanticLabel`: The name for a screen reader.
+- `RawCarouselController? controller`: Turns the slides from outside; null creates one.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the slide when it changes.
 
 Used with it: [`LacquerButton`](button.md).
 

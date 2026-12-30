@@ -14,7 +14,7 @@ A description list sets labels and their values in pairs.
 
 `ApplianceDescriptionList(…)`
 
-- `required List<(String, String)> items`: The terms and their values, in order.
+- `required List<(String, String)> items`: The names with their values, in order.
 
 Used with it: [`ApplianceButton`](button.md).
 

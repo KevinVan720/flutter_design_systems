@@ -14,9 +14,9 @@ A skeleton shows the shape of content that is still loading.
 
 `HologramSkeleton(…)`
 
-- `double? width`: Its width; null fills the room.
-- `double? height = 16`: Its height; null for a line of body text.
-- `double? radius`: Its corners' radius; the theme's control radius when null.
+- `double? width`: The width; null makes it as wide as possible, or 160 in a `Row`.
+- `double? height = 16`: The height; null is that of a line of text.
+- `double? radius`: The corner radius; null uses `HologramThemeData.controlRadius`.
 - `String? semanticLabel`: What a screen reader says for it; null says nothing.
 
 `HologramSkeleton.text(…)`: A placeholder for a line of text. Without `height`, `radius`.

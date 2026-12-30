@@ -14,9 +14,9 @@ A section header names the part of the page below it.
 
 `FrostedSectionHeader(title, …)`
 
-- `Widget title`: The main heading or row label.
-- `Widget? aside`: Places supporting text alongside the heading.
-- `Widget? trailing`: Places content at the reading end.
+- `Widget title`: The title.
+- `Widget? aside`: The text at the end.
+- `Widget? trailing`: What is at the end, after `aside`.
 
 Used with it: [`FrostedButton`](button.md).
 

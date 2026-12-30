@@ -14,10 +14,10 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 
 `ClayAnimatedRows<T>(…)`
 
-- `required List<T> items`: The rows as they are now, in order.
-- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds a row.
-- `Object? Function(T)? keyOf`: What tells one row from another, when the items themselves do not.
-- `double spacing = 0`: Space between rows.
+- `required List<T> items`: The items, in order.
+- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds an item's row.
+- `Object? Function(T)? keyOf`: What identifies an item when the list changes; null uses the item itself.
+- `double spacing = 0`: The space between two rows.
 
 Used with it: [`ClayButton`](button.md), [`ClayListTile`](list-row.md).
 

@@ -1,9 +1,9 @@
 {
   "widget": "WePopover",
-  "parameters": {
-    "builder": "Builds the button.",
-    "content": "Builds what is on it; `close` closes it.",
-    "semanticLabel": "Its name for a screen reader.",
-    "width": "How wide it is at most."
-  }
+  "parameters": [
+    "builder",
+    "content",
+    "semanticLabel",
+    "width"
+  ]
 }

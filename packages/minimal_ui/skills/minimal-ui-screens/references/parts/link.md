@@ -12,12 +12,12 @@ A link is text that takes people somewhere else.
 
 `MinimalLink(label, …)`
 
-- `Widget label`: Destination name shown to the reader.
-- `VoidCallback? onPressed`: Opens the guide or returns to the library.
+- `Widget label`: The text.
+- `VoidCallback? onPressed`: Called when pressed; null disables the link.
 - `bool external = false`: Whether the link leaves the app, which adds a small arrow.
 - `TextStyle? textStyle`: The text style to start from; `MinimalThemeData.body` when null.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`MinimalPageRoute`](page.md).
 

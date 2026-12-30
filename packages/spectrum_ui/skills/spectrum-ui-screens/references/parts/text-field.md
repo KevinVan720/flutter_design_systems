@@ -13,17 +13,17 @@ A text field takes an answer of a few words on one line.
 
 `SpectrumTextField(…)`
 
-- `TextEditingController? controller`: The controller of the text. By default the field has its own.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label above the field.
-- `String? hintText`: The hint in an empty field.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The outline turns red.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `Widget? prefix`: Something before the text, such as an icon or a currency.
 - `Widget? suffix`: Something after the text, such as a unit, an icon or a `SpectrumFieldButton`.
 - `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
-- `ValueChanged<String>? onChanged`: Called with the text as it changes.
+- `ValueChanged<String>? onChanged`: Called with the text when it changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `VoidCallback? onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard.
 - `TextInputType? keyboardType`: The type of the on-screen keyboard, such as one for numbers.
@@ -38,7 +38,7 @@ A text field takes an answer of a few words on one line.
 - `int? maxLines = 1`: The most lines it shows before it scrolls; null grows with the text.
 - `int? minLines`: The least lines it shows.
 - `int? maxLength`: The most characters; null for no limit.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows fainter.
+- `String? suggestion`: The whole text as it could go on, starting with what is already typed.
 - `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: Builds the menu for selected text, with actions such as copy and paste.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 - `FormFieldValidator<String>? validator`: Checks the text in a Flutter `Form` and returns the error, or null when it is good.

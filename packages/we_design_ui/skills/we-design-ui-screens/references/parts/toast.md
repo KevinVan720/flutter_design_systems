@@ -14,15 +14,15 @@ A toast says that something is done, and goes away by itself.
 
 `showWeToast(context, message, …)` gives `RawToastController`: Shows a short message over the page, such as that something is saved.
 
-- `BuildContext context`: A context under a `WeToaster` (`WeApp` puts one over the app).
-- `Widget message`: What the toast says: usually a `Text`.
-- `Widget? icon`: A sign over its words, such as `WeIcon(WeIcons.doneFilled)`.
-- `Widget? title`: A heading over the message.
-- `Widget? actionLabel`: The words on the toast's one button.
-- `String? semanticLabel`: What a screen reader hears in place of the words.
-- `VoidCallback? onAction`: Called when that button is pressed.
-- `Duration? duration`: How long it shows.
-- `bool persist = false`: Whether it stays until it is closed.
+- `BuildContext context`: A context inside the app.
+- `Widget message`: The text of the toast.
+- `Widget? icon`: An icon above the text, such as `WeIcon(WeIcons.doneFilled)`.
+- `Widget? title`: A title above the text.
+- `Widget? actionLabel`: The label of the button, such as "Undo".
+- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration`: How long the toast stays: by default 3 seconds, 2 with an icon, or 10 with a button.
+- `bool persist = false`: Whether the toast stays until it is closed.
 
 ## Its pieces
 

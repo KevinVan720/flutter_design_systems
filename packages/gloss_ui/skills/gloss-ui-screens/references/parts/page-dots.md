@@ -13,9 +13,9 @@ Page dots show how many pages a short series has, and which is in view.
 
 `GlossPageDots(…)`
 
-- `required int pageCount`: Total number of pages.
-- `required int page`: Zero-based position of the current page.
-- `ValueChanged<int>? onPageChanged`: Receives the position requested by a dot.
+- `required int pageCount`: How many pages.
+- `required int page`: The page shown.
+- `ValueChanged<int>? onPageChanged`: Called with the page to go to; null only shows them.
 
 ## Browse three pages
 

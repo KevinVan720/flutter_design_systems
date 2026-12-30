@@ -14,10 +14,10 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 
 `HologramAnimatedRows<T>(…)`
 
-- `required List<T> items`: The rows as they are now, in order.
-- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds a row.
-- `Object? Function(T)? keyOf`: What tells one row from another, when the items themselves do not.
-- `double spacing = 0`: Space between rows.
+- `required List<T> items`: The items, in order.
+- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds the row for an item.
+- `Object? Function(T)? keyOf`: What identifies an item from one list to the next; null uses the item itself.
+- `double spacing = 0`: The distance between two rows.
 
 Used with it: [`HologramButton`](button.md), [`HologramListRow`](list-row.md).
 

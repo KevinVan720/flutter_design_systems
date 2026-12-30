@@ -14,16 +14,16 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `StudioToggleBank<T>(…)`
 
-- `required List<T> options`: List and Grid, in reading order.
-- `required Set<T> selected`: Current layout.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
+- `required List<T> options`: The values of the buttons, in order.
+- `required Set<T> selected`: The values that are on.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new set; null disables all buttons.
 - `required String Function(T) labelOf`: The label of a button, or its name for a screen reader when it shows an icon.
 - `Widget Function(BuildContext, T)? labelBuilder`: Builds the label of a button, in place of the text of `labelOf`, which stays its name.
 - `Widget Function(T)? iconOf`: The icon of a button; null shows labels.
-- `bool multiSelectionEnabled = true`: Allows a single layout when false.
-- `bool emptySelectionAllowed = true`: Keeps one layout selected when false.
+- `bool multiSelectionEnabled = true`: Whether several buttons can be on at once.
+- `bool emptySelectionAllowed = true`: Whether all buttons can be off.
 - `bool Function(T)? isEnabled`: Whether the button of a value can be pressed; null allows all.
-- `String? semanticLabel`: Names the group.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Choose a layout
 

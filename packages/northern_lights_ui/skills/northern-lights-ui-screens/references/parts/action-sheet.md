@@ -15,11 +15,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 `showAuroraActionSheet(…)` gives `Future<void>`: Opens an `AuroraActionSheet` with `actions` at the bottom of the window, or in the middle of one that is at least `dialogFrom` wide.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
-- `required List<AuroraSheetAction> actions`: The choices. Each `AuroraSheetAction` has a label and `onPressed`, and can have an icon or `isDestructiveAction`.
-- `Widget? title`: A heading above the choices.
-- `Widget? message`: A line of text under the heading.
-- `Widget? cancelLabel`: The text of the Cancel button.
-- `String? semanticLabel`
+- `required List<AuroraSheetAction> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `Widget? cancelLabel`: The label of the cancel button.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
 - `double? dialogFrom = 600`
 
 ## Its pieces

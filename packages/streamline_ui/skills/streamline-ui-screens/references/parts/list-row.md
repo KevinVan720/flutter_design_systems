@@ -14,13 +14,13 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `StreamlineListTile(…)`
 
-- `required Widget title`: The row's first line.
-- `Widget? subtitle`: A second line, softer.
-- `Widget? leading`: A glyph or avatar before the words.
-- `Widget? trailing`: A value, glyph or control at the end.
-- `VoidCallback? onTap`: Makes the row a target; null: a plain row.
+- `required Widget title`: The main text of the row.
+- `Widget? subtitle`: A line under the title.
+- `Widget? leading`: A widget before the text, as a `StreamlineSocket`.
+- `Widget? trailing`: A widget after the text, as a value or a switch.
+- `VoidCallback? onTap`: Called when the row is pressed; null for a row that can't be.
 - `bool selected = false`: Whether the row is the chosen one.
-- `bool enabled = true`: Whether the row takes a touch.
+- `bool enabled = true`: Whether it can be used.
 
 ## Read a message
 

@@ -1,8 +1,8 @@
 {
   "widget": "AntMenuBar",
-  "parameters": {
-    "menus": "The menus, each an item with items of its own.",
-    "semanticLabel": "What a screen reader calls the row."
-  },
+  "parameters": [
+    "menus",
+    "semanticLabel"
+  ],
   "keyboardNote": "The arrow keys move along the bar and through an open menu."
 }

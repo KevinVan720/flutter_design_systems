@@ -14,9 +14,9 @@ A table sets the same facts of several items side by side.
 
 `WeTable(…)`
 
-- `required List<WeTableColumn> columns`: The columns, in reading order.
-- `required List<List<Widget>> rows`: The rows, from the top, each with a cell for every column.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required List<WeTableColumn> columns`: The columns, in order.
+- `required List<List<Widget>> rows`: The rows, each with a cell for every column.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

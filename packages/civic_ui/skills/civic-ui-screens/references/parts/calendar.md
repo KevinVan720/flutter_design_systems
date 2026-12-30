@@ -12,12 +12,12 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `CivicCalendar(…)`
 
-- `required RawCalendarController controller`: Holds the month shown, the dates that can be chosen and the date chosen.
-- `ValueChanged<DateTime>? onChanged`: Receives the day chosen.
-- `int months = 1`: How many months show side by side where there is room.
+- `required RawCalendarController controller`: The shown month, the selected days and the days that can be chosen.
+- `ValueChanged<DateTime>? onChanged`: Called with the day that was pressed, or the last day of a named range.
+- `int months = 1`: How many months are shown.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside or above the months.
-- `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Choose a day on the calendar
 

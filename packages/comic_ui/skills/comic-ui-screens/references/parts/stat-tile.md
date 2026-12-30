@@ -14,17 +14,17 @@ A stat tile shows one figure with its name, and often its change.
 
 `ComicStat(…)`
 
-- `required String label`: What the figure is: Revenue, Refunds, Focus time this week.
-- `required String value`: The figure, written: $12,400.
-- `List<RawStatValuePart>? valueParts`: The figure as runs, its units set smaller on the same baseline: 15h 45m.
-- `String? change`: How much it moved, without a sign: 12%. The tile draws the sign and an arrow.
-- `RawStatTrend? trend`: Which way it moved: up, down or flat.
-- `bool increaseIsPositive = true`: Whether a rise is good; false for Refunds, so its fall shows as good.
-- `String? comparison`: The period it is compared with: vs last month.
-- `List<double>? history`: Recent values, drawn small under the figure; the tile says the figure, not the history.
-- `String? historySummary`: The history's gist for a screen reader: Rising over six months.
+- `required String label`: What it counts: "Revenue".
+- `required String value`: The number as text.
+- `List<RawStatValuePart>? valueParts`: The number in parts, with smaller units ("15" "h" " 45" "m"); null shows `value` as it is.
+- `String? change`: How much it changed, without a sign.
+- `RawStatTrend? trend`: Whether it went up, went down or stayed the same.
+- `bool increaseIsPositive = true`: Whether more is good; false for costs or errors.
+- `String? comparison`: What the `change` is compared with, such as "than last week".
+- `List<double>? history`: The earlier values, with the oldest first, for a small chart.
+- `String? historySummary`: A sentence about the `history`, for a screen reader.
 - `String? footnote`: A note below it.
-- `ComicSpeaker captionTone = ComicSpeaker.narrator`: Who speaks the caption: the narrator's yellow box by default.
+- `ComicSpeaker captionTone = ComicSpeaker.narrator`: The colour of the label's box.
 - `VoidCallback? onPressed`: Called when pressed; null when the card isn't a button.
 
 ## Its pieces

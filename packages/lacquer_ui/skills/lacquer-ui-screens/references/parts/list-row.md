@@ -14,15 +14,15 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `LacquerListTile(…)`
 
-- `required Widget title`: Its text.
-- `Widget? subtitle`: A line under the title.
-- `Widget? leading`: A part at its start (a cover, an icon).
-- `Widget? trailing`: A part at its end (a menu button, a chevron).
-- `Widget? value`: A value at its end, as its own text ("Fiction").
-- `Widget? below`: A part under the text (a tag).
-- `VoidCallback? onTap`: What a press does; null, the row is not a button.
-- `bool selected = false`: Whether it is the chosen row (a list beside its detail).
-- `String? semanticLabel`: Its name to a screen reader, when not its text.
+- `required Widget title`: The label.
+- `Widget? subtitle`: A second line below the title.
+- `Widget? leading`: Something before the title, such as an icon or an avatar.
+- `Widget? trailing`: Something at the end, such as a menu button.
+- `Widget? value`: A text at the end, such as the current value of a setting.
+- `Widget? below`: A widget below the title and the subtitle, such as a tag.
+- `VoidCallback? onTap`: Called when pressed; null for a row that can't be pressed.
+- `bool selected = false`: Whether it is selected.
+- `String? semanticLabel`: What a screen reader reads in place of the text.
 
 ## Read a message
 

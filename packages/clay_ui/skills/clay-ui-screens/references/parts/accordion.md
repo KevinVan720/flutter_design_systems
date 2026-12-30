@@ -13,12 +13,12 @@ An accordion is a stack of headings that each open their own text.
 
 `ClayAccordion<T>(…)`
 
-- `required List<Widget> children`: The sections, `ClayDisclosure`s each with a `value`, in reading order.
-- `Set<T>? expanded`: The open sections' values, when the caller keeps them.
-- `Set<T> initiallyExpanded = const {}`: The values of the sections open at first.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections' values after a press.
-- `bool multiple = true`: Whether more than one section may stand open; false here.
-- `bool collapsible = true`: Whether the open section may be shut again.
+- `required List<Widget> children`: The sections, in order.
+- `Set<T>? expanded`: The values of the open sections.
+- `Set<T> initiallyExpanded = const {}`: The values of the sections that are open at first, if `expanded` is null.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values of the open sections when one opens or closes.
+- `bool multiple = true`: Whether several sections can be open at once.
+- `bool collapsible = true`: Whether the open section can be closed when `multiple` is false.
 
 Used with it: [`ClayDisclosure`](disclosure.md).
 

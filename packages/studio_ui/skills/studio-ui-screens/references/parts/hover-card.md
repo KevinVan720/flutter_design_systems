@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `StudioHoverCard(…)`
 
-- `required Widget child`: The named link that anchors the preview.
-- `required WidgetBuilder content`: Supplies the profile information shown on hover.
-- `double width = 300`: Maximum width of the preview.
+- `required Widget child`: The widget the pointer rests on.
+- `required WidgetBuilder content`: Builds the content.
+- `double width = 300`: The largest width.
 - `MenuController? controller`: Opens and closes the card from outside, as on a tap; null opens it only for the pointer.
 
 Used with it: [`StudioLink`](link.md).

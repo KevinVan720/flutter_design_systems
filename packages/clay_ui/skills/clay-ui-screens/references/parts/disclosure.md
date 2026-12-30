@@ -13,12 +13,12 @@ A disclosure hides a detail under a line that opens it.
 
 `ClayDisclosure(…)`
 
-- `required Widget title`: Its title.
-- `required Widget child`: What it holds.
-- `Widget? subtitle`: A line under the title.
-- `bool? expanded`: Whether it is open, when the caller keeps it; null: it keeps its own.
-- `bool initiallyExpanded = false`: Whether it starts open, when it keeps its own.
-- `ValueChanged<bool>? onExpansionChanged`: It opened (true) or closed.
+- `required Widget title`: The title, usually a `Text`.
+- `required Widget child`: The content shown while it is open.
+- `Widget? subtitle`: A second text below the title.
+- `bool? expanded`: Whether it is open, if you keep the state yourself; null lets it keep its own.
+- `bool initiallyExpanded = false`: Whether it is open at first, if you don't give `expanded`.
+- `ValueChanged<bool>? onExpansionChanged`: Called when it opens or closes.
 - `Object? value`: What stands for it in a `ClayAccordion`.
 - `int? headingLevel`: The level of the title as a heading, from 1 to 6, for a screen reader.
 

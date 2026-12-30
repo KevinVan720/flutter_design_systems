@@ -1,19 +1,19 @@
 {
   "widget": "SpectrumActionButtonGroup",
-  "parameters": {
-    "children": "The buttons, in reading order.",
-    "density": "Apart, or joined in one row with `SpectrumGroupDensity.compact`.",
-    "quiet": "Whether the buttons have no background until you point at them.",
-    "justified": "Whether they share the whole width.",
-    "size": "How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.",
-    "semanticLabel": "The name of the group, for a screen reader."
-  },
+  "parameters": [
+    "children",
+    "density",
+    "quiet",
+    "justified",
+    "size",
+    "semanticLabel"
+  ],
   "also": [
     {
       "widget": "SpectrumButtonGroup",
-      "parameters": {
-        "children": "Two or three `SpectrumButton`s of one page or dialog. They go under each other where there is no room."
-      }
+      "parameters": [
+        "children"
+      ]
     }
   ]
 }

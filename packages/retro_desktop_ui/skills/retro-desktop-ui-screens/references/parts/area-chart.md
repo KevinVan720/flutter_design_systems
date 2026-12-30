@@ -13,11 +13,11 @@ An area chart is a line chart with the space below the line filled.
 
 `RetroDesktopAreaChart(…)`
 
-- `required String semanticLabel`: Names the chart and period.
-- `required List<RetroDesktopChartSeries> series`: The series name and ordered measurements.
-- `List<String> labels = const []`: A label for each position along the horizontal axis.
-- `double height = 180`: Sets the plot height.
-- `String Function(double)? format`: Formats numeric readings.
+- `required String semanticLabel`: The name for a screen reader.
+- `required List<RetroDesktopChartSeries> series`: The series.
+- `List<String> labels = const []`: The labels of the horizontal axis.
+- `double height = 180`: Its height.
+- `String Function(double)? format`: Writes a value with its unit; null writes only the number.
 - `String? summary`: What a screen reader says about the chart; null makes a text from the values.
 - `bool loading = false`: Whether the values are still loading.
 - `bool showTableToggle = false`: Whether everyone gets a button that shows the values as a table; a screen reader always has it.

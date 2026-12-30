@@ -14,14 +14,14 @@ A reorderable list lets people put its rows in their own order.
 
 `ComicReorderableListView<T>(…)`
 
-- `required List<T> items`: The rows, in their order.
-- `required void Function(int, int) onReorder`: Told the row moved from one index to another.
-- `required Widget Function(BuildContext, T) itemBuilder`: Draws a row's content.
-- `required String Function(T) labelOf`: What a screen reader calls a row.
-- `Object Function(T)? keyOf`: A row's identity, when the item itself is not.
-- `bool shrinkWrap = false`: Whether the list is only as tall as its rows.
-- `ScrollController? controller`: The scroll position.
-- `EdgeInsetsGeometry? padding`: Space around the rows.
+- `required List<T> items`: The items, in their order.
+- `required void Function(int, int) onReorder`: Called with the old and the new index of an item.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds an item.
+- `required String Function(T) labelOf`: The name of an item for a screen reader.
+- `Object Function(T)? keyOf`: The key of an item, when the item itself can't be one.
+- `bool shrinkWrap = false`: Whether it is as tall as its rows, for a page that scrolls.
+- `ScrollController? controller`: The scroll controller, when it scrolls itself.
+- `EdgeInsetsGeometry? padding`: The space around the rows.
 
 Used with it: [`ComicListTile`](list-row.md).
 

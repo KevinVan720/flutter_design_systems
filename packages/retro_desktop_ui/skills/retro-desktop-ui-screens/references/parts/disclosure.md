@@ -13,13 +13,13 @@ A disclosure hides a detail under a line that opens it.
 
 `RetroDesktopDisclosure(…)`
 
-- `required Widget title`: The heading displayed above the content.
-- `Widget? subtitle`: Supporting text shown with the main content.
-- `required Widget child`: The widget displayed inside this part.
-- `bool initiallyExpanded = false`: Whether the disclosure starts expanded when uncontrolled.
-- `bool? expanded`: The controlled disclosure state, or null to manage it internally.
-- `ValueChanged<bool>? onExpansionChanged`: Reports a request to expand or collapse the disclosure.
-- `bool enabled = true`: Whether the part accepts user interaction.
+- `required Widget title`: The heading.
+- `Widget? subtitle`: The text below the heading.
+- `required Widget child`: What opens.
+- `bool initiallyExpanded = false`: Whether it is open at first, if you don't give `expanded`.
+- `bool? expanded`: Whether it is open, if you keep the state yourself; null lets it keep its own.
+- `ValueChanged<bool>? onExpansionChanged`: Called when it opens or closes.
+- `bool enabled = true`: Whether it can be used.
 - `Object? value`: What identifies it in a `RetroDesktopAccordion`; null keeps its state out of the accordion's.
 - `int? headingLevel`: The level of its heading for a screen reader, from 1 to 6; null takes the accordion's, or none.
 

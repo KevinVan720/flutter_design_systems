@@ -13,20 +13,20 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `CyberdeckInputGroup(…)`
 
-- `Widget? prefix`: Optional leading add-on widget.
-- `Widget? suffix`: Optional trailing add-on widget.
-- `TextEditingController? controller`: Optional editing controller.
-- `FocusNode? focusNode`: Optional focus node.
-- `String? labelText`: Optional label above the group.
-- `String? hintText`: Hint text inside the input field.
-- `String? helperText`: Optional helper copy.
-- `String? errorText`: Optional error message.
+- `Widget? prefix`: What is before the text.
+- `Widget? suffix`: What is after the text.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `Widget? label`: A widget above it, in place of `labelText`.
 - `Widget? helper`: A widget under it for help, in place of `helperText`.
 - `Widget? error`: A widget under it for an error, in place of `errorText`.
-- `ValueChanged<String>? onChanged`: Called as the text changes.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `TextInputType? keyboardType`: The kind of keyboard.
-- `bool enabled = true`: Whether input is enabled.
+- `bool enabled = true`: Whether it can be used.
 
 ## Weigh a parcel
 

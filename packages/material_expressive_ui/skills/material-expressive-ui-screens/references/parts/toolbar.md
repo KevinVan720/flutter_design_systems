@@ -14,7 +14,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `ExpressiveFloatingToolbar(…)`
 
-- `required List<Widget> children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
+- `required List<Widget> children`: The buttons that are always shown, usually `ExpressiveIconButton`s.
 - `bool expanded = true`: Whether all of it is shown.
 - `Axis axis = Axis.horizontal`: Whether it goes across or down.
 - `ExpressiveToolbarKind kind = ExpressiveToolbarKind.standard`: The colours.
@@ -25,7 +25,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - `ExpressiveToolbarScrollBehavior? scrollBehavior`: Moves it off the screen while the page scrolls down.
 - `ExpressiveElevationLevel? expandedElevation`: The shadow while `expanded`.
 - `ExpressiveElevationLevel? collapsedElevation`: The shadow while not `expanded`.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? expandActionLabel`: The name of the action that opens it, for a screen reader.
 - `String? collapseActionLabel`: The name of the action that closes it, for a screen reader.
 

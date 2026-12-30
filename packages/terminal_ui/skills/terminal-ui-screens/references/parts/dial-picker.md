@@ -14,16 +14,16 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 
 `TermDialPicker(…)`
 
-- `required double value`: The temperature: 21.
-- `required ValueChanged<double>? onChanged`: Called as a press, a drag or a key moves it.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with the new value at every step; null disables it.
 - `double min = 0`: The least value.
 - `double max = 100`: The greatest value.
-- `double step = 1`: The step it snaps to: half a degree.
-- `double? pageStep`: The step of Page Up and Page Down.
-- `String? label`: Its name, under the value: Thermostat.
-- `RawChartValueFormat? valueFormat`: How the value is written: suffix ' °C', one decimal.
+- `double step = 1`: The distance from one value to the next.
+- `double? pageStep`: How far Page Up and Page Down move it; null is a tenth of the scale.
+- `String? label`: The label under the value.
+- `RawChartValueFormat? valueFormat`: How numbers are written, with their unit; null writes them in the app's language.
 - `int tickCount = 5`: How many numbers there are around the scale, with its two ends.
-- `double size = 180`: The dial's width.
+- `double size = 180`: The width and the height.
 - `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 - `ValueChanged<double>? onChangeStart`: Called with the value when one starts to move it.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when one lets go.

@@ -14,14 +14,14 @@ A grouped list puts rows that belong together under one name.
 
 `Fluent2ListSection(…)`
 
-- `required Widget title`: The section's heading.
-- `required List<Widget> rows`: The rows (Fluent2ListItems), all of one kind.
-- `Widget? aside`: A count or a note after the title.
-- `Widget? action`: The head's act (a Fluent2SectionHeader.link).
-- `Widget? selector`: What picks the set of rows shown (tabs), under the head.
-- `Widget? footer`: A quiet line under the rows.
-- `bool asCard = true`: Whether the rows sit on a card.
-- `bool dividers = true`: Whether a hairline shows between rows.
+- `required Widget title`: The heading.
+- `required List<Widget> rows`: The rows, in order.
+- `Widget? aside`: A count or a short note after the title.
+- `Widget? action`: A button or a link at the end of the title, such as `Fluent2SectionHeader.link`.
+- `Widget? selector`: Shown between the heading and the rows, such as tabs.
+- `Widget? footer`: A small text below the rows.
+- `bool asCard = true`: Whether the rows are on a card.
+- `bool dividers = true`: Whether there are lines between the rows.
 
 Used with it: [`Fluent2ListItem`](list-row.md).
 

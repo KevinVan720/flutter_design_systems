@@ -13,8 +13,8 @@ A timeline lists events in the order they happened.
 
 `ExpressiveTimeline(…)`
 
-- `required List<ExpressiveTimelineEntry> entries`: What happened, in the order it is read.
-- `int? currentStep`: The index of the entry that is current, if any.
+- `required List<ExpressiveTimelineEntry> entries`: The events, in order.
+- `int? currentStep`: The index of the event where things are now, whose mark stands out.
 
 ## Its pieces
 

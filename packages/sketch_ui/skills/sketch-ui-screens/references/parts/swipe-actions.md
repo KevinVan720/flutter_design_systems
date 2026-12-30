@@ -14,8 +14,8 @@ Swipe actions are commands that appear when a row is pulled aside.
 `SketchSwipeRow(…)`
 
 - `required Widget child`: The row.
-- `List<SketchSwipeAction> startActions = const []`: The actions a swipe from the start shows.
-- `List<SketchSwipeAction> endActions = const []`: The actions a swipe from the end shows.
+- `List<SketchSwipeAction> startActions = const []`: The actions at the start, which a swipe toward the end shows.
+- `List<SketchSwipeAction> endActions = const []`: The actions at the end, which a swipe toward the start shows.
 
 ## Its pieces
 

@@ -1,11 +1,11 @@
 {
   "widget": "HyperTree",
-  "parameters": {
-    "controller": "Holds the items and which of them are open.",
-    "labelOf": "The text of an item.",
-    "iconOf": "The icon of an item. Null shows none.",
-    "onActivate": "Called when an item is opened with Enter, or when an item without children is tapped.",
-    "semanticLabel": "The name of the tree, for a screen reader.",
-    "style": "The feel for the rows: `press` is how dark one gets under a finger. Their text style, icons and least height can change too."
-  }
+  "parameters": [
+    "controller",
+    "labelOf",
+    "iconOf",
+    "onActivate",
+    "semanticLabel",
+    "style"
+  ]
 }

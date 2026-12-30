@@ -1,11 +1,11 @@
 {
   "widget": "AntSwipeAction",
-  "parameters": {
-    "child": "The row.",
-    "startActions": "The actions a swipe towards the reading end shows, in reading order.",
-    "endActions": "The actions a swipe towards the reading start shows, in reading order: the last stands at the edge.",
-    "fullSwipe": "Whether a long swipe runs the outermost action.",
-    "controller": "Opens and closes it from outside.",
-    "onOpenChanged": "Called when it opens or closes."
-  }
+  "parameters": [
+    "child",
+    "startActions",
+    "endActions",
+    "fullSwipe",
+    "controller",
+    "onOpenChanged"
+  ]
 }

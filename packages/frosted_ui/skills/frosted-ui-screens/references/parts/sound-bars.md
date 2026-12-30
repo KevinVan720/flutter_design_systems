@@ -13,10 +13,10 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `FrostedSoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
-- `required Duration position`: How far it has played.
-- `required Duration duration`: How long it is.
-- `ValueChanged<Duration>? onSeek`: Receives where the reader moves to.
+- `required List<double> levels`: How loud the sound is along its length, each from 0 to 1.
+- `required Duration position`: How much is played.
+- `required Duration duration`: The length of the sound.
+- `ValueChanged<Duration>? onSeek`: Called with the new position; null for a sound without one.
 - `String? semanticLabel`: Its name for a screen reader; null says a voice message or a recording, in the reader's language.
 
 `FrostedSoundBars.recording(…)`: A sound that is recorded, with the current `level` from 0 to 1. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.

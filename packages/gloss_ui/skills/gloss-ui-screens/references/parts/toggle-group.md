@@ -14,13 +14,13 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `GlossToggleGroup<T>(…)`
 
-- `required List<GlossToggle<T>> toggles`: List and Grid, in reading order.
-- `required Set<T> selected`: Current layout.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
+- `required List<GlossToggle<T>> toggles`: The toggles, in order.
+- `required Set<T> selected`: The values that are on.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new set of values; null disables the group.
 - `bool multiSelectionEnabled = true`: Whether several can be on; false allows one.
 - `bool emptySelectionAllowed = true`: Whether all can be off.
 - `bool iconsOnly = false`: Whether only icons show.
-- `String? semanticLabel`: Names the group.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

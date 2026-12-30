@@ -8,12 +8,12 @@ A file upload takes a file from someone’s device.
 
 `CyberdeckFileUpload(…)`
 
-- `required Widget title`: Primary prompt inside the zone.
-- `required Widget buttonLabel`: Action button label.
-- `Widget? subtitle`: Accepted formats or size limit hint.
+- `required Widget title`: What to choose.
+- `required Widget buttonLabel`: The label of its button.
+- `Widget? subtitle`: More text below the title, such as which files are allowed.
 - `String? errorText`: The error text under it.
-- `List<Widget> files = const []`: Currently selected file names.
-- `VoidCallback? onPick`: Callback to open a file picker; null disables the zone.
+- `List<Widget> files = const []`: The chosen files, one below the other.
+- `VoidCallback? onPick`: Called to open a file picker; null disables it.
 - `bool dragging = false`: Whether a file is being dragged over it.
 
 ## Attach a file

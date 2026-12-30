@@ -13,12 +13,12 @@ A floating action button stays within reach while the page scrolls.
 
 `Fluent2FloatingActionButton(…)`
 
-- `required Widget icon`: Symbol on the floating action.
-- `required VoidCallback? onPressed`: Creates a note and updates the count.
-- `Widget? label`: Text beside the plus.
+- `required Widget icon`: The icon.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `Widget? label`: The label; when null the button is round and shows only its icon.
 - `String? semanticLabel`: The name for a screen reader; when null `label`, or else "Create" in the app's language.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Create a note
 

@@ -1,7 +1,11 @@
 {
   "widget": "GlassMentions",
-  "parameters": {
-    "triggers": "The signs people type, and what each one finds: a list, or a search that may take a while.",
-    "child": "The text field, with a RawMentionsController."
-  }
+  "parameters": [
+    {
+      "triggers": "The characters that open suggestions, such as @, and what each one finds."
+    },
+    {
+      "child": "The text field, with a `RawMentionsController`."
+    }
+  ]
 }

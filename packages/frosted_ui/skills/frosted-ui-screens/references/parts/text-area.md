@@ -14,10 +14,10 @@ A text area takes an answer of several lines.
 
 `FrostedTextArea(…)`
 
-- `String? labelText`: Name that stays with the note.
+- `String? labelText`: The label above the field.
 - `Widget? label`: The label as a widget, instead of `labelText`.
 - `String? value`: The text, when your app keeps it.
-- `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `TextEditingController? controller`: The controller of the text; null uses its own.
 - `FocusNode? focusNode`: The focus node; null uses its own.
 - `String? hintText`: The hint in the empty field.
@@ -29,8 +29,8 @@ A text area takes an answer of several lines.
 - `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
 - `int? maxLength`: The greatest number of characters.
-- `int minLines = 3`: Height of the empty editing area, in lines.
-- `int maxLines = 8`: Maximum visible lines before the text scrolls.
+- `int minLines = 3`: How many lines it has when it is empty.
+- `int maxLines = 8`: How many lines it has at most, before it scrolls.
 - `String? suggestion`: The whole text with a suggestion for how it goes on, which is grey after the cursor; null for none.
 
 ## Write a note

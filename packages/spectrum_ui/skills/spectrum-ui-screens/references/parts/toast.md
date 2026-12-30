@@ -14,14 +14,14 @@ A toast says that something is done, and goes away by itself.
 
 `showSpectrumToast(context, message, …)` gives `RawToastController`: Shows `message` at the bottom of the window for a moment, such as "Saved".
 
-- `BuildContext context`: A context below a `SpectrumToaster`. `SpectrumApp` already has one.
-- `Widget message`: The text of the toast, usually a `Text`.
-- `SpectrumToastVariant variant = SpectrumToastVariant.neutral`: Neutral, informative, positive or negative. It sets the icon and the colour.
-- `Widget? actionLabel`: The text of the toast's button.
-- `String? semanticLabel`
-- `VoidCallback? onAction`: Called when that button is pressed.
-- `Duration? duration`: How long the toast stays.
-- `bool persist = false`: Whether the toast stays until someone closes it.
+- `BuildContext context`: A context inside the app.
+- `Widget message`: The text of the toast.
+- `SpectrumToastVariant variant = SpectrumToastVariant.neutral`: Neutral, informative, positive or negative, which sets the icon and the colour.
+- `Widget? actionLabel`: The label of the button, such as "Undo".
+- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration`: How long the toast stays: by default 5 seconds, or with a button until it is closed.
+- `bool persist = false`: Whether the toast stays until it is closed.
 
 ## Its pieces
 

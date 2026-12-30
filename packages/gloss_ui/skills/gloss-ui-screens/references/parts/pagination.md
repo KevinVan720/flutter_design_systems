@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `GlossPagination(…)`
 
-- `required int page`: Current page, counted from 0.
-- `required int pageCount`: Total number of result pages.
-- `required ValueChanged<int>? onPageChanged`: Receives the requested page.
+- `required int page`: The current page, from 0.
+- `required int pageCount`: How many pages.
+- `required ValueChanged<int>? onPageChanged`: Called with the page to go to; null disables it.
 
 ## Browse result pages
 

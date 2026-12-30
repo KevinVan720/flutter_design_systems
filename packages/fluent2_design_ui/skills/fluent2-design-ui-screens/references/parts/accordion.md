@@ -12,15 +12,15 @@ An accordion is a stack of headings that each open their own text.
 
 `Fluent2Accordion(…)`
 
-- `required List<Fluent2AccordionItem> items`: The sections, `Fluent2AccordionItem`s in reading order.
-- `bool multiple = false`: Whether more than one section may stand open.
-- `bool collapsible = true`: Whether the open section may be shut again.
-- `Set<Object>? expanded`: The open sections' values, when the caller keeps them.
-- `Set<Object> initiallyExpanded = const <Object>{}`: The values of the sections open at first.
-- `void Function(Object, bool)? onExpansionChanged`: Called with the section pressed and whether it is now open.
+- `required List<Fluent2AccordionItem> items`: The sections, in order.
+- `bool multiple = false`: Whether several sections can be open at once.
+- `bool collapsible = true`: Whether the last open section can be closed too.
+- `Set<Object>? expanded`: The values of the open sections; when null, the accordion remembers them itself.
+- `Set<Object> initiallyExpanded = const <Object>{}`: The values of the sections that are open at first, without `expanded`.
+- `void Function(Object, bool)? onExpansionChanged`: Called with the value of the pressed section and whether it is now open.
 - `Fluent2AccordionSize size = Fluent2AccordionSize.medium`: The size of the headers.
 - `Fluent2ExpandIconPosition expandIconPosition = Fluent2ExpandIconPosition.start`: Where the arrow is.
-- `int? headingLevel`: Each header's level to a screen reader.
+- `int? headingLevel`: The heading level of the titles for a screen reader, from 1 to 6; none when null.
 
 ## Its pieces
 

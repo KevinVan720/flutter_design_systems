@@ -14,9 +14,9 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `FrostedNavigationDrawer(…)`
 
-- `required List<FrostedNavItem> items`: The destinations in reading order.
-- `int selectedIndex = 0`: Zero-based index of the visible page.
-- `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<FrostedNavItem> items`: The pages, as in the bar at the bottom.
+- `int selectedIndex = 0`: The index of the selected page.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed page; null disables them.
 - `Widget? header`: What is at the top, instead of the name of the app.
 - `Widget? footer`: What is at the bottom, instead of the account.
 - `String? brand`: The name of the app.

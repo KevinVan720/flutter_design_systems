@@ -1,9 +1,9 @@
 {
   "widget": "WeNavigationBar",
-  "parameters": {
-    "destinations": "The places, three to five of them.",
-    "selectedIndex": "The open one.",
-    "onDestinationSelected": "Called with the place that is pressed; null turns the bar off."
-  },
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected"
+  ],
   "keyboardNote": "The open place is green, its icon filled."
 }

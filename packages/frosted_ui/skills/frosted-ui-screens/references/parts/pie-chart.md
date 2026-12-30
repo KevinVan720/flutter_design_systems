@@ -13,11 +13,11 @@ A pie or donut chart shows how a whole is divided.
 
 `FrostedPieChart(…)`
 
-- `required String label`: Names the budget and plan.
-- `required List<FrostedPieSlice> slices`: Names each category and its share of the total.
+- `required String label`: The name of the chart for a screen reader.
+- `required List<FrostedPieSlice> slices`: The slices, clockwise from the top.
 - `Widget? center`: What is in the middle of the ring.
 - `bool donut = true`: Whether it is a ring; false makes it a full circle.
-- `double size = 180`: Sets the diameter of the chart.
+- `double size = 180`: Its width and height.
 - `bool showLegend = true`: Whether it has a legend.
 - `bool showTableToggle = false`: Whether there is a button below the chart that shows its values as a table.
 - `String? labelHeader`: The header of the table's first column, as "Category"; null for none.

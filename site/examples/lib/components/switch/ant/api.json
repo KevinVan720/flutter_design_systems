@@ -1,12 +1,12 @@
 {
   "widget": "AntSwitch",
-  "parameters": {
-    "value": "Whether it is on.",
-    "onChanged": "Called with the value a press asks for; null turns it off.",
-    "semanticLabel": "What a screen reader calls it.",
-    "checkedChild": "A short word or an icon in the track while it is on.",
-    "uncheckedChild": "A short word or an icon in the track while it is off.",
-    "loading": "Whether the change is still being made: a press does nothing.",
-    "size": "How large it is; there is no large one."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "semanticLabel",
+    "checkedChild",
+    "uncheckedChild",
+    "loading",
+    "size"
+  ]
 }

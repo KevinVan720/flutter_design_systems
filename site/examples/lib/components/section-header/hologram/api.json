@@ -1,9 +1,9 @@
 {
   "widget": "HologramSectionHeader",
-  "parameters": {
-    "text": "Its words, the first argument.",
-    "trailing": "What stands at its end: a count or a key.",
-    "ruled": "Whether a rule runs under it.",
-    "style": "Overrides, over `HologramThemeData.sectionHeaderStyle`."
-  }
+  "parameters": [
+    "text",
+    "trailing",
+    "ruled",
+    "style"
+  ]
 }

@@ -13,9 +13,9 @@ A command palette finds a command by its name and runs it.
 
 `GlossCommandPalette(…)`
 
-- `required List<GlossCommand> commands`: Searchable action names and callbacks.
+- `required List<GlossCommand> commands`: The commands.
 - `ValueChanged<GlossCommand>? onSelected`: Called with the command chosen, in place of its own onPressed.
-- `String? hintText`: Prompt in the search field.
+- `String? hintText`: Shown while the field is empty; the platform's word for search when null.
 - `String? emptyText`: The text when nothing matches; ui_core's when null.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

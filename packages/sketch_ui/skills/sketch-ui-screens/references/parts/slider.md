@@ -14,17 +14,17 @@ A slider sets a value by moving a handle along a track.
 
 `SketchSlider(…)`
 
-- `required double value`: Where the thumb is.
-- `required ValueChanged<double>? onChanged`: Called as it moves; null turns the slider off.
-- `double min = 0`: The least value.
-- `double max = 1`: The most.
-- `int? divisions`: How many steps the line has; smooth when null.
-- `String? semanticLabel`: Its name, for a screen reader.
-- `String Function(double)? valueText`: The value as text, for a screen reader ("20 minutes").
-- `ValueChanged<double>? onChangeStart`: Called as a drag starts.
-- `ValueChanged<double>? onChangeEnd`: Called as it ends.
-- `FocusNode? focusNode`: The thumb's focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called as the value changes; null disables the slider.
+- `double min = 0`: The smallest value.
+- `double max = 1`: The largest value.
+- `int? divisions`: How many steps it has, each with a mark; null moves freely.
+- `String? semanticLabel`: The name for a screen reader.
+- `String Function(double)? valueText`: Writes the value for a screen reader, such as "20 minutes"; null reads the number.
+- `ValueChanged<double>? onChangeStart`: Called when a drag begins.
+- `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the volume
 

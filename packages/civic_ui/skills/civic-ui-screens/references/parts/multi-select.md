@@ -14,19 +14,19 @@ A multi-select is a field that holds several answers from a list.
 
 `CivicMultiSelect<T>(…)`
 
-- `required List<T> values`: The answers chosen, in order.
-- `required ValueChanged<List<T>> onChanged`: Receives the answers after one is added or removed.
-- `Iterable<T> options = const []`: The answers offered; typing narrows them.
+- `required List<T> values`: The selected options, in order.
+- `required ValueChanged<List<T>> onChanged`: Called with the selected options when one is added or removed.
+- `Iterable<T> options = const []`: The options, in order.
 - `RawOptionSearch<T>? search`: Finds the options for the typed text, such as on a server, instead of `options`.
 - `String Function(T)? displayStringForOption`: The text of an option; its `toString` when null.
-- `String? labelText`: Asks the question.
-- `String? helperText`: Says more under the question.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under the label.
 - `String? errorText`: The error text; null when there is no error.
 - `String? hintText`: Shown while it is empty.
 - `int? maxTags`: How many options can be selected; no limit when null.
-- `String? deleteLabel`: Says the button that removes an answer.
+- `String? deleteLabel`: What a screen reader says for removing an option; "Remove" in the app's language when null.
 - `TextEditingController? controller`: The controller of the text; null creates one.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool enabled = true`: Whether it can be used.
 
 ## Tag a draft

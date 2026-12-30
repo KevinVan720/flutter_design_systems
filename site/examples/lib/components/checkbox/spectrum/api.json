@@ -1,11 +1,11 @@
 {
   "widget": "SpectrumCheckbox",
-  "parameters": {
-    "value": "Whether the box is checked. Null shows a dash, with `tristate`.",
-    "onChanged": "Called with the new value. Null disables the box.",
-    "label": "The text beside the box. Pressing it checks the box as well.",
-    "semanticLabel": "The name of the box for a screen reader, when there is no label.",
-    "tristate": "Whether the box can also be mixed.",
-    "isError": "Whether to show an error. The outline turns red."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "label",
+    "semanticLabel",
+    "tristate",
+    "isError"
+  ]
 }

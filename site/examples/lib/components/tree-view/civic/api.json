@@ -1,11 +1,11 @@
 {
   "widget": "CivicTree",
-  "parameters": {
-    "controller": "Holds the branches, which are open and which is chosen.",
-    "labelOf": "Says each branch.",
-    "iconOf": "An icon before each branch’s label.",
-    "onActivate": "Receives the branch opened with Enter or a press.",
-    "semanticLabel": "Names the tree for a screen reader."
-  },
+  "parameters": [
+    "controller",
+    "labelOf",
+    "iconOf",
+    "onActivate",
+    "semanticLabel"
+  ],
   "keyboardNote": "The up and down arrows move between branches; right opens a branch and left closes it or goes to its parent."
 }

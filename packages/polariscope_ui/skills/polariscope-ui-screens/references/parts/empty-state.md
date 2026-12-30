@@ -12,12 +12,12 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `PolariscopeStatusView(…)`
 
-- `required Widget title`: What happened, in a few words.
-- `Widget? message`: What to do about it.
-- `Widget? icon`: A glyph in the moulded disc; null: the tone's own.
+- `required Widget title`: What happened, in short, usually a `Text`.
+- `Widget? message`: More about it, and what to do.
+- `Widget? icon`: The icon; that of the `tone` when null.
 - `PolariscopeTone? tone`: What the status means, which gives the icon its colour; null uses the soft text colour.
-- `List<Widget> actions = const []`: Keys under the message.
-- `bool compact = false`: A smaller disc and heading, for a panel.
+- `List<Widget> actions = const []`: The buttons, in order.
+- `bool compact = false`: Whether it is smaller, such as for a card.
 
 ## Its pieces
 

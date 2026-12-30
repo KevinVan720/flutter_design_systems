@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `TermTimeline(…)`
 
-- `required List<TermTimelineEntry> entries`: The events in chronological order.
+- `required List<TermTimelineEntry> entries`: The entries.
 
 ## Its pieces
 

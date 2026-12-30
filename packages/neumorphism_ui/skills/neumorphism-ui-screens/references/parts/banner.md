@@ -14,12 +14,12 @@ A banner is a message in the page that stays while it matters.
 
 `NeumorphicBanner(…)`
 
-- `required Widget message`: Explanation of what the connection change means.
-- `Widget? title`: Heading that names the condition.
-- `NeumorphicTone tone = NeumorphicTone.info`: Chooses the notice’s visual emphasis.
+- `required Widget message`: The text.
+- `Widget? title`: The title; null shows one for the `tone`, such as "Warning".
+- `NeumorphicTone tone = NeumorphicTone.info`: What the message means, which decides its icon.
 - `Widget? mark`: A widget in place of the icon.
 - `Widget? action`: A button to act on it.
-- `VoidCallback? onDismiss`: Handles the notice’s dismiss action.
+- `VoidCallback? onDismiss`: Called by the close button; null shows no button.
 - `String? dismissLabel`: The name of the close button for a screen reader; null uses a text in the user's language.
 - `bool live = false`: Whether a screen reader reads it as soon as it appears.
 

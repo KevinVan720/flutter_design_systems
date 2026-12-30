@@ -14,8 +14,8 @@ A counter rolls from one number to the next, digit by digit.
 `WeCounter(…)`
 
 - `required num value`: The number.
-- `String Function(num)? format`: Writes the number, with the reader's marks and a unit; null: as Dart writes it.
-- `TextStyle? textStyle`: The digits' style, over the `DefaultTextStyle`.
+- `String Function(num)? format`: Writes the number, such as with a unit; when null, it is written as Dart does.
+- `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 
 Used with it: [`WeButton`](button.md).
 

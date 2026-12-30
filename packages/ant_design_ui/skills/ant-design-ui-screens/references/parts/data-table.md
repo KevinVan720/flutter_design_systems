@@ -15,13 +15,13 @@ A data table is a table whose rows people can sort.
 
 - `required AntDataTableController<R> controller`: The rows and the columns.
 - `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell.
-- `bool selectable = true`: Whether rows can be chosen: each has a box before it.
-- `ValueChanged<R>? onActivate`: Called with a row that is opened: a press where rows can't be chosen, a double press or Enter where they can.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what is inside a row; null for a row with nothing inside. The plus at the row's start, or the right and left arrow keys, open it below the row. The `controller` knows which rows are open.
-- `int Function(RawDataColumn<R>)? flexOf`: A column's share of the width; the same for all when null.
-- `AntSize? size`: How much room the cells leave; the most when null, and on a phone the middle one.
-- `bool bordered = false`: Whether lines stand between the columns and round it all.
-- `String? selectAllLabel`: What a screen reader calls the box over all the rows.
+- `bool selectable = true`: Whether rows can be selected.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what a row shows below it when it is open; null for a row that can't be opened.
+- `int Function(RawDataColumn<R>)? flexOf`: The share of the width of a column; the same for all when null.
+- `AntSize? size`: The size of the cells.
+- `bool bordered = false`: Whether there are lines between the columns and a border around the table.
+- `String? selectAllLabel`: The name of the checkbox for all rows, for a screen reader; "Select all" in the app's language when null.
 
 ## Its pieces
 

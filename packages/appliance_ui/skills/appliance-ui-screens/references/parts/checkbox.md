@@ -13,11 +13,11 @@ A checkbox answers one question with yes or no.
 
 `ApplianceCheckbox(…)`
 
-- `required bool? value`: Whether a receipt is requested.
-- `required ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
+- `required bool? value`: Whether it is checked; null, with `tristate`, shows a dash.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
 - `bool tristate = false`: Whether null is a state of its own, shown as a dash.
-- `String? semanticLabel`: Names the choice.
-- `FocusNode? focusNode`
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool isError = false`: Whether it has an error, which a screen reader reads.
 
 ## Request a receipt

@@ -13,9 +13,9 @@ A command palette finds a command by its name and runs it.
 
 `showAntCommandPalette(…)` gives `Future<void>`: Opens an `AntCommandPalette` over the page.
 
-- `required BuildContext context`: The context of the page it opens over.
-- `required List<AntCommand> commands`: What can be found and run, each an `AntCommand`.
-- `String? hintText`: Words in the empty field.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<AntCommand> commands`: The commands to search.
+- `String? hintText`: The hint in the empty search field.
 
 ## Its pieces
 

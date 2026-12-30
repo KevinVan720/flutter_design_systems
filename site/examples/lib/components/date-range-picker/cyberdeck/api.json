@@ -1,15 +1,15 @@
 {
   "widget": "CyberdeckDateRangePicker",
-  "parameters": {
-    "value": "Selected range, or null.",
-    "onChanged": "Called when the range changes; null disables the field.",
-    "firstDate": "Earliest selectable date.",
-    "lastDate": "Latest selectable date.",
-    "labelText": "Optional label above the field.",
-    "hintText": "Placeholder text when `value` is null.",
-    "style": "Overrides, over `CyberdeckThemeData.selectStyle`.",
-    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
-  },
+  "parameters": [
+    "value",
+    "onChanged",
+    "firstDate",
+    "lastDate",
+    "labelText",
+    "hintText",
+    "style",
+    "namedRanges"
+  ],
   "keyboardNote": {
     "book-dates": "Use the calendar arrows to reach later dates."
   }

@@ -14,12 +14,12 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `StreamlineScrollArea(…)`
 
-- `required ScrollController controller`: The controller of the scroll view in `child`.
-- `required Widget child`: The scroll view.
-- `Axis axis = Axis.vertical`: Which way it scrolls.
-- `bool alwaysShown = false`: Whether the thumb shows at rest, not only while scrolling or hovered.
-- `bool focusable = true`: Whether the area takes focus, for the keyboard.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required ScrollController controller`: The scroll controller of `child`.
+- `required Widget child`: The scrolling widget.
+- `Axis axis = Axis.vertical`: The direction it scrolls in.
+- `bool alwaysShown = false`: Whether the scroll bar always shows.
+- `bool focusable = true`: Whether it can take the focus, to scroll with the keys.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse the stops
 

@@ -1,8 +1,8 @@
 {
   "widget": "LedgerFacts",
-  "parameters": {
-    "facts": "The facts, in order.",
-    "columns": "How the entries are laid out.",
-    "ruled": "Whether a coloured rule shows above the rows (when no heading does)."
-  }
+  "parameters": [
+    "facts",
+    "columns",
+    "ruled"
+  ]
 }

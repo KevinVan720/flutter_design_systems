@@ -15,12 +15,12 @@ A search field narrows a list to what matches the words typed into it.
 `BrutalSearchField(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The label above the field.
-- `String? hintText`: Prompt shown before a query is entered.
-- `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
+- `String? hintText`: The text in the empty field; null uses "Search" in the user's language.
+- `ValueChanged<String>? onChanged`: Called on every change of the text, also when it is cleared.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool enabled = true`: Whether the field is enabled.
 - `String? semanticLabel`: The name for a screen reader; null uses `labelText`, else the text of the empty field.
 - `String? clearLabel`: The name of the button that clears the field; null uses "Clear" in the user's language.

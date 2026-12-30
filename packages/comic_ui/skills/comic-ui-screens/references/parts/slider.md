@@ -14,18 +14,18 @@ A slider sets a value by moving a handle along a track.
 
 `ComicSlider(…)`
 
-- `required String label`: Names the volume control.
-- `required double value`: Current volume on the track.
+- `required String label`: The label above it, also the name for a screen reader.
+- `required double value`: The value.
 - `double min = 0`: The lowest value.
-- `double max = 1`: Highest volume the thumb can reach.
-- `int? divisions`: Number of equal intervals on the track.
-- `ValueChanged<double>? onChanged`: Receives the new volume.
+- `double max = 1`: The highest value.
+- `int? divisions`: The number of steps; when null, any value can be chosen.
+- `ValueChanged<double>? onChanged`: Called with the new value while it changes; null disables it.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.
-- `String Function(double)? valueLabel`: Formats a value; null: percent of the range.
+- `String Function(double)? valueLabel`: Writes a value, such as "20 km", also for a screen reader; a percentage of the range when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool quiet = false`: Whether the label and the value above it are left out.
 - `double rowWidth = 200`: The width in a row, where there is no width to fill.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `MouseCursor? mouseCursor`: The mouse cursor.
 
 ## Set the volume

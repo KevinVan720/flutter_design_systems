@@ -13,12 +13,12 @@ A disclosure hides a detail under a line that opens it.
 
 `ApplianceDisclosure(…)`
 
-- `required Widget title`: The row's text.
-- `required Widget child`: What the lid covers.
+- `required Widget title`: The title of the row.
+- `required Widget child`: What shows when it is open.
 - `Widget? subtitle`: A second line under the title.
-- `bool? open`: Whether it is open, when you hold it.
-- `ValueChanged<bool>? onChanged`: Called with its new state.
-- `bool initiallyOpen = false`: Whether it starts open, when it holds its own.
+- `bool? open`: Whether it is open; null keeps the state inside.
+- `ValueChanged<bool>? onChanged`: Called with true when it opens and false when it closes.
+- `bool initiallyOpen = false`: Whether it is open at first, when `open` is null.
 - `Object? value`: What stands for it in an `ApplianceAccordion`; null for one on its own.
 - `int? headingLevel`: The level of its title as a heading for a screen reader, from 1 to 6.
 

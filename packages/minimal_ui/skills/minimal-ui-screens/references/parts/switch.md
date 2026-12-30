@@ -13,12 +13,12 @@ A switch turns one setting on or off, at once.
 
 `MinimalSwitch(…)`
 
-- `required bool value`: Whether reminders are on.
-- `ValueChanged<bool>? onChanged`: Applies the new setting immediately.
-- `Widget? label`: Names the setting in both states.
+- `required bool value`: Whether it is on.
+- `ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `Widget? label`: What it switches, as a `Text`: the name for a screen reader, and shown with `showLabel`.
 - `bool showLabel = false`: Whether `label` is shown after the switch.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set reminders
 

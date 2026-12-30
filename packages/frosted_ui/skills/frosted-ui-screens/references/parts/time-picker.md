@@ -13,8 +13,8 @@ A time picker takes a time of day.
 
 `FrostedTimePicker(…)`
 
-- `FrostedTime? value`: Hour and minute of the reminder.
-- `ValueChanged<FrostedTime>? onChanged`: Receives the updated reminder time.
+- `FrostedTime? value`: The time.
+- `ValueChanged<FrostedTime>? onChanged`: Called with the time when a wheel stops; null disables it.
 - `int minuteInterval = 1`: The steps of the minutes: 5 shows 00, 05, 10.
 - `String? errorText`: The error message below it; null for none.
 

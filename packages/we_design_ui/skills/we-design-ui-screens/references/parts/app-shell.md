@@ -14,14 +14,14 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `WeScaffold(…)`
 
-- `required List<WeDestination> destinations`: The places, in order.
-- `required int selectedIndex`: Which is open.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `required Widget body`: The open page. It ends over a phone's bar, and over its keyboard, which covers the bar.
-- `Widget? header`: What stands over the places in the bar at the side, such as the reader's picture.
-- `Widget? footer`: What stands at the foot of the bar at the side, such as a button for the settings.
-- `bool showNavigation = true`: Whether the bar shows on a phone; it goes where a page is open over the place.
-- `RawNavigationModeForWidth modeForWidth = modeFor`: Which navigation a width gets.
+- `required List<WeDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
+- `required Widget body`: The current page.
+- `Widget? header`: What is above the destinations at the side, such as the user's picture.
+- `Widget? footer`: What is at the bottom of the navigation at the side, such as a button for the settings.
+- `bool showNavigation = true`: Whether the bar at the bottom of a phone is shown.
+- `RawNavigationModeForWidth modeForWidth = modeFor`: Chooses the navigation for the width of the window.
 
 `WeScaffold.branches(…)`: A frame in which each destination has a `Navigator` of its own. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `WeBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 

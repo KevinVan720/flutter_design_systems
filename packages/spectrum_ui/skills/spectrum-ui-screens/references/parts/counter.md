@@ -13,9 +13,9 @@ A counter rolls from one number to the next, digit by digit.
 
 `SpectrumCounter(…)`
 
-- `required num value`: The number to show. The digits roll when it changes.
-- `String Function(num)? format`: Writes the number, with a currency or a unit.
-- `TextStyle? textStyle`: The style of the number.
+- `required num value`: The number.
+- `String Function(num)? format`: Writes the number, such as with a unit; as the app's language does when null.
+- `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 
 Used with it: [`SpectrumButton`](button.md).
 

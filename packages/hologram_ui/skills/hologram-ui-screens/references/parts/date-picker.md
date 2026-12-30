@@ -15,19 +15,19 @@ A date picker takes one day, chosen from a calendar or typed.
 `HologramDatePicker(…)`
 
 - `required DateTime? value`: The chosen day; null shows `hintText`.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the day chosen, or null when it is cleared; null turns the field off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? labelText`: What it asks for, over it.
-- `String? hintText`: Words shown while no day is chosen.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it, in place of `helperText`.
-- `bool required = false`: Whether a day is required: a star after the label, and said.
-- `DateTime? currentDate`: Today; null: the clock's.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
-- `bool clearable = false`: Whether a Clear key stands under the calendar while a day is chosen.
-- `FocusNode? focusNode`: Its focus; null: its own.
-- `RawStyle? calendarStyle`: Overrides for the calendar it opens, as `HologramCalendar.style` reads them.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the chosen day, or with null when it is removed; null disables the field.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while nothing is chosen.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `bool required = false`: Whether it has to be filled in.
+- `DateTime? currentDate`: The day to mark as today; null uses the date of the device.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all days from `firstDate` to `lastDate`.
+- `bool clearable = false`: Whether there is a button below the calendar to remove the date.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `RawStyle? calendarStyle`: The style of the calendar, as `HologramCalendar.style`.
 
 ## Set a due date
 

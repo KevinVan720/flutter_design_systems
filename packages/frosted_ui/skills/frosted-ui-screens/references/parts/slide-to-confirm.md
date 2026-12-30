@@ -13,15 +13,15 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 
 `FrostedSlideToConfirm(…)`
 
-- `required String label`: What it asks for, such as “Slide to pay”.
-- `required RawConfirmCallback? onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `String? workingLabel`: The words while the action runs.
-- `String? doneLabel`: The words once it is done.
+- `required String label`: The text on the track.
+- `required RawConfirmCallback? onConfirm`: Called at the end; null disables it.
+- `String? workingLabel`: The text while the Future runs; null uses "Working".
+- `String? doneLabel`: The text when it is done; null uses "Done".
 - `Widget? icon`: The icon on the knob; null uses an arrow.
-- `bool isDestructiveAction = false`: Draws it in the colour of danger.
-- `RawConfirmErrorCallback? onError`: Hears what the action failed with.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `bool isDestructiveAction = false`: Whether it deletes something, which makes it red.
+- `RawConfirmErrorCallback? onError`: Called when `onConfirm` fails; null reports the error to Flutter.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## Its pieces
 
@@ -35,8 +35,8 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `Widget? icon`: The icon before the label; null for none.
 - `bool isDestructiveAction = false`: Whether it deletes something, which makes it red.
 - `RawConfirmErrorCallback? onError`: Called when `onConfirm` fails; null reports the error to Flutter.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 Used with it: [`FrostedButton`](button.md).
 

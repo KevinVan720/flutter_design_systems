@@ -14,14 +14,14 @@ A reorderable list lets people put its rows in their own order.
 
 `StreamlineReorderableList<T>(…)`
 
-- `required List<T> items`: The rows' items, in order.
+- `required List<T> items`: The items, in order.
 - `required void Function(int, int) onReorder`: Called to move the item at `from` to `to`.
-- `required String Function(T) labelOf`: An item's words, for its row and for the screen reader.
-- `Widget Function(BuildContext, T)? itemBuilder`: A row's content; its `labelOf` in body text when null.
-- `Object Function(T)? keyOf`: An item's lasting key; the item itself when null.
-- `bool longPressToDrag = true`: Whether a long press anywhere on a row picks it up.
-- `bool shrinkWrap = true`: Whether the list is as tall as its rows (true) or fills and scrolls.
-- `ScrollController? controller`: Its scroll position.
+- `required String Function(T) labelOf`: The name of an item, for its row and for a screen reader.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row; null shows its name.
+- `Object Function(T)? keyOf`: A key for each item; null uses the item itself.
+- `bool longPressToDrag = true`: Whether a long press anywhere on a row lifts it.
+- `bool shrinkWrap = true`: Whether the list is only as high as its rows.
+- `ScrollController? controller`: The scroll controller.
 
 Used with it: [`StreamlineButton`](button.md).
 

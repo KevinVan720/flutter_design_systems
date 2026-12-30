@@ -14,14 +14,14 @@ A wheel picker turns through a list of values, one step at a time.
 
 `CivicWheelPicker(…)`
 
-- `required List<RawPickerColumn> Function(List<int>) columns`: Builds the wheels, given what each shows.
-- `required List<int> selection`: The index each wheel shows.
-- `required ValueChanged<List<int>>? onChanged`: Receives the indexes as a wheel turns.
-- `String? labelText`: Asks for the value.
+- `required List<RawPickerColumn> Function(List<int>) columns`: The columns for a selection.
+- `required List<int> selection`: The index of the selected row in each column.
+- `required ValueChanged<List<int>>? onChanged`: Called with the new selection when the columns stop; null disables it.
+- `String? labelText`: The label.
 - `String? helperText`: The help text under the label.
 - `String? errorText`: The error text; null when there is no error.
-- `int visibleItemCount = 5`: How many rows of each wheel show at once.
-- `bool autofocus = false`
+- `int visibleItemCount = 5`: How many rows are visible.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Choose a day with a wheel
 

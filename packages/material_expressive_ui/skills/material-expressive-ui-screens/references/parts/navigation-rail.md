@@ -14,9 +14,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `ExpressiveNavigationRail(…)`
 
-- `required List<ExpressiveNavItem> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<ExpressiveNavItem> destinations`: The pages.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
 - `Widget? header`: Something above the destinations, usually an `ExpressiveFloatingActionButton`.
 - `bool expanded = false`: Whether the labels are beside the icons and not below them.
 

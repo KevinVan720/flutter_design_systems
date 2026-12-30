@@ -13,12 +13,12 @@ An icon button is a button with a symbol in place of words.
 
 `StudioIconButton(…)`
 
-- `required Widget icon`: Plus symbol for extending the loan.
-- `required VoidCallback? onPressed`: Adds one day to the current loan period.
-- `required String tooltip`: Accessible name for the icon-only action.
+- `required Widget icon`: The icon.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `required String tooltip`: What it does, for its `StudioTooltip` and a screen reader.
 - `bool? selected`: Whether it stays pressed; null for a button that can't.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Add a day
 

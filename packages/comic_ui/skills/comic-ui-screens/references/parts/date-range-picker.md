@@ -13,13 +13,13 @@ A date range picker takes a first and a last day.
 
 `ComicDateRangePicker(…)`
 
-- `required DateTime firstDate`: First available day.
-- `required DateTime lastDate`: Last available day.
-- `RawDateRange? value`: Selected arrival and departure dates.
-- `ValueChanged<RawDateRange>? onChanged`: Receives the chosen interval.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `RawDateRange? value`: The chosen range; null for none.
+- `ValueChanged<RawDateRange>? onChanged`: Called with the range when both ends are chosen; null disables it.
 - `String? errorText`: The error text under it; null when there is no error.
 - `int months = 1`: How many months it shows side by side.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days".
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `int? firstWeekday`: The first day of the week, `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
 

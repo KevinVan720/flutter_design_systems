@@ -14,20 +14,20 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `KeycapListTile(…)`
 
-- `required Widget title`: The row's text.
-- `Widget? subtitle`: A supporting line.
-- `Widget? leading`: An icon at its start.
-- `Widget? trailing`: A control at its end (a switch, a checkbox).
-- `Widget? trailingText`: A value at its end, printed on the row (a time, a count, a status such as "Just now"): read, not pressed.
+- `required Widget title`: The title, usually a `Text`.
+- `Widget? subtitle`: A second line below the title.
+- `Widget? leading`: An icon or a small picture at the start.
+- `Widget? trailing`: A widget at the end, such as a switch or a checkbox.
+- `Widget? trailingText`: A value as text at the end.
 - `Widget? value`: The chosen value, such as "Daily", on a small button at the end.
-- `VoidCallback? onTap`: Called when the row is pressed; null for a row that is only read.
-- `bool selected = false`: Whether the row is the chosen one (the note open beside the list).
-- `bool? showChevron`: Whether a chevron says the row opens something; by onTap when null.
-- `bool isDestructiveAction = false`: Whether pressing it destroys something.
-- `bool enabled = true`: Whether the row is on.
+- `VoidCallback? onTap`: Called when the row is pressed; null for a row that isn't a button.
+- `bool selected = false`: Whether it is the selected row, such as the one whose details are beside the list.
+- `bool? showChevron`: Whether an arrow at the end shows that the row opens something; null shows it when there is an `onTap`.
+- `bool isDestructiveAction = false`: Whether the row destroys something.
+- `bool enabled = true`: Whether it can be used.
 - `int? maxTitleLines`: The largest number of lines of the `title`; null is one, or two in a large text size.
 - `int maxSubtitleLines = 1`: The largest number of lines of the `subtitle`.
-- `String? semanticLabel`: What a screen reader says for the row, when its text is not enough.
+- `String? semanticLabel`: The name for a screen reader; null reads the texts of the row.
 
 ## Read a message
 

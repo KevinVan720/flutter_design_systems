@@ -14,14 +14,14 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `ExpressiveScrollArea(…)`
 
-- `required ScrollController controller`: The controller child scrolls on.
+- `required ScrollController controller`: The controller of the scroll view in `child`.
 - `required Widget child`: The scroll view.
-- `Axis axis = Axis.vertical`: The way it scrolls.
-- `bool alwaysShown = false`: Whether the thumb stays while there is anything to scroll.
-- `bool focusable = true`: Whether the area is a tab stop of its own.
-- `String? semanticLabel`: What a screen reader calls the area.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Whether the area takes focus when first built (with focusable).
+- `Axis axis = Axis.vertical`: The direction in which it scrolls.
+- `bool alwaysShown = false`: Whether the bar is always shown, not only while it scrolls.
+- `bool focusable = true`: Whether it can get the keyboard's focus.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Browse the stops
 

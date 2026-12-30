@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `ClayBreadcrumb(…)`
 
-- `required List<ClayCrumb> crumbs`: The pages, outermost first.
+- `required List<ClayCrumb> crumbs`: The pages, from the first to this one.
 
 ## Its pieces
 

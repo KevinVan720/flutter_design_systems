@@ -15,19 +15,19 @@ A password field hides what is typed into it, and shows it when asked.
 
 - `TextEditingController? controller`: The controller for the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Identifies the password even when the entry is concealed.
+- `String? labelText`: The label.
 - `String? hintText`: A hint while it is empty.
 - `String? helperText`: A text below the field.
 - `String? errorText`: The error text under it, in place of `helperText`; null when there is no error.
 - `bool enabled = true`: Whether it can be used.
-- `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `bool hideOnBlur = false`: Whether the password is hidden again when the field loses the focus.
 - `Iterable<String>? autofillHints = const [AutofillHints.password]`: What a password manager can fill in.
 - `TextInputAction? textInputAction`: What the Enter key of an on-screen keyboard does.
 - `String? showLabel`: The name of the button that shows the password, for a screen reader; "Show password" in the app's language when null.
 - `String? hideLabel`: The name of the button that hides it, for a screen reader; "Hide password" in the app's language when null.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Check your typing
 

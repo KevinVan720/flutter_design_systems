@@ -14,8 +14,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `PolariscopeProgressBar(…)`
 
-- `double? value`: How much is done, from 0 to 1; null: under way, amount unknown.
-- `String? semanticLabel`: What is under way, for a screen reader.
+- `double? value`: How much is done, from 0 to 1; null when that isn't known.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`PolariscopeButton`](button.md).
 

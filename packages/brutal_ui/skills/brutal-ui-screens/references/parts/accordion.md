@@ -13,12 +13,12 @@ An accordion is a stack of headings that each open their own text.
 
 `BrutalAccordion<T>(…)`
 
-- `required List<BrutalDisclosure> children`: The sections, `BrutalDisclosure`s each with a `value`, in reading order.
-- `Set<T>? expanded`: The open sections' values, when the caller keeps them.
-- `Set<T> initiallyExpanded = const {}`: The values of the sections open at first.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections' values after a press.
-- `bool multiple = true`: Whether more than one section may stand open; false here.
-- `bool collapsible = true`: Whether the open section may be shut again.
+- `required List<BrutalDisclosure> children`: The disclosures, from the top, each with a value.
+- `Set<T>? expanded`: The values of the open ones; null keeps its own state.
+- `Set<T> initiallyExpanded = const {}`: The values of those that are open at first.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values of the open ones on a tap.
+- `bool multiple = true`: Whether several can be open.
+- `bool collapsible = true`: Whether the open one can be closed, so that none is open.
 
 Used with it: [`BrutalDisclosure`](disclosure.md).
 

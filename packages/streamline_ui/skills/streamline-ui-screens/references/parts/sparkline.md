@@ -14,9 +14,9 @@ A sparkline is a small line without axes that shows where a value is heading.
 `StreamlineSparkline(…)`
 
 - `required List<double?> values`: The values, in order; null where one is missing.
-- `required String semanticLabel`: What a screen reader says for it.
-- `double width = 96`: Its width.
-- `double height = 28`: Its height.
+- `required String semanticLabel`: The name for a screen reader.
+- `double width = 96`: The width.
+- `double height = 28`: The height.
 
 Used with it: [`StreamlineButton`](button.md).
 

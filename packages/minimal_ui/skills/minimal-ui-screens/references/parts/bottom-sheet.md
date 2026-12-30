@@ -14,15 +14,15 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `showMinimalBottomSheet<T>(context, …)` gives `Future<T?>`: Opens a `MinimalBottomSheet` over the app, such as a short form.
 
-- `BuildContext context`
-- `Widget? title`: Heading at the top of the panel.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `Widget? title`: The title of the sheet.
 - `Widget? subtitle`
-- `required WidgetBuilder builder`: Builds the content inside the sheet.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
 - `bool floating = true`
 - `MinimalSheetAction? leading`
 - `MinimalSheetAction? trailing`
 - `Widget? accessory`
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: The width of the window from which the sheet is a dialog in the middle; null keeps it at the bottom.
 
 ## Its pieces
 

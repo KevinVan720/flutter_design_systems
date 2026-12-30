@@ -13,9 +13,9 @@ An avatar group shows several people in little room.
 
 `ApplianceAvatarGroup(…)`
 
-- `required List<String> names`: Whose, in order.
-- `int max = 4`: The most portholes, the last counting the rest.
-- `double size = 32`: Each one's diameter.
+- `required List<String> names`: The names, in order.
+- `int max = 4`: How many show at most, with the one for the number.
+- `double size = 32`: The diameter of each.
 
 Used with it: [`ApplianceButton`](button.md).
 

@@ -1,9 +1,9 @@
 {
   "widget": "SpectrumLabeledValue",
-  "parameters": {
-    "labelText": "The name of the value.",
-    "child": "The value, usually a `Text`.",
-    "size": "How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`."
-  },
+  "parameters": [
+    "labelText",
+    "child",
+    "size"
+  ],
   "keyboardNote": "A list is a `Column` of these."
 }

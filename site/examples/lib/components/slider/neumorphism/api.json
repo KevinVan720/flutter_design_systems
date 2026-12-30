@@ -1,11 +1,11 @@
 {
   "widget": "NeumorphicSlider",
-  "parameters": {
-    "value": "Current volume on the track.",
-    "max": "Highest volume the thumb can reach.",
-    "divisions": "Number of equal intervals on the track.",
-    "semanticLabel": "Names the volume control.",
-    "valueLabel": "Formats the value a screen reader hears, and the values a step either side.",
-    "onChanged": "Receives the new volume."
-  }
+  "parameters": [
+    "value",
+    "max",
+    "divisions",
+    "semanticLabel",
+    "valueLabel",
+    "onChanged"
+  ]
 }

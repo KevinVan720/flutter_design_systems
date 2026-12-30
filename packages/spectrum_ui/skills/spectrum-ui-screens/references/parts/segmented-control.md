@@ -14,11 +14,11 @@ A segmented control is a row of short options, one of which is always on.
 
 `SpectrumSegmentedControl<T>(…)`
 
-- `required List<SpectrumSegment<T>> segments`: The choices. Each `SpectrumSegment` has a value and a label.
-- `required T? value`: The chosen value.
-- `required ValueChanged<T>? onChanged`: Called with the chosen value. Null disables the control.
-- `bool expand = false`: Whether the segments share the whole width.
-- `String? semanticLabel`: The name of the group, for a screen reader.
+- `required List<SpectrumSegment<T>> segments`: The options, in order.
+- `required T? value`: The selected value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `bool expand = false`: Whether the options share the whole width.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

@@ -13,15 +13,15 @@ A pie or donut chart shows how a whole is divided.
 
 `LacquerPieChart(…)`
 
-- `required List<RawPieSlice> slices`: The data.
-- `required String semanticLabel`: The chart's name, said first.
-- `String Function(double)? formatValue`: The values as text; null: the reader's numbers.
-- `String? centerLabel`: A figure in the hole (the total).
-- `String? centerCaption`: A word under it.
-- `double size = 200`: The donut's width and height.
-- `double holeRadius = 0.6`: The hole, as a share of the radius; 0, a pie.
-- `String? semanticSummary`: What a screen reader hears of the data; null: a sentence built from it.
-- `ValueChanged<int?>? onActiveSliceChanged`: The picked slice changed (null: none).
+- `required List<RawPieSlice> slices`: The slices.
+- `required String semanticLabel`: The name for a screen reader.
+- `String Function(double)? formatValue`: Writes a value; when null, a number in the app's language.
+- `String? centerLabel`: The text in the middle, such as the total.
+- `String? centerCaption`: A smaller text below `centerLabel`.
+- `double size = 200`: The width and height.
+- `double holeRadius = 0.6`: The size of the hole, from 0 for none to just under 1.
+- `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `ValueChanged<int?>? onActiveSliceChanged`: Called with the index of the picked slice, or with null when none is picked any more.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 

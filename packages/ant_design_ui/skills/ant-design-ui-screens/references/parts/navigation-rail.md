@@ -13,13 +13,13 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `AntSider(…)`
 
-- `bool collapsed = false`: Whether it is drawn in.
-- `ValueChanged<bool>? onCollapsed`: Called with whether it is to be drawn in: a bar at its foot when given.
+- `bool collapsed = false`: Whether it has the `collapsedWidth`.
+- `ValueChanged<bool>? onCollapsed`: Called with the new value for `collapsed` when the button at the bottom is pressed; null shows no button.
 - `double width = 200`: The width.
-- `double collapsedWidth = 80`: How wide it is drawn in.
-- `bool? dark`: Whether its words are white, in a light app too. When null, its ground says it.
-- `Widget? header`: What stands over the menu and does not scroll: the app's sign.
-- `Widget? footer`: What stands under the menu and does not scroll.
+- `double collapsedWidth = 80`: The width while it is `collapsed`.
+- `bool? dark`: Whether it has white text on `AntColors.sider`, also in light mode, or with false dark text on `AntColors.container`.
+- `Widget? header`: What is above the menu and doesn't scroll, such as the logo.
+- `Widget? footer`: What is below the menu and doesn't scroll.
 - `String? semanticLabel`: The name of the button at the bottom for a screen reader; in the app's language when null.
 - `required Widget child`: The menu.
 

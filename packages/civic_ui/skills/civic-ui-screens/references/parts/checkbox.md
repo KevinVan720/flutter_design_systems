@@ -13,13 +13,13 @@ A checkbox answers one question with yes or no.
 
 `CivicCheckbox(…)`
 
-- `required bool? value`: Whether a receipt is requested.
-- `required ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
-- `String? labelText`: Names the choice.
+- `required bool? value`: Whether it is checked; null is partly checked, with `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
+- `String? labelText`: The label; without one, name it with a `Semantics` widget.
 - `String? helperText`: The help text under the label.
 - `bool tristate = false`: Whether it can be partly checked too, with the value null.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Request a receipt
 

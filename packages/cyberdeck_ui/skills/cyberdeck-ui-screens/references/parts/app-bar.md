@@ -14,13 +14,13 @@ An app bar names the current page and holds its main actions.
 
 `CyberdeckAppBar(…)`
 
-- `required Widget title`: The page's name.
+- `required Widget title`: The title.
 - `Widget? leading`: What is at the start in place of the back button, such as a menu button or a logo.
-- `VoidCallback? onBack`: Called by the back button; null for a page with none.
-- `String? backLabel`: What a screen reader calls the back button.
-- `List<Widget> actions = const []`: Icon buttons at the bar's end.
-- `Widget? subtitle`: A line under the title, in the read-out typeface (a count, a code).
-- `List<CyberdeckReadout> readouts = const []`: Structured telemetry cells shown in the bar's `CyberdeckStatusStrip`.
+- `VoidCallback? onBack`: Called when the back button is pressed; null shows none.
+- `String? backLabel`: The name of the back button for a screen reader; null takes `RawWidgetsLocalizations.backButtonTooltip`, in the app's language.
+- `List<Widget> actions = const []`: The buttons at the end.
+- `Widget? subtitle`: A line below the title.
+- `List<CyberdeckReadout> readouts = const []`: Values below the title, as a `CyberdeckStatusStrip`.
 
 Used with it: [`CyberdeckButton`](button.md), [`CyberdeckReadout`](page.md).
 

@@ -14,11 +14,11 @@ A reorderable list lets people put its rows in their own order.
 
 `ClayReorderableList<T>(…)`
 
-- `required List<T> items`: The rows, in order.
-- `required void Function(int, int) onReorder`: A row moved: its index `from`, and the index it now sits before, `to`.
-- `required Widget Function(BuildContext, T) itemBuilder`: A row's content, after its grip.
-- `required String Function(T) labelOf`: What a screen reader calls a row.
-- `bool shrinkWrap = true`: Whether it sizes to its rows (inside another scroll).
+- `required List<T> items`: The values of the rows.
+- `required void Function(int, int) onReorder`: Called to move the item at `from` to before the item at `to`.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds the content of a row.
+- `required String Function(T) labelOf`: The name of a row for a screen reader.
+- `bool shrinkWrap = true`: Whether the list is only as high as its rows.
 
 Used with it: [`ClayListTile`](list-row.md).
 

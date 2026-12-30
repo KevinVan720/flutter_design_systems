@@ -15,11 +15,11 @@ A carousel shows a short series of items that people move through sideways.
 `SketchCarousel(…)`
 
 - `required int itemCount`: How many slides.
-- `required IndexedWidgetBuilder itemBuilder`: Builds slide i.
-- `double aspectRatio = 16 / 9`: The slides' width over their height.
-- `String? semanticLabel`: What a screen reader calls it; null: the app's word for a carousel.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onPageChanged`: Called as a slide comes to rest.
+- `required IndexedWidgetBuilder itemBuilder`: Builds a slide.
+- `double aspectRatio = 16 / 9`: The width of a slide divided by its height.
+- `String? semanticLabel`: The name for a screen reader; null says "Carousel" in the user's language.
+- `RawCarouselController? controller`: Moves the carousel from outside, as a `PageController` does with a `PageView`, and tells which slide is shown.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the slide that comes into view.
 
 Used with it: [`SketchButton`](button.md).
 

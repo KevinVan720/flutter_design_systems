@@ -1,7 +1,7 @@
 {
   "widget": "ExpressiveDescriptionList",
-  "parameters": {
-    "items": "The terms and values, in order.",
-    "dividers": "Whether hairlines show between the rows."
-  }
+  "parameters": [
+    "items",
+    "dividers"
+  ]
 }

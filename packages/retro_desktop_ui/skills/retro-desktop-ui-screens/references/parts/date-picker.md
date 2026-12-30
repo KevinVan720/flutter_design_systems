@@ -14,10 +14,10 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `RetroDesktopDatePicker(…)`
 
-- `DateTime? value`: Selected due date.
-- `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
-- `DateTime? firstDate`: Earliest available date.
-- `DateTime? lastDate`: Latest available date.
+- `DateTime? value`: The chosen day.
+- `ValueChanged<DateTime>? onChanged`: Called with the new value; null disables it.
+- `DateTime? firstDate`: The first day that can be chosen; null is 1 January 1900.
+- `DateTime? lastDate`: The last day that can be chosen; null is 31 December 2100.
 - `DateTime? today`: The day that is marked as today; null takes the device's date.
 - `bool autofocus = false`: Whether the chosen day takes the focus when the calendar first appears.
 - `String? errorText`: The error text under it.

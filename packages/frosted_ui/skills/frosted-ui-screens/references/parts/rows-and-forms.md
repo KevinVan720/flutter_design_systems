@@ -20,8 +20,8 @@ A setting with its switch; the whole row turns it.
 - `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
 - `Widget? note`: The text below the label.
 - `bool readOnly = false`: Whether it only shows its value (`FrostedSwitch.readOnly`).
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## `FrostedValueRow`
 
@@ -34,8 +34,8 @@ A setting that opens a page or a sheet; its answer in value, what the setting do
 - `Widget? subtitle`: The text below the title.
 - `Widget? value`: The current value, at the end or below the title.
 - `bool enabled = true`: Whether it can be used.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## `FrostedCheckRow`
 
@@ -49,8 +49,8 @@ A checkbox with its words as one row.
 - `ValueChanged<bool?>? onChanged`: Called with the next value; null disables the row.
 - `bool enabled = true`: Whether it can be used.
 - `bool tristate = false`: Whether a press also goes to partly checked.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## `FrostedFormSection`
 
@@ -71,7 +71,7 @@ A text field that is checked in Flutter's Form.
 - `String? labelText`
 - `Widget? label`
 - `TextEditingController? controller`: The controller of the text; null uses its own, which starts with the initial value.
-- `String? initialValue`
+- `String? initialValue`: An optional value to initialize the form field to, or null otherwise.
 - `FocusNode? focusNode`
 - `String? hintText`
 - `Widget? hint`
@@ -96,7 +96,7 @@ A text field that is checked in Flutter's Form.
 - `FormFieldValidator<String>? validator`: An optional method that validates an input.
 - `String? forceErrorText`: An optional property that forces the `FormFieldState` into an error state by directly setting the `FormFieldState.errorText` property without running the validator function.
 - `bool enabled = true`: Whether the form is able to receive user input.
-- `AutovalidateMode? autovalidateMode`
+- `AutovalidateMode? autovalidateMode`: Used to enable/disable this form field auto validation and update its error text.
 
 ## `FrostedDateField`
 
@@ -112,12 +112,12 @@ A day in a form, chosen from a calendar.
 - `DateTime? lastDate`: The last day that can be selected; null for no limit.
 - `String? hintText`: The hint while no day is selected; null uses "Select a date".
 - `Widget? hint`: The hint as a widget, instead of `hintText`.
-- `String? helperText`
+- `String? helperText`: The help text below it.
 - `Widget? helper`: The help text as a widget, instead of `helperText`.
-- `String? errorText`
+- `String? errorText`: The error message below it, instead of `helperText`.
 - `Widget? error`: The error message as a widget, instead of `errorText`.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## `FrostedDateRangeField`
 
@@ -135,12 +135,12 @@ A first and a last day in a form.
 - `List<RawNamedDateRange> namedRanges = const []`: The ranges by name in the calendar, as "Last 7 days".
 - `String? hintText`: The hint while no range is selected; null uses ui_core's `dateRangePickerHelpText`, "Select range".
 - `Widget? hint`: The hint as a widget, instead of `hintText`.
-- `String? helperText`
+- `String? helperText`: The help text below it.
 - `Widget? helper`: The help text as a widget, instead of `helperText`.
-- `String? errorText`
+- `String? errorText`: The error message below it, instead of `helperText`.
 - `Widget? error`: The error message as a widget, instead of `errorText`.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## `FrostedAmountField`
 
@@ -159,7 +159,7 @@ Money typed into a form.
 - `List<TextInputFormatter>? inputFormatters`: Change or refuse what is typed; null allows digits and a decimal sign.
 - `TextInputType? keyboardType`: The type of the on-screen keyboard; null is for decimal numbers.
 - `String hintText = '0'`: The hint in the empty field, after the sign.
-- `String? helperText`
+- `String? helperText`: The help text below it.
 - `Widget? helper`: The help text as a widget, instead of `helperText`.
 - `String? sign = r'$'`: The currency sign before the amount; null for none.
 - `String? suffix`: The text after the amount, as "people"; null for none.
@@ -223,8 +223,8 @@ A choice with a mark and two lines that opens a list.
 - `Widget? leading`: The mark before the name.
 - `Widget? subtitle`: The text below the name.
 - `Widget? trailing`: What is before the arrow, such as a balance.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## `FrostedRowGroup`
 

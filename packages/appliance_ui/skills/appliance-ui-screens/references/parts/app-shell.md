@@ -14,11 +14,11 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `ApplianceScaffold(…)`
 
-- `required List<ApplianceDestination> destinations`: The destinations, each an icon and a label, in reading order.
-- `required int selectedIndex`: The place on screen.
-- `required ValueChanged<int> onSelected`: Receives the place the reader chooses.
+- `required List<ApplianceDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onSelected`: Called with the index of the destination the user pressed.
 - `required Widget body`: The page of the selected destination; null with `branches`.
-- `Widget? header`: Names the app beside its navigation on wider windows.
+- `Widget? header`: A widget at the top of the side navigation, as a logo.
 - `Widget? railLeading`: A widget at the top of the rail, as a logo.
 - `Widget? sideFooter`: A widget at the bottom of the side navigation.
 - `String? sideLegend`: A small heading in capitals above the destinations in the side navigation.

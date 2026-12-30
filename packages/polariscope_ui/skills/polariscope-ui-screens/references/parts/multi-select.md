@@ -16,18 +16,18 @@ A multi-select is a field that holds several answers from a list.
 
 - `required List<T> values`: The tags.
 - `required ValueChanged<List<T>> onChanged`: Called with the new list of tags.
-- `Iterable<T> options = const []`: Suggestions, filtered by what is typed.
-- `String Function(T) displayStringForOption = _words`: How a tag reads.
-- `T? Function(String)? onCreate`: Turns typed words into a tag; null takes only `options`.
+- `Iterable<T> options = const []`: The options that are suggested while the user types.
+- `String Function(T) displayStringForOption = _words`: The text of a tag or an option.
+- `T? Function(String)? onCreate`: Makes a tag of the typed text.
 - `int? maxTags`: The most tags it holds.
-- `List<String> separators = const [',']`: Typed characters that end a tag.
-- `TextEditingController? controller`: The entry's text, when the caller holds it.
-- `FocusNode? focusNode`: The entry's focus.
-- `String? label`: The words over it.
-- `String? hintText`: Shown while the entry is empty.
-- `String? helperText`: Help under it.
-- `String? errorText`: An error under it.
-- `bool enabled = true`: Whether it takes tags.
+- `List<String> separators = const [',']`: The characters that end a tag, besides Enter.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? label`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `bool enabled = true`: Whether it can be used.
 
 ## Tag a draft
 

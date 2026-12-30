@@ -1,10 +1,10 @@
 {
   "widget": "CyberdeckSegmentedButton",
-  "parameters": {
-    "segments": "The choices, two to five.",
-    "value": "The current value.",
-    "onChanged": "Called with a new choice; null turns the control off.",
-    "semanticLabel": "The control's name, for a screen reader.",
-    "style": "Overrides, over `CyberdeckThemeData.segmentedButtonStyle`."
-  }
+  "parameters": [
+    "segments",
+    "value",
+    "onChanged",
+    "semanticLabel",
+    "style"
+  ]
 }

@@ -14,9 +14,9 @@ Arriving text shows words as they come in, without moving what is already there.
 `GlassArrivingText(text, …)`
 
 - `String text`: All the text so far.
-- `required bool done`: Whether that is all of it.
-- `bool isNew = false`: Whether the words it starts with come in as well.
-- `TextAlign? textAlign`: How the lines stand.
+- `required bool done`: Whether the text is complete.
+- `bool isNew = false`: Whether the text there from the start comes in too.
+- `TextAlign? textAlign`: How the lines stand; as the `DefaultTextStyle` says when null.
 
 `GlassArrivingText.rich(…)`: Shows `span` so far: words in several styles, with links. Also takes `InlineSpan span`. Without `text`.
 

@@ -14,12 +14,12 @@ A multi-select is a field that holds several answers from a list.
 
 `NeumorphicMultiSelect<T>(…)`
 
-- `required List<T> values`: Labels already on the draft.
-- `required ValueChanged<List<T>>? onChanged`: Receives the updated collection after an addition or removal.
-- `List<T> options = const []`: Labels available to attach.
+- `required List<T> values`: The chosen values, in order.
+- `required ValueChanged<List<T>>? onChanged`: Called with the new list; null disables it.
+- `List<T> options = const []`: The options, in order.
 - `RawOptionSearch<T>? search`: Finds the options for what is typed, in place of `options`, such as on a server.
 - `Duration? debounceDuration`: How long to wait after typing before `search` is called; null doesn't wait.
-- `String? labelText`: Names the collection of selected tags.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String Function(T)? displayStringForOption`: The text of a value; null uses its `toString`.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.

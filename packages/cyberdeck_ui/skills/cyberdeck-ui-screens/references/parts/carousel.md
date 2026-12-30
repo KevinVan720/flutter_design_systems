@@ -14,11 +14,11 @@ A carousel shows a short series of items that people move through sideways.
 
 `CyberdeckCarousel(…)`
 
-- `required int itemCount`: Number of slides.
-- `required IndexedWidgetBuilder itemBuilder`: Builds each slide.
-- `double height = 180`: Viewport height.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `String? semanticLabel`: Screen-reader label.
+- `required int itemCount`: How many slides there are.
+- `required IndexedWidgetBuilder itemBuilder`: Builds a slide.
+- `double height = 180`: The height of a slide.
+- `RawCarouselController? controller`: Changes the slide from outside, and says which one is shown.
+- `String? semanticLabel`: The name for a screen reader; null takes `RawWidgetsLocalizations.carouselLabel`, in the app's language.
 
 Used with it: [`CyberdeckButton`](button.md).
 

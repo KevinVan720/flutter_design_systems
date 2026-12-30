@@ -14,13 +14,13 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `ExpressiveSelect<T>(…)`
 
-- `required List<ExpressiveSelectOption<T>> options`: Paper sizes in menu order.
-- `required T? value`: Currently committed paper size.
-- `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
+- `required List<ExpressiveSelectOption<T>> options`: The options, in order.
+- `required T? value`: The value of the chosen option; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
 - `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: Whether it is filled or has a border.
 - `bool rounded = false`: Whether it has round ends.
 - `bool tonal = false`: Whether it has the tonal colours.
-- `String? labelText`: Visible name of the selection field.
+- `String? labelText`: The label.
 - `String? hintText`: Shown while nothing is selected.
 - `Widget? leading`: An icon at the start.
 - `String? helperText`: The help text under it.

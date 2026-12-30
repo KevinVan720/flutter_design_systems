@@ -14,10 +14,10 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 
 `SpectrumAnimatedRows<T>(…)`
 
-- `required List<T> items`: The rows as they are now, in order.
+- `required List<T> items`: The items, in order.
 - `required RawAnimatedRowBuilder<T> itemBuilder`: Builds a row.
-- `Object? Function(T)? keyOf`: What identifies a row, when the items themselves do not.
-- `double spacing = 0`: The space between rows.
+- `Object? Function(T)? keyOf`: The key of an item, the same in every list; the item itself when null.
+- `double spacing = 0`: The space between two rows.
 
 Used with it: [`SpectrumButton`](button.md), [`SpectrumListTile`](list-row.md).
 

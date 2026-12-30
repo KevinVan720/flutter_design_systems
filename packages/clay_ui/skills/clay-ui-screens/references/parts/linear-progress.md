@@ -14,9 +14,9 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `ClayProgressBar(…)`
 
-- `required double value`: How full it is, 0 to 1.
-- `String? semanticLabel`: What a screen reader calls it.
-- `double height = 12`: Its thickness.
+- `required double value`: How much is done, from 0 to 1.
+- `String? semanticLabel`: The name for a screen reader.
+- `double height = 12`: The height.
 - `Color? color`: The colour of the bar; null uses the accent colour.
 
 Used with it: [`ClayButton`](button.md).

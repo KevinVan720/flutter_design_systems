@@ -1,8 +1,8 @@
 {
   "widget": "ClayHoverCard",
-  "parameters": {
-    "child": "The widget that opens the card on hover or focus.",
-    "content": "What it holds.",
-    "width": "Its width."
-  }
+  "parameters": [
+    "child",
+    "content",
+    "width"
+  ]
 }

@@ -1,10 +1,10 @@
 {
   "widget": "CyberdeckStatusView",
-  "parameters": {
-    "kind": "Status variant controlling icon/spinner and accent colour.",
-    "title": "Headline summarizing the state.",
-    "message": "Optional detail line.",
-    "action": "Optional recovery or next-step action.",
-    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
-  }
+  "parameters": [
+    "kind",
+    "title",
+    "message",
+    "action",
+    "style"
+  ]
 }

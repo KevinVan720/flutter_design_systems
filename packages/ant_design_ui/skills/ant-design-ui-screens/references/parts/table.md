@@ -15,10 +15,10 @@ A table sets the same facts of several items side by side.
 `AntTable(…)`
 
 - `required List<AntTableColumn> columns`: The columns.
-- `required List<List<Widget>> rows`: The rows, each with a cell for every column.
-- `AntSize? size`: How much room the cells leave; the most when null, and on a phone the middle one.
-- `bool bordered = false`: Whether lines stand between the columns and round it all.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required List<List<Widget>> rows`: The rows.
+- `AntSize? size`: The size of the cells.
+- `bool bordered = false`: Whether there are lines between the columns and around the table.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

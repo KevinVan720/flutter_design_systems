@@ -13,11 +13,11 @@ A split button joins an action with a menu of its variants.
 
 `BrutalSplitButton(…)`
 
-- `required VoidCallback? onPressed`: Saves the current draft.
-- `required List<BrutalMenuItem> actions`: Supplies the alternate save action.
-- `required Widget child`: The widget shown on the control.
+- `required VoidCallback? onPressed`: Called when the main action is pressed; null disables it.
+- `required List<BrutalMenuItem> actions`: The items of the menu.
+- `required Widget child`: The label of the main action: a `Text` or any widget.
 - `bool filled = false`: Whether both are in the accent colour, for the main action of a page.
-- `String? menuLabel`: Names the control that opens the alternate action.
+- `String? menuLabel`: The label of the second button for a screen reader; null uses "More options" in the reader's language.
 
 ## Its pieces
 

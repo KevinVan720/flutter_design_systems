@@ -14,19 +14,19 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `NothingDatePicker(…)`
 
-- `required DateTime? value`: The chosen day.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the chosen day, or null when it is cleared. Null disables the field.
-- `required DateTime firstDate`: The earliest day that can be chosen.
-- `required DateTime lastDate`: The latest day that can be chosen.
-- `String? labelText`: The label above the field.
-- `String? hintText`: The hint shown until a day is chosen.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The edge turns red.
+- `required DateTime? value`: The chosen day; null for none.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the new day, or with null when it is cleared; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `bool required = false`: Whether it has to be filled in.
-- `DateTime? currentDate`: The day marked as today. Null uses the device's date.
-- `bool Function(DateTime)? selectableDayPredicate`: Decides which days can be chosen.
-- `bool clearable = false`: Whether the calendar has a button to clear the day.
-- `FocusNode? focusNode`: The focus node of the field.
+- `DateTime? currentDate`: The day marked as today; null takes that of the device.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
+- `bool clearable = false`: Whether the calendar has a button that clears the day.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `NothingStyle? calendarStyle`: The style of the calendar, over `NothingThemeData.calendarStyle`.
 
 ## Set a due date

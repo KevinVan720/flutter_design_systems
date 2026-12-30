@@ -14,11 +14,11 @@ A banner is a message in the page that stays while it matters.
 
 `ExpressiveBanner(…)`
 
-- `required Widget message`: Explanation of what the connection change means.
-- `Widget? title`: Heading that names the condition.
+- `required Widget message`: The message.
+- `Widget? title`: The title above the message; null for none.
 - `Widget? icon`: An icon at the start; null for none.
 - `List<ExpressiveBannerAction> actions = const <ExpressiveBannerAction>[]`: The buttons below the text.
-- `ExpressiveTone tone = ExpressiveTone.neutral`: Chooses the notice’s visual emphasis.
+- `ExpressiveTone tone = ExpressiveTone.neutral`: What it means, which gives it its colour.
 
 ## Its pieces
 

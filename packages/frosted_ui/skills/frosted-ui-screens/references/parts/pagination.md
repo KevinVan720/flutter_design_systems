@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `FrostedPagination(…)`
 
-- `required int pageCount`: Total number of result pages.
-- `required int selectedIndex`: Current page, counted from 0.
-- `ValueChanged<int>? onChanged`: Receives the requested page.
+- `required int pageCount`: How many pages there are.
+- `required int selectedIndex`: The index of the selected page, from 0.
+- `ValueChanged<int>? onChanged`: Called with the index of the pressed page; null disables it.
 - `String? semanticLabel`: Its name for a screen reader.
 
 ## Browse result pages

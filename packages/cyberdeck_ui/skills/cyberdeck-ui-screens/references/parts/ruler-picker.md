@@ -18,9 +18,9 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - `double min = 0`: The lowest value.
 - `double max = 100`: The highest value.
 - `double step = 1`: The step between two marks.
-- `int majorEvery = 10`: How many steps from one labelled tick to the next: 10.
-- `String Function(double, RawWidgetsLocalizations)? format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `String? semanticLabel`: What a screen reader calls the slider: Weight. A cut well holds the scale's vernier ticks and mono figures under a needle in the fill ink, capped with the slider's diamond; focus sets the pips at the well's corners.
+- `int majorEvery = 10`: How many steps there are between two numbers.
+- `String Function(double, RawWidgetsLocalizations)? format`: Writes the value, for the text above, the numbers and a screen reader; null writes only the number.
+- `String? semanticLabel`: The name for a screen reader.
 - `ValueChanged<double>? onChangeStart`: Called when a drag or a key starts to change the value.
 - `ValueChanged<double>? onChangeEnd`: Called when the change is finished.
 - `FocusNode? focusNode`: The focus node; null creates one.

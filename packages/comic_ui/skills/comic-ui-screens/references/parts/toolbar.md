@@ -13,8 +13,8 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `ComicButtonGroup(…)`
 
-- `required List<ComicButtonGroupItem> items`: Bold, Italic and Underline actions that take the chosen fill while `selected`, and Clear formatting.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
+- `required List<ComicButtonGroupItem> items`: The buttons.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

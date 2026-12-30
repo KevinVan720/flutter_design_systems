@@ -14,7 +14,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `BrutalMenuBar(…)`
 
-- `required List<BrutalMenuBarMenu> menus`: Top-level menus and their ordered commands.
+- `required List<BrutalMenuBarMenu> menus`: The menus, from the start to the end.
 
 ## Its pieces
 

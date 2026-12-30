@@ -14,12 +14,12 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `PixelScrollArea(…)`
 
-- `required ScrollController controller`: The scroll view's controller.
+- `required ScrollController controller`: The controller of `child`.
 - `required Widget child`: The scroll view.
-- `Axis axis = Axis.vertical`: Which way it scrolls.
-- `bool alwaysShown = true`: Whether the bar shows while nothing scrolls.
+- `Axis axis = Axis.vertical`: The direction it scrolls in.
+- `bool alwaysShown = true`: Whether the bar is always shown, not only while it scrolls.
 - `bool focusable = true`: Whether it can get the keyboard's focus.
-- `String? semanticLabel`: Its name, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse the stops
 

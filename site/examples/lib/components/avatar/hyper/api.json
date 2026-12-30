@@ -1,11 +1,11 @@
 {
   "widget": "HyperAvatar",
-  "parameters": {
-    "initials": "Up to three characters: two initials, or a count such as `+12`.",
-    "size": "The diameter of the avatar.",
-    "semanticLabel": "The person's name, for a screen reader.",
-    "image": "A picture to show instead of the initials.",
-    "active": "Whether the person is active now. An active avatar has a green dot.",
-    "style": "The feel for this avatar: `corners: 0` makes it square. `backgroundColor` and `foregroundColor` are the colours of the circle and the letters."
-  }
+  "parameters": [
+    "initials",
+    "size",
+    "semanticLabel",
+    "image",
+    "active",
+    "style"
+  ]
 }

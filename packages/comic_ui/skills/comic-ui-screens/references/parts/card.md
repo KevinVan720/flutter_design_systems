@@ -14,8 +14,8 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `ComicCard(…)`
 
-- `required Widget title`: The card's heading.
-- `required List<Widget> children`: Content in reading order.
+- `required Widget title`: The title.
+- `required List<Widget> children`: The content, below each other.
 
 Used with it: [`ComicButton`](button.md).
 

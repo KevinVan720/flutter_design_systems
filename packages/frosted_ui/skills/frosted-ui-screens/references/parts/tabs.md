@@ -14,11 +14,11 @@ Tabs switch between the sections of one page.
 
 `FrostedTabBar(…)`
 
-- `required List<Widget> tabs`: Section names in reading order.
-- `int selectedIndex = 0`: Index of the visible section.
-- `ValueChanged<int>? onChanged`: Receives the chosen index.
-- `String? semanticLabel`: Accessible name for the group.
-- `bool expand = false`: Gives the tabs an equal share of the available width.
+- `required List<Widget> tabs`: The labels.
+- `int selectedIndex = 0`: The index of the selected tab.
+- `ValueChanged<int>? onChanged`: Called with the index of the pressed tab; null disables them.
+- `String? semanticLabel`: Its name for a screen reader.
+- `bool expand = false`: Whether the tabs share the width.
 - `Map<int, Widget> badges = const {}`: What is after the label of a tab, by its index, usually a `FrostedBadge`.
 
 ## Switch sections

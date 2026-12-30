@@ -1,6 +1,8 @@
 {
   "widget": "FrostedKbd",
-  "parameters": {
-    "label": "Escape key shown beside the reset command."
-  }
+  "parameters": [
+    {
+      "label": "The key, such as Esc or ⌘."
+    }
+  ]
 }

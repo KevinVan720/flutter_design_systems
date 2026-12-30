@@ -14,13 +14,13 @@ Chips are small labels that each turn a filter on or off.
 
 `ClayChip(…)`
 
-- `required Widget label`: Its text.
-- `bool selected = false`: Whether a filter chip is on.
-- `ValueChanged<bool>? onSelected`: Called with the new state of a filter chip; null with onPressed null turns it off.
+- `required Widget label`: The label.
+- `bool selected = false`: Whether a filter is on.
+- `ValueChanged<bool>? onSelected`: Called with the new value of a filter.
 - `VoidCallback? onPressed`: Called when it is pressed; null for a chip that can't be pressed.
 - `VoidCallback? onDeleted`: Called when its remove button is pressed; null shows none.
 - `Widget? icon`: An icon before the label.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Filter saved items
 

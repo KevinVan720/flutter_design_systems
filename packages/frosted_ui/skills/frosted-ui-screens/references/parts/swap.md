@@ -14,9 +14,9 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 
 `FrostedSwap<T>(…)`
 
-- `required T value`: What it shows now. A new value changes what stands here.
-- `required RawSwapBuilder<T> builder`: Builds what a value looks like.
-- `AlignmentGeometry? alignment`: Where the old and the new meet while the size changes.
+- `required T value`: The value.
+- `required RawSwapBuilder<T> builder`: Builds the widget for a value.
+- `AlignmentGeometry? alignment`: Where the widgets are while the width changes; null keeps them where the old one was.
 
 Used with it: [`FrostedButton`](button.md).
 

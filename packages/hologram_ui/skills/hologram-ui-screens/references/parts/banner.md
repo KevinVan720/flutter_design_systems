@@ -14,12 +14,12 @@ A banner is a message in the page that stays while it matters.
 
 `HologramBanner(…)`
 
-- `required Widget message`: Its words.
-- `Widget? title`: A line over the words.
-- `HologramTone tone = HologramTone.info`: What it is about: info, success, warning or danger.
-- `Widget? icon`: Its glyph; the tone's when null.
-- `List<Widget> actions = const []`: Buttons at its end, under the words when the banner is narrow.
-- `VoidCallback? onDismiss`: Shows a close key that calls this.
+- `required Widget message`: The text.
+- `Widget? title`: A title above the text.
+- `HologramTone tone = HologramTone.info`: The status, which gives it its colour and its icon.
+- `Widget? icon`: The icon; null uses that of `tone`.
+- `List<Widget> actions = const []`: Buttons at the end, or below the text when the banner is narrow.
+- `VoidCallback? onDismiss`: Called by the button to close it; without it there is no such button.
 
 ## Its pieces
 

@@ -13,10 +13,10 @@ A split button joins an action with a menu of its variants.
 
 `ComicSplitButton(label, …)`
 
-- `Widget label`: Name of the primary action.
-- `required VoidCallback? onPressed`: Saves the current draft.
-- `required List<ComicSplitAction> actions`: Supplies the alternate save action.
-- `String? menuLabel`: Names the control that opens the alternate action.
+- `Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `required List<ComicSplitAction> actions`: The actions in the menu.
+- `String? menuLabel`: The menu button's name for a screen reader.
 
 ## Its pieces
 

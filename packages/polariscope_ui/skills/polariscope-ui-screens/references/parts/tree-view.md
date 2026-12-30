@@ -14,11 +14,11 @@ A tree view shows items within items, which open and close in place.
 
 `PolariscopeTree<T>(…)`
 
-- `required PolariscopeTreeController<T> controller`: The nodes.
-- `required String Function(T) labelOf`: A node's words.
-- `Widget? Function(T, {required bool expanded})? iconOf`: A node's glyph; none when null.
-- `ValueChanged<T>? onActivate`: Called when a node is opened (Enter, or a tap on a leaf).
-- `String? semanticLabel`: What a screen reader calls the tree.
+- `required PolariscopeTreeController<T> controller`: The items, and which of them are open and selected.
+- `required String Function(T) labelOf`: The label of an item.
+- `Widget? Function(T, {required bool expanded})? iconOf`: Builds the icon of an item; null for none.
+- `ValueChanged<T>? onActivate`: Called when an item with nothing inside is pressed, and with Enter on any item.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 

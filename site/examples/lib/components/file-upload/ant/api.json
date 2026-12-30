@@ -1,28 +1,28 @@
 {
   "widget": "AntUploadZone",
-  "parameters": {
-    "title": "What to do.",
-    "hint": "More about it, in grey.",
-    "icon": "A sign over the words.",
-    "onPressed": "Opens the files; null turns it off.",
-    "isDropTarget": "Whether files are held over it."
-  },
+  "parameters": [
+    "title",
+    "hint",
+    "icon",
+    "onPressed",
+    "isDropTarget"
+  ],
   "keyboardNote": "Files that are dropped come from a package of your choice; the zone shows the state you give it.",
   "also": [
     {
       "widget": "AntUploadList",
-      "parameters": {
-        "files": "The files."
-      }
+      "parameters": [
+        "files"
+      ]
     },
     {
       "widget": "AntUploadPictures",
-      "parameters": {
-        "files": "The pictures.",
-        "onAdd": "Opens the files for one more; there is no plus when null.",
-        "addLabel": "What the plus says: under it on a computer, to a screen reader on a phone.",
-        "maxCount": "How many there can be: the plus goes with the last."
-      }
+      "parameters": [
+        "files",
+        "onAdd",
+        "addLabel",
+        "maxCount"
+      ]
     }
   ]
 }

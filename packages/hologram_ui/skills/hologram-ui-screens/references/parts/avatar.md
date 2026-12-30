@@ -14,10 +14,10 @@ An avatar stands for a person, with a photo or initials.
 `HologramAvatar(…)`
 
 - `String? initials`: One or two letters.
-- `Widget? child`: A picture, cut to the disc.
-- `double size = 40`: Its diameter.
-- `Color? color`: Its light; the palette's when null.
-- `String? semanticLabel`: What a screen reader hears: the person's name.
+- `Widget? child`: A picture, cut to a circle.
+- `double size = 40`: The width.
+- `Color? color`: The colour; null uses that of the style, or the accent colour.
+- `String? semanticLabel`: The name of the person for a screen reader; null uses the initials.
 
 Used with it: [`HologramButton`](button.md).
 

@@ -13,13 +13,13 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `HologramNavigationRail(…)`
 
-- `required List<HologramDestination> destinations`: The places: `HologramDestination`s, each a glyph and a name.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `bool extended = false`: True for the sidebar: rows of glyph and name.
-- `Widget? header`: The sidebar's header.
+- `required List<HologramDestination> destinations`: The sections.
+- `required int selectedIndex`: The index of the current section.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen section.
+- `bool extended = false`: Whether it is a sidebar.
+- `Widget? header`: What is at the top of the sidebar, such as the name of the app.
 - `Widget? action`: A button above the sections, for the main action.
-- `Widget? footer`: The sidebar's foot.
+- `Widget? footer`: What is at the bottom.
 
 ## Its pieces
 

@@ -1,11 +1,11 @@
 {
   "widget": "AntTooltip",
-  "parameters": {
-    "message": "The words; a screen reader says them too.",
-    "richMessage": "Other content, in place of the words.",
-    "placement": "Where it stands; across the control where there is no room.",
-    "hue": "Its colour; nearly black when null.",
-    "wait": "How long a pointer has to rest on the control.",
-    "child": "The control."
-  }
+  "parameters": [
+    "message",
+    "richMessage",
+    "placement",
+    "hue",
+    "wait",
+    "child"
+  ]
 }

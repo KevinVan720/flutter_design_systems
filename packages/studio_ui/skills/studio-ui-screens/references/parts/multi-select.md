@@ -14,15 +14,15 @@ A multi-select is a field that holds several answers from a list.
 
 `StudioTagInput<T>(…)`
 
-- `required List<T> values`: Labels already on the draft.
-- `required ValueChanged<List<T>> onChanged`: Receives the updated collection after an addition or removal.
-- `Iterable<T> options = const []`: Labels available to attach.
+- `required List<T> values`: The values, in order.
+- `required ValueChanged<List<T>> onChanged`: Called with the new values.
+- `Iterable<T> options = const []`: The options to suggest, when there is no `search`.
 - `RawOptionSearch<T>? search`: Finds the options for the typed text, in place of `options`.
 - `Duration? debounceDuration`: How long the typing has to stop before `search` runs; null runs it at once.
 - `required String Function(T) labelOf`: The text of a value.
 - `Widget Function(BuildContext, T)? optionBuilder`: Builds an option in the list in place of the text of `labelOf`, which stays its name.
 - `T? Function(String)? onCreate`: Makes a value from the typed text; null only takes `options`.
-- `String? labelText`: Names the collection of selected tags.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.

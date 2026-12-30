@@ -14,17 +14,17 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `StreamlineGauge(…)`
 
-- `required double value`: The reading.
-- `double min = 0`: The scale's least value.
-- `double max = 1`: The scale's greatest value.
-- `double? low`: Under this the reading is low.
-- `double? high`: Over this the reading is high.
-- `double? optimum`: The best reading; the middle when null.
-- `Widget? label`: What it measures, under the reading.
-- `double size = 180`: Its diameter. The reading is set inside the scale's ticks, smaller as the gauge is: from about 150 it is larger than the text round it.
-- `String? semanticLabel`: What a screen reader calls it.
-- `String? semanticValue`: What a screen reader says for the reading.
-- `RawChartValueFormat? valueFormat`: How the reading is written; null: as a whole percentage of the scale, as a screen reader says it.
+- `required double value`: The value.
+- `double min = 0`: The least value of the scale.
+- `double max = 1`: The largest value of the scale.
+- `double? low`: Below this the value is low.
+- `double? high`: Above this the value is high.
+- `double? optimum`: The best value; null is the middle of the scale.
+- `Widget? label`: A label under the value.
+- `double size = 180`: The width and height.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? semanticValue`: The value for a screen reader; null reads what is shown.
+- `RawChartValueFormat? valueFormat`: How the value is written; null writes it as a percentage of the scale.
 
 Used with it: [`StreamlineButton`](button.md).
 

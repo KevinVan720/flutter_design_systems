@@ -14,14 +14,14 @@ A button runs an action on the current screen.
 
 `CyberdeckButton(…)`
 
-- `required VoidCallback? onPressed`: Called when the button is pressed; null turns it off.
-- `required Widget child`: The label: usually a `Text`, set in capitals.
-- `VoidCallback? onLongPress`: Called when the button is held.
-- `Widget? icon`: An icon before the label.
-- `bool isDestructiveAction = false`: Whether the action destroys something.
-- `FocusNode? focusNode`: The button's focus node.
-- `bool autofocus = false`: Whether the button takes focus when it first appears.
-- `String? semanticLabel`: What a screen reader says, when the label is not enough.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `required Widget child`: The label.
+- `VoidCallback? onLongPress`: Called on a long press.
+- `Widget? icon`: The icon before the label.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; null reads the label.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 `CyberdeckButton.primary(…)`: The main button of a page, which is filled.

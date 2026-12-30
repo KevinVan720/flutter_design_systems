@@ -1,12 +1,12 @@
 {
   "widget": "AntFloatButton",
-  "parameters": {
-    "icon": "Its icon.",
-    "onPressed": "Called on a press; null turns it off.",
-    "label": "Small words under the icon.",
-    "primary": "Whether it is blue; on a phone it always is.",
-    "square": "Whether it is a rounded square.",
-    "semanticLabel": "What a screen reader calls it."
-  },
+  "parameters": [
+    "icon",
+    "onPressed",
+    "label",
+    "primary",
+    "square",
+    "semanticLabel"
+  ],
   "keyboardNote": "This is the main action of the page."
 }

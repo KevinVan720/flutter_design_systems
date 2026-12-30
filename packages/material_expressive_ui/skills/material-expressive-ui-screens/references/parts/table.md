@@ -16,8 +16,8 @@ A table sets the same facts of several items side by side.
 
 - `required List<ExpressiveTableColumn> columns`: The columns, in order.
 - `required List<ExpressiveTableRow> rows`: The rows, in order.
-- `String? semanticLabel`: What the table is, read out before it.
-- `RawWindowSizeClass stackBelow = RawWindowSizeClass.medium`: Sets the width class below which a row becomes a stack of labelled values.
+- `String? semanticLabel`: The name for a screen reader.
+- `RawWindowSizeClass stackBelow = RawWindowSizeClass.medium`: The least width of the window size for a table; when it is narrower, it is a list.
 
 ## Its pieces
 

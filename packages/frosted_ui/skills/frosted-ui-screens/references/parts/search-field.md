@@ -14,9 +14,9 @@ A search field narrows a list to what matches the words typed into it.
 
 `FrostedSearchField(…)`
 
-- `String? hintText`: Prompt shown before a query is entered.
+- `String? hintText`: The hint in the empty field; null uses `RawWidgetsLocalizations.searchFieldLabel`, "Search".
 - `String? value`: The text, when your app keeps it.
-- `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text at the search key of the keyboard.
 - `TextEditingController? controller`: The controller of the text; null uses its own.
 - `FocusNode? focusNode`: The focus node; null uses its own.

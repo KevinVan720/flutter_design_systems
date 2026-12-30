@@ -14,10 +14,10 @@ Tabs switch between the sections of one page.
 
 `ClayTabBar(…)`
 
-- `required List<Widget> tabs`: The tabs' names, two or more.
-- `required int selectedIndex`: The current tab.
-- `required ValueChanged<int> onTap`: Called with the tab chosen.
-- `bool? expand`: Whether they fill their row; null: below 600 px of window.
+- `required List<Widget> tabs`: The labels of the tabs, two or more.
+- `required int selectedIndex`: The index of the selected tab.
+- `required ValueChanged<int> onTap`: Called with the index of the pressed tab.
+- `bool? expand`: Whether it fills the available width; null does so in a window under 600 wide.
 
 ## Switch sections
 

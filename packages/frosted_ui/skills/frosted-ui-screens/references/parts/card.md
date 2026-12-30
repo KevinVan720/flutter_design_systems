@@ -14,12 +14,12 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `FrostedCard(…)`
 
-- `required Widget child`: Supplies the contents of the component.
-- `EdgeInsetsGeometry? padding`: Sets the space inside the component.
-- `VoidCallback? onPressed`: Runs when the reader activates the component.
-- `String? semanticLabel`: The label exposed to a screen reader.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `required Widget child`: The content.
+- `EdgeInsetsGeometry? padding`: The padding; null uses the default.
+- `VoidCallback? onPressed`: Called when it is pressed; null for a card without an action.
+- `String? semanticLabel`: Its name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 `FrostedCard.rim(…)`: A card with a line in several colours at the top.
 

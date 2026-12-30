@@ -14,7 +14,7 @@ A description list sets labels and their values in pairs.
 
 `CivicSummaryList(…)`
 
-- `required List<CivicSummaryRow> rows`: The answers.
+- `required List<CivicSummaryRow> rows`: The rows, in order.
 
 ## Its pieces
 

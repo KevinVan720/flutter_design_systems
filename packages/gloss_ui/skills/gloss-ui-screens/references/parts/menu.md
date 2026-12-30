@@ -14,10 +14,10 @@ A menu is a list of commands or choices that opens from a button.
 
 `GlossMenu(…)`
 
-- `required List<GlossMenuItem> items`: The commands available in the menu. `checked` marks the one in force.
-- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the menu trigger.
-- `String? semanticLabel`: Names the open menu.
-- `bool alignEnd = false`: Aligns the menu to the trigger’s reading end.
+- `required List<GlossMenuItem> items`: The rows.
+- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the button that opens it: call `toggle` when it is pressed.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool alignEnd = false`: Whether it lines up with the button's end, as for one at the end of a bar.
 
 ## Its pieces
 

@@ -14,10 +14,10 @@ A tag is a word or two that says what state or kind an item is.
 
 `PolariscopeTag(…)`
 
-- `required String label`: The tag's words.
-- `PolariscopeTone tone = PolariscopeTone.neutral`: A dot of status ink before the words: neutral shows none.
-- `Widget? icon`: A glyph before the words.
-- `VoidCallback? onDeleted`: Shows a remove key; called when it is pressed.
+- `required String label`: The label.
+- `PolariscopeTone tone = PolariscopeTone.neutral`: Its colour.
+- `Widget? icon`: An icon in place of the dot of the `tone`.
+- `VoidCallback? onDeleted`: Called when its remove button is pressed; null shows none.
 
 ## Its pieces
 

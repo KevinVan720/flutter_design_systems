@@ -15,10 +15,10 @@ Tabs switch between the sections of one page.
 `GlossTabBar(…)`
 
 - `double? maxTextScale = 1.5`: The largest text scale for the tabs; null sets no limit.
-- `required List<Widget> tabs`: Section names in reading order.
-- `required int selectedIndex`: Index of the visible section.
-- `required ValueChanged<int> onTap`: Receives the chosen index.
-- `bool? expand`: Fills the row or hugs the labels. The default fills a phone-width row.
+- `required List<Widget> tabs`: The tabs' labels.
+- `required int selectedIndex`: The current tab.
+- `required ValueChanged<int> onTap`: Called with the index of the tab pressed.
+- `bool? expand`: Whether they fill their row; null does so in a window under 600 wide.
 
 ## Switch sections
 

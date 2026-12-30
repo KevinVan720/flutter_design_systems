@@ -13,12 +13,12 @@ A data table is a table whose rows people can sort.
 
 `TermDataTable<R>(…)`
 
-- `required RawDataTableController<R> controller`: Holds the records, columns, sort order, selection and current page.
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell from its row and column.
-- `Map<String, int> widths = const {}`: Sets each column’s width in terminal cells, keyed by column ID.
-- `bool selectable = true`: Allows readers to select rows.
-- `ValueChanged<R>? onActivate`: Runs when the reader opens a row or node.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
+- `required RawDataTableController<R> controller`: The rows and the columns, and how they are sorted, filtered and paged.
+- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell.
+- `Map<String, int> widths = const {}`: The width of a column in cells, by its id; the others share what is left.
+- `bool selectable = true`: Whether rows can be selected.
+- `ValueChanged<R>? onActivate`: Called with a row when Enter is pressed on it, or when it is pressed and `selectable` is false.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what is shown below a row when it is opened; null for a row that can't be opened.
 
 Used with it: [`TermPagination`](pagination.md).
 

@@ -13,10 +13,10 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `NeumorphicSoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
-- `required Duration position`: How far it has played.
-- `required Duration duration`: How long it is.
-- `ValueChanged<Duration>? onSeek`: Receives where the reader moves to.
+- `required List<double> levels`: How loud it is over its length, from 0 to 1, in as many steps as you have.
+- `required Duration position`: The current position.
+- `required Duration duration`: The length of the sound.
+- `ValueChanged<Duration>? onSeek`: Called with the position to play from; null doesn't let the user move through it.
 - `String? semanticLabel`: The name for a screen reader; null says "Voice message" or "Recording" in the user's language.
 
 `NeumorphicSoundBars.recording(…)`: A sound that is being recorded, at `level` now, from 0 to 1. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.

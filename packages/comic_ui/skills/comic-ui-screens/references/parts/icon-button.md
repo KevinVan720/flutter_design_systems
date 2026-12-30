@@ -13,16 +13,16 @@ An icon button is a button with a symbol in place of words.
 
 `ComicIconButton(icon, …)`
 
-- `Widget icon`: Plus symbol for extending the loan.
-- `required String semanticLabel`: Accessible name for the icon-only action.
-- `VoidCallback? onPressed`: Adds one day to the current loan period.
+- `Widget icon`: The icon.
+- `required String semanticLabel`: The name for a screen reader.
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
 - `double size = 40`: Its width and height.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool isSelected = false`: Whether it is on, for a button that switches something on and off.
 - `int? badge`: A number at its corner; one above 99 is shown as "99+".
 - `String? badgeLabel`: What a screen reader reads for the `badge` or the `dot`.
 - `bool dot = false`: Whether it has a dot at its corner, such as for something new.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `AlignmentGeometry targetAlignment = AlignmentDirectional.center`: Where the button is in its tap target, when that is larger; in the middle by default.
 
 ## Add a day

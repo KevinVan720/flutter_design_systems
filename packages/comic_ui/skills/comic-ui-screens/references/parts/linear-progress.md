@@ -14,9 +14,9 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `ComicLinearProgressIndicator(…)`
 
-- `double? value`: Completed files divided by the total.
-- `String? semanticLabel`: Names the task the bar measures.
-- `double height = 12`: Sets the height of the progress track.
+- `double? value`: How much is done, from 0 to 1; null when that isn't known.
+- `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
+- `double height = 12`: The height.
 
 Used with it: [`ComicButton`](button.md).
 

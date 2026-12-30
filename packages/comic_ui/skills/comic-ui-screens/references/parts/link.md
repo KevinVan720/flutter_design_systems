@@ -12,8 +12,8 @@ A link is text that takes people somewhere else.
 
 `ComicLink(label, …)`
 
-- `Widget label`: Destination name shown to the reader.
-- `VoidCallback? onPressed`: Opens the guide or returns to the library.
+- `Widget label`: The text.
+- `VoidCallback? onPressed`: Called when pressed; null disables the link.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool inSentence = true`: Whether it is underlined, as a link in a sentence should be.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

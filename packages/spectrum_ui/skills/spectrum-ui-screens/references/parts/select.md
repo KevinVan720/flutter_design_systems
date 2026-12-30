@@ -14,16 +14,16 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `SpectrumPicker<T>(…)`
 
-- `required List<SpectrumPickerItem<T>> items`: The choices. Each `SpectrumPickerItem` has a value and a label, and can have a description and an icon.
-- `required T? value`: The chosen value.
-- `required ValueChanged<T>? onChanged`: Called with the chosen value. Null disables the field.
-- `String? labelText`: The label above the field.
-- `String? hintText`: The hint shown until something is chosen.
+- `required List<SpectrumPickerItem<T>> items`: The options, in order.
+- `required T? value`: The selected value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while nothing is selected.
 - `String? helperText`: The help text under it.
-- `String? errorText`: An error message under the field. The outline turns red.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
-- `bool quiet = false`: Whether it is only words with an arrow, for a toolbar or a line of text.
-- `SpectrumSize? size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
+- `bool quiet = false`: Whether it has no background and is only as wide as its text.
+- `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
 - `String? semanticLabel`: The name for a screen reader; `labelText` when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

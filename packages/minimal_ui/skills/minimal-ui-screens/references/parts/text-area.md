@@ -14,7 +14,7 @@ A text area takes an answer of several lines.
 
 `MinimalTextArea(…)`
 
-- `String? labelText`: Name that stays with the note.
+- `String? labelText`: The label above it.
 - `Widget? label`: Custom label content, as `MinimalTextField.label`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: Custom hint content, as `MinimalTextField.hint`.
@@ -23,14 +23,14 @@ A text area takes an answer of several lines.
 - `String? errorText`: The error text under it; the border turns red.
 - `Widget? error`: Custom error content, as `MinimalTextField.error`.
 - `TextEditingController? controller`: The text; null creates a controller.
-- `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
-- `int minLines = 3`: Height of the empty editing area, in lines.
-- `int maxLines = 8`: Maximum visible lines before the text scrolls.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
+- `int minLines = 3`: The fewest lines it shows.
+- `int maxLines = 8`: The most lines it grows to; then it scrolls.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`
+- `bool readOnly = false`: Whether the text can be selected but not changed.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `String? suggestion`: How the text could go on, as `MinimalTextField.suggestion`.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Write a note
 

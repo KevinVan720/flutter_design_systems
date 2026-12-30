@@ -13,9 +13,9 @@ A pie or donut chart shows how a whole is divided.
 
 `ApplianceDonutChart(…)`
 
-- `required List<(String, double)> slices`: Names each category and its share of the total.
-- `required String semanticLabel`: Names the budget and plan.
-- `double size = 168`: Sets the diameter of the chart.
+- `required List<(String, double)> slices`: The name and the value of each slice.
+- `required String semanticLabel`: The name for a screen reader, as what the chart shows.
+- `double size = 168`: The width and height.
 - `String Function(double)? valueText`: Writes a value, as "£42"; null writes the number in the user's language.
 - `bool loading = false`: Whether the values are still loading.
 - `String? emptyLabel`: The text of a chart without values; null says "Empty" in the user's language.

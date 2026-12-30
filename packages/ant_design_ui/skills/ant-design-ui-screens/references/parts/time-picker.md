@@ -13,19 +13,19 @@ A time picker takes a time of day.
 
 `AntTimePicker(…)`
 
-- `required AntTimeOfDay? value`: The time; null while the field is not filled.
-- `required ValueChanged<AntTimeOfDay?>? onChanged`: Called with the time once it is whole, or null when a part is taken away; null turns the field off.
-- `bool showSeconds = false`: Whether it has seconds.
-- `int minuteStep = 1`: How many minutes one row of the list is from the next.
-- `bool? alwaysUse24HourFormat`: Whether the hours go to 24; as the device has it when null.
-- `String? labelText`: Its name, over it.
+- `required AntTimeOfDay? value`: The time; null while it isn't complete.
+- `required ValueChanged<AntTimeOfDay?>? onChanged`: Called with the time when it is complete, and with null when a part of it is deleted; null disables it.
+- `bool showSeconds = false`: Whether it has seconds too.
+- `int minuteStep = 1`: How many minutes are between two rows of the list, such as 5.
+- `bool? alwaysUse24HourFormat`: Whether it uses 24 hours; as the device does when null.
+- `String? labelText`: The label.
 - `String? hintText`: Shown on a phone while it is empty; "Select time" in the app's language when null.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
 - `AntSize? size`: The size; when null, that of its form, or `AntSize.middle` without one.
 - `AntFieldVariant? variant`: How the field looks; when null, as in its form.
-- `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
 - `AntStyle? popupStyle`: The style of the columns that open, over `AntThemeData.dropdownStyle`.
 
 ## Its pieces

@@ -14,19 +14,19 @@ A text area takes an answer of several lines.
 
 `LacquerTextArea(…)`
 
-- `TextEditingController? controller`: Its text; the area makes its own when null.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `String? labelText`: What it asks for, over it.
-- `String? hintText`: Text shown while it is empty.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it; the seal sits at its end.
-- `ValueChanged<String>? onChanged`: Called as its text change.
-- `FormFieldValidator<String>? validator`: In a `RawForm`: what is wrong with its text, or null.
-- `FormFieldSetter<String>? onSaved`: In a `RawForm`: called with its text when the form saves.
-- `bool enabled = true`: Whether it takes input.
-- `bool readOnly = false`: Whether its text can be read and copied but not changed.
-- `int minLines = 3`: The lines it shows while empty.
-- `int? maxLines`: The most lines it grows to before it scrolls; null: any.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `FormFieldValidator<String>? validator`: Checks the text in a `RawForm`: it returns the error text, or null when all is well.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
+- `bool enabled = true`: Whether it can be used.
+- `bool readOnly = false`: Whether the text can be selected but not changed.
+- `int minLines = 3`: The least number of lines it is high.
+- `int? maxLines`: The most lines before it scrolls; null has no limit.
 - `String? suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 
 ## Write a note

@@ -12,13 +12,13 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `LedgerDatePicker(…)`
 
-- `required DateTime? value`: Day marked on the grid.
-- `required ValueChanged<DateTime>? onChanged`: Receives the chosen day.
+- `required DateTime? value`: The day and the time; null for none yet.
+- `required ValueChanged<DateTime>? onChanged`: Called with the new value; null disables it.
 - `String? labelText`: The label, and the title of the sheet; null takes `LedgerLocalizations.date`.
 - `LedgerDatePickerMode mode = LedgerDatePickerMode.date`: Whether it picks a day, a time or both.
-- `LedgerDatePickerPresentation presentation = LedgerDatePickerPresentation.compact`: Keeps the date picker open inline.
-- `DateTime? firstDate`: First day available.
-- `DateTime? lastDate`: Last day available.
+- `LedgerDatePickerPresentation presentation = LedgerDatePickerPresentation.compact`: Its form.
+- `DateTime? firstDate`: The first day that can be chosen.
+- `DateTime? lastDate`: The last day that can be chosen.
 - `DateTime? currentDate`: The day marked as today; null marks none.
 - `bool use24hFormat = false`: Whether to use the 24-hour clock where the app's language doesn't.
 - `VoidCallback? onClear`: Called when the date is cleared; null shows no button for it.

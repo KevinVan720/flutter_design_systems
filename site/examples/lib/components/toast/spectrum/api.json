@@ -1,12 +1,16 @@
 {
   "widget": "showSpectrumToast",
-  "parameters": {
-    "context": "A context below a `SpectrumToaster`. `SpectrumApp` already has one.",
-    "message": "The text of the toast, usually a `Text`.",
-    "actionLabel": "The text of the toast's button.",
-    "onAction": "Called when that button is pressed.",
-    "duration": "How long the toast stays.",
-    "persist": "Whether the toast stays until someone closes it.",
-    "variant": "Neutral, informative, positive or negative. It sets the icon and the colour."
-  }
+  "parameters": [
+    "context",
+    "message",
+    "actionLabel",
+    "onAction",
+    {
+      "duration": "How long the toast stays: by default 5 seconds, or with a button until it is closed."
+    },
+    "persist",
+    {
+      "variant": "Neutral, informative, positive or negative, which sets the icon and the colour."
+    }
+  ]
 }

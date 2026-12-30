@@ -13,17 +13,17 @@ A disclosure hides a detail under a line that opens it.
 
 `AuroraDisclosure(…)`
 
-- `required Widget title`: The heading, usually a `Text`.
-- `required Widget child`: The content that shows when it is open.
-- `Widget? leading`: An icon before the heading.
-- `Widget? trailing`: A count or a status after the heading.
-- `Object? value`: Identifies the section inside an `AuroraAccordion`.
-- `bool? expanded`: Whether it is open, when your code keeps that. Null lets the disclosure keep it.
-- `bool initiallyExpanded = false`: Whether it is open at first.
-- `ValueChanged<bool>? onExpansionChanged`: Called with true when it opens and false when it closes.
-- `bool enabled = true`: Whether the heading can be pressed.
-- `int? headingLevel`: The level of the heading for a screen reader, from 1 to 6.
-- `bool maintainState = false`: Whether the content keeps its state while it is closed.
+- `required Widget title`: The title.
+- `required Widget child`: What it opens.
+- `Widget? leading`: What is before the title.
+- `Widget? trailing`: What is after the title, before the arrow.
+- `Object? value`: What identifies it in an accordion.
+- `bool? expanded`: Whether it is open, if you keep the state yourself; null lets it keep its own.
+- `bool initiallyExpanded = false`: Whether it is open at first, if you don't give `expanded`.
+- `ValueChanged<bool>? onExpansionChanged`: Called with whether it is open now.
+- `bool enabled = true`: Whether it can be used.
+- `int? headingLevel`: The level of its heading for a screen reader, from 1 to 6; null for none.
+- `bool maintainState = false`: Whether what it opens keeps its state while it is closed.
 
 ## Read pickup instructions
 

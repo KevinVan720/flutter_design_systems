@@ -1,12 +1,12 @@
 {
   "widget": "AntTag",
-  "parameters": {
-    "child": "The word.",
-    "status": "What it says about something, where it has no `hue`.",
-    "hue": "Its colour.",
-    "variant": "How it is coloured.",
-    "icon": "An icon before the word.",
-    "onClose": "Takes it away: a cross at its end when given.",
-    "closeLabel": "What a screen reader calls the cross; the reader's word for removing it when null."
-  }
+  "parameters": [
+    "child",
+    "status",
+    "hue",
+    "variant",
+    "icon",
+    "onClose",
+    "closeLabel"
+  ]
 }

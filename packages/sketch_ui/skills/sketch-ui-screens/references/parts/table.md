@@ -14,9 +14,9 @@ A table sets the same facts of several items side by side.
 
 `SketchTable(…)`
 
-- `required List<SketchTableColumn> columns`: Its columns.
-- `required List<List<String>> rows`: Its rows, a cell's text per column.
-- `double minWidth = 320`: The least width it keeps before it scrolls sideways.
+- `required List<SketchTableColumn> columns`: The columns, in order.
+- `required List<List<String>> rows`: The rows, each with a text for every column.
+- `double minWidth = 320`: The smallest width of the table.
 - `Widget Function(BuildContext, int, int)? cellBuilder`: Builds the content of a cell in place of its text; null shows the text.
 
 ## Its pieces

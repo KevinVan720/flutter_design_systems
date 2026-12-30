@@ -14,11 +14,11 @@ A banner is a message in the page that stays while it matters.
 
 `CyberdeckBanner(…)`
 
-- `required Widget message`: Body text explaining the status.
-- `Widget? title`: Short heading above `message`.
-- `CyberdeckTagTone tone = CyberdeckTagTone.info`: Semantic status tone.
-- `Widget? action`: Optional inline action control.
-- `VoidCallback? onDismiss`: Called when the close button is pressed; null omits the button.
+- `required Widget message`: The message.
+- `Widget? title`: A short title above the message.
+- `CyberdeckTagTone tone = CyberdeckTagTone.info`: What it means; it decides the colour.
+- `Widget? action`: A button in the message.
+- `VoidCallback? onDismiss`: Called when the close button is pressed; null shows none.
 
 ## Its pieces
 

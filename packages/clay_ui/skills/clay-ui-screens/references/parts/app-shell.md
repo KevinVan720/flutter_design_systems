@@ -16,9 +16,9 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 - `required Widget body`: The content of the page; null with `branches`.
 - `Widget? topBar`: The bar above the `body`; null with `branches`, where each page has its own.
-- `List<ClayDestination> destinations = const []`: The destinations, each an icon and a label, in reading order.
-- `int selectedIndex = 0`: The place on screen.
-- `ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
+- `List<ClayDestination> destinations = const []`: The destinations, in order; without any, the page has no navigation.
+- `int selectedIndex = 0`: The index of the selected destination.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination, also if it is selected already.
 - `Widget? brand`: The app's name or logo at the top of the rail and the sidebar.
 - `Widget? action`: The button for the app's main action: at the end of the bar on a phone, and below the `brand` in the rail and the sidebar.
 - `Widget? sideFooter`: A widget at the bottom of the sidebar, such as the user's account.

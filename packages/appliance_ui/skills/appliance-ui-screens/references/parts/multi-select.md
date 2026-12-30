@@ -14,14 +14,14 @@ A multi-select is a field that holds several answers from a list.
 
 `ApplianceTagInput<T>(…)`
 
-- `required List<T> values`: Labels already on the draft.
-- `required ValueChanged<List<T>>? onChanged`: Receives the updated collection after an addition or removal.
-- `List<T> options = const []`: Labels available to attach.
+- `required List<T> values`: The chosen options, in order.
+- `required ValueChanged<List<T>>? onChanged`: Called with the options after a change; null disables it.
+- `List<T> options = const []`: The options to choose from.
 - `RawOptionSearch<T>? search`: Finds the options for the text, in place of a filter over `options`.
 - `Duration? debounceDuration`: How long the user must stop typing before `search` runs; null runs it at once.
 - `T? Function(String)? onCreate`: Makes an option from a text that isn't one of `options`; null allows only those.
 - `String Function(T)? displayStringForOption`: The text of an option; null uses its `toString`.
-- `String? labelText`: Names the collection of selected tags.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.

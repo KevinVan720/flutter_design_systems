@@ -1,10 +1,10 @@
 {
   "widget": "showLacquerActionSheet",
-  "parameters": {
-    "context": "The context the sheet opens over.",
-    "actions": "Lists the choices in reading order.",
-    "title": "Names the item or set of actions.",
-    "message": "Optional explanation above the choices.",
-    "cancelLabel": "The label on the cancel action."
-  }
+  "parameters": [
+    "context",
+    "actions",
+    "title",
+    "message",
+    "cancelLabel"
+  ]
 }

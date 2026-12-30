@@ -13,9 +13,9 @@ A divider is a line between two parts of a page.
 
 `ComicDivider(…)`
 
-- `Axis axis = Axis.horizontal`: Across the page, or down a row.
-- `Widget? label`: Text in the middle of a horizontal rule.
-- `double space = 16`: The space on either side of the rule.
+- `Axis axis = Axis.horizontal`: Whether the line is horizontal or vertical.
+- `Widget? label`: The text in the middle of the line.
+- `double space = 16`: The height with the space around the line, or the width when it is vertical.
 
 Used with it: [`ComicButton`](button.md).
 

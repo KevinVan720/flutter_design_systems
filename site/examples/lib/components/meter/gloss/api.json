@@ -1,15 +1,19 @@
 {
   "widget": "GlossMeter",
-  "parameters": {
-    "value": "Current number of occupants.",
-    "max": "The maximum value.",
-    "label": "Names the measured quantity.",
-    "high": "Sets the threshold for a high reading.",
-    "valueText": "Supplies the text used to describe the amount.",
-    "parts": "The parts of a meter with several colours: a name and an amount each.",
-    "total": "The whole the parts belong to.",
-    "freeLabel": "Names what is left of the whole.",
-    "formatValue": "Writes an amount in words.",
-    "onActivePartChanged": "Receives the part people point at, tap or reach with the arrow keys."
-  }
+  "parameters": [
+    {
+      "value": "How full the bar is, up to `max`."
+    },
+    {
+      "max": "The value of a full bar."
+    },
+    "label",
+    "high",
+    "valueText",
+    "parts",
+    "total",
+    "freeLabel",
+    "formatValue",
+    "onActivePartChanged"
+  ]
 }

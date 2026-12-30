@@ -13,7 +13,7 @@ A tour leads people through a screen, one part at a time.
 
 `ClayTour(…)`
 
-- `required List<ClayTourStep> steps`: The steps in order, each a ClayTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
+- `required List<ClayTourStep> steps`: The steps, in order.
 - `required int? step`: The index of the step that shows; null shows no tour.
 - `required ValueChanged<int?> onStepChanged`: Called with the index of the step to show, or with null when the tour ends.
 - `required Widget child`: The page.

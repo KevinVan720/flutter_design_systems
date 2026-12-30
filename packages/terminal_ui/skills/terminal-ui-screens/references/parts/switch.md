@@ -13,12 +13,12 @@ A switch turns one setting on or off, at once.
 
 `TermSwitch(…)`
 
-- `required bool value`: Whether reminders are on.
-- `required ValueChanged<bool>? onChanged`: Applies the new setting immediately.
-- `Widget? label`: Names the setting in both states.
+- `required bool value`: Whether it is on.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `Widget? label`: The text after it; null for only the switch.
 - `String? semanticLabel`: The name for a screen reader, in place of the `label`.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set reminders
 

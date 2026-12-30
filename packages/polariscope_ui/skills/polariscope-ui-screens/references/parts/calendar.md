@@ -12,13 +12,13 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `PolariscopeCalendar(…)`
 
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `required ValueChanged<DateTime>? onDateChanged`: Called with the day chosen; null disables the calendar.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `required ValueChanged<DateTime>? onDateChanged`: Called with the chosen day; null disables the calendar.
 - `DateTime? selectedDate`: The chosen day.
-- `DateTime? currentDate`: Today; the clock's day when null.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen.
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `PolariscopeCalendar.range(…)`: A calendar to choose a range of days, with `months` months side by side. Also takes `required ValueChanged<PolariscopeDateRange>? onRangeChanged`, `PolariscopeDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 

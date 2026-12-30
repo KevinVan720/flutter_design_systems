@@ -14,13 +14,13 @@ A button runs an action on the current screen.
 
 `ClayButton(…)`
 
-- `required Widget child`: The widget shown on the control.
-- `required VoidCallback? onPressed`: Called on a press; null turns the key off.
+- `required Widget child`: The label, usually a `Text`.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
 - `Widget? icon`: An icon before the label.
-- `bool isDestructiveAction = false`: Whether the action destroys something: destructive text, or a destructive filled button under ClayButton.filled.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
-- `VoidCallback? onLongPress`: Called on a long press.
+- `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `VoidCallback? onLongPress`: Called when it is held.
 
 `ClayButton.filled(…)`: A button in the accent colour, for the main action of a screen.
 

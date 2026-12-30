@@ -14,9 +14,9 @@ A section header names the part of the page below it.
 
 `HologramSectionHeader(text, …)`
 
-- `Widget text`: Its words, the first argument.
-- `Widget? trailing`: What stands at its end: a count or a key.
-- `bool ruled = true`: Whether a rule runs under it.
+- `Widget text`: The text.
+- `Widget? trailing`: What is at the end, such as a button or a number.
+- `bool ruled = true`: Whether there is a line below it.
 
 Used with it: [`HologramButton`](button.md).
 

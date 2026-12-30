@@ -13,11 +13,11 @@ An avatar group shows several people in little room.
 
 `WeAvatarGroup(…)`
 
-- `required List<Widget> children`: The avatars, each `size` wide.
-- `int? max`: The most that are shown; the rest are counted in one more. All when null.
-- `double size = 36`: How wide each is.
-- `double? overlap`: How much of each lies under the one before it. When null a seventh of `size`, and less for all of them where that would cover the initials of a `WeAvatar`.
-- `String? semanticLabel`: Who they are, for a screen reader; each says its own when null.
+- `required List<Widget> children`: The avatars.
+- `int? max`: The most that are shown.
+- `double size = 36`: The width and height of an avatar.
+- `double? overlap`: How much of each avatar is under the one before it.
+- `String? semanticLabel`: Who they are, for a screen reader; when null, it reads the name of each.
 
 Used with it: [`WeAvatar`](avatar.md), [`WeButton`](button.md).
 

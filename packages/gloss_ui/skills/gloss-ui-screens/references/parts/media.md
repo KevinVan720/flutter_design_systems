@@ -14,11 +14,11 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `GlossMedia(…)`
 
-- `required ImageProvider<Object>? image`: Supplies the photo when one is available. The component uses its fallback otherwise.
-- `required String semanticLabel`: What it shows, for a screen reader.
-- `double aspectRatio = 16 / 9`: Its width over its height.
+- `required ImageProvider<Object>? image`: The picture; null shows the placeholder.
+- `required String semanticLabel`: What the picture shows, for a screen reader.
+- `double aspectRatio = 16 / 9`: The width divided by the height.
 - `BoxFit fit = BoxFit.cover`: How the picture fills the frame.
-- `double? radius`: The frame's corner.
+- `double? radius`: The corner radius; the theme's `RawCorner.large` when null.
 
 Used with it: [`GlossButton`](button.md), [`GlossSlider`](slider.md).
 

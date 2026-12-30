@@ -13,16 +13,16 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `TermOtpField(…)`
 
-- `int length = 6`: Number of digits expected.
+- `int length = 6`: How many characters the code has.
 - `RawOtpController? controller`: The code; null creates one.
-- `FocusNode? focusNode`
-- `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `ValueChanged<String>? onChanged`: Called with the new code.
 - `ValueChanged<String>? onCompleted`: Called with the code when it is complete.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool enabled = true`: Whether it can be used.
 - `String? errorText`: The error text under it.
 - `bool obscureText = false`: Whether the characters are hidden.
-- `String? semanticLabel`: Names the single code entry.
+- `String? semanticLabel`: The name for a screen reader; null takes `TermLocalizations.oneTimeCodeLabel`.
 
 ## Enter a code
 

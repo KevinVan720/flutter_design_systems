@@ -1,10 +1,10 @@
 {
   "widget": "SketchReorderableList",
-  "parameters": {
-    "items": "The items, in order.",
-    "onReorder": "Called with an item's old place and its new one.",
-    "itemBuilder": "Builds an item's row.",
-    "labelOf": "An item's name, for a screen reader.",
-    "shrinkWrap": "Whether the list sizes itself to its rows."
-  }
+  "parameters": [
+    "items",
+    "onReorder",
+    "itemBuilder",
+    "labelOf",
+    "shrinkWrap"
+  ]
 }

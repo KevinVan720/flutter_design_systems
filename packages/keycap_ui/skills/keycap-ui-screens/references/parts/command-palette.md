@@ -13,9 +13,9 @@ A command palette finds a command by its name and runs it.
 
 `KeycapCommandPalette(…)`
 
-- `required List<RawCommand> commands`: What can be run.
+- `required List<RawCommand> commands`: The commands, in order.
 - `ValueChanged<RawCommand>? onSelected`: Called with the command that the user chose.
-- `String? hintText`: What the empty field says; "Search" when null.
+- `String? hintText`: Shown while the search field is empty; null says "Search" in the user's language.
 - `Widget? empty`: Shown if nothing matches; null says "No results" in the user's language.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `double maxHeight = 320`: The largest height of the list, from which on it scrolls.

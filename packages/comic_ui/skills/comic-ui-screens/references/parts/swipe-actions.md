@@ -14,12 +14,12 @@ Swipe actions are commands that appear when a row is pulled aside.
 `ComicSwipeActions(…)`
 
 - `required Widget child`: The row.
-- `List<RawSwipeAction> startActions = const []`: The commands behind its start edge.
-- `List<RawSwipeAction> endActions = const []`: The commands behind its end edge.
-- `double actionExtent = 88`: Each command's width.
-- `bool fullSwipe = true`: Whether a slide all the way runs the first command.
-- `ValueChanged<bool>? onOpenChanged`: Told when the commands show and hide.
-- `bool initiallyOpen = false`: Whether the end commands show from the start.
+- `List<RawSwipeAction> startActions = const []`: The actions at the start of the row, with the outermost first.
+- `List<RawSwipeAction> endActions = const []`: The actions at the end of the row, with the outermost first.
+- `double actionExtent = 88`: The least width of an action, in logical pixels.
+- `bool fullSwipe = true`: Whether a long swipe runs the outermost action.
+- `ValueChanged<bool>? onOpenChanged`: Called with true when it opens and false when it closes.
+- `bool initiallyOpen = false`: Whether the actions show at first, as a hint that the row can be swiped.
 
 Used with it: [`ComicButton`](button.md), [`ComicListTile`](list-row.md).
 

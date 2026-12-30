@@ -14,14 +14,14 @@ A reorderable list lets people put its rows in their own order.
 
 `OneReorderableList<T>(…)`
 
-- `required List<T> items`: The items, in order.
-- `required void Function(int, int) onReorder`: Called with the old and the new position when an item is moved.
-- `required String Function(T) labelOf`: The text of an item. A screen reader reads it too.
-- `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row. By default it shows the item's text.
-- `Object Function(T)? keyOf`: A key that stays the same for an item. By default the item itself.
-- `bool longPressToDrag = true`: Whether you can press and hold anywhere on a row to pick it up.
-- `bool shrinkWrap = true`: Whether the list is only as tall as its rows. When false it fills the space and scrolls.
-- `ScrollController? controller`: The scroll controller of the list.
+- `required List<T> items`: The items in their order.
+- `required void Function(int, int) onReorder`: Called to move the item at `from` to `to`, which counts without that item.
+- `required String Function(T) labelOf`: The text of an item, for its row and for a screen reader.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds what is in a row; null shows the `labelOf` text.
+- `Object Function(T)? keyOf`: What identifies an item; null takes the item itself.
+- `bool longPressToDrag = true`: Whether a long press on a row picks it up.
+- `bool shrinkWrap = true`: Whether the list is as high as its rows, and doesn't scroll by itself.
+- `ScrollController? controller`: The scroll controller.
 
 Used with it: [`OneButton`](button.md).
 

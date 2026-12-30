@@ -14,15 +14,15 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `CyberdeckRadioGroup<T>(…)`
 
-- `required List<T> options`: The choices.
-- `required T? groupValue`: The chosen one.
-- `required String Function(T) labelOf`: A choice's label.
-- `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the group off.
+- `required List<T> options`: The options in their order.
+- `required T? groupValue`: The chosen option.
+- `required String Function(T) labelOf`: The label of an option.
+- `required ValueChanged<T>? onChanged`: Called with the new option; null disables all of them.
 - `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds what is beside the radio button; null shows the `labelOf` text.
-- `bool Function(T)? isEnabled`: Whether a choice can be chosen.
+- `bool Function(T)? isEnabled`: Whether an option can be chosen; null allows all.
 - `Widget? Function(T)? secondaryOf`: What is after the label of an option, such as a `CyberdeckPaletteSwatch`; null for nothing.
-- `Axis direction = Axis.vertical`: A column of choices, or a row that wraps.
-- `String? semanticLabel`: The group's name, for a screen reader.
+- `Axis direction = Axis.vertical`: Whether they are below each other or beside each other.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? errorText`: The error text under it.
 
 ## Its pieces

@@ -15,11 +15,11 @@ A search field narrows a list to what matches the words typed into it.
 
 - `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? hintText`: Prompt shown before a query is entered.
+- `String? hintText`: Shown while it is empty; "Search" when null.
 - `Widget? leading`: An icon at the start; a magnifying glass when null.
 - `List<Widget> trailing = const <Widget>[]`: Icon buttons at the end.
 - `bool clearable = true`: Whether it has a button that clears the text.
-- `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for search on an on-screen keyboard.
 - `VoidCallback? onCancel`: Called by a back button at the start, after the text is cleared.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

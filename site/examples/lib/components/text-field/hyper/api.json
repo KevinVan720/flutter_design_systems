@@ -1,14 +1,14 @@
 {
   "widget": "HyperTextField",
-  "parameters": {
-    "labelText": "The label above the field.",
-    "hintText": "The hint in an empty field.",
-    "onChanged": "Called with the text as it changes.",
-    "controller": "The controller of the text. By default the field has its own.",
-    "helperText": "Help under the field.",
-    "errorText": "An error message under the field, which gets a red outline.",
-    "suggestion": "The whole text as it could go on. The part after the caret shows fainter.",
-    "style": "The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type."
-  },
+  "parameters": [
+    "labelText",
+    "hintText",
+    "onChanged",
+    "controller",
+    "helperText",
+    "errorText",
+    "suggestion",
+    "style"
+  ],
   "keyboardNote": "While you type, a line in the accent stands round the field."
 }

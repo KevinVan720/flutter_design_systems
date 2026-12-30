@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `LacquerBadge(…)`
 
-- `required int count`: What it counts.
-- `Widget? child`: What it sits on; null: the pill on its own.
-- `int maxCount = 99`: The largest count shown in full.
-- `String? semanticLabel`: What a screen reader hears; null: the count.
+- `required int count`: The number.
+- `Widget? child`: What the badge is on; null shows the badge alone.
+- `int maxCount = 99`: The largest number it shows.
+- `String? semanticLabel`: What a screen reader reads; the number when null.
 
 Used with it: [`LacquerButton`](button.md).
 

@@ -13,14 +13,14 @@ A meter shows how much of a limited amount is in use.
 
 `PolariscopeMeter(…)`
 
-- `required double value`: The measure.
-- `double min = 0`: The scale's low end.
-- `double max = 1`: The scale's high end.
-- `double? low`: Below it, the measure is low.
-- `double? high`: Above it, the measure is high: the fill turns warning.
-- `double? optimum`: The best measure, which decides which range is good.
-- `String? semanticLabel`: What is measured, for a screen reader.
-- `String? semanticValue`: How a screen reader says the measure.
+- `required double value`: The value.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `double? low`: Below this the value is low; null for no such limit.
+- `double? high`: Above this the value is high; null for no such limit.
+- `double? optimum`: The best value.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? semanticValue`: The value for a screen reader; a percentage when null.
 
 `PolariscopeMeter.parts(…)`: A meter of several `parts`, each in its own colour, with a line for each below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
 

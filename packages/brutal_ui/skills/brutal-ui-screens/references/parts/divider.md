@@ -13,8 +13,8 @@ A divider is a line between two parts of a page.
 
 `BrutalRule(…)`
 
-- `Color? color`: Overrides the component’s colour.
-- `bool vertical = false`: Whether it is vertical.
+- `Color? color`: The colour; null uses that of the style, or of the theme's borders.
+- `bool vertical = false`: Whether the line is vertical.
 
 Used with it: [`BrutalButton`](button.md).
 

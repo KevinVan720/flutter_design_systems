@@ -14,12 +14,12 @@ A popover is a small panel beside the thing that opened it.
 
 `SketchPopover(…)`
 
-- `required Widget Function(BuildContext, void Function(), bool) builder`: The key that opens it: given the toggle and whether it is open.
-- `required Widget Function(BuildContext, void Function()) content`: What it holds, given a way to close it.
-- `RawPopoverSide side = RawPopoverSide.below`: Which side of the key it floats on.
+- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the button, with a function that opens and closes the panel and whether it is open.
+- `required Widget Function(BuildContext, void Function()) content`: Builds the content, with a function that closes the panel.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the button where it opens; the opposite one when there is no space.
 - `bool alignEnd = false`: Whether the panel is at the end of the button instead of its start.
-- `double? width`: Its width.
-- `String? semanticLabel`: What a screen reader calls it.
+- `double? width`: The width; null uses the style's, or else 280.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`SketchButton`](button.md).
 

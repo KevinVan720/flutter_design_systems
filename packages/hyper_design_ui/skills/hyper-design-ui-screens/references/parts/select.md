@@ -14,13 +14,13 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `HyperSelect<T>(…)`
 
-- `required List<HyperSelectItem<T>> items`: The choices. Each `HyperSelectItem` has a value and a label.
-- `required T? value`: The chosen value.
-- `required ValueChanged<T>? onChanged`: Called with the chosen value. Null disables the field.
-- `String? labelText`: The label above the field.
-- `String? hintText`: The hint shown until something is chosen.
+- `required List<HyperSelectItem<T>> items`: The options in their order.
+- `required T? value`: The chosen value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: The help text under it.
-- `String? errorText`: An error message under the field, which gets a red outline.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `bool required = false`: Whether it has to be filled in.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.

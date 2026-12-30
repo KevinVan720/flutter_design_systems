@@ -14,10 +14,10 @@ A menu is a list of commands or choices that opens from a button.
 
 `ClayMenu(…)`
 
-- `required List<ClayMenuItem> items`: What it holds. `checked` marks the one in force.
-- `required Widget Function(BuildContext, void Function(), bool) builder`: The key that opens it: given the toggle and whether it is open.
-- `String? semanticLabel`: What a screen reader calls the menu.
-- `bool alignEnd = false`: Whether it lines up with the key's end rather than its start.
+- `required List<ClayMenuItem> items`: The items, in order.
+- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the button, with a function that opens and closes the menu and whether it is open.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool alignEnd = false`: Whether the menu is at the end of the button instead of its start.
 
 ## Its pieces
 

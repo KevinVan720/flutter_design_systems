@@ -13,10 +13,10 @@ A date range picker takes a first and a last day.
 
 `BrutalDateRangePicker(…)`
 
-- `required BrutalDateRange? value`: Selected arrival and departure dates.
-- `required ValueChanged<BrutalDateRange>? onChanged`: Receives the chosen interval.
-- `required DateTime firstDate`: First available day.
-- `required DateTime lastDate`: Last available day.
+- `required BrutalDateRange? value`: The range; null for none.
+- `required ValueChanged<BrutalDateRange>? onChanged`: Called with the chosen range; null disables the field.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `String? labelText`: The label above the field.
 - `String? hintText`: The text in the empty field; null uses "Select date" in the user's language.
 - `String? helperText`: The help text below the field.
@@ -25,7 +25,7 @@ A date range picker takes a first and a last day.
 - `Widget? helper`: A help text of your own, instead of `helperText`.
 - `Widget? error`: An error of your own, instead of `errorText`.
 - `DateTime? currentDate`: The day marked as today; null uses the date of the device.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as "Last 7 days", beside the calendar, or above it when there is no room.
 
 ## Its pieces
 

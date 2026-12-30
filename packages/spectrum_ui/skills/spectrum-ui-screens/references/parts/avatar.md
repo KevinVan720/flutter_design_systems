@@ -14,10 +14,10 @@ An avatar stands for a person, with a photo or initials.
 `SpectrumAvatar(…)`
 
 - `Widget? child`: The picture, which fills the circle.
-- `String? initials`: Up to three characters: two initials, or a count such as `+12`.
+- `String? initials`: One or two letters, shown when there is no picture.
 - `SpectrumHue? hue`: The colour behind the `initials`; grey when null.
-- `double size = 24`: The diameter of the avatar.
-- `String? semanticLabel`: The person's name, for a screen reader.
+- `double size = 24`: The width and height.
+- `String? semanticLabel`: The name of the person for a screen reader.
 
 ## Its pieces
 

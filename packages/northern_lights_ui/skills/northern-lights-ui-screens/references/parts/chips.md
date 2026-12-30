@@ -14,13 +14,13 @@ Chips are small labels that each turn a filter on or off.
 
 `AuroraChip(…)`
 
-- `required Widget label`: The text on the chip.
-- `bool selected = false`: Whether the chip is on. A chip that is on lights up.
-- `ValueChanged<bool>? onSelected`: Called with the new value when the chip is pressed.
-- `VoidCallback? onPressed`: Called when the chip is pressed, for a chip that does something instead of being on or off.
-- `VoidCallback? onDeleted`: Shows a cross at the end of the chip. Called when the cross is pressed.
-- `String? deleteLabel`: The name of the cross, for a screen reader. By default "Delete" and the text on the chip.
-- `Widget? icon`: An icon before the text.
+- `required Widget label`: The label.
+- `bool selected = false`: Whether it is on.
+- `ValueChanged<bool>? onSelected`: Called with the new value.
+- `VoidCallback? onPressed`: Called when pressed, for a chip that is a button.
+- `VoidCallback? onDeleted`: Called by its remove button; null shows none.
+- `String? deleteLabel`: The name of the remove button for a screen reader; null is "Delete" in the app's language with the label.
+- `Widget? icon`: The icon before the label.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.

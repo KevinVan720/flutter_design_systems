@@ -13,12 +13,12 @@ An avatar group shows several people in little room.
 
 `CivicAvatarGroup(…)`
 
-- `required List<String> names`: The people, in order; a screen reader reads every name.
-- `Map<String, ImageProvider<Object>> images = const {}`: Pictures by name, where there are any.
-- `int max = 3`: How many avatars show before the rest are counted.
-- `int? total`: How many there are in all, where the list is a part.
+- `required List<String> names`: The names, in order.
+- `Map<String, ImageProvider<Object>> images = const {}`: The pictures by name; a name without one shows its initials.
+- `int max = 3`: How many avatars are shown before "+3".
+- `int? total`: The number of people when it is more than `names`; the number of `names` when null.
 - `double size = 32`: The width and height of an avatar.
-- `String Function(List<String>, int)? othersLabel`: Says the people not shown.
+- `String Function(List<String>, int)? othersLabel`: The name for a screen reader, from the shown names and the number of others; when null, such as "Ana Ruiz, Ben Okafor and 3 others".
 
 Used with it: [`CivicButton`](button.md).
 

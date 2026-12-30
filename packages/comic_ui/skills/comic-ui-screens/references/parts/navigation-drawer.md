@@ -14,9 +14,9 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `ComicNavigationDrawer(…)`
 
-- `required List<ComicNavItem> destinations`: The destinations in reading order.
-- `int selectedIndex = 0`: Zero-based index of the visible page.
-- `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<ComicNavItem> destinations`: The destinations, in order.
+- `int selectedIndex = 0`: The index of the selected destination.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination, in place of its own `onPressed`.
 - `Widget? header`: Something above the destinations, such as the name of the app.
 - `Widget? footer`: Something below the destinations, such as an account.
 - `String? semanticLabel`: The name for a screen reader; "Main" in the app's language when null.

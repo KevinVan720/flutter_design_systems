@@ -8,14 +8,14 @@ The app itself: theme, dark theme, paper, toasts, the page's turn.
 
 - `GlobalKey<NavigatorState>? navigatorKey`
 - `Widget? home`
-- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
+- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The pages by their name.
 - `String? initialRoute`
 - `RouteFactory? onGenerateRoute`
 - `InitialRouteListFactory? onGenerateInitialRoutes`
 - `RouteFactory? onUnknownRoute`
 - `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
 - `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
-- `TransitionBuilder? builder`
+- `TransitionBuilder? builder`: Builds something around every page, inside the theme.
 - `String? title`
 - `GenerateAppTitle? onGenerateTitle`
 - `Color? color`: The app's colour for the system; the accent colour in light mode when null.
@@ -25,10 +25,10 @@ The app itself: theme, dark theme, paper, toasts, the page's turn.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `ComicDensity? density`: The density in both modes; null keeps each theme's own.
 - `Locale? locale`
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own translations, used before those of ui_core and `ComicLocalizations`.
 - `LocaleListResolutionCallback? localeListResolutionCallback`
 - `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
-- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`
+- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app, only American English by default.
 - `bool showPerformanceOverlay = false`: As `WidgetsApp.showPerformanceOverlay`.
 - `bool showSemanticsDebugger = false`: As `WidgetsApp.showSemanticsDebugger`.
 - `bool debugShowCheckedModeBanner = true`
@@ -60,7 +60,7 @@ Pushes a page.
 `ComicPageRoute<T>(…)`
 
 - `required WidgetBuilder builder`: Builds the page.
-- `RouteSettings? settings`
+- `RouteSettings? settings`: The settings for this route.
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
 
 ## `ComicNavItem`
@@ -74,7 +74,7 @@ A place of the app in its shell.
 - `required String short`: A shorter label for the bar at the bottom of a phone.
 - `required Widget icon`: The icon.
 - `Widget? selectedIcon`: The icon while it is selected; `icon` when null.
-- `VoidCallback? onPressed`
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
 - `String? badge`: A number on the icon, or an empty text for a dot; null for none.
 - `String? badgeLabel`: The number for a screen reader, such as "3 new".
 

@@ -12,11 +12,11 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `ClayCalendar(…)`
 
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `required ValueChanged<DateTime>? onDateChanged`: A day chosen; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `required ValueChanged<DateTime>? onDateChanged`: Called with the day the user chose; null disables it.
 - `DateTime? selectedDate`: The chosen day.
-- `DateTime? currentDate`: Today; null: the clock's.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

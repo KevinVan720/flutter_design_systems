@@ -13,10 +13,10 @@ A floating action button stays within reach while the page scrolls.
 
 `StreamlineFloatingActionButton(…)`
 
-- `required Widget icon`: The glyph on the key.
-- `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
-- `String? semanticLabel`: Names the action for a screen reader, when there is no label.
-- `Widget? label`: Words beside the glyph: the extended key.
+- `required Widget icon`: The icon.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `Widget? label`: A label beside the icon, which makes the button wide.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

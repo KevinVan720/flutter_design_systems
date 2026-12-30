@@ -15,9 +15,9 @@ A segmented control is a row of short options, one of which is always on.
 `ComicSegmentedButton<T>(…)`
 
 - `String? semanticLabel`: The name for a screen reader.
-- `required List<ComicButtonSegment<T>> segments`: Available reporting periods in reading order.
-- `T? value`: Period currently selected.
-- `ValueChanged<T>? onChanged`: Receives the chosen period.
+- `required List<ComicButtonSegment<T>> segments`: The buttons, in order.
+- `T? value`: The chosen value.
+- `ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
 - `double rowSegmentWidth = 104`: The width of a button in a row, where there is no width to fill.
 - `EdgeInsetsGeometry? expandedInsets`: The space at the sides when it fills its row, often `EdgeInsets.zero`; when null, it is as wide as its labels.
 

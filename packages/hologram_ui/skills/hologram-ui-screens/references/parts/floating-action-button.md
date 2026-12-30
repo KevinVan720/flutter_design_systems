@@ -13,9 +13,9 @@ A floating action button stays within reach while the page scrolls.
 
 `HologramFloatingButton(…)`
 
-- `required Widget icon`: Its glyph.
-- `required String? semanticLabel`: What a screen reader hears for a glyph alone.
-- `required VoidCallback? onPressed`: Called on a press; null turns it off.
+- `required Widget icon`: The icon.
+- `required String? semanticLabel`: The name for a screen reader, for a button without a label.
+- `required VoidCallback? onPressed`: Called on a tap; null disables the button.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
 `HologramFloatingButton.extended(…)`: A button with an `icon` and a `label`. Also takes `required Widget label`. Without `semanticLabel`.

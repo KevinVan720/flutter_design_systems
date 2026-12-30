@@ -14,9 +14,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `ComicNavigationRail(…)`
 
-- `required List<ComicNavItem> destinations`: The destinations in reading order.
-- `int selectedIndex = 0`: Zero-based index of the visible page.
-- `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<ComicNavItem> destinations`: The destinations, in order.
+- `int selectedIndex = 0`: The index of the selected destination.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination, in place of its own `onPressed`.
 - `Widget? leading`: Something above the destinations, such as a logo.
 - `Widget? trailing`: Something below the destinations.
 - `String? semanticLabel`: The name for a screen reader.

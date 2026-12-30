@@ -14,13 +14,13 @@ A toast says that something is done, and goes away by itself.
 
 `showNeumorphicSnackBar(context, …)` gives `NeumorphicRaised`: Shows a short message at the bottom of the screen: for 4 seconds, or for 10 with an action, or longer with a `duration`.
 
-- `BuildContext context`
-- `required String message`: The confirmation shown after a save.
-- `String? title`: Optional heading for the notice.
+- `BuildContext context`: A context inside the app.
+- `required String message`: The text of the toast.
+- `String? title`: A title above the text.
 - `NeumorphicTone tone = NeumorphicTone.info`
-- `String? actionLabel`: Text for an optional action.
-- `VoidCallback? onAction`: Handles that action.
-- `Duration? duration`: How long a confirmation remains visible.
+- `String? actionLabel`: The label of the button, such as "Undo".
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
 - `double bottom = 0`
 - `String? dismissLabel`
 

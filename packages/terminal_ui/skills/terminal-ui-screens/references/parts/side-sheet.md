@@ -14,9 +14,9 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `TermSideSheet(…)`
 
-- `Widget? title`: Heading inside the terminal panel.
-- `required Widget child`: Contents of the panel.
-- `Widget? footer = const TermCloseHint()`: Keyboard hint along the lower edge.
+- `Widget? title`: Its title.
+- `required Widget child`: Its content, which scrolls.
+- `Widget? footer = const TermCloseHint()`: The text in the bottom of the frame; it says "esc close" in the app's language if you give none.
 
 Used with it: [`TermButton`](button.md).
 

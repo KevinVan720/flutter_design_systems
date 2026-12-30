@@ -1,9 +1,9 @@
 {
   "widget": "KeycapSplitButton",
-  "parameters": {
-    "label": "The main action's label.",
-    "onPressed": "The main action; null turns the main key off (the menu key stays).",
-    "actions": "The menu's actions.",
-    "menuLabel": "What a screen reader calls the menu key."
-  }
+  "parameters": [
+    "label",
+    "onPressed",
+    "actions",
+    "menuLabel"
+  ]
 }

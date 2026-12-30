@@ -15,13 +15,13 @@ A menu is a list of commands or choices that opens from a button.
 `showNeumorphicMenu<T>(context, …)` gives `Future<T?>`: Opens a menu beside `anchor`, in screen coordinates, and completes with the value of the chosen option, or with null if none is chosen.
 
 - `BuildContext context`
-- `required Rect anchor`: Global bounds of the button that opened the menu.
-- `required List<NeumorphicMenuItem<T>> items`: Typed commands with visible names. `selected` marks the one in force.
-- `double? width`: Requested width of the menu.
+- `required Rect anchor`: The place of the button that opens the menu, in screen coordinates.
+- `required List<NeumorphicMenuItem<T>> items`: The options of the menu; `selected` marks the current one.
+- `double? width`: The width of the menu.
 - `bool matchWidth = false`
 - `RawPopoverAlign align = RawPopoverAlign.start`
 - `bool useRootNavigator = true`
-- `String? label`: Accessible name for the menu.
+- `String? label`: The name of the menu for a screen reader.
 - `String? closeLabel`
 - `double? textStart`
 

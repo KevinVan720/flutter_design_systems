@@ -13,19 +13,19 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 
 `WeHeatmap(…)`
 
-- `required List<List<double?>> values`: The values by row, then by column; null where one is missing.
+- `required List<List<double?>> values`: The values, a list for each row; null for a missing one.
 - `required List<String> rowLabels`: The names of the rows.
 - `required List<String> columnLabels`: The names of the columns.
-- `required String semanticLabel`: The chart's name for a screen reader, which then says what the data shows.
-- `double? min`: The value of the faintest green; null, the least of the values.
-- `double? max`: The value of the strongest green; null, the greatest of the values.
-- `double cellHeight = 28`: How high a row is. The columns share the width.
-- `WeChartValueFormat? valueFormat`: How values are written.
-- `WeHeatmapCell? highlighted`: The cell that has the line while none is picked: this hour, today.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `WeChartInteraction interaction = WeChartInteraction.tapAndDrag`: Which touches and clicks pick a cell. A pointer over it and the arrow keys always do.
-- `ValueChanged<WeHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or null when it is let go.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader. Null, not offered.
+- `required String semanticLabel`: The name for a screen reader.
+- `double? min`: The value with the lightest colour; the lowest one when null.
+- `double? max`: The value with the strongest colour; the highest one when null.
+- `double cellHeight = 28`: The height of a row.
+- `WeChartValueFormat? valueFormat`: How a value is written; as a plain number when null.
+- `WeHeatmapCell? highlighted`: The cell with a border while none is picked, such as the current hour.
+- `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `WeChartInteraction interaction = WeChartInteraction.tapAndDrag`: Which gestures pick a cell.
+- `ValueChanged<WeHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, and with null when none is picked.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

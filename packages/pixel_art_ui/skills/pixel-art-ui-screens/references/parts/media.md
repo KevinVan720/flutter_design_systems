@@ -14,10 +14,10 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `PixelMedia(…)`
 
-- `Widget? child`: The picture; the placeholder shows when there is none.
-- `double? aspectRatio`: Its width over its height.
-- `Widget? caption`: A line under the picture.
-- `PixelIconData placeholderIcon = PixelIcons.file`: The glyph on the placeholder.
+- `Widget? child`: The picture; null while there is none.
+- `double? aspectRatio`: The width divided by the height; that of the picture when null.
+- `Widget? caption`: A text under the picture.
+- `PixelIconData placeholderIcon = PixelIcons.file`: The icon while there is no picture.
 - `String? semanticLabel`: What the picture shows, for a screen reader.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelIconData`](drawn-in-pixels.md), [`PixelSlider`](slider.md).

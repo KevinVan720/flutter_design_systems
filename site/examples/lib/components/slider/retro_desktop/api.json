@@ -1,11 +1,11 @@
 {
   "widget": "RetroDesktopSlider",
-  "parameters": {
-    "value": "Current volume on the track.",
-    "max": "Highest volume the thumb can reach.",
-    "divisions": "Number of equal intervals on the track.",
-    "label": "Names the volume control.",
-    "valueLabel": "Formats the value as shown and as spoken.",
-    "onChanged": "Receives the new volume."
-  }
+  "parameters": [
+    "value",
+    "max",
+    "divisions",
+    "label",
+    "valueLabel",
+    "onChanged"
+  ]
 }

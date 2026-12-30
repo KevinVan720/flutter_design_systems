@@ -14,17 +14,17 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `CarbonRadioGroup<T>(…)`
 
-- `required List<T> options`: The options, in order.
-- `required T? groupValue`: The chosen one, or null.
-- `required String Function(T) labelOf`: Each option's label.
-- `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the group off.
-- `bool Function(T)? isEnabled`: Whether one option can be chosen; all can when null.
-- `Axis direction = Axis.vertical`: Down the page or along a row.
-- `String? semanticLabel`: What a screen reader calls the group.
-- `Widget? Function(T)? secondaryOf`: What shows after an option's label, as `RadioListTile.secondary` does (a palette's `CarbonPaletteSwatch`); null, or a null return, shows nothing. It only shows: a screen reader hears the text.
-- `String? legendText`: What the group is, over it (Carbon's `legendText`), 8 over the radios.
-- `String? helperText`: Help 6 under it.
-- `String? errorText`: What is wrong, 6 under it in `text-error`, in place of `helperText`.
+- `required List<T> options`: The options.
+- `required T? groupValue`: The chosen option; null when there is none.
+- `required String Function(T) labelOf`: The label of an option.
+- `required ValueChanged<T>? onChanged`: Called with the option that is chosen; null disables all of them.
+- `bool Function(T)? isEnabled`: Whether an option can be used; null for all of them.
+- `Axis direction = Axis.vertical`: Whether the radios stand below each other or in a row, which continues on the next line when it is full.
+- `String? semanticLabel`: The name for a screen reader, when there is no `legendText`.
+- `Widget? Function(T)? secondaryOf`: Something after the label of an option, such as a `CarbonPaletteSwatch`; null for none.
+- `String? legendText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 
 ## Choose a delivery method
 

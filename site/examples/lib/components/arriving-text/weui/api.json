@@ -1,9 +1,9 @@
 {
   "widget": "WeArrivingText",
-  "parameters": {
-    "done": "Whether nothing more will come.",
-    "isNew": "Whether the words it starts with come in as well: the next paragraph of a text that is still being written.",
-    "textStyle": "The text's own style, over the `DefaultTextStyle`."
-  },
+  "parameters": [
+    "done",
+    "isNew",
+    "textStyle"
+  ],
   "keyboardNote": "New words fade in where they stand."
 }

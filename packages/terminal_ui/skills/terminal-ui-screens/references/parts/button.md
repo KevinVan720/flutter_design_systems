@@ -14,10 +14,10 @@ A button runs an action on the current screen.
 
 `TermButton(…)`
 
-- `required Widget label`: Text shown on the action.
-- `VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `SingleActivator? shortcut`: Prints the keyboard hint beside the label.
-- `bool isDestructiveAction = false`: Uses the destructive colour.
+- `required Widget label`: Its label.
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
+- `SingleActivator? shortcut`: A shortcut that is shown after the button.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

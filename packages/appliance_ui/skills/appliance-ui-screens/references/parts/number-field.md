@@ -14,12 +14,12 @@ A number field takes a number, typed or changed in steps.
 
 `ApplianceStepper(…)`
 
-- `required int value`: Current number of copies.
-- `required ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
-- `int min = 0`: Smallest quantity allowed.
-- `int max = 99`: Largest quantity allowed.
+- `required int value`: The number.
+- `required ValueChanged<int>? onChanged`: Called with the new number; null disables it.
+- `int min = 0`: The least number.
+- `int max = 99`: The largest number.
 - `int step = 1`: How much a button changes it.
-- `String? semanticLabel`: Identifies the quantity being adjusted.
+- `String? semanticLabel`: The name for a screen reader, as what the number counts.
 - `String? decreaseLabel`: The name of the button for less, for a screen reader, which reads `semanticLabel` after it; null reads `semanticLabel` with the step, as "Quantity −1".
 - `String? increaseLabel`: The name of the button for more, for a screen reader, which reads `semanticLabel` after it; null reads `semanticLabel` with the step, as "Quantity +1".
 - `String Function(int)? valueText`: Writes the number, as "45 min"; null writes it in the user's language.

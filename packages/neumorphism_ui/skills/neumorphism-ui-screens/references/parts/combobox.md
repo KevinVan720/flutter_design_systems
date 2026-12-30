@@ -14,13 +14,13 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `NeumorphicCombobox<T>(…)`
 
-- `required List<T> options`: The three city suggestions.
+- `required List<T> options`: The options.
 - `RawOptionSearch<T>? search`: Finds the options for what is typed, in place of `options`, such as on a server.
 - `Duration? debounceDuration`: How long to wait after typing before `search` is called; null doesn't wait.
-- `String? labelText`: Names the field.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `T? value`: The chosen option.
-- `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
+- `ValueChanged<T>? onSelected`: Called with the option the user chose.
 - `String Function(T)? displayStringForOption`: The text of an option; null uses its `toString`.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.
 - `bool requireSelection = false`: Whether it can only hold an option, and not other text.

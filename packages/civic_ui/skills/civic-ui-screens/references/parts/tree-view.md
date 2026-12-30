@@ -14,11 +14,11 @@ A tree view shows items within items, which open and close in place.
 
 `CivicTree<T>(…)`
 
-- `required RawTreeController<T> controller`: Holds the branches, which are open and which is chosen.
-- `required String Function(T) labelOf`: Says each branch.
-- `Widget? Function(T)? iconOf`: An icon before each branch’s label.
-- `ValueChanged<T>? onActivate`: Receives the branch opened with Enter or a press.
-- `String? semanticLabel`: Names the tree for a screen reader.
+- `required RawTreeController<T> controller`: The items, and which of them are open and selected.
+- `required String Function(T) labelOf`: The label of an item.
+- `Widget? Function(T)? iconOf`: The icon of an item; null for none.
+- `ValueChanged<T>? onActivate`: Called when an item without items inside it is pressed.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 

@@ -13,11 +13,11 @@ A command palette finds a command by its name and runs it.
 
 `CyberdeckCommandPalette(…)`
 
-- `required List<RawCommand> commands`: Searchable commands.
-- `ValueChanged<RawCommand>? onSelected`: Called when a command is selected.
-- `String? hintText`: Search input placeholder.
-- `double maxHeight = 320`: Maximum list height.
-- `bool autofocus = false`: Whether the search box takes focus immediately.
+- `required List<RawCommand> commands`: The actions.
+- `ValueChanged<RawCommand>? onSelected`: Called with the action that is chosen.
+- `String? hintText`: Shown while the field is empty; null takes `RawWidgetsLocalizations.searchFieldLabel`, in the app's language.
+- `double maxHeight = 320`: The largest height of the list.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Widget? empty`: What is shown when nothing is found; null takes `RawWidgetsLocalizations.noResultsLabel`, in the app's language.
 
 Used with it: [`CyberdeckButton`](button.md).

@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `TermNavigationBar(…)`
 
-- `required List<TermNavigationDestination> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<TermNavigationDestination> destinations`: The pages.
+- `required int selectedIndex`: The open page.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the page that is pressed.
 
 Used with it: [`TermNavigationDestination`](screen.md).
 

@@ -13,12 +13,12 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `LedgerSideSheet.show<T>(context, …)` gives `Future<T?>`: Opens a sheet over the whole app.
 
-- `BuildContext context`
-- `required String title`: Heading at the top of the panel.
-- `required WidgetBuilder builder`: Builds the content inside the sheet.
-- `List<Widget> Function(BuildContext)? foot`
-- `RawSheetEdge edge = RawSheetEdge.end`: Places the panel at the reading start or end.
-- `double width = 400`: Requested width of the open panel.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required String title`: Its title.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `List<Widget> Function(BuildContext)? foot`: The buttons at the bottom; two share the width.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `double width = 400`: The width of the sheet.
 
 Used with it: [`LedgerButton`](button.md).
 

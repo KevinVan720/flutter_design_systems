@@ -14,7 +14,7 @@ A tag is a word or two that says what state or kind an item is.
 
 `NeumorphicTag(…)`
 
-- `required Widget label`: The text to display.
+- `required Widget label`: The text, usually a `Text`.
 
 Used with it: [`NeumorphicButton`](button.md).
 

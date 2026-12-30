@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `StudioSectionHeader(text, …)`
 
-- `Widget text`: Supplies the displayed text.
-- `Widget? trailing`: An action at its end ("See all").
+- `Widget text`: The name of the section, as "Audio quality".
+- `Widget? trailing`: A widget at the end, as a button "See all".
 
 Used with it: [`StudioButton`](button.md).
 

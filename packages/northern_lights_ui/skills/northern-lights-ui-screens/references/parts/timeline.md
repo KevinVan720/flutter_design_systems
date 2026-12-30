@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `AuroraTimeline(…)`
 
-- `required List<AuroraTimelineEntry> entries`: The events, from the top down. Each `AuroraTimelineEntry` has a title, and can have a time, details, a status, and a mark of its own such as `AuroraWorkMark`.
+- `required List<AuroraTimelineEntry> entries`: The events, from the top.
 
 ## Its pieces
 

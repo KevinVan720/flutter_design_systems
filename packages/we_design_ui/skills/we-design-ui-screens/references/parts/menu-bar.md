@@ -14,8 +14,8 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `WeMenuBar(…)`
 
-- `required List<RawMenuEntry> menus`: The menus, each an entry with entries of its own.
-- `String? semanticLabel`: The bar's name for a screen reader.
+- `required List<RawMenuEntry> menus`: The menus, in order.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Run an editing command
 

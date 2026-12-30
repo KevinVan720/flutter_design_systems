@@ -14,12 +14,12 @@ Tabs switch between the sections of one page.
 
 `RetroDesktopTabBar(…)`
 
-- `required List<Widget> tabs`: Section names in reading order.
-- `Widget? child`: Content in the panel joined to the open folder tab.
-- `int selectedIndex = 0`: Index of the visible section.
-- `ValueChanged<int>? onChanged`: Receives the chosen index.
-- `String? semanticLabel`: Accessible name for the strip.
-- `List<String?> counts = const []`: Optional figures beside the labels.
+- `required List<Widget> tabs`: The labels of the tabs.
+- `Widget? child`: What the open tab shows.
+- `int selectedIndex = 0`: The open tab.
+- `ValueChanged<int>? onChanged`: Called with the new value; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
+- `List<String?> counts = const []`: The number after each tab; null for none.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

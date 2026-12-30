@@ -13,11 +13,11 @@ A data table is a table whose rows people can sort.
 
 `KeycapDataTable<R>(…)`
 
-- `required RawDataTableController<R> controller`: The columns, rows, sort and selection.
-- `required String Function(R, RawDataColumn<R>) cellText`: A cell's text.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `bool selectable = true`: Whether rows can be chosen.
-- `ValueChanged<R>? onActivate`: Opens a row.
+- `required RawDataTableController<R> controller`: The rows and columns, with their sorting, selection and page.
+- `required String Function(R, RawDataColumn<R>) cellText`: Returns the text of a cell.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds more content for a row, which an arrow at its start opens below it.
+- `bool selectable = true`: Whether rows can be selected.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
 - `String Function(R)? rowLabel`: Returns the name of a row, for a screen reader on its checkbox.
 
 Used with it: [`KeycapPagination`](pagination.md).

@@ -13,12 +13,12 @@ An icon button is a button with a symbol in place of words.
 
 `CivicIconButton(…)`
 
-- `required Widget icon`: Plus symbol for extending the loan.
-- `required String semanticLabel`: Accessible name for the icon-only action.
-- `required VoidCallback? onPressed`: Adds one day to the current loan period.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
-- `WidgetStatesController? statesController`
+- `required Widget icon`: The icon.
+- `required String semanticLabel`: The name for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `WidgetStatesController? statesController`: The states it shows, such as `WidgetState.focused`; null creates a controller.
 - `String? tooltip`: A text beside it while it is hovered, has the focus or is held; null shows none.
 - `bool? isSelected`: Whether it is on; null for a button that isn't switched on and off.
 - `String? semanticValue`: A value that a screen reader says after the name, such as "3 new" for a counter.

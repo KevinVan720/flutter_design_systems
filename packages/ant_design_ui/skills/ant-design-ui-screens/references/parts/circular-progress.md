@@ -14,11 +14,11 @@ Circular progress shows in a small space that a task is running.
 
 `AntSpin(…)`
 
-- `AntSize size = AntSize.middle`: How large it is: 14, 20 or 32.
-- `bool spinning = true`: Whether it shows, for one over a `child`.
-- `Widget? description`: Words under it.
-- `String? semanticLabel`: What a screen reader calls it; the localized "Loading" when null.
-- `Widget? child`: What waits.
+- `AntSize size = AntSize.middle`: The size: 14, 20 or 32; on a phone 20, 32 or 48.
+- `bool spinning = true`: Whether it is shown.
+- `Widget? description`: A text below it.
+- `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
+- `Widget? child`: What is loading.
 
 ## Its pieces
 

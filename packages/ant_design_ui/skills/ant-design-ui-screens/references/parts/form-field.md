@@ -15,10 +15,10 @@ A form field puts a label, a hint and an error message around one input.
 
 - `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Its name, over it.
+- `String? labelText`: The label.
 - `String? hintText`: Shown while it is empty.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `Widget? prefix`: What is before the text, such as an icon or a currency.
 - `Widget? suffix`: What is after the text, such as a unit, an icon or an `AntButton`.
@@ -26,7 +26,7 @@ A form field puts a label, a hint and an error message around one input.
 - `bool showCount = false`: Whether it shows the number of characters, and `maxLength` if it is set.
 - `AntSize? size`: The size on a desktop; when null, that of its form, or `AntSize.middle` without one.
 - `AntFieldVariant? variant`: How the field looks; when null, as in its form.
-- `ValueChanged<String>? onChanged`: Called with the text at each change.
+- `ValueChanged<String>? onChanged`: Called with the text when it changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `VoidCallback? onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard.
 - `TextInputType? keyboardType`: The type of the on-screen keyboard, such as one for numbers.
@@ -47,7 +47,7 @@ A form field puts a label, a hint and an error message around one input.
 - `FormFieldValidator<String>? validator`: Checks the text in a Flutter `Form` and returns the error, or null when it is good.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
 - `AutovalidateMode? autovalidateMode`: When `validator` checks the text without being asked.
-- `bool required = false`: Whether it has to be filled in.
+- `bool required = false`: Whether it must be filled in.
 
 ## Its pieces
 

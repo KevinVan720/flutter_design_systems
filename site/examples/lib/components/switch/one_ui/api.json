@@ -1,10 +1,10 @@
 {
   "widget": "OneSwitch",
-  "parameters": {
-    "value": "Whether the switch is on.",
-    "onChanged": "Called with the new value. Null disables the switch.",
-    "label": "The text beside the switch. Pressing it turns the switch as well.",
-    "semanticLabel": "The name of the switch for a screen reader, when there is no label."
-  },
+  "parameters": [
+    "value",
+    "onChanged",
+    "label",
+    "semanticLabel"
+  ],
   "keyboardNote": "A switch that is on has the accent. A finger can also drag the knob."
 }

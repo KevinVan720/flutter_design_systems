@@ -14,10 +14,10 @@ A grouped list puts rows that belong together under one name.
 
 `PolariscopeListGroup(…)`
 
-- `required List<Widget> children`: The rows, usually `PolariscopeListTile`s.
-- `String? header`: The section's name, above the plate.
-- `String? footer`: A note under the plate.
-- `double dividerIndent = 16`: How far in from the start the hairlines between rows begin.
+- `required List<Widget> children`: The rows, usually each a `PolariscopeListTile`.
+- `String? header`: The title above the rows.
+- `String? footer`: A small text below the rows.
+- `double dividerIndent = 16`: The space before and after the lines between the rows.
 
 Used with it: [`PolariscopeListTile`](list-row.md).
 

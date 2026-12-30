@@ -1,7 +1,7 @@
 {
   "widget": "ClayCommandPalette",
-  "parameters": {
-    "commands": "The commands it searches.",
-    "hintText": "What the empty field says; null: \"Search\"."
-  }
+  "parameters": [
+    "commands",
+    "hintText"
+  ]
 }

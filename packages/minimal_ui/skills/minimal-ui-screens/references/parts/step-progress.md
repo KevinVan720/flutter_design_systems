@@ -14,8 +14,8 @@ Step progress shows the steps of a task and which one people are at.
 
 `MinimalStepProgress(…)`
 
-- `required List<String> steps`: Step labels in the order they are completed.
-- `required int current`: Zero-based index of the current step.
+- `required List<String> steps`: The names of the steps.
+- `required int current`: The index of the current step; the length of `steps` when all are done.
 - `ValueChanged<int>? onStepPressed`: Called with the index of a finished step that is pressed, to go back to it; null for steps that can't be pressed.
 - `Widget Function(BuildContext, int)? labelBuilder`: Builds something in place of a step's name.
 

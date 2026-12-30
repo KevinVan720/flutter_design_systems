@@ -13,15 +13,15 @@ An area chart is a line chart with the space below the line filled.
 
 `LacquerAreaChart(…)`
 
-- `required List<RawChartSeries> series`: Series to plot.
-- `required String semanticLabel`: Screen-reader summary label.
-- `LacquerChartXAxis xAxis = RawChartXAxis.linear`: The labels along the horizontal axis.
-- `List<String>? categories`: Optional category labels along the x-axis.
-- `String Function(double)? formatX`: Writes a point’s horizontal value for its readout.
-- `String Function(double)? formatY`: Writes a point’s value for its readout and the axis.
-- `double height = 220`: Chart canvas height in logical pixels.
-- `String? semanticSummary`: What a screen reader hears of the whole chart; null, a summary from the data.
-- `ValueChanged<LacquerChartPointRef?>? onActivePointChanged`: Called with the point a pointer, a finger or the arrow keys pick; null when none.
+- `required List<RawChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
+- `LacquerChartXAxis xAxis = RawChartXAxis.linear`: What the x values are.
+- `List<String>? categories`: The names of the whole x values, such as days or months.
+- `String Function(double)? formatX`: Writes a value of x; when null, a number or a date in the app's language.
+- `String Function(double)? formatY`: Writes a value of y; when null, a number in the app's language.
+- `double height = 220`: Its height.
+- `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `ValueChanged<LacquerChartPointRef?>? onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 

@@ -14,13 +14,13 @@ A button runs an action on the current screen.
 
 `StudioButton(label, …)`
 
-- `Widget label`: Legend on the key.
-- `required VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `Widget? icon`: Adds an icon beside the legend.
-- `bool isDestructiveAction = false`: Applies the destructive action treatment.
-- `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
-- `bool autofocus = false`: Requests keyboard focus when the control first appears.
-- `VoidCallback? onLongPress`: Optional alternate action for a held press.
+- `Widget label`: The label, in one line.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether the action destroys something, as deleting; the button is then in the danger colour.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `VoidCallback? onLongPress`: Called on a long press.
 
 `StudioButton.lit(…)`: A button for the main action of a page: dark grey, with a light and its label in the accent colour.
 

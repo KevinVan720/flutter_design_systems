@@ -14,10 +14,10 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `Fluent2RadioGroup<T>(…)`
 
-- `required List<Fluent2Radio<T>> options`: Pickup and Courier in reading order.
-- `required T? value`: The single chosen delivery method.
-- `required ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
-- `Widget? label`: Names the choice the group represents.
+- `required List<Fluent2Radio<T>> options`: The options, in order.
+- `required T? value`: The value of the selected option; null when none is.
+- `required ValueChanged<T>? onChanged`: Called with the value of the selected option; null disables the group.
+- `Widget? label`: The label above the options; when null, the one of the form field around it.
 - `Fluent2RadioLayout layout = Fluent2RadioLayout.vertical`: How the options are laid out.
 - `bool invalid = false`: Whether the circles are red for an error.
 

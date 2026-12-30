@@ -14,10 +14,10 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 
 `Fluent2AnimatedRows<T>(…)`
 
-- `required List<T> items`: The rows as they are now, in order.
-- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds a row.
-- `Object? Function(T)? keyOf`: What tells one row from another, when the items themselves do not.
-- `double spacing = 0`: Space between rows.
+- `required List<T> items`: The items, in order.
+- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds the row of an item.
+- `Object? Function(T)? keyOf`: Returns what identifies an item from one list to the next; the item itself when null.
+- `double spacing = 0`: The space between two rows.
 
 ## Its pieces
 

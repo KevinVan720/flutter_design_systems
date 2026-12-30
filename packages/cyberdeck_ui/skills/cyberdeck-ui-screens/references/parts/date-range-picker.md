@@ -13,14 +13,14 @@ A date range picker takes a first and a last day.
 
 `CyberdeckDateRangePicker(…)`
 
-- `required RawDateRange? value`: Selected range, or null.
-- `required ValueChanged<RawDateRange?>? onChanged`: Called when the range changes; null disables the field.
-- `required DateTime firstDate`: Earliest selectable date.
-- `required DateTime lastDate`: Latest selectable date.
+- `required RawDateRange? value`: The chosen range; null for none.
+- `required ValueChanged<RawDateRange?>? onChanged`: Called with the new range; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `DateTime? currentDate`: The day that is marked as today; null takes the device's.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `String? labelText`: Optional label above the field.
-- `String? hintText`: Placeholder text when `value` is null.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days".
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while there is no `value`.
 - `Widget? label`: A widget above it, in place of `labelText`.
 - `Widget? hint`: A widget that is shown while there is no `value`, in place of `hintText`.
 - `String? errorText`: The error text under it.

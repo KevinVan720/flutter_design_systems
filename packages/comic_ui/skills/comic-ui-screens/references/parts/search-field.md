@@ -14,9 +14,9 @@ A search field narrows a list to what matches the words typed into it.
 
 `ComicSearchField(…)`
 
-- `required String hintText`: Prompt shown before a query is entered.
+- `required String hintText`: Shown while it is empty.
 - `TextEditingController? controller`: The text; null creates a controller.
-- `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for search on an on-screen keyboard.
 - `String? clearLabel`: The clear button's name for a screen reader; one in the app's language when null.
 - `String? name`: The name for a screen reader, when `hintText` doesn't say enough.

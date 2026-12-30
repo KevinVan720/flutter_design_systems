@@ -14,12 +14,12 @@ A banner is a message in the page that stays while it matters.
 
 `PixelBanner(…)`
 
-- `required Widget message`: The text under it.
-- `Widget? title`: Its headline.
-- `PixelTone tone = PixelTone.info`: What kind of news it is: info, success, warning or danger.
-- `PixelIconData? icon`: A glyph in place of the tone's own.
-- `List<Widget> actions = const []`: Keys under the message.
-- `VoidCallback? onDismiss`: Shows a close key and is called on its press.
+- `required Widget message`: The text.
+- `Widget? title`: The title.
+- `PixelTone tone = PixelTone.info`: What it means, which gives it its colour and its icon.
+- `PixelIconData? icon`: The icon; the tone's when null.
+- `List<Widget> actions = const []`: Buttons at the end, or below the text when there is little space.
+- `VoidCallback? onDismiss`: Called when its close button is pressed; null shows no button.
 
 ## Its pieces
 

@@ -14,10 +14,10 @@ Circular progress shows in a small space that a task is running.
 
 `ApplianceProgressRing(…)`
 
-- `double? value`: Sets determinate progress when a fraction is known.
-- `String? semanticLabel`: Names the operation while it is running.
-- `double size = 32`: Sets the spinner size.
-- `double stroke = 4`: Sets the ring’s stroke width.
+- `double? value`: How far it is, from 0 to 1; null when that isn't known.
+- `String? semanticLabel`: The name for a screen reader, as what is going on.
+- `double size = 32`: The diameter.
+- `double stroke = 4`: The width of the line.
 
 Used with it: [`ApplianceButton`](button.md).
 

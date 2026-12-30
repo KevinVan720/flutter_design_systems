@@ -14,10 +14,10 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `Fluent2ToolbarToggleGroup<T>(…)`
 
-- `required List<Fluent2ToolbarToggle<T>> toggles`: List and Grid, in reading order.
-- `required Set<T> selected`: Current layout.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
-- `required String semanticLabel`: Names the group.
+- `required List<Fluent2ToolbarToggle<T>> toggles`: The toggles, in order.
+- `required Set<T> selected`: The values of the selected toggles.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new selection; null disables the group.
+- `required String semanticLabel`: The name for a screen reader.
 - `bool multiSelectionEnabled = false`: Whether several can be selected at once.
 - `bool emptySelectionAllowed = false`: Whether the selected one can be turned off again, when only one can be selected.
 - `bool vertical = false`: Whether they are one below the other.

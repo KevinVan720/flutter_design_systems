@@ -14,9 +14,9 @@ A segmented control is a row of short options, one of which is always on.
 
 `FrostedSegmentedButton<T>(…)`
 
-- `required List<FrostedButtonSegment<T>> segments`: Available reporting periods in reading order.
-- `required T value`: Period currently selected.
-- `required ValueChanged<T>? onChanged`: Receives the chosen period.
+- `required List<FrostedButtonSegment<T>> segments`: The segments.
+- `required T value`: The value of the selected segment.
+- `required ValueChanged<T>? onChanged`: Called with the value of the pressed segment; null disables it.
 - `required String label`: Its name for a screen reader, shown above it with `labelled`.
 - `bool fill = false`: Whether it is as wide as the space, as a field of a form, and the segments share the width.
 - `bool labelled = false`: Whether `label` is shown above it.

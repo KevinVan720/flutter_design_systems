@@ -14,23 +14,23 @@ A multi-select is a field that holds several answers from a list.
 
 `NothingTagInput<T>(…)`
 
-- `required List<T> values`: The chosen tags.
-- `required ValueChanged<List<T>> onChanged`: Called with the new list of tags.
-- `Iterable<T> options = const []`: The suggestions. Typing filters them.
-- `FutureOr<Iterable<T>> Function(String)? search`: Finds the suggestions for the typed text itself, for example on a server. The list says while they load, and offers "Try again" if they do not come.
-- `Duration? debounceDuration`: How long typing pauses before `search` runs. By default it runs at every letter.
-- `String Function(T) displayStringForOption = _words`: The text of a tag.
-- `T? Function(String)? onCreate`: Makes a tag from the typed text. Without it only `options` can be chosen.
-- `int? maxTags`: The largest number of tags.
-- `List<String> separators = const [',']`: Characters that finish a tag when typed, such as a comma.
-- `TextEditingController? controller`: The controller of the text. By default the field has its own.
-- `FocusNode? focusNode`: The focus node of the field.
-- `String? labelText`: The label above the field.
-- `String? hintText`: The hint in an empty field.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The edge turns red.
+- `required List<T> values`: The values.
+- `required ValueChanged<List<T>> onChanged`: Called with the new values when a tag is added or removed.
+- `Iterable<T> options = const []`: The options that typing finds.
+- `FutureOr<Iterable<T>> Function(String)? search`: Finds the options for what is typed, such as on a server, in place of `options`.
+- `Duration? debounceDuration`: How long to wait after the last letter before `search` is called; null calls it at every letter.
+- `String Function(T) displayStringForOption = _words`: The text of a value.
+- `T? Function(String)? onCreate`: Makes a value from what was typed, or returns null if it can't be one.
+- `int? maxTags`: The greatest number of tags; null for no limit.
+- `List<String> separators = const [',']`: The characters that end a tag, besides Enter.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `bool required = false`: Whether it has to be filled in.
-- `bool enabled = true`: Whether the field can be used.
+- `bool enabled = true`: Whether it can be used.
 - `NothingStyle? tagStyle`: The style of the tags, over `NothingThemeData.chipStyle`: the background and the text.
 - `NothingStyle? menuStyle`: The style of the list, over `NothingThemeData.menuStyle`.
 

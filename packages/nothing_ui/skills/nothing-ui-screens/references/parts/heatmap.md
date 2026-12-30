@@ -13,19 +13,19 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 
 `NothingHeatmap(…)`
 
-- `required List<List<double?>> values`: The values, one list for each row. Null marks a missing value.
-- `required List<String> rowLabels`: The labels of the rows.
-- `required List<String> columnLabels`: The labels of the columns.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `double? min`: The low end of the scale. By default the smallest value.
-- `double? max`: The high end of the scale. By default the largest value.
-- `double cellHeight = 28`: How high a row is. The columns share the width.
-- `NothingChartValueFormat? valueFormat`: How the value of the picked cell is written.
-- `NothingHeatmapCell? highlighted`: The cell with a ring while no other is picked, for example the current hour.
-- `String? semanticSummary`: What a screen reader reads for the whole chart.
-- `NothingChartInteraction interaction = NothingChartInteraction.tapAndDrag`: Which presses pick a cell. A pointer over a cell and the arrow keys always do.
+- `required List<List<double?>> values`: The values by row and then by column; null for a missing one.
+- `required List<String> rowLabels`: The names of the rows.
+- `required List<String> columnLabels`: The names of the columns.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `double? min`: The value of the faintest colour; null takes the lowest one.
+- `double? max`: The value of the strongest colour; null takes the highest one.
+- `double cellHeight = 28`: The height of a row.
+- `NothingChartValueFormat? valueFormat`: How the values are written.
+- `NothingHeatmapCell? highlighted`: The cell that has a ring while no other is chosen, such as today.
+- `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
+- `NothingChartInteraction interaction = NothingChartInteraction.tapAndDrag`: Which touches and clicks choose a cell.
 - `ValueChanged<NothingHeatmapCell?>? onActiveCellChanged`: Called with the chosen cell, or null when none is chosen any more.
-- `VoidCallback? onShowTable`: Called when a screen reader asks for the data as a table.
+- `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

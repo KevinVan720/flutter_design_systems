@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `KeycapBreadcrumb(…)`
 
-- `required List<KeycapCrumb> crumbs`: The pages, first to current.
+- `required List<KeycapCrumb> crumbs`: The pages, from the first to this one.
 - `String? semanticLabel`: The name for a screen reader; null uses a text in the user's language.
 
 ## Its pieces

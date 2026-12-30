@@ -14,13 +14,13 @@ A number field takes a number, typed or changed in steps.
 
 `RetroDesktopNumberField(…)`
 
-- `required int value`: Current number of copies.
-- `ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
-- `int min = 0`: Smallest quantity allowed.
-- `int max = 100`: Largest quantity allowed.
+- `required int value`: The number.
+- `ValueChanged<int>? onChanged`: Called with the new value; null disables it.
+- `int min = 0`: The least number.
+- `int max = 100`: The greatest number.
 - `int step = 1`: How much a button changes it.
 - `String unit = ''`: The unit after the number.
-- `String? labelText`: Identifies the quantity being adjusted.
+- `String? labelText`: The label above it.
 - `String? helperText`: The help text under it.
 - `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.

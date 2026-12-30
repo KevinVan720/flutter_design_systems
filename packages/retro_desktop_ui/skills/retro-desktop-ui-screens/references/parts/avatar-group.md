@@ -13,8 +13,8 @@ An avatar group shows several people in little room.
 
 `RetroDesktopAvatarGroup(…)`
 
-- `required List<RetroDesktopAvatar> children`: The child widgets in reading order.
-- `double spacing = 4`: Space between adjacent items in logical pixels.
+- `required List<RetroDesktopAvatar> children`: The pictures.
+- `double spacing = 4`: The space between them.
 
 Used with it: [`RetroDesktopAvatar`](avatar.md), [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

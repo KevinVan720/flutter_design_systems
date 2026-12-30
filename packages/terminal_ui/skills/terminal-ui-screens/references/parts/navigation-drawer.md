@@ -15,9 +15,9 @@ A navigation drawer lists the places of an app at the side, with room for full n
 `TermSideBar(…)`
 
 - `Widget? title`: The title in the frame.
-- `required List<TermNavigationDestination> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<TermNavigationDestination> destinations`: The pages.
+- `required int selectedIndex`: The open page.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the page that is pressed.
 - `List<Widget> children = const []`: What is below the pages, such as a list of projects.
 
 Used with it: [`TermNavigationDestination`](screen.md).

@@ -13,8 +13,8 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `ApplianceTooltip(…)`
 
-- `required String message`: Hint for the button in its current state.
-- `required Widget child`: The control that owns the hint.
+- `required String message`: The text.
+- `required Widget child`: The widget that it is about.
 
 Used with it: [`ApplianceButton`](button.md).
 

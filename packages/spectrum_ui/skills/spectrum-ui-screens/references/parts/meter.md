@@ -13,18 +13,18 @@ A meter shows how much of a limited amount is in use.
 
 `SpectrumMeter(…)`
 
-- `required double value`: The current amount.
-- `double min = 0`: The low end of the scale.
-- `double max = 1`: The high end of the scale.
-- `double? low`: Amounts below this count as low.
-- `double? high`: Amounts above this count as high.
-- `double? optimum`: The best amount. Further from it the bar turns amber, then red.
-- `String? labelText`: What is measured, above the bar.
-- `String? valueText`: The amount in words, at the end of the line above the bar.
-- `SpectrumTone tone = SpectrumTone.informative`: The colour of the bar where `low`, `high` and `optimum` do not set it.
+- `required double value`: The value; outside `min` and `max` it is shown at the end.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `double? low`: Below this the value is low; null for no such limit.
+- `double? high`: Above this the value is high; null for no such limit.
+- `double? optimum`: The best value.
+- `String? labelText`: The label.
+- `String? valueText`: The value as text, shown beside the label; a percentage when null.
+- `SpectrumTone tone = SpectrumTone.informative`: The kind of a good value, which sets its colour.
 - `SpectrumSize size = SpectrumSize.m`: How thick the bar and how large the text is.
 - `SpectrumStaticColor? staticColor`: White or black, for a meter on a picture or a coloured background.
-- `String? semanticLabel`: What is measured, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 
 `SpectrumMeter.parts(…)`: A meter for several `parts` of a whole, such as what fills a disk. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `valueText`, `tone`, `staticColor`.
 

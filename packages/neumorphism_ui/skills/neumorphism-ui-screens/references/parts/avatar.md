@@ -13,11 +13,11 @@ An avatar stands for a person, with a photo or initials.
 
 `NeumorphicAvatar(initials, …)`
 
-- `String initials`: The initials shown when no usable image is available.
-- `ImageProvider<Object>? image`: Supplies the photo when one is available. The component uses its fallback otherwise.
-- `double size = 40`: The avatar diameter in logical pixels.
-- `bool selected = false`: Whether this item is selected.
-- `String? name`: Names the person and supplies the fallback initials where supported.
+- `String initials`: The initials, shown without an image or if it can't be loaded.
+- `ImageProvider<Object>? image`: The picture; null shows the initials.
+- `double size = 40`: The width and height.
+- `bool selected = false`: Whether it is selected.
+- `String? name`: The name for a screen reader; null reads the initials.
 
 Used with it: [`NeumorphicButton`](button.md).
 

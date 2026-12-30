@@ -13,9 +13,9 @@ An avatar stands for a person, with a photo or initials.
 
 `CivicAvatar(…)`
 
-- `required String name`: The person’s name; their initials show for a picture and a screen reader reads it.
-- `ImageProvider<Object>? image`: Their picture, where there is one.
-- `double size = 40`: The avatar’s width and height.
+- `required String name`: The name, also for a screen reader.
+- `ImageProvider<Object>? image`: The picture; the initials are shown when it is null, loading or can't be loaded.
+- `double size = 40`: The width and height.
 
 Used with it: [`CivicButton`](button.md).
 

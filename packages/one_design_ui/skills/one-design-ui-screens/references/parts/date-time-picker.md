@@ -13,20 +13,20 @@ A date-time picker takes a day and a time as one answer.
 
 `OneDateTimePicker(…)`
 
-- `required DateTime? value`: The chosen date and time.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the chosen date and time, or null when they are cleared. Null disables the field.
-- `required DateTime firstDate`: The earliest day that can be chosen.
-- `required DateTime lastDate`: The latest day that can be chosen.
-- `String? labelText`: The label above the field.
-- `String? hintText`: The hint shown until a date and time are chosen.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The line under the field turns red.
+- `required DateTime? value`: The chosen day and time; null for none.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the new day and time, or with null when they are cleared; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `bool required = false`: Whether it has to be filled in.
-- `DateTime? currentDate`: The day marked as today. Null uses the device's date.
-- `bool Function(DateTime)? selectableDayPredicate`: Decides which days can be chosen.
-- `bool? alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
-- `bool clearable = false`: Whether the calendar has a button to clear the date and time.
-- `FocusNode? focusNode`: The focus node of the field.
+- `DateTime? currentDate`: The day marked as today; null takes that of the device.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
+- `bool? alwaysUse24HourFormat`: Whether it has 24 hours; null follows the device.
+- `bool clearable = false`: Whether the calendar has a button that clears the day and the time.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `OneStyle? calendarStyle`: The style of the calendar, over `OneThemeData.calendarStyle`.
 
 ## Schedule a call

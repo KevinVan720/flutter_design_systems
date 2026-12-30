@@ -13,12 +13,12 @@ A date-time picker takes a day and a time as one answer.
 
 `NeumorphicDateTimePicker(…)`
 
-- `required String labelText`: The field's name: Call starts.
-- `required DateTime? value`: The day and time, or null while none is set.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
+- `required String labelText`: The label above it.
+- `required DateTime? value`: The date and time; null while something in it is missing.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the new date and time, or with null when something in it is cleared; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
-- `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time a day picked without one takes: 9:00.
+- `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time the calendar begins with while `value` is null; null leaves it to be typed.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `DateTime? currentDate`: The day marked as today; null takes the device's date.

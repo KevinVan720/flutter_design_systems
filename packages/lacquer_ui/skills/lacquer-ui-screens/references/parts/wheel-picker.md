@@ -16,11 +16,11 @@ A wheel picker turns through a list of values, one step at a time.
 
 - `required List<T> items`: What it offers.
 - `required T value`: The chosen one.
-- `required ValueChanged<T>? onChanged`: Called with the one chosen; null turns it off.
-- `required String Function(T) labelOf`: An item's label.
-- `String? semanticLabel`: Its name to a screen reader.
-- `int visibleRows = 5`: How many rows show.
-- `double width = 160`: Its width.
+- `required ValueChanged<T>? onChanged`: Called with the new item; null disables it.
+- `required String Function(T) labelOf`: The text of an item.
+- `String? semanticLabel`: The name for a screen reader.
+- `int visibleRows = 5`: How many rows are shown.
+- `double width = 160`: The width.
 
 ## Choose a day with a wheel
 

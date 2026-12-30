@@ -13,8 +13,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `HyperBreadcrumb(…)`
 
-- `required List<HyperCrumb> crumbs`: The path from the top level to the current page. Each `HyperCrumb` has a label; a parent also has `onPressed`.
-- `String? semanticLabel`: The name of the path, for a screen reader.
+- `required List<HyperCrumb> crumbs`: The steps, the current page last.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

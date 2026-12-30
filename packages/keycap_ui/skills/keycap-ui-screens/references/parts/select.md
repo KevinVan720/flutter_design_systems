@@ -14,10 +14,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `KeycapSelect<T>(…)`
 
-- `required List<KeycapSelectItem<T>> items`: The choices.
-- `required T? value`: The chosen value; null shows hint.
-- `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the select off.
-- `String? labelText`: The text over the select.
+- `required List<KeycapSelectItem<T>> items`: The options, in order.
+- `required T? value`: The chosen value; null shows `hintText`.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
@@ -27,7 +27,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `bool well = false`: Whether it lies in a well, as a form's text fields do, not on a key.
+- `bool well = false`: Whether it looks like a text field and not like a button, for a form with text fields.
 
 ## Its pieces
 

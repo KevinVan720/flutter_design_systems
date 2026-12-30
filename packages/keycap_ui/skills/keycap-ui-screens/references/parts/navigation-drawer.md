@@ -14,9 +14,9 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `KeycapSideNavigation(…)`
 
-- `required List<KeycapDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
+- `required List<KeycapDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
 - `Widget? header`: A widget at the top, such as the app's name.
 - `Widget? action`: A button below the `header`, for the app's main action.
 - `Widget? footer`: A widget at the bottom, such as the user's account.

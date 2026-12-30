@@ -13,12 +13,12 @@ A tour leads people through a screen, one part at a time.
 
 `PolariscopeTour(…)`
 
-- `required List<PolariscopeTourStep> steps`: The stops: each a `PolariscopeTourStep` with a target key, a title and a body; a step without a target stands in the middle.
-- `required int? step`: The step shown; null: no tour.
-- `required ValueChanged<int?> onStepChanged`: Receives the next step, or null when the tour ends.
-- `required Widget child`: The page the tour runs over.
-- `VoidCallback? onFinish`: Called after the last step.
-- `VoidCallback? onSkip`: Called when the tour is skipped.
+- `required List<PolariscopeTourStep> steps`: The steps, in order.
+- `required int? step`: The index of the current step; null shows no tour.
+- `required ValueChanged<int?> onStepChanged`: Called with the index of the next step, and with null when the tour ends.
+- `required Widget child`: The page.
+- `VoidCallback? onFinish`: Called when the user finishes the last step.
+- `VoidCallback? onSkip`: Called when the user skips the rest.
 
 ## Its pieces
 

@@ -1,8 +1,8 @@
 {
   "widget": "NothingSpinner",
-  "parameters": {
-    "size": "The diameter of the ring.",
-    "semanticLabel": "What is in progress, for a screen reader."
-  },
+  "parameters": [
+    "size",
+    "semanticLabel"
+  ],
   "keyboardNote": "Nine dots light up in turn. With Reduce Motion they stand still."
 }

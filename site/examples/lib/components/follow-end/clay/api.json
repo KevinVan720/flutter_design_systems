@@ -1,9 +1,9 @@
 {
   "widget": "ClayFollowEnd",
-  "parameters": {
-    "controller": "The scroll controller of the list.",
-    "newCount": "How many rows came while the reader was elsewhere.",
-    "onFollowingChanged": "Receives whether the list follows its end.",
-    "child": "The list."
-  }
+  "parameters": [
+    "controller",
+    "newCount",
+    "onFollowingChanged",
+    "child"
+  ]
 }

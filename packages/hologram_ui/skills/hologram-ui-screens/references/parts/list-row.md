@@ -16,10 +16,10 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 - `required Widget title`: The first line.
 - `Widget? subtitle`: The second line.
-- `Widget? leading`: A glyph or picture at the start.
-- `Widget? trailing`: A value or control at the end.
-- `VoidCallback? onTap`: Called on a tap; null for a row that is not a target.
-- `bool selected = false`: Whether it is the chosen row: lit from its emitter.
+- `Widget? leading`: An icon or a picture at the start.
+- `Widget? trailing`: A value or a control at the end.
+- `VoidCallback? onTap`: Called on a tap; null for a row that can't be tapped.
+- `bool selected = false`: Whether it is the selected row.
 - `bool enabled = true`: Whether it can be tapped.
 - `EdgeInsetsGeometry? padding`: The space round the content; null uses 12 at the sides and 10 above and below.
 

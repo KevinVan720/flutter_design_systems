@@ -12,7 +12,7 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `LedgerPullToRefresh(…)`
 
-- `required Future<void> Function() onRefresh`: Returns a future that completes when the list has finished updating.
+- `required Future<void> Function() onRefresh`: Loads the list; the indicator is shown until it is done.
 - `required Widget child`: The scroll view.
 
 Used with it: [`LedgerButton`](button.md), [`LedgerRow`](list-row.md).

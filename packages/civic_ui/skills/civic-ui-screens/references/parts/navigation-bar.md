@@ -13,9 +13,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `CivicNavigationBar(…)`
 
-- `required List<CivicNavigationDestination> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<CivicNavigationDestination> destinations`: The items, in order.
+- `required int selectedIndex`: The index of the current item.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed item; null disables them.
 
 ## Its pieces
 

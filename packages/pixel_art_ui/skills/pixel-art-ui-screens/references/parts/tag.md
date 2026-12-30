@@ -13,10 +13,10 @@ A tag is a word or two that says what state or kind an item is.
 
 `PixelBadge(…)`
 
-- `String? label`: Its word.
-- `Widget? child`: What it pins to, as a count; null for a tag alone.
-- `PixelBadgeTone tone = PixelBadgeTone.danger`: Its colour; neutral is the quiet key colour.
-- `PixelIconData? icon`: A glyph before the word.
+- `String? label`: The label; null for a dot.
+- `Widget? child`: What it is at the corner of; null for a badge by itself.
+- `PixelBadgeTone tone = PixelBadgeTone.danger`: The colour.
+- `PixelIconData? icon`: An icon before the label.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 ## Its pieces

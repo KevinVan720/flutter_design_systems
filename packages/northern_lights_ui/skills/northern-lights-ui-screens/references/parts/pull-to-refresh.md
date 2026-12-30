@@ -12,9 +12,9 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `AuroraRefreshIndicator(…)`
 
-- `required Future<void> Function() onRefresh`: Called when the list is pulled down far enough and let go. Light moves round the mark until the returned `Future` completes.
-- `required Widget child`: The list to pull down.
-- `String? refreshLabel`: The name of the refresh action, for a screen reader.
+- `required Future<void> Function() onRefresh`: Called to refresh the list.
+- `required Widget child`: The scroll view.
+- `String? refreshLabel`: The name of the refresh action for a screen reader.
 
 Used with it: [`AuroraButton`](button.md), [`AuroraListTile`](list-row.md).
 

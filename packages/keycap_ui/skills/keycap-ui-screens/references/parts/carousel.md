@@ -16,11 +16,11 @@ A carousel shows a short series of items that people move through sideways.
 
 - `required int itemCount`: How many slides.
 - `required IndexedWidgetBuilder itemBuilder`: Builds a slide.
-- `double height = 200`: The frame's height.
+- `double height = 200`: The height.
 - `bool loop = false`: Whether the first slide follows the last.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onPageChanged`: Called with each new slide.
-- `String? semanticLabel`: Its name, for a screen reader.
+- `RawCarouselController? controller`: Moves the carousel from outside, as a `PageController` does with a `PageView`, and tells which slide is shown.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the slide that comes into view.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`KeycapButton`](button.md).
 

@@ -14,19 +14,19 @@ A slider sets a value by moving a handle along a track.
 
 `GlossSlider(…)`
 
-- `required double value`: Current volume on the track.
-- `required ValueChanged<double>? onChanged`: Receives the new volume.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called while the value changes; null disables the slider.
 - `double min = 0`: The least value.
-- `double max = 1`: Highest volume the thumb can reach.
-- `int? divisions`: Number of equal intervals on the track.
+- `double max = 1`: The most value.
+- `int? divisions`: How many steps it has; null allows any value.
 - `ValueChanged<double>? onChangeStart`: Called when a drag or a key starts to move it.
 - `ValueChanged<double>? onChangeEnd`: Called when it stops.
-- `String? semanticLabel`: Names the volume control.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader says the value ((v) => '${v.round()} km'); null reads a percentage, as Flutter's Slider does.
+- `String? semanticLabel`: The name for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: The value as a screen reader reads it.
 - `GlossStyle? thumbStyle`: The thumb's style, over `GlossThemeData.sliderThumbStyle`.
 - `GlossStyle? trackStyle`: The track's style, over `GlossThemeData.sliderTrackStyle`.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the volume
 

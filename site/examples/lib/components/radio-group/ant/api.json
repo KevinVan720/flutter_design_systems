@@ -1,15 +1,15 @@
 {
   "widget": "AntRadioGroup",
-  "parameters": {
-    "options": "The choices, in order.",
-    "labelOf": "Each choice's words.",
-    "groupValue": "The one chosen.",
-    "onChanged": "Called with the choice made; null turns the group off.",
-    "isEnabled": "Whether a choice can be made; all can when null.",
-    "direction": "Along the page, or down it.",
-    "labelText": "The group's name over it.",
-    "helperText": "A line under it.",
-    "errorText": "What is wrong, under it in place of `helperText`.",
-    "semanticLabel": "What a screen reader calls it; `labelText` when null."
-  }
+  "parameters": [
+    "options",
+    "labelOf",
+    "groupValue",
+    "onChanged",
+    "isEnabled",
+    "direction",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ]
 }

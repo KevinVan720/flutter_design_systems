@@ -13,10 +13,10 @@ A switch turns one setting on or off, at once.
 
 `HologramSwitch(…)`
 
-- `required bool value`: On or off.
-- `required ValueChanged<bool>? onChanged`: Called with the next value; null turns it off.
-- `Widget? label`: Words beside it; a tap on them flips it too.
-- `String? semanticLabel`: What a screen reader says when there are no label words.
+- `required bool value`: Whether it is on.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `Widget? label`: The label beside it.
+- `String? semanticLabel`: The name for a screen reader, when there is no `label`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

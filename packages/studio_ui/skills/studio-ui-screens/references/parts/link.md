@@ -12,8 +12,8 @@ A link is text that takes people somewhere else.
 
 `StudioLink(label, …)`
 
-- `Widget label`: Destination name shown to the reader.
-- `required VoidCallback? onPressed`: Opens the guide or returns to the library.
+- `Widget label`: Its text.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the link.
 
 Used with it: [`StudioPageRoute`](page.md).
 

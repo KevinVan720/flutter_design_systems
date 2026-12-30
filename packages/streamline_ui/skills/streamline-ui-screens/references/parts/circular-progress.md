@@ -14,8 +14,8 @@ Circular progress shows in a small space that a task is running.
 
 `StreamlineSpinner(…)`
 
-- `double size = 30`: The ring's width and height.
-- `String? semanticLabel`: What is under way, for a screen reader.
+- `double size = 30`: Its width and height.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`StreamlineButton`](button.md).
 

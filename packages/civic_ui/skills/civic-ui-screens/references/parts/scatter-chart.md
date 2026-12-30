@@ -13,16 +13,16 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `CivicScatter(…)`
 
-- `required List<RawChartSeries> series`: The data, ui_core's RawChartSeries of RawChartPoint (civic_ui exports both), each series' points in order along x.
-- `required String semanticLabel`: Its name, said first: Age and weight.
+- `required List<RawChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
 - `String Function(double)? formatX`: Writes a value of x; a plain number when null.
 - `String Function(double)? formatY`: Writes a value of y; a plain number when null.
 - `RawChartValueFormat? valueFormat`: How a value of y is written, instead of `formatY`.
 - `String? semanticSummary`: A sentence about the points, for a screen reader.
-- `double height = 240`: The plot's height, its axes' words included.
+- `double height = 240`: The height, with the labels but without the names of the series.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the picked point, and with null when none is picked.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `VoidCallback? onShowTable`: Shows the points as a table ("Show data table").
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which gestures pick a point.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

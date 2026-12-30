@@ -8,10 +8,10 @@ A file upload takes a file from someone’s device.
 
 `Fluent2FileUpload(…)`
 
-- `FocusNode? focusNode`
-- `bool autofocus = false`
-- `required VoidCallback? onPressed`: Opens the browser’s file chooser.
-- `Widget? label`: Identifies the attachment field.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `Widget? label`: The title; "Drag files here" in the app's language when null.
 - `Widget? hint`: A second text, such as "PDF, up to 10 MB".
 - `Widget? browseLabel`: The text of the link; "Browse files" in the app's language when null.
 - `bool invalid = false`: Whether it has a red border for an error.

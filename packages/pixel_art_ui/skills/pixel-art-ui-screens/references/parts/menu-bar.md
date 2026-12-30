@@ -14,8 +14,8 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `PixelMenuBar(…)`
 
-- `required List<PixelMenuBarMenu> menus`: The menus, each a title and its commands.
-- `String? semanticLabel`: The bar's name, for a screen reader.
+- `required List<PixelMenuBarMenu> menus`: The menus.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

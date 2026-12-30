@@ -1,8 +1,8 @@
 {
   "widget": "OneSwap",
-  "parameters": {
-    "value": "What to show now. A new value starts the change.",
-    "builder": "Builds what a value looks like.",
-    "alignment": "Where the old and the new line up while the size changes. By default the old one stays where it stands."
-  }
+  "parameters": [
+    "value",
+    "builder",
+    "alignment"
+  ]
 }

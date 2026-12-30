@@ -13,9 +13,9 @@ A time picker takes a time of day.
 
 `ExpressiveTimePicker(…)`
 
-- `required ExpressiveTimePickerController controller`: Holds the selected hour and minute.
+- `required ExpressiveTimePickerController controller`: The time.
 - `bool vibrant = false`: Whether it has stronger colours and larger fields.
-- `ExpressiveTimePickerLayout? layout`: Chooses the dial layout.
+- `ExpressiveTimePickerLayout? layout`: How it is laid out; when null, by the shape of the window.
 - `bool autoSwitchToMinute = true`: Whether it goes on to the minutes when the hour is chosen.
 - `String? errorText`: The error text under it.
 
@@ -28,9 +28,9 @@ A time picker takes a time of day.
 
 `ExpressiveTimePickerController(…)`
 
-- `int hour = 0`
-- `int minute = 0`
-- `bool is24Hour = false`
+- `int hour = 0`: The hour, from 0 to 23.
+- `int minute = 0`: The minute, from 0 to 59.
+- `bool is24Hour = false`: Whether it uses a 24-hour clock.
 
 `ExpressiveTimePickerLayout`: `vertical`, `horizontal`
 

@@ -15,12 +15,12 @@ A radio group is one question with a few answers, one of which can be chosen.
 `SketchRadioGroup<T>(…)`
 
 - `required List<T> options`: The options, in order.
-- `required T? groupValue`: The chosen one, or null.
-- `required String Function(T) labelOf`: Each option's label.
-- `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the group off.
-- `bool Function(T)? isEnabled`: Whether one option can be chosen; all can when null.
-- `Axis direction = Axis.vertical`: Down the page or along a row.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `required T? groupValue`: The chosen option; null for none.
+- `required String Function(T) labelOf`: Returns the label of an option.
+- `required ValueChanged<T>? onChanged`: Called with the option that the user chose; null disables the group.
+- `bool Function(T)? isEnabled`: Returns whether an option can be chosen; null allows all.
+- `Axis direction = Axis.vertical`: Whether it is a column or a row.
+- `String? semanticLabel`: The name for a screen reader.
 - `Widget? Function(T)? secondaryOf`: Returns a widget to show after the label of an option, such as a `SketchPaletteSwatch`, or null for none.
 - `String? errorText`: The error text under the group.
 - `Widget? error`: A widget in place of `errorText`.

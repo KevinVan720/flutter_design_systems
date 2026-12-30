@@ -49,13 +49,11 @@ Keep the entire contribution in `site/examples/lib/components/<component>/`. The
    ```json
    {
      "widget": "LedgerTabs",
-     "parameters": {
-       "tabs": "Section names in reading order.",
-       "selectedIndex": "Index of the current section.",
-       "onSelected": "Receives the chosen index."
-     }
+     "parameters": ["tabs", "selectedIndex", { "onSelected": "Called with the index of the pressed tab." }]
    }
    ```
+
+   `parameters` names the parameters in the order of the table. What each is for comes from the package: the first sentence of its doc comment. An object gives the page words of its own, for a sentence that can't stand alone in the table; better mend the comment. Dart has no place for a comment on a parameter of a function such as `showGlossDialog`: what these are for, in every look, stands under `parameters` in `component.json`. The build fails on a name the package doesn't have, and on one that nothing explains. Another class that belongs on the page (`CivicContextMenu`) and a parameter of one (`CivicTourStep.side`) go into the same list. `material` and `cupertino` keep their texts in `api.json`, as an object of names and texts.
 
    A preview keeps 20 px free round an example. A look whose rows or bars belong at the sides of a phone’s window lists those components as `toEdges` in `site/looks.json`.
 

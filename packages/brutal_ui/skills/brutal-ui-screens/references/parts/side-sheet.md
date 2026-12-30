@@ -14,11 +14,11 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `showBrutalSideSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the end of the screen, or at the start with `fromStart`, as high as the screen: a `title` with a close button, a line, and the content of `builder`, which scrolls.
 
-- `required BuildContext context`
-- `required String title`: Heading at the top of the panel.
-- `required WidgetBuilder builder`: Builds the content inside the sheet.
-- `double width = 380`: Requested width of the open panel.
-- `bool fromStart = false`: Opens from the reading start edge.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required String title`: The title of the sheet.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `double width = 380`: The width of the sheet.
+- `bool fromStart = false`: Whether the sheet comes from the left, or from the right in a right-to-left language.
 
 Used with it: [`BrutalButton`](button.md).
 

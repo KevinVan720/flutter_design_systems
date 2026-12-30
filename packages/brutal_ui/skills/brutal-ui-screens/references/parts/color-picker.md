@@ -12,9 +12,9 @@ A colour picker takes a colour and shows its hex code.
 
 `BrutalColorPicker(…)`
 
-- `required Color value`: The current colour.
-- `required ValueChanged<Color>? onChanged`: Receives the chosen colour.
-- `bool showAlpha = false`: Includes a control for opacity.
+- `required Color value`: The colour.
+- `required ValueChanged<Color>? onChanged`: Called with each new colour; null disables the picker.
+- `bool showAlpha = false`: Whether there is a track for the opacity.
 
 ## Choose a colour
 

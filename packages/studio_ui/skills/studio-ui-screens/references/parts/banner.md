@@ -14,11 +14,11 @@ A banner is a message in the page that stays while it matters.
 
 `StudioBanner(…)`
 
-- `required Widget message`: Explanation of what the connection change means.
-- `Widget? title`: Heading that names the condition.
+- `required Widget message`: The message.
+- `Widget? title`: A bold text before the message.
 - `Widget? actionLabel`: The label of the action's button.
 - `VoidCallback? onAction`: Called when the action's button is pressed.
-- `VoidCallback? onClose`: Handles the notice’s close action.
+- `VoidCallback? onClose`: Called when the button to close is pressed; null has no such button.
 - `bool danger = false`: Whether it is a warning, with a red light.
 - `String? closeLabel`: The name of the button to close, for a screen reader; null says "Close" in the user's language.
 

@@ -15,15 +15,15 @@ A form field puts a label, a hint and an error message around one input.
 
 - `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label above the field.
+- `String? labelText`: The label.
 - `String? hintText`: Shown while it is empty.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The outline turns red.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `Widget? prefix`: Something before the text, such as an icon or a currency.
 - `Widget? suffix`: Something after the text, such as a unit, an icon or a `SpectrumFieldButton`.
 - `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
-- `ValueChanged<String>? onChanged`: Called with the text as it changes.
+- `ValueChanged<String>? onChanged`: Called with the text when it changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `VoidCallback? onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard.
 - `TextInputType? keyboardType`: The type of the on-screen keyboard, such as one for numbers.

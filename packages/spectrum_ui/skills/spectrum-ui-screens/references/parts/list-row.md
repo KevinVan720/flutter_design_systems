@@ -14,15 +14,15 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `SpectrumListTile(…)`
 
-- `required Widget title`: The first line of the row.
-- `Widget? description`: A second line in a softer grey.
-- `Widget? leading`: An icon or avatar before the text.
-- `Widget? trailing`: A value, icon or control at the end of the row.
-- `VoidCallback? onPressed`: Called when the row is tapped. Without it the row is not a button.
+- `required Widget title`: The title.
+- `Widget? description`: A second line below the title.
+- `Widget? leading`: Something before the title, such as an icon or an avatar.
+- `Widget? trailing`: Something at the end, such as a text or a button.
+- `VoidCallback? onPressed`: Called when pressed; null for a row that only shows something.
 - `VoidCallback? onLongPress`: Called on a long press.
-- `bool isSelected = false`: Whether this is the chosen row.
+- `bool isSelected = false`: Whether it is selected.
 - `ValueChanged<bool>? onSelectedChanged`: Called with the new value of the checkbox; null shows no checkbox.
-- `bool enabled = true`: Whether the row can be used.
+- `bool enabled = true`: Whether it can be used.
 - `String? semanticLabel`: The name for a screen reader; the texts when null.
 - `FocusNode? focusNode`: The focus node of a row that can be pressed; null creates one.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

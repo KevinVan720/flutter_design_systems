@@ -13,10 +13,10 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `TermSoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
-- `required Duration position`: How far it has played.
-- `required Duration duration`: How long it is.
-- `ValueChanged<Duration>? onSeek`: Receives where the reader moves to.
+- `required List<double> levels`: How loud the sound is from its start to its end, each from 0 to 1.
+- `required Duration position`: Where the player is.
+- `required Duration duration`: How long the sound is.
+- `ValueChanged<Duration>? onSeek`: Called with where to play from; null: one can't move in it.
 - `String? semanticLabel`: The name for a screen reader; null takes one in the app's language.
 
 `TermSoundBars.recording(…)`: The bars while a sound is recorded, `level` loud now. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.

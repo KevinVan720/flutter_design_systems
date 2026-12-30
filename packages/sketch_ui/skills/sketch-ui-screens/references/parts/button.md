@@ -14,15 +14,15 @@ A button runs an action on the current screen.
 
 `SketchButton(…)`
 
-- `required VoidCallback? onPressed`: Called on a press; null turns the key off.
-- `required Widget child`: Its text.
-- `Widget? icon`: An icon before its text; the bin by default with `isDestructiveAction`.
-- `bool isDestructiveAction = false`: Whether it confirms a loss: in the error colour, the bin before its text.
-- `bool small = false`: A small key (36 high) for a row or a card's foot.
-- `bool expand = false`: Whether it takes the width it is given.
-- `FocusNode? focusNode`: Its focus node.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
+- `required Widget child`: The label, usually a `Text`.
+- `Widget? icon`: An icon before the label; a bin by default with `isDestructiveAction`.
+- `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting; the button then has the danger colour.
+- `bool small = false`: Whether the button is lower, 36 instead of 44, for a row or a card.
+- `bool expand = false`: Whether it fills the available width.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: Its name for a screen reader, when its text is not.
+- `String? semanticLabel`: The name for a screen reader, if the label isn't enough.
 
 `SketchButton.primary(…)`: A button filled with the accent colour, for the main action of a screen.
 

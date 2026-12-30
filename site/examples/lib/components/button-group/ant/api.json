@@ -1,7 +1,7 @@
 {
   "widget": "AntCompact",
-  "parameters": {
-    "children": "The controls; one in an `Expanded` takes the room that is left."
-  },
+  "parameters": [
+    "children"
+  ],
   "keyboardNote": "Fields can stand in it too: a select, a text field and the button that sends them."
 }

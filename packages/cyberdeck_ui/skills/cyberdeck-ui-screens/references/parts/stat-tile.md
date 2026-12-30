@@ -14,17 +14,17 @@ A stat tile shows one figure with its name, and often its change.
 
 `CyberdeckStat(…)`
 
-- `required String label`: What the figure is: Revenue, Refunds, Focus time this week.
-- `required String value`: The figure, written: $12,400.
-- `List<RawStatValuePart>? valueParts`: The figure as runs, its units set smaller on the same baseline: 15h 45m.
-- `String? change`: How much it moved, without a sign: 12%. The tile draws the sign; the tag's mark and colour say good or bad news.
-- `RawStatTrend? trend`: Which way it moved: up, down or flat.
-- `bool increaseIsPositive = true`: Whether a rise is good; false for Refunds, so its fall shows as good.
-- `String? comparison`: The period it is compared with: vs last month.
-- `List<double>? history`: Recent values, drawn small under the figure; the tile says the figure, not the history.
-- `String? historySummary`: The history's gist for a screen reader: Rising over six months.
+- `required String label`: What the number is.
+- `required String value`: The number as text.
+- `List<RawStatValuePart>? valueParts`: The number in pieces, with smaller units, such as "15", "h", " 45" and "m"; null shows `value`.
+- `String? change`: How much it changed, without a sign, such as "12%".
+- `RawStatTrend? trend`: Whether it went up or down, for `change`.
+- `bool increaseIsPositive = true`: Whether up is good.
+- `String? comparison`: What the change is compared with, such as "vs last month".
+- `List<double>? history`: Earlier values for a small line, the oldest first.
+- `String? historySummary`: What the line shows, for a screen reader, such as "rising for 6 months".
 - `String? footnote`: A line at the bottom, such as "Updated 5 min ago".
-- `bool hero = false`: The screen's lead figure: the hero card, its heavier line and hazard strip.
+- `bool hero = false`: Whether it is the most important number of a page, as `CyberdeckCard.hero`.
 - `VoidCallback? onPressed`: Called when the card is pressed; null for a card that can't be.
 
 ## Read the week's figures

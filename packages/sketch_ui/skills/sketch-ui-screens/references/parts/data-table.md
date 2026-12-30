@@ -13,12 +13,12 @@ A data table is a table whose rows people can sort.
 
 `SketchDataTable<R>(…)`
 
-- `required SketchTableController<R> controller`: Its rows and columns.
-- `required String Function(R, String) cell`: A cell's text for a row and a column's id.
+- `required SketchTableController<R> controller`: The rows and columns, with their sorting, selection and page.
+- `required String Function(R, String) cell`: The text of a cell, by its row and the id of its column.
 - `bool selectable = true`: Whether rows can be chosen.
-- `ValueChanged<R>? onActivate`: Called when a row is opened (Enter, a double press).
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `String? emptyText`: What it says with no rows; null: the app's "No results".
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or on a press when rows aren't `selectable`.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what shows below a row when it is open; null for a row that can't be opened.
+- `String? emptyText`: The text of an empty table; null says "No results" in the user's language.
 - `Widget Function(BuildContext, R, String)? cellBuilder`: Builds the content of a cell in place of the text from `cell`.
 
 ## Its pieces
@@ -33,10 +33,10 @@ A data table is a table whose rows people can sort.
 
 `SketchTableController<R>(…)`
 
-- `required List<R> rows`
+- `required List<R> rows`: All rows, not filtered and not sorted.
 - `required List<SketchDataColumn<R>> columns`: The columns, in order.
 - `Object Function(R)? rowKey`
-- `int? pageSize`
+- `int? pageSize`: The number of rows on a page; null for all rows on one page.
 - `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
 
 ## Sort the stock list

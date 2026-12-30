@@ -13,15 +13,15 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `NeumorphicResizable(…)`
 
-- `required Widget first`: The panel at the start (or the top).
-- `required Widget second`: The panel at the end (or the bottom).
-- `Axis axis = Axis.horizontal`: Side by side, or one over the other.
-- `double initialFraction = .5`: The first panel's share at the start.
-- `double minFirst = 0`: The minimum extent of the first pane.
-- `double minSecond = 0`: The minimum extent of the second pane.
-- `ValueChanged<double>? onChanged`: Called with the first panel's share as it moves.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Whether the knob takes focus when it first shows.
+- `required Widget first`: The pane at the start, or at the top.
+- `required Widget second`: The pane at the end, or at the bottom.
+- `Axis axis = Axis.horizontal`: Whether the panes are beside or below each other.
+- `double initialFraction = .5`: How much of the space `first` has at the start, from 0 to 1.
+- `double minFirst = 0`: The smallest width of `first` and of `second`, or their smallest heights.
+- `double minSecond = 0`: The smallest width of `first` and of `second`, or their smallest heights.
+- `ValueChanged<double>? onChanged`: Called with how much of the space `first` has.
+- `FocusNode? focusNode`: The focus node of the knob; null creates one.
+- `bool autofocus = false`: Whether the knob takes the focus when it first appears.
 
 ## Resize the panes
 

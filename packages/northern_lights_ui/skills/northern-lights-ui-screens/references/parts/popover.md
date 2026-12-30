@@ -14,11 +14,11 @@ A popover is a small panel beside the thing that opened it.
 
 `AuroraPopover(…)`
 
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button that opens the popover. It is given a `RawOverlayAnchor` to open and close the popover with.
-- `required Widget Function(BuildContext, void Function()) content`: Builds the content. It is given a function that closes the popover.
-- `String? semanticLabel`: The name of the popover, for a screen reader.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button.
+- `required Widget Function(BuildContext, void Function()) content`: Builds what is on it.
+- `String? semanticLabel`: The name for a screen reader.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Whether it lines up with the start, the middle or the end of the button.
-- `double width = 320`: The width of the popover.
+- `double width = 320`: Its greatest width.
 
 Used with it: [`AuroraButton`](button.md).
 

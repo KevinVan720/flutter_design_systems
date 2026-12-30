@@ -15,12 +15,12 @@ A description list sets labels and their values in pairs.
 `AntDescriptions(…)`
 
 - `required List<AntDescription> items`: The names and values.
-- `Widget? title`: What it is about, over them.
-- `Widget? extra`: What stands at the end of the `title`: a button.
-- `bool bordered = false`: Whether lines part them, with the names on grey.
-- `bool vertical = false`: Whether a value stands under its name and not beside it.
-- `int? columns`: How many stand in a row; by the room when null: three from 768 on, two from 576, else one.
-- `AntSize size = AntSize.large`: How much room the rows leave.
+- `Widget? title`: A title above them.
+- `Widget? extra`: A widget at the end of the title, such as a button.
+- `bool bordered = false`: Whether it is a table with a border, lines and a grey background behind the names.
+- `bool vertical = false`: Whether a value is below its name instead of beside it.
+- `int? columns`: How many are in a row; when null, three in a width of 768 or more, two from 576, else one.
+- `AntSize size = AntSize.large`: The size; a smaller one has less space between the rows.
 
 ## Its pieces
 

@@ -1,8 +1,8 @@
 {
   "widget": "showFrostedSnackBar",
-  "parameters": {
-    "message": "Text in the confirmation.",
-    "actionLabel": "Text for an optional action.",
-    "onAction": "Handles the action."
-  }
+  "parameters": [
+    "message",
+    "actionLabel",
+    "onAction"
+  ]
 }

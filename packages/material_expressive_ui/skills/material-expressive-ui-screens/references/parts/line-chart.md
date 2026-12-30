@@ -14,10 +14,10 @@ A line chart shows how a value rises and falls over time.
 
 `ExpressiveLineChart(…)`
 
-- `required List<ExpressiveChartPoint> points`: Labelled values in display order.
+- `required List<ExpressiveChartPoint> points`: The values, in order.
 - `int? highlight`: The index of the point that stands out; null for none.
-- `double aspectRatio = 2`: Controls the width relative to the plot height.
-- `String? semanticLabel`: Overrides the spoken description that the chart builds from its labelled values.
+- `double aspectRatio = 2`: The width of the chart divided by its height.
+- `String? semanticLabel`: The name for a screen reader; when null, it reads all values.
 - `ExpressiveChartDomain domain = const ExpressiveChartDomain.data()`: The lowest and the highest value it shows.
 - `ExpressiveChartLabels labels = ExpressiveChartLabels.sparse`: Which labels are below it.
 - `double? span`: The end of the chart in the unit of `ExpressiveChartPoint.at`; the last point when null.

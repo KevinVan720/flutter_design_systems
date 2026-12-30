@@ -14,11 +14,11 @@ A tree view shows items within items, which open and close in place.
 
 `FrostedTreeView<T>(…)`
 
-- `required RawTreeController<T> controller`: Holds the tree, its expanded branches and its selection.
-- `required String Function(T) labelOf`: Returns a readable name for an item.
-- `Widget? Function(T)? leadingOf`: Supplies the leading icon or widget for a tree node.
-- `ValueChanged<T>? onActivate`: Runs when the reader opens a row or node.
-- `String? semanticLabel`: The label exposed to a screen reader.
+- `required RawTreeController<T> controller`: The nodes, which of them are open, and which is selected.
+- `required String Function(T) labelOf`: The label of a node.
+- `Widget? Function(T)? leadingOf`: The icon of a node, before its label.
+- `ValueChanged<T>? onActivate`: Called with a node at Enter, and also at a press on a node without children.
+- `String? semanticLabel`: Its name for a screen reader.
 
 ## Browse folders
 

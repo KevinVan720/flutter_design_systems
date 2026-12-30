@@ -75,12 +75,12 @@ Opens a page with the `Navigator`.
 
 `NothingPageRoute<T>(…)`
 
-- `required WidgetBuilder builder`
-- `RouteSettings? settings`
-- `bool maintainState = true`
+- `required WidgetBuilder builder`: Builds the page.
+- `RouteSettings? settings`: The settings for this route.
+- `bool maintainState = true`: Whether the route should remain in memory when it is inactive.
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
-- `bool allowSnapshotting = true`
-- `bool? requestFocus`
+- `bool allowSnapshotting = true`: Whether the route transition will prefer to animate a snapshot of the entering/exiting routes.
+- `bool? requestFocus`: When the route state is updated, request focus if the current route is at the top.
 
 ## `NothingDestination`
 

@@ -13,13 +13,13 @@ A count badge shows a small number beside a name or a symbol.
 
 `AntBadge(…)`
 
-- `required int count`: How many.
-- `int overflowCount = 99`: The most it says; more is this with a plus.
-- `bool showZero = false`: Whether it shows a 0.
-- `AntSize size = AntSize.middle`: How large the figure is: 14 high when small, else 20.
-- `AntHue? hue`: Its colour in place of red, or of what `status` says.
-- `String? semanticLabel`: What a screen reader says for the figure or the dot.
-- `Widget? child`: What it stands on.
+- `required int count`: The number.
+- `int overflowCount = 99`: The highest number shown; for more, a plus follows it.
+- `bool showZero = false`: Whether 0 is shown.
+- `AntSize size = AntSize.middle`: The size of the number on a desktop: 14 high for `AntSize.small`, else 20.
+- `AntHue? hue`: The colour, instead of red or that of `status`.
+- `String? semanticLabel`: The name for a screen reader, instead of the number.
+- `Widget? child`: The widget with the badge on its corner.
 
 `AntBadge.dot(…)`: A dot, shown while `shows` is true. Also takes `bool shows = true`. Without `count`, `overflowCount`, `showZero`, `size`.
 

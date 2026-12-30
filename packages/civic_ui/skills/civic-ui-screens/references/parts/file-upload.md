@@ -10,11 +10,11 @@ A file upload takes a file from someone’s device.
 
 - `required String chooseLabel`: The label of the button, such as "Choose file".
 - `required String emptyLabel`: The text while there is no file, such as "No file chosen".
-- `required VoidCallback? onChoose`: Opens the browser’s file chooser.
+- `required VoidCallback? onChoose`: Called to choose a file; null disables it.
 - `String? removeLabel`: The label of the link that removes the file.
-- `VoidCallback? onRemoved`: Clears the file selection.
-- `String? fileName`: Selected filename shown beside the chooser.
-- `String? labelText`: Identifies the attachment field.
+- `VoidCallback? onRemoved`: Called to remove the file; null shows no link.
+- `String? fileName`: The name of the chosen file; null for none.
+- `String? labelText`: The label.
 - `String? helperText`: The help text under the label.
 - `String? errorText`: The error text; null when there is no error.
 - `Widget? label`: A widget as the label, instead of `labelText`.

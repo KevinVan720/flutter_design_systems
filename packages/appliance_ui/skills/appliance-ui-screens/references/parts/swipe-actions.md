@@ -13,9 +13,9 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `ApplianceSwipeActions(…)`
 
-- `required Widget child`: The row.
-- `List<ApplianceSwipeAction> startActions = const []`: The keys a swipe toward the end shows.
-- `List<ApplianceSwipeAction> endActions = const []`: The keys a swipe toward the start shows.
+- `required Widget child`: The row, as an `ApplianceListTile`.
+- `List<ApplianceSwipeAction> startActions = const []`: The actions that a swipe towards the end shows.
+- `List<ApplianceSwipeAction> endActions = const []`: The actions that a swipe towards the start shows.
 
 ## Its pieces
 

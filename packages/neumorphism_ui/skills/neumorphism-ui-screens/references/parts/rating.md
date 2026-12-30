@@ -13,10 +13,10 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `NeumorphicRating(…)`
 
-- `required String semanticLabel`: Names what the reader is rating.
-- `required double value`: Score currently shown by the marks.
+- `required String semanticLabel`: The name for a screen reader.
+- `required double value`: The number of filled stars, from 0 to `count`.
 - `int count = 5`: How many stars there are.
-- `ValueChanged<int>? onChanged`: Receives the new score.
+- `ValueChanged<int>? onChanged`: Called with the new rating; null only shows it.
 - `bool enabled = true`: Whether it can be changed, with `onChanged`.
 - `double size = 24`: The width and height of a star, unless the style sets a size.
 

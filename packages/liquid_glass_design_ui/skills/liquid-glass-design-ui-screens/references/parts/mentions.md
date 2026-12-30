@@ -14,8 +14,8 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `GlassMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `required Widget child`: The text field, with a RawMentionsController.
+- `required List<RawMentionTrigger> triggers`: The characters that open suggestions, such as @, and what each one finds.
+- `required Widget child`: The text field, with a `RawMentionsController`.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces

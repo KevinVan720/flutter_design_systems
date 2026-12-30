@@ -13,10 +13,10 @@ A split button joins an action with a menu of its variants.
 
 `LacquerSplitButton(…)`
 
-- `required Widget label`: The main action's label (set in tracked capitals).
-- `required VoidCallback? onPressed`: The main action; null turns the main part off (the menu stays).
-- `required List<RawSplitAction> actions`: The menu's actions.
-- `String? menuLabel`: The menu part's name to a screen reader.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `required List<RawSplitAction> actions`: The actions in the menu.
+- `String? menuLabel`: The name of the menu's button for a screen reader; null uses a standard one.
 
 `LacquerSplitButton.primary(…)`: The split button for the main action of a page.
 

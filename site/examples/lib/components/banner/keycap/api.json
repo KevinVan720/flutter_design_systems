@@ -1,8 +1,8 @@
 {
   "widget": "KeycapBanner",
-  "parameters": {
-    "title": "Its headline.",
-    "message": "More text under it.",
-    "tone": "What kind of news it is."
-  }
+  "parameters": [
+    "title",
+    "message",
+    "tone"
+  ]
 }

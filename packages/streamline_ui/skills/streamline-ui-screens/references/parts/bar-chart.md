@@ -14,15 +14,15 @@ A bar chart compares amounts by the length of their bars.
 
 `StreamlineBarChart(…)`
 
-- `required List<RawChartSeries> series`: The series: each a `StreamlineChartSeries` with a label and its points. Each series has its own glass and its own casting, plain or ribbed, so two series differ without colour.
-- `required List<String> categories`: The names along the x axis, one per point.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `int? highlightedIndex`: A category to mark as today: a chrome cap and a bold name, never lit.
-- `String Function(double)? formatY`: How a value is written on the axis and in the readout.
-- `double height = 230`: The chart's height.
-- `String? semanticSummary`: A sentence a screen reader gives after the label.
-- `ValueChanged<StreamlineChartPointRef?>? onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
-- `String? emptyLabel`: What shows when there are no points.
+- `required List<RawChartSeries> series`: The series.
+- `required List<String> categories`: The categories, in order.
+- `required String semanticLabel`: The name for a screen reader.
+- `int? highlightedIndex`: The index of the category to mark, with the accent colour and a bold name, as today; null marks none.
+- `String Function(double)? formatY`: Writes a value.
+- `double height = 230`: The height of the chart.
+- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `ValueChanged<StreamlineChartPointRef?>? onActivePointChanged`: Called with the picked bar, or with null when none is picked any more.
+- `String? emptyLabel`: The text in a chart without values; null says "No results" in the user's language.
 
 Used with it: [`StreamlineButton`](button.md).
 

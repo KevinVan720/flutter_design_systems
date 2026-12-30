@@ -14,12 +14,12 @@ A popover is a small panel beside the thing that opened it.
 
 `NeumorphicPopover(…)`
 
-- `required String semanticLabel`: Names the panel for assistive technology.
-- `required Widget Function(BuildContext, void Function()) trigger`: Builds the control that opens the popover.
-- `required Widget content`: Supplies the note inside the open panel.
+- `required String semanticLabel`: The name for a screen reader.
+- `required Widget Function(BuildContext, void Function()) trigger`: Builds the button, with a function that opens and closes the panel.
+- `required Widget content`: The content of the panel.
 - `RawPopoverSide side = RawPopoverSide.below`: The side of the button where it opens; the opposite one when there is no space.
-- `RawPopoverAlign align = RawPopoverAlign.start`: Aligns the panel with its anchor.
-- `double width = 288`: Sets the preferred width of the open panel.
+- `RawPopoverAlign align = RawPopoverAlign.start`: The side of the button that the panel keeps to.
+- `double width = 288`: The width.
 
 Used with it: [`NeumorphicButton`](button.md).
 

@@ -14,18 +14,18 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `GlassListRow(…)`
 
-- `Widget? leading`: A picture before the words, centred in a column of its own: 30 points wide, say.
+- `Widget? leading`: A picture before the text.
 - `required Widget title`: What the row is.
 - `Widget? subtitle`: More about it, under the title in smaller grey words.
 - `Widget? additionalInfo`: More about it at the end in grey, such as a setting's value (under the title at the accessibility text sizes), as CupertinoListTile's additionalInfo.
 - `Widget? badge`: A count or a short word at the end in grey, as SwiftUI's `.badge` on a list row: unlike `additionalInfo` it stays on the title's line at every text size.
 - `Widget? trailing`: A control at the end, before the `accessory`.
 - `GlassRowAccessory accessory = GlassRowAccessory.none`: A chevron or a checkmark at the end.
-- `GlassRowRole role = GlassRowRole.plain`: The colour of the title: the ink, the accent colour for an action, red for one that removes.
+- `GlassRowRole role = GlassRowRole.plain`: The colour of the title: that of text, the accent colour for an action, or red for one that removes something.
 - `VoidCallback? onTap`: Called when the row is tapped; the row is a button when it is set.
 - `bool selected = false`: Whether it is the list's choice, whose page shows beside it: in the accent with white words while its column is the one in use (`GlassSplitView.activeOf`), grey while another is, and no separator beside it.
 - `bool enabled = true`: Whether it can be used: at half its strength when not, as Apple's.
-- `String? semanticLabel`: What a screen reader says for it, in place of its words.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces

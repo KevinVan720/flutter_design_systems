@@ -13,21 +13,21 @@ A text field takes an answer of a few words on one line.
 
 `AntInput(…)`
 
-- `TextEditingController? controller`: Its text; its own when null.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Its name, over it.
-- `String? hintText`: What stands in it while it is empty.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `Widget? prefix`: What is before the text, such as an icon or a currency.
 - `Widget? suffix`: What is after the text, such as a unit, an icon or an `AntButton`.
-- `bool allowClear = false`: Whether a cross empties it once there is something in it.
+- `bool allowClear = false`: Whether a button that deletes the text is shown when there is some.
 - `bool showCount = false`: Whether it shows the number of characters, and `maxLength` if it is set.
-- `AntSize? size`: How large it is; its form's size when null, and the middle one outside one. A phone's field has one size.
-- `AntFieldVariant? variant`: How its box looks; as its form says when null.
-- `ValueChanged<String>? onChanged`: Called with the text at each change.
-- `ValueChanged<String>? onSubmitted`: Called with the text when the reader is done with it.
+- `AntSize? size`: The size on a desktop; when null, that of its form, or `AntSize.middle` without one.
+- `AntFieldVariant? variant`: How the field looks; when null, as in its form.
+- `ValueChanged<String>? onChanged`: Called with the text when it changes.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `VoidCallback? onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard.
 - `TextInputType? keyboardType`: The type of the on-screen keyboard, such as one for numbers.
 - `TextInputAction? textInputAction`: What the button for done on an on-screen keyboard says.
@@ -41,7 +41,7 @@ A text field takes an answer of a few words on one line.
 - `int? maxLines = 1`: The most lines it shows before it scrolls; null grows with the text.
 - `int? minLines`: The least lines it shows.
 - `int? maxLength`: The most characters; null for no limit.
-- `String? suggestion`: How the text could read: what it has beyond the text typed stands after the cursor in grey. Tab takes it, or the small button behind it.
+- `String? suggestion`: A whole text that starts with what the user typed.
 - `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: Builds the menu for selected text, with actions such as copy and paste.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 - `FormFieldValidator<String>? validator`: Checks the text in a Flutter `Form` and returns the error, or null when it is good.

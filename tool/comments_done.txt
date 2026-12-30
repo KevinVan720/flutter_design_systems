@@ -12,6 +12,7 @@ gloss_ui
 hologram_ui
 hyper_design_ui
 keycap_ui
+lacquer_ui
 ledger_ui
 material_expressive_ui
 minimal_ui

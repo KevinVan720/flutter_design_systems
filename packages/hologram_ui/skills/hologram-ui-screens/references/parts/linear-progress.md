@@ -14,10 +14,10 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `HologramProgress(…)`
 
-- `double? value`: The amount done, 0 to 1; null while it is not known.
-- `HologramTone? tone`: A status its light speaks in.
-- `String? semanticLabel`: What a screen reader calls it.
-- `double height = 6`: The bar's thickness.
+- `double? value`: How much is done, 0 to 1; null while it isn't known.
+- `HologramTone? tone`: The status whose colour it has.
+- `String? semanticLabel`: The name for a screen reader.
+- `double height = 6`: The height of the bar.
 
 ## Its pieces
 

@@ -13,13 +13,13 @@ A split button joins an action with a menu of its variants.
 
 `MinimalSplitButton(label, …)`
 
-- `String label`: Name of the primary action.
-- `required VoidCallback? onPressed`: Saves the current draft.
-- `required List<MinimalMenuItem> actions`: Supplies the alternate save action.
+- `String label`: The label of the button.
+- `required VoidCallback? onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `required List<MinimalMenuItem> actions`: The items of the menu.
 - `MinimalButtonVariant variant = MinimalButtonVariant.primary`: The variant, as `MinimalButton.variant`.
 - `MinimalButtonSize size = MinimalButtonSize.medium`: The size, as `MinimalButton.size`.
 - `Widget? icon`: An icon before the label.
-- `String? menuLabel`: Names the control that opens the alternate action.
+- `String? menuLabel`: The name of the menu's button for a screen reader; `MinimalLocalizations.moreActions` when null.
 
 ## Its pieces
 

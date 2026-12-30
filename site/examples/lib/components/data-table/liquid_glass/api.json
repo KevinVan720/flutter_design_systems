@@ -4,14 +4,14 @@
     "sort-stock": "On a phone the table shows its first column alone, as a list without titles to tap. This example puts the units under the name there, and a menu sorts the rows.",
     "open-order": "On a phone the table shows its first column alone, with the arrow at the end of the row; this example puts the total under the order there. Your code keeps which rows are open, with `expanded` and `onExpansionChanged`."
   },
-  "parameters": {
-    "columns": "The columns, left to right (right to left on a right-to-left page).",
-    "rows": "The rows, in the order they show.",
-    "sortColumnIndex": "The column the rows are sorted by, which shows a chevron; none when null.",
-    "sortAscending": "Whether the rows go up (the chevron points up) or down.",
-    "enabled": "Whether titles and rows take taps.",
-    "background": "Whether it paints its page, white or black, under the rows.",
-    "GlassTableColumn": "A column: its title and what a tap on the title sorts.",
-    "GlassTableRow": "A row: its cells, whether it is chosen, what choosing it does, and the `detail` that opens below it."
-  }
+  "parameters": [
+    "columns",
+    "rows",
+    "sortColumnIndex",
+    "sortAscending",
+    "enabled",
+    "background",
+    "GlassTableColumn",
+    "GlassTableRow"
+  ]
 }

@@ -14,11 +14,11 @@ A wheel picker turns through a list of values, one step at a time.
 
 `AntPicker(…)`
 
-- `required List<RawPickerColumn> columns`: The wheels.
-- `required List<int> selection`: The row each wheel is turned to.
-- `required ValueChanged<List<int>>? onChanged`: Called with the rows as a wheel comes to rest; null turns them off.
-- `int visibleItemCount = 7`: How many rows a wheel shows.
-- `String? semanticLabel`: Its name for a screen reader.
+- `required List<RawPickerColumn> columns`: The columns.
+- `required List<int> selection`: The index of the selected row in each column.
+- `required ValueChanged<List<int>>? onChanged`: Called with the new selection when a column stops; null disables it.
+- `int visibleItemCount = 7`: How many rows are visible.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool autofocus = false`: Whether the first column takes the focus when it first appears.
 
 ## Choose a day with a wheel

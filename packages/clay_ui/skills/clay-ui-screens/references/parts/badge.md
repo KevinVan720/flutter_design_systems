@@ -14,9 +14,9 @@ A count badge shows a small number beside a name or a symbol.
 `ClayBadge(…)`
 
 - `required int count`: The number.
-- `Widget? child`: What it sits on.
-- `int maxCount = 99`: The most it shows before "+".
-- `String? semanticLabel`: What a screen reader says; null: "count new".
+- `Widget? child`: What it marks; null shows the badge on its own.
+- `int maxCount = 99`: The largest number shown.
+- `String? semanticLabel`: What a screen reader reads for it, such as "3 new"; null reads what the badge shows.
 
 Used with it: [`ClayButton`](button.md).
 

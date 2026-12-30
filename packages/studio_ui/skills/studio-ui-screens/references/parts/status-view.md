@@ -13,11 +13,11 @@ A status view says what happened to a part of the page and what people can do ab
 
 `StudioStatusView(…)`
 
-- `required Widget title`: Heading that describes the failure.
-- `Widget? message`: Explains the failure.
+- `required Widget title`: The title.
+- `Widget? message`: A text below the title, as the reason or what to do.
 - `Widget? icon`: The icon; null uses Studio's own.
-- `Widget? actionLabel`: The label on the recovery action.
-- `VoidCallback? onAction`: Handles the retry action.
+- `Widget? actionLabel`: The label of the button.
+- `VoidCallback? onAction`: Called when the button is pressed.
 
 `StudioStatusView.error(…)`: A message that something failed.
 

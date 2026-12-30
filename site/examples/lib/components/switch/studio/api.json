@@ -1,8 +1,8 @@
 {
   "widget": "StudioSwitch",
-  "parameters": {
-    "semanticLabel": "Names the setting in both states.",
-    "value": "Whether reminders are on.",
-    "onChanged": "Applies the new setting immediately."
-  }
+  "parameters": [
+    "semanticLabel",
+    "value",
+    "onChanged"
+  ]
 }

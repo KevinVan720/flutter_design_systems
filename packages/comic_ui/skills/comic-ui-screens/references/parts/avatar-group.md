@@ -13,10 +13,10 @@ An avatar group shows several people in little room.
 
 `ComicAvatarGroup(members, …)`
 
-- `List<ComicAvatarGroupMember> members`: People in reading order.
-- `int max = 4`: Maximum visible avatars before the remaining count.
-- `double size = 36`: Preferred frame size. Custom marks and the avatar theme may enlarge it.
-- `String? semanticLabel`: Overrides the joined names or initials.
+- `List<ComicAvatarGroupMember> members`: The people, in order.
+- `int max = 4`: How many are shown before the rest are counted.
+- `double size = 36`: The width and height of an avatar, unless the style sets them.
+- `String? semanticLabel`: The name for a screen reader, instead of those of the avatars.
 
 ## Its pieces
 

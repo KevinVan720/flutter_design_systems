@@ -13,16 +13,16 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `ApplianceScatter(…)`
 
-- `required List<RawChartSeries> series`: The data, ApplianceChartSeries of ApplianceChartPoint, each series' points in order along x.
-- `required String semanticLabel`: Its name, said first: Age and weight.
+- `required List<RawChartSeries> series`: The series, each with its points in the order of x.
+- `required String semanticLabel`: The name for a screen reader, as "Steps by sleep".
 - `String Function(double)? formatX`: Writes an x value; null writes the number in the user's language.
 - `String Function(double)? formatY`: Writes a y value; null writes the number in the user's language.
 - `RawChartValueFormat? valueFormat`: How a y value is written beside a picked point and for a screen reader, in place of `formatY`.
 - `String? semanticSummary`: A sentence about the values for a screen reader; null reads a summary.
-- `double height = 240`: The plot's height, its axes' words included.
+- `double height = 240`: The height, with the text at the axes.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the picked point, or null when there is none.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `VoidCallback? onShowTable`: Shows the points as a table ("Show data table").
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a point.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

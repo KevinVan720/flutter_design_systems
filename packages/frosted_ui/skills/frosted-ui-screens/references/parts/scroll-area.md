@@ -14,14 +14,14 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `FrostedScrollArea(…)`
 
-- `required ScrollController controller`: The scroll position shared with the child scroll view.
-- `required Widget child`: Supplies the contents of the component.
-- `Axis axis = Axis.vertical`: The direction the content scrolls.
-- `bool alwaysShown = false`: Keeps the scrollbar visible while there is content to scroll.
-- `bool focusable = true`: Allows the region to receive keyboard focus.
-- `String? semanticLabel`: The label exposed to a screen reader.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `required ScrollController controller`: The controller of the scroll view.
+- `required Widget child`: The scroll view.
+- `Axis axis = Axis.vertical`: The direction in which it scrolls.
+- `bool alwaysShown = false`: Whether the scrollbar always shows.
+- `bool focusable = true`: Whether it can have the keyboard focus.
+- `String? semanticLabel`: Its name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## Browse the stops
 

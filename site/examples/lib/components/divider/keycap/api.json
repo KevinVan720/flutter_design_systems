@@ -1,7 +1,7 @@
 {
   "widget": "KeycapDivider",
-  "parameters": {
-    "indent": "Space before it.",
-    "endIndent": "Space after it."
-  }
+  "parameters": [
+    "indent",
+    "endIndent"
+  ]
 }

@@ -12,14 +12,14 @@ An image viewer shows a picture over the whole window, opened from its small pic
 
 `GlassThumbnail(…)`
 
-- `required List<RawViewerImage> images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `required int index`: Which of them this small picture shows.
-- `Widget? child`: Your own small picture, in place of the image’s.
-- `VoidCallback? onPressed`: What a press does; null opens the viewer.
-- `double cornerRadius = 0`: How round its corners are; the picture leaves with them and comes back to them.
-- `String? semanticLabel`: What a screen reader says; null reads the picture’s title.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `required List<RawViewerImage> images`: The images the viewer turns through.
+- `required int index`: Which of the images this small picture shows.
+- `Widget? child`: Your own small picture, in place of the image's.
+- `VoidCallback? onPressed`: What a press does; null: it opens the viewer.
+- `double cornerRadius = 0`: How round its corners are: 0, as in Photos' grid, unless you say so.
+- `String? semanticLabel`: What a screen reader says; null: the image's own label or title, else its place among the images.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Open a photo
 

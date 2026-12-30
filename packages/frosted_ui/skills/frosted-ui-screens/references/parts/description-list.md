@@ -14,8 +14,8 @@ A description list sets labels and their values in pairs.
 
 `FrostedDescriptionList(…)`
 
-- `required List<FrostedKeyValue> children`: The child widgets in reading order.
-- `bool grid = false`: Controls how the label–value pairs are laid out.
+- `required List<FrostedKeyValue> children`: The rows.
+- `bool grid = false`: Whether there are three side by side on a desktop.
 
 ## Its pieces
 
@@ -27,8 +27,8 @@ A description list sets labels and their values in pairs.
 - `Widget? subtitle`: The text below the value.
 - `VoidCallback? onPressed`: Called when it is pressed; null for no action.
 - `Widget? trailing`: What is after the value.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 Used with it: [`FrostedButton`](button.md).
 

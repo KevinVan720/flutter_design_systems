@@ -1,9 +1,11 @@
 {
   "widget": "GlassSwap",
-  "parameters": {
-    "value": "What it shows now. A new value changes what stands here.",
-    "builder": "Builds what a value looks like.",
-    "style": "How it changes: words cross in place, and icons shrink and grow into each other.",
-    "alignment": "Where the old and the new meet while the size changes."
-  }
+  "parameters": [
+    "value",
+    {
+      "builder": "Builds what is shown for a value."
+    },
+    "style",
+    "alignment"
+  ]
 }

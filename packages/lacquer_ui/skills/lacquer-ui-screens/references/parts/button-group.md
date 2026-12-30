@@ -15,7 +15,7 @@ A button group joins a few buttons that act on the same thing.
 `LacquerButtonGroup(…)`
 
 - `required List<LacquerButtonGroupItem> items`: The buttons, in order.
-- `bool iconsOnly = false`: Whether the buttons show their icons alone (each item needs an icon).
+- `bool iconsOnly = false`: Whether buttons with an icon show only the icon.
 
 ## Its pieces
 

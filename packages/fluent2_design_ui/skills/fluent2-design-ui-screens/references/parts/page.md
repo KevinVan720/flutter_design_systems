@@ -60,11 +60,11 @@ Pushes a page.
 `Fluent2PageRoute<T>(…)`
 
 - `required WidgetBuilder builder`: Builds the page.
-- `RouteSettings? settings`
-- `bool maintainState = true`
+- `RouteSettings? settings`: The settings for this route.
+- `bool maintainState = true`: Whether the route should remain in memory when it is inactive.
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
-- `bool allowSnapshotting = true`
-- `bool barrierDismissible = false`
+- `bool allowSnapshotting = true`: Whether the route transition will prefer to animate a snapshot of the entering/exiting routes.
+- `bool barrierDismissible = false`: Whether you can dismiss this route by tapping the modal barrier.
 
 ## `Fluent2ShellAction`
 

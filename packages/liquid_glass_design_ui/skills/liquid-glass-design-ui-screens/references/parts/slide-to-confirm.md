@@ -13,15 +13,15 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 
 `GlassSlideToConfirm(…)`
 
-- `required String label`: What it asks for, such as “Slide to pay”.
-- `required RawConfirmCallback? onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `String? workingLabel`: The words while the action runs.
-- `String? doneLabel`: The words once it is done.
+- `required String label`: The text on the track, which says what sliding does.
+- `required RawConfirmCallback? onConfirm`: The action. The control shows that it is working while the Future runs; null disables it.
+- `String? workingLabel`: The text while the action runs; "Working" when null.
+- `String? doneLabel`: The text when it is done; "Done" when null.
 - `Widget? icon`: The sign on the knob; a chevron when null.
-- `bool isDestructiveAction = false`: Dyes the knob red, for a step that deletes or ends something.
-- `RawConfirmErrorCallback? onError`: Hears what the action failed with.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `bool isDestructiveAction = false`: Whether it deletes or ends something: its knob is dyed red.
+- `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; Flutter's error report does when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassButton`](icon-button.md), [`GlassHoldToConfirm`](rows-and-forms.md).

@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `ApplianceTimeline(…)`
 
-- `required List<ApplianceTimelineEntry> entries`: The entries.
+- `required List<ApplianceTimelineEntry> entries`: The entries, in order.
 
 ## Its pieces
 

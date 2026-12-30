@@ -14,16 +14,16 @@ A text field takes an answer of a few words on one line.
 
 `Fluent2TextField(…)`
 
-- `String? semanticLabel`: Optional spoken name. The surrounding Fluent2FormField supplies the visible and spoken label here.
+- `String? semanticLabel`: The name for a screen reader; when null, the label of the form field around it, or the hint.
 - `String? value`: The text.
-- `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
-- `ValueChanged<String>? onSubmitted`
-- `TextEditingController? controller`
-- `FocusNode? focusNode`
+- `ValueChanged<String>? onChanged`: Called with the new value; null disables it.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user submits it with the keyboard.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? hintText`: Shown while it is empty.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: The whole text as it could go on, starting with what is already typed.
 - `Widget? hint`: Shown instead of `hintText`, which still names the field for a screen reader.
-- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
+- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How strongly it stands out.
 - `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
 - `Widget? prefixIcon`: An icon at the start.
 - `Widget? suffixIcon`: An icon at the end.

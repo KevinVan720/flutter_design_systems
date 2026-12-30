@@ -14,9 +14,9 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `CyberdeckScrollArea(…)`
 
-- `required Widget child`: Scrollable content.
-- `ScrollController? controller`: Optional external scroll controller.
-- `RawScrollbarVisibility visibility = RawScrollbarVisibility.always`: Scrollbar visibility policy.
+- `required Widget child`: The scroll view.
+- `ScrollController? controller`: The scroll controller; null creates one.
+- `RawScrollbarVisibility visibility = RawScrollbarVisibility.always`: When the scroll bar is visible.
 
 ## Browse the stops
 

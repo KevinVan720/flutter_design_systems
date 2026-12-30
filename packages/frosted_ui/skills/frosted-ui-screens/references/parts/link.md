@@ -12,13 +12,13 @@ A link is text that takes people somewhere else.
 
 `FrostedLink(text, …)`
 
-- `String text`: Destination name shown to the reader.
+- `String text`: The whole text.
 - `required String link`: The part of `text` that is the link.
-- `required VoidCallback? onPressed`: Opens the guide or returns to the library.
+- `required VoidCallback? onPressed`: Called when the link is pressed; null disables it.
 - `Key? linkKey`: The key of the link.
 - `TextAlign textAlign = TextAlign.start`: How the lines are aligned.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 Used with it: [`FrostedPageRoute`](page.md).
 

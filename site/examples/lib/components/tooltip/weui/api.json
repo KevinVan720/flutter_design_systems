@@ -1,8 +1,8 @@
 {
   "widget": "WeTooltip",
-  "parameters": {
-    "message": "The words; a screen reader reads them too.",
-    "richMessage": "What is shown in place of `message`: words in several styles, a key.",
-    "child": "What it is about."
-  }
+  "parameters": [
+    "message",
+    "richMessage",
+    "child"
+  ]
 }

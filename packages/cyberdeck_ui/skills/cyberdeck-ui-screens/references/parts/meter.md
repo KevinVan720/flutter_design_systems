@@ -13,11 +13,11 @@ A meter shows how much of a limited amount is in use.
 
 `CyberdeckMeter(…)`
 
-- `required double value`: Current meter level from 0 to 1.
-- `Widget? label`: Optional condensed label above the bar.
-- `String? valueText`: Optional right-aligned mono readout; defaults to percentage.
-- `double warningAt = 0.7`: Threshold above which the gauge turns to `CyberdeckColors.warning`.
-- `double dangerAt = 0.9`: Threshold above which the gauge turns to `CyberdeckColors.danger`.
+- `required double value`: How much is used, from 0 to 1.
+- `Widget? label`: The label above it.
+- `String? valueText`: The value as text; null is a percentage.
+- `double warningAt = 0.7`: The value from which it has the colour `CyberdeckColors.warning`.
+- `double dangerAt = 0.9`: The value from which it has the colour `CyberdeckColors.danger`.
 
 `CyberdeckMeter.parts(…)`: A meter with a piece for each of `parts`, and their names and values below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `warningAt`, `dangerAt`.
 

@@ -12,11 +12,11 @@ A link is text that takes people somewhere else.
 
 `PolariscopeLink(…)`
 
-- `required VoidCallback? onPressed`: What a press does; null turns it off.
-- `required Widget child`: The words, usually a `Text`.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it appears.
-- `String? semanticLabel`: What a screen reader hears in place of the words.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `required Widget child`: The text.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; the text when null.
 
 Used with it: [`PolariscopePageRoute`](page.md).
 

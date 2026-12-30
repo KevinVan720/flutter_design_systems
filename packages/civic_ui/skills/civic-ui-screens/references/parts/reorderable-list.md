@@ -14,13 +14,13 @@ A reorderable list lets people put its rows in their own order.
 
 `CivicReorderableList<T>(…)`
 
-- `required List<T> items`: The rows, in order.
-- `required void Function(int, int) onReorder`: Receives a row’s old and new positions.
-- `required String Function(T) labelOf`: Says each row.
-- `Widget Function(BuildContext, T)? itemBuilder`: Builds a row of its own where its text is not enough.
+- `required List<T> items`: The items, in order.
+- `required void Function(int, int) onReorder`: Called when a row was moved, with its old index and its new one in the list without the row.
+- `required String Function(T) labelOf`: The text of an item, for its row and for a screen reader.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row; the text when null.
 - `Object Function(T)? keyOf`: The key of an item; the item itself when null.
-- `String? moveUpLabel`: The word for “Move up” in the menu that a row’s grip opens.
-- `String? moveDownLabel`: The word for “Move down” in the same menu.
+- `String? moveUpLabel`: The label of the menu for moving a row up; "Move up" in the app's language when null.
+- `String? moveDownLabel`: The label of the menu for moving a row down; "Move down" in the app's language when null.
 
 ## Order the stops
 

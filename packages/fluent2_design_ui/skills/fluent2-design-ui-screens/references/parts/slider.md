@@ -14,17 +14,17 @@ A slider sets a value by moving a handle along a track.
 
 `Fluent2Slider(…)`
 
-- `required double value`: Current volume on the track.
-- `required ValueChanged<double>? onChanged`: Receives the new volume.
-- `required String semanticLabel`: Names the volume control.
+- `required double value`: The current value.
+- `required ValueChanged<double>? onChanged`: Called with the new value while the thumb moves; null disables it.
+- `required String semanticLabel`: The name for a screen reader.
 - `double min = 0`: The value at the start.
-- `double max = 100`: Highest volume the thumb can reach.
-- `double? step`: Distance between adjacent values.
+- `double max = 100`: The value at the end.
+- `double? step`: The distance between two values it can take; null allows every value.
 - `Fluent2SliderSize size = Fluent2SliderSize.medium`: The size.
-- `String Function(double)? valueLabel`: The spoken value; null says the number.
+- `String Function(double)? valueLabel`: Writes the value as text for a screen reader; the plain number when null.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when the thumb is released.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `MouseCursor? mouseCursor`: The mouse cursor.
 
 ## Its pieces

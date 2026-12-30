@@ -13,18 +13,18 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `CivicRating(…)`
 
-- `required double value`: The rating; 0 is none yet.
-- `required ValueChanged<double>? onChanged`: Receives the rating chosen.
-- `int itemCount = 5`: How many steps there are.
+- `required double value`: The score, from 0 for none to `itemCount`.
+- `required ValueChanged<double>? onChanged`: Called with the new score; null disables it.
+- `int itemCount = 5`: The highest score.
 - `bool allowHalf = false`: Whether half scores can be given.
-- `bool readOnly = false`: Shows a rating that cannot be changed.
-- `List<String>? labels`: Says each step as text, from the lowest.
-- `String? labelText`: Asks the question.
+- `bool readOnly = false`: Whether it only shows `value`.
+- `List<String>? labels`: A word for each score, from 1 up, shown after the number; one for every score.
+- `String? labelText`: The label.
 - `String? helperText`: The help text under the label.
 - `String? errorText`: The error text; null when there is no error.
 - `String Function(double)? valueLabel`: Writes the score, also for a screen reader; when null, such as "4 of 5: Easy".
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Rate a guide
 

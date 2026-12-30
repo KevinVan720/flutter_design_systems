@@ -15,10 +15,10 @@ A status view says what happened to a part of the page and what people can do ab
 `NeumorphicStatusView(…)`
 
 - `required NeumorphicStatusKind status`: What it shows.
-- `Widget? title`: Heading that describes the failure.
-- `Widget? message`: Explains the failure.
-- `Widget? actionLabel`: The label on the recovery action.
-- `VoidCallback? onAction`: Handles the retry action.
+- `Widget? title`: The title, usually a `Text`.
+- `Widget? message`: A text below the title, such as the reason or what to do.
+- `Widget? actionLabel`: The label of the button.
+- `VoidCallback? onAction`: Called by the button; null leaves the button out.
 
 `NeumorphicStatusView.loading(…)`: A page that is loading. Without `status`, `actionLabel`, `onAction`.
 

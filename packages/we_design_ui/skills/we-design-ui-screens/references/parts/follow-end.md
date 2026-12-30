@@ -14,14 +14,14 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 
 `WeFollowEnd(…)`
 
-- `required ScrollController controller`: The controller `child` scrolls on.
-- `required Widget child`: Any vertical scroll view on `controller`, its newest row last.
-- `GlobalKey<State<StatefulWidget>>? keepInView`: The key of a row that stays in view, such as the last question of a chat: the list stops following when that row is at the top, and follows again with the key of the next question. Null: the list always follows its end, as a log or a feed does.
-- `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button stands over the list, as far from every edge. At `AlignmentDirectional.bottomEnd` it leaves the middle free, for rows with buttons of their own.
-- `int newCount = 0`: How many rows came since the reader let go of the end (`onFollowingChanged`); 0 shows no count.
-- `ValueChanged<bool>? onFollowingChanged`: Told when the list lets go of its end, and when it follows again.
-- `String? semanticLabel`: What a screen reader calls the button; null: `RawWidgetsLocalizations.followEndLabel`, in the reader's language.
-- `String Function(int)? newLabel`: The words on the button for a count of new rows; null: `RawWidgetsLocalizations.newCountLabel`.
+- `required ScrollController controller`: The controller of the scroll view in `child`.
+- `required Widget child`: A vertical scroll view with `controller`.
+- `GlobalKey<State<StatefulWidget>>? keepInView`: The key of a row that must stay visible while rows are added, such as the last question in a chat.
+- `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button is over the list.
+- `int newCount = 0`: How many rows are new since the user scrolled away, shown on the button; 0 shows none.
+- `ValueChanged<bool>? onFollowingChanged`: Called with whether the list stays at its end, when that changes.
+- `String? semanticLabel`: The name of the button for a screen reader; "Go to the newest" in the app's language when null.
+- `String Function(int)? newLabel`: The label of the button with new rows, such as "3 new"; in the app's language when null.
 
 Used with it: [`WeButton`](button.md).
 

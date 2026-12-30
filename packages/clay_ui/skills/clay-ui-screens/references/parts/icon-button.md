@@ -13,12 +13,12 @@ An icon button is a button with a symbol in place of words.
 
 `ClayIconButton(…)`
 
-- `required VoidCallback? onPressed`: Called on a press; null turns the ball off.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
 - `required Widget icon`: The icon.
-- `required String tooltip`: What the ball does, for a screen reader.
+- `required String tooltip`: What the button does, shown in a `ClayTooltip`.
 - `bool? isSelected`: Whether it is on; null for a button that isn't switched on and off.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `ClayIconButton.filled(…)`: A round button in the accent colour, for the one main action on a screen. Without `isSelected`.
 

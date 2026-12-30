@@ -13,10 +13,10 @@ A form field puts a label, a hint and an error message around one input.
 
 `KeycapField(…)`
 
-- `required Widget child`: The control.
-- `String? labelText`: What the control is.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
+- `required Widget child`: The control, such as a select or a group of checkboxes.
+- `String? labelText`: The label above it, which is also the name for a screen reader.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.

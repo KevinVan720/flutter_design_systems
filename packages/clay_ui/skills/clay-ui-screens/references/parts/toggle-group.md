@@ -14,13 +14,13 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `ClayToggleGroup<T>(…)`
 
-- `required List<ClayToggle<T>> toggles`: The toggles, in order.
+- `required List<ClayToggle<T>> toggles`: The options, in order.
 - `required Set<T> selected`: The values that are on.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: The new set of values on; null disables the group.
-- `bool multiSelectionEnabled = true`: Whether any number may be on; false makes it one choice of several.
-- `bool emptySelectionAllowed = true`: Whether every toggle may be off at once.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new values after a press; null disables all.
+- `bool multiSelectionEnabled = true`: Whether several can be on at once.
+- `bool emptySelectionAllowed = true`: Whether all can be off.
 - `bool iconsOnly = false`: Whether only icons show.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

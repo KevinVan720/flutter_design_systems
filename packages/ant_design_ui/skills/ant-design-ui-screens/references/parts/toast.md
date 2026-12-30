@@ -14,14 +14,14 @@ A toast says that something is done, and goes away by itself.
 
 `showAntMessage(context, message, …)` gives `RawToastController`: Shows `message` for a moment at the top of the window, or in the middle on a phone.
 
-- `BuildContext context`: The context of the page it shows over.
-- `Widget message`: The words, usually a `Text`.
-- `AntMessageType type = AntMessageType.info`: What its sign says: something to know, done, a warning, an error, or still under way.
-- `Widget? actionLabel`: The words of a button in it, such as Undo.
-- `String? semanticLabel`
-- `VoidCallback? onAction`: Called when that button is pressed.
-- `Duration? duration`: How long it stays.
-- `bool persist = false`: Whether it stays until it is closed.
+- `BuildContext context`: A context inside the app.
+- `Widget message`: The text of the toast.
+- `AntMessageType type = AntMessageType.info`: The kind of message, which sets the icon.
+- `Widget? actionLabel`: The label of the button, such as "Undo".
+- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration`: How long the message stays: by default 3 seconds, or with a button until that is pressed.
+- `bool persist = false`: Whether the toast stays until it is closed.
 
 ## Its pieces
 

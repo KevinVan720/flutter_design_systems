@@ -13,13 +13,13 @@ A data table is a table whose rows people can sort.
 
 `ClayDataTable<R>(…)`
 
-- `required ClayTableController<R> controller`: The rows and their state.
-- `required String Function(R, String) cell`: A cell's text: the row and the column's id.
+- `required ClayTableController<R> controller`: The rows and columns, with their sorting, selection and page.
+- `required String Function(R, String) cell`: The text of a cell, for a row and the id of a column.
 - `Widget Function(BuildContext, R, String)? cellBuilder`: Builds the content of a cell, in place of the text from `cell`.
-- `bool selectable = true`: Whether rows can be chosen.
-- `ValueChanged<R>? onActivate`: A row opened (Enter, or a double tap).
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `String? emptyText`: What it says when no row matches.
+- `bool selectable = true`: Whether rows can be selected.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what shows below a row when it is open; null for a row that can't be opened.
+- `String? emptyText`: The text when no row matches.
 
 ## Its pieces
 
@@ -33,10 +33,10 @@ A data table is a table whose rows people can sort.
 
 `ClayTableController<R>(…)`
 
-- `required List<R> rows`
+- `required List<R> rows`: All rows, not filtered and not sorted.
 - `required List<ClayDataColumn<R>> columns`: The columns, in order.
 - `Object Function(R)? rowKey`
-- `int? pageSize`
+- `int? pageSize`: The number of rows on a page; null for all rows on one page.
 - `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
 
 ## Sort the stock list

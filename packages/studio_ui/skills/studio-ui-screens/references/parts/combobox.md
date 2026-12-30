@@ -14,14 +14,14 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `StudioCombobox<T>(…)`
 
-- `Iterable<T> options = const []`: The three city suggestions.
+- `Iterable<T> options = const []`: The options, when there is no `search`.
 - `RawOptionSearch<T>? search`: Finds the options for the typed text, in place of `options`.
 - `Duration? debounceDuration`: How long the typing has to stop before `search` runs; null runs it at once.
 - `required String Function(T) labelOf`: The text of an option.
 - `Widget Function(BuildContext, T)? optionBuilder`: Builds an option in the list in place of the text of `labelOf`, which stays its name.
 - `T? value`: The chosen option.
-- `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
-- `String? labelText`: Names the field.
+- `ValueChanged<T>? onSelected`: Called with the option the user chose.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.

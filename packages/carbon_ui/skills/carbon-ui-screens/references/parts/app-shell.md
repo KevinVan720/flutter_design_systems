@@ -14,16 +14,16 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `CarbonScaffold(…)`
 
-- `required List<CarbonDestination> destinations`: The destinations.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `required Widget body`: The app's own pages (`CarbonScaffold`); null for `CarbonScaffold.branches`.
-- `Widget? header`: The side column's header (from 1024): the app's name, one line, such as `const Text('Shelf')`. Its text uses `CarbonTextTheme.headingCompact01` unless it sets its own style, its baseline on the page's `CarbonAppBar` title beside it (`CarbonSideNavigation.header`).
-- `Widget? action`: A key over the rail's destinations (600 to 1024): the main action.
-- `Widget? wideAction`: The same action as a button with a label, under the side column's header.
-- `Widget? sideFooter`: The side column's foot.
-- `bool showNavigation = true`: Whether the navigation bar shows on a phone.
-- `RawNavigationModeForWidth modeForWidth = CarbonScaffold.modeFor`: How the destinations show at the shell's width: `modeFor` by default.
+- `required List<CarbonDestination> destinations`: The destinations, two to five.
+- `required int selectedIndex`: The index of the current destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination that is pressed.
+- `required Widget body`: The current page; null for `CarbonScaffold.branches`.
+- `Widget? header`: Something above the destinations of the sidebar, usually the name of the app as a `Text`.
+- `Widget? action`: A button above the destinations of the rail, for the app's main action.
+- `Widget? wideAction`: The same button for the sidebar, where there is room for a label; null uses `action`.
+- `Widget? sideFooter`: Something at the bottom of the sidebar, such as the user's account.
+- `bool showNavigation = true`: Whether the bar at the bottom of a phone shows.
+- `RawNavigationModeForWidth modeForWidth = CarbonScaffold.modeFor`: Which navigation shows at which width.
 
 `CarbonScaffold.branches(…)`: The navigation, with pages of its own for each destination. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 

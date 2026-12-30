@@ -1,13 +1,13 @@
 {
   "widget": "HyperToolbar",
-  "parameters": {
-    "children": "The buttons, in reading order.",
-    "semanticLabel": "The name of the toolbar, for a screen reader.",
-    "direction": "Whether the buttons are in a row or in a column.",
-    "overflowBuilder": "Builds a More button for the buttons that do not fit. Without it the row scrolls.",
-    "framed": "Whether the tools stand on a bar of their own. Over a picture that bar is glass.",
-    "isFloating": "Whether the bar floats over the page, with a shadow and frosted glass, as a phone's bar of places does.",
-    "style": "The feel for this toolbar: `corners` is how round it is, and `glass` changes it over a picture."
-  },
+  "parameters": [
+    "children",
+    "semanticLabel",
+    "direction",
+    "overflowBuilder",
+    "framed",
+    "isFloating",
+    "style"
+  ],
   "keyboardNote": "Each toggle is a `HyperIconButton` with `isSelected`. One that is on has the accent."
 }

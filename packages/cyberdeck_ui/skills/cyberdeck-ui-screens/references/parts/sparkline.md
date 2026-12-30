@@ -13,11 +13,11 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `CyberdeckSparkline(…)`
 
-- `required List<double> values`: Sequential numeric values.
-- `required String semanticLabel`: Screen-reader summary label.
-- `double width = 120`: Width in logical pixels.
-- `double height = 36`: Height in logical pixels.
-- `Color? color`: Optional stroke color override.
+- `required List<double> values`: The values, the oldest first.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `double width = 120`: The width.
+- `double height = 36`: The height.
+- `Color? color`: The colour of the line; null takes that of the style.
 - `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks show a value.
 
 Used with it: [`CyberdeckButton`](button.md).

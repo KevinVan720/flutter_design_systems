@@ -13,11 +13,11 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `FrostedEmptyState(…)`
 
-- `required Widget title`: The main heading or row label.
-- `Widget? body`: Explains why the list is empty.
-- `Widget? actionLabel`: The visible label of the available action.
+- `required Widget title`: The title.
+- `Widget? body`: A sentence below the title.
+- `Widget? actionLabel`: The label of the button; null leaves the button out.
 - `Widget? actionIcon`: The icon of the button.
-- `VoidCallback? onAction`: Runs when the reader activates the action.
+- `VoidCallback? onAction`: Called by the button; null disables it.
 - `Key? actionKey`: The key of the button.
 
 Used with it: [`FrostedButton`](button.md).

@@ -14,11 +14,11 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `ComicDatePicker(…)`
 
-- `DateTime? value`: Selected due date.
-- `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
+- `DateTime? value`: The chosen day.
+- `ValueChanged<DateTime>? onChanged`: Called with the chosen day; null disables it.
 - `String? errorText`: The error text under it.
-- `DateTime? firstDate`: Earliest available date.
-- `DateTime? lastDate`: Latest available date.
+- `DateTime? firstDate`: The first day that can be chosen.
+- `DateTime? lastDate`: The last day that can be chosen.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `int? firstWeekday`: The first day of the week, from 1 for Monday to 7 for Sunday; that of the app's language when null.
 - `List<String>? monthNames`: The names of the months, starting with January; those of the app's language when null.

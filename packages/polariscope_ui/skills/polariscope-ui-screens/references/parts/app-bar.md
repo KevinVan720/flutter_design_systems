@@ -14,10 +14,10 @@ An app bar names the current page and holds its main actions.
 
 `PolariscopeAppBar(…)`
 
-- `Widget? title`: The page's name.
-- `Widget? leading`: A key before the title; null shows Back when the route can pop.
-- `List<Widget> actions = const []`: Keys at the end of the bar.
-- `bool automaticallyImplyLeading = true`: Whether a Back key shows when the route can pop.
+- `Widget? title`: The title of the page.
+- `Widget? leading`: Something before the title, in place of the back button.
+- `List<Widget> actions = const []`: The buttons at the end.
+- `bool automaticallyImplyLeading = true`: Whether it has a back button when there is a page to go back to.
 - `double titleSpacing = 20`: The space before the title when nothing is before it.
 
 Used with it: [`PolariscopeButton`](button.md).

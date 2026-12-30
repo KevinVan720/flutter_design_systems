@@ -14,10 +14,10 @@ Circular progress shows in a small space that a task is running.
 
 `LacquerSpinner(…)`
 
-- `double? value`: How far done, 0 to 1; null while it cannot say.
-- `double size = 24`: Its side.
-- `Color? color`: The ticks' or the arc's colour; null: the theme's brass.
-- `String? semanticLabel`: What a screen reader hears; null: "Loading".
+- `double? value`: How far it is, from 0 to 1; null lets it turn.
+- `double size = 24`: The width and height.
+- `Color? color`: Its colour; when null, the style's `sideColor`, or else `LacquerColors.accent`.
+- `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 Used with it: [`LacquerButton`](button.md).
 

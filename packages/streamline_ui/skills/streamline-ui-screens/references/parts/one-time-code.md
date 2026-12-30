@@ -13,18 +13,18 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `StreamlineOtpField(…)`
 
-- `int length = 6`: How many characters the code has.
-- `RawOtpController? controller`: The code, when the caller holds it.
-- `FocusNode? focusNode`: Its focus.
-- `ValueChanged<String>? onChanged`: Called with the code as it changes.
-- `ValueChanged<String>? onCompleted`: Called with the code once every cell holds a character.
-- `String? label`: The words over it.
-- `String? helperText`: Help under it.
-- `String? errorText`: An error under it.
-- `bool obscureText = false`: Whether the characters are hidden.
-- `bool enabled = true`: Whether it takes a code.
-- `bool autofocus = false`: Whether it takes focus when it appears.
-- `String? semanticLabel`: What a screen reader calls it; `label` when null.
+- `int length = 6`: The number of digits.
+- `RawOtpController? controller`: The code; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `ValueChanged<String>? onChanged`: Called when the code changes.
+- `ValueChanged<String>? onCompleted`: Called with the complete code.
+- `String? label`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `bool obscureText = false`: Whether the digits show as dots.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 ## Enter a code
 

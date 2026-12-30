@@ -1,7 +1,7 @@
 {
   "widget": "KeycapPasswordField",
-  "parameters": {
-    "labelText": "The label above the field.",
-    "onChanged": "Called when the text changes."
-  }
+  "parameters": [
+    "labelText",
+    "onChanged"
+  ]
 }

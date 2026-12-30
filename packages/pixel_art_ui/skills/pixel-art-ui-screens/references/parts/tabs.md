@@ -14,11 +14,11 @@ Tabs switch between the sections of one page.
 
 `PixelTabBar(…)`
 
-- `required List<PixelTab> tabs`: The tabs.
-- `required int selectedIndex`: The chosen tab.
-- `required ValueChanged<int>? onChanged`: Called with the tab chosen; null turns the bar off.
-- `bool expand = false`: Whether the tabs share the bar's width.
-- `String? semanticLabel`: What a screen reader calls the bar.
+- `required List<PixelTab> tabs`: The tabs, in order.
+- `required int selectedIndex`: The index of the selected tab.
+- `required ValueChanged<int>? onChanged`: Called with the index of the pressed tab; null disables all of them.
+- `bool expand = false`: Whether the tabs share the full width.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

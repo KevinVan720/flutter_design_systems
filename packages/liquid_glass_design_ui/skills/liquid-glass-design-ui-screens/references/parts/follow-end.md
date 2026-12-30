@@ -15,13 +15,13 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 
 - `required ScrollController controller`: The scroll controller of the list.
 - `required Widget child`: The list.
-- `int newCount = 0`: How many rows came while the reader was elsewhere.
-- `GlobalKey<State<StatefulWidget>>? keepInView`: The key of a row that new rows don’t push out of view, such as the last question of a chat.
-- `ValueChanged<bool>? onFollowingChanged`: Receives whether the list follows its end.
+- `int newCount = 0`: How many rows came while the user was elsewhere in the list.
+- `GlobalKey<State<StatefulWidget>>? keepInView`: The key of a row that new rows don't push out of the view, such as the last question of a chat; null: the end is always followed.
+- `ValueChanged<bool>? onFollowingChanged`: Called when the list lets go of its end, and when it follows again.
 - `String? semanticLabel`: What a screen reader calls the key; "Go to the newest", in the app's language, when null.
 - `String Function(int)? newLabel`: The words for a count of new rows; "3 new", in the app's language, when null.
-- `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button stands over the list.
-- `EdgeInsetsGeometry? margin`: How far the button keeps from the edges of the list.
+- `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button is over the list.
+- `EdgeInsetsGeometry? margin`: How far the button is from the edges of the list.
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
 
 Used with it: [`GlassButton`](icon-button.md).

@@ -13,11 +13,11 @@ A disclosure hides a detail under a line that opens it.
 
 `GlossDisclosure(…)`
 
-- `required Widget title`: What it is about.
-- `required Widget child`: What it opens to.
+- `required Widget title`: The title.
+- `required Widget child`: The content, shown while it is open.
 - `Widget? subtitle`: A line under the title.
-- `bool? expanded`: Controls whether the detail is expanded. Leave it unset for internal state.
-- `bool initiallyExpanded = false`: Whether it starts open, when it holds its own.
+- `bool? expanded`: Whether it is open; null keeps the state inside.
+- `bool initiallyExpanded = false`: Whether it is open at first, while `expanded` is null.
 - `ValueChanged<bool>? onExpansionChanged`: Called with whether it is now open.
 - `Object? value`: Its value in a `GlossAccordion`.
 - `int? headingLevel`: The title's heading level for a screen reader, 1 to 6.

@@ -13,13 +13,13 @@ An image viewer shows a picture over the whole window, opened from its small pic
 
 `GlossThumbnail(…)`
 
-- `required List<RawViewerImage> images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `required int index`: Which of them this small picture shows.
-- `Widget? child`: Your own small picture, in place of the image’s.
-- `VoidCallback? onPressed`: What a press does; null opens the viewer.
-- `String? semanticLabel`: What a screen reader says; null reads the picture’s title.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `required List<RawViewerImage> images`: The images in the viewer.
+- `required int index`: Which of them this is.
+- `Widget? child`: A picture of your own in place of the image's.
+- `VoidCallback? onPressed`: Called when pressed; null opens the viewer.
+- `String? semanticLabel`: The name for a screen reader; the image's title when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Open a photo
 

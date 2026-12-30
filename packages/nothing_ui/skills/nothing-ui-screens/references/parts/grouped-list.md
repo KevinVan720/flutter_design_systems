@@ -14,9 +14,9 @@ A grouped list puts rows that belong together under one name.
 
 `NothingListGroup(…)`
 
-- `required List<Widget> children`: The rows, usually `NothingListTile`s.
-- `Widget? header`: The title above the group.
-- `Widget? footer`: A note under the group.
+- `required List<Widget> children`: The rows.
+- `Widget? header`: The title above the rows.
+- `Widget? footer`: The note below the rows.
 
 Used with it: [`NothingListTile`](list-row.md).
 

@@ -1,11 +1,11 @@
 {
   "widget": "WeWheelPicker",
-  "parameters": {
-    "columns": "The wheels.",
-    "selection": "The row each wheel is turned to.",
-    "onChanged": "Called with the rows as a wheel comes to rest; null turns them off.",
-    "semanticLabel": "Its name for a screen reader.",
-    "visibleItemCount": "How many rows a wheel shows.",
-    "autofocus": "Whether the first wheel takes the focus when it opens."
-  }
+  "parameters": [
+    "columns",
+    "selection",
+    "onChanged",
+    "semanticLabel",
+    "visibleItemCount",
+    "autofocus"
+  ]
 }

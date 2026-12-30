@@ -14,10 +14,10 @@ A bar chart compares amounts by the length of their bars.
 
 `StudioBarChart(…)`
 
-- `required List<String> labels`: A label for each position along the horizontal axis.
-- `required List<StudioSeries> series`: The series name and ordered measurements.
-- `required String semanticLabel`: Names the chart and period.
-- `double height = 220`: Sets the plot height.
+- `required List<String> labels`: The labels of the steps, along the bottom.
+- `required List<StudioSeries> series`: The series, each a bar at every step.
+- `required String semanticLabel`: The name for a screen reader, which reads it before the values.
+- `double height = 220`: The height.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, as "Month"; null has none.
 

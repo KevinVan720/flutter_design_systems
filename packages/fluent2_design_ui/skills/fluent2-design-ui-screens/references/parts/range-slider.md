@@ -13,15 +13,15 @@ A range slider sets a lowest and a highest value on one track.
 
 `Fluent2RangeSlider(…)`
 
-- `required RawRangeValues values`: Lower and upper prices on the track.
-- `required ValueChanged<RawRangeValues>? onChanged`: Receives the updated bounds.
-- `String? semanticLabel`: Names the price range.
+- `required RawRangeValues values`: The start and the end of the range.
+- `required ValueChanged<RawRangeValues>? onChanged`: Called with the new range while it changes; null disables it.
+- `String? semanticLabel`: The name for a screen reader, which adds which end each handle is.
 - `double min = 0`: The lowest value.
-- `double max = 100`: Largest allowed price.
+- `double max = 100`: The highest value.
 - `int? divisions`: The number of steps; any value when null.
 - `double minGap = 0`: The least distance between the two handles, in the slider's values.
 - `ValueChanged<RawRangeValues>? onChangeEnd`: Called with the range when the user is done.
-- `String Function(double)? valueLabel`: Formats the selected price in dollars.
+- `String Function(double)? valueLabel`: Writes a value for a screen reader; the number when null.
 
 ## Choose a price range
 

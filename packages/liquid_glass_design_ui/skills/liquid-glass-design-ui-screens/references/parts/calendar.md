@@ -14,8 +14,8 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 - `required DateTime value`: The chosen day.
 - `required ValueChanged<DateTime>? onChanged`: Called with the day a tap or a key chooses; null: the calendar can't be used, and shows it.
-- `required DateTime firstDate`: The earliest day it offers.
-- `required DateTime lastDate`: The latest day it offers.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `DateTime? currentDate`: Today, its number in the accent colour on a faint disc of it; null: the device's today.
 - `bool Function(DateTime)? selectableDayPredicate`: Which days can be chosen, beside the bounds; null for all.
 - `bool showTime = false`: Whether a row under the weeks shows `value`'s time, in a capsule that opens its wheels on glass, as SwiftUI's graphical date picker with the hour and minute does.

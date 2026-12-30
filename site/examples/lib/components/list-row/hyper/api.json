@@ -1,15 +1,15 @@
 {
   "widget": "HyperListTile",
-  "parameters": {
-    "title": "The first line of the row.",
-    "subtitle": "A second line in a softer grey.",
-    "leading": "An icon or avatar before the text.",
-    "trailing": "A value, icon or control at the end of the row.",
-    "onTap": "Called when the row is tapped. Without it the row is not a button.",
-    "selected": "Whether this is the chosen row.",
-    "enabled": "Whether the row can be used.",
-    "showChevron": "Whether an arrow at the end says that the row opens a page.",
-    "style": "The feel for this row: `press` is how dark it gets under a finger. Its text style, icons, padding and least size can change too."
-  },
+  "parameters": [
+    "title",
+    "subtitle",
+    "leading",
+    "trailing",
+    "onTap",
+    "selected",
+    "enabled",
+    "showChevron",
+    "style"
+  ],
   "keyboardNote": "Put rows in a `HyperListGroup`, which gives them their card. `HyperListTile.choice` shows what is chosen and opens the choice over itself, and `HyperListTile.link` does something at once."
 }

@@ -14,24 +14,24 @@ A number field takes a number, typed or changed in steps.
 
 `OneNumberField(…)`
 
-- `required double? value`: The current number. Null means the field is empty.
-- `required ValueChanged<double?>? onChanged`: Called with the new number, or null when the field is cleared.
-- `double? min`: The lowest number allowed.
-- `double? max`: The highest number allowed.
-- `double step = 1`: How far an arrow key or a button moves the number.
-- `double? pageStep`: How far Page Up and Page Down move the number. By default ten steps.
-- `int? fractionDigits`: The number of decimal places.
+- `required double? value`: The number; null while the field is empty.
+- `required ValueChanged<double?>? onChanged`: Called with the new number; null disables it.
+- `double? min`: The lowest number.
+- `double? max`: The highest number.
+- `double step = 1`: How much a button or an arrow key changes it.
+- `double? pageStep`: How much Page Up and Page Down change it; null is ten `step`s.
+- `int? fractionDigits`: The number of decimals; null takes as many as `step` has.
 - `String? suffixText`: What is after the number, such as "km".
-- `TextEditingController? controller`: The controller of the text. By default the field has its own.
-- `FocusNode? focusNode`: The focus node of the field.
-- `bool autofocus = false`: Whether it takes the focus when it appears.
-- `String? labelText`: The label above the field.
-- `String? hintText`: The hint in an empty field.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The line under the field turns red.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `bool required = false`: Whether it has to be filled in.
-- `String? semanticLabel`: The name of the field, for a screen reader. By default the label.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader reads a number.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
+- `String Function(double)? semanticFormatterCallback`: What a screen reader reads for a number, such as "3 copies".
 
 ## Choose a quantity
 

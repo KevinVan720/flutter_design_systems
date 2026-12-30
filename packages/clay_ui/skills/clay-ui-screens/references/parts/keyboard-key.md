@@ -8,7 +8,7 @@ A keyboard key label shows which key runs a command.
 
 `ClayKbd(label, …)`
 
-- `String label`: What is printed on the cap.
+- `String label`: The text on the key.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 Used with it: [`ClayButton`](button.md).

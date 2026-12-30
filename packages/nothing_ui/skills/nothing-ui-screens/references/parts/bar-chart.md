@@ -14,18 +14,18 @@ A bar chart compares amounts by the length of their bars.
 
 `NothingBarChart(…)`
 
-- `required List<RawChartSeries> series`: The data. Each `NothingChartSeries` has a label and its points.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `required List<String> categories`: The labels along the horizontal axis, one for each column.
-- `bool horizontal = false`: Whether the bars run from the start to the end, for long names or many of them.
-- `double? limit`: A value not to pass. The dots over it are red.
-- `double? height`: The height of the chart.
-- `NothingChartValueFormat? valueFormat`: How values are written on the axis and above the picked column.
+- `required List<RawChartSeries> series`: The series, each with its points in the order of x.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `required List<String> categories`: The names of the categories.
+- `bool horizontal = false`: Whether the bars are rows, for long names or many categories.
+- `double? limit`: The value above which the dots are red, such as a budget.
+- `double? height`: The height, without the names of the series below; null is 200, or what the rows of a `NothingBarChart` need.
+- `NothingChartValueFormat? valueFormat`: How the values are written.
 - `NothingChartPointRef? highlighted`: The point that has the accent colour while no other is chosen, such as today.
 - `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
 - `NothingChartInteraction interaction = NothingChartInteraction.tapAndDrag`: Which touches and clicks choose a point.
 - `String? emptyLabel`: What is shown while there are no values; null is "no results" in the app's language.
-- `ValueChanged<NothingChartPointRef?>? onActivePointChanged`: Called with the picked column as the pointer or the arrow keys move.
+- `ValueChanged<NothingChartPointRef?>? onActivePointChanged`: Called with the chosen point, or null when none is chosen any more.
 - `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

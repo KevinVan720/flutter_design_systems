@@ -14,13 +14,13 @@ A toast says that something is done, and goes away by itself.
 
 `showBrutalToast(context, message, …)` gives `RawToastController`: Shows a toast with a `message` in the nearest `BrutalToaster`, with a button when it has an `actionLabel`.
 
-- `BuildContext context`
-- `String message`: The confirmation shown after a save.
-- `String? title`: Optional heading for the notice.
-- `String? actionLabel`: Text for an optional action.
-- `VoidCallback? onAction`: Handles that action.
-- `Duration? duration`: How long a confirmation remains visible.
-- `bool persist = false`
+- `BuildContext context`: A context inside the app.
+- `String message`: The text of the toast.
+- `String? title`: A title above the text.
+- `String? actionLabel`: The label of the button, such as "Undo".
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
+- `bool persist = false`: Whether the toast stays until it is closed.
 
 ## Its pieces
 

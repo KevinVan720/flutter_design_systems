@@ -1,17 +1,17 @@
 {
   "widget": "HyperDateRangePicker",
-  "parameters": {
-    "value": "The chosen first and last day.",
-    "onChanged": "Called with the chosen range. Null disables the field.",
-    "firstDate": "The earliest day that can be chosen.",
-    "lastDate": "The latest day that can be chosen.",
-    "labelText": "The label above the field.",
-    "hintText": "The hint shown until a range is chosen.",
-    "helperText": "Help under the field.",
-    "errorText": "An error message under the field, which gets a red outline.",
-    "currentDate": "The day marked as today. Null uses the device's date.",
-    "focusNode": "The focus node of the field.",
-    "style": "The feel for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `calendarStyle` is for the calendar that opens.",
-    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "firstDate",
+    "lastDate",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "currentDate",
+    "focusNode",
+    "style",
+    "namedRanges"
+  ]
 }

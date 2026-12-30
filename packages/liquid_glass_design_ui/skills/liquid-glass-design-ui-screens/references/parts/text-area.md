@@ -14,13 +14,13 @@ A text area takes an answer of several lines.
 `GlassTextField(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? hintText`: Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.
-- `GlassTextFieldStyle? fieldStyle`: A soft grey capsule, or a white box with a hairline.
+- `GlassTextFieldStyle? fieldStyle`: A soft grey capsule, a white box with a hairline, a capsule of glass, or no box.
 - `bool enabled = true`: Whether it can be used; it is faint when not.
 - `bool readOnly = false`: Whether its text can be selected but not changed.
 - `bool obscureText = false`: Whether its text is hidden, as a password's.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The keyboard it asks for.
 - `TextInputAction? textInputAction`: The keyboard's action key.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard begins words.
@@ -32,7 +32,7 @@ A text area takes an answer of several lines.
 - `ValueChanged<String>? onChanged`: Called on every change of its text.
 - `ValueChanged<String>? onSubmitted`: Called by the keyboard's action key.
 - `VoidCallback? onEditingComplete`: Called when editing is done.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 - `Widget? leading`: Comes before the text, such as a small icon.
 - `Widget? trailing`: Comes after the text, such as a button that clears it.
 - `TextAlign textAlign = TextAlign.start`: Where the words and the hint lie across the field: at its end for a number, as Apple's are.

@@ -1,9 +1,9 @@
 {
   "widget": "ApplianceCodeBlock",
-  "parameters": {
-    "lines": "The lines, each with its change and its number.",
-    "label": "The name of the file.",
-    "lineNumbers": "Shows the numbers.",
-    "onCopy": "Called after the code was copied."
-  }
+  "parameters": [
+    "lines",
+    "label",
+    "lineNumbers",
+    "onCopy"
+  ]
 }

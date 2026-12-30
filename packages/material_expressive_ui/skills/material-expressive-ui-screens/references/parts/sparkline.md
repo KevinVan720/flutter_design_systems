@@ -13,8 +13,8 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `ExpressiveSparkline(…)`
 
-- `required List<ExpressiveChartPoint> points`: Daily names and measurements in chronological order.
-- `double aspectRatio = 88 / 36`: Width of the small plot relative to its height.
+- `required List<ExpressiveChartPoint> points`: The values, in order.
+- `double aspectRatio = 88 / 36`: The width of the chart divided by its height.
 - `Color? color`: The colour of the line; when null, the theme's main colour.
 - `String? semanticLabel`: The name for a screen reader, which then reads the values too.
 

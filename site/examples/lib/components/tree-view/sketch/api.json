@@ -1,10 +1,10 @@
 {
   "widget": "SketchTree",
-  "parameters": {
-    "controller": "Its nodes.",
-    "labelOf": "A node's label.",
-    "iconOf": "A node's icon; null: none.",
-    "onActivate": "Called when a node is opened.",
-    "semanticLabel": "What a screen reader calls it."
-  }
+  "parameters": [
+    "controller",
+    "labelOf",
+    "iconOf",
+    "onActivate",
+    "semanticLabel"
+  ]
 }

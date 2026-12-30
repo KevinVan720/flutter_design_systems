@@ -14,23 +14,23 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `Fluent2ListItem(…)`
 
-- `required Widget title`: The item's main text.
-- `Widget? subtitle`: The line under the title.
-- `Widget? leading`: Places a widget before the main label.
-- `Widget? icon`: An icon at the start where there is no leading part.
-- `Widget? value`: A value at the end, before trailing (Monthly, 12 MB).
-- `Widget? trailing`: Places a widget at the trailing edge.
-- `bool chevron = false`: The chevron of a row that opens a page.
+- `required Widget title`: The title.
+- `Widget? subtitle`: A smaller line under the title.
+- `Widget? leading`: Shown at the start, such as an avatar.
+- `Widget? icon`: An icon at the start; not used with a `leading`.
+- `Widget? value`: A short grey text at the end, before `trailing`, such as "12 MB".
+- `Widget? trailing`: Shown at the end, such as a tag or a switch.
+- `bool chevron = false`: Whether there is an arrow at the end, for a row that opens a page.
 - `Widget? action`: A button at the end that is pressed on its own, such as one for a menu.
-- `VoidCallback? onTap`: What a press on the row does.
-- `VoidCallback? onLongPress`: What a long press does (the row's menu on a phone).
-- `bool selected = false`: Marks the row the page is about (the open thread).
-- `bool? checked`: Sets the row’s checked state.
-- `ValueChanged<bool>? onChanged`: Asked for the other state when a selection row is pressed.
-- `bool enabled = true`: False draws the row disabled and inert.
-- `String? semanticLabel`: Names the component for a screen reader.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `VoidCallback? onTap`: Called when the row is pressed; not used with `checked`.
+- `VoidCallback? onLongPress`: Called on a long press.
+- `bool selected = false`: Whether it is the row whose content the page shows.
+- `bool? checked`: Whether the row is checked; null shows no check box.
+- `ValueChanged<bool>? onChanged`: Called with the new value of `checked` when the row is pressed; null disables a row that has one.
+- `bool enabled = true`: Whether it can be used.
+- `String? semanticLabel`: The name for a screen reader; when null, the title and the subtitle.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Read a message
 

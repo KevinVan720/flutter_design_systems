@@ -1,11 +1,11 @@
 {
   "widget": "AntCheckableTag",
-  "parameters": {
-    "checked": "Whether it is on.",
-    "onChanged": "Called with whether it is on; null turns it off for good.",
-    "child": "The word.",
-    "icon": "An icon before the word.",
-    "semanticLabel": "What a screen reader says in place of the word."
-  },
+  "parameters": [
+    "checked",
+    "onChanged",
+    "child",
+    "icon",
+    "semanticLabel"
+  ],
   "keyboardNote": "Put several in a `Wrap`. On a phone a chosen one has a tick in its corner."
 }

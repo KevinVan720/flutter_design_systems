@@ -1,8 +1,8 @@
 {
   "widget": "WeMentions",
-  "parameters": {
-    "triggers": "The signs, and what each offers.",
-    "child": "Holds the field.",
-    "colorOf": "The colour of a piece's words, to tell people from commands; null: that of a link."
-  }
+  "parameters": [
+    "triggers",
+    "child",
+    "colorOf"
+  ]
 }

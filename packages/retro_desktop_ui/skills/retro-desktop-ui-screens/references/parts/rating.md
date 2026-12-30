@@ -13,10 +13,10 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `RetroDesktopRating(…)`
 
-- `required String semanticLabel`: Names what the reader is rating.
-- `required double value`: Score currently shown by the marks.
+- `required String semanticLabel`: The name for a screen reader.
+- `required double value`: How many stars are filled; a part of one is possible in a rating to read.
 - `int max = 5`: How many stars there are.
-- `ValueChanged<int>? onChanged`: Receives the new score.
+- `ValueChanged<int>? onChanged`: Called with the chosen number of stars; null makes it a rating to read.
 - `bool enabled = true`: Whether it can be changed; if false it is dimmed.
 
 Used with it: [`RetroDesktopSurface`](page.md).

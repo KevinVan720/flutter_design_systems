@@ -14,10 +14,10 @@ Circular progress shows in a small space that a task is running.
 
 `SketchSpinner(…)`
 
-- `double? value`: The share done, 0 to 1; null while it is not known.
-- `double? size`: Its side.
-- `Color? color`: Its colour; null: the theme's accent.
-- `String? semanticLabel`: What a screen reader hears; null: the app's "Loading".
+- `double? value`: How much is done, from 0 to 1; null if that isn't known.
+- `double? size`: The width and height; null uses the style's, or else 28.
+- `Color? color`: The colour; null uses the style's `foregroundColor`, or else the accent colour.
+- `String? semanticLabel`: The name for a screen reader; null says "Loading" in the user's language.
 
 Used with it: [`SketchButton`](button.md).
 

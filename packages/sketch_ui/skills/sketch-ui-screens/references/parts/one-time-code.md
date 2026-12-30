@@ -13,17 +13,17 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `SketchOtpField(…)`
 
-- `int length = 6`: How many figures.
-- `RawOtpController? controller`: Holds the figures; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
-- `ValueChanged<String>? onChanged`: Called as the figures change.
-- `ValueChanged<String>? onCompleted`: Called once every box holds a figure.
+- `int length = 6`: The number of digits.
+- `RawOtpController? controller`: The code; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `ValueChanged<String>? onChanged`: Called when the code changes.
+- `ValueChanged<String>? onCompleted`: Called with the complete code.
 - `String? errorText`: The error text under it.
-- `Widget? error`: The error widget to display for an invalid code.
-- `bool obscureText = false`: Whether the figures show as dots.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
-- `String? semanticLabel`: What a screen reader calls it; "One-time code" when null.
+- `Widget? error`: A widget in place of `errorText`.
+- `bool obscureText = false`: Whether the digits show as dots.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; null says "One-time code" in the user's language.
 
 ## Enter a code
 

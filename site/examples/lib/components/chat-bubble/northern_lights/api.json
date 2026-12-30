@@ -1,13 +1,13 @@
 {
   "widget": "AuroraChatBubble",
-  "parameters": {
-    "side": "Whether the message was received or sent.",
-    "text": "The text of the message.",
-    "position": "The message's place among several from one sender: single, first, middle or last.",
-    "sender": "The sender's name, above their first message.",
-    "time": "When it was sent, under the last message.",
-    "status": "Whether your message is being sent, has arrived, was read or has failed.",
-    "onRetry": "Called when someone presses Try again on a failed message.",
-    "alwaysUse24HourFormat": "Whether to use the 24-hour format. Null follows the device."
-  }
+  "parameters": [
+    "side",
+    "text",
+    "position",
+    "sender",
+    "time",
+    "status",
+    "onRetry",
+    "alwaysUse24HourFormat"
+  ]
 }

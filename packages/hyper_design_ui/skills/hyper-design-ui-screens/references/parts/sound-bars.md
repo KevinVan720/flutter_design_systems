@@ -13,11 +13,11 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `HyperSoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
-- `required Duration position`: How much has played.
-- `required Duration duration`: The length of the recording.
-- `ValueChanged<Duration>? onSeek`: Called with the new position when someone presses or drags along the bars.
-- `String? semanticLabel`: The name of the recording, for a screen reader.
+- `required List<double> levels`: How loud the sound is over its length, from 0 to 1.
+- `required Duration position`: How much has been played.
+- `required Duration duration`: How long the sound is.
+- `ValueChanged<Duration>? onSeek`: Called with the place to play from; null: it can't be changed.
+- `String? semanticLabel`: The name for a screen reader; null says that it is a voice message or a recording, in the app's language.
 
 `HyperSoundBars.recording(…)`: A recording with the loudness `level`, from 0 to 1. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.
 

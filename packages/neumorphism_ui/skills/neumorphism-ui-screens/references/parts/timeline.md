@@ -13,8 +13,8 @@ A timeline lists events in the order they happened.
 
 `NeumorphicTimeline(…)`
 
-- `required List<NeumorphicTimelineStop> stops`: The stops, in order.
-- `String? semanticLabel`: What a screen reader calls the whole.
+- `required List<NeumorphicTimelineStop> stops`: The events, in order.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

@@ -13,17 +13,17 @@ A range slider sets a lowest and a highest value on one track.
 
 `PixelRangeSlider(…)`
 
-- `required PixelRangeValues values`: The range.
-- `required ValueChanged<PixelRangeValues>? onChanged`: Called as it changes; null turns it off.
+- `required PixelRangeValues values`: The start and the end of the range.
+- `required ValueChanged<PixelRangeValues>? onChanged`: Called with the new values while a thumb moves; null disables it.
 - `double min = 0`: The lowest value.
-- `double max = 1`: The most.
-- `int? divisions`: How many steps the track has; smooth when null.
-- `double minGap = 0`: The least distance between the thumbs.
+- `double max = 1`: The highest value.
+- `int? divisions`: The number of steps; when null, any value can be chosen.
+- `double minGap = 0`: The least distance between the two values.
 - `ValueChanged<PixelRangeValues>? onChangeStart`: Called with the range when the user starts to change it.
 - `ValueChanged<PixelRangeValues>? onChangeEnd`: Called with the range when the user is done.
-- `String? startLabel`: The lower thumb's name, for a screen reader.
-- `String? endLabel`: The upper thumb's.
-- `String Function(double)? semanticFormatterCallback`: A value as text, for a screen reader.
+- `String? startLabel`: The name of the first thumb for a screen reader; in the app's language when null.
+- `String? endLabel`: The name of the second thumb for a screen reader; in the app's language when null.
+- `String Function(double)? semanticFormatterCallback`: Writes a value for a screen reader, such as with a unit.
 
 Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 

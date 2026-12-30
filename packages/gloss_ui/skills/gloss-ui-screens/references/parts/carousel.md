@@ -16,10 +16,10 @@ A carousel shows a short series of items that people move through sideways.
 
 - `required int itemCount`: How many slides.
 - `required IndexedWidgetBuilder itemBuilder`: Builds a slide.
-- `double aspectRatio = 16 / 9`: The frame's width over its height.
-- `String? semanticLabel`: What a screen reader calls it.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onPageChanged`: The slide now showing.
+- `double aspectRatio = 16 / 9`: The width divided by the height.
+- `String? semanticLabel`: The name for a screen reader.
+- `RawCarouselController? controller`: Turns the carousel from outside, as a `PageController` does a `PageView`.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the slide now shown.
 
 Used with it: [`GlossButton`](button.md).
 

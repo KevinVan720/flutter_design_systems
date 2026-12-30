@@ -14,13 +14,13 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `PixelListTile(…)`
 
-- `required Widget title`: The row's text.
-- `Widget? subtitle`: A supporting line.
-- `Widget? leading`: A glyph at its start.
-- `Widget? trailing`: A control or a value at its end (a switch, a count, a time).
-- `VoidCallback? onTap`: Called when the row is pressed; null for a row that is only read.
-- `bool selected = false`: Whether the row is the chosen one (the note open beside the list).
-- `bool enabled = true`: Whether the row is on.
+- `required Widget title`: The title.
+- `Widget? subtitle`: A second line.
+- `Widget? leading`: Something before the title, such as an icon or an avatar.
+- `Widget? trailing`: Something at the end, such as an icon, a text or a switch.
+- `VoidCallback? onTap`: Called when pressed; null for a row that can't be pressed.
+- `bool selected = false`: Whether it is the selected row.
+- `bool enabled = true`: Whether it can be used.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 ## Read a message

@@ -14,20 +14,20 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `RetroDesktopListTile(…)`
 
-- `required Widget title`: The heading displayed above the content.
-- `Widget? subtitle`: Secondary information displayed with the main content.
-- `String? semanticLabel`: The visible or accessible name of this part.
-- `Widget? note`: Supporting text shown with the main content.
-- `Widget? leading`: Places a widget before the main label.
-- `Widget? trailing`: A figure or a RetroDesktopFlag beside the title, held to a share of the row.
-- `Widget? figure`: The main figure displayed by this part.
-- `Widget? action`: Places a short secondary action beside the row.
-- `VoidCallback? onPressed`: The whole row opens something.
-- `bool isFirst = false`: Applies the treatment for the first row in a group.
-- `bool selected = false`: Whether the part represents the current selection.
-- `bool enabled = true`: Controls whether the row accepts input.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `required Widget title`: The title.
+- `Widget? subtitle`: The text below the title.
+- `String? semanticLabel`: The name for a screen reader; null reads `title` and `subtitle`.
+- `Widget? note`: A smaller text below that.
+- `Widget? leading`: What is before the title, such as an icon or a small picture.
+- `Widget? trailing`: What is at the end, such as a number or a `RetroDesktopFlag`.
+- `Widget? figure`: A large number at the end.
+- `Widget? action`: A button at the end.
+- `VoidCallback? onPressed`: Called when the row is pressed; null makes it a row to read.
+- `bool isFirst = false`: Whether it has no line above it.
+- `bool selected = false`: Whether it is selected.
+- `bool enabled = true`: Whether it can be pressed.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

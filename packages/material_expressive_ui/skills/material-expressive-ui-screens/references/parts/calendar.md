@@ -12,10 +12,10 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `ExpressiveCalendar(…)`
 
-- `required DateTime firstDate`: First day available.
-- `required DateTime lastDate`: Last day available.
-- `DateTime? value`: Day marked on the grid.
-- `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `DateTime? value`: The selected day.
+- `ValueChanged<DateTime>? onChanged`: Called with the day the user presses.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; when null, every day can.
 - `int months = 1`: How many months are side by side.

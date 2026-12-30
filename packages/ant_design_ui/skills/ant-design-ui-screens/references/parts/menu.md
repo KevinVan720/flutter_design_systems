@@ -14,10 +14,10 @@ A menu is a list of commands or choices that opens from a button.
 
 `AntDropdown(…)`
 
-- `required List<AntDropdownItem> items`: The rows, in order. `checked` marks the one in force.
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Draws what opens it.
-- `bool alignEnd = false`: Whether its end stands under the end of what opened it, for a button at the end of a row.
-- `String? semanticLabel`: What a screen reader calls the list.
+- `required List<AntDropdownItem> items`: The entries, in order.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button.
+- `bool alignEnd = false`: Whether the end of the menu is at the end of the button, for a button at the end of a row.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
@@ -25,11 +25,11 @@ A menu is a list of commands or choices that opens from a button.
 
 - `required String label`: The item's text, also its name for a screen reader and for typed letters.
 - `String? description`: A second line below the label.
-- `Widget? icon`
-- `String? extra`
+- `Widget? icon`: An icon before the label.
+- `String? extra`: A grey text at the end, usually the keyboard shortcut.
 - `bool? checked`: Whether it has a check mark, for an item that is switched on and off; null for an item that isn't.
 - `List<RawMenuEntry>? children`: The items of its submenu; null for a command.
-- `bool danger = false`
+- `bool danger = false`: Whether the action is destructive, such as deleting.
 - `VoidCallback? onPressed`: Called when it is selected, after the menu has started to close.
 - `bool closesMenu = true`: Whether the menu closes when the action is chosen.
 

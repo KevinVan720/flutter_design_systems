@@ -13,10 +13,10 @@ Page dots show how many pages a short series has, and which is in view.
 
 `PolariscopePageDots(…)`
 
-- `required int pageCount`: How many pages.
-- `required int page`: The current page, from 0.
-- `ValueChanged<int>? onPageChanged`: Called with the page a dot goes to; null leaves the dots to show the page alone.
-- `String Function(int, int)? pageLabel`: What a screen reader calls a page's dot ('Slide 2 of 5' by default).
+- `required int pageCount`: The number of pages.
+- `required int page`: The current page, counted from 0.
+- `ValueChanged<int>? onPageChanged`: Called with the page of the pressed dot; when null, the dots only show the page.
+- `String Function(int, int)? pageLabel`: The name of a dot for a screen reader; such as "Slide 2 of 5" in the app's language when null.
 
 ## Browse three pages
 

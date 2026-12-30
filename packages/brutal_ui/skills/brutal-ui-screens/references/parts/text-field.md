@@ -14,10 +14,10 @@ A text field takes an answer of a few words on one line.
 `BrutalTextField(…)`
 
 - `TextEditingController? controller`: The text; null uses a controller of its own.
-- `FocusNode? focusNode`
-- `String? labelText`: Visible name of the editable field.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
 - `String? hintText`: A text in the empty field, such as an example.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: How the text could go on: the whole text, from its first letter.
 - `String? helperText`: The help text below it.
 - `String? errorText`: The error below it, which also makes the border red; null for none.
 - `Widget? label`: The label as a widget, instead of `labelText`.
@@ -33,11 +33,11 @@ A text field takes an answer of a few words on one line.
 - `TextDirection? textDirection`: The direction of the text and the hint; null uses the app's.
 - `Iterable<String>? autofillHints`: What autofill may offer.
 - `List<TextInputFormatter>? inputFormatters`: The formatters for every change.
-- `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
+- `ValueChanged<String>? onChanged`: Called with the new text after every change.
 - `ValueChanged<String>? onSubmitted`: Called when the action button of the keyboard is pressed; the field then loses the focus.
 - `bool enabled = true`: Whether it can be used; a disabled field is grey.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `int? maxLines = 1`: The greatest number of lines; null for no limit.
 - `int? minLines`: The smallest number of lines.
 - `String? semanticLabel`: Its label for a screen reader, when `labelText` isn't enough.

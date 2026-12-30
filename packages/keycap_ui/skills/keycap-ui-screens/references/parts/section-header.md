@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `KeycapSectionHeader(text, …)`
 
-- `Widget text`: The header's text (printed in capitals).
-- `Widget? trailing`: A text key or a count at its end.
+- `Widget text`: The heading, usually a `Text`, which is shown in capital letters.
+- `Widget? trailing`: A widget at the end, such as a button or a number.
 - `String? semanticLabel`: The name for a screen reader; null uses `text`.
 
 Used with it: [`KeycapButton`](button.md).

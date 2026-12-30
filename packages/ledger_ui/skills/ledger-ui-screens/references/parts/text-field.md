@@ -16,9 +16,9 @@ A text field takes an answer of a few words on one line.
 
 - `TextEditingController? controller`: The text controller; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Visible name of the editable field.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: The whole text as it could go on; what is still missing is shown after the caret, in grey.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of `helperText`.
 - `String? prefix`: The sign of a currency before the text.
@@ -27,7 +27,7 @@ A text field takes an answer of a few words on one line.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can only be read and copied.
 - `bool obscureText = false`: Whether the text is hidden, as for a password.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The kind of keyboard.
 - `TextInputAction? textInputAction`: The keyboard's action button.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: When the keyboard begins with a capital letter.
@@ -35,7 +35,7 @@ A text field takes an answer of a few words on one line.
 - `Iterable<String>? autofillHints`: What autofill can offer.
 - `int? maxLines = 1`: The number of lines it grows to; null for no limit.
 - `int? minLines`: The least number of lines.
-- `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the keyboard's action button is pressed.
 - `VoidCallback? onEditingComplete`: Called when the keyboard's action button is pressed.
 - `FormFieldValidator<String>? validator`: Checks the text in a form and returns an error text, or null when it is right.

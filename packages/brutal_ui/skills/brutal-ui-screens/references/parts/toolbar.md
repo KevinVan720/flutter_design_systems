@@ -13,8 +13,8 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `BrutalButtonGroup(…)`
 
-- `required List<BrutalButtonGroupItem> items`: Bold, Italic and Underline cells that stay on while `selected`, and Clear formatting.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
+- `required List<BrutalButtonGroupItem> items`: The buttons, from the start to the end.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

@@ -14,10 +14,10 @@ A description list sets labels and their values in pairs.
 
 `HologramDescriptionList(…)`
 
-- `required List<HologramDescription> items`: The pairs: `HologramDescription`s, each a term and its details.
-- `bool? stacked`: Whether each term stands over its details; null decides by width.
-- `int termFlex = 2`: The term's share of a line, beside its details.
-- `int detailsFlex = 3`: The details' share of a line.
+- `required List<HologramDescription> items`: The names and values.
+- `bool? stacked`: Whether the values are below the names; null decides by the width.
+- `int termFlex = 2`: How much of a line the name takes, compared with `detailsFlex`.
+- `int detailsFlex = 3`: How much of a line the value takes, compared with `termFlex`.
 
 ## Its pieces
 

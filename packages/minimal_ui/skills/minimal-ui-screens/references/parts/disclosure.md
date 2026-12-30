@@ -13,16 +13,16 @@ A disclosure hides a detail under a line that opens it.
 
 `MinimalDisclosure(…)`
 
-- `required Widget title`: What it holds.
-- `required Widget child`: What opens under the row.
-- `Widget? subtitle`: A line under the title.
+- `required Widget title`: The title.
+- `required Widget child`: What it shows when it is open.
+- `Widget? subtitle`: A second line under the title.
 - `Widget? icon`: An icon before the title.
-- `bool initiallyExpanded = false`: Open on first build, when the page does not hold the state.
-- `bool? expanded`: The open state, when the page holds it.
-- `ValueChanged<bool>? onExpansionChanged`: Receives the new expanded state.
-- `EdgeInsetsGeometry padding`: The air around child under the row.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `bool initiallyExpanded = false`: Whether it is open at first, when `expanded` is null.
+- `bool? expanded`: Whether it is open; null keeps it inside.
+- `ValueChanged<bool>? onExpansionChanged`: Called with the new state when it is pressed.
+- `EdgeInsetsGeometry padding`: The padding around `child`.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Object? value`: What tells it from the others in a `MinimalAccordion`, which then keeps whether it is open.
 - `int? headingLevel`: The level of the title as a heading for a screen reader, from 1 to 6.
 - `bool enabled = true`: Whether it can be opened and closed.

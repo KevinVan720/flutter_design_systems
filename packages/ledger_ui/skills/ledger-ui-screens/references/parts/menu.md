@@ -14,11 +14,11 @@ A menu is a list of commands or choices that opens from a button.
 
 `LedgerMenu<T>(…)`
 
-- `required List<LedgerMenuItem<T>> items`: The menu rows, including their labels and callbacks.
-- `T? value`: The one in force, marked in the list.
+- `required List<LedgerMenuItem<T>> items`: The entries.
+- `T? value`: The value of the chosen entry; null checks none.
 - `ValueChanged<T>? onChanged`: Called with the value of the entry that is pressed, also of the chosen one; null disables the menu.
-- `Widget? head`: Optional heading set above the rows.
-- `String? semanticLabel`: Names the list of commands.
+- `Widget? head`: The heading; it is shown in capitals.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

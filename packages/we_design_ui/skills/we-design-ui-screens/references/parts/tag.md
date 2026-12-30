@@ -14,9 +14,9 @@ A tag is a word or two that says what state or kind an item is.
 
 `WeTag(…)`
 
-- `required Widget label`: Its words.
-- `Widget? icon`: What stands before them.
-- `WeTone tone = WeTone.neutral`: What it says about its words, and its colour.
+- `required Widget label`: The label.
+- `Widget? icon`: An icon before the label.
+- `WeTone tone = WeTone.neutral`: The meaning, which sets the colour.
 
 ## Its pieces
 

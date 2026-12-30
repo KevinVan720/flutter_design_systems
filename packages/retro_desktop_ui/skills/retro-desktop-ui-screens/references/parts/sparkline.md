@@ -13,10 +13,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `RetroDesktopSparkline(…)`
 
-- `required String semanticLabel`: Names the series and period.
-- `required List<double?> values`: Daily counts in chronological order.
-- `double width = 96`: Sets the width of the small plot.
-- `double height = 24`: Sets the height of the small plot.
+- `required String semanticLabel`: The name for a screen reader.
+- `required List<double?> values`: The values, the oldest first.
+- `double width = 96`: Its width.
+- `double height = 24`: Its height.
 - `String Function(double)? format`: Writes a value for a screen reader; null writes only the number.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).

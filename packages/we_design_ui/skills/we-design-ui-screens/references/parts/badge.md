@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `WeBadge(…)`
 
-- `String? label`: The count, in the reader's digits; null for a dot.
-- `Widget? child`: What it stands on the corner of.
-- `WeTone tone = WeTone.danger`: Its colour: red for what is new, `WeTone.neutral` for a grey one that only counts.
-- `String? semanticLabel`: What a screen reader hears in place of `label`. A dot says nothing without it.
+- `String? label`: The count, as text in the user's language; null for a dot.
+- `Widget? child`: The widget that has the badge at its corner.
+- `WeTone tone = WeTone.danger`: The kind, which sets the colour.
+- `String? semanticLabel`: What a screen reader says instead of the `label`.
 
 ## Its pieces
 

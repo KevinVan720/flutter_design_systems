@@ -13,10 +13,10 @@ An avatar stands for a person, with a photo or initials.
 
 `FrostedAvatar(initials, …)`
 
-- `String initials`: The letters displayed when an image is unavailable.
-- `ImageProvider<Object>? image`: The image to show when available.
-- `FrostedAvatarSize size = FrostedAvatarSize.regular`: Sets the avatar’s size.
-- `String? name`: The person identified by this avatar.
+- `String initials`: One or two letters.
+- `ImageProvider<Object>? image`: A picture over the initials.
+- `FrostedAvatarSize size = FrostedAvatarSize.regular`: Its size.
+- `String? name`: What a screen reader reads; null reads the initials.
 - `VoidCallback? onPressed`: Called when it is pressed; null for no action.
 - `bool selected = false`: Whether it is selected, which adds a ring.
 - `bool dimmed = false`: Whether it is pale, as a person who isn't selected.

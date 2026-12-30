@@ -1,12 +1,12 @@
 {
   "widget": "NothingAccordion",
-  "parameters": {
-    "children": "The sections. Each is a `NothingDisclosure` with its own `value`.",
-    "expanded": "The values of the open sections, when your code keeps them. Null lets the accordion keep them.",
-    "initiallyExpanded": "The sections that are open at first.",
-    "onExpansionChanged": "Called with the values of the open sections after a press.",
-    "multiple": "Whether several sections can be open at once.",
-    "collapsible": "Whether the last open section can be closed.",
-    "framed": "Whether the rows stand on cards. Without them a thin line stands between two rows."
-  }
+  "parameters": [
+    "children",
+    "expanded",
+    "initiallyExpanded",
+    "onExpansionChanged",
+    "multiple",
+    "collapsible",
+    "framed"
+  ]
 }

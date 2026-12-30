@@ -1,10 +1,10 @@
 {
   "widget": "SpectrumTextField",
-  "parameters": {
-    "suffix": "The unit after the number, here `kg`.",
-    "prefix": "An icon or text before the input.",
-    "labelText": "The label above the field.",
-    "keyboardType": "The keyboard a phone shows, here numbers with a decimal point.",
-    "onChanged": "Called with the text as it changes."
-  }
+  "parameters": [
+    "suffix",
+    "prefix",
+    "labelText",
+    "keyboardType",
+    "onChanged"
+  ]
 }

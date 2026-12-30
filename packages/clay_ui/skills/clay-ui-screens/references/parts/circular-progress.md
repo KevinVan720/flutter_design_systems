@@ -14,8 +14,8 @@ Circular progress shows in a small space that a task is running.
 
 `ClaySpinner(…)`
 
-- `double size = 32`: Its side.
-- `String? semanticLabel`: What a screen reader calls the wait.
+- `double size = 32`: The width and height.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`ClayButton`](button.md).
 

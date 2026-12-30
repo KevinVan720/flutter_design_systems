@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `StreamlineTimeline(…)`
 
-- `required List<StreamlineTimelineEntry> entries`: The entries.
+- `required List<StreamlineTimelineEntry> entries`: The entries, in order.
 
 ## Its pieces
 

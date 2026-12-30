@@ -12,7 +12,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `KeycapCalendar(…)`
 
-- `required RawCalendarController controller`: What is chosen, and which month shows.
+- `required RawCalendarController controller`: Holds the chosen days, the month and the limits.
 - `ValueChanged<DateTime>? onChanged`: Called with the day that the user chose.
 - `int months = 1`: How many months show side by side.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside the months or in a row above them.

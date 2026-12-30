@@ -14,10 +14,10 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `BrutalDatePicker(…)`
 
-- `required DateTime? value`: Selected due date.
-- `required ValueChanged<DateTime>? onChanged`: Receives the chosen day.
-- `required DateTime firstDate`: Earliest available date.
-- `required DateTime lastDate`: Latest available date.
+- `required DateTime? value`: The date; null for none.
+- `required ValueChanged<DateTime>? onChanged`: Called with the chosen date; null disables the field.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `String? labelText`: The label above the field.
 - `String? hintText`: The text in the empty field; null uses "Select date" in the user's language.
 - `String? helperText`: The help text below the field.

@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `OneBadge(…)`
 
-- `String? label`: The number or word to show. Null shows a small dot.
-- `Widget? child`: The widget the badge sits on, at its top corner.
-- `OneTone tone = OneTone.neutral`: The kind of message: `accent` for something new, success, warning or danger. A neutral badge is orange.
-- `String? semanticLabel`: What a screen reader says for the badge.
+- `String? label`: The number, as text; null shows a dot.
+- `Widget? child`: What it is at the corner of; null shows the badge alone.
+- `OneTone tone = OneTone.neutral`: What it means; it decides the colour.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 
 ## Its pieces
 

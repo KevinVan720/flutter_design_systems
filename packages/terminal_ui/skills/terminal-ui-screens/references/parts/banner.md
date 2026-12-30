@@ -14,10 +14,10 @@ A banner is a message in the page that stays while it matters.
 
 `TermBanner(…)`
 
-- `required Widget message`: Explanation of what the connection change means.
-- `TermTone tone = TermTone.info`: Chooses the notice’s visual emphasis.
-- `Widget? title`: Heading that names the condition.
-- `Widget? action`: Optional control beside the notice.
+- `required Widget message`: What it says.
+- `TermTone tone = TermTone.info`: What it means, which sets its colour and its character.
+- `Widget? title`: A bold word before the message.
+- `Widget? action`: A button at its end, usually a `TermButton`.
 
 ## Its pieces
 

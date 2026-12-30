@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `RetroDesktopTimeline(…)`
 
-- `required List<RetroDesktopTimelineEntry> entries`: The steps, first to last.
+- `required List<RetroDesktopTimelineEntry> entries`: The events, the first one first.
 
 ## Its pieces
 

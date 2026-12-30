@@ -1,9 +1,9 @@
 {
   "widget": "ApplianceAvatarGroup",
-  "parameters": {
-    "names": "Whose, in order.",
-    "max": "The most portholes, the last counting the rest.",
-    "size": "Each one's diameter.",
-    "style": "Overrides the component’s themed appearance for this instance."
-  }
+  "parameters": [
+    "names",
+    "max",
+    "size",
+    "style"
+  ]
 }

@@ -1,11 +1,11 @@
 {
   "widget": "CivicCodeField",
-  "parameters": {
-    "length": "How many characters the code has.",
-    "labelText": "Asks for the code.",
-    "helperText": "Says where the code was sent.",
-    "onChanged": "Receives the code as it is typed.",
-    "onCompleted": "Receives the code once every place is filled.",
-    "errorText": "Says what is wrong with the code."
-  }
+  "parameters": [
+    "length",
+    "labelText",
+    "helperText",
+    "onChanged",
+    "onCompleted",
+    "errorText"
+  ]
 }

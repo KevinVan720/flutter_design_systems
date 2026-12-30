@@ -13,12 +13,12 @@ A checkbox answers one question with yes or no.
 
 `HologramCheckbox(…)`
 
-- `required bool? value`: Checked, unchecked, or (when `tristate`) null for mixed.
-- `required ValueChanged<bool?>? onChanged`: Called with the next value; null turns it off.
-- `bool tristate = false`: Whether null (mixed) is one of its values.
-- `Widget? label`: Words beside it; a tap on them toggles it too.
-- `bool isError = false`: Whether it is in error: the danger light.
-- `String? semanticLabel`: What a screen reader says when there are no label words.
+- `required bool? value`: Whether it is ticked; null shows a dash, only with `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
+- `bool tristate = false`: Whether null is one of its values.
+- `Widget? label`: The label beside it.
+- `bool isError = false`: Whether it shows an error, in the danger colour.
+- `String? semanticLabel`: The name for a screen reader, when there is no `label`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

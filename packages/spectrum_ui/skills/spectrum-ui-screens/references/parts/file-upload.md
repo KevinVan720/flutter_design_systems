@@ -8,10 +8,10 @@ A file upload takes a file from someone’s device.
 
 `SpectrumDropZone(…)`
 
-- `required Widget child`: What stands in the zone, usually a `SpectrumIllustratedMessage` with a button.
-- `bool isDropTarget = false`: Whether files are held over it now. The zone turns blue.
-- `String? replaceMessage`: Words over a full zone while files are held over it, such as "Drop to replace".
-- `String? semanticLabel`: The name of the zone, for a screen reader.
+- `required Widget child`: The content, usually a `SpectrumIllustratedMessage`.
+- `bool isDropTarget = false`: Whether files are over it.
+- `String? replaceMessage`: A text over `child` while files are over it, such as that they replace the old ones.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
