@@ -20,7 +20,11 @@ class TakenPointer {
     scheduleMicrotask(() => _isTaken = false);
   }
 
-  /// Listens round [child].
-  Widget listen(Widget child) =>
-      Listener(onPointerCancel: onCancel, child: child);
+  /// Listens round [child], also where it paints nothing: a drag may start there
+  /// too.
+  Widget listen(Widget child) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerCancel: onCancel,
+    child: child,
+  );
 }

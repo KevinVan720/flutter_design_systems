@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'internal/announce.dart';
 import 'internal/quiet_focus.dart';
 import 'internal/route_spring.dart';
+import 'internal/taken_pointer.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
@@ -1253,12 +1254,15 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
   }
 
   Offset _last = Offset.zero;
+  final TakenPointer _finger = TakenPointer();
 
   void _dragEnds(ScaleEndDetails details) {
     final drag = _drag;
     _drag = null;
     if (drag == null || _closing) return;
-    final velocity = details.velocity.pixelsPerSecond;
+    // A call that takes the finger turns no page and closes nothing.
+    final isTaken = _finger.isTaken;
+    final velocity = isTaken ? Offset.zero : details.velocity.pixelsPerSecond;
     switch (drag) {
       case _Drag.pinch:
         final scale = _scale.value;
@@ -1279,7 +1283,8 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
         final by = _page.value - _index;
         final speed = _isRtl ? velocity.dx : -velocity.dx;
         final turns =
-            by.abs() > _turnsPast || speed.abs() > _turnsAt && by * speed > 0;
+            !isTaken &&
+            (by.abs() > _turnsPast || speed.abs() > _turnsAt && by * speed > 0);
         _goTo(
           turns ? _index + (by == 0 ? speed : by).sign.toInt() : _index,
           velocity: speed / (_screen.width + _route.spacing),
@@ -1287,7 +1292,8 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
       case _Drag.pull:
         // Under a route that came over it meanwhile it stays: that one is on
         // top.
-        if (_route.isCurrent &&
+        if (!isTaken &&
+            _route.isCurrent &&
             ((_last.dy - _from.dy).abs() > _screen.height * _route.closesPast ||
                 velocity.dy.abs() > _closesAt)) {
           unawaited(_close());
@@ -1485,6 +1491,7 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
   Widget _buildPictures(BuildContext context) => Positioned.fill(
     child: Listener(
       onPointerSignal: _signal,
+      onPointerCancel: _finger.onCancel,
       child: RawGestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,

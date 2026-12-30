@@ -216,6 +216,23 @@ void main() {
     expect(_host.items, ['two', 'three', 'one', 'four']);
   });
 
+  testWidgets('a finger that the system takes away moves no item', (
+    tester,
+  ) async {
+    await tester.pumpWidget(harness(const _Host()));
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('drag one')),
+    );
+    await tester.pump();
+    for (var i = 0; i < 5; i++) {
+      await finger.moveBy(const Offset(0, 21));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await finger.cancel();
+    await tester.pumpAndSettle();
+    expect(_host.items, ['one', 'two', 'three', 'four']);
+  });
+
   testWidgets('a screen reader moves an item with the list\'s actions', (
     tester,
   ) async {
