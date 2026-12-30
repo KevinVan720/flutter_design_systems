@@ -23,9 +23,9 @@ A table sets the same facts of several items side by side.
 
 `HologramTableColumn(label, …)`
 
-- `String label`: Its name, in the header.
-- `int flex = 1`: Its share of the width.
-- `bool numeric = false`: Whether its cells are figures: set at the end, in figures of one width.
+- `String label`: The name in the header.
+- `int flex = 1`: How much of the width it takes, compared with the other columns.
+- `bool numeric = false`: Whether it holds numbers, which are at the end of the column with digits of equal width.
 
 Used with it: [`HologramButton`](button.md).
 

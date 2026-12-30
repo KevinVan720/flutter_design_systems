@@ -19,9 +19,9 @@ A skeleton shows the shape of content that is still loading.
 - `double? radius`: Its corners' radius; the theme's control radius when null.
 - `String? semanticLabel`: What a screen reader says for it; null says nothing.
 
-`HologramSkeleton.text(…)`: A line of text's stand-in: as tall as a line of body text's capitals. Without `height`, `radius`.
+`HologramSkeleton.text(…)`: A placeholder for a line of text. Without `height`, `radius`.
 
-`HologramSkeleton.circle(…)`: A disc `size` across (an avatar's stand-in). Also takes `double size = 40`. Without `width`, `height`, `radius`.
+`HologramSkeleton.circle(…)`: A round placeholder, `size` wide, as for an avatar. Also takes `double size = 40`. Without `width`, `height`, `radius`.
 
 Used with it: [`HologramButton`](button.md).
 

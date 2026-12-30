@@ -15,7 +15,7 @@ A tag is a word or two that says what state or kind an item is.
 
 - `required Widget label`: The words.
 - `Widget? icon`: A glyph before the words.
-- `bool selected = false`: Whether a filter chip is on.
+- `bool selected = false`: Whether the filter is on.
 - `ValueChanged<bool>? onSelected`: Null for a tag: it is a reading, not a control.
 - `HologramTone? tone`: A status the tag speaks in: info, success, warning or danger.
 - `FocusNode? focusNode`: The focus node; null creates one.

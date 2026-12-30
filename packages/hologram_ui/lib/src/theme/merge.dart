@@ -7,14 +7,11 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// How a part relates to the piece of light it is built in ([HologramMaterialize]): a dialog's or a palette's route
-/// materialises it from its emitter as it opens.
+/// Whether a component appears together with the route that opens it, or is there at once.
 ///
-/// Set for everything below with a [HologramMergeScope] (around one part, for that part), or for every part of a
-/// kind in the theme ([HologramThemeData.merges]). The nearest wins: the scope's, then the theme's. Every part merges
-/// by default.
-///
-/// Two parts build with their route: a [HologramDialog]'s panel and a [HologramCommandPalette]'s window.
+/// This is for a [HologramDialog] and a [HologramCommandPalette], which appear from the bottom up as their route opens
+/// ([HologramMaterialize]). Set it with a [HologramMergeScope] round one or several of them, or in the theme for a kind
+/// of component ([HologramThemeData.merges]). The scope comes first; without either they appear with the route.
 ///
 /// ```dart
 /// showHologramDialog<void>(
@@ -28,16 +25,16 @@ import 'theme.dart';
 ///
 /// {@category Material}
 enum HologramMerge {
-  /// Builds with the piece it is in, as the look draws it: its plane rises from the emitter as the route opens.
+  /// Appears with its route, from the bottom up.
   merge,
 
-  /// Stands built on its own whatever its route does: its plane whole from the first frame.
+  /// Is there as a whole from the first frame.
   separate;
 
-  /// How a part of [kind] relates to the piece it is built in: [own], when given; else that of the nearest
-  /// [HologramMergeScope] above [context]; else the theme's for [kind] ([HologramThemeData.merges]).
+  /// What applies to a component of the type [kind]: [own] when given, else that of the nearest [HologramMergeScope],
+  /// else the theme's ([HologramThemeData.merges]).
   ///
-  /// [context] depends on the scope and the theme, so the part builds again when either changes.
+  /// The component rebuilds when the scope or the theme changes.
   static HologramMerge resolve(
     BuildContext context, {
     HologramMerge? own,
@@ -50,8 +47,8 @@ enum HologramMerge {
   }
 }
 
-/// The theme's defaults for how parts relate to the piece they are built in: [fallback] for every part, and [byKind]
-/// for the kinds of part that differ ([HologramDialog], [HologramCommandPalette]).
+/// The theme's choice of [HologramMerge]: [fallback] for all components, and [byKind] for those that differ,
+/// [HologramDialog] and [HologramCommandPalette].
 ///
 /// ```dart
 /// HologramThemeData.dark().copyWith(
@@ -62,22 +59,22 @@ enum HologramMerge {
 /// {@category Material}
 @immutable
 class HologramMerges with Diagnosticable {
-  /// Defaults of [fallback], with [byKind] for the kinds that differ.
+  /// [fallback] for all, with [byKind] for those that differ.
   const HologramMerges({
     this.fallback = HologramMerge.merge,
     this.byKind = const {},
   });
 
-  /// How a part of a kind not in [byKind] relates to the piece it is built in.
+  /// For all types that aren't in [byKind].
   final HologramMerge fallback;
 
-  /// How a part of each of these kinds (its widget type) relates to the piece it is built in.
+  /// For each of these widget types.
   final Map<Type, HologramMerge> byKind;
 
-  /// The default for a part of [kind]: its entry in [byKind], else [fallback].
+  /// What applies to [kind]: its entry in [byKind], else [fallback].
   HologramMerge of(Type? kind) => byKind[kind] ?? fallback;
 
-  /// This with the given fields changed.
+  /// A copy with the given values replaced.
   HologramMerges copyWith({
     HologramMerge? fallback,
     Map<Type, HologramMerge>? byKind,
@@ -122,8 +119,7 @@ class HologramMerges with Diagnosticable {
   }
 }
 
-/// Sets how every part below relates to the piece it is built in: around one part, for that part; around a section, for
-/// all of it. The theme's default ([HologramThemeData.merges]) gives way to it.
+/// Sets [HologramMerge] for everything in [child], instead of the theme's ([HologramThemeData.merges]).
 ///
 /// ```dart
 /// HologramMergeScope(
@@ -141,7 +137,7 @@ class HologramMergeScope extends InheritedTheme {
     required super.child,
   });
 
-  /// How the parts below relate to the piece they are built in.
+  /// Whether the components below appear with their route.
   final HologramMerge merge;
 
   @override

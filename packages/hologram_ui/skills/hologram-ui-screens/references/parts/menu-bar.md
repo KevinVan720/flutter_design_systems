@@ -21,19 +21,19 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `HologramMenuBarItem(…)`
 
-- `required String label`: Its name.
-- `VoidCallback? onPressed`: What it does; null disables it.
-- `String? shortcut`: Its shortcut's label, shown at the row's end.
-- `bool? checked`: Whether it is on, for a command that toggles; null for one that doesn't.
-- `Widget? leading`: A glyph before its name.
-- `bool isDestructiveAction = false`: Whether it destroys something: its words in the danger light.
+- `required String label`: The name.
+- `VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `String? shortcut`: The shortcut to show at the end of the row.
+- `bool? checked`: Whether it is on, for a command that switches something; null for all others.
+- `Widget? leading`: An icon before the name.
+- `bool isDestructiveAction = false`: Whether it destroys something.
 
-`HologramMenuBarItem.divider(…)`: A rule between groups of commands. Without `label`, `onPressed`, `shortcut`, `checked`, `leading`, `isDestructiveAction`.
+`HologramMenuBarItem.divider(…)`: A line between groups of commands. Without `label`, `onPressed`, `shortcut`, `checked`, `leading`, `isDestructiveAction`.
 
 `HologramMenuBarMenu(…)`
 
-- `required String label`: Its name on the bar.
-- `required List<HologramMenuBarItem> items`: Its commands.
+- `required String label`: The name in the bar.
+- `required List<HologramMenuBarItem> items`: The commands.
 
 ## Run an editing command
 

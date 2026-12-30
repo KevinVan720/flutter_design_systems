@@ -6,19 +6,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
-/// Hologram's one shader program: loading it, and building its pipeline
-/// before anything needs it.
+/// Hologram's shader: loads it and prepares it before it is needed.
 ///
-/// Every surface of every part draws with this one program, in one paint
-/// (opaque, not anti-aliased, no clip and no layer of its own), whatever its
-/// state: a press pulse, a focus beam or a materialising overlay is a
-/// uniform, never another paint. So a backend builds exactly one pipeline,
-/// and [warmUp] builds it before the first frame; a browser builds it with
-/// the first page.
+/// All surfaces are drawn with this one shader in all their states, so it has
+/// to be prepared only once: before the first frame, or in a browser with the
+/// first page.
 ///
-/// [HologramApp] holds the web's first frame for the warm-up by itself. An
-/// app that hosts Hologram some other way calls [warmUpHologram] before
-/// `runApp`.
+/// [HologramApp] does this by itself. An app that uses Hologram without it
+/// calls [warmUpHologram] before `runApp`.
 ///
 /// {@category Material}
 abstract final class HologramProgram {
@@ -27,15 +22,14 @@ abstract final class HologramProgram {
   static Future<void>? _warming;
   static bool _warm = false;
 
-  /// The shader asset.
+  /// The file of the shader.
   static const String asset = 'packages/hologram_ui/shaders/hologram.frag';
 
-  /// How many floats the program takes: twelve `vec4` uniforms and a `vec2`.
+  /// How many numbers the shader takes: twelve `vec4` and a `vec2`.
   static const int floats = 50;
 
-  /// The program, loaded on the first call; null if the asset cannot load
-  /// (a widget test cannot read a package's shaders), in which case
-  /// surfaces draw a plain stand-in.
+  /// The shader, loaded on the first call; null when it can't be loaded, as in
+  /// a widget test. Surfaces are drawn in a simpler way then.
   static Future<ui.FragmentProgram?> load() {
     if (_program != null) return SynchronousFuture(_program);
     return _loading ??= ui.FragmentProgram.fromAsset(asset)
@@ -46,15 +40,15 @@ abstract final class HologramProgram {
         });
   }
 
-  /// The loaded program, or null while (or if) it is unavailable.
+  /// The shader, or null while it isn't loaded.
   static ui.FragmentProgram? get programOrNull => _program;
 
   /// Whether [warmUp] has finished.
   static bool get isWarm => _warm;
 
-  /// Loads the program and draws it once off screen, so the backend builds
-  /// its pipeline now rather than on a part's first frame or first touch.
-  /// Idempotent; completes normally when the asset is unavailable.
+  /// Loads the shader and draws it once off screen, so that the first surface
+  /// doesn't wait. In a browser it only loads. More calls do nothing, and it
+  /// also completes when the shader can't be loaded.
   static Future<void> warmUp() => _warming ??= _warmUp();
 
   static Future<void> _warmUp() async {
@@ -137,24 +131,23 @@ abstract final class HologramProgram {
   }
 }
 
-/// Loads Hologram's shader and builds its pipeline: call it once before
-/// `runApp` when Hologram is hosted by something other than [HologramApp]
-/// or `HologramHost` (which hold the first frame on the web for it).
+/// Loads and prepares Hologram's shader. Call it before `runApp` in an app
+/// without [HologramApp] or `HologramHost`, which do this by themselves.
 ///
 /// {@category Material}
 Future<void> warmUpHologram() => HologramProgram.warmUp();
 
-/// Whether the first frame is held for the warm-up: on the web, where the
-/// program comes over the network. Tests turn it on. Not exported.
+/// Whether the first frame waits for the shader: on the web, where it is
+/// downloaded. Tests turn it on. Not exported.
 bool hologramHoldsFirstFrame = kIsWeb;
 
-/// The longest the first frame waits. Not exported.
+/// The longest time the first frame waits. Not exported.
 Duration hologramFirstFrameHoldLimit = const Duration(seconds: 3);
 
 bool _held = false;
 
-/// Holds the app's first frame until the program is loaded, once per isolate,
-/// so the browser's own loading screen covers that. Not exported.
+/// Holds the first frame until the shader is loaded, once; the browser's
+/// loading screen shows meanwhile. Not exported.
 void holdFirstFrameForHologram() {
   if (!hologramHoldsFirstFrame || _held || HologramProgram.isWarm) {
     HologramProgram.load();

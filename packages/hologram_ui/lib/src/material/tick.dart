@@ -1,6 +1,6 @@
 import 'package:flutter/rendering.dart';
 
-/// The check box's tick, [t] of its length drawn, in a box [s] wide. Not
+/// The tick of a checkbox in a box [s] wide, of which [t] is drawn. Not
 /// exported.
 Path hologramTickPath(double s, double t) {
   final a = Offset(s * 0.27, s * 0.52);
@@ -22,7 +22,7 @@ Path hologramTickPath(double s, double t) {
   return path;
 }
 
-/// The tick's and the dash's stroke in a box [s] wide. Not exported.
+/// The paint for a tick or a dash in a box [s] wide. Not exported.
 Paint hologramTickPaint(double s, Color color) => Paint()
   ..color = color
   ..style = PaintingStyle.stroke

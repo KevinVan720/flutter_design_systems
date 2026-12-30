@@ -25,8 +25,8 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `HologramRadioOption<T>(…)`
 
-- `required T value`: The value it chooses.
-- `required String label`: Its words.
+- `required T value`: The value to choose.
+- `required String label`: The text beside the radio button.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a delivery method

@@ -12,16 +12,13 @@ import 'searching.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Names after `@` and commands after `/` in the text field in [child].
 ///
-/// Typing one of the [triggers]' signs builds a panel of light at that line.
-/// Typing on narrows it; the arrow keys and Enter, Tab or a press choose, Escape
-/// closes it for this word. What is chosen is one piece of the text, in light of
-/// its colour: one Backspace takes it, and it is copied as its words.
+/// One of the signs in [triggers] opens a list that gets shorter while the user types. The arrow keys with Enter or
+/// Tab, or a press, choose, and Escape closes the list. A chosen name is one piece of the text: Backspace deletes all
+/// of it.
 ///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// Give the field a [RawMentionsController]; its `mentions` are the names with their positions.
 ///
 /// ```dart
 /// HologramMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: HologramTextField(labelText: 'Comment', controller: comment))
@@ -29,7 +26,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// {@category Inputs}
 class HologramMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Adds names and commands to the field in [child].
   const HologramMentions({
     super.key,
     required this.triggers,
@@ -38,18 +35,17 @@ class HologramMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs, each with its options.
   final List<RawMentionTrigger> triggers;
 
-  /// The light a piece is written in; null: the theme's.
+  /// The colour of a name in the text; null uses the accent colour.
   final Color Function(RawMention mention)? colorOf;
 
-  /// The list's style over [HologramThemeData.mentionsStyle], and that over
-  /// [HologramThemeData.menuStyle]: `sideColor` (its light),
-  /// `foregroundColor` and `textStyle` (its words), `borderRadius`.
+  /// The style of the list, over [HologramThemeData.mentionsStyle] and then [HologramThemeData.menuStyle], as
+  /// [HologramMenu.style].
   final RawStyle? style;
 
-  /// Holds the field.
+  /// What holds the text field.
   final Widget child;
 
   // The list's width at the reader's normal text size.

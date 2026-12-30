@@ -16,9 +16,9 @@ Resizable panels are two panes with an edge between them that people can move.
 - `required Widget first`: The first pane.
 - `required Widget second`: The second pane.
 - `Axis axis = Axis.horizontal`: Which way the panes lie.
-- `double? fraction`: The first pane's share, when the app keeps it; null keeps it here.
+- `double? fraction`: The share of the first area, when the app remembers it; null leaves it to the component.
 - `double initialFraction = 0.5`: The first pane's share at first, when it keeps it.
-- `ValueChanged<double>? onChanged`: Called with the share as the divider moves.
+- `ValueChanged<double>? onChanged`: Called with the share while the line moves.
 - `double minFirst = 0`: The least the first pane is.
 - `double minSecond = 0`: The least the second pane is.
 - `String? semanticLabel`: What a screen reader calls the divider.

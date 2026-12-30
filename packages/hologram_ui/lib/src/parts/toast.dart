@@ -8,19 +8,20 @@ import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 
-/// Shows toasts over [child]: each builds up from its emitter line at the
-/// foot of the view, stays, and goes back into it. [HologramHost] puts one
-/// under every page; [showHologramToast] shows one.
+/// Shows toasts over [child], at the bottom of the window. [HologramHost] has one, and [showHologramToast] shows a
+/// toast in it.
 ///
 /// {@category Parts}
 class HologramToaster extends StatelessWidget {
   /// Toasts over [child].
   const HologramToaster({super.key, required this.child, this.style});
 
-  /// What the toasts float over.
+  /// The app or page.
   final Widget child;
 
-  /// The toasts' style over the theme's.
+  /// The style of the toasts, over [HologramThemeData.toastStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `textStyle` for the text, and `padding`.
   final RawStyle? style;
 
   @override
@@ -133,10 +134,10 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// Shows a toast of [message] over the page: it builds up from its emitter
-/// line, and goes after [duration] (4 s, or 10 s with an action) unless
-/// [persist]. [tone] colours its light and glyph; an
-/// [actionLabel] with [onAction] adds one action.
+/// Shows a [message] at the bottom of the window.
+///
+/// It goes away after [duration], or after 4 seconds, 10 with an action, unless [persist] is true. [tone] gives it the
+/// colour and the icon of a status. [actionLabel] and [onAction] add a button.
 ///
 /// ```dart
 /// showHologramToast(context, const Text('2 orders assigned to Mia'), tone: HologramTone.success)

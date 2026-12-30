@@ -8,8 +8,7 @@ import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A slider: a thin track of light, lit up to the value, and a knob of
-/// light that brightens under the pointer and while dragged.
+/// A slider to choose a value between [min] and [max].
 ///
 /// ```dart
 /// HologramSlider(value: focus, onChanged: (v) => setState(() => focus = v), semanticLabel: 'Focus time')
@@ -17,7 +16,7 @@ import 'common.dart';
 ///
 /// {@category Parts}
 class HologramSlider extends StatelessWidget {
-  /// A slider of [value] between [min] and [max].
+  /// A slider with this [value].
   const HologramSlider({
     super.key,
     required this.value,
@@ -37,28 +36,28 @@ class HologramSlider extends StatelessWidget {
   /// The value.
   final double value;
 
-  /// Called as it moves; null disables it.
+  /// Called with the new value while it moves; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The most value.
+  /// The largest value.
   final double max;
 
-  /// How many steps the range has, or null for any value.
+  /// The number of steps; null allows any value.
   final int? divisions;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader says for a value; its share of the whole when null.
+  /// What a screen reader says for a value; null uses the percentage.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called as a drag starts.
+  /// Called when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -67,7 +66,9 @@ class HologramSlider extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over the theme's: `sideColor` (the light).
+  /// Its style, over [HologramThemeData.sliderStyle].
+  ///
+  /// Uses `sideColor` for the track and the knob.
   final RawStyle? style;
 
   @override

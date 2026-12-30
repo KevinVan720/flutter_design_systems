@@ -13,14 +13,11 @@ import 'common.dart';
 
 enum _Kind { standard, primary, text }
 
-/// A button: a lit edge over a faint plane, its words solid above the light.
+/// A button with a label.
 ///
-/// [HologramButton.primary] is the screen's main action, the densest light (in
-/// light mode a vivid body with dark words); [HologramButton.text] has no light
-/// at rest, only on hover, press and focus. A destructive action
-/// ([isDestructiveAction]) speaks in danger. A press sends one scan pulse up
-/// from the emitter; the keyboard's focus burns the button's bottom edge into a
-/// bar.
+/// [HologramButton.primary] is for the main action of a page and is the brightest. [HologramButton.text] shows only its
+/// label until it is hovered, pressed or focused. With [isDestructiveAction] a button has the danger colour. A press
+/// sends a band of light up through the button, and the keyboard focus lights a bar at its bottom edge.
 ///
 /// ```dart
 /// HologramButton.primary(onPressed: save, child: const Text('Save'))
@@ -28,7 +25,7 @@ enum _Kind { standard, primary, text }
 ///
 /// {@category Parts}
 class HologramButton extends StatelessWidget {
-  /// A standard button: a control's light.
+  /// A button for any action.
   const HologramButton({
     super.key,
     required this.onPressed,
@@ -43,7 +40,7 @@ class HologramButton extends StatelessWidget {
     this.statesController,
   }) : _kind = _Kind.standard;
 
-  /// The screen's main action.
+  /// A button for the main action of a page.
   const HologramButton.primary({
     super.key,
     required this.onPressed,
@@ -58,7 +55,7 @@ class HologramButton extends StatelessWidget {
     this.statesController,
   }) : _kind = _Kind.primary;
 
-  /// A quiet action: light only on hover, press and focus.
+  /// A button for a less important action, with only a label.
   const HologramButton.text({
     super.key,
     required this.onPressed,
@@ -75,8 +72,7 @@ class HologramButton extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Whether it is drawn round, out to its own edge, where [HologramButton.text]
-  /// keeps clear room round its words.
+  /// Whether it has a border or a filled surface, unlike [HologramButton.text]. Not exported.
   @internal
   bool get isDrawnRound => _kind != _Kind.text;
 
@@ -86,18 +82,20 @@ class HologramButton extends StatelessWidget {
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The words.
+  /// The label.
   final Widget child;
 
-  /// A glyph before the words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether the action destroys something: its light speaks in danger.
+  /// Whether the action destroys something. The button has the danger colour then.
   final bool isDestructiveAction;
 
-  /// This button's style over the theme's: `sideColor` (the light's
-  /// colour), `foregroundColor` (the words), `iconColor`, `textStyle`,
-  /// `padding`, `minimumSize`, `borderRadius`, `mouseCursor`.
+  /// Its style, over [HologramThemeData.buttonStyle], [HologramThemeData.primaryButtonStyle] or
+  /// [HologramThemeData.textButtonStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `foregroundColor` for the label, `iconColor`, `textStyle`,
+  /// `padding`, `minimumSize`, `borderRadius` and `mouseCursor`.
   final RawStyle? style;
 
   /// The focus node; null creates one.
@@ -106,10 +104,10 @@ class HologramButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader reads instead of the text.
+  /// What a screen reader says instead of the label.
   final String? semanticLabel;
 
-  /// Its states, to read or to set.
+  /// The states of the button, to read or to set.
   final WidgetStatesController? statesController;
 
   RawStyle? _themed(HologramThemeData theme) => switch (_kind) {
@@ -215,8 +213,9 @@ class HologramButton extends StatelessWidget {
   }
 }
 
-/// A button of one glyph: no light at rest, a round of light on hover,
-/// press and focus; [selected] keeps it lit (a toggle).
+/// A round button with only an icon.
+///
+/// It shows its surface when it is hovered, pressed or focused, and while it is [selected].
 ///
 /// ```dart
 /// HologramIconButton(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: search)
@@ -224,7 +223,7 @@ class HologramButton extends StatelessWidget {
 ///
 /// {@category Parts}
 class HologramIconButton extends StatelessWidget {
-  /// A button of [icon], named [semanticLabel] for a screen reader.
+  /// A button with an [icon], and with [semanticLabel] as its name for a screen reader.
   const HologramIconButton({
     super.key,
     required this.icon,
@@ -237,22 +236,25 @@ class HologramIconButton extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What a screen reader says.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a tap; null disables it.
+  /// Called on a tap; null disables the button.
   final VoidCallback? onPressed;
 
-  /// Whether it is on, for a toggle; null when it is not one.
+  /// Whether it is on, for a button that switches something; null for all others.
   final bool? selected;
 
-  /// Whether it shows a control's edge at rest.
+  /// Whether it always shows a border.
   final bool outlined;
 
-  /// This button's style over the theme's.
+  /// Its style, over [HologramThemeData.iconButtonStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `iconColor`, else `foregroundColor`, `iconSize`, `minimumSize`,
+  /// `borderRadius` and `mouseCursor`.
   final RawStyle? style;
 
   /// The focus node; null creates one.

@@ -5,15 +5,13 @@ import 'package:ui_core/ui_core.dart';
 import '../theme/theme.dart';
 import 'projected.dart';
 
-/// A small piece that changes where it stands: a word, an icon, a line of text.
-/// When [value] changes, the old piece parts into its lines of light and the
-/// new one comes together between them; the width follows. Changed back half
-/// way, it goes back the way it came. Under Reduce Motion the size changes at
-/// once and the pieces fade for a moment.
+/// Something small that changes in place, such as a word or an icon: when
+/// [value] changes, the old one goes and the new one comes, and the width
+/// follows.
 ///
-/// The old piece takes no taps and no focus and isn't read; a control that held
-/// the focus hands it to the new one. The change isn't announced: put a
-/// `Semantics(liveRegion: true)` round one a reader must hear at once.
+/// With Reduce Motion they only fade. The old one can't be tapped or read any
+/// more, and hands the focus to the new one. A screen reader doesn't say the
+/// change; use a `Semantics(liveRegion: true)` for that.
 ///
 /// ```dart
 /// HologramSwap<bool>(
@@ -22,7 +20,7 @@ import 'projected.dart';
 /// )
 /// ```
 class HologramSwap<T> extends StatelessWidget {
-  /// Shows [builder]'s piece for [value].
+  /// Shows what [builder] builds for [value].
   const HologramSwap({
     super.key,
     required this.value,
@@ -31,19 +29,19 @@ class HologramSwap<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What is shown; another value is a change.
+  /// What is shown; another value starts the change.
   final T value;
 
-  /// Builds the piece for a value.
+  /// Builds the widget for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves; null: the old one stays where
-  /// it stands.
+  /// Where the widgets are while the size changes; null leaves the old one
+  /// where it is.
   final AlignmentGeometry? alignment;
 
-  /// This part's style, over [HologramThemeData.swapStyle].
+  /// Its style, over [HologramThemeData.swapStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final RawStyle? style;
 
   @override

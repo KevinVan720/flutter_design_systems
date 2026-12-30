@@ -29,8 +29,8 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `HologramSelectItem<T>(…)`
 
-- `required T value`: The value it chooses.
-- `required String label`: Its words.
+- `required T value`: The value to choose.
+- `required String label`: The text.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size

@@ -2,10 +2,9 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Projects [child] as [presence] runs from 0 to 1 and takes it back as it runs back. The tree is the same while it
-/// runs and after, so [child] keeps its state.
+/// Shows [child] line by line as [presence] goes from 0 to 1, and hides it as it goes back. The child keeps its state.
 class Projected extends SingleChildRenderObjectWidget {
-  /// [child] as far as it is there.
+  /// Shows [child] as far as [presence] says.
   const Projected({
     super.key,
     required this.presence,
@@ -16,19 +15,19 @@ class Projected extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// How far the piece is there, 0 to 1.
+  /// How much of it is there, 0 to 1.
   final Animation<double> presence;
 
-  /// Whether it is the piece that comes: its lines grow from their feet, a leaving piece's stay at their heads, so that the two never lie on each other.
+  /// Whether it is the new one of two, whose lines grow from the bottom while those of the old one shrink to the top.
   final bool comes;
 
-  /// From line to line; 0: it fades.
+  /// The distance between the lines; 0 fades it instead.
   final double pitch;
 
-  /// The light of the edge it rises with; null: it comes in place.
+  /// The colour of the edge it rises with; null shows it in place.
   final Color? foot;
 
-  /// The share of the run that passes before it begins.
+  /// The share of the time that passes before it starts.
   final double from;
 
   @override

@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showHologramBottomSheet<T>(…)` gives `Future<T?>`: Opens a `HologramSheet` of `builder`'s content from the foot of the window, over the dialog's scrim.
+`showHologramBottomSheet<T>(…)` gives `Future<T?>`: Shows a `HologramSheet` with the content of `builder`, over a darker page.
 
 - `required BuildContext context`: Where it opens.
 - `required WidgetBuilder builder`: Builds what the sheet holds.

@@ -12,20 +12,16 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'menu.dart';
 
-/// The menu over a selection in a Hologram field: Cut, Copy, Paste, Select
-/// All and what else the platform offers, as menu rows ([HologramMenuRow])
-/// in a panel of light ([HologramPanel]). On a phone it stands as one row
-/// over the selection (under it where there is no room above), further
-/// entries on pages turned by a chevron at its ends; on a desktop it is a
-/// column at the pointer. ui_core's `RawTextSelectionMenu` places it and
-/// words its entries.
+/// The menu for selected text, with Cut, Copy, Paste and what else the platform
+/// has.
 ///
-/// [HologramTextField] shows it by default, and iOS's own edit menu where
-/// the field can show that, as `TextField` does.
+/// On a phone it is a row above the text, with arrows when there are more
+/// buttons than fit, and on a desktop a list at the pointer.
+/// [HologramTextField] shows it by default, or iOS's own menu where it can.
 ///
 /// {@category Inputs}
 class HologramTextContextMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const HologramTextContextMenu({
     super.key,
     required this.anchors,
@@ -33,19 +29,18 @@ class HologramTextContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// Where the selection is.
+  /// Where the selected text is.
   final TextSelectionToolbarAnchors anchors;
 
-  /// The entries.
+  /// The buttons.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The panel's and its rows' style over
+  /// The style of the menu and its rows, instead of
   /// [HologramThemeData.textContextMenuStyle], as [HologramMenu.style].
   final RawStyle? style;
 
-  /// The menu for [editableTextState]'s selection: an
-  /// `EditableTextContextMenuBuilder`. iOS's own edit menu where the field
-  /// can show it; Hologram's elsewhere.
+  /// The menu for a text field, as an `EditableTextContextMenuBuilder`: iOS's
+  /// own where it can be shown, else Hologram's.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,

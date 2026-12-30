@@ -19,8 +19,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `HologramCrumb(…)`
 
-- `required String label`: Its name.
-- `VoidCallback? onPressed`: Goes back to it; null for the page shown.
+- `required String label`: The name.
+- `VoidCallback? onPressed`: Goes back to this page; null for the current one.
 
 Used with it: [`HologramButton`](button.md).
 

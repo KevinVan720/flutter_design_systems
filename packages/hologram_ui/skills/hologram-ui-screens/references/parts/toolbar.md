@@ -24,7 +24,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `HologramToolbarDivider(…)`
 
-- `Axis direction = Axis.horizontal`: The toolbar's direction.
+- `Axis direction = Axis.horizontal`: The direction of the toolbar.
 
 Used with it: [`HologramButton`](button.md), [`HologramIconButton`](icon-button.md), [`HologramMenu`](menu.md).
 
