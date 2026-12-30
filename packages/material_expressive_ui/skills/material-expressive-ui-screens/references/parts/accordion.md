@@ -19,9 +19,9 @@ An accordion is a stack of headings that each open their own text.
 - `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections' values after a press.
 - `bool multiple = true`: Whether several sections may be open at once; false opens one at a time.
 - `bool collapsible = true`: Whether the open section of a one-open accordion shuts on its own press.
-- `int? headingLevel`: The sections' level as headings, 1 to 6; a disclosure's own `headingLevel` wins.
-- `Widget? header`: The group's title, above it, as `ExpressiveListSection.header`.
-- `Color? containerColor`: The sections' container colour at rest, as `ExpressiveListSection.containerColor`; null: `surfaceContainer`.
+- `int? headingLevel`: The level of the titles as headings, from 1 to 6.
+- `Widget? header`: The title above the sections.
+- `Color? containerColor`: The background of the sections; the theme's when null.
 
 Used with it: [`ExpressiveDisclosure`](disclosure.md).
 

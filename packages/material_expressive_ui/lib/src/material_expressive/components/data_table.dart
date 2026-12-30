@@ -1,5 +1,4 @@
-/// The data table, painted on ui_core's `RawDataTable`: sortable
-/// headers, selectable rows, a page at a time.
+/// A table that can be sorted, selected and paged.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -35,7 +34,7 @@ export 'package:ui_core/ui_core.dart'
         RawDataTableController,
         RawDataRowDetails;
 
-/// A sorted header's arrow: Material's small icon (a chip's 18dp).
+/// The size of the arrow of a sorted column.
 const double _arrow = ExpressiveAssistChipTokens.iconSize;
 
 // Large text, or a very narrow phone: words need room more than numbers do.
@@ -43,30 +42,17 @@ bool _isTight(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(1) > 1.5 ||
     MediaQuery.sizeOf(context).width < 360;
 
-/// The rows a [RawDataTableController] holds, a page at a time, under a
-/// header that sorts (shadcn's `DataTable`; Material's data table): rows
-/// in the list item's grammar, as [ExpressiveTable]'s, at least 56dp tall,
-/// a hairline between each, a chosen row on the list's selected container
-/// (`secondaryContainer`), the state layer filling the row's own square,
-/// the focus ring inside it. With [selectable] a checkbox stands before
-/// each row and a tristate one before the header, which takes the page.
-/// A sortable header is a pill: its label and an arrow pointing the sort's
-/// way, its state layer on the pill, its target the minimum touch target tall. Past one page,
-/// [ExpressivePagination] stands under the rows.
+/// A table whose rows can be sorted, selected, filtered and paged. It needs a
+/// limited width.
 ///
-/// The keys are ui_core's: one tab stop for the rows, Up and Down between
-/// them, Home and End, Space or a press selects, Shift with either a run,
-/// Ctrl or Cmd with A the page, Enter runs [onActivate]. Give it a bounded
-/// width: the columns share it ([columnFlex]).
-///
-/// With [detailBuilder] a row has something inside: a chevron at its start, or
-/// the right and left arrow keys, open it under the row.
+/// With [detailBuilder] a row opens to show more. For a table that is only
+/// read, use an `ExpressiveTable`.
 ///
 /// ```dart
 /// ExpressiveDataTable<String>(controller: orders, cellBuilder: (context, order, column) => Text(order))
 /// ```
 class ExpressiveDataTable<R> extends StatelessWidget {
-  /// A table of [controller]'s rows.
+  /// A table of the rows in [controller].
   const ExpressiveDataTable({
     required this.controller,
     required this.cellBuilder,
@@ -78,36 +64,34 @@ class ExpressiveDataTable<R> extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the data table theme: the header's
-  /// text (textStyle, foregroundColor; a sorted column resolves in the
-  /// selected state) and the rows' background, foreground and outline (a chosen row
-  /// resolves selected).
+  /// Its style, over [ExpressiveThemeData.dataTableTheme].
   ///
-  /// Uses only `backgroundColor`, `foregroundColor`, `shape`, `corners`,
-  /// `padding`, `textStyle` and `borderRadius`. `minimumSize`, `maximumSize`
-  /// and `fixedSize` don't apply: the table takes its parent's width and its
-  /// lines' height.
+  /// `textStyle` is for the header; a sorted column and a selected row are
+  /// `WidgetState.selected`. Uses only `backgroundColor`, `foregroundColor`,
+  /// `shape`, `corners`, `borderRadius`, `padding` and `textStyle`.
   final ExpressiveComponentThemeData? style;
 
-  /// The rows, columns, sort, filter, selection and page.
+  /// The rows and columns, with their sorting, selection and page. Dispose it
+  /// yourself.
   final RawDataTableController<R> controller;
 
-  /// A cell: usually a `Text`, which takes the row's type and colour.
+  /// Builds a cell, usually a `Text`.
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)
   cellBuilder;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. Sorting and turning the page keep what is open.
+  /// Builds what a row shows when it is opened; null for a row that can't be
+  /// opened.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Whether rows are chosen, each with its checkbox.
+  /// Whether rows can be selected.
   final bool selectable;
 
-  /// A row's Enter, or its press when rows are not chosen.
+  /// Called when the user opens a row with Enter, or with a press when the rows
+  /// aren't [selectable].
   final ValueChanged<R>? onActivate;
 
-  /// Each column's share of the width by its id; 1 when absent.
+  /// The share of the width for a column, by its id; 1 for a column that isn't
+  /// in it.
   final Map<String, int> columnFlex;
 
   @override
@@ -203,8 +187,7 @@ class ExpressiveDataTable<R> extends StatelessWidget {
     );
   }
 
-  /// One line of the table: what opens it, the checkbox, then the cells in
-  /// their shares, inset as a list item.
+  /// One row, with its button to open it, its checkbox and its cells.
   Widget _line(
     BuildContext context, {
     required Widget? lead,

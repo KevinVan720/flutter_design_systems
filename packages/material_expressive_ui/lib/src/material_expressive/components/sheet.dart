@@ -1,4 +1,4 @@
-/// Bottom sheets, action sheets and adaptive side sheets.
+/// Bottom sheets.
 library;
 
 import 'dart:async';
@@ -33,54 +33,50 @@ import 'page.dart'
 
 // --- The sheet ---------------------------------------------------------------
 
-/// Where a bottom sheet rests (Compose's `SheetValue`).
+/// How far a bottom sheet is open.
 enum ExpressiveSheetValue {
-  /// Below the bottom edge, out of sight.
+  /// It is closed.
   hidden,
 
-  /// At half the height, or at its own height when it is shorter.
+  /// Half as high as the screen, or as high as its content when that is less.
   partiallyExpanded,
 
-  /// At its content's height, up to the whole screen.
+  /// As high as its content, up to the whole screen.
   expanded,
 }
 
-/// Drives an [ExpressiveBottomSheet] (Compose's `SheetState`): where it
-/// rests, where it is going, and the springs that take it there. One
-/// controller serves one sheet at a time.
+/// Opens and closes an [ExpressiveBottomSheet]. Use one for each sheet, and
+/// dispose it yourself.
 class ExpressiveSheetController extends ChangeNotifier {
   _ExpressiveBottomSheetState? _sheet;
 
-  /// A [show] asked for before the sheet was built.
+  /// Whether it opens as soon as it is built.
   bool _showOnAttach = false;
 
-  /// Where the sheet rests, or rested before the move now under way.
+  /// How far the sheet is open, or was before it started to move.
   ExpressiveSheetValue get currentValue =>
       _sheet?._current ?? ExpressiveSheetValue.hidden;
 
-  /// Where the sheet is going: [currentValue] at rest.
+  /// How far the sheet will be open when it has stopped.
   ExpressiveSheetValue get targetValue =>
       _sheet?._target ?? ExpressiveSheetValue.hidden;
 
-  /// Whether the sheet shows or is on its way to showing.
+  /// Whether the sheet is open or opening.
   bool get isVisible => targetValue != ExpressiveSheetValue.hidden;
 
-  /// Whether the sheet has a partially expanded anchor.
+  /// Whether the sheet can be half open.
   bool get hasPartiallyExpandedState =>
       _sheet?._anchors?.containsKey(ExpressiveSheetValue.partiallyExpanded) ??
       false;
 
-  /// Whether the sheet has an expanded anchor.
+  /// Whether the sheet can be fully open.
   bool get hasExpandedState =>
       _sheet?._anchors?.containsKey(ExpressiveSheetValue.expanded) ?? false;
 
-  /// The sheet's top, from the top of the space it stands in; null before
-  /// it is laid out.
+  /// The distance from the top to the sheet; null before it is laid out.
   double? get offset => _sheet?._anchors == null ? null : _sheet!._position;
 
-  /// Raises the sheet to its partial anchor, or its expanded one when it
-  /// has none, on the default spatial spring. Before the sheet is laid out
-  /// the move waits for its first layout.
+  /// Opens the sheet halfway, or fully when it can't be half open.
   Future<void> show() {
     final sheet = _sheet;
     if (sheet == null) {
@@ -90,17 +86,17 @@ class ExpressiveSheetController extends ChangeNotifier {
     return sheet._show();
   }
 
-  /// Lowers the sheet out of sight on the fast effects spring.
+  /// Closes the sheet.
   Future<void> hide() =>
       _sheet?._animateTo(ExpressiveSheetValue.hidden, _hideMotion) ??
       Future<void>.value();
 
-  /// Raises the sheet to its expanded anchor on the default spatial spring.
+  /// Opens the sheet fully.
   Future<void> expand() =>
       _sheet?._animateTo(ExpressiveSheetValue.expanded, _showMotion) ??
       Future<void>.value();
 
-  /// Settles the sheet on its partial anchor on the fast effects spring.
+  /// Opens the sheet halfway.
   Future<void> partialExpand() =>
       _sheet?._animateTo(ExpressiveSheetValue.partiallyExpanded, _hideMotion) ??
       Future<void>.value();
@@ -108,37 +104,22 @@ class ExpressiveSheetController extends ChangeNotifier {
   void _changed() => notifyListeners();
 }
 
-/// `BottomSheet.kt`: `showMotionSpec = defaultSpatialSpec`; a fling settles
-/// on `anchoredDraggableMotionSpec`, also `defaultSpatialSpec`.
+/// The spring with which it opens.
 const ExpressiveMotionKey _showMotion = ExpressiveMotionKey.defaultSpatial;
 
-/// `BottomSheet.kt`: `hideMotionSpec = fastEffectsSpec` (which
-/// `SheetState.partialExpand` runs too).
+/// The spring with which it closes.
 const ExpressiveMotionKey _hideMotion = ExpressiveMotionKey.fastEffects;
 
-/// The spring a cancelled predictive back gesture returns on. Compose
-/// animates the progress back with `Animatable.animateTo`'s default
-/// `spring()` (damping 1, stiffness 1500), which no motion key states; the
-/// default effects spring (damping 1, stiffness 1600) is the nearest.
+/// The spring with which it returns after a back gesture.
 const ExpressiveMotionKey _backMotion = ExpressiveMotionKey.defaultEffects;
 
-/// Compose's `BottomSheet`: a sheet on anchors over the space it is given
-/// (see the library doc). Give it the whole screen: it stands at the
-/// bottom, centred, at most 640dp wide.
+/// A bottom sheet over a page that can still be used. Give it the whole screen
+/// to be in, such as in a `Stack`.
 ///
-/// It starts at [initialValue] (hidden by default, as Compose's state does;
-/// [ExpressiveSheetController.show] raises it). [child] is laid out in the
-/// space under the drag handle and above the bottom inset; a vertical
-/// scrollable in it that uses the primary scroll controller hands its drag
-/// to the sheet as Compose's nested scroll does. The sheet pads its own
-/// insets (the top one only as it reaches the status bar) and removes them
-/// from [child]'s media query.
-///
-/// Compose has no action sheet: its list items in this sheet are one, so the
-/// bottom sheet stands for the `action-sheet` role (the `sheet` role's
-/// primary is [ExpressiveSheetPage]).
+/// It is closed at first; open it with a [controller]. For a sheet that covers
+/// the page use [showExpressiveBottomSheet].
 class ExpressiveBottomSheet extends StatefulWidget {
-  /// A bottom sheet showing [child].
+  /// A sheet with [child].
   const ExpressiveBottomSheet({
     required this.child,
     this.controller,
@@ -153,45 +134,38 @@ class ExpressiveBottomSheet extends StatefulWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the bottom-sheet theme.
+  /// Its style, over [ExpressiveThemeData.bottomSheetTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The sheet's content.
+  /// What it holds.
   final Widget child;
 
-  /// Drives the sheet; one is made when null.
+  /// Opens and closes it; null creates one.
   final ExpressiveSheetController? controller;
 
-  /// Where the sheet stands at its first layout. A partial anchor the sheet
-  /// does not have falls to the expanded one.
+  /// How far it is open at first.
   final ExpressiveSheetValue initialValue;
 
-  /// Whether the sheet has no partial anchor.
+  /// Whether it can't be half open.
   final bool skipPartiallyExpanded;
 
-  /// Whether a drag moves the sheet.
+  /// Whether it can be dragged.
   final bool gesturesEnabled;
 
-  /// The drag handle over the content (Compose's `dragHandle`,
-  /// `BottomSheetDefaults.DragHandle` by default); null draws none. The
-  /// sheet makes it tappable and gives it the sheet's accessibility
-  /// actions.
+  /// The handle above the content, which can be pressed too; null for none.
   final Widget? dragHandle;
 
-  /// Told when the sheet has settled out of sight by the user's hand (a
-  /// fling down, the handle): its owner removes it.
+  /// Called when the user has closed it. Remove it then.
   final VoidCallback? onDismissRequest;
 
-  /// Asked before the user's hand (a drag or fling, the handle) hides the
-  /// sheet (Compose's `confirmValueChange` for `Hidden`); false keeps it
-  /// up, and a released sheet springs back to its anchor. Null allows it.
+  /// Asked before the user closes it; return false to keep it open.
   final bool Function()? confirmHide;
 
-  /// A predictive back gesture's eased progress (0 to 1), which scales the
-  /// sheet; null when nothing drives one.
+  /// How far a back gesture has gone, from 0 to 1, which makes the sheet
+  /// smaller; null for none.
   final ValueListenable<double>? predictiveBackProgress;
 
-  /// The sheet's container.
+  /// The key of the sheet's surface.
   static const Key containerKey = ValueKey<String>(
     'expressive-sheet:container',
   );
@@ -259,8 +233,7 @@ class ExpressiveBottomSheet extends StatefulWidget {
 
 class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     with SingleTickerProviderStateMixin {
-  /// The sheet's top while it moves (a spring or a drag), in logical px
-  /// from the top of its space. At rest the sheet stands on its anchor.
+  /// Where the top of the sheet is while it moves.
   late final AnimationController _offset = AnimationController.unbounded(
     vsync: this,
   )..addListener(_onOffset);
@@ -272,29 +245,26 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
   late ExpressiveSheetValue _current = widget.initialValue;
   late ExpressiveSheetValue _target = widget.initialValue;
 
-  /// The anchor a running spring is taking the sheet to.
+  /// Where the sheet is going.
   ExpressiveSheetValue? _animatingTo;
   Completer<void>? _arrival;
 
   bool _dragging = false;
   bool _showPending = false;
 
-  /// The anchors of the last layout, and the sizes they came from.
+  /// The places where the sheet can stay.
   Map<ExpressiveSheetValue, double>? _anchors;
   double _fullHeight = 0;
   double _sheetHeight = 0;
   double _sheetWidth = 0;
 
-  /// The status bar's inset, and the part of it the sheet pads as it
-  /// reaches it (Compose's `SheetWindowInsets` consumes the rest).
+  /// The height of the status bar.
   double _topInset = 0;
 
-  /// What the on-screen keyboard takes off the screen's foot. A sheet at its
-  /// partial height stands as much higher.
+  /// The height of the on-screen keyboard.
   double _keyboard = 0;
 
-  /// Whether the anchors stand as laid out over the keyboard, where the
-  /// partial one may meet the expanded one for as long as it is up.
+  /// Whether the on-screen keyboard is open.
   bool _overKeyboard = false;
   final ValueNotifier<double> _topPadding = ValueNotifier<double>(0);
 
@@ -344,7 +314,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
 
   double get _maxAnchor => _anchors!.values.reduce(math.max);
 
-  /// Where the sheet's top stands now.
+  /// Where the top of the sheet is now.
   double get _position {
     if (_moving) return _offset.value;
     return _anchors?[_current] ?? _fullHeight;
@@ -360,9 +330,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     }
   }
 
-  /// Tells the controller, and rebuilds: the gestures and the handle
-  /// follow where the sheet rests. During a layout or a build the rebuild
-  /// waits for the frame's end.
+  /// Tells the controller and builds the sheet again.
   void _changed() {
     _controller._changed();
     if (!mounted) return;
@@ -380,9 +348,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     if (arrival != null && !arrival.isCompleted) arrival.complete();
   }
 
-  /// Lays the anchors out for a sheet [sheetHeight] tall in a space
-  /// [fullHeight] tall (`BottomSheetImpl`'s `draggableAnchors`), and
-  /// returns where the sheet's top stands.
+  /// Finds the places where the sheet can stay, and returns where its top is.
   double _place(double fullHeight, double sheetHeight) {
     final previous = _anchors;
     _fullHeight = fullHeight;
@@ -435,8 +401,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
         if (mounted) callback();
       });
 
-  /// The value a sheet headed for [value] settles on under new [anchors]
-  /// (`BottomSheetImpl`'s `newTarget`).
+  /// Where the sheet goes when its places change.
   ExpressiveSheetValue _retarget(
     ExpressiveSheetValue value,
     Map<ExpressiveSheetValue, double> anchors, {
@@ -475,8 +440,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     );
   }
 
-  /// Springs the sheet to [value]'s anchor on [motion]'s spring, starting
-  /// at [velocity] (logical px per second, down positive).
+  /// Moves the sheet to [value].
   Future<void> _animateTo(
     ExpressiveSheetValue value,
     ExpressiveMotionKey motion, {
@@ -518,8 +482,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     return arrival.future;
   }
 
-  /// Moves the sheet by [delta] (down positive) within its anchors, and
-  /// returns how far it moved (`dispatchRawDelta`).
+  /// Moves the sheet by [delta], and returns how far it went.
   double _dragBy(double delta) {
     if (_anchors == null) return 0;
     if (!_dragging) {
@@ -542,10 +505,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     return to - from;
   }
 
-  /// Ends a drag at [velocity] (logical px per second, down positive): the
-  /// sheet settles on the anchor the anchored-draggable rule picks, on the
-  /// default spatial spring, and a sheet settled out of sight asks to be
-  /// dismissed.
+  /// Ends a drag: the sheet goes to a place where it can stay, or closes.
   void _settle(double velocity) {
     if (!_dragging) return;
     var target = _computeTarget(_offset.value, velocity);
@@ -559,9 +519,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     });
   }
 
-  /// The anchor a sheet released at [offset] with [velocity] settles on
-  /// (foundation's `AnchoredDraggableState` target rule, with the sheet's
-  /// 56dp positional and 125dp/s velocity thresholds).
+  /// Where a sheet goes after a drag.
   ExpressiveSheetValue _computeTarget(double offset, double velocity) {
     final settled = _anchors![_current];
     if (settled == null || settled == offset) return _current;
@@ -575,7 +533,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
         : neighbour;
   }
 
-  /// The anchor nearest [offset] at or beyond it, down or up the screen.
+  /// The nearest place in one direction.
   ExpressiveSheetValue _closest(double offset, {required bool downwards}) {
     ExpressiveSheetValue? best;
     var distance = double.infinity;
@@ -589,8 +547,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     return best ?? _current;
   }
 
-  /// A nested scroll fling on its way down, damped inside the boundary
-  /// zone above the hidden anchor (`BottomSheetImpl`'s fling behaviour).
+  /// Slows a fast scroll that moves the sheet down.
   double _dampedFling(double velocity) {
     if (velocity <= 0) return velocity;
     const zone = ExpressiveSheetDefaultsBehavior.boundaryDampeningZone;
@@ -607,8 +564,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     return damped;
   }
 
-  /// The drag handle's tap (`BottomSheetImpl`): an expanded sheet hides, a
-  /// partial one expands.
+  /// Opens the sheet fully, or closes it when it is.
   void _handleTap() {
     switch (_current) {
       case ExpressiveSheetValue.expanded:
@@ -620,10 +576,10 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     }
   }
 
-  /// Whether the owner lets the user's hand hide the sheet.
+  /// Whether the user can close it now.
   bool _mayHide() => widget.confirmHide?.call() ?? true;
 
-  /// The visible anchor a sheet kept up springs back to.
+  /// Where a sheet goes that can't be closed.
   ExpressiveSheetValue get _restingAnchor {
     if (_current != ExpressiveSheetValue.hidden &&
         _anchors!.containsKey(_current)) {
@@ -634,7 +590,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
         : ExpressiveSheetValue.expanded;
   }
 
-  /// `animateToDismiss`: hide, then ask to be dismissed.
+  /// Closes the sheet for the user.
   void _dismiss() {
     if (!_mayHide()) return;
     _animateTo(ExpressiveSheetValue.hidden, _hideMotion).then((_) {
@@ -646,15 +602,14 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
 
   double get _backProgress => widget.predictiveBackProgress?.value ?? 0;
 
-  /// `verticalScaleUp`: how much taller the container draws while a spring
-  /// carries it above its highest anchor.
+  /// How much higher the sheet is drawn while its spring goes too far.
   double _stretch() {
     if (_anchors == null || _sheetHeight <= 0) return 1;
     final overflow = _minAnchor - _position;
     return overflow > 0 ? (_sheetHeight + overflow) / _sheetHeight : 1;
   }
 
-  /// `calculateSheetPredictiveBackScaleX` and `…ScaleY`.
+  /// How small the sheet is during a back gesture.
   ({double x, double y}) _backScale() {
     final progress = _backProgress;
     double scale(double extent, double distance) =>
@@ -671,10 +626,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     );
   }
 
-  /// The container's transform about its top centre:
-  /// `sheetPredictiveBackScaling` (about `TransformOrigin(0.5, (offset +
-  /// height) / height)`, as Compose states it) over `verticalScaleUp`
-  /// (about the top).
+  /// How the sheet is moved and scaled.
   Matrix4 _containerTransform() {
     final back = _backScale();
     final pivot = _position + _sheetHeight;
@@ -684,8 +636,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
       ..multiply(Matrix4.diagonal3Values(1, _stretch(), 1));
   }
 
-  /// The content's counter-scale about its top: `contentPredictiveBack
-  /// Scaling` over `verticalScaleDown`.
+  /// Keeps the content from being scaled with the sheet.
   double _contentScaleY() {
     final back = _backScale();
     final keep = back.y != 0 ? back.x / back.y : 1.0;
@@ -825,11 +776,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
   }
 }
 
-/// Lays the sheet out in its whole space: at most
-/// `BottomSheetDefaults.SheetMaxWidth` wide and centred, as tall as its
-/// content up to the space's height, its top where the sheet's state puts
-/// it, rounded to a whole physical pixel as `Modifier.draggableAnchors`
-/// places it (`yOffset.roundToInt()`).
+/// Lays out the sheet at the bottom, in the middle and at most 640 wide.
 class _SheetLayout extends SingleChildRenderObjectWidget {
   const _SheetLayout({
     required this.state,
@@ -910,10 +857,7 @@ class _RenderSheetLayout extends RenderShiftedBox {
   bool hitTestSelf(Offset position) => false;
 }
 
-/// The primary scroll controller a sheet hands its content: its positions
-/// move the sheet before (rising) or after (falling at the top) they
-/// scroll, as Compose's
-/// `ConsumeSwipeWithinBottomSheetBoundsNestedScrollConnection` does.
+/// Lets a scroll in the sheet move the sheet too.
 class _SheetScrollController extends ScrollController {
   _SheetScrollController(this.sheet);
 
@@ -942,7 +886,7 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
 
   final _ExpressiveBottomSheetState sheet;
 
-  /// Whether this gesture has moved the sheet.
+  /// Whether this drag has moved the sheet.
   bool _movedSheet = false;
 
   @override
@@ -984,24 +928,21 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
   }
 }
 
-/// `BottomSheetDefaults.DragHandle`: the 32×4dp bar
-/// (`ExpressiveSheetBottomTokens.DockedDragHandle*`, on-surface-variant, the
-/// extra-large shape) with 22dp above and below it. A sheet makes it
-/// tappable.
+/// The small bar at the top of a sheet by which it is dragged.
 class ExpressiveSheetDragHandle extends StatelessWidget {
-  /// A drag handle for a sheet.
+  /// A handle for a sheet.
   const ExpressiveSheetDragHandle({this.style, super.key});
 
-  /// Visual overrides: the bar's colour (backgroundColor), outline (shape) and size (minimumSize).
+  /// Its style. The theme has none for it.
   ///
-  /// Uses only `backgroundColor`, `side`, `shape`, `corners`, `padding`,
-  /// `minimumSize`, `borderRadius`, `maximumSize` and `fixedSize`.
+  /// Uses only `backgroundColor`, `side`, `shape`, `corners`, `borderRadius`,
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The handle's box: the bar with the space above and below it.
+  /// The key of the handle with the space around it.
   static const Key boxKey = ValueKey<String>('expressive-sheet:drag-handle');
 
-  /// The bar inside a handle's box of [size]: what a focus ring goes round.
+  /// Where the bar is in a handle of this [size].
   static Rect barIn(Size size) => Rect.fromCenter(
     center: size.center(Offset.zero),
     width: ExpressiveSheetBottomTokens.dockedDragHandleWidth,
@@ -1079,10 +1020,8 @@ class ExpressiveSheetDragHandle extends StatelessWidget {
   }
 }
 
-/// A sheet handle with a tooltip and accessibility actions. Tapping a
-/// partially expanded sheet opens it fully. Tapping an expanded sheet hides
-/// it. The pointer uses a grab cursor, and keyboard focus outlines the
-/// visible bar.
+/// The handle of a sheet, which can be pressed, dragged and used with the
+/// keyboard.
 class _DragHandle extends StatelessWidget {
   const _DragHandle({
     required this.child,
@@ -1161,8 +1100,7 @@ class _DragHandle extends StatelessWidget {
 
 // --- The routes --------------------------------------------------------------
 
-/// How long [spring] takes to settle from 0 to 1 at Expressive's tolerance:
-/// a route's transition duration.
+/// How long [spring] takes to come to rest.
 Duration _settleTime(SpringDescription spring) {
   final simulation = rawSpringSimulation(spring, from: 0, to: 1);
   var ms = 0;
@@ -1173,12 +1111,11 @@ Duration _settleTime(SpringDescription spring) {
   return Duration(milliseconds: ms);
 }
 
-/// Whether [platform] takes the iOS behaviour (no predictive back).
+/// Whether [platform] has no back gesture like that of Android.
 bool _isApple(TargetPlatform platform) =>
     platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
 
-/// `ModalBottomSheet` as a route: the scrim, the sheet, and the platform's
-/// back (see the library doc).
+/// The route of a sheet that covers the page.
 class _ModalSheetRoute<T> extends PopupRoute<T> {
   _ModalSheetRoute({
     required this.content,
@@ -1191,14 +1128,13 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
   }) : _showDuration = _settleTime(motion.spring(_showMotion)),
        _hideDuration = _settleTime(motion.spring(_hideMotion));
 
-  /// The sheet's content, built each time the route builds.
+  /// Builds the content.
   final WidgetBuilder content;
 
   final bool skipPartiallyExpanded;
   final String? dismissLabel;
 
-  /// The themes where the sheet was raised from code; null for a page,
-  /// whose navigator stands inside the host.
+  /// The themes of the place that opened it; null for a page.
   final CapturedThemes? capturedThemes;
   final ExpressiveComponentThemeData? style;
 
@@ -1207,8 +1143,7 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
 
   final ExpressiveSheetController sheet = ExpressiveSheetController();
 
-  /// Whether the route was pushed (the sheet rises) rather than added (it
-  /// stands at its anchor from the first frame).
+  /// Whether it opens with an animation.
   bool _pushed = false;
 
   late final AnimationController _scrim;
@@ -1253,8 +1188,7 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
     super.dispose();
   }
 
-  /// The scrim follows the sheet's target (`ModalBottomSheet`'s
-  /// `isScrimVisible`), on the default effects spring.
+  /// Shows or hides what darkens the page.
   void _onSheet() {
     final shown = sheet.targetValue != ExpressiveSheetValue.hidden;
     if (shown == _scrimShown) return;
@@ -1311,8 +1245,7 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
     return true;
   }
 
-  /// `settleToDismiss`: the system back settles an expanded sheet that has
-  /// a partial anchor there instead of dismissing it.
+  /// Whether the back button makes it half open and doesn't close it.
   bool get _collapsesOnBack =>
       sheet.currentValue == ExpressiveSheetValue.expanded &&
       sheet.hasPartiallyExpandedState;
@@ -1334,21 +1267,17 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
     super.onPopInvokedWithResult(didPop, result);
   }
 
-  /// Whether a [PopScope] (or another pop entry) in the sheet vetoes a
-  /// dismissal. The sheet's own collapse-on-back is not a veto: the scrim
-  /// and the hand dismiss whatever the anchor.
+  /// Whether something in the sheet, such as a [PopScope], keeps it open.
   bool get _popVetoed => super.popDisposition == RoutePopDisposition.doNotPop;
 
-  /// Asked before the scrim or the user's hand dismisses the sheet: a
-  /// vetoed pop keeps it up and tells the pop entries, as a refused
-  /// `maybePop` does.
+  /// Asks whether the sheet can be closed.
   bool _confirmHide() {
     if (!_popVetoed) return true;
     super.onPopInvokedWithResult(false, null);
     return false;
   }
 
-  /// Removes the route once the sheet is out of sight by the user's hand.
+  /// Removes the route when the user has closed the sheet.
   void _dismiss() {
     final navigator = this.navigator;
     if (navigator == null || !isActive) return;
@@ -1483,8 +1412,7 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
   }
 }
 
-/// A sheet page's [ExpressiveSheetPage.theme] around the whole sheet,
-/// rebuilt with the page and on its [ExpressiveSheetPage.themeListenable].
+/// Puts [ExpressiveSheetPage.theme] around the sheet.
 class _SheetPageTheme extends StatelessWidget {
   const _SheetPageTheme({required this.sheet});
 
@@ -1504,7 +1432,7 @@ class _SheetPageTheme extends StatelessWidget {
   }
 }
 
-/// A listenable that never notifies.
+/// A listenable that never calls.
 class _Unchanging implements Listenable {
   const _Unchanging();
 
@@ -1515,9 +1443,7 @@ class _Unchanging implements Listenable {
   void removeListener(VoidCallback listener) {}
 }
 
-/// Hands the system's predictive back events to a sheet route (a route
-/// cannot be the observer itself: [TransitionRoute]'s own back-gesture
-/// methods share the observer's names).
+/// Gives the back gesture of Android to a sheet.
 class _SheetBackObserver with WidgetsBindingObserver {
   _SheetBackObserver(this.route);
 
@@ -1538,21 +1464,7 @@ class _SheetBackObserver with WidgetsBindingObserver {
   void handleCancelBackGesture() => route._cancel();
 }
 
-/// The full-screen dialog as a route: the page on the surface, rising from
-/// the bottom edge on the default spatial spring and leaving on the fast
-/// effects spring (the bottom sheet's show and hide springs). Compose has
-/// no full-screen dialog component; the motion is the sheet's.
-///
-/// Its back is the platform's: on Android the predictive back
-/// `ExpressivePage`'s route runs (the same claim, frame and springs, shared
-/// through [ExpressivePredictiveBackRoute]); on iOS a swipe down, as a
-/// presented page is dismissed there. Flutter's Cupertino full-screen
-/// dialog carries no back gesture at all (`CupertinoRouteTransitionMixin`
-/// gives a `fullscreenDialog` neither the edge swipe nor its parallax), so
-/// the swipe follows the modal sheet's: the page follows the finger down,
-/// and a release past the sheet's positional threshold or faster than its
-/// velocity threshold (`ExpressiveSheetDefaultsBehavior`) dismisses it, otherwise it
-/// springs home.
+/// The route of a dialog over the whole screen, which comes from the bottom.
 class _FullScreenDialogRoute<T> extends PageRoute<T>
     with ExpressivePredictiveBackRoute<T>, ExpressiveBackHandleRoute<T> {
   _FullScreenDialogRoute({
@@ -1584,11 +1496,7 @@ class _FullScreenDialogRoute<T> extends PageRoute<T>
   @override
   bool get maintainState => true;
 
-  /// [ModalRoute]'s rule, which [PageRoute] withholds from every
-  /// `fullscreenDialog`: the platform's back gesture (Android's predictive
-  /// back, the iOS swipe down) closes the dialog unless it is the first
-  /// route, handles the pop itself, is vetoed (a `PopScope`), or is still
-  /// moving.
+  /// Whether the back gesture can close it.
   @override
   bool get popGestureEnabled =>
       !isFirst &&
@@ -1666,7 +1574,7 @@ class _FullScreenDialogRoute<T> extends PageRoute<T>
 
   // The iOS swipe down.
 
-  /// Whether a swipe down is following the finger.
+  /// Whether a finger is dragging it down.
   bool _dragging = false;
 
   final ExpressiveGestureFocus _gestureFocus = ExpressiveGestureFocus();
@@ -1687,7 +1595,7 @@ class _FullScreenDialogRoute<T> extends PageRoute<T>
     navigator.didStartUserGesture();
   }
 
-  /// The page's height: the distance the swipe moves it off screen.
+  /// The height of the page.
   double get _travel => subtreeContext?.size?.height ?? 0;
 
   void _dragUpdate(DragUpdateDetails details) {
@@ -1712,8 +1620,7 @@ class _FullScreenDialogRoute<T> extends PageRoute<T>
     if (_dragging) _endDrag(dismiss: false);
   }
 
-  /// Ends the swipe: off the screen (the navigator pops, and [didPop]'s
-  /// hide spring carries the page away), or home on the show spring.
+  /// Ends the drag: closes the page, or brings it back.
   void _endDrag({required bool dismiss}) {
     _dragging = false;
     final navigator = this.navigator!;
@@ -1734,13 +1641,11 @@ class _FullScreenDialogRoute<T> extends PageRoute<T>
 
 // --- The pages ---------------------------------------------------------------
 
-/// The page a sheet route stands for now: go_router hands the route a new
-/// page (same key, new child) when its state changes.
+/// The child of the page as it is now.
 Widget _pageChild(BuildContext context) =>
     (ModalRoute.of(context)!.settings as ExpressiveSheetPage<Object?>).child;
 
-/// The route an `ExpressiveSheetPage` (`sheet_page.dart`) raises: the
-/// modal sheet's, or with [drawer] the full-screen dialog's.
+/// The route of an `ExpressiveSheetPage`.
 Route<T> expressiveSheetPageRoute<T>(
   BuildContext context,
   Page<T> page, {
@@ -1764,23 +1669,15 @@ Route<T> expressiveSheetPageRoute<T>(
   );
 }
 
-/// Shows [builder]'s content in a modal bottom sheet (Material's
-/// `showModalBottomSheet`, Compose's `ModalBottomSheet`), raised from code
-/// without a route of the app's router: the same scrim, sheet and back as
-/// [ExpressiveSheetPage], on the root navigator by default. The route keeps
-/// the themes where it was raised ([InheritedTheme.capture]), so a
-/// subtree's theme reaches a sheet raised above it. Completes with the value
-/// the sheet is popped with.
+/// Shows what [builder] builds in a sheet from the bottom, and returns what it
+/// closes with.
+///
+/// It opens halfway when its content is high; [skipPartiallyExpanded] opens it
+/// fully at once. [style] is over [ExpressiveThemeData.bottomSheetTheme].
 ///
 /// ```dart
 /// showExpressiveBottomSheet<void>(context, builder: (context) => const ExpressiveListTile(title: Text('Share')))
 /// ```
-///
-/// [style] reads only `backgroundColor`, `foregroundColor`, `outline`,
-/// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-/// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-/// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-/// `backgroundBuilder` and `foregroundBuilder`.
 Future<T?> showExpressiveBottomSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,

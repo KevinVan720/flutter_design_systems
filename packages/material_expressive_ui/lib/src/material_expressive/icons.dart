@@ -1,4 +1,4 @@
-/// The bundled Material Symbols Rounded icon set.
+/// The icons of Material Symbols Rounded.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -8,33 +8,22 @@ import 'motion.dart';
 
 export 'internal/icons/symbols.g.dart' show ExpressiveSymbols;
 
-/// The bundled Material Symbols Rounded font and its FILL axis.
+/// The font with the icons.
 abstract final class ExpressiveSymbolsFont {
-  /// The subset's family (declared in pubspec.yaml); every [ExpressiveSymbols]
-  /// glyph names it.
+  /// The name of the font.
   static const String family = 'MaterialSymbolsRounded';
 
-  /// The FILL of a glyph at rest: the outlined form.
+  /// The fill of an outlined icon.
   static const double outlined = 0;
 
-  /// The FILL of a selected glyph: the filled form.
+  /// The fill of a filled icon.
   static const double filled = 1;
 }
 
-/// A Material Symbols glyph ([ExpressiveSymbols]) as Compose's `Icon`
-/// draws it: [size] (the ambient `IconTheme`'s when null), tinted [color]
-/// (the ambient content colour when null), filled when [selected] — the
-/// FILL springs on the fast effects spring of the motion in force
-/// ([ExpressiveMotion.of]: `MotionSchemeKeyTokens.FastEffects`). [weight],
-/// [grade] and [opticalSize] set the font's other variable axes; the
-/// sizes of [ExpressiveIconSize] are Material Symbols' optical sizes.
-/// Decorative (silent) unless [semanticLabel] is given.
+/// An icon from [ExpressiveSymbols], outlined, or filled when [selected].
 ///
-/// At rest the glyph takes the ambient `IconTheme`'s fill (outlined when it
-/// sets none), so a subtree can draw its glyphs solid the way Compose
-/// draws `Icons.Filled.*`: a media transport's play, pause and skip, under
-/// `IconTheme.merge(data: IconThemeData(fill: ExpressiveSymbolsFont.filled))`.
-/// Selected, it is always filled.
+/// To fill every icon in some widgets, set `fill` in an `IconTheme` around
+/// them.
 ///
 /// ```dart
 /// ExpressiveIcon(
@@ -44,7 +33,7 @@ abstract final class ExpressiveSymbolsFont {
 /// )
 /// ```
 class ExpressiveIcon extends StatefulWidget {
-  /// An icon showing the glyph [icon], filled when [selected].
+  /// The icon [icon].
   const ExpressiveIcon(
     this.icon, {
     this.selected = false,
@@ -57,30 +46,31 @@ class ExpressiveIcon extends StatefulWidget {
     super.key,
   });
 
-  /// The glyph: one of [ExpressiveSymbols].
+  /// The icon, one of [ExpressiveSymbols].
   final IconData icon;
 
-  /// Whether the glyph is drawn filled.
+  /// Whether it is filled.
   final bool selected;
 
-  /// The glyph's size; the ambient `IconTheme`'s when null.
+  /// The size; that of the `IconTheme` when null.
   final double? size;
 
-  /// The glyph's colour; the ambient `IconTheme`'s when null.
+  /// The colour; that of the `IconTheme` when null.
   final Color? color;
 
-  /// The stroke weight axis (`wght`, 100–700); the ambient `IconTheme`'s
-  /// when null.
+  /// How thick its lines are, from 100 to 700; that of the `IconTheme` when
+  /// null.
   final double? weight;
 
-  /// The grade axis (`GRAD`, −25–200); the ambient `IconTheme`'s when null.
+  /// A finer change of the thickness, from -25 to 200; that of the `IconTheme`
+  /// when null.
   final double? grade;
 
-  /// The optical size axis (`opsz`, 20–48); the ambient `IconTheme`'s when
+  /// The size it was drawn for, from 20 to 48; that of the `IconTheme` when
   /// null.
   final double? opticalSize;
 
-  /// What a screen reader says; nothing when null.
+  /// The name for a screen reader; null when it needs none.
   final String? semanticLabel;
 
   @override
@@ -103,7 +93,7 @@ class ExpressiveIcon extends StatefulWidget {
 
 class _ExpressiveIconState extends State<ExpressiveIcon>
     with SingleTickerProviderStateMixin {
-  /// How selected the glyph is: 0 at rest, 1 selected.
+  /// How far it is filled: from 0 to 1.
   late final AnimationController _selection = AnimationController.unbounded(
     vsync: this,
     value: widget.selected ? 1 : 0,

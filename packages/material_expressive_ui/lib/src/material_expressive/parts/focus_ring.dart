@@ -1,6 +1,4 @@
-/// The focus ring's outline, shared by every part that draws one: an
-/// `ExpressivePressable` under keyboard focus, and the slider's handle,
-/// which is no pressable.
+/// Draws the focus ring.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -10,22 +8,10 @@ import '../shape.dart';
 import '../states.dart' show ExpressiveFocusRing;
 import '../styling.dart';
 
-/// Strokes the focus ring, [thickness] wide in [color], round [shape] laid
-/// on [rect]: [offset] out from its edge (the stroke's centre that plus
-/// half the stroke), concentric with a rounded rectangle
-/// (each corner's radius grown by the same, a square corner kept square) and
-/// with a cut one, the shape's own outline grown outward otherwise.
+/// Draws a focus ring around [shape], or inside its edge when [inward].
 ///
-/// [inward] (rows stacked flush, as Material's web list items do) draws it
-/// inside [rect] instead, as Compose 1.5.0's inset focus ring
-/// (material3-ripple's `RippleDefaults.InsetFocusRingThemeConfiguration`):
-/// [color] [expressiveInsetRingOuterWidth] wide on the part's edge, over a [halo]
-/// (`onSecondary`) [expressiveInsetRingInnerWidth] wide from [expressiveInsetRingInnerInset] in, so a
-/// band of each shows, concentric with the part's corners. A neighbour
-/// painted after it can never cover it, and the halo keeps it apart from a
-/// container of its own colour (a selected segment in `primary`). [thickness]
-/// over [ExpressiveFocusRing.thickness] scales both strokes and the inset,
-/// as Compose's grow with the ring.
+/// The [halo] is a second line that keeps the ring apart from what is around
+/// it.
 void expressivePaintFocusRing(
   Canvas canvas,
   Rect rect,
@@ -75,20 +61,16 @@ void expressivePaintFocusRing(
   );
 }
 
-/// Compose's inset ring's outer stroke: 2dp, on the edge
-/// (`InsetRing(outerStrokeInset = 0.dp, outerStrokeWidth = 2.dp, …)`).
+/// The width of the outer line of a ring inside the edge.
 const double expressiveInsetRingOuterWidth = 2;
 
-/// How far in the inset ring's inner stroke starts: 1dp
-/// (`innerStrokeInset = 1.dp`), under the outer one.
+/// The distance from the edge to its inner line.
 const double expressiveInsetRingInnerInset = 1;
 
-/// The inset ring's inner stroke: 3dp (`innerStrokeWidth = 3.dp`), of
-/// which the 2dp past the outer stroke show.
+/// The width of its inner line.
 const double expressiveInsetRingInnerWidth = 3;
 
-/// Strokes [width] in [color] concentric with [shape] on [rect], its
-/// centre [out] from the edge (negative: inside).
+/// Draws a line around [shape] at a distance of [out].
 void _strokeAround(
   Canvas canvas,
   Rect rect,

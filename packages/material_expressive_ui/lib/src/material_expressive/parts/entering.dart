@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// A panel springing in from its anchor: opacity and scale from
-/// [presence], the way a menu enters.
+/// [child] as it appears, such as a menu.
 Widget expressiveEntering(Animation<double> presence, Widget child) =>
     AnimatedBuilder(
       animation: presence,

@@ -15,10 +15,10 @@ A button group joins a few buttons that act on the same thing.
 `ExpressiveButtonGroup(…)`
 
 - `required List<Widget> children`: Zoom commands in reading order.
-- `ExpressiveButtonSize size = ExpressiveButtonSize.small`: The size of the buttons in the group: the gap between them (`ButtonGroup*Tokens.BetweenSpace`).
-- `bool expand = false`: Share the available width equally between the buttons (Compose's `Modifier.weight(1f)` on each); otherwise each takes its own width.
-- `List<double>? weights`: The buttons' shares of the width (`Modifier.weight`), 0 for a button that takes its own width; overrides `expand`.
-- `double expandedRatio = ExpressiveButtonGroupBehavior.expandedRatio`: How much a pressed button widens, as a share of its width.
+- `ExpressiveButtonSize size = ExpressiveButtonSize.small`: The size of the buttons, which decides the space between them.
+- `bool expand = false`: Whether the buttons share the available width equally.
+- `List<double>? weights`: The part of the width for each button; 0 for one that keeps its own width.
+- `double expandedRatio = ExpressiveButtonGroupBehavior.expandedRatio`: How much wider a pressed button gets, as a part of its width.
 
 ## Its pieces
 

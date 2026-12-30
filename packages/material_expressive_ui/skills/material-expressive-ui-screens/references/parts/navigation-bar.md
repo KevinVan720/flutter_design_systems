@@ -17,8 +17,8 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `required List<ExpressiveNavItem> destinations`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
-- `ExpressiveNavItemPosition itemPosition = ExpressiveNavItemPosition.top`: Vertical (top) or horizontal (start) destinations.
-- `ExpressiveNavigationBarArrangement arrangement = ExpressiveNavigationBarArrangement.equalWeight`: How the destinations share the bar's width.
+- `ExpressiveNavItemPosition itemPosition = ExpressiveNavItemPosition.top`: Whether the icons are above or before the labels.
+- `ExpressiveNavigationBarArrangement arrangement = ExpressiveNavigationBarArrangement.equalWeight`: How the destinations share the width.
 
 ## Its pieces
 

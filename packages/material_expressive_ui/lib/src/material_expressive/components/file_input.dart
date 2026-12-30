@@ -1,11 +1,4 @@
-/// File input: a drop area that also opens the platform's picker, and the
-/// files chosen so far.
-///
-/// Material 3 has no file input (an Android app opens the system picker
-/// from a button); this one is for the web and desktop, drawn from
-/// Expressive's surface, buttons, type and scheme roles. The package takes
-/// no plugin: the app wires its own drop target and picker, and tells the
-/// input when a drag hovers ([ExpressiveFileUpload.dragging]).
+/// A place for files.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -29,38 +22,30 @@ import 'package:ui_core/ui_core.dart';
 
 import '../glyphs.dart';
 
-/// A file chosen in an [ExpressiveFileUpload]: its [name] and an optional
-/// [detail] (its size, `2.4 MB`).
+/// A file that was chosen.
 @immutable
 class ExpressiveChosenFile {
-  /// A file named [name].
+  /// A file with [name].
   const ExpressiveChosenFile(this.name, {this.detail});
 
-  /// The file's name: `receipt.pdf`.
+  /// The name of the file.
   final String name;
 
-  /// A second line: its size or type; none when null.
+  /// A second line, such as its size; null for none.
   final Widget? detail;
 }
 
-/// A file input: a drop area on `surfaceContainerLow` at the large corner
-/// step, its edge a solid `outline` hairline as a field's (Material draws
-/// no dashed edges: a surface's edge is a line), holding an `upload` glyph in
-/// `primary`, [labelText] in `titleSmall`, [helperText] in `bodySmall` and
-/// a tonal button that calls [onBrowse] (the app opens its picker). While
-/// [dragging] (the app's drop target says a drag hovers) the area fills
-/// `primaryContainer` under a solid 2dp `primary` edge; an [errorText]
-/// draws the edge solid in `error` and says what is wrong under the area.
-/// The chosen [files] list under it, each with a remove button calling
-/// [onRemove] with its index. Material 3 has no file input; this is drawn
-/// from its surface and buttons, and takes no plugin: the app wires its own
-/// drop target and picker.
+/// A place to drop files or to choose them with a button, with a list of
+/// [files] below.
+///
+/// It doesn't open a file picker and doesn't take a drop by itself. Open the
+/// picker in [onBrowse]; for a drop, use a package and set [dragging].
 ///
 /// ```dart
 /// ExpressiveFileUpload(labelText: 'Drop a receipt here', helperText: 'PDF or JPG, up to 10 MB', onBrowse: pickFiles, files: chosen, onRemove: remove)
 /// ```
 class ExpressiveFileUpload extends StatelessWidget {
-  /// A drop area saying [labelText], opening the picker through [onBrowse].
+  /// A place for files that says [labelText].
   const ExpressiveFileUpload({
     required this.labelText,
     required this.onBrowse,
@@ -77,51 +62,47 @@ class ExpressiveFileUpload extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the file upload theme: the area's
-  /// background and foreground, side, outline and padding, resolved for
-  /// [WidgetState.dragged] while [dragging] and [WidgetState.error] with
-  /// an [errorText].
+  /// Its style, over [ExpressiveThemeData.fileUploadTheme].
   ///
-  /// Doesn't use `overlayColor`, `iconColor`, `alignment`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`. A plain `side` or `outline`
-  /// (the same out of error) keeps the error colour in error, at the side's
-  /// width.
+  /// While a file is over it, it is `WidgetState.dragged`. Doesn't use
+  /// `overlayColor`, `iconColor`, `alignment`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// The browse button's focus node; one is made when null.
+  /// The focus node of the button; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the browse button takes focus when first built.
+  /// Whether the button takes the focus when it first appears.
   final bool autofocus;
 
-  /// What the area asks for: `Drop a receipt here`.
+  /// The label.
   final String labelText;
 
-  /// What it takes, under the label: `PDF or JPG, up to 10 MB`; none when
-  /// null.
+  /// The help text under it, such as the kinds of files; null for none.
   final String? helperText;
 
-  /// Opens the platform's picker; the button is disabled when null.
+  /// Called when the button is pressed, to open a file picker; null disables
+  /// it.
   final VoidCallback? onBrowse;
 
-  /// The button's text; `Choose files` when null.
+  /// The label of the button; "Choose files" in the app's language when null.
   final Widget? browseLabel;
 
-  /// Whether a drag carrying files hovers over the area (the app's drop
-  /// target sets it).
+  /// Whether a dragged file is over it.
   final bool dragging;
 
-  /// What is wrong with the last drop or choice, under the area; none when
-  /// null.
+  /// The error text under it; null when there is no error.
   final String? errorText;
 
-  /// The files chosen so far, listed under the area.
+  /// The chosen files.
   final List<ExpressiveChosenFile> files;
 
-  /// Removes the file at an index of [files]; no remove buttons when null.
+  /// Called with the index of a file when its button to remove it is pressed;
+  /// null shows no such buttons.
   final ValueChanged<int>? onRemove;
 
-  /// What a screen reader calls the area; `File input` when null.
+  /// The name for a screen reader; "File input" in the app's language when
+  /// null.
   final String? semanticLabel;
 
   @override
@@ -319,8 +300,7 @@ class ExpressiveFileUpload extends StatelessWidget {
   }
 }
 
-/// A chosen file: a document glyph, its name over its detail, a remove
-/// button.
+/// One chosen file.
 class _FileRow extends StatelessWidget {
   const _FileRow({required this.file, required this.onRemove});
 
@@ -380,7 +360,7 @@ class _FileRow extends StatelessWidget {
   }
 }
 
-/// The area's edge on its own shape.
+/// The border of the place.
 class _Edge extends CustomPainter {
   const _Edge({
     required this.shape,

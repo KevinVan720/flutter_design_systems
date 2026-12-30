@@ -18,9 +18,9 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - `required ExpressiveMessageSide side`: Incoming (at the start) or outgoing (at the end).
 - `ExpressiveMessagePosition position = ExpressiveMessagePosition.single`: Its place in a run from one sender: single, first, middle or last.
 - `Widget? author`: The sender's name, over the first incoming message of a run.
-- `Widget? timestamp`: When it was sent, shown under the last of a run.
+- `Widget? timestamp`: When it was sent, below the last of several in a row.
 - `ExpressiveMessageStatus? status`: What became of an outgoing message: sending, sent, read or failed.
-- `String? semanticText`: `text` as words, for the message's one sentence from ui_core's `RawChatMessage` ("Ana, On my way, 9:41 AM"; "You, See you at six, 9:41 AM, Read").
+- `String? semanticText`: The message for a screen reader, when `text` isn't a `Text`.
 - `DateTime? time`: When it was sent, under the last of a run.
 - `VoidCallback? onRetry`: Adds Try again to a message that was not sent.
 

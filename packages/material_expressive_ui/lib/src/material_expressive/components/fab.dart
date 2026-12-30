@@ -1,4 +1,4 @@
-/// Floating action buttons and expandable action menus.
+/// Floating action buttons, and the menu that one can open.
 library;
 
 import 'dart:math' as math;
@@ -48,51 +48,45 @@ import '../parts/corners.dart';
 // Styles and sizes
 // ---------------------------------------------------------------------------
 
-/// A FAB's colour style: Material's three container styles and the three
-/// vibrant ones.
+/// The colours of a floating action button.
 enum ExpressiveFabColor {
-  /// `primaryContainer` / `onPrimaryContainer` (Compose's default,
-  /// `ExpressiveFabPrimaryContainerTokens`).
+  /// A light main colour: the default.
   primaryContainer(
     ExpressiveFabPrimaryContainerTokens.containerColor,
     ExpressiveFabPrimaryContainerTokens.iconColor,
   ),
 
-  /// `secondaryContainer` / `onSecondaryContainer`
-  /// (`ExpressiveFabSecondaryContainerTokens`).
+  /// A light secondary colour.
   secondaryContainer(
     ExpressiveFabSecondaryContainerTokens.containerColor,
     ExpressiveFabSecondaryContainerTokens.iconColor,
   ),
 
-  /// `tertiaryContainer` / `onTertiaryContainer`.
+  /// A light tertiary colour.
   tertiaryContainer(
     ExpressiveColorRole.tertiaryContainer,
     ExpressiveColorRole.onTertiaryContainer,
   ),
 
-  /// Vibrant `primary` / `onPrimary`.
+  /// The main colour.
   primary(ExpressiveColorRole.primary, ExpressiveColorRole.onPrimary),
 
-  /// Vibrant `secondary` / `onSecondary`.
+  /// The secondary colour.
   secondary(ExpressiveColorRole.secondary, ExpressiveColorRole.onSecondary),
 
-  /// Vibrant `tertiary` / `onTertiary`.
+  /// The tertiary colour.
   tertiary(ExpressiveColorRole.tertiary, ExpressiveColorRole.onTertiary);
 
   const ExpressiveFabColor(this.container, this.content);
 
-  /// The container's colour role.
+  /// The background colour.
   final ExpressiveColorRole container;
 
-  /// The icon's and label's colour role (Compose's `contentColorFor`).
+  /// The colour of the icon and the label.
   final ExpressiveColorRole content;
 }
 
-/// A FAB's container and content: [color]'s roles, or, with no action, the
-/// filled button's disabled colours (`onSurface` at 10% and 38%). Compose's FAB
-/// has no disabled look and keeps its colours; a FAB an app disables here
-/// reads as disabled, at the same size.
+/// The background, and the colour of the icon; weaker while disabled.
 (Color, Color) _fabInk(
   ExpressiveColorScheme colors,
   ExpressiveFabColor color, {
@@ -112,21 +106,19 @@ enum ExpressiveFabColor {
             ),
       );
 
-/// A FAB's size. The plain FAB is 56, 80 or 96dp square; the extended FAB is
-/// that tall (Compose's small, medium and large extended FABs).
+/// The size of a floating action button.
 enum ExpressiveFabSize {
-  /// 56dp: `FloatingActionButton` / `SmallExtendedFloatingActionButton`.
+  /// 56.
   standard,
 
-  /// 80dp: `MediumFloatingActionButton` / `MediumExtendedFloatingActionButton`.
+  /// 80.
   medium,
 
-  /// 96dp: `LargeFloatingActionButton` / `LargeExtendedFloatingActionButton`.
+  /// 96.
   large,
 }
 
-/// The FAB's elevation by state (`FloatingActionButtonDefaults.elevation`
-/// and `.loweredElevation`).
+/// The shadow in each state.
 ExpressiveStateElevation _elevation({required bool lowered}) => lowered
     ? const ExpressiveStateElevation(
         rest: ExpressiveExtendedFabPrimaryTokens.loweredContainerElevation,
@@ -146,12 +138,10 @@ ExpressiveStateElevation _elevation({required bool lowered}) => lowered
         disabled: ExpressiveElevationLevel.level0,
       );
 
-/// The spring a FAB's shadow changes on. Compose animates FAB elevation on
-/// `ElevationDefaults`' tweens; Expressive runs springs only, so the
-/// shadow runs the fast effects spring.
+/// How the shadow changes.
 const ExpressiveMotionKey _elevationMotion = ExpressiveMotionKey.fastEffects;
 
-/// The plain FAB's geometry per size.
+/// The sizes of the button.
 ({double side, double icon, ExpressiveShapeKey shape}) _fabGeometry(
   ExpressiveFabSize size,
 ) => switch (size) {
@@ -172,8 +162,7 @@ const ExpressiveMotionKey _elevationMotion = ExpressiveMotionKey.fastEffects;
   ),
 };
 
-/// The extended FAB's geometry per size (`FloatingActionButton.kt`'s
-/// private `*ExtendedFab*` values).
+/// The sizes of the button with a label.
 ({
   double height,
   double icon,
@@ -220,15 +209,12 @@ _extendedGeometry(ExpressiveFabSize size) => switch (size) {
 // FAB
 // ---------------------------------------------------------------------------
 
-/// The floating action button: the screen's one primary action, an icon on a
-/// 56, 80 or 96dp rounded square (Compose's `FloatingActionButton`,
-/// `MediumFloatingActionButton`, `LargeFloatingActionButton`).
+/// A floating button for the one main action of a page.
 ///
-/// One FAB per screen; in an `ExpressiveAppShell`, give the action to its
-/// `action` rather than placing a FAB yourself: it floats over a phone's
-/// pages, clear of the bar, and heads the rail.
+/// In an `ExpressiveAppShell`, give the action to its `action` instead, which
+/// places the button for you.
 class ExpressiveFloatingActionButton extends StatelessWidget {
-  /// A floating action button showing [icon] that runs [onPressed].
+  /// A floating button with [icon].
   const ExpressiveFloatingActionButton({
     required this.icon,
     required this.onPressed,
@@ -245,12 +231,10 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
        expanded = true,
        mark = null;
 
-  /// An extended FAB (Flutter's `FloatingActionButton.extended`): the icon and a label on a pill 56, 80 or 96dp tall
-  /// (Compose's `Small`/`Medium`/`LargeExtendedFloatingActionButton` with
-  /// `expanded`). When [expanded] turns false the width springs down to the
-  /// plain FAB's square and the label fades (`ExpressiveFloatingActionButtonBehavior`
-  /// `expandSizeMotion`, `expandOpacityMotion`); [ExpressiveFabScrollExpansion]
-  /// drives it from a scroll.
+  /// A floating button with an icon and a [label].
+  ///
+  /// While [expanded] is false, only the icon is shown. An
+  /// [ExpressiveFabScrollExpansion] changes it when the page is scrolled.
   const ExpressiveFloatingActionButton.extended({
     required this.icon,
     required Widget this.label,
@@ -267,46 +251,42 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
     super.key,
   }) : semanticLabel = null;
 
-  /// The glyph: one of [ExpressiveSymbols].
+  /// The icon, such as an [Icon] with one of [ExpressiveSymbols].
   final Widget icon;
 
-  /// What a tap does; null disables it: the filled button's disabled colours
-  /// (Compose's FAB has no disabled look of its own), at the same size.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// An extended FAB's action, printed beside the icon and always announced
-  /// (collapsed too); null for a plain FAB.
+  /// A label beside the icon; null for a button with only an icon.
   final Widget? label;
 
-  /// Whether an extended FAB's label shows; false springs it down to the
-  /// plain FAB's square.
+  /// Whether the label is shown.
   final bool expanded;
 
-  /// An app's own mark drawn in an extended FAB's icon place (a brand or a
-  /// persona's mark, not a glyph): laid out in the icon's square, in the
-  /// FAB's content colour through the ambient `IconTheme`. [icon] still
-  /// names the action's glyph for a system that cannot draw the mark.
+  /// A widget in place of the icon, such as a logo, for a button with a
+  /// [label].
   final Widget? mark;
 
-  /// Stateful visual overrides before the FAB theme.
+  /// Its style, over [ExpressiveThemeData.floatingActionButtonTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// What a screen reader says: the action (`New message`).
+  /// The name for a screen reader, such as `New message`. With a [label] it
+  /// isn't needed.
   final String? semanticLabel;
 
-  /// The size: 56, 80 or 96dp.
+  /// The size.
   final ExpressiveFabSize size;
 
-  /// The colour style.
+  /// The colours.
   final ExpressiveFabColor color;
 
-  /// Whether the FAB sits low (`loweredElevation`: level 1 rather than 3),
-  /// for a FAB over a surface that already floats.
+  /// Whether its shadow is lower, for a button over something that already
+  /// floats.
   final bool lowered;
 
-  /// A tooltip message, announced as the FAB's hint.
+  /// The text of its tooltip.
   final String? tooltip;
 
   /// The focus node; null creates one.
@@ -472,23 +452,13 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
 // Extended FAB
 // ---------------------------------------------------------------------------
 
-/// Where a Compose transition's `animateFloat` stops: its spring's default
-/// visibility threshold for a `Float` (animation-core's
-/// `Spring.DefaultDisplacementThreshold`), in the 0–1 progress units both
-/// of the extended FAB's springs run in. Expressive's finer default would run
-/// the tail four frames past Compose's settle.
+/// When the change of width is over.
 final Tolerance _transitionTolerance = Tolerance(
   distance: 1 / 100,
   velocity: rawSpringTolerance.velocity,
 );
 
-/// The FAB menu's stagger spring as Compose runs it: an `Int` animation
-/// with `visibilityThreshold = 1` (one item). Compose ends a spring at the
-/// settle time it estimates for that threshold, in whole milliseconds
-/// (truncated), and then reports the target; the stagger's effects spring
-/// is critically damped, so that estimate is the moment it comes within
-/// one item of its target. This runs the same spring and ends it at the
-/// same whole millisecond.
+/// The timing with which the items of the menu appear, one after the other.
 class _StaggerSimulation extends Simulation {
   _StaggerSimulation(
     SpringDescription spring,
@@ -528,10 +498,7 @@ class _StaggerSimulation extends Simulation {
   bool isDone(double time) => time >= _settle;
 }
 
-/// The extended FAB's `updateTransition` on `expanded`: the width progress
-/// on [ExpressiveFloatingActionButtonBehavior.expandSizeMotion] and the label alpha on
-/// [ExpressiveFloatingActionButtonBehavior.expandOpacityMotion], both 0 (collapsed)
-/// to 1 (expanded), settling where Compose's do ([_transitionTolerance]).
+/// The change between the button with its label and the button without it.
 class _ExpandTransition extends StatefulWidget {
   const _ExpandTransition({required this.expanded, required this.builder});
 
@@ -588,10 +555,7 @@ class _ExpandTransitionState extends State<_ExpandTransition>
   );
 }
 
-/// Compose's extended-FAB measure policy: the content is laid out at its
-/// natural width and placed at the start; the FAB is
-/// `lerp(minWidth, naturalWidth, progress)` wide (the surface clips the
-/// rest).
+/// A width between that of the icon alone and that of the whole button.
 class _ExtendedWidth extends SingleChildRenderObjectWidget {
   const _ExtendedWidth({
     required this.progress,
@@ -694,26 +658,24 @@ class _RenderExtendedWidth extends RenderShiftedBox {
   }
 }
 
-/// Collapses an extended FAB while the page scrolls down and expands it
-/// when the page scrolls up or returns to its top (Material's extended FAB
-/// guidance; Compose's samples derive `expanded` from the list state).
+/// Hides the label of a floating action button while the page is scrolled down,
+/// and shows it when it is scrolled up.
 ///
-/// Wrap the scrolling [child]; [builder] gets whether the FAB should be
-/// expanded and the child, listened to, and lays the two out (usually a
-/// `Stack` with the FAB at the bottom end).
+/// [child] is what scrolls. [builder] puts it and the button together, usually
+/// in a `Stack`.
 class ExpressiveFabScrollExpansion extends StatefulWidget {
-  /// A scope that builds an extended FAB with `builder`, collapsing it as [child] scrolls.
+  /// Follows how [child] is scrolled.
   const ExpressiveFabScrollExpansion({
     required this.builder,
     required this.child,
     super.key,
   });
 
-  /// Lays out the scrolling child and the FAB, `expanded` or not.
+  /// Builds the page. `expanded` is whether the button shows its label.
   final Widget Function(BuildContext context, bool expanded, Widget child)
   builder;
 
-  /// The scrolling content whose scroll drives the FAB.
+  /// What scrolls.
   final Widget child;
 
   @override
@@ -754,10 +716,10 @@ class _ExpressiveFabScrollExpansionState
 // FAB menu
 // ---------------------------------------------------------------------------
 
-/// One action in an [ExpressiveFabMenu]: an icon and a label on a pill.
+/// One action in an [ExpressiveFabMenu].
 @immutable
 class ExpressiveFabMenuItem {
-  /// A menu item showing [icon] and [label] that runs [onPressed].
+  /// An action with an icon and a label.
   const ExpressiveFabMenuItem({
     required this.icon,
     required this.label,
@@ -766,31 +728,29 @@ class ExpressiveFabMenuItem {
     this.key,
   });
 
-  /// Visual overrides before the menu's item style and FAB theme.
+  /// Its style, over the menu's [ExpressiveFabMenu.itemStyle].
   ///
   /// Doesn't use `corners`, `padding`, `minimumSize`, `textStyle` and
   /// `iconSize`. Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The glyph: one of [ExpressiveSymbols].
+  /// The icon, such as an [Icon] with one of [ExpressiveSymbols].
   final Widget icon;
 
-  /// The action (`Photo`, `Voice note`).
+  /// The label.
   final Widget label;
 
-  /// What a tap does, run with the menu's context; the menu then closes.
+  /// Called when pressed. The menu then closes.
   final void Function(BuildContext context) onPressed;
 
-  /// A key set on the item's hit target (a walkthrough's).
+  /// A key for the item, such as for a tour.
   final Key? key;
 }
 
-/// The FAB menu's colour family: the toggle morphs from the container colour
-/// to the vibrant one as it opens; the items wear the container colour
-/// (`ToggleFloatingActionButtonDefaults.containerColor`,
-/// `FloatingActionButtonMenuItem`).
+/// The colours of a menu: a light one for the closed button and the items, and
+/// a strong one for the open button.
 enum ExpressiveFabMenuColor {
-  /// `primaryContainer` → `primary`; items `primaryContainer`.
+  /// The main colour.
   primary(
     ExpressiveColorRole.primaryContainer,
     ExpressiveColorRole.onPrimaryContainer,
@@ -798,7 +758,7 @@ enum ExpressiveFabMenuColor {
     ExpressiveColorRole.onPrimary,
   ),
 
-  /// `secondaryContainer` → `secondary`; items `secondaryContainer`.
+  /// The secondary colour.
   secondary(
     ExpressiveColorRole.secondaryContainer,
     ExpressiveColorRole.onSecondaryContainer,
@@ -806,7 +766,7 @@ enum ExpressiveFabMenuColor {
     ExpressiveColorRole.onSecondary,
   ),
 
-  /// `tertiaryContainer` → `tertiary`; items `tertiaryContainer`.
+  /// The tertiary colour.
   tertiary(
     ExpressiveColorRole.tertiaryContainer,
     ExpressiveColorRole.onTertiaryContainer,
@@ -814,11 +774,8 @@ enum ExpressiveFabMenuColor {
     ExpressiveColorRole.onTertiary,
   ),
 
-  /// Vibrant `primary` throughout: the closed toggle, the open one and the
-  /// items (Compose's `ToggleFloatingActionButton(containerColor =
-  /// containerColor(primary, primary))` with `FloatingActionButtonMenuItem(
-  /// containerColor = primary)`). For a page whose surfaces sit too close
-  /// to the containers for the toggle to stand out at rest.
+  /// The strong main colour for everything, for a page on which the light one
+  /// is hard to see.
   vibrant(
     ExpressiveColorRole.primary,
     ExpressiveColorRole.onPrimary,
@@ -833,38 +790,26 @@ enum ExpressiveFabMenuColor {
     this.onOpen,
   );
 
-  /// The closed toggle's and the items' container role.
+  /// The background of the closed button and of the items.
   final ExpressiveColorRole container;
 
-  /// Their content role.
+  /// The icons and labels on [container].
   final ExpressiveColorRole onContainer;
 
-  /// The open toggle's container role.
+  /// The background of the open button.
   final ExpressiveColorRole open;
 
-  /// The open toggle's icon role.
+  /// The icon of the open button.
   final ExpressiveColorRole onOpen;
 }
 
-/// The FAB menu: a FAB that opens into related actions stacked above it
-/// (Compose's `FloatingActionButtonMenu` + `ToggleFloatingActionButton`).
-/// Opening morphs the FAB into the round close button (size, corner, colour
-/// and glyph on `ExpressiveFloatingActionButtonMenuBehavior.toggleMotion`) and the
-/// items stagger in from the one nearest the button (`staggerMotion`; each
-/// item's width and opacity on `itemWidthMotion`, `itemAlphaMotion`).
+/// A floating action button that opens a few actions above it.
 ///
-/// Material's guidance: one per page, two to five items (Material allows
-/// six), and not beside a toolbar or rail. That is advice, not a check: any
-/// count is laid out, and it opens wherever it is built. Its button is
-/// always the toggle FAB.
-///
-/// Uncontrolled by default (starts closed, or [initiallyExpanded]); pass
-/// [expanded] with [onExpandedChanged] to control it. An item's tap closes
-/// the menu, and so does the system back: while the menu is open the back
-/// is its own, never the page's (Compose's sample hangs a
-/// `BackHandler(fabMenuExpanded)` on it; [ExpressiveBackHandle]).
+/// Use one on a page, with two to five actions. It keeps by itself whether it
+/// is open, or you give it [expanded] and [onExpandedChanged]. An action,
+/// Escape or the back button closes it.
 class ExpressiveFabMenu extends StatefulWidget {
-  /// A FAB menu showing [icon] that opens into [items].
+  /// A button with [icon] that opens [items].
   const ExpressiveFabMenu({
     required this.icon,
     required this.items,
@@ -895,72 +840,61 @@ class ExpressiveFabMenu extends StatefulWidget {
          'overlay (overlayItems: true).',
        );
 
-  /// Visual overrides for the toggle before the FAB theme.
+  /// The style of the button, over
+  /// [ExpressiveThemeData.floatingActionButtonTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// Visual overrides shared by the menu's text pills.
+  /// The style of all items, below each item's own.
   final ExpressiveComponentThemeData? itemStyle;
 
-  /// The closed toggle's glyph (`add`, `edit`).
+  /// The icon while closed.
   final Widget icon;
 
-  /// The actions, top to bottom (Material's guidance: 2–5).
+  /// The actions, from top to bottom.
   final List<ExpressiveFabMenuItem> items;
 
-  /// What a screen reader says for the toggle (`Create`).
+  /// The name of the button for a screen reader, such as `Create`.
   final String? semanticLabel;
 
-  /// The open toggle's glyph.
+  /// The icon while open.
   final Widget closeIcon;
 
-  /// Whether the menu is open, when controlled.
+  /// Whether it is open, when you keep that yourself.
   final bool? expanded;
 
-  /// Whether an uncontrolled menu starts open.
+  /// Whether it is open at the start, when it keeps that itself.
   final bool initiallyExpanded;
 
-  /// Told when the toggle or an item asks to open or close the menu.
+  /// Called when the user opens or closes it.
   final ValueChanged<bool>? onExpandedChanged;
 
-  /// The closed toggle's size (56, 80 or 96dp); open, it is always the 56dp
-  /// close button.
+  /// The size of the closed button. The open one is always 56.
   final ExpressiveFabSize size;
 
-  /// The colour family.
+  /// The colours.
   final ExpressiveFabMenuColor color;
 
-  /// How the items and the toggle align: end (Compose's default), center or
-  /// start.
+  /// On which side the items and the button line up.
   final CrossAxisAlignment alignment;
 
-  /// Whether the menu keeps Compose's own padding (16dp either side and
-  /// below the toggle). False when its parent already places it 16dp in
-  /// from the edges, as the shell does.
+  /// Whether there is a space of 16 around it. Set it to false when the widget
+  /// around it has that already.
   final bool padded;
 
-  /// Whether the items open in the route's overlay, anchored above the
-  /// toggle, rather than in the menu's own box. True, the menu's box stays
-  /// the closed toggle's size however far it is open: what the shell's
-  /// action needs, since the shell measures the band its action stands in
-  /// (Compose's Scaffold never pads the content for its FAB). The items
-  /// still sit 8dp above the toggle and stay hit-testable.
+  /// Whether the items open over the page instead of in the menu's own space,
+  /// so that the menu never takes more space than its button.
   final bool overlayItems;
 
-  /// Whether the open menu dims the screen behind it: the scrim role at
-  /// the scrim's opacity (`ExpressiveScrimTokens`), fading on the toggle's spring,
-  /// with a tap on it closing the menu. Compose's menu draws none; an app
-  /// adds one (Keep's M3 Expressive menu does) where the items would
-  /// otherwise sit on busy, tinted content. Needs [overlayItems]: the
-  /// toggle then rides the overlay too, above the scrim, while the menu's
-  /// own box keeps the closed toggle's size.
+  /// Whether the page is dimmed while it is open. A tap there closes the menu.
+  /// It needs [overlayItems].
   final bool scrim;
 
-  /// A key set on the toggle's hit target (a walkthrough's).
+  /// A key for the button, such as for a tour.
   final Key? buttonKey;
 
-  /// Wraps the toggle, each item and its label for widget tests.
+  /// Wraps its widgets in a test.
   @visibleForTesting
   static Widget Function(String part, Widget child)? debugPartWrapper;
 
@@ -1052,14 +986,13 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
   late bool _own = widget.initiallyExpanded;
   bool get _expanded => widget.expanded ?? _own;
 
-  /// The toggle's progress, 0 closed → 1 open (`checkedProgress`).
+  /// How far it is open, from 0 to 1.
   late final AnimationController _toggle = AnimationController.unbounded(
     vsync: this,
     value: _expanded ? 1 : 0,
   );
 
-  /// How many items, counted from the bottom, are shown (Compose's
-  /// `staggerAnim`, an `Int` animation: the value truncates).
+  /// How many items are shown, counted from the bottom.
   late final AnimationController _stagger = AnimationController.unbounded(
     vsync: this,
     value: _expanded ? widget.items.length.toDouble() : 0,
@@ -1073,25 +1006,18 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     debugLabel: 'ExpressiveFabMenu toggle',
   );
 
-  /// One highlighted item, as in every Expressive menu: the pointer moving over an
-  /// item highlights it (and, with the keys among the items, moves their focus
-  /// there, so they go on from it); a key lights the focused item alone,
-  /// with the focus indicator. False until a key moves among the items, or
-  /// the focus comes to an item other than by the pointer.
+  /// Whether the keyboard is choosing the item, and not the pointer.
   bool _keysLead = false;
 
-  /// The item the pointer last moved over, while it is still on it.
+  /// The item under the pointer, or null.
   int? _pointerOn;
 
-  /// The item whose focus the pointer moved there: focus coming to any
-  /// other item (the keys, a screen reader, the app) is the keys'.
+  /// The item to which the pointer moved the focus.
   FocusNode? _pointerFocus;
   final Set<int> _pending = <int>{};
   bool _startScheduled = false;
 
-  /// [ExpressiveFabMenu.overlayItems]: the toggle's anchor, and the portal
-  /// that keeps the items in the overlay (shown for the menu's life; it
-  /// draws nothing while every item is hidden).
+  /// Where the items are placed when they open over the page.
   final LayerLink _anchor = LayerLink();
   final OverlayPortalController _portal = OverlayPortalController();
 
@@ -1131,11 +1057,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     }
   }
 
-  /// Springs each item to shown or hidden as the stagger passes it
-  /// (`MenuItemRuler`: an item shows once the stagger reaches it). Compose
-  /// reads the ruler in the item's placement and launches its `animateTo`
-  /// in a coroutine, which starts on the next frame; the springs here start
-  /// on the frame after the stagger crosses too.
+  /// Shows or hides each item when its turn comes.
   void _focusMoved() {
     if (!mounted) return;
     setState(() {
@@ -1145,9 +1067,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     });
   }
 
-  /// Closing with the focus on an item: the toggle takes it back, so the
-  /// keys go on from what opened the menu (and Enter opens it again). Not
-  /// when an item's action covered the page with another route.
+  /// Gives the focus back to the button when the menu closes.
   void _giveBackFocus() {
     if (!_itemFocus.any((f) => f.hasFocus)) return;
     if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
@@ -1458,8 +1378,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     );
   }
 
-  /// The closed toggle's box: what the menu's own box keeps while the
-  /// toggle rides the overlay ([ExpressiveFabMenu.scrim]).
+  /// The size of the closed button.
   Size get _boxSize {
     final t = context.expressiveTheme;
     final visual = t.floatingActionButtonTheme.layeredUnder(widget.style);
@@ -1495,10 +1414,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     );
   }
 
-  /// [ExpressiveFabMenu.scrim]: the scrim role at `ExpressiveScrimTokens`' opacity,
-  /// following the toggle's progress (so it fades in and out with the
-  /// morph), taking a tap as a close while the menu is open and letting
-  /// every pointer through once it is closing.
+  /// Dims the page behind the open menu.
   Widget _scrim(ExpressiveThemeData t) => AnimatedBuilder(
     animation: _toggle,
     builder: (context, _) {
@@ -1667,7 +1583,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     );
   }
 
-  /// Escape pressed while the menu is open: it closes.
+  /// Closes the menu on Escape.
   bool _escapes(KeyEvent event) {
     if (!_expanded ||
         event is! KeyDownEvent ||
@@ -1678,8 +1594,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     return true;
   }
 
-  /// The pointer moved over item [i]: it is the highlighted one, and the keys,
-  /// when they are among the items, go on from it.
+  /// Highlights item [i] under the pointer.
   void _pointerOver(int i) {
     final focus = _itemFocus[i];
     final keysIn = _itemFocus.any((f) => f.hasPrimaryFocus);
@@ -1805,7 +1720,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     );
   }
 
-  /// Keys that only change another key: they move nothing.
+  /// Keys such as Shift, which do nothing here.
   static final Set<LogicalKeyboardKey> _modifiers = <LogicalKeyboardKey>{
     LogicalKeyboardKey.shift,
     LogicalKeyboardKey.shiftLeft,

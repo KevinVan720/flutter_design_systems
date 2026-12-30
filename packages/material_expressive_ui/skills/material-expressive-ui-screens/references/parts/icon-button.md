@@ -15,21 +15,21 @@ An icon button is a button with a symbol in place of words.
 
 - `Widget icon`: Plus symbol for extending the loan.
 - `required VoidCallback? onPressed`: Adds one day to the current loan period.
-- `ExpressiveIconButtonSize size = ExpressiveIconButtonSize.small`: The size: XS–XL.
-- `ExpressiveIconButtonWidth width = ExpressiveIconButtonWidth.uniform`: Narrow, uniform or wide.
-- `ExpressiveIconButtonShape shape = ExpressiveIconButtonShape.round`: Round or square corners at rest.
-- `bool vibrant = false`: Standard and outlined only: the tokens' `onSurfaceVariant` content (and `outlineVariant` outline) instead of the ambient icon colour (Compose's `iconButtonVibrantColors`).
+- `ExpressiveIconButtonSize size = ExpressiveIconButtonSize.small`: The size.
+- `ExpressiveIconButtonWidth width = ExpressiveIconButtonWidth.uniform`: How wide it is for its height.
+- `ExpressiveIconButtonShape shape = ExpressiveIconButtonShape.round`: The corners.
+- `bool vibrant = false`: Whether the icon has the theme's colour for icons, and not the colour around it.
 - `String? semanticLabel`: Accessible name for the icon-only action.
-- `String? tooltip`: A tooltip message: what a screen reader calls the button when it has no `semanticLabel` (a `semanticLabel` names it alone, the tooltip not said after it).
-- `VoidCallback? onLongPress`: What a long press does.
+- `String? tooltip`: The text of its tooltip.
+- `VoidCallback? onLongPress`: Called on a long press.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`ExpressiveIconButton.filled(…)`: A filled icon button: `primary`. Without `vibrant`.
+`ExpressiveIconButton.filled(…)`: A button in the main colour. Without `vibrant`.
 
-`ExpressiveIconButton.filledTonal(…)`: A tonal icon button (`FilledTonalIconButton`, Flutter's `IconButton.filledTonal`): `secondaryContainer`. Without `vibrant`.
+`ExpressiveIconButton.filledTonal(…)`: A button in a light secondary colour. Without `vibrant`.
 
-`ExpressiveIconButton.outlined(…)`: An outlined icon button.
+`ExpressiveIconButton.outlined(…)`: A button with a border.
 
 ## Its pieces
 

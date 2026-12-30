@@ -1,17 +1,14 @@
-/// Where Expressive's typefaces come from: Roboto Flex, the optional Jost family,
-/// and the Material Symbols Rounded subset, all bundled in this package.
+/// The fonts of the package.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Expressive's typefaces. Every Expressive text style
-/// passes it as `TextStyle.package`, and every [ExpressiveSymbols] glyph as
+/// The package of the fonts and icons, for `TextStyle.package` and
 /// `IconData.fontPackage`.
 const String expressiveFontPackage = 'material_expressive_ui';
 
-/// [family] under the name Flutter registers it by:
-/// `packages/material_expressive_ui/RobotoFlex` for `RobotoFlex`. A test
-/// that loads the typefaces itself loads them under this name.
+/// The name of a font of this package for a [TextStyle]:
+/// `packages/material_expressive_ui/RobotoFlex` for `RobotoFlex`.
 ///
 /// ```dart
 /// final loader = FontLoader(expressiveFontFamily('RobotoFlex'))..addFont(bytes);
@@ -20,22 +17,18 @@ const String expressiveFontPackage = 'material_expressive_ui';
 String expressiveFontFamily(String family) =>
     'packages/$expressiveFontPackage/$family';
 
-/// The typeface of code, monospaced: a browser has none of its own to give. One
-/// weight, Latin only.
+/// The font for code: monospaced, one weight, Latin only.
 const String expressiveCodeFamily = 'RobotoMono';
 
-/// Loads the bundled text and symbol fonts into a widget test.
+/// Loads the fonts and icons in a widget test, which otherwise draws its test
+/// font.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text
-/// in its test font until a test loads them, as a golden does:
+/// An app doesn't need it: Flutter loads a package's fonts by itself. A file
+/// that can't be loaded is reported, and the others still load.
 ///
 /// ```dart
 /// setUpAll(expressiveLoadFonts);
 /// ```
-///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
 Future<void> expressiveLoadFonts() => rawLoadFonts({
   for (final (family, files) in const [
     ('RobotoFlex', ['RobotoFlex.ttf']),

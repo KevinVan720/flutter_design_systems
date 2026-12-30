@@ -8,38 +8,38 @@ The app itself: the look in light and dark mode, page motion, snackbars.
 
 - `GlobalKey<NavigatorState>? navigatorKey`: The navigator's key, as `WidgetsApp.navigatorKey`.
 - `Widget? home`: The first page, as `WidgetsApp.home`.
-- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The named pages, as `WidgetsApp.routes`: each pushed on an `ExpressivePageRoute`.
+- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The pages by their name, as `WidgetsApp.routes`.
 - `String? initialRoute`: The first route's name, as `WidgetsApp.initialRoute`.
 - `RouteFactory? onGenerateRoute`: Builds a route `routes` does not name, as `WidgetsApp.onGenerateRoute`.
 - `InitialRouteListFactory? onGenerateInitialRoutes`: The first routes, as `WidgetsApp.onGenerateInitialRoutes`.
-- `RouteFactory? onUnknownRoute`: Builds a route for a name nothing else built, as `WidgetsApp.onUnknownRoute`.
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: Hears the navigator's notifications, as `WidgetsApp.onNavigationNotification`.
+- `RouteFactory? onUnknownRoute`: Builds the route for a name that nothing else knows, as `WidgetsApp.onUnknownRoute`.
+- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
 - `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`: The navigator's observers, as `WidgetsApp.navigatorObservers`.
-- `TransitionBuilder? builder`: Wraps the navigator (a scope over the whole app, a state provider, a banner), as `WidgetsApp.builder`: built under the `ExpressiveHost`, so it reads the theme.
+- `TransitionBuilder? builder`: Builds something around every page, inside the theme.
 - `String title = ''`: The app's name to the platform, as `WidgetsApp.title`.
 - `GenerateAppTitle? onGenerateTitle`: Builds `title` in the app's language, as `WidgetsApp.onGenerateTitle`.
-- `Color? color`: The app's colour to the platform (its task switcher); null is the light theme's primary.
-- `ExpressiveThemeData? theme`: The theme in light mode; null is Baseline's.
-- `ExpressiveThemeData? darkTheme`: The theme in dark mode; null is Baseline's.
-- `ExpressiveThemeData? highContrastTheme`: The theme in light mode while the platform asks for high contrast, as `ExpressiveHost.highContrastTheme`.
-- `ExpressiveThemeData? highContrastDarkTheme`: The theme in dark mode while the platform asks for high contrast, as `ExpressiveHost.highContrastDarkTheme`.
-- `Brightness? brightness`: Light or dark; null follows the platform.
-- `TargetPlatform? platform`: The platform whose behaviour the app follows, as `ExpressiveHost.platform`; null follows the device's.
-- `ExpressiveDensity? density`: How tight the controls stand, as `ExpressiveHost.density`.
+- `Color? color`: The colour of the app in the task switcher; `ExpressiveColorScheme.primary` of the light theme when null.
+- `ExpressiveThemeData? theme`: The theme in light mode; Material's baseline theme when null.
+- `ExpressiveThemeData? darkTheme`: The theme in dark mode; Material's baseline theme when null.
+- `ExpressiveThemeData? highContrastTheme`: The theme in light mode while the device asks for high contrast; `theme` when null.
+- `ExpressiveThemeData? highContrastDarkTheme`: The theme in dark mode while the device asks for high contrast; `darkTheme` when null.
+- `Brightness? brightness`: Light or dark; when null, as on the device.
+- `TargetPlatform? platform`: The platform the app behaves like; null takes the device's.
+- `ExpressiveDensity? density`: How much space the controls take; null keeps each theme's own.
 - `Locale? locale`: The app's language, as `WidgetsApp.locale`; null follows the device.
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own strings, before the ones the app adds itself (ui_core's, Expressive's and Material's), as `WidgetsApp.localizationsDelegates`.
-- `LocaleListResolutionCallback? localeListResolutionCallback`: Picks the language from the device's list, as `WidgetsApp.localeListResolutionCallback`.
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own translations, used before those of the package.
+- `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
 - `LocaleResolutionCallback? localeResolutionCallback`: Picks the language, as `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages the app speaks, as `WidgetsApp.supportedLocales`.
 - `bool showPerformanceOverlay = false`: Shows the performance overlay, as `WidgetsApp.showPerformanceOverlay`.
 - `bool showSemanticsDebugger = false`: Shows the semantics tree, as `WidgetsApp.showSemanticsDebugger`.
-- `bool debugShowCheckedModeBanner = true`: Shows the debug banner in a debug build, as `WidgetsApp.debugShowCheckedModeBanner`.
+- `bool debugShowCheckedModeBanner = true`: As `WidgetsApp.debugShowCheckedModeBanner`.
 - `Map<ShortcutActivator, Intent>? shortcuts`: The app's key bindings, as `WidgetsApp.shortcuts`.
 - `Map<Type, Action<Intent>>? actions`: The app's actions, as `WidgetsApp.actions`.
 - `String? restorationScopeId`: The restoration scope's id, as `WidgetsApp.restorationScopeId`.
-- `ScrollBehavior? scrollBehavior`: How the app's scroll views scroll (their physics, the devices that drag them, their bar and overscroll); null scrolls as Material does, in the theme's colours.
+- `ScrollBehavior? scrollBehavior`: How the scroll views in the app scroll; null scrolls as Material does.
 
-`ExpressiveApp.router(…)`: An Expressive app on a `Router` (`routerConfig`, or `routerDelegate` with its parser and provider), as `WidgetsApp.router` is. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`ExpressiveApp.router(…)`: An app whose pages come from a router: give `routerConfig`, or `routerDelegate` and what it needs. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
 
 ## `ExpressivePageRoute`
 
@@ -57,11 +57,11 @@ One place of the app shell.
 
 `ExpressiveNavItem(icon, label, …)`
 
-- `Widget icon`: The glyph: one of `ExpressiveSymbols`, which fills when selected.
-- `Widget label`: The label under (or beside) the glyph.
-- `Widget? selectedIcon`: The glyph while selected; null fills `icon` instead.
-- `Widget? badge`: A badge on the glyph's top end corner: an `ExpressiveBadge`.
-- `bool enabled = true`: Whether it can be chosen.
+- `Widget icon`: The icon.
+- `Widget label`: The label.
+- `Widget? selectedIcon`: The icon while it is selected; when null, `icon` is drawn filled.
+- `Widget? badge`: Something at the corner of the icon, usually an `ExpressiveBadge`.
+- `bool enabled = true`: Whether it can be selected.
 
 ## `ExpressiveAppBarAction`
 
@@ -69,9 +69,9 @@ One action of an app bar; what has no room goes into its menu.
 
 `ExpressiveAppBarAction(icon, …)`
 
-- `Widget icon`: The glyph: one of `ExpressiveSymbols`.
-- `required String label`: What the action is called: the button's label and tooltip, the overflow item's text.
-- `required VoidCallback? onPressed`: What a tap does; null disables it.
+- `Widget icon`: The icon, such as an `Icon` with one of `ExpressiveSymbols`.
+- `required String label`: The name for a screen reader and the tooltip, and the label in the menu.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
@@ -79,5 +79,5 @@ One action of an app bar; what has no room goes into its menu.
 
 `ExpressiveDensity(…)`
 
-- `double horizontal = 0`: Horizontal four-pixel steps.
-- `double vertical = 0`: Vertical four-pixel steps.
+- `double horizontal = 0`: The steps for widths.
+- `double vertical = 0`: The steps for heights.

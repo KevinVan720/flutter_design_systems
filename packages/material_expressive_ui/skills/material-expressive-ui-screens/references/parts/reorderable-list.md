@@ -24,8 +24,8 @@ A reorderable list lets people put its rows in their own order.
 
 `ExpressiveReorderHandle(…)`
 
-- `required int index`: The item's index in its list.
-- `String? semanticLabel`: What a screen reader says for the handle (the strings' `reorder` when null).
+- `required int index`: The index of the row.
+- `String? semanticLabel`: The name for a screen reader; "Reorder" when null.
 
 Used with it: [`ExpressiveListTile`](list-row.md).
 

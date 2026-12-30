@@ -1,4 +1,4 @@
-/// Corner, geometric and morphing shapes for Expressive components.
+/// Corners, Material's special shapes, and changes from one shape to another.
 library;
 
 import 'dart:math' as math;
@@ -16,47 +16,46 @@ import 'internal/tokens/keys.g.dart';
 export 'internal/shape/library_shapes.g.dart' show ExpressiveMaterialShape;
 export 'internal/tokens/keys.g.dart' show ExpressiveShapeKey;
 
-/// The steps of the corner scale, smallest first.
+/// The steps for corners, the smallest first.
 enum ExpressiveCorner {
-  /// 0dp (`md.sys.shape.corner.none`).
+  /// No rounding.
   none,
 
-  /// 4dp (`md.sys.shape.corner.extra-small`).
+  /// 4.
   extraSmall,
 
-  /// 8dp (`md.sys.shape.corner.small`).
+  /// 8.
   small,
 
-  /// 12dp (`md.sys.shape.corner.medium`).
+  /// 12.
   medium,
 
-  /// 16dp (`md.sys.shape.corner.large`).
+  /// 16.
   large,
 
-  /// 20dp (`md.sys.shape.corner.large-increased`).
+  /// 20.
   largeIncreased,
 
-  /// 28dp (`md.sys.shape.corner.extra-large`).
+  /// 28.
   extraLarge,
 
-  /// 32dp (`md.sys.shape.corner.extra-large-increased`).
+  /// 32.
   extraLargeIncreased,
 
-  /// 48dp (`md.sys.shape.corner.extra-extra-large`).
+  /// 48.
   extraExtraLarge,
 
-  /// Fully round: half the shorter side (`md.sys.shape.corner.full`).
+  /// Round: half of the shorter side.
   full,
 }
 
-/// One corner's size: [dp] plus [fraction] of the shape's shorter side
-/// (Compose's `CornerSize`; one of the two is zero unless interpolated).
+/// The size of a corner: a length, or a part of the shape's shorter side.
 @immutable
 class ExpressiveCornerSize {
-  /// A corner [dp] long.
+  /// A corner of [dp] logical pixels.
   const ExpressiveCornerSize.dp(this.dp) : fraction = 0;
 
-  /// A corner [fraction] of the shorter side long (0.5: fully round).
+  /// A corner that is a part of the shorter side; 0.5 is fully round.
   const ExpressiveCornerSize.fraction(this.fraction) : dp = 0;
 
   const ExpressiveCornerSize._(this.dp, this.fraction);
@@ -64,21 +63,20 @@ class ExpressiveCornerSize {
   /// A square corner.
   static const ExpressiveCornerSize zero = ExpressiveCornerSize.dp(0);
 
-  /// The length part, in logical pixels.
+  /// The length, in logical pixels.
   final double dp;
 
-  /// The share of the shorter side.
+  /// The part of the shorter side.
   final double fraction;
 
-  /// The corner's radius on a shape of [size], before clamping.
+  /// The radius on a shape of [size].
   double resolve(Size size) => dp + fraction * size.shortestSide;
 
-  /// Scaled by [t] (only the length: a share of the side scales with it).
+  /// The corner with its length times [t].
   ExpressiveCornerSize scale(double t) =>
       ExpressiveCornerSize._(dp * t, fraction);
 
-  /// Between [a] and [b]: linear in both parts, so linear in pixels on any
-  /// one size — how Compose animates a shape between corner sizes.
+  /// The corner between [a] and [b].
   static ExpressiveCornerSize lerp(
     ExpressiveCornerSize a,
     ExpressiveCornerSize b,
@@ -101,13 +99,11 @@ class ExpressiveCornerSize {
   String toString() => 'ExpressiveCornerSize(dp: $dp, fraction: $fraction)';
 }
 
-/// A rectangle with four independently sized corners, start and end
-/// following the reading direction: Compose's `RoundedCornerShape`. Each
-/// corner resolves against the painted rectangle and is clamped to half its
-/// shorter side, as Compose clamps. Lerps corner by corner.
+/// A rectangle with a size for each corner. Start and end follow the reading
+/// direction.
 @immutable
 class ExpressiveCornerBorder extends OutlinedBorder {
-  /// A rectangle with the given corners.
+  /// A rectangle with these corners.
   const ExpressiveCornerBorder({
     super.side,
     this.topStart = ExpressiveCornerSize.zero,
@@ -118,7 +114,7 @@ class ExpressiveCornerBorder extends OutlinedBorder {
     this.keepsBody = false,
   });
 
-  /// Every corner [corner].
+  /// A rectangle with the same size for every corner.
   const ExpressiveCornerBorder.all(
     ExpressiveCornerSize corner, {
     super.side,
@@ -129,49 +125,41 @@ class ExpressiveCornerBorder extends OutlinedBorder {
        bottomEnd = corner,
        bottomStart = corner;
 
-  /// The size of the top start corner.
+  /// The top corner at the start.
   final ExpressiveCornerSize topStart;
 
-  /// The size of the top end corner.
+  /// The top corner at the end.
   final ExpressiveCornerSize topEnd;
 
-  /// The size of the bottom end corner.
+  /// The bottom corner at the end.
   final ExpressiveCornerSize bottomEnd;
 
-  /// The size of the bottom start corner.
+  /// The bottom corner at the start.
   final ExpressiveCornerSize bottomStart;
 
-  /// How each corner is cut: Material's quarter circle by default, or any
-  /// of ui_core's corner styles (continuous, bevel, notch, ...) at the same
-  /// sizes. A theme's `shapeScheme.corners.style` sets it on every step.
+  /// How the corners are cut: round, or another style.
   final RawCornerStyle style;
 
-  /// Whether an inward cut ([RawCornerStyle.notch], [RawCornerStyle.step],
-  /// [RawCornerStyle.concave]) stops at a third of the shorter side, so the
-  /// part keeps a body between its cuts. The steps a theme derives from its
-  /// scheme do ([ExpressiveShapes.fromScheme]): that is the look's law in
-  /// its defaults. A border an app builds draws each cut as given, up to
-  /// half the shorter side, even where the cuts meet and split the part (a
-  /// switch's thumb, an avatar).
+  /// Whether corners that are cut inward take at most a third of the shorter
+  /// side, so that they never meet.
   final bool keepsBody;
 
-  /// Only the top corners kept; the bottom ones [bottom] (Compose's
-  /// `CornerBasedShape.top()`).
+  /// The shape with only its top corners. [bottom] is for the others.
   ExpressiveCornerBorder top([
     ExpressiveCornerSize bottom = ExpressiveCornerSize.zero,
   ]) => _with(bottomStart: bottom, bottomEnd: bottom);
 
-  /// Only the bottom corners kept; the top ones [top].
+  /// The shape with only its bottom corners. [top] is for the others.
   ExpressiveCornerBorder bottom([
     ExpressiveCornerSize top = ExpressiveCornerSize.zero,
   ]) => _with(topStart: top, topEnd: top);
 
-  /// Only the start corners kept; the end ones [end].
+  /// The shape with only its corners at the start. [end] is for the others.
   ExpressiveCornerBorder start([
     ExpressiveCornerSize end = ExpressiveCornerSize.zero,
   ]) => _with(topEnd: end, bottomEnd: end);
 
-  /// Only the end corners kept; the start ones [start].
+  /// The shape with only its corners at the end. [start] is for the others.
   ExpressiveCornerBorder end([
     ExpressiveCornerSize start = ExpressiveCornerSize.zero,
   ]) => _with(topStart: start, bottomStart: start);
@@ -192,8 +180,7 @@ class ExpressiveCornerBorder extends OutlinedBorder {
     bottomStart: bottomStart ?? this.bottomStart,
   );
 
-  /// The corner radii on [rect], clamped, start and end placed by
-  /// [textDirection] (left-to-right when null).
+  /// The radius of each corner on [rect].
   BorderRadius radiiOn(Rect rect, [TextDirection? textDirection]) {
     // Half the shorter side; an inward cut (notch, step, concave) of a
     // theme's own step a third, so the part keeps a body between its cuts
@@ -261,7 +248,7 @@ class ExpressiveCornerBorder extends OutlinedBorder {
     return super.lerpTo(b, t);
   }
 
-  /// Between [a] and [b], corner by corner.
+  /// The shape between [a] and [b].
   static ExpressiveCornerBorder lerp(
     ExpressiveCornerBorder a,
     ExpressiveCornerBorder b,
@@ -334,13 +321,12 @@ class ExpressiveCornerBorder extends OutlinedBorder {
       '${keepsBody ? ', keeps body' : ''})';
 }
 
-/// Which of a part's corners an app's own corners reach (a style's
-/// `corners`): all four on a part that stands alone, a joined part's outer
-/// ones (a split button's halves, a connected group's ends, a sheet's top),
-/// its inner joins keeping the part's own.
+/// The corners of a component that a style's `corners` change.
+///
+/// Where components are joined, only the outer corners change.
 @immutable
 class ExpressiveOuterCorners {
-  /// The corners an override reaches; every one by default.
+  /// The corners that change; all unless you say otherwise.
   const ExpressiveOuterCorners({
     this.topStart = true,
     this.topEnd = true,
@@ -348,35 +334,34 @@ class ExpressiveOuterCorners {
     this.bottomEnd = true,
   });
 
-  /// Every corner: a part that stands alone.
+  /// Every corner.
   static const ExpressiveOuterCorners all = ExpressiveOuterCorners();
 
-  /// The start corners: the first of a row of joined parts.
+  /// The corners at the start, for the first in a row.
   static const ExpressiveOuterCorners start = ExpressiveOuterCorners(
     topEnd: false,
     bottomEnd: false,
   );
 
-  /// The end corners: the last of a row of joined parts.
+  /// The corners at the end, for the last in a row.
   static const ExpressiveOuterCorners end = ExpressiveOuterCorners(
     topStart: false,
     bottomStart: false,
   );
 
-  /// The top corners: a sheet risen from the screen's foot.
+  /// The corners at the top, for the first in a column.
   static const ExpressiveOuterCorners top = ExpressiveOuterCorners(
     bottomStart: false,
     bottomEnd: false,
   );
 
-  /// The bottom corners: the last of a column of joined parts.
+  /// The corners at the bottom, for the last in a column.
   static const ExpressiveOuterCorners bottom = ExpressiveOuterCorners(
     topStart: false,
     topEnd: false,
   );
 
-  /// The corners of the [index]th of [count] parts joined in a row: all
-  /// four alone, the start ones first, the end ones last, none between.
+  /// The outer corners of item [index] of [count] in a row.
   static ExpressiveOuterCorners inRow(int index, int count) => count <= 1
       ? all
       : index == 0
@@ -385,8 +370,7 @@ class ExpressiveOuterCorners {
       ? end
       : none;
 
-  /// The corners of the [index]th of [count] parts joined in a column: all
-  /// four alone, the top ones first, the bottom ones last, none between.
+  /// The outer corners of item [index] of [count] in a column.
   static ExpressiveOuterCorners inColumn(int index, int count) => count <= 1
       ? all
       : index == 0
@@ -395,7 +379,7 @@ class ExpressiveOuterCorners {
       ? bottom
       : none;
 
-  /// No corner: a part between two others.
+  /// No corner.
   static const ExpressiveOuterCorners none = ExpressiveOuterCorners(
     topStart: false,
     topEnd: false,
@@ -403,19 +387,19 @@ class ExpressiveOuterCorners {
     bottomEnd: false,
   );
 
-  /// Whether the start top corner takes the override.
+  /// Whether the top corner at the start changes.
   final bool topStart;
 
-  /// Whether the end top corner takes the override.
+  /// Whether the top corner at the end changes.
   final bool topEnd;
 
-  /// Whether the start bottom corner takes the override.
+  /// Whether the bottom corner at the start changes.
   final bool bottomStart;
 
-  /// Whether the end bottom corner takes the override.
+  /// Whether the bottom corner at the end changes.
   final bool bottomEnd;
 
-  /// [corners] on the corners this reaches; null on the others.
+  /// [corners], with null for those that don't change.
   RawCorners? of(RawCorners? corners) => corners == null
       ? null
       : RawCorners(
@@ -437,10 +421,10 @@ class ExpressiveOuterCorners {
   int get hashCode => Object.hash(topStart, topEnd, bottomStart, bottomEnd);
 }
 
-/// The shape scale of one theme: Compose's `Shapes` plus none and full.
+/// The shapes of a theme, one for each step of its corners.
 @immutable
 class ExpressiveShapes with Diagnosticable {
-  /// A shape scale of the given steps.
+  /// A shape for each step.
   const ExpressiveShapes({
     required this.none,
     required this.extraSmall,
@@ -454,19 +438,8 @@ class ExpressiveShapes with Diagnosticable {
     required this.full,
   });
 
-  /// The scale of [scheme]'s five steps (`RawShapeScheme.corners`), each
-  /// corner in the scheme's corner style, with the steps M3 Expressive
-  /// derives from them: large increased is large plus 4, extra large
-  /// increased extra large plus 4, and extra extra large extra large times
-  /// 12/7 (Compose's 20, 32 and 48 over 16 and 28). Full is half the shorter
-  /// side.
-  ///
-  /// These are the look's own steps, so they keep the look's law
-  /// ([ExpressiveCornerBorder.keepsBody]): an inward cut stops at a third of
-  /// the side, and the full step stays round in every style, so indicators,
-  /// pills, switches and avatars keep their form while cards, sheets,
-  /// dialogs, fields and buttons below full take the style. A shape an app
-  /// gives a part or a step draws as given.
+  /// The shapes from the five steps of [scheme]; the steps between them follow
+  /// from these.
   factory ExpressiveShapes.fromScheme(RawShapeScheme scheme) {
     final c = scheme.corners;
     ExpressiveCornerBorder at(double dp) => ExpressiveCornerBorder.all(
@@ -500,10 +473,10 @@ class ExpressiveShapes with Diagnosticable {
     );
   }
 
-  /// The square step, with no rounding.
+  /// Square corners.
   final ExpressiveCornerBorder none;
 
-  /// The extra-small step.
+  /// The extra small step.
   final ExpressiveCornerBorder extraSmall;
 
   /// The small step.
@@ -515,22 +488,22 @@ class ExpressiveShapes with Diagnosticable {
   /// The large step.
   final ExpressiveCornerBorder large;
 
-  /// The large-increased step.
+  /// The step after large.
   final ExpressiveCornerBorder largeIncreased;
 
-  /// The extra-large step.
+  /// The extra large step.
   final ExpressiveCornerBorder extraLarge;
 
-  /// The extra-large-increased step.
+  /// The step after extra large.
   final ExpressiveCornerBorder extraLargeIncreased;
 
-  /// The extra-extra-large step.
+  /// The largest step before round.
   final ExpressiveCornerBorder extraExtraLarge;
 
-  /// The full step, rounded to a pill or circle.
+  /// Round ends.
   final ExpressiveCornerBorder full;
 
-  /// This corner scale with supplied steps replaced.
+  /// A copy with some of the steps replaced.
   ExpressiveShapes copyWith({
     ExpressiveCornerBorder? none,
     ExpressiveCornerBorder? extraSmall,
@@ -555,7 +528,7 @@ class ExpressiveShapes with Diagnosticable {
     full: full ?? this.full,
   );
 
-  /// Interpolates every step using its corner geometry.
+  /// The shapes between [a] and [b].
   static ExpressiveShapes lerp(
     ExpressiveShapes a,
     ExpressiveShapes b,
@@ -585,7 +558,7 @@ class ExpressiveShapes with Diagnosticable {
     full: ExpressiveCornerBorder.lerp(a.full, b.full, t),
   );
 
-  /// The step [corner] of the scale.
+  /// The shape for [corner].
   ExpressiveCornerBorder corner(ExpressiveCorner corner) => switch (corner) {
     ExpressiveCorner.none => none,
     ExpressiveCorner.extraSmall => extraSmall,
@@ -599,8 +572,8 @@ class ExpressiveShapes with Diagnosticable {
     ExpressiveCorner.full => full,
   };
 
-  /// The shape a component token names (Compose's `Shapes.fromToken`): the
-  /// theme's step, or its top, start or end variant.
+  /// The shape for one of Material's names, such as only the top corners of a
+  /// step.
   ExpressiveCornerBorder of(ExpressiveShapeKey key) => switch (key) {
     ExpressiveShapeKey.cornerNone => none,
     ExpressiveShapeKey.cornerExtraSmall => extraSmall,
@@ -667,23 +640,21 @@ class ExpressiveShapes with Diagnosticable {
   );
 }
 
-/// The outline of [shape] in [rect], as Compose's `RoundedPolygon.toShape`
-/// lays it out: the unit shape stretched to the rectangle's size, then
-/// moved so its bounds are centred in it.
+/// The outline of [shape] in [rect].
 Path expressiveLibraryShapePath(ExpressiveMaterialShape shape, Rect rect) {
   final stretched = expressiveLibraryUnitPath(shape)
       .transform(Matrix4.diagonal3Values(rect.width, rect.height, 1).storage);
   return stretched.shift(rect.center - stretched.getBounds().center);
 }
 
-/// A library shape as a border: to clip imagery (`ClipPath.shape`,
-/// `ShapeDecoration`), never a text container.
+/// One of Material's special shapes as a border, for a picture. Text doesn't
+/// fit in it.
 @immutable
 class ExpressiveMaterialShapeBorder extends OutlinedBorder {
-  /// A border of the library [shape], with an optional [side].
+  /// A border in the shape [shape].
   const ExpressiveMaterialShapeBorder(this.shape, {super.side});
 
-  /// The library shape the border follows.
+  /// The shape.
   final ExpressiveMaterialShape shape;
 
   @override
@@ -736,7 +707,7 @@ class ExpressiveMaterialShapeBorder extends OutlinedBorder {
   int get hashCode => Object.hash(shape, side);
 }
 
-/// A frame of the M3 polygon morph, also usable as an animation endpoint.
+/// The border between two of Material's shapes.
 class _LibraryMorphBorder extends OutlinedBorder {
   const _LibraryMorphBorder(this.from, this.to, this.progress, BorderSide side)
     : super(side: side);
@@ -816,22 +787,20 @@ class _LibraryMorphBorder extends OutlinedBorder {
   int get hashCode => Object.hash(from, to, progress, side);
 }
 
-/// A morph between two library shapes (Compose's `Morph`): the curves of
-/// both matched once, then any progress between them written into a
-/// [Path] the caller owns and reuses — nothing is allocated per frame.
-/// The matched data is shared and immutable; the output path never is, so
-/// any number of clippers and painters can use one pair at their own
-/// progress. Progress is what a spring drives (0: [from], 1: [to]; a
-/// little beyond overshoots).
+/// The change from one of Material's shapes to another.
+///
+/// 0 is [from] and 1 is [to]; a spring can go a little past them. One can be
+/// used by several painters at once.
 class ExpressiveMorph {
-  /// The morph from [from] to [to]; [ExpressiveMorph.between] shares one.
+  /// The change from [from] to [to]. [ExpressiveMorph.between] keeps it for the
+  /// next time.
   ExpressiveMorph(this.from, this.to)
     : _morph = ExpressivePolygonMorph(
         expressiveLibraryPolygon(from),
         expressiveLibraryPolygon(to),
       );
 
-  /// The shared morph from [from] to [to], matched once per pair.
+  /// The change from [from] to [to], made once for each pair.
   factory ExpressiveMorph.between(
     ExpressiveMaterialShape from,
     ExpressiveMaterialShape to,
@@ -844,23 +813,20 @@ class ExpressiveMorph {
   _shared =
       <(ExpressiveMaterialShape, ExpressiveMaterialShape), ExpressiveMorph>{};
 
-  /// The shape the morph starts from.
+  /// The first shape.
   final ExpressiveMaterialShape from;
 
-  /// The shape the morph ends at.
+  /// The last shape.
   final ExpressiveMaterialShape to;
   final ExpressivePolygonMorph _morph;
 
-  /// Writes the shape at [progress] in the unit square scaled to [size]
-  /// (Compose's `Morph.toPath`, start angle 0) into [into], replacing its
-  /// contents. [into] belongs to the caller: keep one per clipper or
-  /// painter and reuse it every frame.
+  /// Writes the shape at [progress] into [into], as large as [size]. Keep the
+  /// path, and use it again for the next frame.
   void writePath(Path into, double progress, Size size) =>
       _morph.writePath(into, progress, scaleX: size.width, scaleY: size.height);
 
-  /// The shape at [progress] as Compose's cubics, each a list of eight
-  /// numbers (anchor, control, control, anchor): allocates, for tests and
-  /// tools, never per frame.
+  /// The curves of the shape at [progress], each as eight numbers. Meant for
+  /// tests.
   List<List<double>> cubicsAt(double progress) => <List<double>>[
     for (final c in _morph.asCubics(progress))
       <double>[
@@ -876,16 +842,15 @@ class ExpressiveMorph {
   ];
 }
 
-/// Clips to [morph] at [progress]'s value, re-clipping as it changes: a
-/// library-shape morph over imagery, driven by a spring.
+/// Cuts a picture to a shape that changes with [progress].
 class ExpressiveMorphClipper extends CustomClipper<Path> {
-  /// A clipper that clips to [morph] at [progress].
+  /// Cuts to [morph] at [progress].
   ExpressiveMorphClipper(this.morph, this.progress) : super(reclip: progress);
 
-  /// The morph clipped to.
+  /// The change between two shapes.
   final ExpressiveMorph morph;
 
-  /// How far the morph has run, from 0 to 1.
+  /// How far the change is, from 0 to 1.
   final ValueListenable<double> progress;
 
   // This clipper's own path: the render object keeps the clip between
@@ -903,9 +868,7 @@ class ExpressiveMorphClipper extends CustomClipper<Path> {
       oldClipper.morph != morph || oldClipper.progress != progress;
 }
 
-/// [shape]'s cubics, normalized into the unit square as Compose's
-/// `MaterialShapes.<Name>` holds them, each a list of eight numbers: for
-/// tests and tools.
+/// The curves of [shape], each as eight numbers. Meant for tests.
 List<List<double>> expressiveLibraryShapeCubics(
   ExpressiveMaterialShape shape,
 ) => <List<double>>[

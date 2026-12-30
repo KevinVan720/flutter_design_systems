@@ -16,31 +16,31 @@ A combobox is a field that suggests matching items from a list as people type.
 
 - `required List<ExpressiveSelectOption<T>> options`: The three city suggestions.
 - `ValueChanged<ExpressiveSelectOption<T>>? onSelected`: Commits the chosen city to the destination.
-- `ValueChanged<String>? onChanged`: Told the text as the user types.
-- `ValueChanged<String>? onSubmitted`: Told the text when the user submits it (Enter); the field keeps the focus.
-- `ExpressiveComboboxFilter<T>? filter`: Which options the menu shows for the text typed; a case-insensitive "label contains the text" when null.
-- `TextEditingController? controller`: The text; null creates a controller.
+- `ValueChanged<String>? onChanged`: Called with the text while the user types.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `ExpressiveComboboxFilter<T>? filter`: Which options fit the text; when null, those with the text in their label.
+- `TextEditingController? controller`: The text controller; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `ExpressiveMenuController? menuController`: Opens and closes the menu from the app.
-- `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: The field's container: filled or outlined.
-- `bool rounded = false`: Expressive's rounded field shape.
-- `bool tonal = false`: Expressive's tonal field colours.
+- `ExpressiveMenuController? menuController`: Opens and closes the menu.
+- `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: Whether it is filled or has a border.
+- `bool rounded = false`: Whether it has round ends.
+- `bool tonal = false`: Whether it has the tonal colours.
 - `String? labelText`: Names the field.
 - `String? hintText`: Shown while it is empty.
-- `Widget? leading`: A leading icon in the field.
+- `Widget? leading`: An icon at the start.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `bool enabled = true`: Whether the combobox can be used.
+- `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `TextInputType? keyboardType`: The keyboard the field asks for.
-- `TextInputAction? textInputAction`: The keyboard's action button.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalizes.
-- `double? menuMaxHeight`: The tallest the menu grows before it scrolls; the window bounds it otherwise.
-- `String? semanticLabel`: What the combobox is called to assistive technology (`labelText` when null).
-- `FormFieldValidator<String>? validator`: Checks the typed text when an enclosing `Form` validates (or as `autovalidateMode` says): the message it returns shows as the error, after `errorText`.
-- `FormFieldSetter<String>? onSaved`: Told the typed text when an enclosing `Form` saves.
-- `AutovalidateMode? autovalidateMode`: When `validator` runs on its own; on the `Form`'s word only when null.
-- `WidgetBuilder? emptyBuilder`: What the menu says while the field holds text no option fits, in the menu's supporting text style and colour.
+- `TextInputType? keyboardType`: The on-screen keyboard to show.
+- `TextInputAction? textInputAction`: The button for done on an on-screen keyboard.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the on-screen keyboard makes capital.
+- `double? menuMaxHeight`: The largest height of the menu; null for the height of the window.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `FormFieldValidator<String>? validator`: Checks the text in a `Form`, and returns the error text, or null when the text is right.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
+- `AutovalidateMode? autovalidateMode`: When `validator` runs by itself; when null, only with the `Form`.
+- `WidgetBuilder? emptyBuilder`: What the menu shows when no option fits; when null, the menu then closes.
 
 ## Its pieces
 
@@ -48,12 +48,12 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `ExpressiveSelectOption<T>(value, label, …)`
 
-- `T value`: What choosing the option reports.
-- `String label`: The option's text: the field's text once chosen, what typing matches, and the menu's row unless `labelWidget` is given.
-- `Widget? labelWidget`: The menu's row in place of `label`'s text (Material's `DropdownMenuEntry.labelWidget`); a `Text` is drawn in the menu's lettering, any other widget as given.
-- `Widget? icon`: A leading glyph in the menu.
+- `T value`: The value it stands for.
+- `String label`: The label.
+- `Widget? labelWidget`: What the menu shows in place of `label`.
+- `Widget? icon`: An icon before the label.
 - `Widget? supportingText`: A second line under the label in the menu.
-- `bool enabled = true`: Whether it can be chosen.
+- `bool enabled = true`: Whether it can be selected.
 
 `ExpressiveTextFieldKind`: `filled`, `outlined`
 

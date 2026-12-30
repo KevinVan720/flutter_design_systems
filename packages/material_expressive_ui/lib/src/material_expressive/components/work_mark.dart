@@ -16,24 +16,17 @@ import '../theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. It is one of Material's shapes, and turns into the next: a ring
-/// waits, the loading indicator's shapes are at work, a soft square with two
-/// bars is a pause, a cookie with a check is done, a burst with a cross
-/// failed, and a flower with a question mark needs its reader.
+/// A small icon for the state of a task: waiting, running, paused, done, failed
+/// or waiting for the user.
 ///
-/// The shapes change on the spatial spring, from wherever they are. Under
-/// Reduce Motion nothing turns and the next shape is there at once.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent. For one
-/// thing a whole view waits for, use an `ExpressiveLoadingIndicator`.
+/// When a text beside it says the state, give it an empty [semanticLabel]. For
+/// something that loads use an `ExpressiveLoadingIndicator`.
 ///
 /// ```dart
 /// const ExpressiveWorkMark(state: RawWorkState.working)
 /// ```
 class ExpressiveWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for [state].
   const ExpressiveWorkMark({
     super.key,
     required this.state,
@@ -42,19 +35,19 @@ class ExpressiveWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height. It grows with the user's text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// The name for a screen reader; the state in the app's language when null.
+  /// Use an empty one when a text beside it says the same.
   final String? semanticLabel;
 
-  /// This mark's style, over [ExpressiveThemeData.workMarkTheme]:
-  /// `foregroundColor` the mark, in every state.
+  /// Its style, over [ExpressiveThemeData.workMarkTheme].
   ///
-  /// Reads only `foregroundColor` and `motion`.
+  /// Uses only `foregroundColor` and `motion`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -114,7 +107,7 @@ class _WorkMarkPainter extends CustomPainter {
   final RawWorkMarkDetails details;
   final Color Function(RawWorkState state) colorOf;
 
-  /// The question mark's type.
+  /// The text style of the question mark.
   final TextStyle sign;
 
   static const int _steps = 180;

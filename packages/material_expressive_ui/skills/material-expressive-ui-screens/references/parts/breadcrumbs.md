@@ -13,16 +13,16 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 `ExpressiveBreadcrumb(…)`
 
 - `required List<ExpressiveBreadcrumbItem> items`: Path from the outermost folder to the current location.
-- `int maxShown = 4`: How many steps show before the middle folds into a menu (at least 3: the root, the fold and the current page).
-- `String? semanticLabel`: What a screen reader calls the trail; `Breadcrumbs` when null.
+- `int maxShown = 4`: The most steps to show, at least 3.
+- `String? semanticLabel`: The name for a screen reader; "Breadcrumbs" in the app's language when null.
 
 ## Its pieces
 
 `ExpressiveBreadcrumbItem(label, …)`
 
-- `Widget label`: The step's name: `Orders`.
-- `VoidCallback? onPressed`: Goes to the step's page.
-- `Widget? icon`: A glyph before the label (a home glyph on the root), or none.
+- `Widget label`: The label.
+- `VoidCallback? onPressed`: Called when pressed.
+- `Widget? icon`: An icon before the label; null for none.
 
 Used with it: [`ExpressiveOutlinedButton`](buttons.md).
 

@@ -1,4 +1,4 @@
-/// Transient snackbars and actions for the current screen.
+/// Snack bars: short messages at the bottom of the screen.
 library;
 
 import 'dart:async';
@@ -27,18 +27,18 @@ import '../parts/child_widgets.dart';
 
 import '../glyphs.dart';
 
-/// How long a snackbar stays up (Compose's `SnackbarDuration`).
+/// How long a snack bar stays.
 enum ExpressiveSnackBarDuration {
-  /// `ExpressiveSnackbarHostBehavior.shortDuration` (4 s).
+  /// 4 seconds.
   short,
 
-  /// `ExpressiveSnackbarHostBehavior.longDuration` (10 s).
+  /// 10 seconds.
   long,
 
-  /// Until its action or close button is tapped, or it is dismissed.
+  /// Until the user closes it.
   indefinite;
 
-  /// How long it keeps a snackbar up; null for [indefinite].
+  /// The time; null for [indefinite].
   Duration? get timeout => switch (this) {
     short => const Duration(
       milliseconds: ExpressiveSnackbarHostBehavior.shortDuration,
@@ -50,36 +50,16 @@ enum ExpressiveSnackBarDuration {
   };
 }
 
-/// Shows [message] as a snackbar (Material's `ScaffoldMessenger.showSnackBar`
-/// with a `SnackBar`, Compose's `SnackbarHostState.showSnackbar`): a
-/// transient bottom notification above the shell's bar and action, a
-/// screen's docked footer and the keyboard — a confirmation the page does
-/// not have to hold — after any snackbar already showing or queued: one
-/// shows at a time, in order. [actionLabel] + [onAction] add ONE inline
-/// action — the undo pattern; tapping it runs [onAction] and dismisses the
-/// snackbar. [withDismissAction] adds the close button; [actionOnNewLine]
-/// puts the action under a long message. [duration] defaults to short (4 s),
-/// and with an action to indefinite, as Compose's and Flutter's do: it stays
-/// until its action or close button is tapped. One with an action stays
-/// 10 s at least, so a short one is held to long. A snackbar with an action
-/// stays up while a screen
-/// reader drives the device (`MediaQueryData.accessibleNavigation`), as
-/// Material's does; a pointer over it or the focus in it (F6 takes the
-/// focus there) holds its time.
+/// Shows a short message at the bottom of the screen, one after the other. It
+/// needs an [ExpressiveApp] or an [ExpressiveHost].
 ///
-/// It shows in the [ExpressiveHost] inside the app, above its navigator,
-/// which [ExpressiveApp] mounts (in another app:
-/// `WidgetsApp(builder: (context, child) => ExpressiveHost(child: child!))`).
+/// [actionLabel] and [onAction] add a button, such as "Undo", and
+/// [withDismissAction] one to close it. Without a [duration] it stays for 4
+/// seconds, or until it is closed when it has an action.
 ///
 /// ```dart
 /// showExpressiveSnackBar(context, 'Message archived', actionLabel: 'Undo', onAction: undo);
 /// ```
-///
-/// [style] reads only `backgroundColor`, `foregroundColor`, `outline`,
-/// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-/// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-/// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-/// `backgroundBuilder` and `foregroundBuilder`.
 void showExpressiveSnackBar(
   BuildContext context,
   String message, {
@@ -131,10 +111,7 @@ void showExpressiveSnackBar(
 
 void _noAction() {}
 
-/// How long a snackbar stays: [asked], else Compose's `showSnackbar` default
-/// (short, and indefinite with an action, as Flutter's `SnackBar.persist`).
-/// One with an action stays 10 s at least, long enough to read it and reach
-/// the action, so a short one is held to [ExpressiveSnackBarDuration.long].
+/// How long a snack bar stays. With an action, it is at least 10 seconds.
 Duration? _held(ExpressiveSnackBarDuration? asked, {required bool action}) {
   final held =
       asked ??
@@ -146,9 +123,7 @@ Duration? _held(ExpressiveSnackBarDuration? asked, {required bool action}) {
       : held.timeout;
 }
 
-/// Dismisses the snackbar showing (or, while one leaves, the next in line);
-/// the next queued one follows (Material's
-/// `ScaffoldMessenger.hideCurrentSnackBar`).
+/// Closes the snack bar that shows. The next one follows.
 void hideCurrentExpressiveSnackBar(BuildContext context) {
   final toaster = RawToaster.maybeOf(context);
   final open = toaster == null ? null : expressiveSnackBars[toaster];
@@ -156,12 +131,11 @@ void hideCurrentExpressiveSnackBar(BuildContext context) {
   open.removeAt(0).dismiss();
 }
 
-/// The snackbar itself (Compose's `Snackbar`, Material's `SnackBar`):
-/// [message] on the inverse surface, with an optional action and close
-/// button. [showExpressiveSnackBar] raises one; place it yourself only to
-/// show one inline (a gallery, a custom host).
+/// A snack bar for a place on a page.
+///
+/// To show one at the bottom of the screen use [showExpressiveSnackBar].
 class ExpressiveSnackBar extends StatelessWidget {
-  /// A snackbar showing [message].
+  /// A snack bar with [message].
   const ExpressiveSnackBar(
     this.message, {
     this.actionLabel,
@@ -174,31 +148,28 @@ class ExpressiveSnackBar extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the snackbar theme.
+  /// Its style, over [ExpressiveThemeData.snackBarTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The message: one line, or several.
+  /// The message.
   final Widget message;
 
-  /// The message as a widget, in place of [message]'s text (Compose's
-  /// content): it inherits `bodyMedium` in the content colour, and
-  /// must be one text of that style for the layout to tell its lines.
+  /// A widget in place of the message. It has to be a text.
   final Widget? content;
 
-  /// The action's label; no action when null.
+  /// The label of the button; null for none.
   final Widget? actionLabel;
 
-  /// What the action does.
+  /// Called when the button is pressed.
   final VoidCallback? onAction;
 
-  /// Whether a close button follows the action.
+  /// Whether it has a button to close it.
   final bool withDismissAction;
 
-  /// What the close button does.
+  /// Called when the button to close it is pressed.
   final VoidCallback? onDismiss;
 
-  /// Whether the action sits on its own line under the message (for a
-  /// long action label). Without an action it has no effect.
+  /// Whether the button is below the message.
   final bool actionOnNewLine;
 
   @override
@@ -271,8 +242,7 @@ class ExpressiveSnackBar extends StatelessWidget {
     );
   }
 
-  /// One line of [style] at the ambient text scale: how the layout tells
-  /// one line from several (Compose compares the first and last baselines).
+  /// The height of one line.
   static double _lineHeight(BuildContext context, TextStyle style) {
     final painter = TextPainter(
       text: TextSpan(text: ' ', style: style),
@@ -323,12 +293,7 @@ class ExpressiveSnackBar extends StatelessWidget {
   }
 }
 
-/// The snackbar's action: Compose's plain `TextButton(colors =
-/// textButtonColors(contentColor = actionColor))` — `textShape` (the small
-/// round shape, no press morph), `TextButtonContentPadding` (12dp at the
-/// sides, 8dp above and below), `ButtonDefaults.MinWidth` × `MinHeight`
-/// (58 × 40dp) in its 48dp touch target, the label in `labelLarge`.
-/// The snackbar uses 12dp horizontal padding to leave space for its message.
+/// The button of a snack bar.
 class _SnackbarAction extends StatelessWidget {
   const _SnackbarAction({
     required this.label,
@@ -493,7 +458,7 @@ class _RenderSnackbar extends RenderBox
   RenderBox? get _action => childForSlot(_Slot.action);
   RenderBox? get _dismiss => childForSlot(_Slot.dismiss);
 
-  /// Paint order, and hit-test order reversed: the buttons over the text.
+  /// The widgets in the order in which they are painted.
   @override
   Iterable<RenderBox> get children => <RenderBox>[
     ?childForSlot(_Slot.text),
@@ -509,9 +474,7 @@ class _RenderSnackbar extends RenderBox
             )
             .top;
 
-  /// The text's first and last baselines from its own top (its lines are
-  /// of one height, so the last sits the text's height less a line below
-  /// the first).
+  /// The first and the last line of the text, from its top.
   (double, double) _baselines(RenderBox text) {
     final first =
         text.getDistanceToBaseline(TextBaseline.alphabetic) ?? text.size.height;
@@ -539,7 +502,7 @@ class _RenderSnackbar extends RenderBox
     }
   }
 
-  /// `LegacyOneRowSnackbar`.
+  /// Lays out the text and the buttons in one row.
   void _layoutOneRow() {
     final action = _action;
     final dismiss = _dismiss;
@@ -610,7 +573,7 @@ class _RenderSnackbar extends RenderBox
     if (dismiss != null) _place(dismiss, dismissX, dismissY);
   }
 
-  /// `LegacyNewLineButtonSnackbar`: the text over the action row.
+  /// Lays out the buttons below the text.
   void _layoutNewLine() {
     final action = _action!;
     final dismiss = _dismiss;
@@ -731,7 +694,7 @@ class _RenderSnackbar extends RenderBox
     return false;
   }
 
-  /// A `Surface` takes every touch on it.
+  /// It takes every tap on it.
   @override
   bool hitTestSelf(Offset position) => true;
 }
@@ -739,14 +702,11 @@ class _RenderSnackbar extends RenderBox
 // ---------------------------------------------------------------------------
 // The host's transition: FadeInFadeOutWithScale.
 
-/// How a toast enters and leaves (Compose's `FadeInFadeOutWithScale`
-/// item): opacity on `ExpressiveSnackbarHostBehavior.opacityMotion` and scale about
-/// the centre on `scaleMotion`, from and to `hiddenScale`. [child] enters
-/// when first built [visible] and leaves when [visible] turns false, then
-/// [onExited] runs. [showExpressiveSnackBar]'s host wraps every toast in one;
-/// use it directly only for a toast in a custom host.
+/// Shows and hides a snack bar with an animation, for a place of your own.
+///
+/// [showExpressiveSnackBar] does it by itself.
 class ExpressiveSnackBarTransition extends StatefulWidget {
-  /// A transition of [child], entering when [visible].
+  /// Shows [child] while [visible].
   const ExpressiveSnackBarTransition({
     required this.child,
     this.visible = true,
@@ -754,13 +714,13 @@ class ExpressiveSnackBarTransition extends StatefulWidget {
     super.key,
   });
 
-  /// Whether the toast is showing: it springs in while true, out after.
+  /// Whether it is shown.
   final bool visible;
 
-  /// Runs once the toast has faded out.
+  /// Called when it has gone.
   final VoidCallback? onExited;
 
-  /// The toast.
+  /// The snack bar.
   final Widget child;
 
   @override
@@ -803,11 +763,7 @@ class _ExpressiveSnackBarTransitionState
     if (widget.visible != oldWidget.visible) _animate(widget.visible);
   }
 
-  /// `Animatable(Float)`'s default visibility threshold
-  /// (`Spring.DefaultDisplacementThreshold`): Compose ends the host's
-  /// springs once their envelope is inside it. The velocity bound is that
-  /// distance at the spring's natural frequency, so an underdamped spring
-  /// crossing the target at speed does not end early.
+  /// When the animation is over.
   static Tolerance _tolerance(SpringDescription spring) {
     const distance = 0.01;
     return Tolerance(

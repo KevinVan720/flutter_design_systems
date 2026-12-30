@@ -16,9 +16,9 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 - `double? value`: Completed files divided by the total.
 - `bool wavy = false`: Draws the expressive waveform.
-- `bool expand = false`: Whether the indicator fills the width available instead of its 240dp.
-- `Color? color`: The active indicator's colour (`ExpressiveProgressIndicatorTokens.activeIndicatorColor`).
-- `Color? trackColor`: The track's colour (`ExpressiveProgressIndicatorTokens.trackColor`).
+- `bool expand = false`: Whether it fills the width.
+- `Color? color`: The colour; the theme's when null.
+- `Color? trackColor`: The colour of what isn't done yet; the theme's when null.
 - `String? semanticLabel`: Names the task the bar measures.
 
 Used with it: [`ExpressiveFilledButton`](button.md).

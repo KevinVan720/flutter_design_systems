@@ -1,4 +1,4 @@
-/// Floating and docked toolbars.
+/// Toolbars: floating over a page, or along its bottom.
 library;
 
 import 'dart:math' as math;
@@ -32,18 +32,15 @@ import '../parts/child_widgets.dart';
 // Colours and positions
 // ---------------------------------------------------------------------------
 
-/// A toolbar's colours (Compose's `FloatingToolbarColors` defaults).
+/// The colours of a toolbar.
 enum ExpressiveToolbarKind {
-  /// `surfaceContainer` with `onSurface` content; the FAB beside it in
-  /// `primaryContainer`.
+  /// The usual colours.
   standard(
     ExpressiveFloatingToolbarTokens.standardContainerColor,
     ExpressiveColorRole.primaryContainer,
   ),
 
-  /// `primaryContainer` with `onPrimaryContainer` content, for the one
-  /// toolbar that leads the screen; the FAB beside it in
-  /// `tertiaryContainer`.
+  /// Stronger colours, for the most important toolbar of a page.
   vibrant(
     ExpressiveFloatingToolbarTokens.vibrantContainerColor,
     ExpressiveColorRole.tertiaryContainer,
@@ -51,47 +48,42 @@ enum ExpressiveToolbarKind {
 
   const ExpressiveToolbarKind(this.container, this.fabContainer);
 
-  /// The toolbar's container role.
+  /// The background of the toolbar.
   final ExpressiveColorRole container;
 
-  /// The adjacent FAB's container role (Compose's `fabContainerColor`).
+  /// The background of the button beside it.
   final ExpressiveColorRole fabContainer;
 }
 
-/// Which end of a floating toolbar its FAB sits at: the start or end of a
-/// horizontal toolbar (Compose's `FloatingToolbarHorizontalFabPosition`),
-/// the top or bottom of a vertical one (`…VerticalFabPosition`).
+/// At which end of a floating toolbar its button is.
 enum ExpressiveToolbarFabPosition {
-  /// Before the toolbar: its start (horizontal) or top (vertical).
+  /// At the start, or above an upright toolbar.
   start,
 
-  /// After the toolbar: its end (horizontal) or bottom (vertical). The
-  /// default on both axes, as in Compose.
+  /// At the end, or below an upright toolbar.
   end,
 }
 
-/// How a docked toolbar spaces its actions (`BottomAppBarDefaults
-/// .FlexibleHorizontalArrangement` and `.FlexibleFixedHorizontalArrangement`).
+/// How a docked toolbar spreads its buttons.
 enum ExpressiveDockedToolbarArrangement {
-  /// Spread across the width, the first and last at the edges' padding.
+  /// Over the whole width.
   spaceBetween,
 
-  /// Centred, `ExpressiveDockedToolbarTokens.containerMaxSpacing` (32dp) apart.
+  /// Together in the middle.
   fixed,
 }
 
-/// The content colour Compose's `contentColorFor` gives [container].
+/// The colour of the text and icons on [container].
 Color _contentFor(BuildContext context, Color container) {
   final colors = context.expressiveTheme.colors;
   return colors.contentColorFor(container) ?? colors.onSurface;
 }
 
-/// [dp] floored to whole device pixels (Compose's `toInt()` of a pixel
-/// value, and its integer division).
+/// [dp] rounded down to whole pixels of the screen.
 double _floorToPixels(double dp, double ratio) =>
     ((dp * ratio) + 1e-6).floorToDouble() / ratio;
 
-/// [dp] rounded to whole device pixels (Compose's `roundToPx`).
+/// [dp] rounded to whole pixels of the screen.
 double _roundToPixels(double dp, double ratio) =>
     (dp * ratio).roundToDouble() / ratio;
 
@@ -99,22 +91,15 @@ double _roundToPixels(double dp, double ratio) =>
 // Floating toolbar
 // ---------------------------------------------------------------------------
 
-/// A floating toolbar: a pill of actions that floats over the content,
-/// [screenOffset] (16dp) from the screen's edge (Compose's
-/// `HorizontalFloatingToolbar` / `VerticalFloatingToolbar`).
+/// A toolbar that floats over a page. Keep [screenOffset] between it and the
+/// edge of the screen.
 ///
-/// [children] are the always-shown actions (usually standard
-/// `ExpressiveIconButton`s, which take the toolbar's content colour).
-/// Without a [floatingActionButton], [leading] and [trailing] actions
-/// expand in and shrink away as [expanded] changes. With one, the whole
-/// toolbar shrinks into the FAB (which grows from 56 to 80dp) when
-/// [expanded] is false; give it an [ExpressiveToolbarFab].
-///
-/// [scrollBehavior] lets the toolbar leave the screen as content scrolls;
-/// [ExpressiveToolbarScrollExpansion] drives [expanded] from a scroll
-/// instead. Never beside a FAB menu.
+/// With [expanded] false, it hides [leading] and [trailing], or with a
+/// [floatingActionButton] everything but that button. To follow the scrolling
+/// of the page, use an [ExpressiveToolbarScrollBehavior] or an
+/// [ExpressiveToolbarScrollExpansion].
 class ExpressiveFloatingToolbar extends StatefulWidget {
-  /// A floating toolbar of [children].
+  /// A toolbar with [children].
   const ExpressiveFloatingToolbar({
     required this.children,
     this.expanded = true,
@@ -139,63 +124,58 @@ class ExpressiveFloatingToolbar extends StatefulWidget {
          'whole toolbar collapses into the FAB.',
        );
 
-  /// The actions always shown.
+  /// The buttons that are always shown, usually `ExpressiveIconButton`s.
   final List<Widget> children;
 
-  /// Whether the toolbar is expanded: [leading] and [trailing] shown, or,
-  /// with a FAB, the toolbar shown beside it.
+  /// Whether all of it is shown.
   final bool expanded;
 
-  /// Horizontal (a row, usually at the bottom) or vertical (a column at
-  /// the side).
+  /// Whether it goes across or down.
   final Axis axis;
 
-  /// Standard or vibrant colours.
+  /// The colours.
   final ExpressiveToolbarKind kind;
 
-  /// Stateful visual overrides; null properties fall through to the theme.
+  /// Its style, over [ExpressiveThemeData.toolbarTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// Actions before [children], shown only while [expanded] (no FAB).
+  /// More buttons before [children], only shown while [expanded]. Don't use it
+  /// with a [floatingActionButton].
   final List<Widget> leading;
 
-  /// Actions after [children], shown only while [expanded] (no FAB).
+  /// More buttons after [children], only shown while [expanded]. Don't use it
+  /// with a [floatingActionButton].
   final List<Widget> trailing;
 
-  /// The FAB beside the toolbar: an [ExpressiveToolbarFab].
+  /// The button beside it, an [ExpressiveToolbarFab].
   final Widget? floatingActionButton;
 
-  /// Which end the FAB sits at.
+  /// At which end the button is.
   final ExpressiveToolbarFabPosition fabPosition;
 
-  /// Moves the toolbar off the screen while content scrolls; see
-  /// [ExpressiveToolbarScrollBehavior].
+  /// Moves it off the screen while the page scrolls down.
   final ExpressiveToolbarScrollBehavior? scrollBehavior;
 
-  /// The shadow while expanded: level 0, or level 1 beside a FAB
-  /// (`FloatingToolbarDefaults.ContainerExpandedElevation[WithFab]`).
+  /// The shadow while [expanded].
   final ExpressiveElevationLevel? expandedElevation;
 
-  /// The shadow while collapsed: level 0
-  /// (`ContainerCollapsedElevation[WithFab]`).
+  /// The shadow while not [expanded].
   final ExpressiveElevationLevel? collapsedElevation;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The custom accessibility action that expands a collapsed toolbar
-  /// (Compose's `Strings.FloatingToolbarExpand`).
+  /// The name of the action that opens it, for a screen reader.
   final String? expandActionLabel;
 
-  /// The custom accessibility action that collapses it.
+  /// The name of the action that closes it, for a screen reader.
   final String? collapseActionLabel;
 
-  /// The container's thickness: 64dp (`ExpressiveFloatingToolbarTokens.containerHeight`).
+  /// Its height, or the width of an upright toolbar.
   static const double containerSize =
       ExpressiveFloatingToolbarTokens.containerHeight;
 
-  /// The distance from the screen's edge a floating toolbar keeps
-  /// (`FloatingToolbarDefaults.ScreenOffset`, 16dp).
+  /// The space to keep between it and the edge of the screen.
   static const double screenOffset =
       ExpressiveFloatingToolbarTokens.containerExternalPadding;
 
@@ -272,7 +252,7 @@ class ExpressiveFloatingToolbar extends StatefulWidget {
 }
 
 class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
-  /// Compose's `forceCollapse`: set by the collapse custom action.
+  /// Whether a screen reader has closed it.
   bool _forceCollapse = false;
 
   Map<CustomSemanticsAction, VoidCallback> _actions(bool expanded) =>
@@ -335,7 +315,7 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
     return toolbar;
   }
 
-  /// `HorizontalFloatingToolbarLayout` / `VerticalFloatingToolbarLayout`.
+  /// The toolbar without a button beside it.
   Widget _plain({
     required bool expanded,
     required Color container,
@@ -410,7 +390,7 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
     );
   }
 
-  /// `HorizontalFloatingToolbarWithFabLayout` / `Vertical…`.
+  /// The toolbar with a button beside it.
   Widget _withFab(
     BuildContext context, {
     required bool expanded,
@@ -499,7 +479,7 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
   }
 }
 
-/// `FloatingToolbarDefaults.ContentPadding`: 8dp all round.
+/// The space around the buttons.
 const EdgeInsetsDirectional _floatingPadding = EdgeInsetsDirectional.fromSTEB(
   ExpressiveFloatingToolbarTokens.containerLeadingSpace,
   ExpressiveFloatingToolbarTokens.containerLeadingSpace,
@@ -507,15 +487,11 @@ const EdgeInsetsDirectional _floatingPadding = EdgeInsetsDirectional.fromSTEB(
   ExpressiveFloatingToolbarTokens.containerTrailingSpace,
 );
 
-/// A row or column of [children], centred across [axis] (Compose's
-/// `Row(content = …)` inside the toolbar's centred row).
+/// The buttons in a row or a column.
 Widget _line(Axis axis, List<Widget> children) =>
     Flex(direction: axis, mainAxisSize: MainAxisSize.min, children: children);
 
-/// `AnimatedVisibility` with `horizontal/verticalEnterTransition` and
-/// `…ExitTransition`: [child] clipped to a share of its length along
-/// [axis] that springs between 0 and 1, aligned to [enter] while it grows
-/// and [exit] while it shrinks; gone once hidden.
+/// Shows and hides [child] with an animation.
 class _Expand extends StatelessWidget {
   const _Expand({
     required this.visible,
@@ -554,8 +530,7 @@ class _Expand extends StatelessWidget {
   );
 }
 
-/// The toolbar beside a FAB: its container filled, casting [elevation]dp
-/// of shadow, clipped to [shape] (the layer Compose places it with).
+/// The surface of a toolbar with a button beside it.
 class _ToolbarBody extends StatelessWidget {
   const _ToolbarBody({
     required this.style,
@@ -676,10 +651,7 @@ class _BodyPainter extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// The two-child measure policy of `…FloatingToolbarWithFabLayout`: the
-/// toolbar (first child) takes `progress` of its maximum intrinsic length,
-/// the FAB (second) a square from 80dp collapsed to 56dp expanded, the two
-/// [ExpressiveFloatingToolbarBehavior.toolbarToFabGap] apart at full length.
+/// Places the toolbar and the button beside it.
 class _ToolbarWithFab extends MultiChildRenderObjectWidget {
   const _ToolbarWithFab({
     required this.axis,
@@ -781,8 +753,7 @@ class _RenderToolbarWithFab extends RenderBox
     markNeedsLayout();
   }
 
-  /// `FloatingToolbarDefaults.FabSizeRange`: the baseline FAB's width to
-  /// the medium FAB's.
+  /// The least and the greatest size of the button.
   static const double _fabMin = ExpressiveFabBaselineTokens.containerWidth;
   static const double _fabMax = ExpressiveFabMediumTokens.containerWidth;
 
@@ -800,8 +771,7 @@ class _RenderToolbarWithFab extends RenderBox
 
   double _px(double dp) => _roundToPixels(dp, _devicePixelRatio);
 
-  /// The toolbar's full length along the axis at the container's
-  /// thickness (`maxIntrinsicWidth(height = ContainerSize)`).
+  /// The full length of the toolbar.
   double _toolbarLength() {
     final container = _px(_containerSize);
     return _px(
@@ -811,14 +781,13 @@ class _RenderToolbarWithFab extends RenderBox
     );
   }
 
-  /// The layout's length along the axis: the toolbar's full length, the
-  /// gap and the smallest FAB.
+  /// The full length with the button.
   double _length() =>
       _toolbarLength() +
       _px(ExpressiveFloatingToolbarBehavior.toolbarToFabGap) +
       _px(_fabMin);
 
-  /// The thickness across the axis: `defaultMinSize` of the largest FAB.
+  /// The height, or the width of an upright toolbar.
   double _across(BoxConstraints constraints) => _horizontal
       ? (constraints.minHeight == 0
             ? math.min(math.max(_fabMax, _containerSize), constraints.maxHeight)
@@ -938,13 +907,9 @@ class _RenderToolbarWithFab extends RenderBox
 // The toolbar's FAB
 // ---------------------------------------------------------------------------
 
-/// The FAB beside a floating toolbar (Compose's
-/// `FloatingToolbarDefaults.StandardFloatingActionButton` and
-/// `VibrantFloatingActionButton`): the FAB's shape and 24dp icon in
-/// [kind]'s FAB colours, filling the square the toolbar gives it (56dp
-/// expanded, 80dp collapsed), at elevation level 2 (3 while hovered).
+/// The button beside an [ExpressiveFloatingToolbar].
 class ExpressiveToolbarFab extends StatelessWidget {
-  /// A FAB showing [icon] that runs [onPressed].
+  /// A button with [icon].
   const ExpressiveToolbarFab({
     required this.icon,
     required this.onPressed,
@@ -957,25 +922,24 @@ class ExpressiveToolbarFab extends StatelessWidget {
     super.key,
   });
 
-  /// The glyph: one of `ExpressiveSymbols`.
+  /// The icon.
   final Widget icon;
 
-  /// What a tap does; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says: the action.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The toolbar's kind, whose FAB colours this takes (match the
-  /// toolbar's).
+  /// The colours. Take those of the toolbar.
   final ExpressiveToolbarKind kind;
 
-  /// Stateful visual overrides; null properties fall through to the theme.
+  /// Its style, over [ExpressiveThemeData.floatingActionButtonTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// A tooltip message, announced as the FAB's hint.
+  /// The tooltip; null for none.
   final String? tooltip;
 
   /// The focus node; null creates one.
@@ -1058,14 +1022,9 @@ class ExpressiveToolbarFab extends StatelessWidget {
 // Docked toolbar
 // ---------------------------------------------------------------------------
 
-/// The docked toolbar: a full-width bar of actions at the bottom of the
-/// screen (Compose's `FlexibleBottomAppBar`), 64dp tall above the bottom
-/// inset, its actions spread across it or at the fixed spacing.
-///
-/// For a screen's persistent actions where a floating toolbar would cover
-/// content. [scrollBehavior] lets it slide away as content scrolls.
+/// A toolbar along the bottom of a page.
 class ExpressiveDockedToolbar extends StatelessWidget {
-  /// A docked toolbar of [children].
+  /// A toolbar with [children].
   const ExpressiveDockedToolbar({
     required this.children,
     this.kind = ExpressiveToolbarKind.standard,
@@ -1077,24 +1036,22 @@ class ExpressiveDockedToolbar extends StatelessWidget {
     super.key,
   });
 
-  /// The actions.
+  /// The actions, in order.
   final List<Widget> children;
 
-  /// Standard (`surfaceContainer`) or vibrant (`primaryContainer`).
+  /// The colours.
   final ExpressiveToolbarKind kind;
 
-  /// Stateful visual overrides; null properties fall through to the theme.
+  /// Its style, over [ExpressiveThemeData.toolbarTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// How the actions are spaced.
+  /// How the buttons are spread.
   final ExpressiveDockedToolbarArrangement arrangement;
 
-  /// Collapses the bar while content scrolls; see
-  /// [ExpressiveToolbarScrollBehavior].
+  /// Hides it while the page scrolls down.
   final ExpressiveToolbarScrollBehavior? scrollBehavior;
 
-  /// Whether the bar pads the bottom and side system insets itself
-  /// (`BottomAppBarDefaults.windowInsets`).
+  /// Whether it keeps the space of the system's bar free by itself.
   final bool safeArea;
 
   /// The name for a screen reader.
@@ -1208,37 +1165,32 @@ class ExpressiveDockedToolbar extends StatelessWidget {
 // Scroll behaviours
 // ---------------------------------------------------------------------------
 
-/// Moves a toolbar off the screen while its content scrolls on and back as
-/// it scrolls back (Compose's `FloatingToolbarDefaults
-/// .exitAlwaysScrollBehavior`; for an [ExpressiveDockedToolbar],
-/// `BottomAppBarDefaults.exitAlwaysScrollBehavior`, which collapses the
-/// bar's height). When the scroll stops part way, the toolbar snaps to
-/// shown or hidden, whichever is nearer, on its spring.
+/// Hides a toolbar while its page scrolls down, and shows it again when it
+/// scrolls up. Dispose it yourself.
 ///
-/// Hand [handleScrollNotification] to a `NotificationListener` around the
-/// scrolling content and the behaviour to one toolbar. Own and dispose it
-/// like a controller.
+/// Put a `NotificationListener` with [handleScrollNotification] around what
+/// scrolls. Use one for each toolbar.
 class ExpressiveToolbarScrollBehavior extends ChangeNotifier {
-  /// A scroll behavior that exits toward [exitDirection].
+  /// Hides a toolbar in the [exitDirection].
   ExpressiveToolbarScrollBehavior({this.exitDirection = AxisDirection.down});
 
-  /// Which edge a floating toolbar leaves by (Compose's
-  /// `FloatingToolbarExitDirection`); a docked toolbar always leaves by the
-  /// bottom.
+  /// The direction in which a floating toolbar goes. A docked one always goes
+  /// down.
   final AxisDirection exitDirection;
 
   double _offset = 0;
   double _offsetLimit = double.negativeInfinity;
   _ScrollExitState? _client;
 
-  /// How far the toolbar has moved off: 0 shown, [offsetLimit] gone.
+  /// How far the toolbar has moved: 0, or a negative number down to
+  /// [offsetLimit].
   double get offset => _offset;
 
-  /// The (negative) offset at which the toolbar is fully off the screen;
-  /// negative infinity until a toolbar has been laid out.
+  /// How far the toolbar has to move to be hidden, as a negative number. It is
+  /// infinite before the toolbar is laid out.
   double get offsetLimit => _offsetLimit;
 
-  /// How much of the way off the toolbar is, 0 to 1.
+  /// How much of the toolbar is hidden, from 0 to 1.
   double get collapsedFraction =>
       _offsetLimit == 0 || _offsetLimit.isInfinite ? 0 : _offset / _offsetLimit;
 
@@ -1249,17 +1201,14 @@ class ExpressiveToolbarScrollBehavior extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Brings the toolbar fully back at once.
+  /// Shows the toolbar at once.
   void show() {
     _client?._stop();
     _setOffset(0);
   }
 
-  /// Feeds a scroll of the content to the toolbar: pass it to a
-  /// `NotificationListener<ScrollNotification>` around the scrolling
-  /// content. Only the nearest vertical scrollable's notifications count;
-  /// overscroll does not move the toolbar. Returns false, so the
-  /// notification keeps bubbling.
+  /// Give it to the `onNotification` of a `NotificationListener` around what
+  /// scrolls.
   bool handleScrollNotification(ScrollNotification notification) {
     if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
       return false;
@@ -1285,8 +1234,7 @@ class ExpressiveToolbarScrollBehavior extends ChangeNotifier {
   }
 }
 
-/// How far the content advanced in [n] (towards its end), overscroll
-/// excluded (Compose's nested scroll reports only the consumed delta).
+/// How far the page has scrolled in [n].
 double _advanced(ScrollUpdateNotification n) {
   final m = n.metrics;
   final delta = n.scrollDelta ?? 0;
@@ -1295,10 +1243,7 @@ double _advanced(ScrollUpdateNotification n) {
   return clamp(m.pixels) - clamp(m.pixels - delta);
 }
 
-/// Applies an [ExpressiveToolbarScrollBehavior] to [child]: a floating
-/// toolbar translated off by the offset (Compose's `placeWithLayer`), a
-/// docked one shortened by it; not keyboard-focusable while moved; the
-/// snap on a spring.
+/// Moves [child] as the [ExpressiveToolbarScrollBehavior] says.
 class _ScrollExit extends StatefulWidget {
   const _ScrollExit({
     required this.behavior,
@@ -1350,10 +1295,7 @@ class _ScrollExitState extends State<_ScrollExit>
     if (_snap.isAnimating) _snap.stop();
   }
 
-  /// A floating toolbar's limit: how far it must move to leave its
-  /// parent by the exit edge (Compose's `onGloballyPositioned` measure
-  /// against `parentLayoutCoordinates`; the screen when it has no parent
-  /// box).
+  /// Finds how far a floating toolbar has to move.
   void _refreshLimit() {
     if (widget.docked || !mounted) return;
     final box = context.findRenderObject();
@@ -1377,8 +1319,7 @@ class _ScrollExitState extends State<_ScrollExit>
     widget.behavior._offsetLimit = -math.max(0.0, extent);
   }
 
-  /// `settleFloatingToolbar` / `settleAppBarBottom`: part way, spring to
-  /// whichever end is nearer.
+  /// Shows or hides a toolbar that has stopped in between.
   void _settle() {
     final b = widget.behavior;
     final fraction = b.collapsedFraction;
@@ -1402,7 +1343,7 @@ class _ScrollExitState extends State<_ScrollExit>
     }
   }
 
-  /// A docked toolbar can collapse its whole height.
+  /// Sets how far a docked toolbar has to move.
   void _onHeight(double height) => widget.behavior._offsetLimit = -height;
 
   @override
@@ -1433,8 +1374,7 @@ class _ScrollExitState extends State<_ScrollExit>
   );
 }
 
-/// The docked toolbar's collapse: laid out at its full height, reporting
-/// it, but only `height + offset` tall (its content runs off the bottom).
+/// A docked toolbar while only a part of it is shown.
 class _HeightOffset extends SingleChildRenderObjectWidget {
   const _HeightOffset({
     required this.offset,
@@ -1487,16 +1427,13 @@ class _RenderHeightOffset extends RenderProxyBox {
   }
 }
 
-/// Collapses and expands a floating toolbar as its content scrolls
-/// (Compose's `Modifier.floatingToolbarVerticalNestedScroll`): once the
-/// content advances [collapseThreshold] (40dp) the toolbar collapses; once
-/// it scrolls back [expandThreshold] it expands.
+/// Closes a floating toolbar while its page scrolls down, and opens it again
+/// when it scrolls up.
 ///
-/// Wrap the scrolling [child]; [builder] gets whether the toolbar should be
-/// expanded and the child, listened to, and lays the two out (usually a
-/// `Stack` with the toolbar at the bottom).
+/// In [builder], put the child and the toolbar in a `Stack`, and give the
+/// toolbar the `expanded` value.
 class ExpressiveToolbarScrollExpansion extends StatefulWidget {
-  /// A scope that builds a toolbar with `builder`, collapsing it as [child] scrolls.
+  /// A toolbar that follows the scrolling of [child].
   const ExpressiveToolbarScrollExpansion({
     required this.builder,
     required this.child,
@@ -1508,20 +1445,20 @@ class ExpressiveToolbarScrollExpansion extends StatefulWidget {
     super.key,
   });
 
-  /// Lays out the scrolling child and the toolbar, `expanded` or not.
+  /// Builds the page and the toolbar.
   final Widget Function(BuildContext context, bool expanded, Widget child)
   builder;
 
-  /// The scrolling content whose scroll drives the toolbar.
+  /// What scrolls.
   final Widget child;
 
-  /// Whether the toolbar starts expanded.
+  /// Whether the toolbar is open at first.
   final bool initiallyExpanded;
 
-  /// How far the content scrolls back before the toolbar expands.
+  /// How far the page scrolls up before the toolbar opens.
   final double expandThreshold;
 
-  /// How far the content scrolls on before the toolbar collapses.
+  /// How far the page scrolls down before the toolbar closes.
   final double collapseThreshold;
 
   @override

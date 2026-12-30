@@ -1,8 +1,4 @@
-/// Panes ui_core's behaviours hold, painted in Material's hand: a scroll
-/// area's scrollbar ([ExpressiveScrollArea], on `RawScrollArea`), two
-/// panes and the handle between them ([ExpressiveResizable], on
-/// `RawSplitView`) and the modal side sheet ([ExpressiveSheet], on
-/// `RawSideSheetRoute`).
+/// Scroll areas, panes with a divider, and sheets from the side.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -32,26 +28,21 @@ import '../glyphs.dart';
 
 // --- The scroll area ---------------------------------------------------------
 
-/// Material's scrollbar (`_ScrollbarDefaultsM3`): 8dp, 12dp with its track
-/// under a pointer, 2dp in from the edge, the full corner.
+/// The thickness of a scroll bar.
 const double _barThickness = ExpressiveSpacing.s8;
 const double _barThicknessHot = ExpressiveSpacing.s12;
 const double _barMargin = ExpressiveSpacing.s2;
 
-/// [child], a scroll view on [controller], with Material's scrollbar on its
-/// end edge (or its bottom, [axis] horizontal): a pill thumb of `onSurface`
-/// (10% light, 30% dark; 50% and 65% under a pointer; 60% and 75% while
-/// dragged), 8dp wide, 12dp over a faint track while a pointer is on the
-/// bar, fading out after the scroll stops. Under the keyboard the area
-/// takes focus (its own tab stop) and wears the focus ring inside its
-/// edge; the arrows scroll by a step, Page Up and Down by a page, Home and
-/// End to the ends (ui_core's `RawScrollArea`).
+/// A scroll view with a scroll bar that can be dragged.
+///
+/// The arrow keys, Page Up, Page Down, Home and End scroll it while it has the
+/// focus.
 ///
 /// ```dart
 /// ExpressiveScrollArea(controller: scroll, child: ListView(controller: scroll, children: rows))
 /// ```
 class ExpressiveScrollArea extends StatelessWidget {
-  /// A scroll area around [child], which scrolls on [controller].
+  /// A scroll bar for [child].
   const ExpressiveScrollArea({
     required this.controller,
     required this.child,
@@ -65,38 +56,35 @@ class ExpressiveScrollArea extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the scroll area theme: the thumb
-  /// (foregroundColor and shape, resolved for hovered and pressed), the
-  /// track (backgroundColor) and its edge (side).
+  /// Its style, over [ExpressiveThemeData.scrollAreaTheme].
   ///
-  /// Uses only `backgroundColor`, `foregroundColor`, `side`, `shape`,
-  /// `corners`, `padding` and `borderRadius`. `minimumSize`, `maximumSize` and
-  /// `fixedSize` don't apply: the area takes its parent's size, and the thumb's
-  /// length follows the scroll extent.
+  /// `foregroundColor` and `shape` are for the bar, `backgroundColor` and
+  /// `side` for the track behind it. Uses only these and `corners`,
+  /// `borderRadius` and `padding`.
   final ExpressiveComponentThemeData? style;
 
-  /// The controller [child] scrolls on.
+  /// The controller of the scroll view in [child].
   final ScrollController controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// The way it scrolls.
+  /// The direction in which it scrolls.
   final Axis axis;
 
-  /// Whether the thumb stays while there is anything to scroll.
+  /// Whether the bar is always shown, not only while it scrolls.
   final bool alwaysShown;
 
-  /// Whether the area is a tab stop of its own.
+  /// Whether it can get the keyboard's focus.
   final bool focusable;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The area's focus node (with [focusable]); null lets it keep its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the area takes focus when first built (with [focusable]).
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -249,8 +237,7 @@ class ExpressiveScrollArea extends StatelessWidget {
   }
 }
 
-/// The focus ring round a part ui_core gives focus to: inside the edge of
-/// a scroll area, outside a drag handle.
+/// The focus ring of a scroll area or a handle.
 class _FrameRing extends CustomPainter {
   const _FrameRing({
     required this.shape,
@@ -267,7 +254,7 @@ class _FrameRing extends CustomPainter {
   final TextDirection textDirection;
   final bool inward;
 
-  /// An inward ring's halo, under its stroke.
+  /// The colour below the ring.
   final Color? halo;
 
   @override
@@ -295,8 +282,7 @@ class _FrameRing extends CustomPainter {
 
 // --- The resizable panes -----------------------------------------------------
 
-/// Compose's adaptive drag handle (`VerticalDragHandle`): a 4 x 48dp pill,
-/// 12 x 52dp while dragged.
+/// The size of the handle.
 const Size _handle = Size(
   ExpressiveDragHandleTokens.width,
   ExpressiveDragHandleTokens.height,
@@ -306,20 +292,17 @@ const Size _handlePressed = Size(
   ExpressiveDragHandleTokens.draggedHeight,
 );
 
-/// [first] and [second] beside each other (or stacked, [axis] vertical)
-/// across a 24dp gutter, the drag handle of Material's adaptive panes in
-/// it (Compose's `VerticalDragHandle`): a 4 x 48dp pill of `outline`,
-/// `onSurface` under a pointer or the keyboard, which springs to 12 x 52dp
-/// while dragged and wears the focus ring under the keyboard. The handle
-/// is ui_core's: drag it, or focus it and press the arrows (Enter folds the
-/// first pane away and back); a screen reader hears it as an adjustable
-/// "Resize" ([ExpressiveLocalizations.resize]) at its percentage.
+/// Two panes with a divider that can be dragged, such as a list beside its
+/// details.
+///
+/// The arrow keys move the divider too, and Enter closes the first pane or
+/// opens it again. For three panes, put one in another.
 ///
 /// ```dart
 /// ExpressiveResizable(first: folders, second: messages, initialFraction: 0.3, minFirst: 200)
 /// ```
 class ExpressiveResizable extends StatelessWidget {
-  /// [first] and [second], split.
+  /// [first] and [second] with a divider between them.
   const ExpressiveResizable({
     required this.first,
     required this.second,
@@ -346,40 +329,42 @@ class ExpressiveResizable extends StatelessWidget {
          'fraction is a share of the whole, 0 to 1',
        );
 
-  /// The start (or top) pane.
+  /// The pane at the start, or at the top.
   final Widget first;
 
-  /// The end (or bottom) pane.
+  /// The pane at the end, or at the bottom.
   final Widget second;
 
-  /// Side by side ([Axis.horizontal]) or stacked.
+  /// Whether the panes stand side by side or below each other.
   final Axis axis;
 
-  /// The first pane's share of the space, when the parent holds it.
+  /// The first pane's share of the space, from 0 to 1, when you keep it
+  /// yourself.
   final double? fraction;
 
-  /// The first pane's share to start with, when [fraction] is null.
+  /// The first pane's share at first, when [fraction] is null.
   final double initialFraction;
 
-  /// Each new share.
+  /// Called with the first pane's new share.
   final ValueChanged<double>? onChanged;
 
-  /// The first pane's least extent.
+  /// The least width of the first pane, or its least height.
   final double minFirst;
 
-  /// The second pane's least extent.
+  /// The least width of the second pane, or its least height.
   final double minSecond;
 
-  /// The drag handle's focus node; null lets the handle keep its own.
+  /// The divider's focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the drag handle takes focus when first built.
+  /// Whether the divider takes the focus when it first appears.
   final bool autofocus;
 
-  /// Stateful visual overrides for the grip: its colour (foregroundColor, per state: hovered, focused and pressed light it), its outline (shape) and the focus ring (outline, focused).
+  /// The style of the handle. The theme has none for it.
   ///
   /// Uses only `foregroundColor`, `outline`, `side`, `shape`, `corners`,
-  /// `minimumSize`, `borderRadius`, `maximumSize` and `fixedSize`.
+  /// `borderRadius`, `minimumSize`, `maximumSize` and `fixedSize`. The outline
+  /// is that of the focus ring.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -501,20 +486,16 @@ class ExpressiveResizable extends StatelessWidget {
 
 // --- The side sheet ----------------------------------------------------------
 
-/// Material's modal side sheet: the panel on `surfaceContainerLow` at
-/// level 1, the large corner on its inner edge, its headline in
-/// `titleLarge` `onSurfaceVariant` beside a close button, [child] under it
-/// and [actions] in a row under a divider at its foot. Open it with
-/// [ExpressiveSheet.show]: it slides in from the end edge (or the start)
-/// over the scrim at 32%, closes on the scrim, Escape, its close button or
-/// a fling toward its edge, and holds the keyboard inside while open
-/// (ui_core's `RawSideSheetRoute`).
+/// A sheet from the side, with a title, a button to close it, and [actions] at
+/// the bottom.
+///
+/// Open it with [ExpressiveSheet.show].
 ///
 /// ```dart
 /// ExpressiveSheet.show<void>(context, title: 'Filters', builder: (context) => filters)
 /// ```
 class ExpressiveSheet extends StatelessWidget {
-  /// A side sheet's panel headed [title].
+  /// A sheet with [child].
   const ExpressiveSheet({
     required this.child,
     this.title,
@@ -525,18 +506,17 @@ class ExpressiveSheet extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the sheet theme: its background and foreground
-  /// (backgroundColor, foregroundColor), its outline (shape, corners), the
-  /// title's text (textStyle) and the body's padding.
+  /// Its style, over [ExpressiveThemeData.sheetTheme].
   ///
-  /// Doesn't use `outline`, `overlayColor`, `iconSize`, `iconColor`,
-  /// `alignment`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
-  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: [show]'s `width`
-  /// sets the sheet's width and the screen its height.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize`, `outline`,
+  /// `overlayColor`, `iconSize`, `iconColor`, `alignment`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// Opens a side sheet holding [builder]'s content, headed [title], from
-  /// [edge]; completes with the value it closes with.
+  /// Opens a sheet from the side over the whole app, and returns what it closes
+  /// with.
+  ///
+  /// [builder] gives the content. [edge] is the side it comes from.
   static Future<T?> show<T>(
     BuildContext context, {
     required WidgetBuilder builder,
@@ -571,19 +551,19 @@ class ExpressiveSheet extends StatelessWidget {
     );
   }
 
-  /// What the sheet holds; it scrolls when taller than the space.
+  /// The content. It scrolls when it is too high.
   final Widget child;
 
-  /// The headline.
+  /// The title.
   final Widget? title;
 
-  /// Buttons at the foot: a filled one and an outlined one, usually.
+  /// The buttons at the bottom.
   final List<Widget> actions;
 
-  /// The close button; none when null.
+  /// Called when the button to close it is pressed; null shows no button.
   final VoidCallback? onClose;
 
-  /// The edge it stands on: its inner corners are the large ones.
+  /// The side it is on.
   final RawSheetEdge edge;
 
   @override

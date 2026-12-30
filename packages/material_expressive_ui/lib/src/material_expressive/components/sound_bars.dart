@@ -10,21 +10,18 @@ import '../parts/part_style.dart';
 import '../states.dart' show ExpressiveFocusRing;
 import '../theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([ExpressiveSoundBars.recording]). Drawn as Material's
-/// slider is: thick round bars in the primary colour as far as they were
-/// heard, an upright handle there, the rest in the secondary container.
+/// Sound shown as bars, for a voice message to play or one being recorded.
 ///
-/// It plays and records nothing itself: give it the [levels] and where the
-/// player stands, and put the play button and the time beside it. A press, a
-/// drag, the arrow keys (a second) and the page keys (five) move through it
-/// when [onSeek] is given; a screen reader hears the time and the length.
+/// It plays and records nothing itself. Give it the [levels] and the player's
+/// position, and put a play button and the time beside it. With [onSeek], a
+/// press, a drag, the arrow keys (one second) and the page keys (five) move the
+/// position.
 ///
 /// ```dart
 /// const ExpressiveSoundBars(levels: [.2, .7, .4], position: Duration(seconds: 4), duration: Duration(seconds: 21))
 /// ```
 class ExpressiveSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// The bars of a sound with [levels].
   const ExpressiveSoundBars({
     super.key,
     required this.levels,
@@ -35,8 +32,7 @@ class ExpressiveSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// The bars of a sound that is being recorded, with the current [level].
   const ExpressiveSoundBars.recording(
     double this.level, {
     super.key,
@@ -47,29 +43,30 @@ class ExpressiveSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud the sound is, from its start to its end, each from 0 to 1. Any
+  /// number of values fits.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// The current position of the player.
   final Duration position;
 
-  /// The whole length.
+  /// The length of the sound.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the new position; null means it can't be changed.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud the sound is now, from 0 to 1.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; "Voice message" or "Recording" in the app's
+  /// language when null.
   final String? semanticLabel;
 
-  /// This part's style, over [ExpressiveThemeData.soundBarsTheme]: `backgroundColor` what was
-  /// heard, `outline` the rest.
+  /// Its style, over [ExpressiveThemeData.soundBarsTheme].
   ///
-  /// Reads only `backgroundColor` and `outline`.
+  /// Uses only `backgroundColor` for what was played and `outline` for the
+  /// rest.
   final ExpressiveComponentThemeData? style;
 
   @override

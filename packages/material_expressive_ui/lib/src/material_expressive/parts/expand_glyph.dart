@@ -12,13 +12,12 @@ import '../internal/tokens/x_small_icon_button_tokens.g.dart';
 import '../motion.dart';
 import '../theme.dart';
 
-/// An accordion's and an opening table row's chevron: `expand_more` in a round container that turns
-/// a half turn open, its container `surface` → `surfaceContainer`.
+/// The arrow of a row that opens and closes.
 class ExpressiveExpandGlyph extends StatelessWidget {
-  /// The chevron of a row that is [expanded] or not.
+  /// An arrow for a row that is [expanded] or not.
   const ExpressiveExpandGlyph({required this.expanded, super.key});
 
-  /// Whether what is inside shows.
+  /// Whether the row is open.
   final bool expanded;
 
   @override

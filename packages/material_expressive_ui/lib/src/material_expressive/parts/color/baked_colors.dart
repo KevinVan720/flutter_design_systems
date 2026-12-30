@@ -1,5 +1,4 @@
-/// Resolves the generated light and dark color roles into an
-/// [ExpressiveColorScheme].
+/// Makes the colours of a theme from its values.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -7,11 +6,10 @@ import 'package:flutter/widgets.dart';
 import '../../color.dart';
 import '../themes/baked_theme.dart';
 
-/// Every colour role of one theme, light and dark, by role name
-/// (`ExpressiveColorRole.name`, `onSurfaceVariant`), as ARGB.
+/// The colours of a theme in light and dark mode, by the names of their roles.
 @immutable
 class ExpressiveBakedColors {
-  /// Baked colours of the [light] and [dark] roles, with variants [atContrast].
+  /// The colours in [light] and [dark] mode.
   const ExpressiveBakedColors({
     required this.light,
     required this.dark,
@@ -20,50 +18,43 @@ class ExpressiveBakedColors {
     this.atContrast = const <String, ExpressiveBakedColors>{},
   });
 
-  /// Every role in light.
+  /// The colours in light mode.
   final Map<String, int> light;
 
-  /// Every role in dark. Generated, never an inversion of [light].
+  /// The colours in dark mode.
   final Map<String, int> dark;
 
-  /// The status tones in light (`success`, `onSuccess`, `successContainer`,
-  /// `onSuccessContainer` and the same for `warning`): Material custom
-  /// colours, never roles. Empty when the theme was baked without them.
+  /// The colours for success and warnings in light mode; empty when the theme
+  /// has none.
   final Map<String, int> statusLight;
 
-  /// The status tones in dark. Baked, never an inversion of [statusLight].
+  /// The colours for success and warnings in dark mode; empty when the theme
+  /// has none.
   final Map<String, int> statusDark;
 
-  /// The same seed and variant baked at each other contrast level the
-  /// baker allows, keyed by `_contrastKey` (`'0'`, `'0.5'`, `'1'`); the
-  /// theme's own contrast is [light] and [dark]. Empty for Compose's
-  /// baseline, which has no contrast variants. The oracle captures a
-  /// baked theme at contrast 0 and 1 through `expressiveResolveColors`' `contrast`.
+  /// The colours at other contrast levels, such as `'0.5'`; empty when there
+  /// are none.
   final Map<String, ExpressiveBakedColors> atContrast;
 }
 
-/// A contrast level as [ExpressiveBakedColors.atContrast] and the oracle's
-/// `schemes.g.json` key it: `0`, `0.5`, `1`.
+/// The name of a contrast level.
 String _contrastKey(double contrast) => contrast == contrast.truncateToDouble()
     ? contrast.toInt().toString()
     : contrast.toString();
 
-/// Whether [baked] carries its colours at [contrast]: its own level, or one
-/// of [ExpressiveBakedColors.atContrast].
+/// Whether the theme has colours for this [contrast].
 bool expressiveBakedAtContrast(ExpressiveBakedTheme baked, double contrast) =>
     contrast == baked.contrast ||
     baked.colors.atContrast.containsKey(_contrastKey(contrast));
 
-/// md.sys.color.shadow: the neutral palette's tone 0, which is black for
-/// every seed (material-color-utilities' `shadow`; the generator's parity
-/// test holds every baked input to it), and what Compose's shadows paint
-/// with (`DefaultShadowColor`). No theme varies it, so it is not baked.
+/// The colour of shadows, the same in every theme.
 const Color _shadow = Color(0xFF000000);
 
-/// [baked]'s colour roles in [brightness], at the theme's own contrast or,
-/// given [contrast], at that baked level. Throws when the level was not
-/// baked, or when the baked part does not carry exactly the
-/// [ExpressiveColorRole]s.
+/// The colours of a theme in light or dark mode, at its own contrast or at
+/// [contrast].
+///
+/// Throws a [StateError] when the theme has no colours for that contrast, or
+/// when a role is missing.
 ExpressiveColorScheme expressiveResolveColors(
   ExpressiveBakedTheme baked,
   Brightness brightness, {
@@ -86,9 +77,10 @@ ExpressiveColorScheme expressiveResolveColors(
   );
 }
 
-/// [roles], every [ExpressiveColorRole] by name as ARGB, as a scheme with
-/// md.sys.color.shadow. Throws a [StateError] naming [owner] unless
-/// [roles] carries exactly the [ExpressiveColorRole]s.
+/// The colours in [roles].
+///
+/// Throws a [StateError] with the name [owner] when a role is missing or
+/// unknown.
 ExpressiveColorScheme expressiveColorsFromArgb(
   Map<String, int> roles,
   String owner,

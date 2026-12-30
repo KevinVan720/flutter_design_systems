@@ -1,6 +1,4 @@
-/// The host's snackbars: ui_core's [RawToaster] in [ExpressiveHost], each
-/// toast painted as Compose's `SnackbarHost` paints its snackbar.
-/// Internal: the barrel never exports it.
+/// Shows the snack bars of an app.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -11,9 +9,9 @@ import '../components/toast.dart';
 import '../motion.dart';
 import '../internal/tokens/behavior.g.dart';
 
-/// What a snackbar carries to the host beyond its text and its action.
+/// What a snack bar has besides its text and its action.
 class ExpressiveSnackData {
-  /// The parts [showExpressiveSnackBar] was given.
+  /// The values given to [showExpressiveSnackBar].
   const ExpressiveSnackData({
     required this.style,
     required this.withDismissAction,
@@ -21,33 +19,28 @@ class ExpressiveSnackData {
     required this.themes,
   });
 
-  /// The snackbar's component style.
+  /// The style.
   final ExpressiveComponentThemeData? style;
 
-  /// Whether it shows its close button.
+  /// Whether it has a button to close it.
   final bool withDismissAction;
 
-  /// Whether its action stands under a long message.
+  /// Whether the action is below the text.
   final bool actionOnNewLine;
 
-  /// The themes where it was raised, to paint it in.
+  /// The themes of the place that showed it.
   final CapturedThemes themes;
 }
 
-/// Each toaster's snackbars not yet closed, oldest first: the first is the
-/// one showing, or the next to show while the last leaves.
+/// The snack bars that are open or waiting, the oldest first.
 final Expando<List<RawToastController>> expressiveSnackBars =
     Expando<List<RawToastController>>('ExpressiveSnackBar');
 
-/// The toaster [ExpressiveHost] mounts over the app: Compose's
-/// `SnackbarHostState`, one snackbar at a time, in order, at the bottom
-/// centre. The shell's bar and action, a screen's docked footer and the
-/// keyboard keep it clear ([RawToasterKeepClear]). Its presence spring is
-/// the fade's (`ExpressiveSnackbarHostBehavior.opacityMotion`), so a snackbar leaves
-/// its place as its fade ends. Toasts stand in an app: a host with no
-/// direction or media above it (outside `WidgetsApp`) mounts none.
+/// Shows the snack bars of an app, one at a time.
+///
+/// An [ExpressiveHost] has it already.
 class ExpressiveSnackBarHost extends StatelessWidget {
-  /// A toaster over [child].
+  /// Shows messages over [child].
   const ExpressiveSnackBarHost({required this.child, super.key});
 
   /// The app.

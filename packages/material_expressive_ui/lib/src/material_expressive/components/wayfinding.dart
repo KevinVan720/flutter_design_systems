@@ -1,9 +1,4 @@
-/// Wayfinding between pages of one place: breadcrumbs (where a page sits in
-/// a hierarchy) and pagination (which page of a long list is showing).
-///
-/// Material 3 has neither; both are built only from Expressive's own
-/// buttons, the type scale, the spacing scale and the scheme's roles, so
-/// their presses, focus rings and corners are the buttons' own.
+/// Breadcrumbs and pagination.
 library;
 
 import 'dart:math' as math;
@@ -27,26 +22,23 @@ import 'package:ui_core/ui_core.dart';
 
 import '../glyphs.dart';
 
-/// One step of a breadcrumb trail: its [label], what a tap does
-/// ([onPressed]; the current page's step takes none) and an optional
-/// leading [icon].
+/// A step of an [ExpressiveBreadcrumb].
 @immutable
 class ExpressiveBreadcrumbItem {
-  /// A step labelled [label].
+  /// A step with [label].
   const ExpressiveBreadcrumbItem(this.label, {this.onPressed, this.icon});
 
-  /// The step's name: `Orders`.
+  /// The label.
   final Widget label;
 
-  /// Goes to the step's page.
+  /// Called when pressed. The last step can't be pressed.
   final VoidCallback? onPressed;
 
-  /// A glyph before the label (a home glyph on the root), or none.
+  /// An icon before the label; null for none.
   final Widget? icon;
 }
 
-/// The direction-aware chevron between steps (the glyph mirrors itself
-/// right to left).
+/// The arrow between two steps.
 class _Chevron extends StatelessWidget {
   const _Chevron({this.color});
 
@@ -62,23 +54,17 @@ class _Chevron extends StatelessWidget {
   );
 }
 
-/// Breadcrumbs: the path from the root to the current page, each ancestor
-/// an extra-small text button (`labelLarge`, `primary`, its press, focus
-/// ring and corners the button's own) and the current page plain
-/// `labelLarge` in `onSurface`, announced as the current page. A
-/// `chevron_right` in `onSurfaceVariant` stands between steps, mirrored
-/// right to left. Past [maxShown] steps the middle folds into a
-/// `more_horiz` icon button that opens a menu of the folded steps; where
-/// the trail is wider than its space it folds further, down to the root,
-/// the fold and the current page, and only then scrolls, the current page
-/// kept in view. Material 3
-/// has no breadcrumbs (web-first); this is drawn from its buttons.
+/// The path from the first page to the current one, with a button for each
+/// page.
+///
+/// When there are more than [maxShown], or too little room, those in the middle
+/// are in a menu.
 ///
 /// ```dart
 /// ExpressiveBreadcrumb(items: [ExpressiveBreadcrumbItem(const Text('Home'), onPressed: goHome), ExpressiveBreadcrumbItem(const Text('Orders'), onPressed: goOrders), const ExpressiveBreadcrumbItem(Text('#1042'))])
 /// ```
 class ExpressiveBreadcrumb extends StatelessWidget {
-  /// A trail of [items], root first, the current page last.
+  /// A path with [items].
   const ExpressiveBreadcrumb({
     required this.items,
     this.maxShown = 4,
@@ -87,22 +73,20 @@ class ExpressiveBreadcrumb extends StatelessWidget {
     super.key,
   }) : assert(maxShown >= 3);
 
-  /// The steps, root first; the last is the current page.
+  /// The steps, the current page last.
   final List<ExpressiveBreadcrumbItem> items;
 
-  /// How many steps show before the middle folds into a menu (at least 3:
-  /// the root, the fold and the current page).
+  /// The most steps to show, at least 3.
   final int maxShown;
 
-  /// What a screen reader calls the trail; `Breadcrumbs` when null.
+  /// The name for a screen reader; "Breadcrumbs" in the app's language when
+  /// null.
   final String? semanticLabel;
 
-  /// Stateful visual overrides before the breadcrumb theme: the ancestors
-  /// take it as their buttons' style, the current step resolves its text
-  /// (textStyle, foregroundColor) in the selected state, and the chevrons
-  /// draw in its outline.
+  /// Its style, over [ExpressiveThemeData.breadcrumbTheme].
   ///
-  /// Also uses `mouseCursor` and `tapTargetSize`.
+  /// The current page is `WidgetState.selected`, and `outline` is for the
+  /// arrows. Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -309,20 +293,15 @@ class ExpressiveBreadcrumb extends StatelessWidget {
   }
 }
 
-/// Pagination: previous and next standard icon buttons (`chevron_left`,
-/// `chevron_right`, mirrored right to left, disabled at either end) around
-/// the pages — the current one an extra-small tonal button announced as
-/// "Page 3 of 12", the others extra-small text buttons, the first and last
-/// always shown and each run between folded into an ellipsis. Where that
-/// row doesn't fit, "Page 3 of 12" in `bodyMedium` stands between the
-/// arrows instead. Material 3 has no pagination (it scrolls); this is
-/// drawn from its buttons, so every press, focus ring and corner is theirs.
+/// Buttons for the pages of a long list, and for the previous and the next one.
+///
+/// Without room for all pages it leaves some out.
 ///
 /// ```dart
 /// ExpressivePagination(page: page, pageCount: 12, onChanged: (p) => setState(() => page = p))
 /// ```
 class ExpressivePagination extends StatelessWidget {
-  /// Page [page] (1-based) of [pageCount], [onChanged] with the page asked for.
+  /// Buttons for [pageCount] pages.
   const ExpressivePagination({
     required this.page,
     required this.pageCount,
@@ -335,31 +314,29 @@ class ExpressivePagination extends StatelessWidget {
        assert(page >= 1 && page <= pageCount),
        assert(siblings >= 0);
 
-  /// The current page, 1-based.
+  /// The current page, counted from 1.
   final int page;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// Called with the page to go to; the control shows [page] until it
-  /// rebuilds with a new one.
+  /// Called with the page to open.
   final ValueChanged<int> onChanged;
 
-  /// How many pages show on each side of the current one.
+  /// How many pages it shows on each side of the current one.
   final int siblings;
 
-  /// What a screen reader calls the control; `Pagination` when null.
+  /// The name for a screen reader; "Pagination" in the app's language when
+  /// null.
   final String? semanticLabel;
 
-  /// Stateful visual overrides before the pagination theme: the page and
-  /// arrow buttons take it as their style, the current page as it
-  /// resolves in the selected state; the page count its text (textStyle,
-  /// foregroundColor).
+  /// Its style, over [ExpressiveThemeData.paginationTheme].
   ///
-  /// Also uses `mouseCursor` and `tapTargetSize`.
+  /// The current page is `WidgetState.selected`. Also uses `mouseCursor` and
+  /// `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The pages shown, in order; null where a run is folded.
+  /// The pages that are shown; null where some are left out.
   List<int?> get pages {
     final shown = <int>{
       1,
