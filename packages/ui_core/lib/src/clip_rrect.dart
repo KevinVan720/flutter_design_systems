@@ -6,10 +6,9 @@ import 'internal/steady_round.dart';
 
 /// A [ClipRRect] that is faster in a browser, for anything that scrolls or moves.
 ///
-/// Flutter's web engine compiles a shader program for each kind of thing it draws in a
-/// rounded clip, and a second one where the clip lies between two pixels. The page
-/// stops while it compiles. This clip needs only one. On other platforms it is a plain
-/// [ClipRRect].
+/// Where a [ClipRRect] lies between two pixels, a browser draws what is in it with
+/// another shader program than elsewhere, and the page stops while it compiles one.
+/// This clip takes the same program everywhere.
 ///
 /// ```dart
 /// RawClipRRect(
