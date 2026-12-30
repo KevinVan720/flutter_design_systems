@@ -13,13 +13,20 @@ const _day = 40.0;
 
 // A month of days 40 high under a head as high, in a panel that scrolls, with
 // [above] over it.
-Widget _field(RawCalendarController calendar, {double above = 0}) => Align(
-  alignment: Alignment.topLeft,
+Widget _field(
+  RawCalendarController calendar, {
+  double above = 0,
+  AlignmentGeometry alignment = Alignment.topLeft,
+}) => Align(
+  alignment: alignment,
   child: RawPopover(
-    placement: const RawPopoverPlacement(
+    placement: RawPopoverPlacement(
       matchAnchorWidth: false,
       margin: 0,
       gap: 0,
+      fit: alignment == Alignment.topLeft
+          ? RawPopoverFit.scroll
+          : RawPopoverFit.whole,
     ),
     anchorBuilder: (context, anchor) => RawButton(
       onPressed: anchor.toggle,
@@ -67,13 +74,16 @@ void main() {
     RawCalendarController calendar, {
     required double room,
     double above = 0,
+    AlignmentGeometry alignment = Alignment.topLeft,
   }) async {
     addTearDown(calendar.dispose);
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = Size(400, 40 + room);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(harness(_field(calendar, above: above)));
+    await tester.pumpWidget(
+      harness(_field(calendar, above: above, alignment: alignment)),
+    );
     await tester.tap(find.text('Due'));
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, contains('Raw'));
@@ -103,6 +113,22 @@ void main() {
       expect(position.pixels, 0, reason: '$room');
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('so it does over its field, with the window\'s whole height', (
+    tester,
+  ) async {
+    // Neither side of the field holds the first two weeks, the window does.
+    final position = await open(
+      tester,
+      on(12),
+      room: 160,
+      alignment: Alignment.center,
+    );
+    expect(panel(tester).height, 200);
+    expect(position.maxScrollExtent, greaterThan(0));
+    expect(day(tester, 12).bottom, lessThan(panel(tester).bottom));
+    expect(position.pixels, 0);
   });
 
   testWidgets('what stands over the month shows too', (tester) async {

@@ -1052,6 +1052,7 @@ void paintGlossSurface(
       light,
       pale: day && deepen == 0,
       inset: sink > 0.5,
+      isClear: decoration.middle.a == 0,
       pressure: decoration.travel,
     );
   }
@@ -1167,6 +1168,7 @@ void _paintReflection(
   RRect shape,
   double light, {
   bool inset = false,
+  bool isClear = false,
   bool pale = false,
   double pressure = 0,
 }) {
@@ -1180,21 +1182,23 @@ void _paintReflection(
       : rim.top + 0.45 + 1.8 * pressure;
   final band = Rect.fromLTWH(rim.left, top, rim.width, thickness);
   // Glancing light tapers away across the part instead of tracing its edge.
-  final highlight = Path()
-    ..moveTo(band.left, band.center.dy)
-    ..quadraticBezierTo(
-      band.left + rim.width * 0.28,
-      band.top - 0.4,
-      band.left + rim.width * 0.83,
-      band.top + thickness * 0.46,
-    )
-    ..quadraticBezierTo(
-      band.left + rim.width * 0.38,
-      band.bottom + 0.8,
-      band.left,
-      band.bottom,
-    )
-    ..close();
+  final highlight = isClear && !inset && _isDisc(inner)
+      ? _crescent(rim, pressure)
+      : (Path()
+          ..moveTo(band.left, band.center.dy)
+          ..quadraticBezierTo(
+            band.left + rim.width * 0.28,
+            band.top - 0.4,
+            band.left + rim.width * 0.83,
+            band.top + thickness * 0.46,
+          )
+          ..quadraticBezierTo(
+            band.left + rim.width * 0.38,
+            band.bottom + 0.8,
+            band.left,
+            band.bottom,
+          )
+          ..close());
   canvas
     ..save()
     ..clipRRect(inner);
@@ -1231,6 +1235,30 @@ void _paintReflection(
         ),
     )
     ..restore();
+}
+
+// Whether [shape] is a disc, or nearly one.
+bool _isDisc(RRect shape) =>
+    _oneCorner(shape) &&
+    shape.tlRadiusX > shape.shortestSide * 0.45 &&
+    shape.longestSide < shape.shortestSide * 1.2;
+
+// The reflection on a disc with no body of its own, a day under the pointer: it
+// runs along the crown and thins to nothing at both ends. The band of light a
+// wider part has would end where the disc's edge cuts it, with no edge to see.
+Path _crescent(Rect rim, double pressure) {
+  final r = rim.shortestSide / 2 - 0.45;
+  final middle = rim.center.translate(0, 1.8 * pressure);
+  final crown = Rect.fromCircle(center: middle, radius: r);
+  const start = -2.75, sweep = 1.95;
+  return Path()
+    ..addArc(crown, start, sweep)
+    ..arcToPoint(
+      middle + Offset(math.cos(start), math.sin(start)) * r,
+      radius: Radius.circular(r * 1.3),
+      clockwise: false,
+    )
+    ..close();
 }
 
 // Gloss is lit once, from above and the reading start: right to left, what

@@ -205,6 +205,88 @@ void main() {
     await clear(tester);
   });
 
+  testWidgets('without shadows what floats has a line round it', (
+    tester,
+  ) async {
+    // What lies over the page now, each with its line.
+    List<Color?> lines() => [
+      for (final surface in tester.widgetList<HyperSurface>(
+        find.byType(HyperSurface),
+      ))
+        if (surface.face.lift case HyperLift.low || HyperLift.high)
+          surface.face.edge,
+    ];
+
+    late BuildContext page;
+    final parts = <String, (Widget, Future<void> Function())>{
+      'select': (_select(), () => tester.tap(find.text('Open studio'))),
+      'combobox': (_combobox(), () => tester.tap(find.byType(EditableText))),
+      'menu': (
+        HyperMenu(
+          entries: [HyperMenuEntry(label: 'Archive', onPressed: () {})],
+          builder: (context, anchor) =>
+              HyperButton(onPressed: anchor.toggle, child: const Text('More')),
+        ),
+        () => tester.tap(find.byType(HyperButton)),
+      ),
+      'calendar': (
+        HyperDatePicker(
+          labelText: 'Due',
+          value: DateTime(2026, 12, 29),
+          firstDate: DateTime(2026),
+          lastDate: DateTime(2027),
+          onChanged: (_) {},
+        ),
+        () => tester.tap(find.byType(HyperIcon).first),
+      ),
+      'popover': (
+        HyperPopover(
+          builder: (context, anchor) =>
+              HyperButton(onPressed: anchor.toggle, child: const Text('Open')),
+          content: (context, close) => const Text('Filters'),
+        ),
+        () => tester.tap(find.byType(HyperButton)),
+      ),
+      'tooltip': (
+        const HyperTooltip(message: 'Archive', child: Text('More')),
+        () => tester.longPress(find.text('More')),
+      ),
+      'toast': (
+        Builder(
+          builder: (context) {
+            page = context;
+            return const Text('Page');
+          },
+        ),
+        () async => showHyperToast(page, const Text('Saved')),
+      ),
+      'bar of tools': (
+        const HyperToolbar(isFloating: true, children: [Text('Bold')]),
+        () async {},
+      ),
+    };
+    for (final isDark in [false, true]) {
+      final own = isDark ? HyperThemeData.dark() : HyperThemeData.light();
+      final flat = own.copyWith(
+        feel: own.feel.copyWith(lift: 0, glass: HyperGlass.off),
+      );
+      for (final MapEntry(key: name, value: (part, open)) in parts.entries) {
+        await show(tester, theme: flat, part, size: const Size(900, 874));
+        await open();
+        await wait(tester);
+        expect(lines(), isNotEmpty, reason: name);
+        expect(lines(), everyElement(isNotNull), reason: name);
+        await show(tester, theme: own, part, size: const Size(900, 874));
+        await open();
+        await wait(tester);
+        if (!isDark) {
+          expect(lines(), everyElement(isNull), reason: '$name, with shadows');
+        }
+      }
+    }
+    await clear(tester);
+  });
+
   testWidgets('a month is as wide as its field at a desk', (tester) async {
     for (final (field, month) in [
       (308.0, 308.0),

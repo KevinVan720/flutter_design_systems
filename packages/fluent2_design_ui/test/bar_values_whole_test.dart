@@ -58,6 +58,40 @@ void main() {
     expect(tester.getSize(find.byType(Fluent2BarChart)).height, 180);
   });
 
+  testWidgets('a theme with wider spacing leaves the bars their chart', (
+    tester,
+  ) async {
+    final base = Fluent2ThemeData.lapis();
+    for (final factor in [1.0, 1.25, 1.5, 2.0]) {
+      await tester.pumpWidget(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          builder: (context, _) => Fluent2Host(
+            brightness: Brightness.light,
+            light: base.copyWith(
+              spacing: Fluent2SpacingRamp.standard.scaled(factor),
+            ),
+            child: const Center(
+              child: SizedBox(
+                width: 326,
+                child: Fluent2BarChart(
+                  bars: [
+                    Fluent2Bar('April', 42),
+                    Fluent2Bar('May', 31),
+                    Fluent2Bar('June', 57),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'spacing x $factor');
+      expect(tester.getSize(find.byType(Fluent2BarChart)).height, 160);
+    }
+  });
+
   testWidgets('a value just past its column takes a second line too', (
     tester,
   ) async {

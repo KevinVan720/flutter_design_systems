@@ -567,7 +567,10 @@ class Fluent2FieldEditor extends StatelessWidget {
         ),
       )
       ..add(IntProperty('minLines', minLines, defaultValue: null))
-      ..add(IntProperty('maxLines', maxLines, defaultValue: 1));
+      ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
+      ..add(
+        FlagProperty('capCentred', value: capCentred, ifTrue: 'capCentred'),
+      );
   }
 }
 

@@ -387,6 +387,8 @@ class Fluent2BarChart extends StatelessWidget {
     final top = bars.fold<double>(0, (a, b) => math.max(a, b.value));
     final scaler = MediaQuery.textScalerOf(context);
     final line = scaler.scale(t.caption1.fontSize!) * t.caption1.height!;
+    // What stands between the values, the bars and their names.
+    final gaps = math.max(12.0, t.spacing.xs + 1 + t.spacing.sNudge);
     // Lines of one height whatever face draws them, so every bar stands on
     // the same base line.
     final strut = StrutStyle.fromTextStyle(t.caption1, forceStrutHeight: true);
@@ -472,14 +474,14 @@ class Fluent2BarChart extends StatelessWidget {
           p.dispose();
           if (lines == 0) break;
         }
-        if (lines == 2 && box.maxHeight - line * 3 - 12 < 48) lines = 0;
+        if (lines == 2 && box.maxHeight - line * 3 - gaps < 48) lines = 0;
         // Fluent's bars under 16 wide carry no values.
         final bare = bar < 16;
         if (bare) lines = 0;
 
         final room = math.max(
           0.0,
-          box.maxHeight - line * (math.max(1, lines) + 1) - 12,
+          box.maxHeight - line * (math.max(1, lines) + 1) - gaps,
         );
         double tall(int i) => math.max(
           2,
@@ -650,7 +652,7 @@ class Fluent2BarChart extends StatelessWidget {
     }
 
     // Its words and, over them, something of its bars.
-    final least = line * 2 + 12 + 24;
+    final least = line * 2 + gaps + 24;
     return Fluent2ChartTableFrame(
       height: math.max(height, least),
       minHeight: least,

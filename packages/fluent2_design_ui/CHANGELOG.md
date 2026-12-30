@@ -18,6 +18,8 @@
 - In a theme without shadows (`Fluent2Shadows.flat`) what floats over the page has a line round it in light mode: menus,
   lists, calendars, popovers, tooltips, toasts and a chart's card. Nothing showed where it ended. The arrow of a popover
   has the line of its popover.
+- In a theme with wider spacing (`Fluent2SpacingRamp.scaled`) a `Fluent2BarChart` keeps to its height. Its names ran a few
+  pixels out of it.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.1

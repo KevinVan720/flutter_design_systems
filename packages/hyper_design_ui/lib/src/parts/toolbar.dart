@@ -111,6 +111,8 @@ class HyperToolbar extends StatelessWidget {
                     : part.ground == HyperGroundKind.page
                     ? part.colors.card
                     : part.ground.fillColor(part.colors),
+                edge: isFloating ? part.flatEdge : null,
+                edgeWidth: isFloating && part.flatEdge != null ? 1 : 0,
                 material: isFloating ? HyperMaterial.glass : HyperMaterial.card,
                 radius: 100,
                 lift: isFloating ? HyperLift.low : HyperLift.none,

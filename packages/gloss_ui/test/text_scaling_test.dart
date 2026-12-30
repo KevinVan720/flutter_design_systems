@@ -55,9 +55,10 @@ Future<void> _show(
 
 void main() {
   // From 600 wide the calendar opens in its panel; below, in a sheet. Each
-  // scrolls to the last week on a short screen.
+  // scrolls to the last week on a short screen: the panel takes a low window's
+  // whole height before it does.
   for (final (width, height, holder) in const [
-    (640.0, 620.0, 'panel'),
+    (640.0, 300.0, 'panel'),
     (390.0, 480.0, 'sheet'),
   ]) {
     for (final range in [false, true]) {

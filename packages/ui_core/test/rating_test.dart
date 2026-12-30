@@ -366,6 +366,27 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets(
+    'a screen reader\'s step ends the preview of a pointer that rests '
+    'on it',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(harness(const _Host(value: 3)));
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: _on(tester, 1, 0.5));
+      await mouse.moveTo(_on(tester, 1, 0.6));
+      await tester.pump();
+      expect(_items[2]!.fill, 0);
+      final node = semanticsOf(tester, find.bySemanticsLabel('Rating'));
+      semanticsOwner().performAction(node.id, SemanticsAction.increase);
+      await tester.pump();
+      expect(_host.value, 4);
+      expect([for (var i = 0; i < 5; i++) _items[i]!.fill], [1, 1, 1, 1, 0]);
+      handle.dispose();
+    },
+  );
+
   testWidgets('read-only: a value, no stop, no input, not disabled', (
     tester,
   ) async {

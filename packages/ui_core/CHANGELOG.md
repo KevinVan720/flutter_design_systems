@@ -35,8 +35,8 @@
   it as one without. It failed as the caret was drawn.
 - A press on a `RawRating`, a `RawColorArea` or a row of a `RawPicker` takes the focus, as on a `RawRangeSlider`: the
   arrow keys go on from there. They did nothing until Tab had reached it.
-- A key on a `RawRating` shows the rating it gives also while a pointer rests on it. The items stayed as the pointer's
-  preview had them, beside another number.
+- A key on a `RawRating`, or a screen reader's step, shows the rating it gives also while a pointer rests on it. The items
+  stayed as the pointer's preview had them, beside another number.
 - On Flutter 3.47 a screen reader hears a toast that is shown as a whole page closes over the page it is on, and can press
   what it offers. With a dialog, a sheet or a menu it did already.
 - Under a finger one row at most is marked in a list whose highlight follows the pointer, and in a command palette: the row

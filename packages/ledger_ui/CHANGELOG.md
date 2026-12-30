@@ -15,6 +15,8 @@
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 - The example's Parcel, Till and Accountant presets name a font once. Segments and chips of Parcel were drawn in the
   platform's letters.
+- The line round an open list runs past its chosen row and the row under the pointer, in a `LedgerSelect`, a
+  `LedgerCombobox`, a `LedgerMultiSelect`, a `LedgerMentions` and a `LedgerSplitButton`. Beside that row it was gone.
 
 ## 5.8.0
 
