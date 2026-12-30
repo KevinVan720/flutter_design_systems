@@ -1,7 +1,6 @@
 /// A control to set a number on a round scale: [FrostedDialPicker].
 library;
 
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
