@@ -1,22 +1,22 @@
 ## What it stands on
 
-The bare page: a chart lies flat on it, without a tile, a frame or a shadow. Where two shapes meet, the ground itself
-shows between them. Its colour is `CarbonLayer.colorOf(context)`, on a `CarbonCard` too.
+The page: a chart is directly on it, without a card, a frame or a shadow. Where two shapes meet, the background shows
+between them. Its colour is `CarbonLayer.colorOf(context)`, on a `CarbonCard` too.
 
 ## Colours
 
-- Main shape: `carbonSeriesColor(theme.colors, 0)`, a purple, in the dark a lighter one. Only a lone measure on a track,
-  as in `CarbonMeter`, is `theme.colors.interactive`.
+- Main shape: `carbonSeriesColor(theme.colors, 0)`, a purple, in dark mode a lighter one. Only a single value on a
+  track, as in `CarbonMeter`, is `theme.colors.interactive`.
 - A second kind: `carbonSeriesColor(theme.colors, 1)`, and on in this order, up to 13. More or less of one thing: from
   `Color.lerp(theme.colors.layer01, carbonSeriesColor(theme.colors, 0), .23)` up to the full colour.
 - Empty part, on a track, a ring or in a cell: `theme.colors.layerAccent01`.
-- Chosen: it keeps its strength, and the others fall to .3 of theirs. Where shades already speak, it has a frame of 2
-  inside its edge instead, in `theme.colors.textPrimary`.
-- Now: a rule in `theme.colors.layerSelectedInverse`, black in the light and white in the dark.
+- Chosen: it keeps its colour, and the others have .3 of their opacity. Where the shades already mean something, it has a
+  border of 2 inside its edge instead, in `theme.colors.textPrimary`.
+- Now: a line in `theme.colors.layerSelectedInverse`, black in light mode and white in dark mode.
 - Good: `theme.colors.supportSuccess`. Late or low: `theme.colors.supportWarning`. Bad: `theme.colors.supportError`.
-  Each has a word beside it that says so.
+  Each has a text beside it that says so.
 - Grid: `theme.colors.borderSubtle01`. Axis, and the line at a chosen place: `theme.colors.borderStrong01`.
-- Words: `theme.colors.textPrimary` for figures, `theme.colors.textSecondary` for the rest.
+- Text: `theme.colors.textPrimary` for numbers, `theme.colors.textSecondary` for the rest.
 
 ## Line, ends, corners, fill
 
@@ -61,31 +61,31 @@ void squared(Canvas canvas, Offset at, Color color, Color ground) {
 }
 ```
 
-- The grid is a line across at every step. The axis is drawn last and covers the feet of the bars. An area ends at it.
-- A curve has no dots. At the chosen place, or at now, it has an upright line 1 wide from the top to nought, and
+- The grid is a line across at every step. The axis is drawn last, over the lower end of the bars. An area ends at it.
+- A curve has no dots. At the chosen place, or at now, it has a vertical line 1 wide from the top to zero, and
   `squared`.
-- Bars are 16 wide at most, those of one group 4 apart. Nought has no bar.
-- A track is 8 to 16 high. Its parts, and the cells of a plan, are 1 apart, and none is under 3 wide. Now on it: a rule
+- Bars are 16 wide at most, those of one group 4 apart. Zero has no bar.
+- A track is 8 to 16 high. Its pieces, and the cells of a plan, are 1 apart, and none is under 3 wide. Now on it: a line
   2 wide, 4 longer at both ends.
 - One amount is a half ring 16 thick, from the left by way of the top to the right, on a whole one in the empty colour.
   A timer and the hours of a day go all round from the top, as thick. Only the shares of a whole are a broad ring: its
-  hole is .55 of its radius, and 2 are between its parts. Now on a ring: the same rule, across the band.
+  hole is .55 of its radius, and its pieces are 2 apart. Now on a ring: the same line, across the ring.
 
 ## Words
 
 - Label: `theme.textTheme.helperText01.copyWith(color: theme.colors.textSecondary)`.
-- Large figure below it: `theme.textTheme.heading05.tabular`. In a ring the figure stands above its label, which is
+- Large number below it: `theme.textTheme.heading05.tabular`. In a ring the number is above its label, which is
   `theme.textTheme.bodyCompact01.copyWith(color: theme.colors.textSecondary)` there.
 - A scale: `theme.textTheme.helperText01.tabular` in the label's colour. `CarbonSpacing.spacing03` is between all of
   them and the drawing.
-- A legend has a square of 12, then after 6 the word in `theme.colors.textPrimary`, as small as a label.
+- A legend has a square of 12, then after 6 the text in `theme.colors.textPrimary`, as small as a label.
 
 ## Foreign here
 
 - A round corner or a round end. Only the dots of a cloud of points are round, with a radius of 4.
-- A panel or a frame round a chart.
+- A panel or a frame around a chart.
 - A gradient, a shadow, a hatching.
-- A bold figure, a word in capitals.
+- A bold number or a text in capitals.
 - Dots on a curve where nothing is chosen.
 
 ## One, whole

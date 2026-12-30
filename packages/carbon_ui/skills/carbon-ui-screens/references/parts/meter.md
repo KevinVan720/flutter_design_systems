@@ -20,7 +20,7 @@ A meter shows how much of a limited amount is in use.
 - `Widget? valueText`: The measure as text; null: a percentage in the app's localized text.
 - `String? semanticLabel`: What a screen reader hears it named; null: `label`'s text.
 
-`CarbonMeter.parts(…)`: A meter of several `parts`, one after the other on the track, and under it each one's name and value: Carbon Charts' proportional meter. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
+`CarbonMeter.parts(…)`: A bar divided into `parts`, with the name and the value of each below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
 
 Used with it: [`CarbonButton`](button.md).
 

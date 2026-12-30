@@ -4,11 +4,10 @@ import 'package:ui_core/ui_core.dart';
 import '../choices.dart';
 import 'menu.dart';
 
-/// A calendar with ranges to choose by their names, "Last 7 days": in a list
-/// beside its months, or in a row over them where there is no room for it. Not
-/// exported.
+/// A calendar with ranges to choose by name, such as "Last 7 days": in a list
+/// beside the months, or in a row above them when there is no room.
 class CarbonNamedRanges extends StatelessWidget {
-  /// The [ranges] of [calendar], whose [months] months are [width] wide.
+  /// The [ranges] for [calendar].
   const CarbonNamedRanges({
     super.key,
     required this.controller,
@@ -19,7 +18,7 @@ class CarbonNamedRanges extends StatelessWidget {
     required this.calendar,
   });
 
-  /// What the calendar shows and has chosen.
+  /// The controller of the calendar.
   final RawCalendarController controller;
 
   /// The ranges.
@@ -28,7 +27,7 @@ class CarbonNamedRanges extends StatelessWidget {
   /// How many months show.
   final int months;
 
-  /// How wide they are at the least beside the list.
+  /// The least width of the months for the list to be beside them.
   final double width;
 
   /// Called with the range that is pressed.
@@ -37,7 +36,7 @@ class CarbonNamedRanges extends StatelessWidget {
   /// The months.
   final Widget calendar;
 
-  /// The room the list takes beside the months.
+  /// How much room the list takes beside the months.
   static const double room = 208;
 
   static const double _gap = 16;

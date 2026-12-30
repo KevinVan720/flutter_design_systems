@@ -10,10 +10,8 @@ import 'package:ui_core/ui_core.dart';
 import '../layer.dart';
 import '../theme.dart';
 
-/// The cursor [layers] give a pressable part: the first layer's
-/// [RawStyle.mouseCursor] for its state, and where it gives none a hand,
-/// or Carbon's not-allowed sign over a disabled part (`cursor: not-allowed`
-/// on every disabled control).
+/// The mouse cursor of something that can be pressed: the first [RawStyle.mouseCursor] in [layers], otherwise a hand,
+/// or a "not allowed" sign when it is disabled.
 ///
 /// ```dart
 /// RawButton(mouseCursor: carbonCursor([style, theme.cardStyle]), onPressed: open, builder: build)
@@ -27,13 +25,8 @@ MouseCursor? carbonCursor(List<RawStyle?> layers) =>
               : SystemMouseCursors.click),
     );
 
-/// The pointer over a part that is dragged (a slider's track or thumb, a
-/// reorder handle, a divider, a colour area, a wheel), as ui_core's
-/// `RawRangeSlider` has it: Carbon's not-allowed sign when [enabled] is false,
-/// grabbing for the whole drag ([dragging], wherever the pointer goes over
-/// the part), else [idle] (the click cursor over a track, a grab over a
-/// thumb). A style's [RawStyle.mouseCursor] in [layers], resolved for the
-/// disabled and dragged states, stands over all of it.
+/// The mouse cursor of something that is dragged, such as a slider: the first [RawStyle.mouseCursor] in [layers],
+/// otherwise a closed hand while [dragging], a "not allowed" sign when it isn't [enabled], and [idle] for the rest.
 ///
 /// ```dart
 /// MouseRegion(cursor: carbonDragCursor(layers, enabled: on, dragging: held, idle: SystemMouseCursors.click))
@@ -59,11 +52,8 @@ MouseCursor carbonDragCursor(
       : idle;
 }
 
-/// A part's box as [style] sizes it, as Material's `ButtonStyle` does: its
-/// `fixedSize` in each direction it gives (a side it leaves infinite keeps
-/// the part's), else at least its `minimumSize` (else [minWidth] and
-/// [minHeight], the part's own, which yield to a `maximumSize` under them)
-/// and at most its `maximumSize` (else [maxWidth] and [maxHeight]).
+/// The sizes in [style] as constraints. `fixedSize` wins over `minimumSize` and `maximumSize`; where the style has
+/// none, the given sizes count.
 ///
 /// ```dart
 /// ConstrainedBox(constraints: carbonConstraints(RawStyleOf([style], const {}), minHeight: 44), child: row)
@@ -100,8 +90,7 @@ BoxConstraints carbonConstraints(
   ).normalize();
 }
 
-/// [width], a size Carbon gives in rem, grown with the reader's text: what is
-/// the widest a line of words stands at 100 % is no less for them at 200 %.
+/// [width] at the current text size: twice as much when the text is twice as large.
 ///
 /// ```dart
 /// ConstrainedBox(constraints: BoxConstraints(maxWidth: carbonRem(context, 208)), child: words)
@@ -109,9 +98,7 @@ BoxConstraints carbonConstraints(
 double carbonRem(BuildContext context, double width) =>
     width * MediaQuery.textScalerOf(context).scale(16) / 16;
 
-/// [child] sized by [style] ([carbonConstraints] over [minWidth] and
-/// [minHeight], the part's own least); untouched by [style] and with no
-/// least of its own, [child] itself.
+/// [child] within [carbonConstraints].
 ///
 /// ```dart
 /// carbonSized(RawStyleOf([style], states), box, minHeight: 40)
@@ -143,11 +130,8 @@ Widget carbonSized(
         child: child,
       );
 
-/// A drawn surface's size ([own]: a checkbox's box, a switch's track, a
-/// radio's circle, an avatar) as [style] gives it: its `fixedSize` in each
-/// direction it gives, else [own]; at least its `minimumSize` (unless
-/// [least] is false, where the part's row takes it) and at most its
-/// `maximumSize`.
+/// The size of something drawn, such as a checkbox: [own], unless [style] has a `fixedSize`, and within its
+/// `minimumSize` and `maximumSize`. Set [least] to false to leave the `minimumSize` out.
 ///
 /// ```dart
 /// carbonIndicatorSize(RawStyleOf([style], states), const Size.square(22))
@@ -168,9 +152,7 @@ Size carbonIndicatorSize(RawStyleOf style, Size own, {bool least = true}) {
   );
 }
 
-/// [decoration] for what stands [inset] inside it: its radii each less [inset]
-/// (none under zero), so a picture's corners in a framed part run with
-/// the frame's.
+/// [decoration] for something [inset] inside it, with smaller corners that stay concentric.
 CarbonDecoration carbonNested(
   CarbonDecoration decoration,
   double inset,
@@ -192,15 +174,15 @@ CarbonDecoration carbonNested(
   );
 }
 
-/// A clip of [decoration]'s outline ([carbonDecorationOutline]).
+/// Clips to the outline of a [CarbonDecoration].
 class CarbonDecorationClipper extends CustomClipper<Path> {
-  /// A clip of [decoration]'s outline, read in [direction].
+  /// Clips to the outline of [decoration].
   const CarbonDecorationClipper(this.decoration, this.direction);
 
-  /// The text colour whose outline is the clip.
+  /// What it takes the outline from.
   final CarbonDecoration decoration;
 
-  /// Which way the radii read.
+  /// The reading direction, for corners at the start and end.
   final TextDirection direction;
 
   @override
@@ -212,9 +194,8 @@ class CarbonDecorationClipper extends CustomClipper<Path> {
       old.decoration != decoration || old.direction != direction;
 }
 
-/// [child], a control's surface, in a target at least the minimum touch target, which
-/// [RawStyle.tapTargetSize] may raise (never lower); with no target size
-/// given and a surface [style] leaves unsized, [child] itself.
+/// [child] with room around it for a finger, from the [RawTapTargets] at this place. [RawStyle.tapTargetSize] can only
+/// make it larger.
 ///
 /// ```dart
 /// carbonTarget(RawStyleOf([style], states), box)
@@ -243,7 +224,7 @@ Widget carbonTarget(RawStyleOf style, Widget child, {bool always = false}) {
   );
 }
 
-/// Whether [style] shapes its part: a shape, a radius or corners of its own.
+/// Whether [style] has a shape, a border radius or corners.
 ///
 /// ```dart
 /// carbonShaped(RawStyleOf([style, theme.cardStyle], const {}))
@@ -251,19 +232,14 @@ Widget carbonTarget(RawStyleOf style, Widget child, {bool always = false}) {
 bool carbonShaped(RawStyleOf style) =>
     style.shape != null || style.borderRadius != null || style.corners != null;
 
-/// The states a part keeps its own line's colour in, whatever a style gives
-/// every state: wrong and off.
+/// The states whose line colour a style only replaces when it names them.
 const Set<WidgetState> _ownLineStates = {
   WidgetState.error,
   WidgetState.disabled,
 };
 
-/// The colour of a part's line as [style] gives it over [own], the part's
-/// own for its states: [RawStyle.side]'s colour, else [RawStyle.sideColor], else
-/// [own]. Wrong ([WidgetState.error]) or off ([WidgetState.disabled]), the
-/// part keeps [own] (the danger text colour, the faint line) on the side's width and
-/// shape, unless the style gives that state a colour of its own (a value
-/// that changes with it). A side of [BorderStyle.none] is the caller's.
+/// The colour of a line: from [style], or [own] when it has none. With an error or when disabled it stays [own], unless
+/// the style has a colour for that state.
 ///
 /// ```dart
 /// carbonLineColor(RawStyleOf([style], {WidgetState.error}), c.supportError)
@@ -279,14 +255,8 @@ Color? carbonLineColor(RawStyleOf style, Color? own) {
   return own;
 }
 
-/// [own], a part's text colour, as [style] gives it: its fill
-/// ([RawStyle.backgroundColor]), its line (the colour of [RawStyle.side], else
-/// [RawStyle.sideColor], as [carbonLineColor] reads them, so a wrong or an off
-/// part keeps its own colour; the side's width its weight, a side of
-/// [BorderStyle.none] no line), its outline ([RawStyle.shape]; else
-/// [RawStyle.borderRadius]; else [RawStyle.corners] over
-/// [corners], the part's own steps, through the theme's scale at [size])
-/// and its [RawStyle.shadows].
+/// [own] with what [style] sets: background, border, shape and shadows. [corners] and [size] are the component's own,
+/// for the theme's scale.
 ///
 /// ```dart
 /// carbonStyledDecoration(theme, layered, CarbonDecoration(fill: c.layer02, edge: c.borderStrong01), corners: const RawCorners.all(RawCorner.medium))
@@ -332,11 +302,7 @@ CarbonDecoration carbonStyledDecoration(
   );
 }
 
-/// [own] with only [style]'s outline and shadows: [RawStyle.shape], else
-/// [RawStyle.borderRadius], else [RawStyle.corners] over [corners] at
-/// [size]; and [RawStyle.shadows]. Its fill and its line stay [own]'s: for
-/// a mark inside a part whose fill and line the same style gives the part
-/// (the rule over a bar's current place).
+/// [own] with only the shape and the shadows of [style], and not its background and border.
 CarbonDecoration carbonOutline(
   CarbonThemeData theme,
   RawStyleOf style,
@@ -364,10 +330,7 @@ CarbonDecoration carbonOutline(
   );
 }
 
-/// [child] in the text and glyphs [style] gives over the part's own:
-/// [text] merged with [RawStyle.textStyle], coloured [RawStyle.foregroundColor]
-/// (else [foreground]); glyphs [RawStyle.iconSize] (else [iconSize]) in
-/// [RawStyle.iconColor] (else the text's colour, else [iconColor]).
+/// Gives [child] the text style, the icon size and the colours of [style], or the given ones where it has none.
 ///
 /// ```dart
 /// carbonContent(layered, text: theme.textTheme.body01, foreground: c.textPrimary, iconSize: 18, child: row)
@@ -407,9 +370,7 @@ Widget carbonContent(
   );
 }
 
-/// [child] with [style]'s layers: [RawStyle.backgroundBuilder] under it and
-/// [RawStyle.foregroundBuilder] over it, for [states]; with neither,
-/// [child] itself.
+/// [child] with the [RawStyle.backgroundBuilder] and [RawStyle.foregroundBuilder] of [style].
 ///
 /// ```dart
 /// carbonLayers(layered, states, box)
@@ -436,8 +397,7 @@ Widget carbonLayers(RawStyleOf style, Set<WidgetState> states, Widget child) {
   );
 }
 
-/// [child] placed by [RawStyle.alignment] in its part's box; with none,
-/// [child] itself.
+/// [child] aligned by [RawStyle.alignment]; unchanged without one.
 ///
 /// ```dart
 /// carbonAligned(layered, label)
@@ -449,8 +409,7 @@ Widget carbonAligned(RawStyleOf style, Widget child) {
       : Align(alignment: at, widthFactor: 1, heightFactor: 1, child: child);
 }
 
-/// The spring [style]'s [RawStyle.motion] runs a part's change on, or null
-/// for the theme's.
+/// The [RawStyle.motion] of [style] as a spring; null without one.
 ///
 /// ```dart
 /// CarbonFrame(decoration: decoration, spring: carbonSpring(layered), child: label)
@@ -460,7 +419,7 @@ Widget carbonAligned(RawStyleOf style, Widget child) {
   return motion == null ? null : CarbonMotion.springOf(motion);
 }
 
-/// [own] padding, or [RawStyle.padding] when [style] gives it.
+/// The padding of [style], or [own] without one.
 ///
 /// ```dart
 /// Padding(padding: carbonPadding(layered, context, const EdgeInsets.all(16)), child: body)
@@ -471,9 +430,8 @@ EdgeInsetsGeometry carbonPadding(
   EdgeInsetsGeometry own,
 ) => style.padding(Directionality.maybeOf(context) ?? TextDirection.ltr) ?? own;
 
-/// How tall a control [height] tall stands at the reader's text size: every
-/// control grows by the body line, so a field, a select and a button side by
-/// side stay one height and large text stays clear of their edges.
+/// The height of a control at the current text size, [height] at the normal one. A button and a field side by side stay
+/// equally high.
 double carbonGrownHeight(BuildContext context, double height) =>
     RawControlBox.grownHeight(
       context,

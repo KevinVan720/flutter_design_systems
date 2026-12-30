@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showCarbonActionSheet<T>(…)` gives `Future<T?>`: Shows an action sheet: a sheet from the screen's foot with its `title` , its `message`, a key for each action and Cancel under a rule.
+`showCarbonActionSheet<T>(…)` gives `Future<T?>`: Shows a few actions to choose from at the bottom of the screen, with a "Cancel" button.
 
 - `required BuildContext context`: The context the sheet opens over.
 - `required List<CarbonSheetAction<T>> actions`: The choices, in reading order: each a `CarbonSheetAction` with its label, value and icon, a destructive one in the error colour.
@@ -25,10 +25,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `CarbonSheetAction<T>(…)`
 
-- `required String label`: Its text.
-- `required T value`: What choosing it gives back.
-- `Widget? icon`: Its glyph, before the text (an `Icon` is redrawn with square caps).
-- `bool isDestructiveAction = false`: Whether it destroys something: its key in the danger text colour.
+- `required String label`: Its label.
+- `required T value`: What `showCarbonActionSheet` returns when it is chosen.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 - `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`CarbonButton`](button.md).

@@ -1,6 +1,6 @@
-/// Helpers for customizing components copied from `carbon_ui`.
+/// Carbon's own helpers, for a component you copied out of `carbon_ui` to change.
 ///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// Import it in the copied file; it exports `carbon_ui.dart` too.
 ///
 /// ```dart
 /// import 'package:carbon_ui/carbon_parts.dart';

@@ -20,10 +20,10 @@ A timeline lists events in the order they happened.
 `CarbonTimelineEntry(…)`
 
 - `required String title`: What happened.
-- `String? time`: When, as the app writes it.
-- `String? body`: More words under it.
-- `bool done = true`: Whether it has happened: a filled square; to come, a hollow one.
-- `Widget? mark`: A mark of your own on the line in the square's place, such as a `CarbonWorkMark`; null: the square, by `done`.
+- `String? time`: When it happened, as a text.
+- `String? body`: A second text below the title.
+- `bool done = true`: Whether it has happened: its square is filled.
+- `Widget? mark`: Something in place of the square, such as a `CarbonWorkMark`.
 
 Used with it: [`CarbonButton`](button.md).
 

@@ -4,32 +4,32 @@
 
 ## `CarbonTextTheme`: `theme.textTheme.bodyCompact01`
 
-- `label01`: A field's label, a tag's words, a caption (12/16). (`label-01`)
-- `label02`: A larger label (14/18). (`label-02`)
-- `helperText01`: Help under a field (12/16). (`helper-text-01`)
-- `helperText02`: Larger help (14/18). (`helper-text-02`)
-- `legal01`: Legal words (12/16). (`legal-01`)
-- `legal02`: Larger legal words (14/18). (`legal-02`)
-- `bodyCompact01`: A key's, a tab's, a menu row's or a field's words: one line (14/18). (`body-compact-01`)
-- `bodyCompact02`: One line at 16 (16/22). (`body-compact-02`)
-- `body01`: Words to read (14/20). (`body-01`)
-- `body02`: Words to read at 16 (16/24). (`body-02`)
-- `code01`: Code, in Plex Mono (12/16). (`code-01`)
-- `code02`: Code at 14, in Plex Mono (14/20). (`code-02`)
-- `headingCompact01`: A heading on one line: a tile's or a section's name (14/18, semibold). (`heading-compact-01`)
-- `headingCompact02`: A heading on one line at 16 (16/22, semibold). (`heading-compact-02`)
-- `heading01`: A small heading (14/20, semibold). (`heading-01`)
-- `heading02`: A heading (16/24, semibold). (`heading-02`)
-- `heading03`: A modal's, a card's or a top bar's name (20/28). (`heading-03`)
-- `heading04`: A page's name (28/36). (`heading-04`)
-- `heading05`: A large page name (32/40). (`heading-05`)
-- `heading06`: A display line (42/50, light). (`heading-06`)
-- `heading07`: The largest display line (54/64, light). (`heading-07`)
-- `typeface`: The surface every style but code is set in: its family, fallbacks and cap height.
-- `monoTypeface`: The surface code is set in.
-- `textCapHeightFactor`: The surface's capitals over its size, for `RawCapCenter`: its cap height, else IBM Plex Sans's.
-- `typefaces`: The surfaces `CarbonTheme` lists in its `RawTypefaceScope`, so a label centres by the capitals Carbon measured.
-- `touch`: This scale at a phone's reading size: `bodyCompact01`, `body01`, `headingCompact01` and `heading01` at their 16 px steps (`bodyCompact02`, `body02`, `headingCompact02`, `heading02`); the rest as they are.
+- `label01`: The label of a field, a tag or a caption: size 12.
+- `label02`: A larger label: size 14.
+- `helperText01`: The help text below a field: size 12.
+- `helperText02`: A larger help text: size 14.
+- `legal01`: Legal text: size 12.
+- `legal02`: Larger legal text: size 14.
+- `bodyCompact01`: A button, a tab, a menu item or a field, on one line: size 14.
+- `bodyCompact02`: The same on one line, in size 16.
+- `body01`: Text to read: size 14.
+- `body02`: Text to read in size 16.
+- `code01`: Code, in IBM Plex Mono: size 12.
+- `code02`: Larger code: size 14.
+- `headingCompact01`: The heading of a card or a section, on one line: size 14, semibold.
+- `headingCompact02`: The same on one line, in size 16.
+- `heading01`: A small heading: size 14, semibold.
+- `heading02`: A heading: size 16, semibold.
+- `heading03`: The title of a dialog or a sheet: size 20.
+- `heading04`: The title of a page: size 28.
+- `heading05`: A large title: size 32.
+- `heading06`: A very large, light title: size 42.
+- `heading07`: The largest title, light: size 54.
+- `typeface`: The font of all styles except code.
+- `monoTypeface`: The font of code.
+- `textCapHeightFactor`: The height of a capital letter as a share of the font size, for `RawCapCenter`.
+- `typefaces`: Both fonts, for a `RawTypefaceScope`.
+- `touch`: The text styles of a phone: `bodyCompact01`, `body01`, `headingCompact01` and `heading01` in size 16.
 
 ## `CarbonColors`: `theme.colors.textSecondary`
 
@@ -37,43 +37,43 @@
 
 ## `CarbonSpacing`: `CarbonSpacing.spacing05`
 
-- `spacing01`: 2 (`spacing-01`).
-- `spacing02`: 4 (`spacing-02`).
-- `spacing03`: 8 (`spacing-03`).
-- `spacing04`: 12 (`spacing-04`).
-- `spacing05`: 16 (`spacing-05`).
-- `spacing06`: 24 (`spacing-06`).
-- `spacing07`: 32 (`spacing-07`).
-- `spacing08`: 40 (`spacing-08`).
-- `spacing09`: 48 (`spacing-09`).
-- `spacing10`: 64 (`spacing-10`).
-- `spacing11`: 80 (`spacing-11`).
-- `spacing12`: 96 (`spacing-12`).
-- `spacing13`: 160 (`spacing-13`).
-- `pageMargin(width)`: A page's margin for a window `width` wide: 16 below Carbon's `md` breakpoint (672), 32 from it.
+- `spacing01`: 2; Carbon's `spacing-01`.
+- `spacing02`: 4; Carbon's `spacing-02`.
+- `spacing03`: 8; Carbon's `spacing-03`.
+- `spacing04`: 12; Carbon's `spacing-04`.
+- `spacing05`: 16; Carbon's `spacing-05`.
+- `spacing06`: 24; Carbon's `spacing-06`.
+- `spacing07`: 32; Carbon's `spacing-07`.
+- `spacing08`: 40; Carbon's `spacing-08`.
+- `spacing09`: 48; Carbon's `spacing-09`.
+- `spacing10`: 64; Carbon's `spacing-10`.
+- `spacing11`: 80; Carbon's `spacing-11`.
+- `spacing12`: 96; Carbon's `spacing-12`.
+- `spacing13`: 160; Carbon's `spacing-13`.
+- `pageMargin(width)`: The space beside a page's content in a window of `width`: 16, and 32 from 672.
 
 ## `CarbonTone`: `CarbonTone.success`
 
 - `neutral`: A plain fact.
 - `info`: Something to know.
-- `success`: Done, well.
-- `warning`: Needs a look.
-- `danger`: Wrong, or lost.
+- `success`: Something went well.
+- `warning`: Something needs attention.
+- `danger`: Something is wrong.
 
 ## `CarbonTagType`: `CarbonTagType.blue`
 
-- `red`: `red`: errors, critical or urgent things.
-- `magenta`: `magenta`.
-- `purple`: `purple`: special status, priority.
-- `blue`: `blue`: information.
-- `cyan`: `cyan`.
-- `teal`: `teal`.
-- `green`: `green`: success, approved, active.
-- `gray`: `gray`: Carbon's default; neutral.
-- `coolGray`: `cool-gray`.
-- `warmGray`: `warm-gray`.
-- `highContrast`: `high-contrast`: `background-inverse` with `text-inverse`.
-- `outline`: `outline`: the page's background ringed in `background-inverse`.
+- `red`: Red, such as for errors.
+- `magenta`: Magenta.
+- `purple`: Purple, such as for a priority.
+- `blue`: Blue, such as for information.
+- `cyan`: Cyan.
+- `teal`: Teal.
+- `green`: Green, such as for something approved.
+- `gray`: Grey, for something neutral.
+- `coolGray`: A cool grey.
+- `warmGray`: A warm grey.
+- `highContrast`: Dark in light mode, and light in dark mode.
+- `outline`: The colour of the page, with a border.
 
 ## `CarbonIcons`: `CarbonIcon(CarbonIcons.add)`
 

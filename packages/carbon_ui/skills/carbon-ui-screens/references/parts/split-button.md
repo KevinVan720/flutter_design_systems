@@ -20,7 +20,7 @@ A split button joins an action with a menu of its variants.
 - `String? semanticLabel`: The main action's name to a screen reader; null: `label`'s text.
 - `CarbonStyle? menuStyle`: Overrides for the menu it opens, over `CarbonThemeData.menuStyle`, as `CarbonMenu.style` reads them.
 
-`CarbonSplitButton.primary(…)`: The screen's main action, filled with the text colour.
+`CarbonSplitButton.primary(…)`: A primary button with `actions` in its menu, for the main action on a screen.
 
 ## Choose how to save
 

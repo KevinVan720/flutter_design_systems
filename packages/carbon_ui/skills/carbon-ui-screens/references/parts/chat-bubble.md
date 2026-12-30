@@ -16,7 +16,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - `required RawChatSide side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
 - `required String text`: The words.
-- `Widget? child`: What the bubble shows in place of `text` (a picture, a link's card); `text` is still what a screen reader hears.
+- `Widget? child`: Shown in place of `text`, such as a picture.
 - `RawChatRunPosition position = RawChatRunPosition.single`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
 - `String? sender`: Who sent an incoming message, over the first of a run.
 - `DateTime? time`: When it was sent, under the last of a run, in the reader's clock.
@@ -27,12 +27,12 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `CarbonMenuItem(…)`
 
-- `required String label`: Its text.
-- `required VoidCallback? onPressed`: What it does; null shows it off.
-- `Widget? icon`: Its glyph, before the text.
-- `bool? checked`: Whether it is the choice in force: a checkmark at its start, where every row of a menu with choices keeps a column for it, and a screen reader says so.
-- `String? shortcut`: Its keys, as the reader's keyboard writes them (⌘D), after the text.
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger text colour.
+- `required String label`: Its label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
+- `bool? checked`: Whether it has a checkmark, for a menu of choices; null for an item that isn't a choice.
+- `String? shortcut`: Its keyboard shortcut as a text, such as "⌘D".
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red under the mouse.
 
 Used with it: [`CarbonButton`](button.md), [`CarbonContextMenu`](over-the-page.md), [`CarbonIconButton`](icon-button.md).
 

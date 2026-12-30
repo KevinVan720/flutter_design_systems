@@ -1,6 +1,4 @@
-/// Carbon's text input (`TextInput`, `PasswordInput`, `TextArea`) and its
-/// form item: the label over the field in `label-01`, 8 above it; help or
-/// an error under it in `helper-text-01`, 4 below it.
+/// A text field, and the label and texts around any field.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,12 +17,8 @@ import 'theme.dart';
 import 'parts/field_text.dart';
 import 'text_selection.dart';
 
-/// Carbon's form item round any control, as [CarbonTextField] stands: the
-/// label over it (`label-01` in `text-secondary`, 8 above), help under it
-/// (`helper-text-01` in `text-helper`, 4 below) or what is wrong
-/// (`helper-text-01` in `text-error`). Each control shows its own focus.
-/// Built on ui_core's `RawInputDecorator`: one control takes the label as
-/// its name and the error and help as its hint.
+/// A label above any control, with a help or error text under it, as a
+/// [CarbonTextField] has them. A screen reader reads them with the control.
 ///
 /// ```dart
 /// CarbonField(labelText: 'Shelf', child: CarbonSelect(items: shelves, value: shelf, onChanged: setShelf))
@@ -32,7 +26,7 @@ import 'text_selection.dart';
 ///
 /// {@category Forms}
 class CarbonField extends StatelessWidget {
-  /// [child] with its label, help and error.
+  /// [child] with its label and texts.
   const CarbonField({
     super.key,
     required this.child,
@@ -52,43 +46,44 @@ class CarbonField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// Words at the end of the label row, in the label's type: Carbon's
-  /// character counter (`.cds--text-area__label-counter`, "12/100"). Drawn
-  /// only; the control says its own length to a screen reader.
+  /// A text at the end of the label's line, such as "12/100". A screen reader
+  /// doesn't read it.
   final Widget? counter;
 
-  /// What the control is: set over it in the small label type, and its
-  /// name to a screen reader.
+  /// The label above it.
   final String? labelText;
 
-  /// What the control is, drawn over it in place of [labelText] (a [Text]
-  /// takes the label hand); a screen reader hears [labelText], else its
-  /// words.
+  /// The label above it, in place of [labelText]. A screen reader reads
+  /// [labelText], or the text in it when that is null.
   final Widget? label;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// The help text under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it; an empty string marks it wrong without words.
+  /// The error text under it. An empty one marks the control as wrong without a
+  /// text.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// Whether an answer is required: said to a screen reader, and marked.
+  /// Whether an answer is needed: it shows an asterisk after the label. Your
+  /// app checks the answer.
   final bool required;
 
-  /// Whether the control takes input: its label fades when not.
+  /// Whether the label and texts look enabled. Disable the control itself too.
+  /// When false, no error shows.
   final bool enabled;
 
-  /// The control's focus node, so a tap on the label focuses it.
+  /// The focus node of the control, so that pressing the label moves the focus
+  /// there.
   final FocusNode? focusNode;
 
-  /// Whether the control is one node that takes the label as its name.
+  /// Whether a screen reader reads the label and the control as one. Set it to
+  /// false for a control with several elements, such as a date field.
   final bool? mergeSemantics;
 
   // What is wrong in words: [errorText], else [error]'s ('' when it says
@@ -188,15 +183,10 @@ class CarbonField extends StatelessWidget {
   }
 }
 
-/// Carbon's text input: the layer's `field` with a `border-strong` foot,
-/// Carbon's `lg` (48) on a phone and `md` (40) at a desk, words in
-/// `body-compact-01` 16 in from each side, its [labelText] over it and a
-/// [helperText] or an [errorText] under it. Focus draws Carbon's 2 px
-/// `focus` border; an error draws it in `support-error` with Carbon's
-/// `warning--filled` icon 16 from the end. An empty field's [hintText]
-/// shows in `text-placeholder`; word it as an example ("e.g. The Salt
-/// Orchard"). Read-only, the field is clear with a `border-subtle` foot. With a [validator] it checks itself in a
-/// `RawForm`, as `TextFormField` does.
+/// A text field with a label above it and a help or error text under it.
+///
+/// In a `RawForm` give it a [validator]. For a longer text set [maxLines]; for
+/// passwords, search and numbers there are fields of their own.
 ///
 /// ```dart
 /// CarbonTextField(labelText: 'Title', controller: title, onChanged: rename)
@@ -241,7 +231,7 @@ class CarbonTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -250,17 +240,15 @@ class CarbonTextField extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// The label above it, in place of [labelText].
   final Widget? label;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// How the text could go on, given whole, from its first letter. What it adds
+  /// shows paler after the cursor; Tab takes it, Escape hides it, and on a
+  /// phone there is a button. Null for none.
   final String? suggestion;
 
   /// Shown while it is empty, in place of [hintText].
@@ -269,90 +257,84 @@ class CarbonTextField extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// The help text under it, in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// A glyph at the field's start (a search field's).
+  /// Something at the start, such as an icon.
   final Widget? leading;
 
-  /// A glyph or a short word at the field's end, 16 in; a
-  /// [CarbonIconButton] stands flush at the end, as Carbon's password toggle.
+  /// Something at the end: an icon, a short text or a [CarbonIconButton].
   final Widget? trailing;
 
-  /// Called as the text changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader submits.
+  /// Called when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Checks the text in a `RawForm`; the error it returns shows under the
-  /// field.
+  /// Checks the text in a `RawForm`: it returns the error text, or null when
+  /// all is well.
   final FormFieldValidator<String>? validator;
 
-  /// Called with the text when the form saves.
+  /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When the [validator] runs by itself.
+  /// When the [validator] runs by itself; null leaves it to the form.
   final AutovalidateMode? autovalidateMode;
 
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The keyboard's action button.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalises.
+  /// How text is capitalised while typing.
   final TextCapitalization textCapitalization;
 
-  /// Whether the text is hidden (a password).
+  /// Whether the text is hidden, as a password is.
   final bool obscureText;
 
-  /// What autofill may offer.
+  /// What autofill can offer.
   final Iterable<String>? autofillHints;
 
-  /// Rules for what may be entered.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the text can be read and selected but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The most lines the field grows to; null for no limit.
+  /// The most lines it grows to before it scrolls; null for no limit.
   final int? maxLines;
 
   /// The fewest lines it shows.
   final int? minLines;
 
-  /// The most characters it takes (as [TextField.maxLength]): given, the
-  /// field takes no more and Carbon's counter ("12/100") stands at the end
-  /// of its label row; a screen reader hears the count from the field.
+  /// The most characters it takes; the label's line then shows a count, such as
+  /// "12/100". Null for no limit.
   final int? maxLength;
 
-  /// Overrides, over [CarbonThemeData.textFieldStyle], for its state
-  /// (disabled, focused, hovered, error): the plane inside
-  /// ([RawStyle.backgroundColor]) and its overlay ([RawStyle.overlayColor]), the line
-  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius], or [RawStyle.corners], one step per corner),
-  /// [RawStyle.shadows], the text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the glyphs at its ends ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the space round the text ([RawStyle.padding]),
-  /// its size ([RawStyle.minimumSize] its height), its cursor, the spring
-  /// its line moves on and the layers under and over it.
+  /// Its style, over [CarbonThemeData.textFieldStyle]. `side` and `sideColor`
+  /// are its border, `iconColor` and `iconSize` are for [leading] and
+  /// [trailing]. A field with an error keeps its red border unless the style
+  /// has one for [WidgetState.error].
+  ///
+  /// Also uses `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override

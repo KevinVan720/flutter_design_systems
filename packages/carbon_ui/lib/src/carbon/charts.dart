@@ -1,8 +1,4 @@
-/// Carbon's charts: line, area, bar, pie and a sparkline, in straight
-/// lines on a hairline grid, each series in its colour from Carbon's
-/// categorical palette (the light or the dark sequence). Hover, a
-/// finger's scrub or the arrow keys pick a point and a small sheet reads
-/// it; a screen reader hears the chart's name, its summary and each point.
+/// Charts: line, area, bar and pie, and a small line for a row.
 library;
 
 import 'dart:math' as math;
@@ -20,22 +16,22 @@ import 'layer.dart';
 import 'parts/words.dart';
 import 'theme.dart';
 
-/// A chart's series: its name and points.
+/// A series of a chart: a name and its points.
 ///
 /// {@category Charts}
 typedef CarbonChartSeries = RawChartSeries;
 
-/// A point of a [CarbonChartSeries]; a null y is a gap.
+/// A point of a [CarbonChartSeries]. Without a y, it is a gap in the line.
 ///
 /// {@category Charts}
 typedef CarbonChartPoint = RawChartPoint;
 
-/// How a chart's x axis reads its points.
+/// What the x of a chart's points is: a number, a time or the index of a category.
 ///
 /// {@category Charts}
 typedef CarbonChartXAxis = RawChartXAxis;
 
-/// A picked point: its series and index.
+/// A point that is picked: the index of its series and its index there.
 ///
 /// {@category Charts}
 typedef CarbonChartPointRef = RawChartPointRef;
@@ -108,8 +104,7 @@ void _text(
   painter.dispose();
 }
 
-/// The point the keys are on: the pick, or before their first arrow the
-/// first point; null when neither.
+/// The picked point; when none is and the chart has the focus, the first one.
 RawChartPointRef? _keysAt(RawChartDetails d) =>
     d.active ??
     (d.states.contains(WidgetState.focused) &&
@@ -118,7 +113,7 @@ RawChartPointRef? _keysAt(RawChartDetails d) =>
         ? const RawChartPointRef(0, 0)
         : null);
 
-/// Carbon's focus, a 2 px line of the focus colour inside [r].
+/// Draws the focus border inside [r].
 void _focusBox(Canvas canvas, Rect r, Color focus) => canvas.drawRect(
   r.deflate(1),
   Paint()
@@ -755,10 +750,9 @@ Color? _axisInk(RawStyleOf style) => style.side?.style == BorderStyle.none
     ? const Color(0x00000000)
     : style.side?.color ?? style.sideColor;
 
-/// A line chart: each series a straight 2 px line in the accent or one of
-/// the theme's tones over a hairline grid. A picked x gets a hairline down
-/// it, a square marker on each series and a small sheet reading them; a legend
-/// names the series when there are two or more.
+/// A line chart, such as pages per day. More than one series gets a legend; from the seventh on the colours repeat.
+///
+/// Moving the mouse or a finger over it, or the arrow keys, shows the values at one x.
 ///
 /// ```dart
 /// CarbonLineChart(semanticLabel: 'Pages a day', series: const [CarbonChartSeries(label: 'Pages', points: [CarbonChartPoint(0, 12), CarbonChartPoint(1, 30)])])
@@ -766,7 +760,7 @@ Color? _axisInk(RawStyleOf style) => style.side?.style == BorderStyle.none
 ///
 /// {@category Charts}
 class CarbonLineChart extends StatelessWidget {
-  /// A line chart of [series].
+  /// A line for each of the [series].
   const CarbonLineChart({
     super.key,
     required this.series,
@@ -790,54 +784,42 @@ class CarbonLineChart extends StatelessWidget {
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.chartStyle]: the plane behind it
-  /// ([RawStyle.backgroundColor]), the axis line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), the text on the axes and in the legend
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the first series' text colour
-  /// ([RawStyle.iconColor]; the others the theme's tones), the overlay behind
-  /// a bar chart's picked category ([RawStyle.overlayColor], hovered), the space
-  /// round the plot ([RawStyle.padding]), its size and the spring a pick
-  /// moves on ([RawStyle.motion]). The sheet that reads a pick takes
-  /// [CarbonThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
-  /// and `shadows` don't apply: a chart lies flat on the page.
+  /// Its style, over [CarbonThemeData.chartStyle]: `side` and `sideColor` are the line of the x axis, `foregroundColor`
+  /// and `textStyle` the texts, `iconColor` the first series, `padding` the room around the lines.
   ///
-  /// Doesn't use `overlay`, `iconSize`, `mouseCursor`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `shape`, `borderRadius`, `corners`, `iconSize`, `shadows` and `overlayColor`. Also uses `motion`.
   final CarbonStyle? style;
 
-  /// How x reads.
+  /// What the x of the points is.
   final CarbonChartXAxis xAxis;
 
-  /// The categories' names, with [RawChartXAxis.band].
+  /// The names of the categories, for [RawChartXAxis.band].
   final List<String>? categories;
 
-  /// An x value in words.
+  /// The text of an x value; null writes it as [xAxis] says.
   final String Function(double x)? formatX;
 
-  /// A y value in words.
+  /// The text of a y value; null writes the plain number.
   final String Function(double y)? formatY;
 
-  /// Whether the y axis starts at 0.
+  /// Whether the y axis starts at zero; otherwise it fits the values.
   final bool yIncludesZero;
 
-  /// Its height.
+  /// The height of the chart with its labels, but without the legend.
   final double height;
 
-  /// What it shows, in a sentence, for a screen reader.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// Called as a point is picked (null when none is).
+  /// Called with the point that is picked, or with null when none is.
   final ValueChanged<CarbonChartPointRef?>? onActivePointChanged;
 
   bool get _filled => false;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a button under the chart shows its values as a table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -885,8 +867,7 @@ class CarbonLineChart extends StatelessWidget {
   }
 }
 
-/// An area chart: a [CarbonLineChart] with the space under each line
-/// filled with a tint of its colour, from a zero base.
+/// A [CarbonLineChart] with a light tint under each line, for an amount. Its scale starts at zero.
 ///
 /// ```dart
 /// CarbonAreaChart(semanticLabel: 'Minutes read', series: const [CarbonChartSeries(label: 'Minutes', points: [CarbonChartPoint(0, 20), CarbonChartPoint(1, 35)])])
@@ -894,7 +875,7 @@ class CarbonLineChart extends StatelessWidget {
 ///
 /// {@category Charts}
 class CarbonAreaChart extends CarbonLineChart {
-  /// An area chart of [series].
+  /// An area for each of the [series].
   const CarbonAreaChart({
     super.key,
     required super.series,
@@ -915,8 +896,10 @@ class CarbonAreaChart extends CarbonLineChart {
   bool get _filled => true;
 }
 
-/// A bar chart: a square-cornered bar for each value, a series' bars side
-/// by side in each category, each series in its colour. A picked category is washed behind its bars and read in a small sheet.
+/// A bar chart. The bars of several series stand side by side in each category, with a legend; from the seventh series
+/// on the colours repeat.
+///
+/// Moving the mouse or a finger over it, or the arrow keys, shows the values of one category.
 ///
 /// ```dart
 /// CarbonBarChart(semanticLabel: 'Books a month', categories: const ['Sep', 'Oct'], series: const [CarbonChartSeries(label: 'Books', points: [CarbonChartPoint(0, 3), CarbonChartPoint(1, 5)])])
@@ -924,7 +907,7 @@ class CarbonAreaChart extends CarbonLineChart {
 ///
 /// {@category Charts}
 class CarbonBarChart extends StatelessWidget {
-  /// A bar chart of [series] over [categories].
+  /// A bar for each category and each of the [series].
   const CarbonBarChart({
     super.key,
     required this.series,
@@ -939,49 +922,37 @@ class CarbonBarChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// Overrides, over [CarbonThemeData.chartStyle]: the plane behind it
-  /// ([RawStyle.backgroundColor]), the axis line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), the text on the axes and in the legend
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the first series' text colour
-  /// ([RawStyle.iconColor]; the others the theme's tones), the overlay behind
-  /// a bar chart's picked category ([RawStyle.overlayColor], hovered), the space
-  /// round the plot ([RawStyle.padding]), its size and the spring a pick
-  /// moves on ([RawStyle.motion]). The sheet that reads a pick takes
-  /// [CarbonThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
-  /// and `shadows` don't apply: a chart lies flat on the page.
+  /// Its style, over [CarbonThemeData.chartStyle], as [CarbonLineChart.style]. `overlayColor` for [WidgetState.hovered]
+  /// is behind the picked category.
   ///
-  /// Doesn't use `iconSize`, `mouseCursor`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `shape`, `borderRadius`, `corners`, `iconSize` and `shadows`. Also uses `motion`.
   final CarbonStyle? style;
 
-  /// The series; a point's x is its category's index.
+  /// The series. The x of a point is the index of its category.
   final List<CarbonChartSeries> series;
 
-  /// The categories' names.
+  /// The names of the categories.
   final List<String> categories;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// A value in words.
+  /// The text of a value; null writes the plain number.
   final String Function(double y)? formatY;
 
-  /// Its height.
+  /// The height of the chart with its labels, but without the legend.
   final double height;
 
-  /// What it shows, in a sentence, for a screen reader.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// Called as a category is picked (null when none is).
+  /// Called with the point that is picked, or with null when none is.
   final ValueChanged<CarbonChartPointRef?>? onActivePointChanged;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a button under the chart shows its values as a table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -1026,10 +997,11 @@ class CarbonBarChart extends StatelessWidget {
   }
 }
 
-/// A pie (or, with [holeRadius], a ring): each slice in its colour, parted
-/// by a 2 px seam of the page; the picked slice stands a little
-/// out and its share is read in the middle. A legend names the slices
-/// with their shares.
+/// A pie chart as a ring, with a legend that shows the share of each slice. Keep it to six slices: after that the
+/// colours repeat.
+///
+/// Moving the mouse or a finger over it, or the arrow keys, shows the share of one slice in the middle. A [holeRadius]
+/// of 0 makes a full pie, without texts in the middle.
 ///
 /// ```dart
 /// CarbonPieChart(semanticLabel: 'Books by genre', slices: const [CarbonPieSlice(label: 'Novels', value: 12), CarbonPieSlice(label: 'Poetry', value: 4)])
@@ -1037,7 +1009,7 @@ class CarbonBarChart extends StatelessWidget {
 ///
 /// {@category Charts}
 class CarbonPieChart extends StatelessWidget {
-  /// A pie of [slices].
+  /// A ring of [slices].
   const CarbonPieChart({
     super.key,
     required this.slices,
@@ -1060,48 +1032,38 @@ class CarbonPieChart extends StatelessWidget {
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// A value in words.
+  /// The text of a value; null writes the plain number.
   final String Function(double value)? formatValue;
 
-  /// Words in the middle while nothing is picked (a total; a [Text] takes
-  /// the figure hand).
+  /// The text in the middle while no slice is picked, such as a total.
   final Widget? centerLabel;
 
-  /// Smaller words under [centerLabel].
+  /// A smaller text under [centerLabel].
   final Widget? centerCaption;
 
-  /// Its side.
+  /// The width and height of the ring.
   final double size;
 
-  /// The hole's share of the radius; 0 is a full pie.
+  /// The size of the hole, from 0 for none to just under 1.
   final double holeRadius;
 
-  /// What it shows, in a sentence, for a screen reader.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// Called as a slice is picked (null when none is).
+  /// Called with the index of the slice that is picked, or with null when none is.
   final ValueChanged<int?>? onActiveSliceChanged;
 
-  /// Overrides, over [CarbonThemeData.chartStyle]: the plane under each
-  /// slice and in its seams ([RawStyle.backgroundColor]), the first slice's text colour
-  /// ([RawStyle.iconColor]; the others the theme's tones), the text in the
-  /// middle and in the legend ([RawStyle.foregroundColor], [RawStyle.textStyle]),
-  /// the space round the pie ([RawStyle.padding]), its size and the spring a
-  /// pick moves on ([RawStyle.motion]). `side`, `edge`, `overlay`,
-  /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: each
-  /// slice is outlined in its own text colour.
+  /// Its style, over [CarbonThemeData.chartStyle]: `iconColor` is the first slice, `backgroundColor` the gaps between
+  /// the slices, `foregroundColor` and `textStyle` the texts, the size that of the ring.
   ///
-  /// Doesn't use `iconSize`, `mouseCursor`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `motion`.
   final CarbonStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a button under the chart shows its values as a table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -1253,15 +1215,13 @@ class _PiePainter extends CustomPainter {
   final RawPieChartDetails details;
   final List<Color> palette;
 
-  /// The seams' colour, and what stands under a slice's pattern; null leaves them
-  /// open, so they are whatever the chart stands on.
+  /// The colour of the gaps between the slices; null leaves them open.
   final Color? surface;
 
-  /// The slice picked, or the keys' place.
+  /// The index of the picked slice.
   final int? at;
 
-  /// The keys' focus, a line round the slice they are on; null while it
-  /// doesn't show.
+  /// The colour of the focus border around the slice at [at]; null for none.
   final Color? focus;
 
   @override
@@ -1312,9 +1272,7 @@ class _PiePainter extends CustomPainter {
       old.surface != surface;
 }
 
-/// A sparkline: a small straight line of [values] with a square at the last,
-/// standing in a row of words; a screen reader hears its name and its
-/// first and last values.
+/// A small line that shows how a value changed, without axes, for a card or a row.
 ///
 /// ```dart
 /// CarbonSparkline(values: const [12, 30, 18, 26, 40], semanticLabel: 'Pages this week')
@@ -1322,7 +1280,7 @@ class _PiePainter extends CustomPainter {
 ///
 /// {@category Charts}
 class CarbonSparkline extends StatelessWidget {
-  /// A sparkline of [values].
+  /// A line through [values].
   const CarbonSparkline({
     super.key,
     required this.values,
@@ -1336,28 +1294,21 @@ class CarbonSparkline extends StatelessWidget {
   /// The values, oldest first.
   final List<double> values;
 
-  /// What they are, for a screen reader.
+  /// The name for a screen reader, which also reads the last value.
   final String semanticLabel;
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// Its width; null fills the width, or is 160 where the width has no limit, as in a [Row].
   final double? width;
 
   /// Its height.
   final double height;
 
-  /// A value in words.
+  /// The text of a value for a screen reader; null reads the plain number.
   final String Function(double value)? formatValue;
 
-  /// Overrides, over [CarbonThemeData.chartStyle]: its text colour
-  /// ([RawStyle.iconColor]), its weight ([RawStyle.side] width), the plane
-  /// behind it ([RawStyle.backgroundColor]) and its size. `edge`, `overlay`,
-  /// `shape`, `borderRadius`, `corners`, `shadows`, `padding`,
-  /// `foreground`, `textStyle` and `motion` don't apply: a sparkline is
-  /// one line in a row of words.
+  /// Its style, over [CarbonThemeData.chartStyle]. `iconColor` is the line's colour, and the width of `side` its width.
   ///
-  /// Doesn't use `iconSize`, `mouseCursor`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Uses only `backgroundColor`, `iconColor`, `side`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CarbonStyle? style;
 
   @override
@@ -1453,10 +1404,7 @@ class _SparkPainter extends CustomPainter {
       old.width != width;
 }
 
-/// A chart and, on request, its readings as a table under it: a screen
-/// reader's "Show data table" opens it, and with [toggle] a disclosure
-/// under the chart opens and closes it for anyone. Once open, the disclosure
-/// stays to close it.
+/// A chart with its values as a table below it, when somebody opens that.
 class _WithTable extends StatefulWidget {
   const _WithTable({
     required this.chart,
@@ -1518,9 +1466,7 @@ class _WithTableState extends State<_WithTable> {
   );
 }
 
-/// A cell of a chart's table as Carbon's data table sets its cells:
-/// headings in heading-compact-01 on the layer accent, rows on the subtle
-/// border, figures at the end in tabular widths.
+/// A cell of a chart's table.
 Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   final theme = CarbonTheme.of(context);
   final c = theme.colors;

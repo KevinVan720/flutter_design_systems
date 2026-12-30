@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a list at the caret's line.
+/// Mentions and commands in a text field, such as people after `@`.
 library;
 
 import 'dart:math' as math;
@@ -18,16 +17,11 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Lets people mention somebody with `@`, or insert something with `/`, in the text field in [child]. Typing such a
+/// sign opens a list of what it offers.
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes it
-/// for this word. What is chosen is one piece of the text, on a tint: one
-/// Backspace takes it, and it is copied as its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// A mention is one unit in the text: one Backspace removes it. Give the field a [RawMentionsController] to read the
+/// mentions and where they are.
 ///
 /// ```dart
 /// CarbonMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: CarbonTextField(labelText: 'Comment', maxLines: 3, controller: comment))
@@ -44,17 +38,17 @@ class CarbonMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs that open a list, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
-  /// A piece's colour, made to read on its own tint; null: the accent.
+  /// The colour of a mention; null uses blue. It is changed as far as needed to be easy to read.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Holds the field.
+  /// What holds the text field.
   final Widget child;
 
-  /// The panel's style, over [CarbonThemeData.mentionsStyle] and [CarbonThemeData.menuStyle]. Uses only `fill`, `edge`,
-  /// `side`, `shape`, `borderRadius`, `corners`, `padding`, `textStyle`, `iconSize` and `shadows`.
+  /// The style of the list, over [CarbonThemeData.mentionsStyle] and [CarbonThemeData.menuStyle], as
+  /// [CarbonMenu.style].
   final CarbonStyle? style;
 
   // The list's width at the reader's normal text size.

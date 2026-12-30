@@ -1,24 +1,20 @@
-/// A group's plane with its rows on it: the plane behind, the rows
-/// clipped to its outline (so a row that slides stays inside), its frame and
-/// rules drawn over them.
+/// A frame that cuts off its content, and a coloured background.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../layer.dart';
 
-/// A group's plane: [decoration]'s fill and overlay behind [child], [child] clipped to
-/// its outline, and its frame and rules drawn over it, so a row that slides
-/// (a swipe) or takes an overlay stays inside the group.
+/// A frame around rows that cuts them off at its outline, such as a row that is swiped. Its border is above the rows.
 class CarbonWallFrame extends StatelessWidget {
-  /// A plane of [decoration] under [child].
+  /// A frame of [decoration] around [child].
   const CarbonWallFrame({
     super.key,
     required this.decoration,
     required this.child,
   });
 
-  /// What to paint.
+  /// What it draws.
   final CarbonDecoration decoration;
 
   /// The rows.
@@ -70,10 +66,9 @@ class _Outline extends CustomClipper<Path> {
       old.ink != ink || old.direction != direction;
 }
 
-/// An overlay of [color] behind [child], square unless [radius] rounds it; it
-/// reaches [bleed] past [child]'s box on each side.
+/// A background of [color] behind [child], which can reach outside it.
 class CarbonBackground extends StatelessWidget {
-  /// An overlay of [color] behind [child].
+  /// A background of [color] behind [child].
   const CarbonBackground({
     super.key,
     required this.color,
@@ -82,16 +77,16 @@ class CarbonBackground extends StatelessWidget {
     this.bleed = EdgeInsets.zero,
   });
 
-  /// The overlay; null or clear: none.
+  /// The colour; null for none.
   final Color? color;
 
-  /// What stands on it.
+  /// What is on it.
   final Widget child;
 
-  /// Its corners' radius.
+  /// The radius of its corners.
   final double radius;
 
-  /// How far it reaches past [child]'s box on each side.
+  /// How far it reaches outside [child] on each side.
   final EdgeInsets bleed;
 
   @override

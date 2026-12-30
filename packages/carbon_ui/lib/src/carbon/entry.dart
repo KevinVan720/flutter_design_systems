@@ -1,7 +1,5 @@
-/// Carbon's other fields: search, a password with a reveal key, words with
-/// add-ons, a one-time code, a number with steps, a select, a combobox,
-/// tags and a file box. Each stands as Carbon's field does: the next plane
-/// up on a rule along its foot, the rule 2 px in the accent with focus.
+/// Fields: search, a password, a field with a prefix and a suffix, a one-time
+/// code, a number, a select, a combobox, tags and files.
 library;
 
 import 'dart:math' as math;
@@ -22,8 +20,7 @@ import 'layer.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
-/// A search field: a magnifier at its start, a key that clears the text
-/// at its end once there are some. Built on [CarbonTextField].
+/// A search field, with a magnifier at its start and a button that clears it.
 ///
 /// ```dart
 /// CarbonSearchField(hintText: 'Search your shelf', onChanged: search)
@@ -48,7 +45,7 @@ class CarbonSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -63,17 +60,16 @@ class CarbonSearchField extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// The label above it, in place of [labelText].
   final Widget? label;
 
-  /// Its name for a screen reader when there is no [labelText]; the
-  /// localized "Search" when both are null.
+  /// The name for a screen reader; "Search" when this and [labelText] are null.
   final String? semanticLabel;
 
-  /// Called as the text changes (and with an empty string when cleared).
+  /// Called with the new text; an empty one when it is cleared.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader submits.
+  /// Called when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
@@ -82,9 +78,8 @@ class CarbonSearchField extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [CarbonThemeData.textFieldStyle], as
-  /// [CarbonTextField.style] reads them: the magnifier and the clear key
-  /// take its glyph slots.
+  /// Its style, over [CarbonThemeData.textFieldStyle], as
+  /// [CarbonTextField.style].
   final CarbonStyle? style;
 
   @override
@@ -154,9 +149,8 @@ class _CarbonSearchFieldState extends State<CarbonSearchField> {
   }
 }
 
-/// A password field: the text hidden as dots, an eye at its end that shows
-/// them (and hides them again). Built on [CarbonTextField] and ui_core's
-/// `RawPasswordReveal`.
+/// A field for a password: the text is hidden, and a button at the end shows
+/// it.
 ///
 /// ```dart
 /// CarbonPasswordField(labelText: 'Password', controller: password)
@@ -185,7 +179,7 @@ class CarbonPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -194,7 +188,7 @@ class CarbonPasswordField extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// The label above it, in place of [labelText].
   final Widget? label;
 
   /// Shown while it is empty.
@@ -206,34 +200,33 @@ class CarbonPasswordField extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// The help text under it, in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// Called as the text changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader submits.
+  /// Called when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Checks the text in a `RawForm`.
+  /// Checks the text in a `RawForm`: it returns the error text, or null when
+  /// all is well.
   final FormFieldValidator<String>? validator;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// What autofill may offer.
+  /// What autofill can offer.
   final Iterable<String>? autofillHints;
 
-  /// Overrides, over [CarbonThemeData.textFieldStyle], as
-  /// [CarbonTextField.style] reads them: the eye at its end takes its glyph
-  /// slots.
+  /// Its style, over [CarbonThemeData.textFieldStyle], as
+  /// [CarbonTextField.style].
   final CarbonStyle? style;
 
   @override
@@ -277,9 +270,8 @@ class CarbonPasswordField extends StatelessWidget {
   );
 }
 
-/// Words with add-ons: a [prefixText] and a [suffixText] in cells of their
-/// own inside the field's box, a rule between ("https://", ".com",
-/// "kg"). The box takes the focus of the text inside it.
+/// A text field with a fixed text before or after it, such as "https://" or
+/// "kg".
 ///
 /// ```dart
 /// CarbonInputGroup(labelText: 'Weight', suffixText: 'kg', keyboardType: TextInputType.number, onChanged: setWeight)
@@ -287,7 +279,7 @@ class CarbonPasswordField extends StatelessWidget {
 ///
 /// {@category Forms}
 class CarbonInputGroup extends StatefulWidget {
-  /// Words with add-ons.
+  /// A field with [prefixText] and [suffixText].
   const CarbonInputGroup({
     super.key,
     this.controller,
@@ -309,7 +301,7 @@ class CarbonInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -318,7 +310,7 @@ class CarbonInputGroup extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// The label above it, in place of [labelText].
   final Widget? label;
 
   /// Shown while it is empty.
@@ -330,40 +322,35 @@ class CarbonInputGroup extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// The help text under it, in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// Overrides, over [CarbonThemeData.inputGroupStyle] (then
-  /// [CarbonThemeData.textFieldStyle]), for its state: the box's fill,
-  /// overlay, line (and the rules beside the add-ons: [RawStyle.side], else
-  /// [RawStyle.sideColor]), outline, shadows, space and size, as
-  /// [CarbonTextField.style] reads them; the text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]; the add-ons take the style, in the muted
-  /// text colour) and the layers under and over it.
+  /// Its style, over [CarbonThemeData.inputGroupStyle] and
+  /// [CarbonThemeData.textFieldStyle], as [CarbonTextField.style].
   ///
-  /// Doesn't use `iconColor`, `iconSize` and `mouseCursor`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
-  /// The add-on before the text.
+  /// The text before the field.
   final String? prefixText;
 
-  /// The add-on after the text.
+  /// The text after the field.
   final String? suffixText;
 
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// Rules for what may be entered.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called as the text changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
   /// Whether it can be used.
@@ -373,8 +360,8 @@ class CarbonInputGroup extends StatefulWidget {
   State<CarbonInputGroup> createState() => _CarbonInputGroupState();
 }
 
-/// How wide an add-on of [words] stands beside the field, with its padding
-/// and its rule: 0 when there is none.
+/// The width of the prefix or suffix [words] with its padding and its line; 0
+/// for null.
 double _addOnWidth(BuildContext context, TextStyle style, String? words) {
   if (words == null) return 0;
   final painter = TextPainter(
@@ -553,11 +540,8 @@ class _CarbonInputGroupState extends State<CarbonInputGroup> {
   }
 }
 
-/// A one-time code: one cell per figure, side by side, the cell the next
-/// figure goes in on a 2 px accent rule. Typing fills
-/// them in turn; a paste fills them all. With [errorText] every box is
-/// drawn in the danger text colour and the text stands under them, as under every
-/// Carbon field.
+/// A field for a one-time code, with a box for each digit. A pasted code fills
+/// all of them.
 ///
 /// ```dart
 /// CarbonOtpField(length: 6, onCompleted: verify)
@@ -565,7 +549,7 @@ class _CarbonInputGroupState extends State<CarbonInputGroup> {
 ///
 /// {@category Forms}
 class CarbonOtpField extends StatelessWidget {
-  /// A code of [length] figures.
+  /// A field for a code of [length] digits.
   const CarbonOtpField({
     super.key,
     this.length = 6,
@@ -582,30 +566,28 @@ class CarbonOtpField extends StatelessWidget {
     this.style,
   });
 
-  /// How many figures.
+  /// How many digits the code has.
   final int length;
 
-  /// Holds the figures; the field keeps its own when null.
+  /// The controller; null creates one.
   final RawOtpController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called as the figures change.
+  /// Called with the digits typed so far.
   final ValueChanged<String>? onChanged;
 
-  /// Called once every box holds a figure.
+  /// Called with the code once every box is filled.
   final ValueChanged<String>? onCompleted;
 
-  /// What is wrong with the code, under the boxes, each drawn in the
-  /// danger text colour; null: nothing.
+  /// The error text under it; the boxes get a red border.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// Whether the figures show as dots.
+  /// Whether the digits are hidden, as a password is.
   final bool obscureText;
 
   /// Whether it can be used.
@@ -614,19 +596,16 @@ class CarbonOtpField extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it; null reads
-  /// [RawWidgetsLocalizations.oneTimeCodeLabel], "One-time code" in English,
-  /// in the app's language.
+  /// The name for a screen reader; [RawWidgetsLocalizations.oneTimeCodeLabel]
+  /// when null.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.otpFieldStyle] (then
-  /// [CarbonThemeData.textFieldStyle]), for each box's state (the one the
-  /// next figure goes in focused): its fill, overlay, line, outline, shadows,
-  /// space and size (44 by 52 of its own), as [CarbonTextField.style] reads
-  /// them, and the figure's words ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]).
+  /// The style of a box, over [CarbonThemeData.otpFieldStyle] and
+  /// [CarbonThemeData.textFieldStyle]. `foregroundColor` and `textStyle` are
+  /// the digit's; without a size a box is 44 by 52.
   ///
-  /// Doesn't use `iconColor`, `iconSize` and `mouseCursor`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -703,9 +682,8 @@ class CarbonOtpField extends StatelessWidget {
   }
 }
 
-/// A number with steps: the figure typed in a field, a minus key at
-/// its start and a plus at its end. Up and Down step it; holding a key
-/// repeats; it stays within [min] and [max].
+/// A field for a number, with a button to lower it and one to raise it. The Up
+/// and Down keys do that too, and a button that is held repeats.
 ///
 /// ```dart
 /// CarbonNumberField(labelText: 'Copies', value: copies, min: 1, max: 9, onChanged: setCopies)
@@ -713,7 +691,7 @@ class CarbonOtpField extends StatelessWidget {
 ///
 /// {@category Forms}
 class CarbonNumberField extends StatefulWidget {
-  /// A number field at [value].
+  /// A field at [value].
   const CarbonNumberField({
     super.key,
     required this.value,
@@ -733,59 +711,53 @@ class CarbonNumberField extends StatefulWidget {
     this.style,
   });
 
-  /// The number; null is empty.
+  /// The number; null while the field is empty.
   final double? value;
 
-  /// Called with the new number; null turns it off.
+  /// Called with the new number; null disables it.
   final ValueChanged<double?>? onChanged;
 
-  /// The least it may be.
+  /// The lowest number; null for no limit.
   final double? min;
 
-  /// The most it may be.
+  /// The highest number; null for no limit.
   final double? max;
 
-  /// How far a key steps it.
+  /// How much a button changes the number.
   final double step;
 
-  /// How many figures after the point it shows.
+  /// How many digits it shows after the decimal point.
   final int? fractionDigits;
 
   /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// The label above it, in place of [labelText].
   final Widget? label;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// The help text under it, in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides, over [CarbonThemeData.numberFieldStyle] (then
-  /// [CarbonThemeData.textFieldStyle]), for its state: the box's fill,
-  /// overlay, line, outline, shadows, space and size, as
-  /// [CarbonTextField.style] reads them; the figure's words
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]); the minus and plus keys'
-  /// glyphs ([RawStyle.iconColor], [RawStyle.iconSize]), their overlay
-  /// ([RawStyle.overlayColor], for each key's state) and their size (40 by 40 of
-  /// their own, [RawStyle.fixedSize]).
+  /// Its style, over [CarbonThemeData.numberFieldStyle] and
+  /// [CarbonThemeData.textFieldStyle], as [CarbonTextField.style]. `iconColor`,
+  /// `iconSize` and `fixedSize` are for the two buttons.
   ///
-  /// Doesn't use `mouseCursor`.
+  /// Also uses `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -958,12 +930,12 @@ class _CarbonNumberFieldState extends State<CarbonNumberField> {
   }
 }
 
-/// One choice of a [CarbonSelect].
+/// An option of a [CarbonSelect].
 ///
 /// {@category Forms}
 @immutable
 class CarbonSelectItem<T> {
-  /// A choice standing for [value], reading [label].
+  /// An option labelled [label].
   const CarbonSelectItem({
     required this.value,
     required this.label,
@@ -971,23 +943,22 @@ class CarbonSelectItem<T> {
     this.child,
   });
 
-  /// What choosing it means.
+  /// What it stands for.
   final T value;
 
-  /// Its text: its name to a screen reader, and what the closed field
-  /// shows when it is chosen.
+  /// Its label, also shown in the closed field when it is chosen.
   final String label;
 
-  /// What its row in the open list shows, in place of [label]'s words.
+  /// What the list shows for it, in place of [label].
   final Widget? child;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A select: a field showing the chosen item, a chevron at its end; a press
-/// (or Down) opens its items on a floating plane under it, the chosen one
-/// ticked. The arrows walk them; Enter chooses; Escape closes.
+/// A field that opens a list to choose one option from. For a list that can be
+/// searched use a [CarbonCombobox], for two or three options a
+/// [CarbonRadioGroup].
 ///
 /// ```dart
 /// CarbonSelect<String>(labelText: 'Shelf', items: const [CarbonSelectItem(value: 'home', label: 'Home'), CarbonSelectItem(value: 'work', label: 'Work')], value: shelf, onChanged: setShelf)
@@ -1014,57 +985,52 @@ class CarbonSelect<T> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// Its choices.
+  /// The options.
   final List<CarbonSelectItem<T>> items;
 
-  /// The chosen value; null shows [hintText].
+  /// The value of the chosen option; null when there is none.
   final T? value;
 
-  /// Called with the value chosen; null turns it off.
+  /// Called with the value that is chosen; null disables it.
   final ValueChanged<T>? onChanged;
 
   /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// The label above it, in place of [labelText].
   final Widget? label;
 
   /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Shown while it is empty, in place of [hintText].
+  /// Shown while nothing is chosen, in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// The help text under it, in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// Overrides for the field, over [CarbonThemeData.selectStyle] (then
-  /// [CarbonThemeData.textFieldStyle]), for its state: its fill, overlay,
-  /// line, outline, shadows, space and size, as [CarbonTextField.style] reads
-  /// them; its text ([RawStyle.foregroundColor], [RawStyle.textStyle]), its
-  /// chevron ([RawStyle.iconColor], [RawStyle.iconSize]), its cursor and its
-  /// target ([RawStyle.tapTargetSize]).
+  /// The style of the field, over [CarbonThemeData.selectStyle] and
+  /// [CarbonThemeData.textFieldStyle], as [CarbonTextField.style].
   ///
-  /// Also uses `tapTargetSize`.
+  /// Also uses `mouseCursor`, `motion`, `backgroundBuilder`,
+  /// `foregroundBuilder` and `tapTargetSize`.
   final CarbonStyle? style;
 
-  /// Overrides for the list it opens, over [CarbonThemeData.menuStyle]: the
-  /// panel's fill, line, outline, shadows and size (a
-  /// [RawStyle.maximumSize] height its tallest, 360 of its own); each row's
-  /// overlay, words, glyphs, space and height, for the row's state.
+  /// The style of the list, over [CarbonThemeData.menuStyle], as
+  /// [CarbonMenu.style]. The height of `maximumSize` is that of the open list,
+  /// 360 when null.
   final CarbonStyle? menuStyle;
 
   @override
@@ -1193,9 +1159,8 @@ class CarbonSelect<T> extends StatelessWidget {
   }
 }
 
-/// A combobox: words typed in a field narrow its [options] on a floating
-/// plane under it; the arrows walk them, Enter takes one. With
-/// [requireSelection] the text must end as one of them.
+/// A field to type in, with a list of the [options] that fit. For a few options
+/// use a [CarbonSelect].
 ///
 /// ```dart
 /// CarbonCombobox<String>(labelText: 'Author', options: authors, onSelected: setAuthor)
@@ -1203,7 +1168,7 @@ class CarbonSelect<T> extends StatelessWidget {
 ///
 /// {@category Forms}
 class CarbonCombobox<T extends Object> extends StatefulWidget {
-  /// A combobox over [options].
+  /// A combobox with [options].
   const CarbonCombobox({
     super.key,
     required this.options,
@@ -1228,26 +1193,26 @@ class CarbonCombobox<T extends Object> extends StatefulWidget {
 
   static String _defaultLabel(Object option) => option.toString();
 
-  /// What it offers.
+  /// The options.
   final Iterable<T> options;
 
-  /// Called with the option taken.
+  /// Called with the option that is chosen.
   final ValueChanged<T>? onSelected;
 
-  /// The option taken; its text fill the box.
+  /// The chosen option, whose text the field shows.
   final T? value;
 
-  /// An option's words.
+  /// The text of an option.
   final String Function(T option) displayStringForOption;
 
-  /// What an option's row shows, in place of its text; the text still
-  /// narrow the list and name the option to a screen reader.
+  /// Builds what the list shows for an option, in place of its text. The search
+  /// and a screen reader still use the text.
   final Widget Function(BuildContext context, T option)? optionBuilder;
 
   /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// The label above it, in place of [labelText].
   final Widget? label;
 
   /// Shown while it is empty.
@@ -1259,17 +1224,17 @@ class CarbonCombobox<T extends Object> extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// The help text under it, in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// Whether the text must end as one of [options].
+  /// Whether the text has to be one of the [options] in the end; otherwise any
+  /// text is allowed.
   final bool requireSelection;
 
   /// Whether it can be used.
@@ -1278,17 +1243,14 @@ class CarbonCombobox<T extends Object> extends StatefulWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides for the field, over [CarbonThemeData.comboboxStyle] (then
-  /// [CarbonThemeData.textFieldStyle]), for its state: its fill, overlay,
-  /// line, outline, shadows, space and size, as [CarbonTextField.style] reads
-  /// them; the typed words ([RawStyle.foregroundColor], [RawStyle.textStyle]) and
-  /// the glyph at its end ([RawStyle.iconColor], [RawStyle.iconSize]).
+  /// The style of the field, over [CarbonThemeData.comboboxStyle] and
+  /// [CarbonThemeData.textFieldStyle], as [CarbonTextField.style].
   ///
-  /// Doesn't use `mouseCursor`.
+  /// Also uses `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
-  /// Overrides for the list it opens, over [CarbonThemeData.menuStyle], as
-  /// [CarbonSelect.menuStyle] reads them.
+  /// The style of the list, over [CarbonThemeData.menuStyle], as
+  /// [CarbonSelect.menuStyle].
   final CarbonStyle? menuStyle;
 
   @override
@@ -1447,10 +1409,12 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
   }
 }
 
-/// Tags typed in one field: each value a small tag with a key that
-/// removes it, the text after them narrowing [options] on a floating plane
-/// (or, with [onCreate], making a tag of their own on Enter or a
-/// comma). Backspace in an empty box takes the last tag.
+/// A field for several values, each shown as a tag with a button that removes
+/// it. Typing shows the [options] that fit; with [onCreate] a new tag can be
+/// typed too.
+///
+/// Enter or a comma ends a tag, and Backspace in the empty field removes the
+/// last one.
 ///
 /// ```dart
 /// CarbonTagInput<String>(labelText: 'Shelves', values: shelves, options: const ['Fiction', 'Poetry'], onCreate: (text) => text, onChanged: setShelves)
@@ -1458,7 +1422,7 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
 ///
 /// {@category Forms}
 class CarbonTagInput<T extends Object> extends StatefulWidget {
-  /// Tags at [values].
+  /// A field with [values] as its tags.
   const CarbonTagInput({
     super.key,
     required this.values,
@@ -1483,29 +1447,29 @@ class CarbonTagInput<T extends Object> extends StatefulWidget {
 
   static String _defaultLabel(Object option) => option.toString();
 
-  /// The tags.
+  /// The values that are chosen.
   final List<T> values;
 
-  /// Called with the new tags.
+  /// Called with the new values.
   final ValueChanged<List<T>> onChanged;
 
-  /// What it offers.
+  /// The options.
   final Iterable<T> options;
 
-  /// Makes a tag of typed words; null takes options only.
+  /// Makes a value from a typed text; null allows only the [options].
   final T? Function(String text)? onCreate;
 
-  /// A tag's words.
+  /// The text of a value.
   final String Function(T value) displayStringForOption;
 
-  /// What an option's row shows, in place of its text; the text still
-  /// narrow the list and name the option to a screen reader.
+  /// Builds what the list shows for an option, in place of its text. The search
+  /// and a screen reader still use the text.
   final Widget Function(BuildContext context, T option)? optionBuilder;
 
   /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// The label above it, in place of [labelText].
   final Widget? label;
 
   /// Shown while it is empty.
@@ -1517,34 +1481,31 @@ class CarbonTagInput<T extends Object> extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// The help text under it, in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// The most tags it takes.
+  /// How many tags are allowed; null for no limit.
   final int? maxTags;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides for the field, over [CarbonThemeData.tagInputStyle] (then
-  /// [CarbonThemeData.textFieldStyle]), for its state: its fill, overlay,
-  /// line, outline, shadows, space and size, as [CarbonTextField.style] reads
-  /// them, and the typed words ([RawStyle.foregroundColor], [RawStyle.textStyle]).
-  /// Its tags take [CarbonThemeData.tagStyle]: their fill, line, outline,
-  /// words and the glyph of the key that removes one.
+  /// The style of the field, over [CarbonThemeData.tagInputStyle] and
+  /// [CarbonThemeData.textFieldStyle], as [CarbonTextField.style]. The tags use
+  /// [CarbonThemeData.tagStyle].
   ///
-  /// Doesn't use `mouseCursor`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
-  /// Overrides for the list it opens, over [CarbonThemeData.menuStyle], as
-  /// [CarbonSelect.menuStyle] reads them.
+  /// The style of the list, over [CarbonThemeData.menuStyle], as
+  /// [CarbonSelect.menuStyle].
   final CarbonStyle? menuStyle;
 
   @override
@@ -1762,16 +1723,11 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
   }
 }
 
-/// Carbon's file uploader with its drop container: the box's words, in
-/// the link colour, inside a 96 high dashed box that is itself the key
-/// opening the app's own file chooser ([onPressed]: the picking is the
-/// app's, through `file_selector` or the like); a pointer over it or the
-/// keys' focus draws Carbon's focus border and underlines the text. The
-/// package takes no drops itself: an app that does sets [dragging] while a
-/// file is over the box, and it draws the focus border, as Carbon's drop
-/// container does on a drag.
-/// [message] stands over it as Carbon's description, and the chosen [files]
-/// under it by name, each on a layer row with a key that takes it away.
+/// A place to choose files, with the chosen ones below it.
+///
+/// It doesn't open or read files itself: [onPressed] opens your app's file
+/// chooser. Dropping files is up to your app too; set [dragging] while one is
+/// over it.
 ///
 /// ```dart
 /// CarbonFileUpload(buttonLabel: const Text('Choose a file'), files: names, onPressed: chooseFiles, onRemoved: removeFile)
@@ -1779,7 +1735,7 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
 ///
 /// {@category Forms}
 class CarbonFileUpload extends StatelessWidget {
-  /// A file box holding [files].
+  /// A place for files, with [files] below it.
   const CarbonFileUpload({
     super.key,
     required this.onPressed,
@@ -1797,59 +1753,47 @@ class CarbonFileUpload extends StatelessWidget {
     this.style,
   });
 
-  /// Opens the app's file chooser; null turns the box off.
+  /// Called when pressed, to open a file chooser; null disables it.
   final VoidCallback? onPressed;
 
-  /// The files chosen, by name.
+  /// The names of the chosen files.
   final List<String> files;
 
-  /// Called with the index of a file to take away; null shows no keys.
+  /// Called with the index of the file to remove; null leaves the buttons out.
   final ValueChanged<int>? onRemoved;
 
   /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// The label above it, in place of [labelText].
   final Widget? label;
 
-  /// Carbon's description over the box (what to attach, how big); null for
-  /// none.
+  /// A text above it, such as which files are allowed.
   final Widget? message;
 
-  /// The box's words (`Choose a file`, `Drag and drop files here or click
-  /// to upload`): what the app's chooser does, the app's own, as a
-  /// button's are.
+  /// What it says inside, such as "Choose a file".
   final Widget buttonLabel;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// The help text under it, in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// Whether a dragged file is over the box: it draws Carbon's 2 px focus
-  /// border inside its edge until the file leaves or is let go. An off box
-  /// stays as it is.
+  /// Whether a file is being dragged over it, which gives it a focus border.
   final bool dragging;
 
-  /// Overrides, over [CarbonThemeData.fileUploadStyle], for the box: its
-  /// fill ([RawStyle.backgroundColor]), its dashed line ([RawStyle.side], else
-  /// [RawStyle.sideColor]; the danger text colour stays when it is wrong, and the faint
-  /// line when off, unless the style gives that state a colour), its space
-  /// ([RawStyle.padding]) and size, its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and its pointer ([RawStyle.mouseCursor]).
-  /// `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
-  /// apply: its dashes follow a box drawn by hand.
+  /// Its style, over [CarbonThemeData.fileUploadStyle]. The files below don't
+  /// use it.
   ///
-  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `shape`, `borderRadius`, `corners`, `iconSize`,
+  /// `shadows` and `overlayColor`. Also uses `mouseCursor`.
   final CarbonStyle? style;
 
   @override

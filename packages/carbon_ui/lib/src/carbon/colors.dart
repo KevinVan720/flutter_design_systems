@@ -4,14 +4,11 @@
 
 part of 'theme.dart';
 
-/// Carbon's colour tokens for one theme, by Carbon's own names
-/// (`layer-01` is [layer01], `border-subtle-01` is [borderSubtle01]).
+/// Carbon's colours, by its own names: `layer-01` is [layer01]. It has all of them, also the few that no component here
+/// uses.
 ///
-/// The four themes are Carbon's: [white] (the default in light mode), [g10],
-/// [g90] and [g100] (the default in dark mode). The component tokens for
-/// buttons, tags, notifications and the content switcher sit beside the
-/// core ones. An app's own colours start from a theme with [copyWith], or
-/// from [CarbonColors.from] for a brand's primary colour.
+/// There are four sets: [white] (light mode), [g10], [g90] and [g100] (dark mode). For your own colours change one with
+/// [copyWith], or give your brand's to [CarbonColors.from].
 ///
 /// ```dart
 /// CarbonThemeData(colors: CarbonColors.g10.copyWith(interactive: const Color(0xFF8A3FFC)))
@@ -20,7 +17,7 @@ part of 'theme.dart';
 /// {@category Theme}
 @immutable
 class CarbonColors with Diagnosticable {
-  /// Every token given.
+  /// Colours of your own, all of them given.
   const CarbonColors({
     required this.brightness,
     required this.background,
@@ -197,526 +194,526 @@ class CarbonColors with Diagnosticable {
     required this.contentSwitcherSelected,
   });
 
-  /// Light (White, G10) or dark (G90, G100).
+  /// Whether it is for light mode (White, Gray 10) or dark mode (Gray 90, Gray 100).
   final Brightness brightness;
 
-  /// The page. (`background`)
+  /// The background of a page.
   final Color background;
 
-  /// The page under a press (translucent). (`background-active`)
+  /// Over the background, where something is pressed.
   final Color backgroundActive;
 
-  /// The brand's own fill (Blue 60). (`background-brand`)
+  /// The brand's own colour, as a fill.
   final Color backgroundBrand;
 
-  /// The page under a pointer (translucent): a ghost key, a row on the page. (`background-hover`)
+  /// Over the background, where something is hovered, such as a row.
   final Color backgroundHover;
 
-  /// An inverse plane: a tooltip, a high-contrast notification. (`background-inverse`)
+  /// A dark background in light mode and a light one in dark mode, as for a tooltip.
   final Color backgroundInverse;
 
-  /// [backgroundInverse] under a pointer. (`background-inverse-hover`)
+  /// [backgroundInverse] while hovered.
   final Color backgroundInverseHover;
 
-  /// A chosen item on the page (translucent). (`background-selected`)
+  /// Over the background, where something is selected.
   final Color backgroundSelected;
 
-  /// [backgroundSelected] under a pointer. (`background-selected-hover`)
+  /// [backgroundSelected] while hovered.
   final Color backgroundSelectedHover;
 
-  /// The border of a part that is off. (`border-disabled`)
+  /// The border of something disabled.
   final Color borderDisabled;
 
-  /// A border that marks the chosen or active part: a chosen tab's line, a chosen tile. (`border-interactive`)
+  /// The border of something selected, such as the line under a tab.
   final Color borderInteractive;
 
-  /// A border on an inverse plane. (`border-inverse`)
+  /// The strongest border, such as a chip's.
   final Color borderInverse;
 
-  /// A strong border that must read (a field's bottom line, a checkbox) on layer 1. (`border-strong-01`)
+  /// A strong border on [layer01] or [field01], such as the line under a field.
   final Color borderStrong01;
 
-  /// A strong border that must read (a field's bottom line, a checkbox) on layer 2. (`border-strong-02`)
+  /// A strong border on [layer02] or [field02], such as the line under a field.
   final Color borderStrong02;
 
-  /// A strong border that must read (a field's bottom line, a checkbox) on layer 3. (`border-strong-03`)
+  /// A strong border on [layer03] or [field03], such as the line under a field.
   final Color borderStrong03;
 
-  /// A subtle divider or frame on layer 0. (`border-subtle-00`)
+  /// A light border on the [background].
   final Color borderSubtle00;
 
-  /// A subtle divider or frame on layer 1. (`border-subtle-01`)
+  /// A light border on [layer01].
   final Color borderSubtle01;
 
-  /// A subtle divider or frame on layer 2. (`border-subtle-02`)
+  /// A light border on [layer02].
   final Color borderSubtle02;
 
-  /// A subtle divider or frame on layer 3. (`border-subtle-03`)
+  /// A light border on [layer03].
   final Color borderSubtle03;
 
-  /// A subtle divider or frame on layer 1, in a chosen part. (`border-subtle-selected-01`)
+  /// A light border on [layerSelected01].
   final Color borderSubtleSelected01;
 
-  /// A subtle divider or frame on layer 2, in a chosen part. (`border-subtle-selected-02`)
+  /// A light border on [layerSelected02].
   final Color borderSubtleSelected02;
 
-  /// A subtle divider or frame on layer 3, in a chosen part. (`border-subtle-selected-03`)
+  /// A light border on [layerSelected03].
   final Color borderSubtleSelected03;
 
-  /// A tile's frame on layer 1. (`border-tile-01`)
+  /// The border of a card on [layer01] that can be pressed.
   final Color borderTile01;
 
-  /// A tile's frame on layer 2. (`border-tile-02`)
+  /// The border of a card on [layer02] that can be pressed.
   final Color borderTile02;
 
-  /// A tile's frame on layer 3. (`border-tile-03`)
+  /// The border of a card on [layer03] that can be pressed.
   final Color borderTile03;
 
-  /// A field on the background. (`field-01`)
+  /// The fill of a field on the background.
   final Color field01;
 
-  /// A field standing on layer 1. (`field-02`)
+  /// The fill of a field on [layer01].
   final Color field02;
 
-  /// A field standing on layer 2. (`field-03`)
+  /// The fill of a field on [layer02].
   final Color field03;
 
-  /// A field on the background, under a pointer. (`field-hover-01`)
+  /// [field01] while hovered.
   final Color fieldHover01;
 
-  /// A field standing on layer 1, under a pointer. (`field-hover-02`)
+  /// [field02] while hovered.
   final Color fieldHover02;
 
-  /// A field standing on layer 2, under a pointer. (`field-hover-03`)
+  /// [field03] while hovered.
   final Color fieldHover03;
 
-  /// The focus border (2 px, inside the part). (`focus`)
+  /// The focus border.
   final Color focus;
 
-  /// The 1 px inset inside the focus border on a filled key. (`focus-inset`)
+  /// The thin line inside the focus border of a filled button.
   final Color focusInset;
 
-  /// Focus on an inverse plane. (`focus-inverse`)
+  /// The focus border on [backgroundInverse].
   final Color focusInverse;
 
-  /// A highlight behind found or chosen words. (`highlight`)
+  /// The background of something highlighted, such as text that was found.
   final Color highlight;
 
-  /// An icon in a part that is off. (`icon-disabled`)
+  /// An icon of something disabled.
   final Color iconDisabled;
 
-  /// An icon that acts, in the interactive colour. (`icon-interactive`)
+  /// An icon that can be pressed, in the accent colour.
   final Color iconInteractive;
 
-  /// An icon on an inverse plane. (`icon-inverse`)
+  /// An icon on [backgroundInverse].
   final Color iconInverse;
 
-  /// An icon on a coloured fill. (`icon-on-color`)
+  /// An icon on a coloured fill.
   final Color iconOnColor;
 
-  /// An icon on a coloured fill that is off. (`icon-on-color-disabled`)
+  /// An icon on a disabled fill.
   final Color iconOnColorDisabled;
 
-  /// An icon, and a checked box's fill. (`icon-primary`)
+  /// An icon, and the fill of a checked box.
   final Color iconPrimary;
 
-  /// An icon that steps back. (`icon-secondary`)
+  /// An icon that matters less.
   final Color iconSecondary;
 
-  /// The interactive colour (Blue 60 in light mode): a selected control, an interactive icon. (`interactive`)
+  /// The accent colour, such as for something selected.
   final Color interactive;
 
-  /// A part on layer 1 up (a tile, a card, a side nav, a menu). (`layer-01`)
+  /// The first layer on the background: a card, a menu or the side navigation.
   final Color layer01;
 
-  /// A part on layer 2 up (a tile, a card, a side nav, a menu). (`layer-02`)
+  /// A layer on [layer01].
   final Color layer02;
 
-  /// A part on layer 3 up (a tile, a card, a side nav, a menu). (`layer-03`)
+  /// A layer on [layer02].
   final Color layer03;
 
-  /// A part on layer 1 up (a tile, a card, a side nav, a menu): its accent (a stronger grey). (`layer-accent-01`)
+  /// A stronger grey on [layer01], such as a table's header.
   final Color layerAccent01;
 
-  /// A part on layer 2 up (a tile, a card, a side nav, a menu): its accent (a stronger grey). (`layer-accent-02`)
+  /// A stronger grey on [layer02], such as a table's header.
   final Color layerAccent02;
 
-  /// A part on layer 3 up (a tile, a card, a side nav, a menu): its accent (a stronger grey). (`layer-accent-03`)
+  /// A stronger grey on [layer03], such as a table's header.
   final Color layerAccent03;
 
-  /// A part on layer 1 up (a tile, a card, a side nav, a menu): its accent pressed. (`layer-accent-active-01`)
+  /// [layerAccent01] while pressed.
   final Color layerAccentActive01;
 
-  /// A part on layer 2 up (a tile, a card, a side nav, a menu): its accent pressed. (`layer-accent-active-02`)
+  /// [layerAccent02] while pressed.
   final Color layerAccentActive02;
 
-  /// A part on layer 3 up (a tile, a card, a side nav, a menu): its accent pressed. (`layer-accent-active-03`)
+  /// [layerAccent03] while pressed.
   final Color layerAccentActive03;
 
-  /// A part on layer 1 up (a tile, a card, a side nav, a menu): its accent under a pointer. (`layer-accent-hover-01`)
+  /// [layerAccent01] while hovered.
   final Color layerAccentHover01;
 
-  /// A part on layer 2 up (a tile, a card, a side nav, a menu): its accent under a pointer. (`layer-accent-hover-02`)
+  /// [layerAccent02] while hovered.
   final Color layerAccentHover02;
 
-  /// A part on layer 3 up (a tile, a card, a side nav, a menu): its accent under a pointer. (`layer-accent-hover-03`)
+  /// [layerAccent03] while hovered.
   final Color layerAccentHover03;
 
-  /// A part on layer 1 up (a tile, a card, a side nav, a menu), pressed. (`layer-active-01`)
+  /// [layer01] while pressed.
   final Color layerActive01;
 
-  /// A part on layer 2 up (a tile, a card, a side nav, a menu), pressed. (`layer-active-02`)
+  /// [layer02] while pressed.
   final Color layerActive02;
 
-  /// A part on layer 3 up (a tile, a card, a side nav, a menu), pressed. (`layer-active-03`)
+  /// [layer03] while pressed.
   final Color layerActive03;
 
-  /// A part on layer 1 up (a tile, a card, a side nav, a menu): the background inside it. (`layer-background-01`)
+  /// The background under the first layer.
   final Color layerBackground01;
 
-  /// A part on layer 2 up (a tile, a card, a side nav, a menu): the background inside it. (`layer-background-02`)
+  /// The background under [layer02].
   final Color layerBackground02;
 
-  /// A part on layer 3 up (a tile, a card, a side nav, a menu): the background inside it. (`layer-background-03`)
+  /// The background under [layer03].
   final Color layerBackground03;
 
-  /// A part on layer 1 up (a tile, a card, a side nav, a menu), under a pointer. (`layer-hover-01`)
+  /// [layer01] while hovered.
   final Color layerHover01;
 
-  /// A part on layer 2 up (a tile, a card, a side nav, a menu), under a pointer. (`layer-hover-02`)
+  /// [layer02] while hovered.
   final Color layerHover02;
 
-  /// A part on layer 3 up (a tile, a card, a side nav, a menu), under a pointer. (`layer-hover-03`)
+  /// [layer03] while hovered.
   final Color layerHover03;
 
-  /// A part on layer 1 up (a tile, a card, a side nav, a menu), chosen. (`layer-selected-01`)
+  /// [layer01] while selected.
   final Color layerSelected01;
 
-  /// A part on layer 2 up (a tile, a card, a side nav, a menu), chosen. (`layer-selected-02`)
+  /// [layer02] while selected.
   final Color layerSelected02;
 
-  /// A part on layer 3 up (a tile, a card, a side nav, a menu), chosen. (`layer-selected-03`)
+  /// [layer03] while selected.
   final Color layerSelected03;
 
-  /// A chosen item that is off. (`layer-selected-disabled`)
+  /// Something selected that is disabled.
   final Color layerSelectedDisabled;
 
-  /// A part on layer 1 up (a tile, a card, a side nav, a menu), chosen and under a pointer. (`layer-selected-hover-01`)
+  /// [layerSelected01] while hovered.
   final Color layerSelectedHover01;
 
-  /// A part on layer 2 up (a tile, a card, a side nav, a menu), chosen and under a pointer. (`layer-selected-hover-02`)
+  /// [layerSelected02] while hovered.
   final Color layerSelectedHover02;
 
-  /// A part on layer 3 up (a tile, a card, a side nav, a menu), chosen and under a pointer. (`layer-selected-hover-03`)
+  /// [layerSelected03] while hovered.
   final Color layerSelectedHover03;
 
-  /// A chosen item drawn inverse: a content switcher's chosen segment. (`layer-selected-inverse`)
+  /// The strongest fill for something selected, such as a segment.
   final Color layerSelectedInverse;
 
-  /// A link on an inverse plane. (`link-inverse`)
+  /// A link on [backgroundInverse].
   final Color linkInverse;
 
-  /// [linkInverse] pressed. (`link-inverse-active`)
+  /// [linkInverse] while pressed.
   final Color linkInverseActive;
 
-  /// [linkInverse] under a pointer. (`link-inverse-hover`)
+  /// [linkInverse] while hovered.
   final Color linkInverseHover;
 
-  /// [linkInverse] visited. (`link-inverse-visited`)
+  /// [linkInverse] that was visited.
   final Color linkInverseVisited;
 
-  /// A link. (`link-primary`)
+  /// A link.
   final Color linkPrimary;
 
-  /// A link under a pointer. (`link-primary-hover`)
+  /// [linkPrimary] while hovered.
   final Color linkPrimaryHover;
 
-  /// A link that steps back. (`link-secondary`)
+  /// A stronger link, for a background with less contrast.
   final Color linkSecondary;
 
-  /// A visited link. (`link-visited`)
+  /// A link that was visited.
   final Color linkVisited;
 
-  /// What dims the page under a modal. (`overlay`)
+  /// Over the page behind a dialog.
   final Color overlay;
 
-  /// The drop shadow's colour, under what floats (a menu, a popover, a toast). (`shadow`)
+  /// The shadow of what stands over the page, such as a menu.
   final Color shadow;
 
-  /// A skeleton's plane. (`skeleton-background`)
+  /// The fill of a placeholder while something is loading.
   final Color skeletonBackground;
 
-  /// A skeleton's shapes. (`skeleton-element`)
+  /// What moves over [skeletonBackground], or stands on it.
   final Color skeletonElement;
 
-  /// Status: major caution. (`support-caution-major`)
+  /// A serious caution.
   final Color supportCautionMajor;
 
-  /// Status: minor caution. (`support-caution-minor`)
+  /// A slight caution.
   final Color supportCautionMinor;
 
-  /// Status: undefined. (`support-caution-undefined`)
+  /// A state that isn't known.
   final Color supportCautionUndefined;
 
-  /// Status: an error. (`support-error`)
+  /// Something wrong, such as the border of a field.
   final Color supportError;
 
-  /// An error on an inverse plane. (`support-error-inverse`)
+  /// [supportError] on [backgroundInverse].
   final Color supportErrorInverse;
 
-  /// Status: information. (`support-info`)
+  /// Information.
   final Color supportInfo;
 
-  /// Information on an inverse plane. (`support-info-inverse`)
+  /// [supportInfo] on [backgroundInverse].
   final Color supportInfoInverse;
 
-  /// Status: success. (`support-success`)
+  /// Something that went well.
   final Color supportSuccess;
 
-  /// Success on an inverse plane. (`support-success-inverse`)
+  /// [supportSuccess] on [backgroundInverse].
   final Color supportSuccessInverse;
 
-  /// Status: a warning. (`support-warning`)
+  /// A warning.
   final Color supportWarning;
 
-  /// A warning on an inverse plane. (`support-warning-inverse`)
+  /// [supportWarning] on [backgroundInverse].
   final Color supportWarningInverse;
 
-  /// Words in a part that is off. (`text-disabled`)
+  /// Text of something disabled.
   final Color textDisabled;
 
-  /// An error's words. (`text-error`)
+  /// The text of an error.
   final Color textError;
 
-  /// Help under a field. (`text-helper`)
+  /// The help text under a field.
   final Color textHelper;
 
-  /// Words on an inverse plane. (`text-inverse`)
+  /// Text on [backgroundInverse].
   final Color textInverse;
 
-  /// Words on a coloured fill. (`text-on-color`)
+  /// Text on a coloured fill.
   final Color textOnColor;
 
-  /// Words on a coloured fill that is off. (`text-on-color-disabled`)
+  /// Text on a disabled fill.
   final Color textOnColorDisabled;
 
-  /// A field's placeholder. (`text-placeholder`)
+  /// The text shown while a field is empty.
   final Color textPlaceholder;
 
-  /// The text. (`text-primary`)
+  /// The main text.
   final Color textPrimary;
 
-  /// Words that step back: a label, a second line. (`text-secondary`)
+  /// Text that matters less, such as a label or a second line.
   final Color textSecondary;
 
-  /// A toggle's track when off. (`toggle-off`)
+  /// A switch that is off.
   final Color toggleOff;
 
-  /// Button token `button-danger-active`. (`button-danger-active`)
+  /// [buttonDangerPrimary] while pressed.
   final Color buttonDangerActive;
 
-  /// Button token `button-danger-hover`. (`button-danger-hover`)
+  /// [buttonDangerPrimary] while hovered.
   final Color buttonDangerHover;
 
-  /// Button token `button-danger-primary`. (`button-danger-primary`)
+  /// The fill of a primary button that deletes something.
   final Color buttonDangerPrimary;
 
-  /// Button token `button-danger-secondary`. (`button-danger-secondary`)
+  /// The label and border of the other buttons that delete something.
   final Color buttonDangerSecondary;
 
-  /// Button token `button-disabled`. (`button-disabled`)
+  /// The fill of a disabled button.
   final Color buttonDisabled;
 
-  /// Button token `button-primary`. (`button-primary`)
+  /// The fill of a primary button.
   final Color buttonPrimary;
 
-  /// Button token `button-primary-active`. (`button-primary-active`)
+  /// [buttonPrimary] while pressed.
   final Color buttonPrimaryActive;
 
-  /// Button token `button-primary-hover`. (`button-primary-hover`)
+  /// [buttonPrimary] while hovered.
   final Color buttonPrimaryHover;
 
-  /// Button token `button-secondary`. (`button-secondary`)
+  /// The fill of a secondary button.
   final Color buttonSecondary;
 
-  /// Button token `button-secondary-active`. (`button-secondary-active`)
+  /// [buttonSecondary] while pressed.
   final Color buttonSecondaryActive;
 
-  /// Button token `button-secondary-hover`. (`button-secondary-hover`)
+  /// [buttonSecondary] while hovered.
   final Color buttonSecondaryHover;
 
-  /// Button token `button-separator`. (`button-separator`)
+  /// The line between two buttons side by side.
   final Color buttonSeparator;
 
-  /// Button token `button-tertiary`. (`button-tertiary`)
+  /// The label and border of a tertiary button.
   final Color buttonTertiary;
 
-  /// Button token `button-tertiary-active`. (`button-tertiary-active`)
+  /// The fill of a tertiary button while pressed.
   final Color buttonTertiaryActive;
 
-  /// Button token `button-tertiary-hover`. (`button-tertiary-hover`)
+  /// The fill of a tertiary button while hovered.
   final Color buttonTertiaryHover;
 
-  /// A blue tag's fill. (`tag-background-blue`)
+  /// The fill of a blue tag.
   final Color tagBackgroundBlue;
 
-  /// A cool gray tag's fill. (`tag-background-cool-gray`)
+  /// The fill of a cool grey tag.
   final Color tagBackgroundCoolGray;
 
-  /// A cyan tag's fill. (`tag-background-cyan`)
+  /// The fill of a cyan tag.
   final Color tagBackgroundCyan;
 
-  /// A gray tag's fill. (`tag-background-gray`)
+  /// The fill of a grey tag.
   final Color tagBackgroundGray;
 
-  /// A green tag's fill. (`tag-background-green`)
+  /// The fill of a green tag.
   final Color tagBackgroundGreen;
 
-  /// A magenta tag's fill. (`tag-background-magenta`)
+  /// The fill of a magenta tag.
   final Color tagBackgroundMagenta;
 
-  /// A purple tag's fill. (`tag-background-purple`)
+  /// The fill of a purple tag.
   final Color tagBackgroundPurple;
 
-  /// A red tag's fill. (`tag-background-red`)
+  /// The fill of a red tag.
   final Color tagBackgroundRed;
 
-  /// A teal tag's fill. (`tag-background-teal`)
+  /// The fill of a teal tag.
   final Color tagBackgroundTeal;
 
-  /// A warm gray tag's fill. (`tag-background-warm-gray`)
+  /// The fill of a warm grey tag.
   final Color tagBackgroundWarmGray;
 
-  /// A blue tag's border. (`tag-border-blue`)
+  /// The border of a blue tag.
   final Color tagBorderBlue;
 
-  /// A cool gray tag's border. (`tag-border-cool-gray`)
+  /// The border of a cool grey tag.
   final Color tagBorderCoolGray;
 
-  /// A cyan tag's border. (`tag-border-cyan`)
+  /// The border of a cyan tag.
   final Color tagBorderCyan;
 
-  /// A gray tag's border. (`tag-border-gray`)
+  /// The border of a grey tag.
   final Color tagBorderGray;
 
-  /// A green tag's border. (`tag-border-green`)
+  /// The border of a green tag.
   final Color tagBorderGreen;
 
-  /// A magenta tag's border. (`tag-border-magenta`)
+  /// The border of a magenta tag.
   final Color tagBorderMagenta;
 
-  /// A purple tag's border. (`tag-border-purple`)
+  /// The border of a purple tag.
   final Color tagBorderPurple;
 
-  /// A red tag's border. (`tag-border-red`)
+  /// The border of a red tag.
   final Color tagBorderRed;
 
-  /// A teal tag's border. (`tag-border-teal`)
+  /// The border of a teal tag.
   final Color tagBorderTeal;
 
-  /// A warm gray tag's border. (`tag-border-warm-gray`)
+  /// The border of a warm grey tag.
   final Color tagBorderWarmGray;
 
-  /// A blue tag's words. (`tag-color-blue`)
+  /// The text of a blue tag.
   final Color tagColorBlue;
 
-  /// A cool gray tag's words. (`tag-color-cool-gray`)
+  /// The text of a cool grey tag.
   final Color tagColorCoolGray;
 
-  /// A cyan tag's words. (`tag-color-cyan`)
+  /// The text of a cyan tag.
   final Color tagColorCyan;
 
-  /// A gray tag's words. (`tag-color-gray`)
+  /// The text of a grey tag.
   final Color tagColorGray;
 
-  /// A green tag's words. (`tag-color-green`)
+  /// The text of a green tag.
   final Color tagColorGreen;
 
-  /// A magenta tag's words. (`tag-color-magenta`)
+  /// The text of a magenta tag.
   final Color tagColorMagenta;
 
-  /// A purple tag's words. (`tag-color-purple`)
+  /// The text of a purple tag.
   final Color tagColorPurple;
 
-  /// A red tag's words. (`tag-color-red`)
+  /// The text of a red tag.
   final Color tagColorRed;
 
-  /// A teal tag's words. (`tag-color-teal`)
+  /// The text of a teal tag.
   final Color tagColorTeal;
 
-  /// A warm gray tag's words. (`tag-color-warm-gray`)
+  /// The text of a warm grey tag.
   final Color tagColorWarmGray;
 
-  /// A blue tag's fill under a pointer. (`tag-hover-blue`)
+  /// [tagBackgroundBlue] while hovered.
   final Color tagHoverBlue;
 
-  /// A cool gray tag's fill under a pointer. (`tag-hover-cool-gray`)
+  /// [tagBackgroundCoolGray] while hovered.
   final Color tagHoverCoolGray;
 
-  /// A cyan tag's fill under a pointer. (`tag-hover-cyan`)
+  /// [tagBackgroundCyan] while hovered.
   final Color tagHoverCyan;
 
-  /// A gray tag's fill under a pointer. (`tag-hover-gray`)
+  /// [tagBackgroundGray] while hovered.
   final Color tagHoverGray;
 
-  /// A green tag's fill under a pointer. (`tag-hover-green`)
+  /// [tagBackgroundGreen] while hovered.
   final Color tagHoverGreen;
 
-  /// A magenta tag's fill under a pointer. (`tag-hover-magenta`)
+  /// [tagBackgroundMagenta] while hovered.
   final Color tagHoverMagenta;
 
-  /// A purple tag's fill under a pointer. (`tag-hover-purple`)
+  /// [tagBackgroundPurple] while hovered.
   final Color tagHoverPurple;
 
-  /// A red tag's fill under a pointer. (`tag-hover-red`)
+  /// [tagBackgroundRed] while hovered.
   final Color tagHoverRed;
 
-  /// A teal tag's fill under a pointer. (`tag-hover-teal`)
+  /// [tagBackgroundTeal] while hovered.
   final Color tagHoverTeal;
 
-  /// A warm gray tag's fill under a pointer. (`tag-hover-warm-gray`)
+  /// [tagBackgroundWarmGray] while hovered.
   final Color tagHoverWarmGray;
 
-  /// Carbon token `notification-action-hover`. (`notification-action-hover`)
+  /// The button in a light notification while hovered.
   final Color notificationActionHover;
 
-  /// Carbon token `notification-action-tertiary-inverse`. (`notification-action-tertiary-inverse`)
+  /// The label and border of the button in a dark notification.
   final Color notificationActionTertiaryInverse;
 
-  /// Carbon token `notification-action-tertiary-inverse-active`. (`notification-action-tertiary-inverse-active`)
+  /// Its fill while pressed.
   final Color notificationActionTertiaryInverseActive;
 
-  /// Carbon token `notification-action-tertiary-inverse-hover`. (`notification-action-tertiary-inverse-hover`)
+  /// Its fill while hovered.
   final Color notificationActionTertiaryInverseHover;
 
-  /// Carbon token `notification-action-tertiary-inverse-text`. (`notification-action-tertiary-inverse-text`)
+  /// Its label while hovered or pressed.
   final Color notificationActionTertiaryInverseText;
 
-  /// Carbon token `notification-action-tertiary-inverse-text-on-color-disabled`. (`notification-action-tertiary-inverse-text-on-color-disabled`)
+  /// Its label while disabled.
   final Color notificationActionTertiaryInverseTextOnColorDisabled;
 
-  /// Carbon token `notification-background-error`. (`notification-background-error`)
+  /// The fill of a light notification about an error.
   final Color notificationBackgroundError;
 
-  /// Carbon token `notification-background-info`. (`notification-background-info`)
+  /// The fill of a light notification with information.
   final Color notificationBackgroundInfo;
 
-  /// Carbon token `notification-background-success`. (`notification-background-success`)
+  /// The fill of a light notification about a success.
   final Color notificationBackgroundSuccess;
 
-  /// Carbon token `notification-background-warning`. (`notification-background-warning`)
+  /// The fill of a light notification with a warning.
   final Color notificationBackgroundWarning;
 
-  /// Carbon token `content-switcher-background`. (`content-switcher-background`)
+  /// The fill of a segmented button.
   final Color contentSwitcherBackground;
 
-  /// Carbon token `content-switcher-background-hover`. (`content-switcher-background-hover`)
+  /// [contentSwitcherBackground] while hovered.
   final Color contentSwitcherBackgroundHover;
 
-  /// Carbon token `content-switcher-selected`. (`content-switcher-selected`)
+  /// The fill of its selected segment.
   final Color contentSwitcherSelected;
 
-  /// Carbon's White theme.
+  /// White, the default in light mode.
   static const CarbonColors white = CarbonColors(
     brightness: Brightness.light,
     background: Color(0xFFFFFFFF),
@@ -893,7 +890,7 @@ class CarbonColors with Diagnosticable {
     contentSwitcherSelected: Color(0xFFFFFFFF),
   );
 
-  /// Carbon's Gray 10 theme.
+  /// Gray 10: light mode on a light grey.
   static const CarbonColors g10 = CarbonColors(
     brightness: Brightness.light,
     background: Color(0xFFF4F4F4),
@@ -1070,7 +1067,7 @@ class CarbonColors with Diagnosticable {
     contentSwitcherSelected: Color(0xFFFFFFFF),
   );
 
-  /// Carbon's Gray 90 theme.
+  /// Gray 90: dark mode on a dark grey.
   static const CarbonColors g90 = CarbonColors(
     brightness: Brightness.dark,
     background: Color(0xFF262626),
@@ -1247,7 +1244,7 @@ class CarbonColors with Diagnosticable {
     contentSwitcherSelected: Color(0x3D8D8D8D),
   );
 
-  /// Carbon's Gray 100 theme.
+  /// Gray 100, the default in dark mode.
   static const CarbonColors g100 = CarbonColors(
     brightness: Brightness.dark,
     background: Color(0xFF161616),
@@ -1424,7 +1421,7 @@ class CarbonColors with Diagnosticable {
     contentSwitcherSelected: Color(0x3D8D8D8D),
   );
 
-  /// This with the tokens given.
+  /// A copy with the given colours replaced.
   CarbonColors copyWith({
     Brightness? brightness,
     Color? background,
@@ -2253,27 +2250,25 @@ class CarbonColors with Diagnosticable {
       ..add(ColorProperty('buttonPrimary', buttonPrimary));
   }
 
-  /// [tone] mixed [share] over [under], as CSS's `color-mix`.
+  /// The colour of [tone] over [under], [share] of it from 0 to 1, as `color-mix` in CSS.
   static Color mix(Color tone, double share, Color under) =>
       Color.lerp(under, tone, share)!;
 
-  /// Carbon's light theme by default: [white].
+  /// The default in light mode: [white].
   static const CarbonColors light = white;
 
-  /// Carbon's dark theme by default: [g100].
+  /// The default in dark mode: [g100].
   static const CarbonColors dark = g100;
 
-  /// The default theme for [brightness]: [white] in light mode, [g100] in dark mode.
+  /// The default for [brightness]: [white] or [g100].
   static CarbonColors of(Brightness brightness) =>
       brightness == Brightness.light ? white : g100;
 
-  /// A brand's Carbon: [base] (one of Carbon's four themes, or an app's
-  /// own) with [primary] as the primary key's fill and the interactive
-  /// tokens drawn from it as Carbon draws them from Blue 60: the key's hover
-  /// and press, the interactive colour, the links, the focus in light mode, the
-  /// highlight and the tertiary key in light mode. [interactive] sets the
-  /// interactive colour itself when the derived one is not wanted (Carbon's
-  /// dark themes take a lighter step than the key, Blue 50 for Blue 60).
+  /// The colours of [base] with [primary] as the fill of primary buttons. The accent colour, the links and the states
+  /// of the buttons follow from it.
+  ///
+  /// [interactive] sets the accent colour itself, when the one that follows doesn't look right; in dark mode Carbon
+  /// takes a lighter one than for the buttons.
   ///
   /// ```dart
   /// CarbonColors.from(base: CarbonColors.g100, primary: const Color(0xFF8A3FFC))

@@ -17,7 +17,7 @@ A popover is a small panel beside the thing that opened it.
 - `required Widget Function(BuildContext, void Function(), bool) builder`: The key that opens it: given the toggle and whether it is open.
 - `required Widget Function(BuildContext, void Function()) content`: What it holds, given a way to close it.
 - `RawPopoverSide side = RawPopoverSide.below`: Which side of the key it floats on.
-- `RawPopoverAlign align = RawPopoverAlign.center`: Which edges of the panel and its key meet: their middles, as Carbon sets them.
+- `RawPopoverAlign align = RawPopoverAlign.center`: How it is aligned with the button.
 - `double? width`: Its width; null: the style's `RawStyle.fixedSize` width, else as wide as what it holds, up to Carbon's 368.
 - `String? semanticLabel`: What a screen reader calls it.
 

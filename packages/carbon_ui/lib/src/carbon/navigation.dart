@@ -1,7 +1,5 @@
-/// Carbon's way round an app: the places, the current one under a 2 px
-/// rule in the strong weight (a phone's bar, a tablet's rail) or on the
-/// selected overlay with a 3 px rule at its start (a desktop's side column).
-/// A top bar holds the page's name over a hairline.
+/// The navigation of an app: a bar, a rail and a sidebar, the scaffold that
+/// chooses between them, and the screen with its top bar.
 library;
 
 import 'dart:math' as math;
@@ -22,11 +20,10 @@ import 'theme.dart';
 // stands in a band as tall, so its words sit on the bar title's line.
 const double _deskBarHeight = 48;
 
-/// A page's top bar: a back key (or [leading]), the page's [title] in the
-/// strong 16 and its [actions], over a hairline. On a [CarbonScreen] its
-/// title, its keys and its [bottom] keep to the page's column
-/// ([CarbonScreen.maxWidth]), so at a desktop's width the keys end where
-/// the page's content does; its fill and its line run the page's width.
+/// The bar at the top of a page: a back button, the [title] and the [actions].
+///
+/// In a [CarbonScreen] its content is as wide as the page's, and its background
+/// as wide as the window.
 ///
 /// ```dart
 /// CarbonAppBar(title: const Text('Settings'), onBack: () => Navigator.pop(context))
@@ -34,7 +31,7 @@ const double _deskBarHeight = 48;
 ///
 /// {@category Shell and navigation}
 class CarbonAppBar extends StatelessWidget {
-  /// A top bar.
+  /// A bar at the top of a page.
   const CarbonAppBar({
     super.key,
     this.title,
@@ -45,39 +42,33 @@ class CarbonAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name on one line (a [Text] takes the strong 16).
+  /// The title, usually a [Text], on one line.
   final Widget? title;
 
-  /// Called by the back key; shows one when given.
+  /// Called by the back button; null for a bar without one.
   final VoidCallback? onBack;
 
-  /// A key at the bar's start, when there is no back key.
+  /// Something at the start, when there is no [onBack].
   final Widget? leading;
 
-  /// Keys at the bar's end.
+  /// Buttons at the end.
   final List<Widget> actions;
 
-  /// A row under the bar (tabs, a search field).
+  /// Something below the bar, such as tabs or a search field.
   final Widget? bottom;
 
-  /// Overrides, over [CarbonThemeData.appBarStyle]: its plane
-  /// ([RawStyle.backgroundColor]), the hairline along its foot ([RawStyle.side],
-  /// else [RawStyle.sideColor]), the title's words ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the bar's space ([RawStyle.padding]), its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize];
-  /// [height] high at least of its own) and what stands
-  /// under and over it ([RawStyle.backgroundBuilder],
-  /// [RawStyle.foregroundBuilder]). `shape`, `borderRadius`, `corners`
-  /// and `shadows` don't apply: the bar is the page's top, ruled off.
+  /// Its style, over [CarbonThemeData.appBarStyle]. `side` and `sideColor` are
+  /// the line below it.
   ///
-  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor` and
-  /// `motion`.
+  /// Doesn't use `iconColor`, `shape`, `borderRadius`, `corners`, `iconSize`,
+  /// `shadows` and `overlayColor`. Also uses `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
-  /// The bar's height under the status bar, on a phone and a desk alike.
+  /// Its height, without the status bar above it.
   static const double height = 48;
 
-  /// A back key: an arrow pointing against the reading direction.
+  /// A back button.
   static Widget backKey(BuildContext context, VoidCallback onBack) =>
       CarbonIconButton(
         icon: carbonGlyph(context, RawGlyph.back),
@@ -85,7 +76,7 @@ class CarbonAppBar extends StatelessWidget {
         onPressed: onBack,
       );
 
-  /// A close key, for a page raised as a sheet.
+  /// A close button, for a page in a sheet.
   static Widget closeKey(BuildContext context, VoidCallback onClose) =>
       CarbonIconButton(
         icon: carbonGlyph(context, RawGlyph.close),
@@ -93,8 +84,8 @@ class CarbonAppBar extends StatelessWidget {
         onPressed: onClose,
       );
 
-  /// The key the route at [context] wants at a bar's start: back on a
-  /// pushed page, close on a sheet, none on a root page.
+  /// The button for the start of the bar: back on a page that was pushed, close
+  /// on a sheet, and none on an app's first page.
   static Widget? autoLeading(BuildContext context) {
     final presentation = RawRoutePresentation.of(context);
     if (presentation == RawRoutePresentation.root) return null;
@@ -244,7 +235,7 @@ class _OnColumn extends StatelessWidget {
   }
 }
 
-/// One place in an app's navigation.
+/// One of the main pages in an app's navigation.
 ///
 /// ```dart
 /// const CarbonDestination(icon: CarbonIcon(CarbonIcons.book), label: 'Books')
@@ -253,7 +244,7 @@ class _OnColumn extends StatelessWidget {
 /// {@category Shell and navigation}
 @immutable
 class CarbonDestination {
-  /// A place.
+  /// A destination with [icon] and [label].
   const CarbonDestination({
     required this.icon,
     required this.label,
@@ -261,17 +252,17 @@ class CarbonDestination {
     this.key,
   });
 
-  /// Its glyph.
+  /// Its icon.
   final Widget icon;
 
-  /// Its name.
+  /// Its label.
   final String label;
 
-  /// What a screen reader hears for it, where that is more than its [label]: how
-  /// much is new there, which its [icon] may show.
+  /// What a screen reader reads, when that is more than [label], such as how
+  /// many new messages there are.
   final String? semanticLabel;
 
-  /// A key for its item, for a test to find it by.
+  /// The key of its button, to find it in a test.
   final Key? key;
 }
 
@@ -488,8 +479,8 @@ Color _navLine(RawStyleOf style, Color own) =>
     ? const Color(0x00000000)
     : style.side?.color ?? style.sideColor ?? own;
 
-/// A phone's navigation: the places in a row at the screen's foot, under a
-/// hairline; the current place carries a 2 px rule along its top. Most apps want [CarbonScaffold], which chooses it by width.
+/// The navigation at the bottom of a phone's screen. Usually take a
+/// [CarbonScaffold], which shows it when the window is narrow.
 ///
 /// ```dart
 /// CarbonNavigationBar(destinations: places, selectedIndex: at, onDestinationSelected: go)
@@ -497,7 +488,7 @@ Color _navLine(RawStyleOf style, Color own) =>
 ///
 /// {@category Shell and navigation}
 class CarbonNavigationBar extends StatelessWidget {
-  /// A row of places.
+  /// A bar with [destinations].
   const CarbonNavigationBar({
     super.key,
     required this.destinations,
@@ -513,34 +504,24 @@ class CarbonNavigationBar extends StatelessWidget {
 
   final List<Widget>? _items;
 
-  /// The places.
+  /// The destinations.
   final List<CarbonDestination> destinations;
 
-  /// The current place.
+  /// The index of the current destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination that is pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Overrides, over [CarbonThemeData.navigationStyle]: the bar's plane
-  /// ([RawStyle.backgroundColor]), the hairline along it ([RawStyle.side], else
-  /// [RawStyle.sideColor]) and the space round its places ([RawStyle.padding],
-  /// over the safe area at its foot); each place, for its state (selected
-  /// for the current one, hovered, pressed, focused): its overlay
-  /// ([RawStyle.overlayColor]), its glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its name ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), its height ([RawStyle.minimumSize]), its
-  /// pointer ([RawStyle.mouseCursor]) and the mark round
-  /// the current place: its line ([RawStyle.side], else [RawStyle.sideColor], for
-  /// the selected state), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]) and
-  /// [RawStyle.shadows]. `maximumSize` and `fixedSize` don't apply: the
-  /// bar spans the screen, as tall as its places.
+  /// The style of the bar and its destinations, over
+  /// [CarbonThemeData.navigationStyle]. `backgroundColor` and `padding` are the
+  /// bar's. `side` and `sideColor` are the line above the bar, and for
+  /// [WidgetState.selected] the line on the current destination.
   ///
-  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `maximumSize` and `fixedSize`. Also uses `mouseCursor`.
   final CarbonStyle? style;
 
-  /// A place's height.
+  /// The height of a destination.
   static const double itemHeight = 56;
 
   @override
@@ -604,10 +585,9 @@ class CarbonNavigationBar extends StatelessWidget {
   }
 }
 
-/// A tablet's navigation: the places down a rail at the screen's start, a
-/// hairline at its end, an [action] key over them; the current place
-/// lies on the selected wash with a 3 px rule at its start, as in Carbon's side
-/// navigation.
+/// The navigation at the side of a tablet's screen, with an icon and a label
+/// for each destination. Usually take a [CarbonScaffold], which shows it from a
+/// width of 600.
 ///
 /// ```dart
 /// CarbonNavigationRail(destinations: places, selectedIndex: at, onDestinationSelected: go)
@@ -615,7 +595,7 @@ class CarbonNavigationBar extends StatelessWidget {
 ///
 /// {@category Shell and navigation}
 class CarbonNavigationRail extends StatelessWidget {
-  /// A rail of places.
+  /// A rail with [destinations].
   const CarbonNavigationRail({
     super.key,
     required this.destinations,
@@ -633,42 +613,32 @@ class CarbonNavigationRail extends StatelessWidget {
        selectedIndex = 0,
        onDestinationSelected = _ignore;
 
-  /// The places.
+  /// The destinations.
   final List<CarbonDestination> destinations;
 
-  /// The current place.
+  /// The index of the current destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination that is pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// A key over the places (a screen's main action).
+  /// A button above the destinations, for the app's main action.
   final Widget? action;
 
-  /// Overrides, over [CarbonThemeData.navigationStyle]: the rail's fill
-  /// ([RawStyle.backgroundColor]), the rule along it ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its width ([RawStyle.fixedSize], at most
-  /// [RawStyle.maximumSize]; [width] of its own) and the space round
-  /// its places ([RawStyle.padding], over the safe area); each place, for
-  /// its state (selected for the current one, hovered, pressed, focused):
-  /// its overlay ([RawStyle.overlayColor]), its glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its name ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), its height ([RawStyle.minimumSize]), its
-  /// pointer ([RawStyle.mouseCursor]) and the mark round
-  /// the current place: its line ([RawStyle.side], else [RawStyle.sideColor], for
-  /// the selected state), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]) and
-  /// [RawStyle.shadows].
+  /// The style of the rail and its destinations, over
+  /// [CarbonThemeData.navigationStyle]. `backgroundColor`, `padding` and the
+  /// width are the rail's. `side` and `sideColor` are the line beside it, and
+  /// for [WidgetState.selected] the line on the current destination.
   ///
-  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor`.
   final CarbonStyle? style;
 
   final List<Widget>? _items;
 
-  /// The rail's width.
+  /// Its width.
   static const double width = 88;
 
-  /// A place's height.
+  /// The height of a destination.
   static const double itemHeight = 64;
 
   @override
@@ -736,11 +706,8 @@ class CarbonNavigationRail extends StatelessWidget {
   }
 }
 
-/// A desktop's navigation, Carbon's side nav: a column on the background at
-/// the screen's start, a [header] over the places and a [footer] under them;
-/// places 32 high in heading-compact-01 and text-secondary, the current one
-/// in text-primary on background-selected with a 3 px border-interactive
-/// rule at its start.
+/// The navigation at the side of a desktop's window. Usually take a
+/// [CarbonScaffold], which shows it from a width of 1024.
 ///
 /// ```dart
 /// CarbonSideNavigation(destinations: places, selectedIndex: at, onDestinationSelected: go, header: const Text('Shelf'))
@@ -748,7 +715,7 @@ class CarbonNavigationRail extends StatelessWidget {
 ///
 /// {@category Shell and navigation}
 class CarbonSideNavigation extends StatelessWidget {
-  /// A column of places.
+  /// A sidebar with [destinations].
   const CarbonSideNavigation({
     super.key,
     required this.destinations,
@@ -770,52 +737,39 @@ class CarbonSideNavigation extends StatelessWidget {
        selectedIndex = 0,
        onDestinationSelected = _ignore;
 
-  /// The places.
+  /// The destinations.
   final List<CarbonDestination> destinations;
 
-  /// The current place.
+  /// The index of the current destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination that is pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What stands over the places: the app's name, one line. Its text stands
-  /// in [CarbonTextTheme.headingCompact01] unless they say otherwise, in a
-  /// band as tall as a desk's [CarbonAppBar] with their capitals on its
-  /// middle, so the name's baseline is the page title's beside it and
-  /// `Text('Shelf')` is enough.
+  /// Something above the destinations, usually the name of the app as a [Text].
   final Widget? header;
 
-  /// A key under the header (a screen's main action).
+  /// A button below the [header], for the app's main action.
   final Widget? action;
 
-  /// What stands at the column's foot.
+  /// Something at the bottom, such as the user's account.
   final Widget? footer;
 
-  /// Overrides, over [CarbonThemeData.navigationStyle]: the column's fill
-  /// ([RawStyle.backgroundColor]), the rule along it ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its width ([RawStyle.fixedSize], at most
-  /// [RawStyle.maximumSize]; [width] of its own); each
-  /// place, for its state (selected for the current one, hovered, pressed,
-  /// focused): its overlay ([RawStyle.overlayColor]), its glyph
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its name
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its height
-  /// ([RawStyle.minimumSize]), its space ([RawStyle.padding]; a side
-  /// column's rows), its pointer ([RawStyle.mouseCursor]) and the mark round
-  /// the current place: its line ([RawStyle.side], else [RawStyle.sideColor], for
-  /// the selected state), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]) and
-  /// [RawStyle.shadows].
+  /// The style of the sidebar and its destinations, over
+  /// [CarbonThemeData.navigationStyle]. `backgroundColor` and the width are the
+  /// sidebar's, `padding` is a destination's. `side` and `sideColor` are the
+  /// line beside it, and for [WidgetState.selected] the line on the current
+  /// destination.
   ///
-  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor`.
   final CarbonStyle? style;
 
   final List<Widget>? _items;
 
-  /// The column's width.
+  /// Its width.
   static const double width = 256;
 
-  /// A place's height.
+  /// The height of a destination.
   static const double itemHeight = 32;
 
   @override
@@ -952,17 +906,12 @@ class CarbonSideNavigation extends StatelessWidget {
   }
 }
 
-/// An app's frame: its places in a bar at a phone's foot below 600 wide,
-/// down a rail to 1024, in a side column wider ([modeForWidth] moves those
-/// widths), and its pages beside them, on ui_core's `RawAdaptiveShell`. A
-/// screen reader hears the places as tabs, the chosen one selected; the
-/// arrows move along them and F6 moves between them and the page. A toast
-/// stands above the phone's bar.
+/// The navigation of an app with its pages: a bar at the bottom of a phone, a
+/// rail from a width of 600 and a sidebar from 1024.
 ///
-/// [CarbonScaffold.branches] keeps a stack of pages for each place: a page
-/// pushed on one keeps the rail or the side column beside it while the
-/// phone's bar steps away, and back pops it. [CarbonScaffold] stands round
-/// the app's own [body] (an `IndexedStack`, a router's shell).
+/// [CarbonScaffold.branches] gives each destination pages of its own, so that
+/// people come back to where they were. Use the plain constructor with a
+/// router, or to keep the pages yourself.
 ///
 /// ```dart
 /// CarbonScaffold.branches(destinations: const [CarbonDestination(icon: CarbonIcon(CarbonIcons.home), label: 'Today'), CarbonDestination(icon: CarbonIcon(CarbonIcons.book), label: 'Books')], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), header: const Text('Shelf'), branches: [(context) => const TodayPage(), (context) => const BooksPage()])
@@ -970,7 +919,7 @@ class CarbonSideNavigation extends StatelessWidget {
 ///
 /// {@category Shell and navigation}
 class CarbonScaffold extends StatelessWidget {
-  /// The app's places round its own [body].
+  /// The navigation around [body].
   const CarbonScaffold({
     super.key,
     required this.destinations,
@@ -989,8 +938,7 @@ class CarbonScaffold extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// The app's places, each with a stack of pages of its own, starting on
-  /// its [branches] page.
+  /// The navigation, with pages of its own for each destination.
   const CarbonScaffold.branches({
     super.key,
     required this.destinations,
@@ -1009,69 +957,62 @@ class CarbonScaffold extends StatelessWidget {
     this.style,
   }) : body = null;
 
-  /// Carbon's places for a shell [width] wide: the bar under 600, the rail
-  /// to 1024, the side column past it.
+  /// The kind of navigation for a window of [width].
   static RawNavigationMode modeFor(double width) => width < 600
       ? RawNavigationMode.bar
       : width < 1024
       ? RawNavigationMode.rail
       : RawNavigationMode.sidebar;
 
-  /// The places.
+  /// The destinations, two to five.
   final List<CarbonDestination> destinations;
 
-  /// The current place.
+  /// The index of the current destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination that is pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The app's own pages ([CarbonScaffold]); null for
-  /// [CarbonScaffold.branches].
+  /// The current page; null for [CarbonScaffold.branches].
   final Widget? body;
 
-  /// Each place's first page ([CarbonScaffold.branches]); null round a
-  /// [body].
+  /// The first page of each destination; null for the plain constructor.
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators, to push onto one from outside it.
+  /// The navigators of the destinations, to push a page from outside.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place's first page.
+  /// Where going back leads from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether the phone's bar steps away while a page is pushed over a
-  /// place's first page; the rail and the side column stay.
+  /// Whether the bar at the bottom of a phone is hidden while another page is
+  /// open.
   final bool hideBarOnPush;
 
-  /// The side column's header (from 1024): the app's name, one line, such as
-  /// `const Text('Shelf')`. Its text stands in
-  /// [CarbonTextTheme.headingCompact01] unless they say otherwise, their
-  /// baseline on the page's [CarbonAppBar] title beside it
-  /// ([CarbonSideNavigation.header]).
+  /// Something above the destinations of the sidebar, usually the name of the
+  /// app as a [Text].
   final Widget? header;
 
-  /// A key over the rail's places (600 to 1024): the main action.
+  /// A button above the destinations of the rail, for the app's main action.
   final Widget? action;
 
-  /// The same action as a key with words, under the side column's header.
+  /// The same button for the sidebar, where there is room for a label; null
+  /// uses [action].
   final Widget? wideAction;
 
-  /// The side column's foot.
+  /// Something at the bottom of the sidebar, such as the user's account.
   final Widget? sideFooter;
 
-  /// Whether a phone's bar stands.
+  /// Whether the bar at the bottom of a phone shows.
   final bool showNavigation;
 
-  /// How the places show for the shell's width: [modeFor] by default.
+  /// Which navigation shows at which width.
   final RawNavigationModeForWidth modeForWidth;
 
-  /// Overrides for its places and the bar, rail or side column they stand
-  /// in, over [CarbonThemeData.scaffoldStyle] (then
-  /// [CarbonThemeData.navigationStyle]), as [CarbonNavigationBar.style]
-  /// reads them; and the spring the shell moves on ([RawStyle.motion]).
+  /// The style of the navigation, over [CarbonThemeData.scaffoldStyle] and
+  /// [CarbonThemeData.navigationStyle], as [CarbonNavigationBar.style].
   ///
-  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final CarbonStyle? style;
 
   // The scaffold's own style over its theme slot, for the places' parts to
@@ -1228,23 +1169,10 @@ class CarbonScaffold extends StatelessWidget {
   }
 }
 
-/// A page on the background: its [topBar], its [body] inside the page margin
-/// (16 on a phone, 24 on a tablet, 32 on a desktop) and at most [maxWidth]
-/// wide on its start edge, scrolling, and a [footer] of keys under a
-/// hairline. A [CarbonAppBar] in [topBar] keeps its title and its keys to the
-/// same column.
+/// A page: a [topBar], a [body] that scrolls, and a [footer] for its buttons.
 ///
-/// On a phone (under 600 wide) the footer stands fixed at the window's foot,
-/// in the thumb's reach and as wide as the page, the page scrolling under its
-/// line. From 600 wide,
-/// beside a rail or a side column, its keys stand at the column's end, as
-/// Material's persistent footer buttons stand at the end, and follow the
-/// body, as a form's Save follows its fields: right under the body's end
-/// while the body is shorter than the window, at the window's foot once it
-/// is taller. With [scroll] false the body takes the height left, so the
-/// footer stands at the foot at every width. A toast stands above a footer
-/// at the window's foot, as a Scaffold keeps a snackbar above its footer
-/// buttons.
+/// The body gets the page's margins and at most [maxWidth]. For a long list set
+/// [scroll] to false and give it a list view that scrolls itself.
 ///
 /// ```dart
 /// CarbonScreen(topBar: const CarbonAppBar(title: Text('Settings')), body: settings)
@@ -1252,7 +1180,7 @@ class CarbonScaffold extends StatelessWidget {
 ///
 /// {@category Shell and navigation}
 class CarbonScreen extends StatelessWidget {
-  /// A page.
+  /// A page with [body].
   const CarbonScreen({
     super.key,
     required this.body,
@@ -1265,20 +1193,17 @@ class CarbonScreen extends StatelessWidget {
     this.style,
   });
 
-  /// The page's content.
+  /// The content.
   final Widget body;
 
-  /// Its top bar.
+  /// The bar at the top, usually a [CarbonAppBar].
   final Widget? topBar;
 
-  /// Keys at its foot (a form's Save): on a phone fixed at the window's foot,
-  /// one key as wide as the page; from 600 wide as wide as they are, at the
-  /// column's end, right under the body (at the window's foot once the body is
-  /// taller than the window).
+  /// The buttons of the page, such as "Save". On a phone they stay at the
+  /// bottom and fill the width; from a width of 600 they are right below the
+  /// content.
   ///
-  /// Two keys or more go in a [Wrap] that ends them, [CarbonSpacing.spacing04]
-  /// apart, and wraps them onto a second line on a narrow window, the main
-  /// action last:
+  /// Put two or more in a [Wrap], the main action last:
   ///
   /// ```dart
   /// CarbonScreen(
@@ -1296,33 +1221,27 @@ class CarbonScreen extends StatelessWidget {
   /// ```
   final Widget? footer;
 
-  /// Whether the body scrolls. When false, the body runs to the page's
-  /// foot: a list that scrolls itself fills the page down to it.
+  /// Whether the body scrolls. Otherwise it is as high as the room on the page.
   final bool scroll;
 
-  /// Whether the body runs edge to edge, with no margin.
+  /// Whether the body goes to the edges of the page, without margins.
   final bool fullBleed;
 
-  /// The widest the body stands; null: the style's [RawStyle.maximumSize]
-  /// width, else [pageWidth].
+  /// The greatest width of the body; null uses the style's, or [pageWidth].
   final double? maxWidth;
 
-  /// The body's scroll controller.
+  /// The scroll controller of the body.
   final ScrollController? scrollController;
 
-  /// Overrides, over [CarbonThemeData.screenStyle]: the page's fill and
-  /// its footer's ([RawStyle.backgroundColor]), the rule over the footer
-  /// ([RawStyle.side], else [RawStyle.sideColor]), the space round the body
-  /// ([RawStyle.padding]; the page margin and its own gaps of its own) and
-  /// the widest the body stands ([RawStyle.maximumSize] width). `overlay`,
-  /// `shape`, `borderRadius`, `corners`, `shadows`, `foreground` and
-  /// `textStyle` don't apply: a page is the background the parts stand on.
-  /// `minimumSize` and `fixedSize` don't apply: a page fills the window.
+  /// Its style, over [CarbonThemeData.screenStyle]. `side` and `sideColor` are
+  /// the line above the [footer], `padding` is around the body, and only the
+  /// width of `maximumSize` counts.
   ///
-  /// Uses only `fill`, `edge`, `side`, `padding` and `maximumSize`.
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `padding` and
+  /// `maximumSize`.
   final CarbonStyle? style;
 
-  /// The widest a page's content stands by default.
+  /// The greatest width of a page's content, unless [maxWidth] is set.
   static const double pageWidth = 1040;
 
   @override
