@@ -802,7 +802,7 @@ class PolariscopeKbd extends StatelessWidget {
       excludeSemantics: true,
       child: Moulding(
         kind: PolariscopeKbd,
-        mould: Mould(ground: c.plate, radius: 6),
+        mould: Mould(ground: c.plate, radius: cornerOf(theme, 6)),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
           child: Padding(

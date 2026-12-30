@@ -145,7 +145,7 @@ class PolariscopeRulerPicker extends StatelessWidget {
                 kind: PolariscopeRulerPicker,
                 mould: Mould(
                   ground: enabled ? groundOf(context) : c.annealed,
-                  radius: 14,
+                  radius: cornerOf(theme, 14),
                   annealed: !enabled,
                 ),
                 // Wherever the finger holds the strip, the plastic takes
@@ -691,14 +691,17 @@ class _ColorArea extends StatelessWidget {
     final pure = HSVColor.fromAHSV(1, hue, 1, 1).toColor();
     const white = Color(0xFFFFFFFF);
     const black = Color(0xFF000000);
+    final corners = BorderRadius.circular(
+      cornerOf(PolariscopeTheme.of(context), 12),
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: corners,
         gradient: LinearGradient(colors: [white, pure]),
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: corners,
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -892,7 +895,7 @@ class PolariscopeWheelPicker extends StatelessWidget {
           kind: PolariscopeWheelPicker,
           mould: Mould(
             ground: enabled ? groundOf(context) : c.annealed,
-            radius: 10,
+            radius: cornerOf(theme, 10),
             residual: 0.6,
             annealed: !enabled,
           ),

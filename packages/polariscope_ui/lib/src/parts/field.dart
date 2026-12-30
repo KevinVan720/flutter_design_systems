@@ -602,7 +602,10 @@ class _TakeKey extends StatelessWidget {
             height: 22,
             width: touch ? 36 : null,
             child: Moulding(
-              mould: Mould(ground: groundOf(context), radius: 6),
+              mould: Mould(
+                ground: groundOf(context),
+                radius: cornerOf(PolariscopeTheme.of(context), 6),
+              ),
               core: 8,
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: touch ? 0 : 7),

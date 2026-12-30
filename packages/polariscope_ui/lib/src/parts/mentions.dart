@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart' show cornerOf;
 import '../material/relief.dart';
 import '../theme/bands.dart';
 import '../theme/effects.dart';
@@ -73,7 +74,9 @@ class PolariscopeMentions extends StatelessWidget {
       ),
       pieceDecoration: (mention) => BoxDecoration(
         color: colour(mention).withValues(alpha: 0.14),
-        borderRadius: const BorderRadius.all(Radius.circular(5)),
+        borderRadius: BorderRadius.circular(
+          cornerOf(PolariscopeTheme.of(context), 5),
+        ),
       ),
       // The typeface's spaces are narrow: some of each stays clear.
       piecePadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),

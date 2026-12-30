@@ -2,11 +2,17 @@
 
 ### Added
 
+- `PolariscopeShapes.fullMaxRadius`: the most a round end's corner may be, on an icon button, a chip, a badge, a floating
+  action button, a calendar's day and a slide to confirm. Null, as before, is half their height; with a small number
+  they are as square as the rest.
 - `PolariscopeCard.focused`: the tint of the focus slides over a card, as over a key, for one that an app presses as a
   whole.
 
 ### Fixed
 
+- A tag, a key's cap, a navigation bar and rail, a page's number, a swiped action, a wheel's lens, a ruler, a skeleton and
+  the press of a link and a breadcrumb keep their corner in proportion to `PolariscopeShapes.control`. It was the same
+  whatever the theme's shapes said.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 - `PolariscopeDialPicker`: the value stands clear of the figures round it. "20.5 °C" lay against "15 °C" and "25 °C".
 

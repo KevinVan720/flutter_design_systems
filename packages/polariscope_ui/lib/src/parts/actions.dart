@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -109,7 +111,7 @@ class PolariscopeToolbar extends StatelessWidget {
               kind: PolariscopeToolbar,
               mould: Mould(
                 ground: theme.colors.plate,
-                radius: theme.shapes.control + 4,
+                radius: theme.shapes.control + math.min(4, cornerOf(theme, 4)),
                 plate: true,
               ),
               child: Padding(
@@ -266,7 +268,7 @@ class PolariscopeFloatingActionButton extends StatelessWidget {
               kind: PolariscopeFloatingActionButton,
               mould: Mould(
                 ground: off ? c.annealed : c.raised,
-                radius: 30,
+                radius: roundEnd(theme, 30),
                 thickness: 1.35,
                 annealed: off,
                 print: off ? null : MouldPrint(color: c.key),
