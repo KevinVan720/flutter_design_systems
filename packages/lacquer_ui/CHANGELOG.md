@@ -8,6 +8,10 @@
   a `LacquerMessageBubble` in a run are never rounder than its others.
 - `LacquerColors.from` and `LacquerThemeData.from` give the border of an empty control (`lineStrong`) the `metal` they are
   given. Fields and segments kept a gold line among an app's own.
+- The inlaid line of a part that a style gives cut corners keeps its distance along the cut, where it came too near, and
+  the place that opens for a card in a `LacquerBoard` has the outline of the card's style.
+- The columns of a `LacquerBoard` have the small corner step of their cards. They had the medium one, round about cards
+  that are nearly square.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.10.0

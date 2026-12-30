@@ -376,9 +376,14 @@ class _Viewer extends StatelessWidget {
                     if (!phone && many) ExcludeSemantics(child: place),
                     if (!phone || own.isNotEmpty)
                       DecoratedBox(
-                        decoration: const ShapeDecoration(
-                          color: Color(0x1A000000),
-                          shape: StadiumBorder(),
+                        decoration: ShapeDecoration(
+                          color: const Color(0x1A000000),
+                          shape: switch (theme.corners.fullMaxRadius) {
+                            final most? => RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(most),
+                            ),
+                            null => const StadiumBorder(),
+                          },
                         ),
                         child: Padding(
                           padding: EdgeInsets.symmetric(
@@ -512,7 +517,7 @@ Widget _button(
     final (fill, ink) = look(part);
     return AntPressable(
       child: part.surface(
-        AntFace(fill: fill, radius: double.infinity),
+        AntFace(fill: fill, radius: part.roundEnd),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: IconTheme.merge(

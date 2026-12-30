@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -13,6 +15,17 @@ double hologramRadiusOf(RawStyleOf look, double fallback) {
   if (r == null) return fallback;
   return r.resolve(TextDirection.ltr).topLeft.x;
 }
+
+/// The radius of a round end: [half] the part's height, which a surface finds
+/// itself, at most the theme's [HologramThemeData.fullMaxRadius].
+double hologramRoundEnd(HologramThemeData theme, [double half = 999]) =>
+    math.min(half, theme.fullMaxRadius ?? half);
+
+/// The corner of a large part, [more] rounder than a panel's of [radius] or a
+/// control's while that is the look's own, [own]: under it as much less, so
+/// that a theme with square corners has no round one.
+double hologramRounder(double radius, double more, {double own = 14}) =>
+    radius + more * math.min(1, radius / own);
 
 /// The corner of a small part whose own is [own] while a control's is 10: in
 /// proportion as [HologramThemeData.controlRadius] makes the controls rounder

@@ -210,7 +210,7 @@ class AntSkeleton extends StatelessWidget {
   Widget _lines(AntPart part) {
     final m = part.metrics;
     Widget line(double share) =>
-        _part(share, _piece(part, null, 16, round ? 8 : 4));
+        _part(share, _piece(part, null, 16, part.corner(round ? 8 : 4)));
     final text = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

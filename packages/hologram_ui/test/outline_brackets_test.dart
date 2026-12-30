@@ -12,7 +12,8 @@ const _shot = ValueKey('shot');
 const _part = ValueKey('part');
 const _size = Size(200, 80);
 
-/// How strongly the picture is lit at a point of the part.
+/// How strongly the picture is lit at a point of the part: its opacity, or on
+/// what lies on a ground of its own one of its colours.
 typedef _Lit = double Function(double x, double y);
 
 Future<_Lit> _show(
@@ -21,6 +22,7 @@ Future<_Lit> _show(
   HologramSurfaceKind kind = HologramSurfaceKind.plane,
   Set<WidgetState> states = const {},
   Widget? part,
+  int channel = 3,
 }) async {
   final theme = HologramThemeData.dark().copyWith(effects: effects);
   await tester.pumpWidget(
@@ -53,7 +55,7 @@ Future<_Lit> _show(
     return (data, width);
   }))!;
   return (double x, double y) =>
-      bytes.getUint8((y.floor() * width + x.floor()) * 4 + 3) / 255;
+      bytes.getUint8((y.floor() * width + x.floor()) * 4 + channel) / 255;
 }
 
 void main() {
@@ -177,6 +179,18 @@ void main() {
       );
       expect(line(cut, place), closeTo(0, .01));
       expect(cut(place.left + 9, place.top + 3), greaterThan(.03));
+    });
+  }
+
+  for (final kind in [HologramSurfaceKind.float, HologramSurfaceKind.sheet]) {
+    testWidgets('a ${kind.name} keeps a thin line between its brackets', (
+      tester,
+    ) async {
+      final lit = await _show(tester, brackets, kind: kind, channel: 1);
+      final ground = lit(middle, _size.height / 2);
+      final corner = lit(8, 0) - ground, between = lit(middle, 0) - ground;
+      expect(between, greaterThan(.05));
+      expect(between, lessThan(corner / 2));
     });
   }
 

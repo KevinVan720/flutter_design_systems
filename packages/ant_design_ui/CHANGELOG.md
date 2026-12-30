@@ -1,4 +1,11 @@
-## 1.1.1
+## 1.2.0
+
+### Added
+
+- `AntCorners.fullMaxRadius`: the most a round end's corner may be, on a round button, a floating button, a badge and the
+  keys over a picture. Null, as the makers have it, is half their height. Under 24 the corners with a number of their
+  own, a key's cap, the ends of a code's field, shrink alike.
+- `AntCorners.copyWith`.
 
 ### Fixed
 

@@ -84,7 +84,9 @@ class _FileMark extends StatelessWidget {
             Center(child: icon)
           else
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(
+                AntTheme.of(context).desktop.corners.sm,
+              ),
               child: AttachmentPicture(file, fallback: Center(child: icon)),
             ),
           if (file.uploading)

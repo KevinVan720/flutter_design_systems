@@ -513,9 +513,9 @@ class _AntInputNumberState extends State<AntInputNumber> {
         children: [
           if (before != null) aside(before),
           AntSurface(
-            face: part.face(const AntFace(radius: 2)),
+            face: part.face(AntFace(radius: part.corner(2))),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(part.corner(2)),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 2,

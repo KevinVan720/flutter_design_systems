@@ -95,6 +95,15 @@ class AntPart {
   /// The corner of a control of this size.
   double get radius => corners.of(size);
 
+  /// The corner of a round end: half the part's height, at most the theme's
+  /// [AntCorners.fullMaxRadius].
+  double get roundEnd => corners.fullMaxRadius ?? double.infinity;
+
+  /// A corner with a number of its [own], less under an
+  /// [AntCorners.fullMaxRadius] of 24.
+  double corner(double own) =>
+      own * math.min(1, (corners.fullMaxRadius ?? 24) / 24);
+
   /// The words of a computer's control of this size: only a large one's are
   /// larger.
   TextStyle get words => size == AntSize.large ? type.large : type.base;

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -32,7 +34,10 @@ class AntKbd extends StatelessWidget {
         : const Color.fromRGBO(100, 100, 100, 0.2);
     return Container(
       padding: EdgeInsets.fromLTRB(em * 0.4, em * 0.15, em * 0.4, em * 0.1 + 1),
-      decoration: _Key(line),
+      decoration: _Key(
+        line,
+        3 * math.min(1, (theme.corners.fullMaxRadius ?? 24) / 24),
+      ),
       child: Text(
         label,
         semanticsLabel: semanticLabel,
@@ -57,38 +62,42 @@ class AntKbd extends StatelessWidget {
 
 // A faint box whose lower edge is twice as thick.
 class _Key extends Decoration {
-  const _Key(this.line);
+  const _Key(this.line, this.corner);
 
   final Color line;
+  final double corner;
 
   @override
   EdgeInsetsGeometry get padding => const EdgeInsets.fromLTRB(1, 1, 1, 2);
 
   @override
-  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _KeyPainter(line);
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _KeyPainter(line, corner);
 
   @override
-  bool operator ==(Object other) => other is _Key && other.line == line;
+  bool operator ==(Object other) =>
+      other is _Key && other.line == line && other.corner == corner;
 
   @override
-  int get hashCode => line.hashCode;
+  int get hashCode => Object.hash(line, corner);
 }
 
 class _KeyPainter extends BoxPainter {
-  _KeyPainter(this.line);
+  _KeyPainter(this.line, this.corner);
 
   final Color line;
+  final double corner;
 
   @override
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
     final box = offset & configuration.size!;
-    final outside = RRect.fromRectAndRadius(box, const Radius.circular(3));
+    final outside = RRect.fromRectAndRadius(box, Radius.circular(corner));
     final inside = RRect.fromLTRBR(
       box.left + 1,
       box.top + 1,
       box.right - 1,
       box.bottom - 2,
-      const Radius.circular(2),
+      Radius.circular(math.max(0, corner - 1)),
     );
     canvas
       ..drawRRect(
