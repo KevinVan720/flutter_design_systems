@@ -127,13 +127,15 @@ class SpectrumPagination extends StatelessWidget {
     required Size size,
   }) {
     final c = part.colors;
-    final over = part.isActive;
+    final over = part.isActive, off = part.isDisabled;
     return SpectrumPressable(
       minSize: Size.zero,
       child: part.surface(
         SpectrumFace(
           fill: open
-              ? part.isActive
+              ? off
+                    ? c.gray[100]
+                    : over
                     ? c.heading
                     : c.body
               : c.gray[part.isPressed ? 200 : 100].withValues(
@@ -150,7 +152,9 @@ class SpectrumPagination extends StatelessWidget {
               style: part.text(
                 figures,
                 part.ink(
-                  open
+                  off
+                      ? c.disabled
+                      : open
                       ? c.gray[25]
                       : over
                       ? c.body
@@ -183,7 +187,11 @@ class SpectrumPagination extends StatelessWidget {
                     : SpectrumIcons.chevronLeft,
                 size: part.line,
                 color: part.iconInk(
-                  part.isActive ? part.colors.body : part.colors.subdued,
+                  part.isDisabled
+                      ? part.colors.disabled
+                      : part.isActive
+                      ? part.colors.body
+                      : part.colors.subdued,
                 ),
               ),
             ),

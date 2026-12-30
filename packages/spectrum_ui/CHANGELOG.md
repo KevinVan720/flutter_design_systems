@@ -20,6 +20,8 @@
 - The words of a `SpectrumTextField`, a `SpectrumPicker`, a `SpectrumSearchField` and a `SpectrumComboBox` stand in the
   middle of their field, by their capitals. They stood 0.7 px over it at the usual text size.
 - Round a square piece the ring of the focus is square. Its corners were round.
+- The arrow of a `SpectrumPagination` that leads past the first or the last page is pale, and so is a whole one without an
+  `onChanged`. They looked as if they worked.
 - The numbers of a `SpectrumPagination` stand 8 apart, as Adobe's own buttons in a row, so that the ring round one keeps
   off the next. They stood 2 apart, and it lay on the open page. Round a star of a `SpectrumRating` it is closer, and
   keeps off the stars beside it.

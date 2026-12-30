@@ -8,6 +8,7 @@ import '../kept_place.dart';
 import 'kit.dart';
 import 'studio.dart';
 import 'tasks.dart';
+import 'under_views.dart';
 
 /// Tasks on a phone: one stage at a time across the whole width, its tasks by
 /// when they are due. A swipe or a tab turns to the next stage. A task held
@@ -58,74 +59,49 @@ class _StagesState extends State<Stages> {
   @override
   Widget build(BuildContext context) {
     final kit = context.kit, crew = context.crew, w = crew.c.words;
-    final margins = kit.margins(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // The same height with a task in the air, so nothing moves under the
-        // finger.
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            Visibility.maintain(
-              visible: lifted == null,
-              child: kit.views(
-                context,
-                StudioViews(
-                  label: w.stage,
-                  names: [for (final s in Stage.values) w.taskStage(s)],
-                  counts: [
-                    for (final s in Stage.values)
-                      w.number(crew.inStage(s).length),
-                  ],
-                  open: host.stage.index,
-                  onChanged: _turnTo,
-                ),
-                wide: true,
+    return UnderViews(
+      // The same height with a task in the air, so nothing moves under the
+      // finger.
+      views: Stack(
+        alignment: Alignment.center,
+        children: [
+          Visibility.maintain(
+            visible: lifted == null,
+            child: kit.views(
+              context,
+              StudioViews(
+                label: w.stage,
+                names: [for (final s in Stage.values) w.taskStage(s)],
+                counts: [
+                  for (final s in Stage.values)
+                    w.number(crew.inStage(s).length),
+                ],
+                open: host.stage.index,
+                onChanged: _turnTo,
               ),
+              wide: true,
             ),
-            if (lifted case final task?)
-              Positioned.fill(child: _places(context, task)),
-          ],
-        ),
-        Expanded(
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // The pages run over the page's margins, so that a card isn't cut
-              // on its way.
-              Positioned(
-                left: -margins.left,
-                right: -margins.right,
-                top: 0,
-                bottom: 0,
-                child: kit.under(
-                  context,
-                  PageView(
-                    controller: pages,
-                    // A mouse turns the pages too.
-                    scrollBehavior: ScrollConfiguration.of(context).copyWith(
-                      scrollbars: false,
-                      dragDevices: PointerDeviceKind.values.toSet(),
-                    ),
-                    onPageChanged: (i) =>
-                        setState(() => host.stage = Stage.values[i]),
-                    children: [
-                      for (final stage in Stage.values)
-                        KeptList(
-                          stage,
-                          child: StandsAtItsEnd(
-                            child: _StagePage(stage, rowOf: _liftable),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
           ),
+          if (lifted case final task?)
+            Positioned.fill(child: _places(context, task)),
+        ],
+      ),
+      child: PageView(
+        controller: pages,
+        // A mouse turns the pages too.
+        scrollBehavior: ScrollConfiguration.of(context).copyWith(
+          scrollbars: false,
+          dragDevices: PointerDeviceKind.values.toSet(),
         ),
-      ],
+        onPageChanged: (i) => setState(() => host.stage = Stage.values[i]),
+        children: [
+          for (final stage in Stage.values)
+            KeptList(
+              stage,
+              child: StandsAtItsEnd(child: _StagePage(stage, rowOf: _liftable)),
+            ),
+        ],
+      ),
     );
   }
 

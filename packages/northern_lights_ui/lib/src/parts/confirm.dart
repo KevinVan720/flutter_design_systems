@@ -263,7 +263,10 @@ class AuroraSlideToConfirm extends StatelessWidget {
     final settled = done || details.state == RawWorkState.working;
     final solid = part.isPlain && !off;
     return AuroraSurface(
-      states: settled ? const {} : part.states,
+      // The track has the line of the focus.
+      states: settled
+          ? const {}
+          : part.states.difference(const {WidgetState.focused}),
       effects: part.effects,
       busy: details.state == RawWorkState.working,
       face: AuroraFace(
