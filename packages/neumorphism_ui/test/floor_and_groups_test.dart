@@ -335,7 +335,7 @@ void main() {
     );
 
     testWidgets(
-      "a link narrower than the floor reaches across the trail's spacing to its chevrons, no further (${direction.name})",
+      "a short link stands as far from its chevrons as a long one, and is as high to press (${direction.name})",
       (tester) async {
         await _pump(
           tester,
@@ -363,18 +363,16 @@ void main() {
         expect(chevrons, hasLength(2));
         final up = find.text('Up');
         expect(_face(tester, up).width, lessThan(40));
-        final reach = _reach(tester, up);
-        expect(reach.width, 40);
-        // The group takes the trail's spacing inside the reach: the reach meets each chevron, with no spacing added
-        // outside it.
+        expect(_reach(tester, up).height, 40);
+        final words = tester.getRect(up);
         final (before, after) = (chevrons[0], chevrons[1]);
         expect(
-          rtl ? before.left - reach.right : reach.left - before.right,
-          moreOrLessEquals(0, epsilon: .5),
+          rtl ? before.left - words.right : words.left - before.right,
+          moreOrLessEquals(4, epsilon: .5),
         );
         expect(
-          rtl ? reach.left - after.right : after.left - reach.right,
-          moreOrLessEquals(0, epsilon: .5),
+          rtl ? words.left - after.right : after.left - words.right,
+          moreOrLessEquals(4, epsilon: .5),
         );
       },
     );

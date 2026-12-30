@@ -1,3 +1,12 @@
+## 5.10.2
+
+### Fixed
+
+- The arrows of a `NeumorphicBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
+  the width of a tap target round it, which moved them away. It is as high to press as before.
+- A button at the end of a `NeumorphicAppBar` or a `NeumorphicPageHead` stands on the middle of the title, where the
+  head is that one line. It stood 7 px over it.
+
 ## 5.10.1
 
 ### Changed
