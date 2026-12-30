@@ -1134,10 +1134,10 @@ abstract class _SeriesChart extends StatelessWidget {
   /// Called when the picked point changes; null, none.
   final ValueChanged<HologramChartPoint?>? onActivePointChanged;
 
-  /// Its focus, to move it from outside.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style: `foregroundColor` (the scale's words) and `textStyle`.
@@ -1345,10 +1345,10 @@ class HologramScatterChart extends StatelessWidget {
   /// Called when the picked point changes; null, none.
   final ValueChanged<HologramChartPoint?>? onActivePointChanged;
 
-  /// Its focus, to move it from outside.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style: `foregroundColor` (the scale's words) and `textStyle`.
@@ -1588,10 +1588,10 @@ class HologramDonutChart extends StatelessWidget {
   /// Called when the picked share changes; null, none.
   final ValueChanged<int?>? onActiveSliceChanged;
 
-  /// Its focus, to move it from outside.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style: `foregroundColor` (its words) and `textStyle`.
@@ -2136,10 +2136,10 @@ class HologramHeatmap extends StatelessWidget {
   /// What touches and clicks do.
   final HologramChartInteraction interaction;
 
-  /// Its focus, to move it from outside.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style: `foregroundColor` (its words) and `textStyle`.

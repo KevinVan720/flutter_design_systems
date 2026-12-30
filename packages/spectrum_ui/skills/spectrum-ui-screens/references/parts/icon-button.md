@@ -21,8 +21,8 @@ An icon button is a button with a symbol in place of words.
 - `SpectrumSize? size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
 - `SpectrumStaticColor? staticColor`: Its colour on a picture or a coloured ground; its group's when null.
 - `bool pending = false`: Whether its work goes on.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 Used with it: [`SpectrumIcon`](page.md).

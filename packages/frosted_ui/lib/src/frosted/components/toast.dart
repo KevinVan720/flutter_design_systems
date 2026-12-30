@@ -131,9 +131,7 @@ class FrostedSnackBar extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground` and `iconColor`.
   final FrostedStyle? style;
 
   @override

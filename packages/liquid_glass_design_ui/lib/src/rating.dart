@@ -72,7 +72,7 @@ class GlassRating extends StatelessWidget {
   /// The colour of the stars chosen; the page's accent ([GlassScope.accentOf]) when null.
   final Color? color;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// Called with the value as a change begins: a press, a drag, a key.

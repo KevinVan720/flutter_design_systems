@@ -936,10 +936,6 @@ class ApplianceLineChart extends StatelessWidget {
   final String? emptyLabel;
 
   /// The window's style, over [ApplianceThemeData.chartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its
@@ -1027,10 +1023,6 @@ class ApplianceAreaChart extends StatelessWidget {
   final String? emptyLabel;
 
   /// The window's style, over [ApplianceThemeData.chartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its
@@ -1117,10 +1109,6 @@ class ApplianceBarChart extends StatelessWidget {
   final String? emptyLabel;
 
   /// The window's style, over [ApplianceThemeData.chartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its
@@ -1204,10 +1192,6 @@ class ApplianceDonutChart extends StatefulWidget {
   final String? emptyLabel;
 
   /// The window's style, over [ApplianceThemeData.chartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its
@@ -1538,7 +1522,7 @@ class ApplianceSparkline extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.chartStyle]: foreground (the trace).
   ///
-  /// Reads only `foreground`, `side`, `minimumSize`, `maximumSize` and
+  /// Uses only `foreground`, `side`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final ApplianceStyle? style;
 

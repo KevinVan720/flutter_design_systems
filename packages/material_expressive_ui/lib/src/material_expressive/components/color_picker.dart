@@ -43,7 +43,7 @@ class ExpressiveColorPicker extends StatefulWidget {
   /// Stateful visual overrides before the color picker theme: the area's
   /// outline (shape) and the swatch's edge (side).
   ///
-  /// Reads only `side`, `shape`, `corners`, `minimumSize`, `borderRadius`,
+  /// Uses only `side`, `shape`, `corners`, `minimumSize`, `borderRadius`,
   /// `maximumSize` and `fixedSize`.
   final ExpressiveComponentThemeData? style;
 

@@ -276,7 +276,7 @@ class HologramChip extends StatelessWidget {
   /// The words.
   final Widget label;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// A glyph before the words.

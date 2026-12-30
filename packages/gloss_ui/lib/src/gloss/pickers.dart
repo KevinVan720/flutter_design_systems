@@ -1,7 +1,4 @@
-/// Gloss's pickers: the calendar (days on porcelain, the chosen one a jade
-/// gel bead), the date and date-range fields that open it, the wheel (a
-/// glossy drum turning in a well), the time picker built of wheels, and the
-/// colour picker.
+/// The calendar, the pickers for dates, times and colours, and the wheel.
 library;
 
 import 'parts/compact_field.dart';
@@ -35,7 +32,7 @@ export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// A span of days, both ends counted.
+/// A range of days, both ends included.
 @immutable
 class GlossDateRange {
   /// The days from [start] to [end].
@@ -50,7 +47,7 @@ class GlossDateRange {
   /// The last day.
   final DateTime end;
 
-  /// How many days it spans, both ends counted.
+  /// How many days it has, both ends included.
   int get days => end.difference(start).inDays + 1;
 
   @override
@@ -83,8 +80,7 @@ class GlossTime {
   /// The minute, 0 to 59.
   final int minute;
 
-  /// The time as the reader's clock writes it: 18:30, or 6:30 PM, in the
-  /// reader's digits and words for the half of the day (٦:٣٠ م in Arabic).
+  /// The time in the reader's language: 18:30, or 6:30 PM.
   String format(BuildContext context) {
     final h24 = MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false;
     final words = RawWidgetsLocalizations.of(context);
@@ -108,19 +104,17 @@ class GlossTime {
   String toString() => 'GlossTime($hour:$minute)';
 }
 
-/// A month calendar on porcelain: the month and its turning beads along
-/// the top, the weekdays letterpressed, the days as figures. The chosen
-/// day is a jade gel bead; today has a jade figure; a range is glazed pale
-/// jade between its two gel ends.
+/// A calendar for one day, or for a range with [GlossCalendar.range]. Today is
+/// marked.
 ///
 /// ```dart
 /// GlossCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: DateTime(2026, 11, 16), onDateChanged: (day) {})
 /// ```
 class GlossCalendar extends StatefulWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A calendar choosing one day.
+  /// A calendar to choose one day.
   const GlossCalendar({
     super.key,
     required this.firstDate,
@@ -137,8 +131,8 @@ class GlossCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A calendar choosing a span of days: a first press its start, a
-  /// second its end.
+  /// A calendar to choose a range: the first press sets its start, the second
+  /// its end.
   const GlossCalendar.range({
     super.key,
     required this.firstDate,
@@ -155,47 +149,41 @@ class GlossCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The chosen day.
   final DateTime? selectedDate;
 
-  /// A day chosen; null disables it.
+  /// Called with the day chosen; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
   /// The chosen span.
   final GlossDateRange? selectedRange;
 
-  /// A span chosen (once both ends are); null disables it.
+  /// Called with the range once both ends are chosen; null disables it.
   final ValueChanged<GlossDateRange>? onRangeChanged;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: all between the bounds.
+  /// Whether a day can be chosen; null allows all between the first and last.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months show side by side.
+  /// How many months stand side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges with a name, such as "Last 7 days", listed beside or above the
+  /// months.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether it takes the focus once built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its own style, over [GlossThemeData.calendarStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.calendarStyle].
   final GlossStyle? style;
 
   final bool _range;
@@ -557,8 +545,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
   }
 }
 
-/// The well a picker field shows its value in, with a bead at its end that
-/// opens the picker.
+/// The field that shows a picker's value, with a button at its end.
 class _PickerField extends StatelessWidget {
   const _PickerField({
     required this.onPressed,
@@ -758,21 +745,18 @@ Widget _calendarPanel(
   ),
 );
 
-/// Below this width a date field's calendar rises in a sheet, as Material's
-/// pickers open full width on a phone: a panel the field's width would stand
-/// over the labels round it.
+/// The window width under which a date field's calendar opens in a sheet.
 const double _sheetBelow = 600;
 
-/// How wide a month stands in a phone's sheet at most: about Material's
-/// phone date picker, so a wide sheet's days don't grow past a bead.
+/// The widest a month gets in that sheet.
 const double _sheetMonthWidth = 400;
 
-/// A date field whose calendar rises in a sheet titled as Material titles
-/// its date picker (Select date, in the app's language).
+/// A date field whose calendar opens in a sheet, titled "Select date" in the
+/// app's language.
 class _SheetDateField extends StatefulWidget {
   const _SheetDateField({required this.field, required this.calendar});
 
-  /// The field, given what a press does and whether its sheet is up.
+  /// The field, given what a press does and whether the sheet is open.
   final Widget Function(VoidCallback onPressed, bool open) field;
 
   /// The sheet's calendar, given what closes the sheet.
@@ -806,8 +790,8 @@ class _SheetDateFieldState extends State<_SheetDateField> {
   Widget build(BuildContext context) => widget.field(_show, _open);
 }
 
-/// Marks a calendar in a date field's sheet: its month's name starts at the
-/// sheet title's edge.
+/// Marks a calendar in a sheet, whose month name lines up with the sheet's
+/// title.
 class _SheetMonth extends InheritedWidget {
   const _SheetMonth({required super.child});
 
@@ -815,26 +799,20 @@ class _SheetMonth extends InheritedWidget {
   bool updateShouldNotify(_SheetMonth oldWidget) => false;
 }
 
-/// A date field that opens a scrollable month calendar: a panel under the
-/// field, or below 600 wide a sheet. Selecting a day closes it and calls
-/// [onChanged].
+/// A date field that opens a calendar below it, or in a sheet in a window under
+/// 600 wide.
 ///
 /// ```dart
 /// GlossDatePicker(labelText: 'Cook on', value: DateTime(2026, 11, 18), firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (day) {})
 /// ```
 class GlossDatePicker extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.datePickerStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.datePickerStyle].
   final GlossStyle? style;
 
-  /// A date field at [value].
+  /// A date field with [value].
   const GlossDatePicker({
     this.style,
     super.key,
@@ -856,40 +834,40 @@ class GlossDatePicker extends StatelessWidget {
   /// The chosen day.
   final DateTime? value;
 
-  /// A day chosen; null disables it.
+  /// Called with the day chosen; null disables the field.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text above the well.
+  /// The label above it.
   final String? labelText;
 
   /// Custom label content.
   final Widget? label;
 
-  /// What the empty well says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Custom hint content.
   final Widget? hint;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// Custom error content.
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   @override
@@ -984,25 +962,20 @@ class GlossDatePicker extends StatelessWidget {
   }
 }
 
-/// A date-range field that opens a scrollable calendar. Select a start day
-/// and an end day to close the panel and receive the range in [onChanged].
+/// A field for a range of days. Choosing a start and an end closes the calendar
+/// and calls [onChanged].
 ///
 /// ```dart
 /// GlossDateRangePicker(labelText: 'Plan', value: null, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (range) {})
 /// ```
 class GlossDateRangePicker extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.dateRangePickerStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.dateRangePickerStyle].
   final GlossStyle? style;
 
-  /// A date-range field at [value].
+  /// A date-range field with [value].
   const GlossDateRangePicker({
     this.style,
     super.key,
@@ -1025,45 +998,44 @@ class GlossDateRangePicker extends StatelessWidget {
   /// The chosen span.
   final GlossDateRange? value;
 
-  /// A span chosen; null disables it.
+  /// Called with the range chosen; null disables the field.
   final ValueChanged<GlossDateRange>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text above the well.
+  /// The label above it.
   final String? labelText;
 
   /// Custom label content.
   final Widget? label;
 
-  /// What the empty well says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Custom hint content.
   final Widget? hint;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// Custom error content.
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges with a name, such as "Last 7 days", listed beside or above the
+  /// calendar.
   final List<RawNamedDateRange> namedRanges;
 
   @override
@@ -1176,10 +1148,7 @@ class GlossDateRangePicker extends StatelessWidget {
   }
 }
 
-/// One drum of a wheel: rows on a cylinder turning in a well, the chosen
-/// row under a clear lens across its middle.
-/// The lens over a drum's chosen row: clear, its border and the top light's
-/// sheen (in dark mode a faint crown light, not a bar).
+/// The clear strip over the chosen row of a wheel.
 GlossSurfaceDecoration _drumLens(
   GlossColors c, {
   required double radius,
@@ -1201,10 +1170,8 @@ GlossSurfaceDecoration _drumLens(
 // A drum's row height.
 const double _rowHeight = 40;
 
-/// Gloss's drums on ui_core's wheel picker: a glossy drum per column, its
-/// rows falling into shadow toward the well's lips, the chosen row under a
-/// clear lens. With [sharedLens] one lens spans the columns (a time, read as
-/// one row) and each column catches the light independently.
+/// Gloss's columns on ui_core's wheel picker. With [sharedLens] one strip marks
+/// the chosen row across all of them, as for a time.
 Widget _drums(
   BuildContext context, {
   required List<RawPickerColumn> columns,
@@ -1323,23 +1290,16 @@ Widget _drumWell(GlossThemeData theme, Widget child, {bool error = false}) =>
       ),
     );
 
-/// A wheel: a glossy drum of [items] turning in a well, the chosen one
-/// under a clear lens across the middle. A drag or a fling turns it; Up and
-/// Down turn it a row.
+/// A wheel of [items], turned by dragging or with the arrow keys.
 ///
 /// ```dart
 /// GlossWheelPicker<int>(items: const [1, 2, 3, 4, 5, 6], value: 4, labelOf: (n) => '$n', onChanged: (n) {}, semanticLabel: 'Servings')
 /// ```
 class GlossWheelPicker<T> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.wheelPickerStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.wheelPickerStyle].
   final GlossStyle? style;
 
   /// A wheel of [items] at [value].
@@ -1361,13 +1321,13 @@ class GlossWheelPicker<T> extends StatelessWidget {
   /// The chosen one.
   final T value;
 
-  /// One chosen; null disables it.
+  /// Called with the item chosen; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// An item's words.
+  /// An item's text.
   final String Function(T item) labelOf;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How many rows show.
@@ -1417,22 +1377,17 @@ class GlossWheelPicker<T> extends StatelessWidget {
   }
 }
 
-/// A time picker: drums for the hour and the minute (and the half of the
-/// day, on a 12-hour clock) in one well.
+/// A time picker made of wheels: the hour, the minute and, on a 12-hour clock,
+/// AM or PM.
 ///
 /// ```dart
 /// GlossTimePicker(value: const GlossTime(hour: 18, minute: 30), onChanged: (time) {})
 /// ```
 class GlossTimePicker extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.timePickerStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.timePickerStyle].
   final GlossStyle? style;
 
   /// A time picker at [value].
@@ -1449,18 +1404,16 @@ class GlossTimePicker extends StatelessWidget {
   /// The chosen time.
   final GlossTime value;
 
-  /// A time chosen; null disables it.
+  /// Called with the time chosen; null disables it.
   final ValueChanged<GlossTime>? onChanged;
 
-  /// The minutes it steps by.
+  /// The step between minutes.
   final int minuteInterval;
 
-  /// What is wrong with the time, said and drawn under it in the danger
-  /// colour, its well holding the ruby gel as a wrong field's does; null when
-  /// nothing is. A GlossFormField round it in error marks it as well.
+  /// The error text under it.
   final String? errorText;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -1601,23 +1554,17 @@ class GlossTimePicker extends StatelessWidget {
   }
 }
 
-/// A colour picker: the saturation and brightness of the hue in a sunken
-/// frame, grooves for the hue (and the opacity), each with a clear bead
-/// holding the colour, and the colour itself in a bead with its hex code.
+/// A colour picker: an area for saturation and brightness, a slider for the hue
+/// and one for the opacity, and the colour with its hex code.
 ///
 /// ```dart
 /// GlossColorPicker(value: const Color(0xFF1FA77A), onChanged: (color) {})
 /// ```
 class GlossColorPicker extends StatefulWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.colorPickerStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.colorPickerStyle].
   final GlossStyle? style;
 
   /// A colour picker at [value].
@@ -1635,7 +1582,7 @@ class GlossColorPicker extends StatefulWidget {
   /// A colour chosen.
   final ValueChanged<Color> onChanged;
 
-  /// Whether the opacity can change.
+  /// Whether the opacity can be changed.
   final bool showAlpha;
 
   @override
@@ -1892,27 +1839,19 @@ class _TrackPainter extends CustomPainter {
       old.channel != channel || old.color != color;
 }
 
-/// A day and a time in one field, as a meeting's start: the date picker's
-/// pressed well holding the day's and the time's figures, each typed in
-/// its place, and its pearl calendar bead at the end. The bead opens the
-/// date picker's panel (a sheet on a phone) holding the month, the time in
-/// a well of its own, and Cancel and OK: a day picked and a time typed stay
-/// a draft until OK (or Enter in the time) commits them together, and
-/// Escape or Cancel drops them.
+/// A day and a time in one field. Both can be typed, or chosen in a panel that
+/// opens from the button at the end (in a sheet on a phone) and takes effect
+/// with OK.
 ///
-/// Typed in the field, the value is sent once both the day and the time are
-/// whole: never the day alone. The figure the keys hold sits on a bead of
-/// jade gel, and the well lights jade from inside. In error the well takes
-/// the ruby gel under its glaze and [errorText] stands under it. Right to left the bead
-/// stands at the left; at large text sizes the time moves under the day.
+/// [onChanged] is called once both are complete, never with the day alone.
 class GlossDateTimePicker extends StatelessWidget {
-  /// A style for this part, as the date picker's.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// This date-time picker's style, over the theme's date picker style.
+  /// Its style, over [GlossThemeData.datePickerStyle].
   final GlossStyle? style;
 
-  /// A date-time picker at [value].
+  /// A date-time field with [value].
   const GlossDateTimePicker({
     this.style,
     super.key,
@@ -1931,45 +1870,45 @@ class GlossDateTimePicker extends StatelessWidget {
     this.alwaysUse24HourFormat,
   });
 
-  /// The day and the time; null while none is chosen.
+  /// The day and time; null while none is chosen.
   final DateTime? value;
 
-  /// Called with the day at the time once both are whole; null turns the
-  /// field off.
+  /// Called with the day and time once both are complete; null disables the
+  /// field.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The earliest day it takes.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day it takes.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The field's label as text.
+  /// The label above it.
   final String? labelText;
 
-  /// The field's label as a widget; wins over [labelText].
+  /// The label as a widget, in place of [labelText].
   final Widget? label;
 
-  /// The help under the field as text.
+  /// The help text under it.
   final String? helperText;
 
-  /// The help under the field as a widget; wins over [helperText].
+  /// The help as a widget, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under the field, as text.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong as a widget; wins over [errorText].
+  /// The error as a widget, in place of [errorText].
   final Widget? error;
 
-  /// The day the calendar marks as today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// The time the panel offers with a day while [value] is null; null
-  /// leaves it empty, so OK waits for one.
+  /// The time the panel starts with while [value] is null; null leaves it
+  /// empty.
   final RawTimeOfDay? initialTime;
 
-  /// Whether the time is written on a 24-hour clock; null: the platform's.
+  /// Whether times are written on a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   @override

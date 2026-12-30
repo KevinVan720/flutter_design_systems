@@ -14,9 +14,9 @@ A tool: words, an icon or both in a square box.
 - `SpectrumSize? size`: How large it is; its group's when null, and medium outside one.
 - `SpectrumStaticColor? staticColor`: Its colour on a picture or a coloured ground; its group's when null.
 - `bool pending = false`: Whether its work goes on.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `String? semanticLabel`: What a screen reader says in place of the words.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 `SpectrumActionButton.icon(…)`: A tool that holds one icon. Without `child`.
@@ -35,9 +35,9 @@ A tool that is on or off.
 - `bool? emphasized`: Whether it is in the accent while it is on; its group's when null.
 - `SpectrumSize? size`: How large it is; its group's when null, and medium outside one.
 - `SpectrumStaticColor? staticColor`: Its colour on a picture or a coloured ground; its group's when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `String? semanticLabel`: What a screen reader says in place of the words.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 `SpectrumToggleButton.icon(…)`: One that holds an icon alone. Without `child`.
@@ -75,8 +75,8 @@ Several tags that belong together.
 
 - `required List<Widget> children`: The tags.
 - `String? labelText`: Their name.
-- `String? helperText`: A line of help under them.
-- `String? errorText`: What is wrong, in place of `helperText`.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `Widget? action`: What stands after the last tag: a quiet button that clears them all.
 - `String? emptyText`: Words in their place while there are none.
 - `SpectrumSize? size`: How large the words round them are; the form's size when null, and medium outside one.
@@ -91,7 +91,7 @@ Large boxes with a picture, to choose one of a few things.
 - `required T? value`: The one chosen.
 - `required ValueChanged<T>? onChanged`: Called with the choice made; null turns them off.
 - `Axis direction = Axis.vertical`: The picture over the name, or before it with the description under the name.
-- `String? semanticLabel`: What a screen reader calls them.
+- `String? semanticLabel`: The name for a screen reader.
 
 `SpectrumSelectBoxes<T>.multiple(…)`: The boxes `boxes`, of which several can be chosen. Also takes `required Set<T> selected`, `required ValueChanged<Set<T>>? onSelectionChanged`. Without `value`, `onChanged`.
 

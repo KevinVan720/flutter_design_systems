@@ -90,7 +90,7 @@ class HologramFieldButton extends StatelessWidget {
   /// Whether it is on, for a key that toggles; null for one that doesn't.
   final bool? selected;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style: `sideColor`, `iconColor` (per state), `mouseCursor`.
@@ -141,16 +141,16 @@ class HologramSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its label, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Its hint, in it while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// What a screen reader calls it: the localized Search without a label.
@@ -162,10 +162,10 @@ class HologramSearchField extends StatefulWidget {
   /// Called with the words on the keyboard's Search.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes words.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus first.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style, as [HologramTextField.style].
@@ -261,22 +261,22 @@ class HologramPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its label, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Its hint, in it while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in the danger light.
+  /// The error text under it.
   final String? errorText;
 
   /// Called as the words change.
@@ -291,10 +291,10 @@ class HologramPasswordField extends StatelessWidget {
   /// Saves the words in a form.
   final FormFieldSetter<String>? onSaved;
 
-  /// Whether a form needs it.
+  /// Whether it has to be filled in.
   final bool required;
 
-  /// Whether it takes words.
+  /// Whether it can be used.
   final bool enabled;
 
   /// What the platform may fill it with.
@@ -365,7 +365,7 @@ class HologramOtpField extends StatelessWidget {
   /// Its code.
   final RawOtpController? controller;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Called as the code changes.
@@ -374,25 +374,25 @@ class HologramOtpField extends StatelessWidget {
   /// Called with the code when every cell is full.
   final ValueChanged<String>? onCompleted;
 
-  /// Its label, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in the danger light.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether the figures show as points.
   final bool obscureText;
 
-  /// Whether it takes figures.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus first.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [HologramThemeData.otpFieldStyle], then the text
@@ -588,28 +588,28 @@ class HologramNumberField extends StatelessWidget {
   /// The figures after the point it shows.
   final int? fractionDigits;
 
-  /// Its words.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus first.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its label, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Its hint, in it while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in the danger light.
+  /// The error text under it.
   final String? errorText;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader says for a number.
@@ -730,26 +730,26 @@ class HologramCombobox<T extends Object> extends StatefulWidget {
   /// An option's words.
   final String Function(T option) displayStringForOption;
 
-  /// Its label, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Its hint, in it while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in the danger light.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether words that match no option go back to the option taken when
   /// the field loses focus.
   final bool requireSelection;
 
-  /// Whether it takes words.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The field's style, as [HologramTextField.style].
@@ -872,16 +872,16 @@ class HologramFileUpload extends StatelessWidget {
   /// Called with the index of a file taken away; null shows no keys.
   final ValueChanged<int>? onRemoved;
 
-  /// Its label, over it.
+  /// The label above it.
   final String? labelText;
 
   /// What it takes, over the frame.
   final Widget? message;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in the danger light.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether a dragged file is over the frame: its plane and dashes light

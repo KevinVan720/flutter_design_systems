@@ -96,7 +96,7 @@ export 'src/shell_insets.dart';
 export 'src/shortcut_label.dart';
 export 'src/side_sheet.dart';
 export 'src/slider.dart';
-export 'src/soft_shadow.dart';
+export 'src/soft_shadow.dart' hide debugShapesAsNets;
 export 'src/sound_bars.dart';
 export 'src/spacing.dart';
 export 'src/split_button.dart';

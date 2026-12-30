@@ -25,11 +25,11 @@ A multi-select is a field that holds several answers from a list.
 - `Widget? label`: The label as a widget, in place of `labelText`'s text.
 - `Widget? helper`: Help as a widget, in place of `helperText`'s.
 - `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
-- `String? hintText`: What the well says while empty.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: The hint as a widget, in place of `hintText`'s text.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
-- `String? semanticLabel`: The field's name for a screen reader, when `labelText` is not shown.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 - `String? deleteLabel`: A remove key's name for a screen reader; Keycap's "Delete" when null.
 - `int? maxTags`: The most choices.
 - `bool enabled = true`: Whether it takes choices.

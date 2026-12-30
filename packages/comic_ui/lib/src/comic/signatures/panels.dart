@@ -51,9 +51,7 @@ class ComicArtBand extends StatelessWidget {
 
   /// This art band's style, over [ComicComponentThemes.captionStyle]: handed to its [ComicCaption], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Also uses `iconColor` and `iconSize`.
   final ComicStyle? style;
 
   /// The background treatment behind this content.
@@ -191,9 +189,7 @@ class ComicEventPanel extends StatelessWidget {
 
   /// This event panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The date or time label of the event.
@@ -510,9 +506,7 @@ class ComicMarkPanel extends StatelessWidget {
 
   /// This mark panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The primary heading.
@@ -677,9 +671,7 @@ class ComicStepPanel extends StatelessWidget {
 
   /// This step panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The number printed in the figure.
@@ -856,9 +848,7 @@ class ComicVoicePanel extends StatelessWidget {
 
   /// This voice panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The text displayed in this composition.
@@ -993,9 +983,7 @@ class ComicChapterPanel extends StatelessWidget {
 
   /// This chapter panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The primary heading.
@@ -1104,8 +1092,7 @@ class ComicSpeech extends StatelessWidget {
 
   /// This speech's style, over [ComicComponentThemes.balloonStyle]: handed to its [ComicBalloon], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `borderRadius` and `corners`.
   final ComicStyle? style;
 
   /// Stars out of five, for a review: [author], the stars and [when] then stand over the text.
@@ -1254,15 +1241,13 @@ class ComicReply extends StatelessWidget {
 
   /// This reply's style, over [ComicComponentThemes.textFieldStyle]: handed to its [ComicTextField], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final ComicStyle? style;
 
   /// The person associated with this content.
   final ComicPerson person;
 
-  /// Placeholder text shown when the field is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// {@macro comic.label}
@@ -1271,7 +1256,7 @@ class ComicReply extends StatelessWidget {
   /// The optional glyph beside the text.
   final Widget? icon;
 
-  /// The caller-owned editing controller.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// Submits the composed message.
@@ -1479,8 +1464,7 @@ class ComicFigures extends StatelessWidget {
 
   /// This figures's style, over [ComicComponentThemes.chartStyle]: text style and foreground (each figure and its name).
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Items displayed in their supplied order.
@@ -1609,8 +1593,7 @@ class ComicAmountRow extends StatelessWidget {
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`.
   final ComicStyle? style;
 
   /// The amount represented by this entry.
@@ -1731,8 +1714,7 @@ class ComicLedgerRow extends StatelessWidget {
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`.
   final ComicStyle? style;
 
   /// The primary heading.

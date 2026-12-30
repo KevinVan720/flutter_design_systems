@@ -256,10 +256,6 @@ class FrostedSegmentLabel extends StatelessWidget {
 
   /// This part's style, over the theme's `components.meter`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -341,10 +337,6 @@ class FrostedPaceTick extends StatelessWidget {
 
   /// This part's style, over the theme's `components.meter`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -417,10 +409,6 @@ class FrostedScale extends StatelessWidget {
 
   /// This part's style, over the theme's `components.meter`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -704,10 +692,6 @@ class FrostedTrack extends StatelessWidget {
 
   /// This part's style, over the theme's `components.meter`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -1302,10 +1286,6 @@ class FrostedLegendEntry extends StatelessWidget {
 
   /// This part's style, over the theme's `components.charts`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -1464,10 +1444,6 @@ class FrostedLegend extends StatelessWidget {
 
   /// This part's style, over the theme's `components.charts`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -1670,10 +1646,6 @@ class FrostedBar extends StatelessWidget {
 
   /// This part's style, over the theme's `components.meter`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -1858,10 +1830,6 @@ class FrostedMeter extends StatelessWidget {
 
   /// This part's style, over the theme's `components.meter`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -2016,10 +1984,6 @@ class FrostedDueLine extends StatelessWidget {
 
   /// This part's style, over the theme's `components.meter`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -2152,10 +2116,6 @@ class FrostedDoneMark extends StatelessWidget {
 
   /// This part's style, over the theme's `components.mark`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override

@@ -62,9 +62,7 @@ class CivicButtonSurface extends StatelessWidget {
 
   /// The part's own style, over its kind's theme.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize` and `depth`.
+  /// Doesn't use `shadows`. Also uses `iconColor`, `alignment` and `depth`.
   final CivicStyle? style;
 
   /// The space round [child] where the style gives none; null: the kind's.

@@ -58,16 +58,16 @@ class AuroraFileUpload extends StatelessWidget {
   /// Called with the place of a file whose cross is pressed; null: they stay.
   final ValueChanged<int>? onRemoved;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
   /// Words before the button.
   final String? message;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.

@@ -40,8 +40,7 @@ class CivicSectionBreak extends StatelessWidget {
 
   /// Overrides for this rule's look.
   ///
-  /// Reads only `edge`, `padding`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Uses only `edge`, `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
 
   @override

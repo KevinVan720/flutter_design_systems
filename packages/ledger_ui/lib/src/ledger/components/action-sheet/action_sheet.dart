@@ -73,9 +73,7 @@ class LedgerActionSheet<T> extends StatelessWidget {
 
   /// Its look, over `components.menu`.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Doesn't use `fill`, `overlay`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

@@ -38,7 +38,7 @@ class CivicLinkText extends StatelessWidget {
 
   /// Overrides over [CivicThemeData.linkStyle].
   ///
-  /// Reads only `foreground`, `padding`, `textStyle` and `iconSize`.
+  /// Uses only `foreground`, `padding`, `textStyle` and `iconSize`.
   final CivicStyle? style;
 
   @override

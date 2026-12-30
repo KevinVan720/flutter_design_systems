@@ -1,8 +1,6 @@
-/// Gloss's app frame: what an app's pages stand in. [GlossApp] (or a
-/// [GlossHost] once over another app's navigator); [GlossAppShell] round the
-/// app's places; [GlossScreen] round each page; [GlossPage] and
-/// [GlossPageRoute] the route a push raises one in (a sheet's is
-/// `GlossSheetPage`).
+/// The app and its pages: [GlossApp], or [GlossHost] in another app;
+/// [GlossAppShell] for navigation; [GlossScreen] for each page; [GlossPage] and
+/// [GlossPageRoute] to push one.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,23 +15,14 @@ import 'page_transitions.dart';
 import 'parts/part_style.dart';
 import 'theme.dart';
 
-/// A Gloss app: a [WidgetsApp] with Gloss installed, as `CupertinoApp`
-/// is Cupertino's. One import draws an app, with no Material app around it.
+/// An app in Gloss: a [WidgetsApp] with the theme, toasts and page transitions.
 ///
-/// It mounts a [GlossHost] over its navigator (the theme in light and
-/// dark mode, the porcelain page, the toasts), pushes its [routes] and named
-/// routes on a [GlossPageRoute] (Gloss's page motion), and gives every part
-/// its text: ui_core's words and Flutter's widget words in ui_core's
-/// languages ([RawWidgetsLocalizations.delegates]), each read in its own
-/// direction. It installs no Material or Cupertino words: an app with
-/// Material or Cupertino widgets of its own adds their delegates to
-/// [localizationsDelegates]. An app adds its languages through
-/// [localizationsDelegates] and [supportedLocales]
-/// (`RawWidgetsLocalizations.supportedLocales` holds ui_core's 30).
+/// [theme] and [darkTheme] are Gloss's own when null. The platform chooses one
+/// of them unless [brightness] is set.
 ///
-/// [theme] and [darkTheme] are the themes in light and dark mode (Gloss's own,
-/// jade, when null; an app's own from [GlossThemeData.from]); the platform's
-/// appearance picks one unless [brightness] pins it.
+/// For more languages set [supportedLocales] to
+/// `RawWidgetsLocalizations.supportedLocales`. An app that also uses Material
+/// or Cupertino widgets adds their delegates to [localizationsDelegates].
 ///
 /// ```dart
 /// void main() => runApp(
@@ -45,12 +34,9 @@ import 'theme.dart';
 ///   ),
 /// );
 /// ```
-///
-/// A `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` takes Gloss as well:
-/// put a [GlossHost] in its `builder:`.
 class GlossApp extends StatefulWidget {
-  /// A Gloss app on a [Navigator]: [home], [routes] and the route
-  /// callbacks are [WidgetsApp]'s.
+  /// An app with a [Navigator]: [home], [routes] and the route callbacks, as in
+  /// [WidgetsApp].
   const GlossApp({
     super.key,
     this.navigatorKey,
@@ -89,8 +75,7 @@ class GlossApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// A Gloss app on a [Router] ([routerConfig], or [routerDelegate] with
-  /// its parser and provider), as `WidgetsApp.router` is.
+  /// An app with a [Router], as `WidgetsApp.router`.
   const GlossApp.router({
     super.key,
     this.routeInformationProvider,
@@ -174,13 +159,12 @@ class GlossApp extends StatefulWidget {
   /// [WidgetsApp.backButtonDispatcher].
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// The router's parts in one (a go_router's config), as
+  /// Everything for a router in one, as a go_router; see
   /// [WidgetsApp.routerConfig].
   final RouterConfig<Object>? routerConfig;
 
-  /// What stands between Gloss and the app's navigator or router (a
-  /// provider, a banner), as [WidgetsApp.builder]: built under the
-  /// [GlossHost], so it reads the theme.
+  /// Builds what goes between Gloss and the pages, such as a provider or a
+  /// banner. The theme can be read there.
   final TransitionBuilder? builder;
 
   /// The app's name to the platform, as [WidgetsApp.title].
@@ -189,28 +173,26 @@ class GlossApp extends StatefulWidget {
   /// Builds [title] in the app's language, as [WidgetsApp.onGenerateTitle].
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour to the platform (its task switcher); null is the
-  /// theme's brand colour.
+  /// The app's colour for the platform, as in the task switcher; the accent
+  /// colour when null.
   final Color? color;
 
-  /// The theme in light mode; null is Gloss's own, jade ([GlossThemeData.light]).
+  /// The theme in light mode; [GlossThemeData.light] when null.
   final GlossThemeData? theme;
 
-  /// The theme in dark mode; null is jade's ([GlossThemeData.dark]). An app's
-  /// own brand gives both: [GlossThemeData.from] with each brightness.
+  /// The theme in dark mode; [GlossThemeData.dark] when null.
   final GlossThemeData? darkTheme;
 
-  /// Pins the appearance; null follows the platform's.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// How tight the controls stand, as [GlossHost.density].
+  /// How tall controls are; see [GlossHost.density].
   final GlossDensity? density;
 
   /// The app's language, as [WidgetsApp.locale]; null follows the device.
   final Locale? locale;
 
-  /// The app's own words, before the ones the app adds itself (ui_core's),
-  /// as [WidgetsApp.localizationsDelegates].
+  /// Your own localizations, in front of ui_core's.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
   /// Picks the language from the device's list, as
@@ -242,9 +224,8 @@ class GlossApp extends StatefulWidget {
   /// The restoration scope's id, as [WidgetsApp.restorationScopeId].
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll (their physics, the devices that
-  /// drag them, their bar); null, Gloss's own: a fine bar in the theme's ink
-  /// on a desktop, the page stretching at its end on Android.
+  /// How scroll views scroll. Gloss's own when null: a thin scroll bar on a
+  /// desktop, stretching at the end on Android.
   final ScrollBehavior? scrollBehavior;
 
   @override
@@ -542,20 +523,15 @@ class _GlossAppState extends State<GlossApp> {
   }
 }
 
-/// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
-/// Gloss's theme for the brightness asked for, its toasts, its porcelain page
-/// and the text colour an app's own text reads in. [GlossApp] mounts one; under a
-/// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, give it the app's
-/// `builder:`.
+/// Gloss's theme, page background, text colour and toasts for the app in
+/// [child]. [GlossApp] includes one; in a `MaterialApp`, `CupertinoApp` or
+/// `WidgetsApp` put it in the `builder:`.
 ///
 /// ```dart
 /// WidgetsApp(color: const Color(0xFF0E7652), pageRouteBuilder: <T>(settings, builder) => GlossPageRoute<T>(settings: settings, builder: builder), builder: (context, child) => GlossHost(child: child!), home: const HomePage())
 /// ```
 class GlossHost extends StatelessWidget {
-  /// Hosts [child] in [theme] or [darkTheme], as [brightness] (or the platform)
-  /// asks; either left out is Gloss's own, jade, in that brightness. [density], when
-  /// given, stands over both. The window's width changes none of them: the
-  /// parts follow the width themselves.
+  /// Shows [child] in [theme] or [darkTheme].
   const GlossHost({
     super.key,
     this.theme,
@@ -565,18 +541,16 @@ class GlossHost extends StatelessWidget {
     required this.child,
   });
 
-  /// The theme in light mode; null is jade's ([GlossThemeData.light]).
+  /// The theme in light mode; [GlossThemeData.light] when null.
   final GlossThemeData? theme;
 
-  /// The theme in dark mode; null is jade's ([GlossThemeData.dark]).
+  /// The theme in dark mode; [GlossThemeData.dark] when null.
   final GlossThemeData? darkTheme;
 
-  /// The brightness to draw in; null follows the preview's or the
-  /// platform's.
+  /// Light or dark; null follows the platform, or the preview it is in.
   final Brightness? brightness;
 
-  /// How tight the controls stand, in light and dark mode; null keeps the
-  /// theme's own (a palette's follows the platform: compact on a desktop).
+  /// How tall controls are, in both modes; null keeps the theme's.
   final GlossDensity? density;
 
   /// The app.
@@ -661,27 +635,19 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
   );
 }
 
-/// A page: its [topBar] (a pushed page's way back stands in it), its [body]
-/// on the porcelain in the page's margins, no wider than 1080 px, and its
-/// [footer] fixed at its foot under a hairline: the page's one gel key in
-/// reach. In a sheet it is as tall as its content allows and stands on the
-/// sheet's glaze. A large [GlossTopBar] on a page that scrolls is pinned in
-/// the page's scroll view ([GlossSliverTopBar]): its large title collapses
-/// into the bar as the page scrolls.
+/// A page: a [topBar], the [body] in the page margins and at most 1080 wide,
+/// and a [footer] that stays at the bottom for the page's main action. A large
+/// [GlossTopBar] shrinks as the page scrolls. In a sheet the page is as tall as
+/// its content.
 ///
 /// ```dart
 /// GlossScreen(topBar: GlossTopBar(title: Text('Recipe'), leading: GlossTopBar.autoLeading(context)), body: const Text('Serves two.'))
 /// ```
 class GlossScreen extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.screenStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.screenStyle].
   final GlossStyle? style;
 
   /// A page of [body].
@@ -699,18 +665,17 @@ class GlossScreen extends StatelessWidget {
   /// The page's content.
   final Widget body;
 
-  /// The bar over it, usually a [GlossTopBar]; null on a root that opens on
-  /// its own head.
+  /// The bar at the top, usually a [GlossTopBar].
   final Widget? topBar;
 
-  /// What stands fixed at the foot: the page's one action, a gel key.
+  /// What stays at the bottom: the page's main action.
   final Widget? footer;
 
-  /// Whether the page scrolls; false gives [body] the height left, to
-  /// scroll itself.
+  /// Whether the page scrolls. Set it to false when [body] scrolls by itself,
+  /// as a `ListView` does.
   final bool scroll;
 
-  /// Whether [body] takes the whole width with no margins of the page's.
+  /// Whether [body] takes the whole width, without the page margins.
   final bool fullBleed;
 
   /// The page's scroll controller.
@@ -860,12 +825,8 @@ class GlossScreen extends StatelessWidget {
   }
 }
 
-/// The router's page for a route pushed over a root: its screen on the
-/// porcelain, changed in Gloss's way ([GlossPageTransitionsBuilder]): it
-/// rises a short way into place on a settling spring while the page under
-/// it sinks back and dims; going back is the reverse. On iOS it pops with
-/// iOS's swipe back from the leading edge too. A go_router route's
-/// `pageBuilder` returns it with the route's `state.pageKey`.
+/// A page for a router, with Gloss's transition and, on iOS, swiping back.
+/// Return it from a go_router route's `pageBuilder` with `state.pageKey`.
 ///
 /// ```dart
 /// GlossPage<void>(key: state.pageKey, child: const RecipePage())
@@ -881,11 +842,11 @@ class GlossPage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// The page's screen, usually a [GlossScreen].
+  /// The page's content, usually a [GlossScreen].
   final Widget child;
 
-  /// Whether it is raised as a whole-screen dialog, closed rather than gone
-  /// back from.
+  /// Whether it opens as a full-screen dialog, with a close button in place of
+  /// back.
   final bool fullscreenDialog;
 
   @override
@@ -905,11 +866,8 @@ class GlossPage<T> extends Page<T> {
   }
 }
 
-/// A page pushed in Gloss's way: an opaque page on the porcelain, rising a
-/// short way into place on a settling spring while the page under it sinks
-/// back and dims ([GlossPageTransitionsBuilder], whatever the app's Material
-/// theme says), with iOS's swipe back from the leading edge on iOS. [GlossApp]
-/// pushes every page on one; [GlossPage] is the router's.
+/// A route with Gloss's transition and, on iOS, swiping back. [GlossApp] uses
+/// it for its own routes; [GlossPage] is the one for a router.
 ///
 /// ```dart
 /// Navigator.of(context).push(GlossPageRoute<void>(builder: (context) => const RecipePage()))

@@ -20,10 +20,10 @@ A button runs an action on the current screen.
 - `Widget? icon`: A glyph before the legend: usually a `StreamlineIcon`.
 - `bool isDestructiveAction = false`: Whether the action destroys something: the key's legend in the stop red.
 - `bool small = false`: The compact size, for rows and bars.
-- `FocusNode? focusNode`: The focus node.
-- `bool autofocus = false`: Whether it takes the focus when first shown.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: What a screen reader hears instead of the legend.
-- `WidgetStatesController? statesController`: Reports and drives the button's states.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 `StreamlineButton.primary(…)`: A catalin key in the accent: the screen's leading action.
 

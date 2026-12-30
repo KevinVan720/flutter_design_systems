@@ -29,7 +29,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required Widget label`: The option's label.
 - `Widget? supportingText`: A second line under the label.
 - `Widget? leading`: A part between the radio and the label: a palette's swatch beside its name, say.
-- `bool enabled = true`: Whether the option can be chosen.
+- `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a delivery method
 

@@ -46,7 +46,7 @@ class LacquerWorkMark extends StatelessWidget {
   /// of a finished piece of work and of the rays, `edge` the line of one that
   /// waits or stands.
   ///
-  /// Reads only `fill`, `edge` and `motion`.
+  /// Uses only `fill`, `edge` and `motion`.
   final LacquerStyle? style;
 
   @override

@@ -179,7 +179,7 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   /// Whether a drag toward its edge closes it.
   final bool dragToClose;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Paints the barrier in place of the barrier colour (a design system's own

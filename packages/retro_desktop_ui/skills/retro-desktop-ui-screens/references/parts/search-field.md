@@ -21,16 +21,16 @@ A search field narrows a list to what matches the words typed into it.
 - `ValueChanged<String>? onSubmitted`: Called when the user submits the entered text.
 - `String? clearLabel`: Overrides the accessible label of the search clear action.
 - `String? name`: The name identifying this item.
-- `bool autofocus = false`: Whether this input requests focus when first mounted.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `VoidCallback? onEditingComplete`: Called when the platform completes the editing operation.
 - `String? errorText`: The validation error, when the value needs attention.
 - `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
-- `String? helperText`: Supporting text shown below the input.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
 - `List<TextInputFormatter>? inputFormatters`: Input transformations applied before a value is accepted.
 - `TextInputType? keyboardType`: The platform keyboard requested for this input.
 - `TextInputAction textInputAction = TextInputAction.search`: The action offered by the platform keyboard.
-- `bool enabled = true`: Whether the part accepts user interaction.
+- `bool enabled = true`: Whether it can be used.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

@@ -13,18 +13,18 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `BrutalInputGroup(…)`
 
-- `TextEditingController? controller`: The text entered.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: Identifies the value and its unit.
-- `String? hintText`: The grey words in the empty entry.
-- `String? helperText`: Help under the box.
-- `String? errorText`: What is wrong, under the box in red.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `String? before`: The cell before the entry.
 - `String? after`: Fixed kilogram unit beside the editable value.
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's action key is pressed.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 
 ## Weigh a parcel
 

@@ -13,7 +13,7 @@ A file upload takes a file from someone’s device.
 - `Widget icon = const AntIcon(AntIcons.inboxOutlined)`: A sign over the words.
 - `required VoidCallback? onPressed`: Opens the files; null turns it off.
 - `bool isDropTarget = false`: Whether files are held over it.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces
 

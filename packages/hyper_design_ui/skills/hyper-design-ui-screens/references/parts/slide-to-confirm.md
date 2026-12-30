@@ -20,8 +20,8 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `Widget? icon`: The sign at the end of the track. A tick by default.
 - `bool isDestructiveAction = false`: Draws it in red, for an action that destroys something.
 - `RawConfirmErrorCallback? onError`: Hears what the action failed with.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`HyperButton`](button.md), [`HyperHoldToConfirm`](forms.md).
 

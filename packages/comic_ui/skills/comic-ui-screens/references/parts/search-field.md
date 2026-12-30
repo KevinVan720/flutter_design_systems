@@ -22,7 +22,7 @@ A search field narrows a list to what matches the words typed into it.
 - `String? name`: Accessible name, independent from the placeholder.
 - `bool enabled = true`: Whether editing is available.
 - `FocusNode? focusNode`: Caller-owned focus and initial focus request.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `VoidCallback? onEditingComplete`: Editor traversal and semantic decorator.
 - `Widget Function(Widget)? decorate`: Wraps the editable input with application-specific content.
 

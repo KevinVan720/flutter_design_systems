@@ -635,10 +635,10 @@ class GlassSwitch extends StatefulWidget {
   /// The colour of the track where it is on; when null, a green, and on a Mac the page's accent, as a Mac's switch is.
   final Color? color;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -1125,10 +1125,10 @@ class GlassSlider extends StatefulWidget {
   /// The colour of the line up to the knob; the page's accent when null.
   final Color? color;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How a screen reader says a value; as a share of the way in percent when null.
@@ -1768,7 +1768,7 @@ class GlassRangeSlider extends StatefulWidget {
   /// The colour of the line between the knobs; the page's accent when null.
   final Color? color;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// What a screen reader calls the lower and the upper knob; the words of [RawWidgetsLocalizations] when null.

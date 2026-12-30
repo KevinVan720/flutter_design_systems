@@ -92,7 +92,7 @@ class Fluent2CodeBlock extends StatelessWidget {
   /// This part's style, over [Fluent2ComponentThemes.codeBlock]: the panel's
   /// `backgroundColor` and `sideColor`, the code's `textStyle`.
   ///
-  /// Reads only `backgroundColor`, `sideColor` and `textStyle`.
+  /// Uses only `backgroundColor`, `sideColor` and `textStyle`.
   final Fluent2Style? style;
 
   @override

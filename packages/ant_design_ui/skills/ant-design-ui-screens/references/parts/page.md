@@ -21,7 +21,7 @@ The app itself: theme, dark theme, page motion, messages. AntApp.router takes a 
 - `Color? color`: The app's colour for the system; the light page's when null.
 - `AntThemeData? theme`: The light theme; `AntThemeData.light` when null.
 - `AntThemeData? darkTheme`: The dark theme; `AntThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; the system's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `Locale? locale`: The language; the system's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
@@ -46,7 +46,7 @@ Round every page of an app that stands on another app widget.
 - `required Widget child`: The app's pages.
 - `AntThemeData? theme`: The light theme; `AntThemeData.light` when null.
 - `AntThemeData? darkTheme`: The dark theme; `AntThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; the system's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `ScrollBehavior scrollBehavior = const AntScrollBehavior()`: How the scroll views in it scroll.
 
 ## `AntPageRoute`
@@ -90,7 +90,7 @@ The app's places in an AntSider, or along the top.
 - `bool collapsed = false`: Whether only its icons show, in a column 80 wide.
 - `bool? dark`: Whether it has white words on `AntColors.sider`; when null, it is as the `AntSider` round it, on the same ground, and light where there is none.
 - `Set<T>? initiallyOpen`: The names whose places show at first; those over `value` when null.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `AntNavBarAction`
 
@@ -100,9 +100,9 @@ An icon to press in an AntNavBar.
 
 - `required Widget icon`: The icon.
 - `Widget? label`: Words beside it.
-- `required String semanticLabel`: What a screen reader calls it.
+- `required String semanticLabel`: The name for a screen reader.
 - `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## `showAntConfirm`
 

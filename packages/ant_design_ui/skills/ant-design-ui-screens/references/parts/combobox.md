@@ -29,14 +29,14 @@ A combobox is a field that suggests matching items from a list as people type.
 - `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
 - `Widget? prefix`: What stands before the text: an icon.
 - `bool allowClear = false`: Whether a cross empties it once there is something in it.
-- `bool required = false`: Whether a choice has to be made.
+- `bool required = false`: Whether it has to be filled in.
 - `bool enabled = true`: Whether it can be used.
 - `bool requireSelection = false`: Whether words that are no choice go again as the field is left.
 - `bool Function(T)? isOptionEnabled`: Whether a choice can be made; all can when null.
 - `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
 - `AntFieldVariant? variant`: How its box looks; as its form says when null.
-- `TextEditingController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `AntStyle? popupStyle`: The list's look over `AntThemeData.dropdownStyle`.
 
 ## Its pieces

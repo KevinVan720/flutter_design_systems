@@ -153,10 +153,10 @@ class StudioCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The chosen day.
@@ -171,7 +171,7 @@ class StudioCalendar extends StatefulWidget {
   /// Called with a span once its last day is taken; null disables it.
   final ValueChanged<StudioDateRange>? onRangeChanged;
 
-  /// Today; the clock's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day may be taken.
@@ -190,10 +190,7 @@ class StudioCalendar extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.calendar].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `motion`.
   final StudioStyle? style;
 
   final bool _range;
@@ -982,10 +979,10 @@ class StudioDateTimePicker extends StatelessWidget {
   /// Called with the moment typed or chosen; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The time the calendar offers while [value] is null; null leaves it to
@@ -995,16 +992,16 @@ class StudioDateTimePicker extends StatelessWidget {
   /// The label stamped over it.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What a screen reader calls it when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day may be chosen; null: all between the bounds.
@@ -1018,10 +1015,8 @@ class StudioDateTimePicker extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `alignment`, `iconSize` and `mouseCursor`. Also
+  /// uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -1268,10 +1263,10 @@ class StudioDatePicker extends StatelessWidget {
   /// day; false for a day the form must have.
   final bool clearable;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The label above it.
@@ -1281,10 +1276,10 @@ class StudioDatePicker extends StatelessWidget {
   /// [StudioLocalizations.datePickerHintText] ("Choose a day").
   final String? hintText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
@@ -1300,17 +1295,14 @@ class StudioDatePicker extends StatelessWidget {
   /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
   final Widget? error;
 
-  /// Today; the clock's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// The calendar's style.
   ///
   /// `iconSize` doesn't apply: the style is the calendar's, whose days are figures; the field's glyph is the text field's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor`. Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -1443,10 +1435,10 @@ class StudioDateRangePicker extends StatelessWidget {
   /// span; false for a span the form must have.
   final bool clearable;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The label above it.
@@ -1456,10 +1448,10 @@ class StudioDateRangePicker extends StatelessWidget {
   /// [StudioLocalizations.dateRangePickerHintText] ("Choose the days").
   final String? hintText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
@@ -1475,7 +1467,7 @@ class StudioDateRangePicker extends StatelessWidget {
   /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
   final Widget? error;
 
-  /// Today; the clock's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
@@ -1487,10 +1479,7 @@ class StudioDateRangePicker extends StatelessWidget {
   ///
   /// `iconSize` doesn't apply: the style is the calendar's, whose days are figures; the field's glyph is the text field's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor`. Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -1765,11 +1754,7 @@ class StudioWheelPicker<T> extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.wheelPicker].
 
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style.
   final StudioStyle? style;
 
   /// What it offers, in order.
@@ -1784,7 +1769,7 @@ class StudioWheelPicker<T> extends StatelessWidget {
   /// Each item's text.
   final String Function(T item) labelOf;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its width.
@@ -1857,11 +1842,6 @@ class StudioTimePicker extends StatelessWidget {
   }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
 
   /// Its style, over [StudioComponentThemes.timePicker].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The time.
@@ -2009,11 +1989,6 @@ class StudioColorPicker extends StatefulWidget {
   });
 
   /// Its style, over [StudioComponentThemes.colorPicker].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The colour.
@@ -2354,8 +2329,9 @@ class StudioRangeFader extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.fader].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `iconColor`, `padding`, `alignment`,
+  /// `textStyle`, `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -2614,7 +2590,7 @@ class StudioChip extends StatelessWidget {
   /// A glyph before the legend.
   final Widget? icon;
 
-  /// Whether it can be pressed.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The cross's name, before the chip's text ("Remove Interviews"); when
@@ -2622,16 +2598,12 @@ class StudioChip extends StatelessWidget {
   /// ("Remove").
   final String? deleteLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style, over [StudioComponentThemes.chip].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize` and `motion`.
   final StudioStyle? style;
 
   /// Its height.
@@ -2877,14 +2849,14 @@ class StudioRating extends StatefulWidget {
   /// The most it can be.
   final int max;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [StudioComponentThemes.rating].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`
-  /// and `tapTargetSize`.
+  /// Doesn't use `foreground`, `iconColor`, `alignment`, `textStyle`,
+  /// `iconSize`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final StudioStyle? style;
 
   @override
@@ -3152,9 +3124,8 @@ class StudioFileDrop extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.fileDrop].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `iconColor`, `alignment`, `mouseCursor`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override

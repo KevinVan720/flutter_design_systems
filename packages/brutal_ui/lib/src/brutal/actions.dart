@@ -75,17 +75,14 @@ class BrutalButtonGroup extends StatelessWidget {
   /// The cells, start to end.
   final List<BrutalButtonGroupItem> items;
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.buttonGroupStyle]: `fill` and `edge`
   /// for the strip; `foreground`, `padding`, `minimumSize` (the strip's
   /// height), `textStyle` and `iconSize` for each cell in its states.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   @override
@@ -313,17 +310,14 @@ class BrutalToggleGroup<T> extends StatelessWidget {
   /// Whether every toggle may be off.
   final bool emptySelectionAllowed;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.toggleGroupStyle]: `fill` and `edge`
   /// for the strip; `foreground`, `padding`, `minimumSize` (the strip's
   /// height), `textStyle` and `iconSize` for each cell in its states.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -523,9 +517,8 @@ class BrutalLink extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.linkStyle].
   ///
-  /// Reads only `foreground`, `iconColor`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `fill`, `edge`, `padding`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`. Also uses `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   @override
@@ -639,15 +632,10 @@ class BrutalKbd extends StatelessWidget {
   /// The shortcut whose keys it prints, for [BrutalKbd.shortcut].
   final MenuSerializableShortcut? activator;
 
-  /// What a screen reader hears.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.kbdStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override

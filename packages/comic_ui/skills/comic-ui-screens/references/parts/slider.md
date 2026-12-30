@@ -22,7 +22,7 @@ A slider sets a value by moving a handle along a track.
 - `ValueChanged<double>? onChanged`: Receives the new volume.
 - `ValueChanged<double>? onChangeEnd`: Reports the final value once per completed gesture or key action.
 - `String Function(double)? valueLabel`: Formats a value; null: percent of the range.
-- `FocusNode? focusNode`: Optional caller-owned focus node.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool quiet = false`: Hides the visible label and value, retaining accessibility.
 - `double rowWidth = 200`: Width when placed in a row with unbounded width.
 - `bool autofocus = false`

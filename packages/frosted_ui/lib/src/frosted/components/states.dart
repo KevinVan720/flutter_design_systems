@@ -34,10 +34,6 @@ class FrostedLoadingState extends StatelessWidget {
 
   /// This part's style, over the theme's `components.statusView`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -105,10 +101,6 @@ class FrostedErrorState extends StatelessWidget {
   /// This part's style, over the theme's `components.statusView`: its own
   /// surface's fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -264,10 +256,6 @@ class FrostedStatusView extends StatelessWidget {
 
   /// This part's style, over the theme's `components.statusView`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -389,10 +377,7 @@ class FrostedEmptyState extends StatelessWidget {
   /// surface's fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
-  /// `shadows`.
+  /// Also uses `overlay`.
   final FrostedStyle? style;
 
   @override

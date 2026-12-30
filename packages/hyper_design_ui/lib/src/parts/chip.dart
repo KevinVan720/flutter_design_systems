@@ -51,7 +51,7 @@ class HyperChip extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its states, to read or to set.

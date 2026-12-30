@@ -164,7 +164,7 @@ class WeApp extends StatefulWidget {
   /// The dark theme; [WeThemeData.dark] when null.
   final WeThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The language; the system's when null.
@@ -348,7 +348,7 @@ class WeHost extends StatefulWidget {
   /// The dark theme; [WeThemeData.dark] when null.
   final WeThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// How the scroll views in it scroll.

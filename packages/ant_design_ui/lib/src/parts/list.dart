@@ -67,7 +67,7 @@ class AntList extends StatelessWidget {
   /// How much room the rows leave on a computer.
   final AntSize size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AntThemeData.listStyle]: the ground, its line and the
@@ -351,13 +351,13 @@ class AntListItem extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// What a screen reader says in place of its words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
   /// Its focus where it is pressed; its own when null.
   final FocusNode? focusNode;
 
-  /// Its states where it is pressed, to read or to set.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Its look over [AntThemeData.listItemStyle]: the ground, the words, the

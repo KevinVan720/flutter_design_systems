@@ -80,14 +80,13 @@ class NeumorphicBoard<T extends Object> extends StatelessWidget {
   /// Scrolls the board sideways. Yours to dispose.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// A card's own style, over the theme's [NeumorphicThemeData.boardStyle], at each of its states (`dragged` while it is
   /// held).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final NeumorphicStyle? style;
 
   // The floor beside the cards, which their light and shade fall on, and a card's own room round its content.

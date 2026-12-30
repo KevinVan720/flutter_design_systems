@@ -83,7 +83,7 @@ class SketchSlideToConfirm extends StatelessWidget {
   /// Hears what [onConfirm] failed with; null: Flutter's error report does.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the keyboard's focus when it is first shown.
@@ -92,8 +92,7 @@ class SketchSlideToConfirm extends StatelessWidget {
   /// Overrides, over [SketchThemeData.confirmStyle]: `fill` the knob and the
   /// strokes behind it, `foreground` the words.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `textStyle` and `shadows`.
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle` and `shadows`.
   final SketchStyle? style;
 
   @override
@@ -386,7 +385,7 @@ class SketchHoldToConfirm extends StatelessWidget {
   /// Hears what [onConfirm] failed with; null: Flutter's error report does.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the keyboard's focus when it is first shown.
@@ -395,8 +394,7 @@ class SketchHoldToConfirm extends StatelessWidget {
   /// Overrides, over [SketchThemeData.confirmStyle]: `fill` the strokes that
   /// fill it, `foreground` its glyph and words.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `textStyle` and `shadows`.
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle` and `shadows`.
   final SketchStyle? style;
 
   @override

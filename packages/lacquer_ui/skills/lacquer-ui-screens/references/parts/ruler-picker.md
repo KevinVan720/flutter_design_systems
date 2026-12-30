@@ -21,11 +21,11 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - `int majorEvery = 10`: How many steps between numbered ticks: 10.
 - `String? label`: Its name, over the scale: Weight.
 - `RawChartValueFormat? valueFormat`: How the value is written: suffix ' kg'.
-- `String? semanticLabel`: What a screen reader calls it; null, `label`.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 - `ValueChanged<double>? onChangeStart`: Called with the value when a drag or a key starts to move it.
 - `ValueChanged<double>? onChangeEnd`: Called with the value the scale settles on when a move ends.
-- `FocusNode? focusNode`: The picker's focus node.
-- `bool autofocus = false`: Whether it takes the focus when first built.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set your weight
 

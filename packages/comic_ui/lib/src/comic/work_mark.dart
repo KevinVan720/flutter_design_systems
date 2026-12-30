@@ -50,7 +50,7 @@ class ComicWorkMark extends StatelessWidget {
   /// round of a mark that waits or is paused, `edge` its line, `foreground`
   /// what is in it and the rays at work.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side` and `motion`.
+  /// Uses only `fill`, `foreground`, `edge`, `side` and `motion`.
   final ComicStyle? style;
 
   @override

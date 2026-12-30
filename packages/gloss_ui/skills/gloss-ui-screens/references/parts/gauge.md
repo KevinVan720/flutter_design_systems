@@ -17,13 +17,13 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `required double value`: The reading, held between min and max: 72.
 - `double min = 0`: The scale's least value.
 - `double max = 1`: The scale's greatest value.
-- `double? low`: Where the low zone ends; null: none.
-- `double? high`: Where the high zone starts; null: none.
-- `double? optimum`: The best value, which sets which zone is good; null: the middle.
+- `double? low`: Where the low zone ends; null for none.
+- `double? high`: Where the high zone starts; null for none.
+- `double? optimum`: The best value, which says which zone is good; the middle when null.
 - `String? label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
 - `RawChartValueFormat? valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `String? semanticLabel`: What a screen reader calls it; null: `label`.
-- `String? semanticValue`: What a screen reader hears in place of the reading.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
+- `String? semanticValue`: The value for a screen reader, in place of the number.
 - `double size = 168`: The gauge's width. The arc is a groove pressed into the porcelain, the reading a capsule of gel in it, lit from inside, the lens's band of light along its crown.
 
 Used with it: [`GlossButton`](button.md).

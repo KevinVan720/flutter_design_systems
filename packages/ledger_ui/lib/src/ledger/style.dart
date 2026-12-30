@@ -33,7 +33,9 @@ export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 /// | `textStyle` | the text's style, merged over Ledger's (its text colour comes from `foreground`) |
 /// | `iconSize` | a glyph's size |
 ///
-/// Each part's doc says which slots it reads.
+/// A component uses `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`, `borderRadius`, `padding`, `corners`,
+/// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`. Where it uses others, its
+/// `style` says so.
 ///
 /// ```dart
 /// LedgerButton(

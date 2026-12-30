@@ -50,7 +50,7 @@ class NeumorphicWorkMark extends StatelessWidget {
   /// accent in the groove and the disc that asks, `foreground` the dots, the
   /// bars and the check.
   ///
-  /// Reads only `fill`, `foreground`, `depth`, `shadows` and `motion`.
+  /// Uses only `fill`, `foreground`, `depth`, `shadows` and `motion`.
   final NeumorphicStyle? style;
 
   @override

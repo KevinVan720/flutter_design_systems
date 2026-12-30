@@ -19,7 +19,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
 - `Widget? header`: Optional content above the main items.
 - `Widget? footer`: Optional content below the main items.
-- `String? semanticLabel`: The visible or accessible name of this part.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`RetroDesktopNavItem`](page.md), [`RetroDesktopSurface`](page.md).
 

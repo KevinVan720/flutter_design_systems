@@ -15,11 +15,11 @@ A date-time picker takes a day and a time as one answer.
 
 - `required DateTime? value`: The day and time, or null while none is set.
 - `required ValueChanged<DateTime?>? onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time a day picked without one takes: 9:00.
 - `String? labelText`: The field's name: Call starts.
-- `String? helperText`: Supporting text under the box; an error takes its place.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What is wrong, under the box after the warning sign, the box's edge heavier.
 - `String? semanticLabel`: Its spoken name when there is no `labelText`.
 - `DateTime? currentDate`: The day the dialog's month marks as today.

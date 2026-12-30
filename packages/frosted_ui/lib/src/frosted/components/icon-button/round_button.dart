@@ -123,9 +123,7 @@ class FrostedIconButton extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `iconColor`, `padding` and `textStyle`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -351,10 +349,6 @@ class FrostedBadgeDot extends StatelessWidget {
 
   /// This part's style, over the theme's `components.mark`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override

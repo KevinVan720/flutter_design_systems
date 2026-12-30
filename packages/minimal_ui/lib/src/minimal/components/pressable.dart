@@ -150,8 +150,7 @@ class MinimalPressable extends StatefulWidget {
   /// surface given `radius: 0` (a full-bleed row) and outside otherwise.
   final bool? focusInside;
 
-  /// The control's focus node, for a caller that moves focus to it; null
-  /// keeps one of its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro minimal.autofocus}

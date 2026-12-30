@@ -14,15 +14,15 @@ A search field narrows a list to what matches the words typed into it.
 
 `KeycapSearchField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: The field's focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? hintText`: The text in the empty field.
 - `Widget? hint`: The hint as a widget, in place of `hintText`'s text.
 - `String? semanticLabel`: The field's name for a screen reader; "Search" when null.
 - `ValueChanged<String>? onChanged`: Called as the text change (and with '' when cleared).
 - `ValueChanged<String>? onSubmitted`: Called when the reader submits.
-- `bool autofocus = false`: Whether the field takes focus when it first appears.
-- `bool enabled = true`: Whether the field is on.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool enabled = true`: Whether it can be used.
 
 ## Find a title
 

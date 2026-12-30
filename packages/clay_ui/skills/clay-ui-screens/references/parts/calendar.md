@@ -18,7 +18,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `DateTime? selectedDate`: The chosen day.
 - `DateTime? currentDate`: Today; null: the clock's.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: all between the bounds.
-- `bool autofocus = false`: Whether it takes the focus once built.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `ClayCalendar.range(…)`: A calendar choosing a span of days: a first press its start, a second its end. Also takes `required ValueChanged<ClayDateRange>? onRangeChanged`, `ClayDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 

@@ -147,10 +147,8 @@ class BrutalCheckbox extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.checkboxStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `mouseCursor` and
+  /// `tapTargetSize`.
   final BrutalStyle? style;
 
   /// {@macro design.focusNode}
@@ -405,10 +403,10 @@ class BrutalCheckboxGroup<T> extends StatelessWidget {
   /// keeps its state, also under the select-all box's press.
   final bool Function(T value)? isEnabled;
 
-  /// The question the boxes answer, over them.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under the boxes.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the boxes in red; null while the answer is fine.
@@ -426,10 +424,7 @@ class BrutalCheckboxGroup<T> extends StatelessWidget {
 
   /// The boxes' style, over [BrutalThemeData.checkboxStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `mouseCursor`.
   final BrutalStyle? style;
 
   @override
@@ -697,7 +692,7 @@ class BrutalRadio<T> extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.radioStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `edge`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `tapTargetSize`.
   final BrutalStyle? style;
 
@@ -944,10 +939,7 @@ class BrutalSwitch extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.switchStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `textStyle`. Also uses `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   /// What a screen reader calls it, when no label beside it says.
@@ -1154,13 +1146,10 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.segmentedButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`.
   final BrutalStyle? style;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -1638,10 +1627,7 @@ class BrutalStepper extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.stepperStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder`
-  /// and `foregroundBuilder`.
+  /// Doesn't use `padding`. Also uses `iconSize`.
   final BrutalStyle? style;
 
   @override

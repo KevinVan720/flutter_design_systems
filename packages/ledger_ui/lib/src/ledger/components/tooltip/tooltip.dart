@@ -43,9 +43,7 @@ class LedgerTooltip extends StatelessWidget {
 
   /// The slip's look, over `components.tooltip`.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `edge`, `overlay`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

@@ -21,16 +21,16 @@ A combobox is a field that suggests matching items from a list as people type.
 - `T? value`: The option chosen.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
 - `String? labelText`: Names the field.
-- `String? hintText`: The grey words in the empty box.
-- `String? helperText`: Help under the box.
-- `String? errorText`: What is wrong, under the box in red.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label as a widget, over `labelText`; a `Text` reads as its text.
 - `Widget? hint`: The hint as a widget, over `hintText`.
 - `Widget? helper`: The help as a widget, over `helperText`.
 - `Widget? error`: The error as a widget, over `errorText`; it marks the box as an error.
 - `String? emptyText`: What the list says when nothing matches; null says the reader's word (`RawWidgetsLocalizations.noResultsLabel`, "No results").
 - `bool requireSelection = true`: Whether only an option may stand in the box.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool Function(T)? isOptionEnabled`: Whether an option may be taken; a disabled option stands grey in the list, the keys pass it by and neither a press nor Enter takes it.
 
 ## Find a city

@@ -34,10 +34,10 @@ class HologramCheckboxGroup extends StatelessWidget {
   /// What the group is, over it.
   final String? legendText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether a choice is required: a star after the legend, and said.
@@ -338,25 +338,25 @@ class HologramTagInput<T extends Object> extends StatefulWidget {
   /// What ends a tag besides Enter.
   final List<String> separators;
 
-  /// Its words.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its label, over it.
+  /// The label above it.
   final String? labelText;
 
   /// Its hint, in it while there are no tags.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in the danger light.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes words.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Its style over [HologramThemeData.tagInputStyle], then the text
@@ -528,22 +528,22 @@ class HologramInputGroup extends StatefulWidget {
   /// What stands after them: a unit, a key.
   final Widget? trailing;
 
-  /// Its words.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its label, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Its hint, in it while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in the danger light.
+  /// The error text under it.
   final String? errorText;
 
   /// The keyboard it asks for.
@@ -552,7 +552,7 @@ class HologramInputGroup extends StatefulWidget {
   /// Called as the words change.
   final ValueChanged<String>? onChanged;
 
-  /// Whether it takes words.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The direction of the words and add-ons, where it is not the page's:
@@ -699,16 +699,16 @@ class HologramMultiSelect<T> extends StatelessWidget {
   /// Called with the options chosen after a change; null disables it.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Its label, over it.
+  /// The label above it.
   final String? labelText;
 
   /// Its hint, in it while none is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in the danger light.
+  /// The error text under it.
   final String? errorText;
 
   /// What a screen reader calls it, without a label.

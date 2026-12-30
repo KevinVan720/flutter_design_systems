@@ -95,7 +95,7 @@ class ExpressiveCodeBlock extends StatelessWidget {
   /// This part's style, over [ExpressiveThemeData.codeBlockTheme]: the panel's
   /// `backgroundColor` and `side`, the code's `textStyle`.
   ///
-  /// Reads only `backgroundColor`, `side` and `textStyle`.
+  /// Uses only `backgroundColor`, `side` and `textStyle`.
   final ExpressiveComponentThemeData? style;
 
   @override

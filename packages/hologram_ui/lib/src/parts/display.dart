@@ -815,7 +815,7 @@ class HologramFloatingButton extends StatelessWidget {
   /// Called on a press; null turns it off.
   final VoidCallback? onPressed;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style over [HologramThemeData.fabStyle]: `sideColor` (its light),

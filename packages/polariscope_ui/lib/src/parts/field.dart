@@ -61,7 +61,7 @@ class PolariscopeField extends StatelessWidget {
   /// What the control is: above it, and its name to a screen reader.
   final String? labelText;
 
-  /// Help below it, when there is no [errorText].
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, below it, with the error glyph.
@@ -183,16 +183,16 @@ class FieldFrame extends StatelessWidget {
   /// The control.
   final Widget window;
 
-  /// Help below it, when there is no [errorText].
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, below it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether the control takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   @override
@@ -361,10 +361,10 @@ class PolariscopeTextField extends StatelessWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its name, above it.
@@ -374,16 +374,16 @@ class PolariscopeTextField extends StatelessWidget {
   /// field's "Search"), said on the entry's own node before its hint.
   final String? semanticLabel;
 
-  /// What shows while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under it; puts it in error.
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its text can be selected but not changed.
@@ -392,7 +392,7 @@ class PolariscopeTextField extends StatelessWidget {
   /// Whether it hides what is typed (a password).
   final bool obscureText;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard it asks for.
@@ -715,16 +715,16 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
   /// Its name, above it.
   final String? label;
 
-  /// What shows while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   String _label(T v) => items.firstWhere((i) => i.value == v).label;

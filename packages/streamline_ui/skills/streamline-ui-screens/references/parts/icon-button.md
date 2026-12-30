@@ -20,9 +20,9 @@ An icon button is a button with a symbol in place of words.
 - `bool primary = false`: Whether it is a catalin key in the accent.
 - `bool flat = false`: Whether it shows no key at rest, as a bar's quiet action.
 - `bool small = false`: The compact size.
-- `FocusNode? focusNode`: The focus node.
-- `bool autofocus = false`: Whether it takes the focus when first shown.
-- `WidgetStatesController? statesController`: Reports and drives the button's states.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 Used with it: [`StreamlineIcon`](instruments.md).
 

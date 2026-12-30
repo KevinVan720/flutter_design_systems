@@ -16,6 +16,9 @@ import 'dart:ui';
 /// called nine times, once for the area and once for each around it. With thousands
 /// of marks leave out those beyond [Canvas.getLocalClipBounds].
 ///
+/// Where the area lies between two pixels of the screen the pattern is smoothed. For
+/// square specks that stay sharp give a [filterQuality] of [FilterQuality.none].
+///
 /// Ask for it in each paint; don't dispose it.
 ///
 /// Draw it in white and tint it with a [ColorFilter], or in its own colours and
@@ -47,6 +50,7 @@ Shader tileShader(
   required Size size,
   required void Function(Canvas canvas) draw,
   double? pixelRatio,
+  FilterQuality filterQuality = FilterQuality.low,
 }) {
   final ratio =
       pixelRatio ??
@@ -54,9 +58,9 @@ Shader tileShader(
       3;
   final across = math.max(1, (size.width * ratio).round());
   final down = math.max(1, (size.height * ratio).round());
-  final id = (key, size, across, down);
+  final id = (key, size, across, down, filterQuality);
   final shader = _kept[id] =
-      _kept.remove(id) ?? _drawn(size, across, down, draw);
+      _kept.remove(id) ?? _drawn(size, across, down, draw, filterQuality);
   if (_kept.length > _most) _kept.remove(_kept.keys.first);
   return shader;
 }
@@ -70,6 +74,7 @@ Shader _drawn(
   int across,
   int down,
   void Function(Canvas canvas) draw,
+  FilterQuality filterQuality,
 ) {
   final recorder = PictureRecorder();
   final canvas = Canvas(recorder)
@@ -99,7 +104,7 @@ Shader _drawn(
       ...[0, 0, 1, 0],
       ...[0, 0, 0, 1],
     ]),
-    filterQuality: FilterQuality.low,
+    filterQuality: filterQuality,
   );
   // The shader holds on to it.
   image.dispose();

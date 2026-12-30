@@ -15,7 +15,7 @@ Page dots show how many pages a short series has, and which is in view.
 
 - `required int count`: Total number of pages.
 - `required int selectedIndex`: Zero-based position of the current page.
-- `required String semanticLabel`: The visible or accessible name of this part.
+- `required String semanticLabel`: The name for a screen reader.
 - `ValueChanged<int>? onChanged`: Receives the position requested by a dot.
 
 Used with it: [`RetroDesktopSurface`](page.md).

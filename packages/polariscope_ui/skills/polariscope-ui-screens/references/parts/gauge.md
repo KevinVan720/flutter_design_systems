@@ -22,7 +22,7 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `double? optimum`: The best reading, which decides which zone is good: the fill turns success, warning or danger.
 - `Widget? label`: Words under the reading.
 - `double size = 180`: The dial's diameter.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? semanticValue`: What a screen reader says for the reading.
 - `PolariscopeChartValueFormat? valueFormat`: How the reading is written; null: a whole percentage of the scale.
 

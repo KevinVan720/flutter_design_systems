@@ -388,7 +388,7 @@ class RawTabGroup<T> extends StatelessWidget {
   /// (automatic activation); otherwise Enter, Space or a press chooses it.
   final bool selectionFollowsFocus;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The tabs, laid out as given, and what stands between them.
@@ -885,7 +885,7 @@ class RawTabBar extends StatefulWidget {
   /// Whether a tab is chosen as focus reaches it (automatic activation).
   final bool selectionFollowsFocus;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

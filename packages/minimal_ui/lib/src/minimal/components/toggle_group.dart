@@ -49,7 +49,7 @@ class MinimalToggleItem<T> {
   /// What a screen reader calls it; the [label] unstated.
   final String? semanticLabel;
 
-  /// Whether it can be pressed.
+  /// Whether it can be used.
   final bool enabled;
 }
 

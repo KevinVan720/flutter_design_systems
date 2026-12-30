@@ -22,7 +22,7 @@ A pie or donut chart shows how a whole is divided.
 - `ValueChanged<int?>? onSelected`: Called with the slice picked, or null when the pick goes.
 - `GlassPieCenterBuilder? centerBuilder`: What shows in the middle (the hole of a donut), as Apple's sample charts put the picked slice's name there; null: nothing.
 - `bool enabled = true`: Whether a finger, a mouse or the keyboard picks a slice.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

@@ -57,7 +57,7 @@ An icon in thin round lines.
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
 - `double weight = 1.6`: How thick its lines are, in the 24 of its box.
-- `String? semanticLabel`: What a screen reader hears.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Northern Lights' own theme, it does).
 
 ## Its pieces

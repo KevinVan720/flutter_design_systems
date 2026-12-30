@@ -148,7 +148,7 @@ class StreamlineRangeSlider extends StatelessWidget {
             child: OverflowBox(
               minWidth: w,
               maxWidth: w,
-              child: InkPaint(
+              child: StreamlinePaint(
                 size: Size(w, _height),
                 painter: _RangePainter(
                   Metal.of(context),
@@ -297,10 +297,10 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
   /// What ends a tag besides Enter.
   final List<String> separators;
 
-  /// Holds the words being typed.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// A label above it.
@@ -309,13 +309,13 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
   /// A hint while it has no tags.
   final String? hintText;
 
-  /// A note below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below it, in place of the note.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Its style over [StreamlineThemeData.tagInputStyle]: `backgroundColor` (its
@@ -605,10 +605,10 @@ class StreamlineFileUpload extends StatelessWidget {
   /// What it takes, beside the key.
   final String? message;
 
-  /// A note below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below it, in place of the note.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether a dragged file is over the plate: the lamp in its corner, where
@@ -645,7 +645,7 @@ class StreamlineFileUpload extends StatelessWidget {
       window: Semantics(
         container: true,
         label: label,
-        child: InkPaint(
+        child: StreamlinePaint(
           painter: _DropPainter(
             m,
             theme.shapes.card,

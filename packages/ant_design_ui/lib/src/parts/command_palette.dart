@@ -76,7 +76,7 @@ class AntCommandPalette extends StatelessWidget {
   /// What can be done.
   final List<AntCommand> commands;
 
-  /// What stands in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Called with the one chosen, in place of its own press.

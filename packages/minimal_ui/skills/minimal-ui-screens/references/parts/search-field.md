@@ -20,9 +20,9 @@ A search field narrows a list to what matches the words typed into it.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
 - `ValueChanged<String>? onSubmitted`: Reports the query when the keyboard's action is pressed; the field then gives up the focus.
 - `VoidCallback? onEditingComplete`: Runs when the keyboard's action finishes editing, in place of the field's default, which gives up the focus.
-- `bool autofocus = false`: Whether it takes focus when it first shows.
-- `FocusNode? focusNode`: Its focus; null keeps its own.
-- `bool enabled = true`: Whether it takes input.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool enabled = true`: Whether it can be used.
 - `bool showCancel = false`: A Cancel beside the field while it has focus: clears, leaves the field and calls `onCancel`.
 - `bool clearable = false`: Includes the action that clears a nonempty query.
 - `VoidCallback? onCancel`: The toolbar's Cancel: it clears the query and gives up focus first.

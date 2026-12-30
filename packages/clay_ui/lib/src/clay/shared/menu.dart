@@ -103,9 +103,7 @@ class ClayMenuList<T> extends StatefulWidget {
   /// The panel's own style, over [ClayThemeData.menuStyle]: `fill` the slab
   /// its rows float on.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`.
   final ClayStyle? style;
 
   @override

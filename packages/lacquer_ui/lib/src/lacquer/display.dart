@@ -78,9 +78,7 @@ class LacquerDisclosure extends StatefulWidget {
   /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Also uses `iconColor`.
   final LacquerStyle? style;
 
   /// Which section of a [LacquerAccordion] it is: the accordion keeps its
@@ -449,8 +447,8 @@ class LacquerTable extends StatelessWidget {
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `shape`, `borderRadius`, `corners` and `iconSize`. Also uses
+  /// `edge`.
   final LacquerStyle? style;
 
   @override
@@ -637,8 +635,7 @@ class LacquerDescriptionList extends StatelessWidget {
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `shape`, `borderRadius`, `corners` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -780,7 +777,7 @@ class LacquerTimeline extends StatelessWidget {
   /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final LacquerStyle? style;
 
@@ -996,8 +993,7 @@ class LacquerAvatar extends StatelessWidget {
   /// Also `borderRadius` or `corners` its outline, the lines inside it
   /// concentric; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `padding` and `iconSize`.
   final LacquerStyle? style;
 
   /// Up to two initials of [name].
@@ -1139,9 +1135,7 @@ class LacquerAvatarGroup extends StatelessWidget {
   /// concentric; `padding` the space inside it; and `fixedSize`, `minimumSize`
   /// or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -1311,9 +1305,7 @@ class LacquerBadge extends StatelessWidget {
   /// Also `corners` its outline, the lines inside it concentric; and
   /// `fixedSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -1440,7 +1432,7 @@ class LacquerMedia extends StatelessWidget {
   /// `borderRadius` or `corners` the frame's outline, `fill` the empty frame's
   /// background and `iconColor` its glyph.
   ///
-  /// Reads only `fill`, `iconColor`, `side`, `shape`, `borderRadius` and
+  /// Uses only `fill`, `iconColor`, `side`, `shape`, `borderRadius` and
   /// `corners`.
   final LacquerStyle? style;
 
@@ -1531,8 +1523,7 @@ class LacquerSkeleton extends StatefulWidget {
   /// Also `side` its border; and `fixedSize`, `minimumSize` or `maximumSize` its
   /// size.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -1696,7 +1687,7 @@ class LacquerMeter extends StatelessWidget {
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final LacquerStyle? style;
 
@@ -2126,9 +2117,7 @@ class LacquerBanner extends StatelessWidget {
   /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Also uses `iconColor`.
   final LacquerStyle? style;
 
   @override
@@ -2319,8 +2308,8 @@ class LacquerStatusView extends StatelessWidget {
   /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `side`, `shape`, `borderRadius` and `corners`. Also uses
+  /// `iconColor` and `edge`.
   final LacquerStyle? style;
 
   @override
@@ -2485,7 +2474,7 @@ class LacquerDivider extends StatelessWidget {
   /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
+  /// Uses only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final LacquerStyle? style;
 

@@ -15,19 +15,19 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 `GlossDialPicker(…)`
 
 - `required double value`: The value, between `min` and `max`.
-- `required ValueChanged<double>? onChanged`: Called with each new value; null turns the dial off.
+- `required ValueChanged<double>? onChanged`: Called with each new value; null disables the dial.
 - `double min = 0`: The scale's lowest value.
 - `double max = 100`: The scale's highest value.
-- `double step = 1`: What the arrow keys and a drag move by.
+- `double step = 1`: The step for the arrow keys and dragging.
 - `double? pageStep`: Page Up and Page Down's change; null: a tenth of the range.
 - `String Function(double, RawWidgetsLocalizations)? format`: How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.
 - `String? label`: What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.
-- `String? semanticLabel`: What the value is, for a screen reader; null: `label`.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 - `double size = 220`: The dial's width and height.
 - `ValueChanged<double>? onChangeStart`: Called when a drag or a key starts to change the value.
-- `ValueChanged<double>? onChangeEnd`: Called when the value settles.
-- `FocusNode? focusNode`: The dial's focus node; null: its own.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `ValueChanged<double>? onChangeEnd`: Called when the change ends.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the thermostat
 

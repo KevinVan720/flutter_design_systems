@@ -54,13 +54,13 @@ class CyberdeckSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// Optional external editing controller.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// Optional external focus node.
   final FocusNode? focusNode;
 
-  /// Optional label above the field.
+  /// The label above it.
   final String? labelText;
 
   /// Placeholder text; defaults to localized search hint.
@@ -78,17 +78,15 @@ class CyberdeckSearchField extends StatefulWidget {
   /// Called when the user submits.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether input is enabled.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether to take focus immediately.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [CyberdeckThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// Also uses `overlay`, `iconSize`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -193,25 +191,25 @@ class CyberdeckPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// Text controller.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// Optional reveal state controller.
   final RawPasswordController? revealController;
 
-  /// Optional focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Field label.
   final String? labelText;
 
-  /// Placeholder hint.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Optional helper copy.
   final String? helperText;
 
-  /// Optional validation error message.
+  /// The error text under it.
   final String? errorText;
 
   /// The label, any widget, in place of [labelText].
@@ -232,17 +230,15 @@ class CyberdeckPasswordField extends StatelessWidget {
   /// Called when submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether input is enabled.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether to take focus immediately.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [CyberdeckThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// Also uses `overlay`, `iconSize`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -312,13 +308,13 @@ class CyberdeckInputGroup extends StatefulWidget {
   /// Optional trailing add-on widget.
   final Widget? suffix;
 
-  /// Optional editing controller.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Optional focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Optional label above the group.
+  /// The label above it.
   final String? labelText;
 
   /// Hint text inside the input slot.
@@ -327,7 +323,7 @@ class CyberdeckInputGroup extends StatefulWidget {
   /// Optional helper copy.
   final String? helperText;
 
-  /// Optional error message.
+  /// The error text under it.
   final String? errorText;
 
   /// The label, any widget, in place of [labelText].
@@ -346,7 +342,7 @@ class CyberdeckInputGroup extends StatefulWidget {
   /// figure); the text keyboard when null.
   final TextInputType? keyboardType;
 
-  /// Whether input is enabled.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Overrides, over [CyberdeckThemeData.inputGroupStyle] and
@@ -354,10 +350,7 @@ class CyberdeckInputGroup extends StatefulWidget {
   /// `side`, `shape`, `corners`; the entry's `foreground`, `textStyle`,
   /// `padding` and `minimumSize` height.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `depth`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -628,7 +621,7 @@ class CyberdeckOtpField extends StatelessWidget {
   /// Optional OTP controller.
   final RawOtpController? controller;
 
-  /// Optional focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Called as digits are entered.
@@ -637,7 +630,7 @@ class CyberdeckOtpField extends StatelessWidget {
   /// Called when all cells are filled.
   final ValueChanged<String>? onCompleted;
 
-  /// Whether input is enabled.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Marks all cells in the danger text colour.
@@ -657,9 +650,8 @@ class CyberdeckOtpField extends StatelessWidget {
   /// `side`, `shape`, `corners`, `minimumSize` (44 by 48 by default),
   /// `foreground` and `textStyle`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `depth`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding`. Also uses `depth`, `shadows`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -810,7 +802,7 @@ class CyberdeckNumberField extends StatelessWidget {
   /// The label above the stepper, any widget, in place of [labelText].
   final Widget? label;
 
-  /// Screen-reader label.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What is wrong, under the field; it draws the field in error and says
@@ -823,10 +815,8 @@ class CyberdeckNumberField extends StatelessWidget {
   /// default); the buttons' and the entry's `shape` and `corners`; the
   /// buttons' `overlay` by state and `iconSize`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `overlay`, `iconSize`, `depth`, `shadows`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -1118,7 +1108,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
   /// DropdownMenu shows none.
   final String? hintText;
 
-  /// Optional validation error message.
+  /// The error text under it.
   final String? errorText;
 
   /// The label above the select, any widget, in place of [labelText].
@@ -1144,10 +1134,8 @@ class CyberdeckSelect<T> extends StatelessWidget {
   /// `fill`, `edge` or `side`, `shape`, `corners`, `padding`,
   /// `minimumSize` height, `foreground`, `textStyle` and `iconSize`.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `depth`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   /// Overrides for its menu, over [CyberdeckThemeData.menuStyle], as
@@ -1442,7 +1430,7 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
   /// Formats an option as display text.
   final String Function(T option) displayStringForOption;
 
-  /// Optional label above the field.
+  /// The label above it.
   final String? labelText;
 
   /// The field's placeholder.
@@ -1473,9 +1461,7 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
   /// Overrides for the field, over [CyberdeckThemeData.textFieldStyle], as
   /// [CyberdeckTextField.style].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// Also uses `overlay`, `iconSize`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -1730,9 +1716,7 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
   /// `foreground`, `textStyle` and `iconSize`) and
   /// [CyberdeckThemeData.textFieldStyle] for the field.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// Also uses `overlay`, `iconSize`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -1931,9 +1915,7 @@ class CyberdeckFileUpload extends StatelessWidget {
   /// dashes, `shape`, `corners`, `padding`, `iconSize` for the glyph,
   /// `textStyle` for the title.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `foreground`. Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -2147,10 +2129,10 @@ class CyberdeckFormField extends StatelessWidget {
   /// What is wrong below [child], any widget, in place of [errorText].
   final Widget? error;
 
-  /// Whether the field is required.
+  /// Whether it has to be filled in.
   final bool required;
 
-  /// Whether the field is enabled.
+  /// Whether it can be used.
   final bool enabled;
 
   @override

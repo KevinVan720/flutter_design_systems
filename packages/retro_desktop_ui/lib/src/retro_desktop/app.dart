@@ -64,7 +64,7 @@ class RetroDesktopHost extends StatelessWidget {
   /// The theme in dark mode; [palette]'s in dark mode when null.
   final RetroDesktopThemeData? darkTheme;
 
-  /// Light or dark, whatever the platform says; by the platform when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The platform whose behaviour the parts follow (a control's reach, a text field's handles and menu, the page
@@ -378,7 +378,7 @@ class RetroDesktopApp extends StatefulWidget {
   /// null: the default.
   final RawNamedPalette? palette;
 
-  /// Light or dark, whatever the device says; by the device when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The platform whose behaviour the parts follow, as [RetroDesktopHost.platform]; null follows the device's.

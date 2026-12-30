@@ -59,7 +59,7 @@ class GlassPasswordField extends StatefulWidget {
     this.brightness,
   });
 
-  /// The password; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -68,7 +68,7 @@ class GlassPasswordField extends StatefulWidget {
   /// Whether the password shows, for an app that shows or hides it itself; the field keeps its own when null.
   final RawPasswordController? passwordController;
 
-  /// Words shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The grey capsule, AppKit's box, glass or no box; null for the one that suits the device.
@@ -98,7 +98,7 @@ class GlassPasswordField extends StatefulWidget {
   /// Called when editing is done.
   final VoidCallback? onEditingComplete;
 
-  /// What a screen reader calls the field.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What was wrong with the password, or null. When it comes the field empties, and the words show under it, where the words of the field
@@ -119,7 +119,7 @@ class GlassPasswordField extends StatefulWidget {
   /// ```
   final String? errorText;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

@@ -78,16 +78,16 @@ class PixelCheckbox extends StatelessWidget {
   /// in error it is in error too.
   final bool isError;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Its words, beside the box: the row is then the target, and its words
@@ -230,16 +230,16 @@ class PixelRadio<T> extends StatelessWidget {
   /// Called with [value] when chosen; null turns it off.
   final ValueChanged<T?>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Its words, beside the gem: the row is then the target, and its words
@@ -306,16 +306,16 @@ class PixelSwitch extends StatelessWidget {
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Overrides, over [PixelThemeData.switchStyle], for each state: the
@@ -485,10 +485,10 @@ class PixelChip extends StatelessWidget {
   /// Whether it can be pressed; a chip turned off is dithered back.
   final bool enabled;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Overrides, over [PixelThemeData.chipStyle], for each state (chosen is
@@ -726,7 +726,7 @@ class PixelCheckboxGroup extends StatelessWidget {
   /// What the group is, over it.
   final String? legendText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under it, in place of [helperText]; every checkbox in
@@ -828,7 +828,7 @@ class PixelRadioGroup<T> extends StatelessWidget {
   /// A column of choices, or a row that wraps.
   final Axis direction;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides for the gems, over [PixelThemeData.radioStyle], as

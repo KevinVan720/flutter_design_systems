@@ -40,7 +40,7 @@ class SketchFieldBox extends StatelessWidget {
   /// What stands inside.
   final Widget child;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether it holds the focus: the line in the accent.
@@ -188,10 +188,10 @@ class SketchPickerBox extends StatelessWidget {
   /// Whether its choice is open: the line in the accent.
   final bool open;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The seed its line is drawn from.
@@ -333,16 +333,16 @@ class SketchEditable extends StatelessWidget {
   /// The text.
   final TextEditingController controller;
 
-  /// Its focus node.
+  /// The focus node.
   final FocusNode focusNode;
 
-  /// Text shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The keyboard to show.
@@ -366,7 +366,7 @@ class SketchEditable extends StatelessWidget {
   /// Whether the text is hidden.
   final bool obscureText;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard's action key.

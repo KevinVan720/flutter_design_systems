@@ -103,7 +103,7 @@ class CivicSplitView extends StatelessWidget {
   /// `textStyle` doesn't apply: its only words are the back link's, in
   /// [CivicThemeData.backLinkStyle].
   ///
-  /// Reads only `fill`, `foreground`, `minimumSize`, `maximumSize` and
+  /// Uses only `fill`, `foreground`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final CivicStyle? style;
 

@@ -64,7 +64,7 @@ class SketchSlider extends StatefulWidget {
   /// How many steps the line has; smooth when null.
   final int? divisions;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The value as text, for a screen reader ("20 minutes").
@@ -76,10 +76,10 @@ class SketchSlider extends StatefulWidget {
   /// Called as it ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The thumb's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [SketchThemeData.sliderStyle]: [RawStyle.backgroundColor] the
@@ -93,9 +93,8 @@ class SketchSlider extends StatefulWidget {
   /// dragged, as ui_core's `RawRangeSlider`). The spring the
   /// thumb follows a key on ([RawStyle.motion]).
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `mouseCursor`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `foreground`, `iconColor`, `side`, `padding`, `textStyle`, `iconSize`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -504,8 +503,8 @@ class SketchRangeSlider extends StatelessWidget {
   /// and the overlay round it ([RawStyle.overlayColor]); the pointer over it
   /// ([RawStyle.mouseCursor]).
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `mouseCursor` and `shadows`.
+  /// Doesn't use `foreground`, `iconColor`, `side`, `padding`, `textStyle`, `iconSize`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

@@ -71,10 +71,10 @@ class Fluent2Calendar extends StatefulWidget {
   /// The date highlighted as today. Defaults to the current date.
   final DateTime? today;
 
-  /// The earliest day that can be picked; null sets no bound.
+  /// The first day that can be chosen; null sets no limit.
   final DateTime? firstDate;
 
-  /// The latest day that can be picked; null sets no bound.
+  /// The last day that can be chosen; null sets no limit.
   final DateTime? lastDate;
 
   /// Dates shown with a dot below the day number.
@@ -90,10 +90,6 @@ class Fluent2Calendar extends StatefulWidget {
   /// ([Fluent2ComponentThemes.calendar]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -496,9 +492,7 @@ class Fluent2DatePicker extends StatefulWidget {
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `foreground`. Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// The chosen day; null shows the hint.
@@ -520,10 +514,10 @@ class Fluent2DatePicker extends StatefulWidget {
   /// the field to a screen reader.
   final Widget? hint;
 
-  /// The earliest day that can be picked; null sets no bound.
+  /// The first day that can be chosen; null sets no limit.
   final DateTime? firstDate;
 
-  /// The latest day that can be picked; null sets no bound.
+  /// The last day that can be chosen; null sets no limit.
   final DateTime? lastDate;
 
   /// The day the calendar marks as today; null is the clock's.

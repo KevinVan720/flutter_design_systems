@@ -19,14 +19,14 @@ A date picker takes one day, chosen from a calendar or typed.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last.
 - `String? labelText`: What it asks for, over it.
-- `String? hintText`: Words shown while no day is chosen.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it, in place of `helperText`.
+- `String? hintText`: Shown while nothing is chosen.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `bool required = false`: Whether a day is required: a star after the label, and said.
 - `DateTime? currentDate`: Today; the clock's when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
 - `bool clearable = false`: Whether a Clear key stands under the calendar while a day is chosen.
-- `FocusNode? focusNode`: Its focus; null: its own.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `PixelStyle? calendarStyle`: Overrides for the calendar it opens, as `PixelCalendar.style` reads them; its window takes `PixelThemeData.popoverStyle`.
 
 Used with it: [`PixelGapY`](page.md).

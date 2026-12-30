@@ -25,7 +25,7 @@ A button group joins a few buttons that act on the same thing.
 - `required String label`: Its words; what a screen reader says when the group shows glyphs only.
 - `required VoidCallback? onPressed`: What it does; null disables it.
 - `Widget? icon`: Its glyph.
-- `WidgetStatesController? statesController`: Drives its states from outside.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Adjust zoom
 

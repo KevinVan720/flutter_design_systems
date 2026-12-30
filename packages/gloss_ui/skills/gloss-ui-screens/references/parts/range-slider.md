@@ -17,12 +17,12 @@ A range slider sets a lowest and a highest value on one track.
 - `required ValueChanged<GlossRangeValues>? onChanged`: Receives the updated bounds.
 - `double min = 0`: The lowest.
 - `double max = 1`: Largest allowed price.
-- `int? divisions`: How many steps; null: any value.
+- `int? divisions`: How many steps it has; null allows any value.
 - `String? startLabel`: Names the lower price.
 - `String? endLabel`: Names the upper price.
 - `String Function(double)? semanticFormatterCallback`: Formats the selected price in dollars.
-- `GlossStyle? thumbStyle`: Style of the moving bead, over the theme's slider thumb.
-- `GlossStyle? trackStyle`: Style of the recessed track, over the theme's slider track.
+- `GlossStyle? thumbStyle`: The thumbs' style, over `GlossThemeData.sliderThumbStyle`.
+- `GlossStyle? trackStyle`: The track's style, over `GlossThemeData.sliderTrackStyle`.
 
 ## Its pieces
 

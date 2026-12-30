@@ -40,10 +40,10 @@ class FrostedKeyFocus extends StatefulWidget {
   /// (a nav bar's tab).
   final bool ringInside;
 
-  /// The caller's focus node; null keeps one of the widget's own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the control takes focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The part.

@@ -21,7 +21,7 @@ A form field puts a label, a hint and an error message around one input.
 - `Widget? helper`: The note under it as a widget, in `helperText`'s place (the widget wins).
 - `Widget? error`: What is wrong as a widget, in `errorText`'s place (the widget wins); it marks the field invalid.
 - `bool isRequired = false`: Whether it must be filled in (a screen reader says so).
-- `bool enabled = true`: Whether the control is on.
+- `bool enabled = true`: Whether it can be used.
 - `bool? mergeSemantics`: Whether the control is one node that takes the label as its name (true) or a group the label names (false).
 
 Used with it: [`StudioTextField`](text-area.md).

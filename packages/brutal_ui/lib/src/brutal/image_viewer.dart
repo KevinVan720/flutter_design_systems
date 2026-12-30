@@ -65,8 +65,7 @@ class BrutalThumbnail extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.mediaStyle].
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
-  /// `shadows`.
+  /// Uses only `edge`, `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`.
   final BrutalStyle? style;
 
   @override

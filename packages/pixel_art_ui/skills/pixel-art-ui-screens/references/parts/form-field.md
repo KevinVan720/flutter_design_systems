@@ -13,13 +13,13 @@ A form field puts a label, a hint and an error message around one input.
 
 `PixelTextField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The words over the well.
-- `String? hintText`: The words in an empty well.
+- `String? hintText`: Shown while it is empty.
 - `String? helperText`: Help under the well.
 - `String? errorText`: What is wrong, under the well; it marks the field in error.
-- `String? semanticLabel`: Its name for a screen reader when there is no `labelText`.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 - `Widget? leading`: A glyph at the well's start.
 - `Widget? trailing`: A glyph or a short word at the well's end.
 - `String? prefixText`: Words before the text inside the well, muted ("https://", "\$").
@@ -33,9 +33,9 @@ A form field puts a label, a hint and an error message around one input.
 - `bool obscureText = false`: Whether the text is hidden.
 - `Iterable<String>? autofillHints`: What autofill may offer.
 - `List<TextInputFormatter>? inputFormatters`: Rules for what may be typed.
-- `bool enabled = true`: Whether the field is on.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be read and selected but not changed.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `int? maxLines = 1`: The most lines it grows to; null for no limit.
 - `int? minLines`: The fewest lines it shows.
 - `int? maxLength`: The most characters it takes.

@@ -247,7 +247,7 @@ class CarbonButton extends StatelessWidget {
   /// button set.
   final bool expand;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
@@ -273,11 +273,7 @@ class CarbonButton extends StatelessWidget {
   /// stands under and over it ([RawStyle.backgroundBuilder],
   /// [RawStyle.foregroundBuilder]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder`
-  /// and `foregroundBuilder`.
+  /// Also uses `alignment` and `tapTargetSize`.
   final CarbonStyle? style;
 
   RawStyle? _themed(CarbonThemeData theme) => switch (_kind) {
@@ -475,7 +471,7 @@ class CarbonIconButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Called on a press; null turns it off.
@@ -484,7 +480,7 @@ class CarbonIconButton extends StatelessWidget {
   /// Whether it is held down (a toggle), or null when it is not a toggle.
   final bool? selected;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides, over [CarbonThemeData.iconButtonStyle], for its state
@@ -501,10 +497,7 @@ class CarbonIconButton extends StatelessWidget {
   /// [RawStyle.foregroundBuilder]). `padding` and `textStyle` don't apply:
   /// an icon stands alone in its square.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `iconSize`, `mouseCursor`, `shadows`, `tapTargetSize`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final CarbonStyle? style;
 
   @override

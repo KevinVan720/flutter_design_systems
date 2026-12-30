@@ -9,7 +9,7 @@ A keyboard key label shows which key runs a command.
 `BrutalKbd(keys, …)`
 
 - `List<String> keys`: The keys, in the order they are held; empty for `BrutalKbd.shortcut`.
-- `String? semanticLabel`: What a screen reader hears.
+- `String? semanticLabel`: The name for a screen reader.
 
 `BrutalKbd.shortcut(…)`: The caps of `activator`'s keys (a `SingleActivator` or a `CharacterActivator`), as Flutter's own menus print them. Also takes `MenuSerializableShortcut activator`. Without `keys`.
 

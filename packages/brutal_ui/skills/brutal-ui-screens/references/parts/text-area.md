@@ -13,12 +13,12 @@ A text area takes an answer of several lines.
 
 `BrutalTextField(…)`
 
-- `TextEditingController? controller`: The text being edited.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: Name that stays with the note.
 - `String? hintText`: Words in the empty box, in the off grey so they never read as typed: a format or an example, never the label.
 - `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
-- `String? helperText`: Help under the box.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What is wrong with the text, under the box in red; null when nothing.
 - `Widget? label`: The label as a widget, over `labelText` (as `InputDecoration.label` is over its labelText); a `Text` reads as its text.
 - `Widget? hint`: The hint as a widget, over `hintText`.

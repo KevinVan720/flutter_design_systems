@@ -179,17 +179,14 @@ class KeycapButton extends StatelessWidget {
 
   /// Overrides for this key, over its component theme.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconColor`, `alignment`, `iconSize`, `mouseCursor`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final KeycapStyle? style;
 
-  /// The key's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the key takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a screen reader says, when the legend is not enough.
@@ -627,16 +624,15 @@ class KeycapIconButton extends StatelessWidget {
 
   /// Overrides for this key, over [KeycapThemeData.iconButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `iconColor`, `alignment`,
+  /// `iconSize`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final KeycapStyle? style;
 
-  /// The key's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the key takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -762,13 +758,10 @@ class KeycapLegendKey extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.buttonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize` and `motion`.
+  /// Also uses `iconSize`, `mouseCursor`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
-  /// The key's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The key's height.
@@ -919,10 +912,6 @@ class KeycapShortcut extends StatelessWidget {
   /// Overrides for each key, over [KeycapThemeData.kbdStyle], as a key's:
   /// fill (the cap's top), foreground (its legend), edge, side, shape;
   /// [RawStyle.textStyle] the legends' style.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// Each key's legend, in the order they are pressed: a [Text], or any
@@ -1032,7 +1021,7 @@ class KeycapLink extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.linkStyle].
   ///
-  /// Reads only `foreground`, `padding`, `textStyle`, `iconSize`, `mouseCursor`
+  /// Uses only `foreground`, `padding`, `textStyle`, `iconSize`, `mouseCursor`
   /// and `tapTargetSize`.
   final KeycapStyle? style;
 
@@ -1161,10 +1150,6 @@ class KeycapKbd extends StatelessWidget {
   }) : label = null;
 
   /// Overrides for its keys, as [KeycapShortcut.style].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// The one key's legend.

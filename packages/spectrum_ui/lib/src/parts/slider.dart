@@ -77,7 +77,7 @@ class SpectrumSlider extends StatelessWidget {
   /// both ways, such as an exposure, give it the middle.
   final double? fillFrom;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
   /// Its value in words, over its end.
@@ -96,7 +96,7 @@ class SpectrumSlider extends StatelessWidget {
   /// Whether the handle is a thin bar, which hides less of the line.
   final bool isPrecise;
 
-  /// What a screen reader calls it; [labelText] when null.
+  /// The name for a screen reader; null uses [labelText].
   final String? semanticLabel;
 
   /// What a screen reader says for a value; a percentage when null.
@@ -108,10 +108,10 @@ class SpectrumSlider extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.
@@ -263,7 +263,7 @@ class SpectrumRangeSlider extends StatelessWidget {
   /// The least there is between the two.
   final double minGap;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
   /// Its span in words, over its end.

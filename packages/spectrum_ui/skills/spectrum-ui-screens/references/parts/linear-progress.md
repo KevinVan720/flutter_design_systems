@@ -15,7 +15,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 `SpectrumProgressBar(…)`
 
 - `required double? value`: How much is done, from 0 to 1. Null shows that work goes on when the amount is unknown.
-- `String? labelText`: Its name, over it.
+- `String? labelText`: The label above it.
 - `String? valueText`: How far it has come in words, over its end; the share in percent when null and there is a `labelText`.
 - `SpectrumSize size = SpectrumSize.m`: How thick it is, 4 to 10, and how large its words are.
 - `SpectrumStaticColor? staticColor`: Its colour on a picture or a coloured ground.

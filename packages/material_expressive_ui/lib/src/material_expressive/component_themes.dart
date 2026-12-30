@@ -48,6 +48,13 @@ import 'package:ui_core/ui_core.dart';
 
 /// A component style with state-dependent properties, resolved before the look's tokens.
 ///
+/// A component uses `backgroundColor`, `foregroundColor`, `outline`,
+/// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+/// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+/// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+/// `backgroundBuilder` and `foregroundBuilder`. Where it uses others, its
+/// `style` says so.
+///
 /// ```dart
 /// const style = ExpressiveComponentThemeData(
 ///   backgroundColor: WidgetStatePropertyAll(Color(0xff6750a4)),

@@ -87,8 +87,8 @@ class KeycapCodeBlock extends StatelessWidget {
   /// This part's style, over [KeycapThemeData.codeBlockStyle]: the well's,
   /// `textStyle` the code's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// Doesn't use `overlay`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`
+  /// and `shadows`.
   final KeycapStyle? style;
 
   @override

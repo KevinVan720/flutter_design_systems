@@ -53,7 +53,7 @@ class LacquerSectionHeader extends StatelessWidget {
   /// Also `textStyle` over its text; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final LacquerStyle? style;
 
@@ -263,7 +263,7 @@ class LacquerListGroup extends StatelessWidget {
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
   /// concentric.
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Uses only `edge`, `side`, `shape`, `borderRadius` and `corners`.
   final LacquerStyle? style;
 
   @override
@@ -402,8 +402,7 @@ class LacquerListTile extends StatelessWidget {
   /// concentric; `side` its border; `textStyle` over its text; `iconSize` its
   /// glyphs; and `fixedSize` or `maximumSize` its size.
   ///
-  /// Reads only `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `fill` and `foreground`.
   final LacquerStyle? style;
 
   @override
@@ -689,8 +688,7 @@ class LacquerMonogram extends StatelessWidget {
   /// `minimumSize` or `maximumSize` its size. `depth` and `shadows` don't
   /// apply: a monogram is inlaid flat and casts no shadow.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `padding` and `iconSize`. Also uses `edge`.
   final LacquerStyle? style;
 
   @override
@@ -908,7 +906,7 @@ class LacquerCard extends StatelessWidget {
   /// What a press does; null, not a button.
   final VoidCallback? onTap;
 
-  /// Its name to a screen reader, as a button.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.cardStyle]: `fill`, `edge` (the

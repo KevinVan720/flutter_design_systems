@@ -111,7 +111,7 @@ class GlassFab extends StatefulWidget {
   /// Regular or clear glass.
   final GlassKind kind;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

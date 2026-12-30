@@ -21,7 +21,7 @@ A form field puts a label, a hint and an error message around one input.
 - `Widget? error`: The failure drawn under it, in place of `errorText`'s text; the field is in error while either is given.
 - `String? errorText`: Validation message for a one-letter project name.
 - `bool required = false`: Whether it must be filled: a mark after the label, "required" spoken.
-- `bool enabled = true`: Whether the control takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool? group`: Whether `child` is a group of controls, which the label names as a group while each control keeps its own node; false, one control, which takes the label as its own name.
 
 Used with it: [`NeumorphicTextField`](text-field.md).

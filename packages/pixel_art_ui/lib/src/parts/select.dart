@@ -79,25 +79,25 @@ class PixelSelect<T extends Object> extends StatelessWidget {
   /// Called with the choice; null turns it off.
   final ValueChanged<T>? onChanged;
 
-  /// The words over the well.
+  /// The label above it.
   final String? labelText;
 
-  /// The words in the well when nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether a choice is required: a star after the label, and said.
   final bool required;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The field's states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Overrides, over [PixelThemeData.selectStyle], for the field in each

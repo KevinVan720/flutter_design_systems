@@ -22,12 +22,12 @@ A multi-select is a field that holds several answers from a list.
 - `String? labelText`: Asks the question.
 - `String? helperText`: Says more under the question.
 - `String? errorText`: What to fix; null while the answers are fine.
-- `String? hintText`: Words in the empty field.
+- `String? hintText`: Shown while it is empty.
 - `int? maxTags`: The most answers it takes.
 - `String? deleteLabel`: Says the button that removes an answer.
-- `TextEditingController? controller`: The field's text; the caller disposes it.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
-- `bool enabled = true`: Whether it takes answers.
+- `bool enabled = true`: Whether it can be used.
 
 ## Tag a draft
 

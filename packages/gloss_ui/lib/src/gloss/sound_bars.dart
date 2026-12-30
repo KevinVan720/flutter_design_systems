@@ -8,14 +8,11 @@ import 'package:ui_core/ui_core.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([GlossSoundBars.recording]). Rods of gel stand in a well, jade as
-/// far as the pearl bead that is moved along them and clouded beyond it; while
-/// it records, the newest is ruby. It plays and records nothing itself: give it
-/// the [levels] and where the player stands, and put the play button and the
-/// time beside it. A press, a drag, the arrow keys (a second) and the page keys
-/// (five) move through it when [onSeek] is given; a screen reader hears the
-/// time and the length.
+/// Sound as bars: a voice message to play, or one being recorded with
+/// [GlossSoundBars.recording]. It doesn't play or record: give it the [levels]
+/// and the [position], and put a play button beside it.
+///
+/// With [onSeek], pressing, dragging or the arrow keys move through it.
 ///
 /// ```dart
 /// GlossSoundBars(
@@ -25,7 +22,7 @@ import 'theme.dart';
 /// )
 /// ```
 class GlossSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// Sound with [levels], played as far as [position].
   const GlossSoundBars({
     super.key,
     required this.levels,
@@ -36,8 +33,8 @@ class GlossSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// Sound being recorded, at [level], 0 to 1. A bar is added ten times a
+  /// second.
   const GlossSoundBars.recording(
     double this.level, {
     super.key,
@@ -48,7 +45,7 @@ class GlossSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud it is over its length, each 0 to 1.
   final List<double> levels;
 
   /// Where the player stands.
@@ -57,22 +54,22 @@ class GlossSoundBars extends StatelessWidget {
   /// The whole length.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the place to play from; null doesn't allow moving through it.
   final ValueChanged<Duration>? onSeek;
 
   /// How loud it is now, while recording.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; ui_core's words for a voice message or a
+  /// recording when null.
   final String? semanticLabel;
 
-  /// This part's style, over [GlossThemeData.soundBarsStyle]: `fill` and the
-  /// corners the well, `foreground` the rods that were heard, `edge` the ones
-  /// still to come, `iconColor` the newest of a recording.
+  /// Its style, over [GlossThemeData.soundBarsStyle]: `fill` is the background,
+  /// `foreground` the played bars, `edge` the ones to come and `iconColor` the
+  /// newest one while recording.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `depth`, `shadows` and `iconColor`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -177,12 +174,12 @@ class _RodsPainter extends CustomPainter {
   final List<Color> heard;
   final Color ahead;
 
-  /// The newest rod of a recording; null: it is played.
+  /// The newest bar of a recording; null when playing.
   final List<Color>? newest;
   final Color shine;
   final GlossThemeData theme;
 
-  /// Whether there is a bead to move along the rods.
+  /// Whether there is a thumb to move.
   final bool movable;
   final TextDirection textDirection;
 

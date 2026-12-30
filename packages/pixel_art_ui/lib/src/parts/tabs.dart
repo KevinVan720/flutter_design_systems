@@ -41,7 +41,7 @@ class PixelTab {
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 }
 
@@ -203,7 +203,7 @@ class PixelTabBar extends StatefulWidget {
   /// scroll along it.
   final bool expand;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [PixelThemeData.tabStyle], for each tab in its states

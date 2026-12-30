@@ -405,7 +405,7 @@ class PixelPopover extends StatelessWidget {
   /// What it holds; close shuts it.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its width, in art pixels; a narrow screen takes it in.
@@ -583,7 +583,7 @@ class PixelContextMenu extends StatelessWidget {
   /// The region that opens it.
   final Widget child;
 
-  /// What a screen reader calls the region.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [PixelThemeData.menuStyle], as [PixelMenuWindow.style]
@@ -659,7 +659,7 @@ class PixelMenu extends StatelessWidget {
   /// The key that opens it.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Which edge of the key it keeps to: the end for one at the end of a page.

@@ -44,9 +44,7 @@ class TermBanner extends StatelessWidget {
   /// `mouseCursor` doesn't apply: a banner takes no press; its actions are buttons, each with
   /// its own.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `alignment` and
-  /// `textStyle`.
+  /// Doesn't use `foreground`.
   final TermStyle? style;
 
   /// What it says.
@@ -202,8 +200,8 @@ class TermEmptyState extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.emptyState]:
   /// `foreground` (the title) and `edge` (the glyph).
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment` and `textStyle`.
+  /// Doesn't use `fill`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `mouseCursor`.
   final TermStyle? style;
 
   /// What is empty.

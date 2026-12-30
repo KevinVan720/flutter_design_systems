@@ -105,7 +105,7 @@ class CivicLink extends StatelessWidget {
 
   /// Overrides for this link's look.
   ///
-  /// Reads only `foreground`, `padding`, `textStyle`, `iconSize` and
+  /// Uses only `foreground`, `padding`, `textStyle`, `iconSize` and
   /// `tapTargetSize`.
   final CivicStyle? style;
 

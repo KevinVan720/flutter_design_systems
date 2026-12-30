@@ -74,7 +74,7 @@ class FrostedPasswordField extends StatelessWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The field's name, over its well.
+  /// The label above it.
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
@@ -94,10 +94,10 @@ class FrostedPasswordField extends StatelessWidget {
   /// The text's controller, when the caller holds it.
   final TextEditingController? controller;
 
-  /// The field's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The placeholder.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in the empty field in
@@ -120,10 +120,10 @@ class FrostedPasswordField extends StatelessWidget {
   /// a [Text]'s words) is what a screen reader hears.
   final Widget? error;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus on its first frame.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether it is a new password (autofill offers to make one).
@@ -133,9 +133,7 @@ class FrostedPasswordField extends StatelessWidget {
   /// `shadows` and `depth` don't apply: the well is recessed glass with no
   /// lift of its own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `iconColor`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -267,7 +265,7 @@ class FrostedInputGroup extends StatefulWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The field's name, over its well.
+  /// The label above it.
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
@@ -296,10 +294,10 @@ class FrostedInputGroup extends StatefulWidget {
   /// The text's controller, when the caller holds it.
   final TextEditingController? controller;
 
-  /// The field's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The placeholder.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in the empty field in
@@ -322,7 +320,7 @@ class FrostedInputGroup extends StatefulWidget {
   /// a [Text]'s words) is what a screen reader hears.
   final Widget? error;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The keyboard to raise.
@@ -335,10 +333,7 @@ class FrostedInputGroup extends StatefulWidget {
   /// fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
-  /// `shadows`.
+  /// Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -617,10 +612,10 @@ class FrostedInputOtp extends StatelessWidget {
   /// The code's controller, when the caller holds it.
   final RawOtpController? controller;
 
-  /// The field's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// What is wrong, under the boxes.
+  /// The error text under it.
   final String? errorText;
 
   /// [errorText] as a widget of the app's own, drawn in its place in the
@@ -628,7 +623,7 @@ class FrostedInputOtp extends StatelessWidget {
   /// a [Text]'s words) is what a screen reader hears.
   final Widget? error;
 
-  /// The help line under the boxes.
+  /// The help text under it.
   final String? helperText;
 
   /// [helperText] as a widget of the app's own, drawn in its place in the
@@ -639,10 +634,10 @@ class FrostedInputOtp extends StatelessWidget {
   /// Whether each figure shows as a dot.
   final bool obscureText;
 
-  /// Whether it takes focus on its first frame.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The keyboard to raise: figures, or [TextInputType.text] for letters too.
@@ -653,9 +648,7 @@ class FrostedInputOtp extends StatelessWidget {
   /// figure's text colour and type, each per state (focused for the box taking the
   /// next figure).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconColor` and `iconSize`.
   final FrostedStyle? style;
 
   @override
@@ -981,7 +974,7 @@ class FrostedFormField extends StatelessWidget {
     _ => null,
   };
 
-  /// The control's name, over it.
+  /// The label above it.
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
@@ -989,7 +982,7 @@ class FrostedFormField extends StatelessWidget {
   /// screen reader hears.
   final Widget? label;
 
-  /// The help line under it.
+  /// The help text under it.
   final String? helperText;
 
   /// [helperText] as a widget of the app's own, drawn in its place in the
@@ -1008,7 +1001,7 @@ class FrostedFormField extends StatelessWidget {
   /// Whether the control must be filled: a mark after the label.
   final bool required;
 
-  /// Whether the control takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The control's focus, so the label can follow it.
@@ -1016,10 +1009,6 @@ class FrostedFormField extends StatelessWidget {
 
   /// This part's style, over the theme's `components.form`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override

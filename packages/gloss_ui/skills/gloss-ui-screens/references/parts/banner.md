@@ -17,9 +17,9 @@ A banner is a message in the page that stays while it matters.
 - `required Widget title`: Heading that names the condition.
 - `Widget? message`: Explanation of what the connection change means.
 - `GlossBannerTone tone = GlossBannerTone.info`: Chooses the notice’s visual emphasis.
-- `Widget? icon`: The bead's glyph; null: the tone's.
-- `List<Widget> actions = const []`: Keys at its foot.
-- `bool? live`: Whether a screen reader hears it as it appears; null: danger and warning banners are.
+- `Widget? icon`: The icon; the tone's when null.
+- `List<Widget> actions = const []`: Buttons below the text.
+- `bool? live`: Whether a screen reader reads it when it appears; null does so for warnings and errors.
 
 ## Its pieces
 

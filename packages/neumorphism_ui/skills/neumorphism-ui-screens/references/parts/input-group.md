@@ -14,8 +14,8 @@ An input group is a field with something fixed beside the answer, such as a unit
 `NeumorphicInputGroup(…)`
 
 - `String? labelText`: Identifies the value and its unit.
-- `TextEditingController? controller`: An optional caller-owned controller.
-- `String? hintText`: Placeholder text.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `String? hintText`: Shown while it is empty.
 - `String? prefix`: Text before the value.
 - `String? suffix`: Fixed kilogram unit beside the editable value.
 - `Widget? leading`: A glyph or small part at the groove's start.
@@ -23,10 +23,10 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
 - `ValueChanged<String>? onSubmitted`: Receives the text when the keyboard submits it.
 - `String? errorText`: Validation text; non-null marks the field invalid.
-- `String? helperText`: Supporting text under the groove.
-- `bool enabled = true`: Whether the field takes input.
+- `String? helperText`: The help text under it.
+- `bool enabled = true`: Whether it can be used.
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.
-- `FocusNode? focusNode`: An optional caller-owned focus node.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Weigh a parcel
 

@@ -79,10 +79,6 @@ class Fluent2DataGrid<R> extends StatelessWidget {
   /// ([Fluent2ComponentThemes.dataGrid]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -767,7 +763,7 @@ class Fluent2CarouselView extends StatelessWidget {
   /// The slides.
   final List<Widget> children;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The first slide shown.
@@ -811,10 +807,6 @@ class Fluent2CarouselView extends StatelessWidget {
   /// ([Fluent2ComponentThemes.carousel]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -1234,10 +1226,6 @@ class Fluent2Timeline extends StatelessWidget {
   /// ([Fluent2ComponentThemes.listGroup]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

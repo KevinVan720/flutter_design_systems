@@ -15,9 +15,9 @@ A date-time picker takes a day and a time as one answer.
 
 - `required DateTime? value`: The day and time; null while there is none.
 - `required ValueChanged<DateTime?>? onChanged`: A day and a time committed or typed, or null when a figure is cleared; null turns the field off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? labelText`: The question.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
 - `String? helperText`: An example of the answer.
 - `String? errorText`: What to fix; null while the answer is fine.
 - `String? chooseLabel`: The button's words.

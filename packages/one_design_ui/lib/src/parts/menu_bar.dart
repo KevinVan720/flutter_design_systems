@@ -37,7 +37,7 @@ class OneMenuBar extends StatelessWidget {
   /// The menus, each an entry with entries of its own.
   final List<OneMenuEntry> menus;
 
-  /// The bar's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [OneThemeData.menuStyle]: the feel, the menus'
@@ -137,7 +137,7 @@ class OneContextMenu extends StatelessWidget {
   /// The menu's rows.
   final List<OneMenuEntry> entries;
 
-  /// The menu's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [OneThemeData.menuStyle]: the face, the rows' words and

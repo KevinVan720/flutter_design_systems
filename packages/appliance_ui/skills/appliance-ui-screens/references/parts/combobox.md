@@ -21,17 +21,17 @@ A combobox is a field that suggests matching items from a list as people type.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
 - `String Function(T)? displayStringForOption`: An option's words; `toString` otherwise.
 - `String? labelText`: Names the field.
-- `String? hintText`: What the well says while it is empty.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
 - `Widget? hint`: The hint as a widget, drawn over `hintText` while the field is empty: a `Text` in the hint's print, any other widget as given.
 - `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
 - `Widget? error`: The error as a widget, drawn over `errorText` beside the fault lamp; given, the field is in error.
-- `String? semanticLabel`: The field's name for a screen reader, when `labelText` is not shown.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 - `String? emptyLabel`: What the list says when nothing fits the text; null reads the reader's words ("No results").
 - `bool requireSelection = false`: Whether leaving the field puts back the chosen option's words.
-- `bool enabled = true`: Whether the field takes words.
+- `bool enabled = true`: Whether it can be used.
 - `TextEditingController? controller`: The text's controller; one you give is yours to dispose.
 - `FocusNode? focusNode`
 

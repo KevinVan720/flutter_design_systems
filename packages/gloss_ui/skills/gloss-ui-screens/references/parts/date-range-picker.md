@@ -18,14 +18,14 @@ A date range picker takes a first and a last day.
 - `required DateTime firstDate`: First available day.
 - `required DateTime lastDate`: Last available day.
 - `Widget? label`: Custom label content.
-- `String? labelText`: The text above the well.
+- `String? labelText`: The label above it.
 - `Widget? hint`: Custom hint content.
-- `String? hintText`: What the empty well says.
+- `String? hintText`: Shown while it is empty.
 - `Widget? helper`: Custom helper content.
-- `String? helperText`: Help under the well.
+- `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
-- `String? errorText`: What is wrong, under the well.
-- `DateTime? currentDate`: Today; null: the clock's.
+- `String? errorText`: The error text under it.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 
 ## Its pieces

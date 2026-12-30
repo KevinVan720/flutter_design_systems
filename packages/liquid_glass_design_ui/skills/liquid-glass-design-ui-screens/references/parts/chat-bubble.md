@@ -25,7 +25,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - `VoidCallback? onPressed`: Called after a tap, Enter or Space.
 - `List<GlassMenuItem>? menu`: What can be done with it, in a `GlassContextMenu`.
 - `String? semanticLabel`: The sentence a screen reader hears instead of the one made of the sender, `text`, the time and the status.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

@@ -42,8 +42,7 @@ class LedgerProgressBar extends StatefulWidget {
 
   /// Its look, over `components.progress`.
   ///
-  /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Uses only `foreground`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LedgerStyle? style;
 
   @override
@@ -229,8 +228,7 @@ class LedgerProgressRing extends StatefulWidget {
 
   /// Its look, over `components.progress`.
   ///
-  /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `textStyle`.
+  /// Uses only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -409,8 +407,7 @@ class LedgerSkeleton extends StatefulWidget {
 
   /// Its look, over `components.progress`.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `edge`, `overlay`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

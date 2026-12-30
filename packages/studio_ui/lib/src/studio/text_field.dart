@@ -159,7 +159,7 @@ class StudioTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; yours to dispose.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -171,10 +171,10 @@ class StudioTextField extends StatefulWidget {
   /// What shows in it while it is empty: a format or an example.
   final String? hintText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in place of the helper.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
@@ -205,7 +205,7 @@ class StudioTextField extends StatefulWidget {
   /// Called when editing completes.
   final VoidCallback? onEditingComplete;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its text can be read and selected but not changed.
@@ -245,14 +245,12 @@ class StudioTextField extends StatefulWidget {
   /// Null: none.
   final String? suggestion;
 
-  /// What a screen reader calls it, when not its [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// Its style, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override

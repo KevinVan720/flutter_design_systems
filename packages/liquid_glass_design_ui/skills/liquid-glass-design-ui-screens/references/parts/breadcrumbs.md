@@ -15,7 +15,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 - `required List<String> items`: The places, from the top to the one you are in.
 - `ValueChanged<int>? onSelected`: Called with the place above that a tap or a key chooses; the places can't be chosen when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls the path.
 
 Used with it: [`GlassButton`](icon-button.md).

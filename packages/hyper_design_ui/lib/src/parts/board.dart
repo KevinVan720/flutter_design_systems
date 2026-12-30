@@ -105,7 +105,7 @@ class HyperBoard<T extends Object> extends StatelessWidget {
   /// Scrolls the board sideways. Yours to dispose.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// A card's look over [HyperThemeData.boardStyle]: the feel, the face, the

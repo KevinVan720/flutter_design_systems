@@ -19,7 +19,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
 - `Widget? header`: Optional content above the main items.
 - `Widget? footer`: Optional content below the main items.
-- `String? semanticLabel`: The visible or accessible name of this part.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`RetroDesktopNavItem`](page.md), [`RetroDesktopSurface`](page.md).
 

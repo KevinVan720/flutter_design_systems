@@ -52,7 +52,7 @@ class TermSkeleton extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.skeleton]: `fill`
   /// (the shade).
   ///
-  /// Reads only `fill`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// Uses only `fill`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `alignment`.
   final TermStyle? style;
 
@@ -156,7 +156,7 @@ class TermStatusView extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.emptyState]:
   /// `foreground` (the title).
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `alignment` and `textStyle`.
   final TermStyle? style;
 
@@ -300,9 +300,7 @@ class TermFileField extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.textField]: `edge`
   /// (the frame) and `foreground` (the names).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor` and `shadows`.
+  /// Also uses `shadows`.
   final TermStyle? style;
 
   /// What is wrong, under the box after a `✗` in place of the help, the box

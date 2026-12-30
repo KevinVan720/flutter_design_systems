@@ -872,7 +872,7 @@ class PolariscopeLineChart extends StatelessWidget {
   /// The series.
   final List<PolariscopeChartSeries> series;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What the x values are.
@@ -990,7 +990,7 @@ class PolariscopeBarChart extends StatelessWidget {
   /// The categories, in order.
   final List<String> categories;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Writes a value.
@@ -1064,7 +1064,7 @@ class PolariscopeScatterChart extends StatelessWidget {
   /// The series.
   final List<PolariscopeChartSeries> series;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Writes an x value.
@@ -1274,7 +1274,7 @@ class PolariscopeDonutChart extends StatelessWidget {
   /// The slices.
   final List<PolariscopePieSlice> slices;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What stands in the hole: a total.
@@ -1544,7 +1544,7 @@ class PolariscopeGauge extends StatelessWidget {
   /// gauge suits a short reading (a percentage).
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader says for the reading.
@@ -1762,7 +1762,7 @@ class PolariscopeHeatmap extends StatelessWidget {
   /// The columns' names.
   final List<String> columnLabels;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The value of the lightest step; the least value when null.

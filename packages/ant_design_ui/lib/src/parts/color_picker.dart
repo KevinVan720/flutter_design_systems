@@ -57,7 +57,7 @@ class AntColorPicker extends StatelessWidget {
   /// How high it is.
   final AntSize size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Its look over [AntThemeData.colorPickerStyle]: the box, its line, the

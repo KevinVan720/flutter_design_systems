@@ -17,7 +17,7 @@ An avatar group shows several people in little room.
 - `int max = 5`: How many are shown before the rest are counted.
 - `double size = 40`: How wide each circle is, in points.
 - `String? semanticLabel`: The whole group as a screen reader says it ("Mira, Jon and 3 more"); each avatar, and "+3", when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassAvatar`](avatar.md), [`GlassButton`](icon-button.md).
 

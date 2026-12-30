@@ -6,8 +6,7 @@ import 'package:ui_core/ui_core.dart';
 import '../text_field.dart';
 import '../theme.dart';
 
-/// A field's label: 14 on 20 in the text colour, grey when off; a text field's and a
-/// control's alike.
+/// The label of a field.
 TextStyle glossFieldLabelStyle(GlossThemeData theme, {required bool enabled}) =>
     theme.textTheme.label.copyWith(
       fontSize: 14,
@@ -15,18 +14,14 @@ TextStyle glossFieldLabelStyle(GlossThemeData theme, {required bool enabled}) =>
       color: enabled ? theme.colors.text : theme.colors.textDisabled,
     );
 
-/// The text beside a value (a unit, an add-on): the value's size in
-/// secondary text colour, as Material's suffix text takes the input's style.
+/// The text beside a value: a unit or a prefix.
 TextStyle glossAffixStyle(GlossThemeData theme, {required bool enabled}) =>
     theme.textTheme.body.copyWith(
       color: enabled ? theme.colors.textSecondary : theme.colors.textDisabled,
     );
 
-/// A label over [child] and its help or error under it, as Gloss's fields
-/// stand, through ui_core's [RawInputDecorator]: the label, the help and the
-/// error are read with the control, so the drawn words stay out of the
-/// semantics tree. An error is announced as it appears; where the platform
-/// takes no announcements its line is a live region.
+/// A label above [child] and a help or error text below, which a screen reader
+/// reads with the control. An error is announced when it appears.
 class GlossFieldFrame extends StatelessWidget {
   /// [child] with its text.
   const GlossFieldFrame({
@@ -44,25 +39,25 @@ class GlossFieldFrame extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// The label over it.
+  /// The label above it.
   final String? labelText;
 
   /// Custom label content.
   final Widget? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// Custom error content.
   final Widget? error;
 
-  /// Whether the control is on; off, the label is clouded.
+  /// Whether it can be used.
   final bool enabled;
 
   @override

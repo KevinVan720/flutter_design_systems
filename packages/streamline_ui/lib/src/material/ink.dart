@@ -10,6 +10,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'canvas.dart';
+
 /// What a shape is filled or stroked with: a colour, or a gradient of at most
 /// eight.
 @immutable
@@ -159,7 +161,8 @@ class Outline {
   }
 }
 
-/// The drawing of the parts' shapes and their shadows.
+/// The drawing of the parts' shapes and their shadows. An app's own parts have
+/// [StreamlineCanvas] for it.
 extension Inking on Canvas {
   /// [o] filled with [ink], or its outline [stroke] wide; only what is inside
   /// [within] shows. What the caller paints over next, all opaque, is [under]:
@@ -247,6 +250,25 @@ extension Inking on Canvas {
     within: within,
   );
 
+  /// The room's light on the top of a round glass: an oval in [r], [color] at
+  /// its top and gone at its foot.
+  void sheen(Rect r, Color color) {
+    // A circle, seen at a slant.
+    final circle = Rect.fromCircle(center: Offset.zero, radius: r.width / 2);
+    save();
+    translate(r.center.dx, r.center.dy);
+    scale(1, r.height / r.width);
+    disc(
+      Offset.zero,
+      r.width / 2,
+      Ink.along(circle.topCenter, circle.bottomCenter, [
+        color,
+        color.withValues(alpha: 0),
+      ]),
+    );
+    restore();
+  }
+
   /// [o] blurred by [sigma], in [color]; [under] as in [shape].
   void blurred(Outline o, double sigma, Color color, {RRect? under}) {
     if (color.a == 0) return;
@@ -306,11 +328,60 @@ extension Inking on Canvas {
   }
 }
 
-/// A [CustomPaint] whose painters draw with [Inking]: on the web through
-/// [InkProgram], which nothing painted outside one is.
-class InkPaint extends CustomPaint {
+/// A [CustomPaint] for a part of your own, in Streamline's enamel, chrome and
+/// lamplight: its painters draw on a [StreamlineCanvas].
+///
+/// The web builds a program for every kind of gradient, shadow and clip it
+/// meets, with the page held still for each, a phone a tenth of a second or
+/// more. What a [StreamlineCanvas] draws in here goes through the one program
+/// all of Streamline's own parts share, so a dial or a lamp of your own adds
+/// nothing to an app's first visit. What a painter draws on the [Canvas] itself,
+/// words or a free path, is drawn as in any [CustomPaint], in its turn.
+///
+/// ```dart
+/// class FuelGauge extends CustomPainter {
+///   const FuelGauge(this.level, this.colors);
+///
+///   final double level; // 0 to 1
+///   final StreamlineColors colors;
+///
+///   @override
+///   void paint(Canvas canvas, Size size) {
+///     final dial = StreamlineCanvas(canvas);
+///     final middle = size.center(Offset.zero), radius = size.shortestSide / 2;
+///     final needle = Offset.fromDirection(3.93 + 4.71 * level, radius * .8);
+///     dial
+///       ..circle(
+///         middle,
+///         radius,
+///         gradient: RadialGradient(
+///           colors: [colors.dial, Color.lerp(colors.dial, colors.ink, .1)!],
+///         ),
+///       )
+///       ..line(middle, middle + needle, width: 3, color: colors.accent)
+///       ..circle(middle, radius * .1, color: colors.ink);
+///   }
+///
+///   @override
+///   bool shouldRepaint(FuelGauge old) =>
+///       old.level != level || old.colors != colors;
+/// }
+///
+/// class Fuel extends StatelessWidget {
+///   const Fuel({super.key});
+///
+///   @override
+///   Widget build(BuildContext context) => StreamlinePaint(
+///     size: const Size.square(96),
+///     painter: FuelGauge(.6, StreamlineTheme.of(context).colors),
+///   );
+/// }
+/// ```
+///
+/// {@category Display}
+class StreamlinePaint extends CustomPaint {
   /// Paints [painter] behind [child] and [foregroundPainter] over it.
-  const InkPaint({
+  const StreamlinePaint({
     super.key,
     super.painter,
     super.foregroundPainter,

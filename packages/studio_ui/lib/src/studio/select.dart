@@ -88,16 +88,16 @@ class StudioSelect<T> extends StatefulWidget {
   /// Called with the value chosen; null disables the select.
   final ValueChanged<T>? onChanged;
 
-  /// Its label, above it.
+  /// The label above it.
   final String? labelText;
 
   /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
@@ -122,10 +122,7 @@ class StudioSelect<T> extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.select].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -429,10 +426,7 @@ class StudioMenuList<T> extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.menuRow].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// The rows.
@@ -757,10 +751,7 @@ class StudioMenuRow extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.menuRow].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   /// Its text.

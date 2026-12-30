@@ -70,6 +70,52 @@ Map<String, void Function(Canvas)> _materials(
     'a crest': (c) => m.crest(c, 90),
     'lamp cells': (c) => m.lampCells(c, strip, true, (i, n) => i / n),
     'a groove': (c) => m.groove(c, const Offset(0, 8), 180),
+    'boxes of an app': (c) => StreamlineCanvas(c)
+      ..shadow(
+        card,
+        const BoxShadow(
+          color: Color(0x73000000),
+          blurRadius: 9,
+          spreadRadius: 2,
+          offset: Offset(0, 3),
+        ),
+      )
+      ..box(card, color: theme.colors.accent)
+      ..shade(card, const BoxShadow(color: Color(0x73000000), blurRadius: 4))
+      ..box(
+        row,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [theme.colors.ink, theme.colors.accent, theme.colors.page],
+          stops: const [0, .3, 1],
+        ),
+        within: field,
+      )
+      ..box(field, color: theme.colors.ink, stroke: 2),
+    'a dial of an app': (c) {
+      final dial = StreamlineCanvas(c)
+        ..circle(
+          const Offset(60, 60),
+          50,
+          gradient: RadialGradient(
+            center: const Alignment(-.3, -.4),
+            radius: .95,
+            colors: [theme.colors.page, theme.colors.accent, theme.colors.ink],
+            stops: const [0, .55, 1],
+          ),
+        )
+        ..circle(const Offset(60, 60), 20, color: theme.colors.page, stroke: 3);
+      for (final cap in StrokeCap.values) {
+        dial.line(
+          Offset(20, 30.0 + 20 * cap.index),
+          Offset(100, 50.0 + 20 * cap.index),
+          color: theme.colors.page,
+          width: 6,
+          cap: cap,
+        );
+      }
+    },
   };
 }
 
@@ -178,6 +224,82 @@ void main() {
     });
   }
 
+  group('an app draws a part of its own', () {
+    const box = Rect.fromLTWH(0, 0, 60, 40);
+    final round = rr(box, 8);
+    const colors = [Color(0xFF102030), Color(0xFFF0E0D0)];
+
+    Set<String> kinds(void Function(StreamlineCanvas canvas) draw) {
+      final calls = _Calls();
+      InkShaders().paint(() => draw(StreamlineCanvas(calls)));
+      return calls.kinds;
+    }
+
+    testWidgets('with the one program', (tester) async {
+      InkProgram.debugUse(await program(tester));
+      expect(
+        kinds(
+          (c) => c
+            ..shadow(round, const BoxShadow(blurRadius: 6))
+            ..box(round, color: colors.first)
+            ..box(round, gradient: const LinearGradient(colors: colors))
+            ..box(round, color: colors.last, stroke: 1, within: round)
+            ..shade(round, const BoxShadow(blurRadius: 3))
+            ..circle(
+              box.center,
+              12,
+              gradient: const RadialGradient(colors: colors),
+            )
+            ..line(
+              box.topLeft,
+              box.bottomRight,
+              color: colors.first,
+              width: 2,
+              cap: StrokeCap.round,
+            ),
+        ),
+        {'drawRect in ink'},
+      );
+    });
+
+    testWidgets('and what the program has no way for as Flutter does', (
+      tester,
+    ) async {
+      InkProgram.debugUse(await program(tester));
+      const many = [...colors, ...colors, ...colors, ...colors, ...colors];
+      for (final gradient in const <Gradient>[
+        SweepGradient(colors: colors),
+        LinearGradient(colors: many),
+        LinearGradient(colors: colors, tileMode: TileMode.mirror),
+        LinearGradient(colors: colors, transform: GradientRotation(1)),
+        RadialGradient(colors: colors, focal: Alignment.topLeft),
+      ]) {
+        expect(kinds((c) => c.box(round, gradient: gradient)), {
+          'drawRRect in a gradient',
+        }, reason: '$gradient');
+      }
+      // A test draws Flutter's shadows without a blur otherwise.
+      debugDisableShadows = false;
+      final shadow = kinds(
+        (c) => c.shadow(
+          round,
+          const BoxShadow(blurRadius: 6, blurStyle: BlurStyle.outer),
+        ),
+      );
+      debugDisableShadows = true;
+      expect(shadow, {'drawRRect blurred'});
+    });
+
+    testWidgets('and in any other painter as Flutter does', (tester) async {
+      InkProgram.debugUse(await program(tester));
+      final calls = _Calls();
+      StreamlineCanvas(calls)
+        ..box(round, color: colors.first)
+        ..box(round, gradient: const LinearGradient(colors: colors));
+      expect(calls.kinds, {'drawRRect', 'drawRRect in a gradient'});
+    });
+  });
+
   testWidgets('a part squeezed to nothing still paints', (tester) async {
     final one = await program(tester);
     final m = Metal(themes['day']!);
@@ -207,7 +329,7 @@ void main() {
     await tester.pumpWidget(
       Center(
         child: RepaintBoundary(
-          child: InkPaint(
+          child: StreamlinePaint(
             size: const Size(120, 46),
             painter: _Keys(m, shown, turns),
           ),

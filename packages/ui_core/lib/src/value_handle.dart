@@ -136,7 +136,7 @@ class RawValueHandle extends StatefulWidget {
   /// input takes them, and a pointer's press shows no focus ring.
   final bool dragging;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader hears for a value, as
@@ -149,7 +149,7 @@ class RawValueHandle extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The cursor over it; null: a grab cursor ([SystemMouseCursors.grab]),

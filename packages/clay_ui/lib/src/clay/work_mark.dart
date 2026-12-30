@@ -46,7 +46,7 @@ class ClayWorkMark extends StatelessWidget {
   /// This mark's style, over [ClayThemeData.workMarkStyle]: `backgroundColor`
   /// the ball at work and the pegs, `sideColor` the cup.
   ///
-  /// Reads only `backgroundColor`, `sideColor` and `motion`.
+  /// Uses only `backgroundColor`, `sideColor` and `motion`.
   final ClayStyle? style;
 
   @override

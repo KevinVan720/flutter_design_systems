@@ -52,7 +52,7 @@ class PixelCard extends StatelessWidget {
   /// What a screen reader calls it, when pressable.
   final String? semanticLabel;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Overrides, over [PixelThemeData.cardStyle], for each state: the face
@@ -206,10 +206,10 @@ class PixelListTile extends StatelessWidget {
   /// Whether it is the chosen row.
   final bool selected;
 
-  /// Whether it is on.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Overrides, over [PixelThemeData.listTileStyle], for each state (chosen
@@ -412,7 +412,7 @@ class PixelAvatar extends StatelessWidget {
   /// Which palette colour it takes: fill, info, success, warning, danger.
   final int tone;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [PixelThemeData.avatarStyle]: the disc

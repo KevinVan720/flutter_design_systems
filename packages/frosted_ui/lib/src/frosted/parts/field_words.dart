@@ -35,7 +35,7 @@ class FrostedFieldLabels {
   /// What is wrong, as the app's widget.
   final Widget? error;
 
-  /// What is wrong, in words.
+  /// The error text under it.
   final String? errorText;
 
   /// The text a screen reader hears for the label.

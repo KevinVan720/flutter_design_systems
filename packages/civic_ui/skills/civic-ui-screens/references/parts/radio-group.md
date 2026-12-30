@@ -18,7 +18,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required ValueChanged<T?>? onChanged`: Updates the confirmation when another method is chosen.
 - `required List<Widget> children`: Pickup and Courier in reading order.
 - `String? labelText`: Names the choice the group represents.
-- `String? helperText`: How to answer.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What to fix; null while the answer is fine.
 - `bool isPageHeading = false`: Whether the question is the page's heading.
 - `bool isQuestion = false`: Whether the label is a question of its own on a page that asks a few (How did you hear about us?): it stands at a fieldset's legend size, as a question's does; else in the body's weight, as every field's label.
@@ -29,7 +29,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 - `required T value`: What choosing it gives the group.
 - `required String labelText`: The text.
-- `String? helperText`: A hint under the text.
+- `String? helperText`: The help text under it.
 - `bool enabled = true`: Whether it can be chosen.
 - `bool toggleable = false`: Whether a press, Enter or Space on it while it is chosen clears the choice, as Flutter's `Radio.toggleable`: the group's `onChanged` hears null.
 - `FocusNode? focusNode`

@@ -234,13 +234,13 @@ class AntNavBarAction extends StatelessWidget {
   /// Words beside it.
   final Widget? label;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Called on a press; null turns it off.
   final VoidCallback? onPressed;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its look over [AntThemeData.navBarStyle]: the icon and the words.

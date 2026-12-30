@@ -51,9 +51,7 @@ class LacquerMentions extends StatelessWidget {
   /// [LacquerThemeData.menuStyle]: the panel's `fill`, `side`, outline and
   /// `shadows`; its rows' `foreground`, `iconColor` and `textStyle`.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconColor`, `depth` and `shadows`.
   final LacquerStyle? style;
 
   /// Holds the field.

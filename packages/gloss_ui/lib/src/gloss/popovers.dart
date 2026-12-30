@@ -1,6 +1,4 @@
-/// Gloss's anchored surfaces: the menu, the popover and the hover card,
-/// porcelain panels raised beside what opened them, and the tooltip, a
-/// smoke-gel capsule.
+/// Menus, popovers, hover cards, tooltips and the tour.
 library;
 
 import 'button.dart';
@@ -22,7 +20,7 @@ import 'parts/corners.dart';
 /// One row of a [GlossMenu].
 @immutable
 class GlossMenuItem {
-  /// A row named [label] that does [onPressed]; null disables it.
+  /// A row [label] that calls [onPressed]; null disables it.
   const GlossMenuItem({
     required this.label,
     this.semanticLabel,
@@ -37,40 +35,35 @@ class GlossMenuItem {
   /// What the row says.
   final Widget label;
 
-  /// Whether it is the choice in force: its text in jade with a tick at its
-  /// end, as a select's chosen row, and a screen reader says so. Null where the
-  /// row is no choice.
+  /// Whether it is the option in use, which shows a check mark; null when it
+  /// isn't an option.
   final bool? checked;
 
   /// Custom leading adornment.
   final Widget? leading;
 
-  /// Spoken name for content that has no plain text.
+  /// The name for a screen reader, where the label isn't text.
   final String? semanticLabel;
 
-  /// The name used for announcements and keyboard matching.
+  /// The name that is read aloud, and that typing finds.
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
-  /// What it does; the menu closes first. Null disables it.
+  /// Called when pressed, after the menu closes; null disables the row.
   final VoidCallback? onPressed;
 
-  /// Its glyph, before its text: an [Icon] (sized and coloured by the row),
-  /// an SVG, a painted mark.
+  /// An icon before the label; an [Icon] takes the row's size and colour.
   final Widget? icon;
 
-  /// The keys that do it too, written at the row's end (⌘D).
+  /// Its keyboard shortcut, shown at the end (⌘D).
   final String? shortcut;
 
-  /// Whether it destroys something: its text takes the danger text colour.
+  /// Whether it destroys something, which makes its text red.
   final bool isDestructiveAction;
 }
 
-/// A row on a Gloss menu's panel for its [states]: clear at rest, a pale
-/// glazed plate under the pointer or the keys, pressed into a well under a
-/// press. Menus, the menubar and the split key's list draw their rows with
-/// it.
+/// Paints a row of a menu for its [states].
 class GlossMenuRow extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A row reading [label].
@@ -88,28 +81,23 @@ class GlossMenuRow extends StatelessWidget {
   /// What it says.
   final Widget label;
 
-  /// Its states: hovered or focused lights it, pressed sinks it.
+  /// Its states: hovered, focused or pressed.
   final Set<WidgetState> states;
 
-  /// Its glyph: an [Icon] (sized and coloured by the row), an SVG, a painted
-  /// mark.
+  /// An icon; an [Icon] takes the row's size and colour.
   final Widget? icon;
 
-  /// At its end: a shortcut's words, a chevron to a submenu.
+  /// What stands at its end: a shortcut, or the arrow of a submenu.
   final Widget? trailing;
 
-  /// Whether its text takes the danger text colour.
+  /// Whether its text is red.
   final bool isDestructiveAction;
 
-  /// Whether it is ticked (a menu of options).
+  /// Whether it shows a check mark.
   final bool checked;
 
-  /// This row's own style, over [GlossThemeData.menuRowStyle] and [GlossThemeData.menuStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.menuRowStyle] and
+  /// [GlossThemeData.menuStyle].
   final GlossStyle? style;
 
   @override
@@ -271,21 +259,16 @@ class _TickPainter extends CustomPainter {
   bool shouldRepaint(_TickPainter old) => old.color != color;
 }
 
-/// The raised porcelain panel a menu's rows stand on, scrolling past
-/// [maxHeight]; as wide as its widest row, at least [minWidth].
+/// The panel of a menu: as wide as its widest row and at least [minWidth],
+/// scrolling past [maxHeight].
 class GlossMenuPanel extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.menuPanelStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.menuPanelStyle].
   final GlossStyle? style;
 
-  /// A panel of [children] (rows).
+  /// A panel with the rows [children].
   const GlossMenuPanel({
     this.style,
     super.key,
@@ -297,7 +280,7 @@ class GlossMenuPanel extends StatelessWidget {
   /// The rows.
   final List<Widget> children;
 
-  /// The tallest it grows before it scrolls.
+  /// The height past which it scrolls.
   final double maxHeight;
 
   /// The narrowest it is.
@@ -342,8 +325,7 @@ class GlossMenuPanel extends StatelessWidget {
   }
 }
 
-/// A panel's way in and out: it fades, and settles 6 px toward its anchor
-/// as it opens.
+/// Fades a panel in and moves it 6 px towards what opened it.
 Widget glossPanelArrival(RawPopoverInfo info, Widget child) =>
     _arrival(info.animation, info.side, child);
 
@@ -375,13 +357,13 @@ Widget _arrival(
   );
 }
 
-/// The rows of an open menu: the pointer's row is the keys' row, and a
-/// press closes the menu before the row's action.
+/// The rows of an open menu. The pointer and the keyboard share one highlighted
+/// row.
 class GlossMenuList extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// The rows for [items], closing through [close].
+  /// The rows for [items]; [close] closes the menu.
   const GlossMenuList({
     super.key,
     required this.items,
@@ -396,7 +378,7 @@ class GlossMenuList extends StatelessWidget {
   /// Closes the menu.
   final VoidCallback close;
 
-  /// The tallest the panel grows.
+  /// The height past which it scrolls.
   final double maxHeight;
 
   /// The rows' style.
@@ -441,19 +423,17 @@ class GlossMenuList extends StatelessWidget {
   );
 }
 
-/// A menu: [builder]'s key opens a porcelain panel of [items] under it.
-/// Down on the key opens it too; Up and Down move through the rows, Home
-/// and End go to the ends, Escape closes it and gives the key its focus
-/// back.
+/// A menu that opens below [builder]'s button. The arrow keys move through it,
+/// and Escape closes it.
 ///
 /// ```dart
 /// GlossMenu(items: [GlossMenuItem(label: Text('Share'), onPressed: () {})], builder: (context, toggle, open) => GlossButton(child: Text('More'), onPressed: toggle))
 /// ```
 class GlossMenu extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A menu of [items] opened by [builder]'s key.
+  /// A menu of [items] below [builder]'s button.
   const GlossMenu({
     super.key,
     required this.items,
@@ -466,24 +446,18 @@ class GlossMenu extends StatelessWidget {
   /// The rows.
   final List<GlossMenuItem> items;
 
-  /// The key that opens it: call `toggle` on its press; `open` says
-  /// whether the menu shows.
+  /// Builds the button that opens it: call `toggle` when it is pressed. `open`
+  /// says whether the menu is open.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the panel lines up with the key's end rather than its start
-  /// (a menu from a key at a bar's end).
+  /// Whether it lines up with the button's end, as for one at the end of a bar.
   final bool alignEnd;
 
-  /// The rows' own style, over [GlossThemeData.menuStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.menuStyle].
   final GlossStyle? style;
 
   @override
@@ -535,19 +509,17 @@ class GlossMenu extends StatelessWidget {
   }
 }
 
-/// A popover: [builder]'s key opens a porcelain panel of [content] beside
-/// it, for a few controls or words that belong to the key (share, a quick
-/// edit). Focus goes in and stays in until it closes; Escape or a press
-/// outside closes it.
+/// A panel with a few controls or some text beside [builder]'s button. The
+/// focus stays inside until Escape or a press outside closes it.
 ///
 /// ```dart
 /// GlossPopover(builder: (context, toggle, open) => GlossButton(child: Text('Share'), onPressed: toggle), content: (context, close) => const Text('Share this recipe'))
 /// ```
 class GlossPopover extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A popover opened by [builder]'s key.
+  /// A popover beside [builder]'s button.
   const GlossPopover({
     super.key,
     required this.builder,
@@ -559,11 +531,11 @@ class GlossPopover extends StatelessWidget {
     this.style,
   });
 
-  /// The key that opens it.
+  /// Builds the button that opens it.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What it holds; `close` closes it.
+  /// Builds the content; `close` closes the popover.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
   /// The side it prefers.
@@ -572,18 +544,17 @@ class GlossPopover extends StatelessWidget {
   /// Its width.
   final double width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it lines up with the key's end rather than its start: for a key at
-  /// the end of a page.
+  /// Whether it lines up with the button's end, as for one at the end of a
+  /// page.
   final bool alignEnd;
 
-  /// Its own style, over [GlossThemeData.popoverStyle].
+  /// Its style, over [GlossThemeData.popoverStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconColor`, `edge`, `alignment`, `iconSize`, `mouseCursor`
+  /// and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -623,19 +594,17 @@ class GlossPopover extends StatelessWidget {
   }
 }
 
-/// A hover card: a pointer resting on [child], or the keys' focus on it,
-/// raises a porcelain panel of [content] beside it after a moment: a
-/// preview of what a link or a name leads to. A long press opens it on a
-/// touch screen.
+/// A preview that opens when the pointer rests on [child], when [child] has the
+/// focus, or on a long press.
 ///
 /// ```dart
 /// GlossHoverCard(content: (context) => const Text('Noa Ferreira, 42 recipes'), child: const Text('Noa'))
 /// ```
 class GlossHoverCard extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A hover card over [child].
+  /// A hover card for [child].
   const GlossHoverCard({
     super.key,
     required this.child,
@@ -646,7 +615,7 @@ class GlossHoverCard extends StatelessWidget {
     this.controller,
   });
 
-  /// What the pointer rests on.
+  /// What it is a preview of.
   final Widget child;
 
   /// What the card holds.
@@ -655,18 +624,17 @@ class GlossHoverCard extends StatelessWidget {
   /// Its width.
   final double width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its own style, over [GlossThemeData.popoverStyle].
+  /// Its style, over [GlossThemeData.popoverStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconColor`, `edge`, `alignment`, `iconSize`, `mouseCursor`
+  /// and `tapTargetSize`.
   final GlossStyle? style;
 
-  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
-  /// one of its own.
+  /// Opens and closes it from outside, as for a tap on a phone; null creates
+  /// one.
   final MenuController? controller;
 
   @override
@@ -768,22 +736,17 @@ class _Card extends StatelessWidget {
   }
 }
 
-/// A tooltip: a pointer resting on [child], the keys' focus on it or a
-/// long press shows [message] on a small smoke-gel capsule over it. Escape
-/// hides it; the pointer may move onto it and it stays.
-///
-/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
-/// shows on the keyboard's focus) and RawTooltipPlacement (above [child],
-/// below where there is no space); the capsule arrives as Gloss's panels do.
+/// A short text that shows when the pointer rests on [child], when [child] has
+/// the focus, or on a long press. Escape hides it.
 ///
 /// ```dart
 /// GlossTooltip(message: 'Add to week', child: Icon(LucideIcons.calendarPlus))
 /// ```
 class GlossTooltip extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A tooltip saying [message] over [child].
+  /// A tooltip [message] for [child].
   const GlossTooltip({
     super.key,
     this.message,
@@ -795,17 +758,16 @@ class GlossTooltip extends StatelessWidget {
   /// What it says.
   final String? message;
 
-  /// Styled tooltip content with a plain-text accessibility equivalent.
+  /// Text in several styles, in place of [message].
   final InlineSpan? richMessage;
 
   /// What it explains.
   final Widget child;
 
-  /// Its own style, over [GlossThemeData.tooltipStyle].
+  /// Its style, over [GlossThemeData.tooltipStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconColor`, `edge`, `alignment`, `iconSize`, `mouseCursor`
+  /// and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -859,8 +821,7 @@ class GlossTooltip extends StatelessWidget {
   }
 }
 
-/// The tooltip's capsule: dark tinted gel in light and dark mode, its text
-/// white, the top light's sheen across it.
+/// The tooltip's dark panel, the same in light and dark mode.
 class _Smoke extends StatelessWidget {
   const _Smoke({required this.message, required this.style});
 
@@ -930,11 +891,10 @@ class _Smoke extends StatelessWidget {
 // Tour
 // ---------------------------------------------------------------------------
 
-/// One step of a [GlossTour]: the part it points at and what its card says.
+/// One step of a [GlossTour].
 @immutable
 class GlossTourStep {
-  /// A step pointing at [target]; with none its card stands in the middle of
-  /// the screen (a welcome, a last word).
+  /// A step for [target], or in the middle of the screen without one.
   const GlossTourStep({
     this.target,
     required this.title,
@@ -944,41 +904,31 @@ class GlossTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the part the step points at; null: no part.
+  /// The key of the widget it is about; null for none.
   final GlobalKey? target;
 
-  /// What the step is about: its card's title, and the name a screen reader
-  /// hears with the step's place ("Search, Step 1 of 3").
+  /// The step's title.
   final String title;
 
   /// What the card says.
   final String body;
 
-  /// A picture over the title; null: none.
+  /// A picture above the title.
   final Widget? media;
 
-  /// The side of the target the card stands on; it flips to the other side
-  /// when that one lacks room.
+  /// The side of the target the card stands on, where it has room.
   final RawPopoverSide side;
 
-  /// Whether the target takes pointers through the spotlight.
+  /// Whether the target can be used during the step.
   final bool targetInteractive;
 }
 
-/// A tour: walks a person through a screen a step at a time, each part it points at lifted out of the dim in a spotlight and a
-/// porcelain card beside it, the popover's, with the step's place, its title
-/// and words, and Skip, Back and Next as Gloss's text, pearl and jade keys.
+/// Shows people round a screen in steps: each highlights a widget and explains
+/// it on a card with Skip, Back and Next.
 ///
-/// [step] is the step shown, null for none: the page holds it, as a tab
-/// bar's index. Next moves on and finishes on the last step ([onFinish]),
-/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
-/// calls [onStepChanged] with the step to show, null when it ends. The
-/// target is scrolled into view and followed through scrolls and resizes;
-/// the card stands beside it on [GlossTourStep.side], flipping when that
-/// side lacks room, mirrored right to left. Focus moves into the card on
-/// Next, Tab stays inside it, and returns to where it was when the tour
-/// ends; each step is announced with its title and its place, and the
-/// screen behind is hidden from a screen reader.
+/// Keep the current [step] yourself, null for none, and change it in
+/// [onStepChanged]. The target scrolls into view, and the focus stays in the
+/// card until the tour ends.
 ///
 /// ```dart
 /// GlossTour(steps: [GlossTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
@@ -998,19 +948,19 @@ class GlossTour extends StatelessWidget {
   /// The steps, in order.
   final List<GlossTourStep> steps;
 
-  /// The step shown; null: no tour.
+  /// The current step; null shows no tour.
   final int? step;
 
   /// Called with the step to show next; null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done ends the tour on its last step.
+  /// Called when the last step is finished.
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour early.
+  /// Called when Skip or Escape ends it early.
   final VoidCallback? onSkip;
 
-  /// The screen the tour walks.
+  /// The screen it shows.
   final Widget child;
 
   @override

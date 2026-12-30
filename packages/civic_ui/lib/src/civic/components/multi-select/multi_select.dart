@@ -73,16 +73,16 @@ class CivicMultiSelect<T extends Object> extends StatelessWidget {
   /// An answer's words; null: its `toString`.
   final String Function(T option)? displayStringForOption;
 
-  /// The question.
+  /// The label above it.
   final String? labelText;
 
-  /// How to answer.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix; null while the answers are fine.
   final String? errorText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The most answers it takes.
@@ -92,23 +92,19 @@ class CivicMultiSelect<T extends Object> extends StatelessWidget {
   /// words ("Remove").
   final String? deleteLabel;
 
-  /// The field's text; the caller disposes it.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes answers.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Overrides for the field's look.
   ///
   /// `tapTargetSize` doesn't apply: its chosen answers are chips, whose targets
   /// [CivicThemeData.chipStyle] sets.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   String _say(T option) =>

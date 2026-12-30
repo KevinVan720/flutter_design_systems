@@ -1,5 +1,5 @@
-/// Interaction lighting for parts that paint their own shape or own their
-/// editable child’s pointer gestures.
+/// The light for components that paint their own shape or handle their own
+/// gestures.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -8,7 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// Animates the light going into a custom-painted part.
+/// Fades the light in a component that paints itself.
 Widget glossAnimatedGlazePaint(
   BuildContext context,
   Color light,
@@ -27,10 +27,10 @@ Widget glossAnimatedGlazePaint(
   );
 }
 
-/// A glazed surface whose child handles the actual pointer gestures. Observing
-/// the pointer here leaves editing, selection and dragging with the child.
+/// A surface that lights up under the pointer while its child handles the
+/// gestures, as for text or a drag.
 class GlossGlazePointerSurface extends StatelessWidget {
-  /// Places [child] on the interactive [decoration].
+  /// [child] on [decoration].
   const GlossGlazePointerSurface({
     super.key,
     required this.decoration,
@@ -38,13 +38,13 @@ class GlossGlazePointerSurface extends StatelessWidget {
     this.child,
   });
 
-  /// The surface with its current keyboard and selection state.
+  /// The surface for its other states.
   final GlossSurfaceDecoration decoration;
 
-  /// Whether the part responds to the pointer.
+  /// Whether it reacts to the pointer.
   final bool enabled;
 
-  /// The content drawn over the glaze.
+  /// The content.
   final Widget? child;
 
   @override
@@ -69,19 +69,19 @@ class GlossGlazePointerSurface extends StatelessWidget {
   );
 }
 
-/// Supplies pointer state without joining the child's gesture arena.
+/// Tells [builder] about the pointer without taking its child's gestures.
 class GlossGlazePointerBuilder extends StatefulWidget {
-  /// Observes pointer changes in the area produced by [builder].
+  /// Follows the pointer over what [builder] builds.
   const GlossGlazePointerBuilder({
     super.key,
     required this.enabled,
     required this.builder,
   });
 
-  /// Whether the part responds to the pointer.
+  /// Whether it reacts to the pointer.
   final bool enabled;
 
-  /// Builds the part from the current pointer state.
+  /// Builds the component for the pointer's state.
   final Widget Function(bool hovered, bool pressed) builder;
   @override
   State<GlossGlazePointerBuilder> createState() =>

@@ -15,7 +15,7 @@ A button runs an action on the current screen.
 `NeumorphicButton(…)`
 
 - `required Widget child`: The widget shown on the control.
-- `bool autofocus = false`: Whether the control takes focus when it first appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Widget? icon`: The glyph beside the text.
 - `Widget? leading`: Places a widget before the label.
 - `VoidCallback? onPressed`: Runs the action. Pass null to disable it.

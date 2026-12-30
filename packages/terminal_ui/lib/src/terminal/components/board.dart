@@ -97,16 +97,14 @@ class TermBoard<T extends Object> extends StatelessWidget {
   /// Scrolls the board sideways. Yours to dispose.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// A card's style, over the theme's [TermComponentThemes.board], at each of
   /// its states (`dragged` while it is held): its frame's, as
   /// [TermPane.style] reads it.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle` and `shadows`.
+  /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;
 
   @override

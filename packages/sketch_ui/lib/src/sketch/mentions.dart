@@ -55,9 +55,8 @@ class SketchMentions extends StatelessWidget {
   /// Overrides, over [SketchThemeData.mentionsStyle]: the sheet's paper, its line
   /// and its text.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `iconSize`, `textStyle`
-  /// and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   /// Holds the field.

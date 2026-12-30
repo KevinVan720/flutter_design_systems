@@ -775,7 +775,7 @@ class _Cartesian extends StatelessWidget {
               ),
               Positioned.fill(
                 child: RepaintBoundary(
-                  child: InkPaint(
+                  child: StreamlinePaint(
                     painter: _Card(
                       m: m,
                       d: d,
@@ -789,7 +789,9 @@ class _Cartesian extends StatelessWidget {
               if (a != null)
                 Positioned.fill(
                   child: RepaintBoundary(
-                    child: InkPaint(painter: _Pick(m, d, mark, highlighted)),
+                    child: StreamlinePaint(
+                      painter: _Pick(m, d, mark, highlighted),
+                    ),
                   ),
                 ),
               if (empty)
@@ -908,7 +910,7 @@ class StreamlineLineChart extends StatelessWidget {
   /// The series.
   final List<StreamlineChartSeries> series;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What the x values are.
@@ -1016,7 +1018,7 @@ class StreamlineAreaChart extends StatelessWidget {
   /// The series.
   final List<StreamlineChartSeries> series;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What the x values are.
@@ -1129,7 +1131,7 @@ class StreamlineBarChart extends StatelessWidget {
   /// The categories, in order.
   final List<String> categories;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The category marked with the accent, a chrome cap and a bold name, such
@@ -1225,7 +1227,7 @@ class StreamlineScatterChart extends StatelessWidget {
   /// The series.
   final List<StreamlineChartSeries> series;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Writes an x value.
@@ -1331,7 +1333,7 @@ class StreamlineSparkline extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       image: true,
-      child: InkPaint(
+      child: StreamlinePaint(
         size: Size(width, height),
         painter: _Spark(
           values,

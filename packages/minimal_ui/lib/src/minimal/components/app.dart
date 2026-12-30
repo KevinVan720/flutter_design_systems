@@ -184,7 +184,7 @@ class MinimalApp extends StatefulWidget {
   /// The theme in dark mode; null is Minimal's own, [MinimalThemeData.standard].
   final MinimalThemeData? dark;
 
-  /// Pins the appearance; null follows the platform's light or dark.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The density of both appearances, at every window width; null keeps

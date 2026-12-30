@@ -39,8 +39,7 @@ class ComicDivider extends StatelessWidget {
 
   /// This divider's style, over [ComicComponentThemes.dividerStyle]: side (the rule: colour and width), padding (the space around it), foreground and textStyle (its label).
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
   /// Across the page, or down a row.
@@ -176,8 +175,7 @@ class ComicTimeline extends StatelessWidget {
 
   /// This timeline's style, over [ComicComponentThemes.timelineStyle]: foreground and textStyle (the titles), edge (the rail), fill (the current step's dot).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
   /// The events, oldest first.
@@ -406,8 +404,7 @@ class ComicDescriptionList extends StatelessWidget {
 
   /// This description list's style, over [ComicComponentThemes.tableStyle]: foreground and textStyle (the details), edge (the rules between entries), padding (each entry).
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
   /// The pairs, in reading order.
@@ -545,8 +542,7 @@ class ComicStatusView extends StatelessWidget {
 
   /// This status view's style, over [ComicComponentThemes.emptyStateStyle]: handed to the state it shows.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// What is loading, for a screen reader.
@@ -633,7 +629,7 @@ class ComicSheetAction<T> {
   /// Destroys something: the danger tone.
   final bool isDestructiveAction;
 
-  /// Whether it can be taken.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
@@ -658,8 +654,7 @@ class ComicActionSheet<T> extends StatelessWidget {
 
   /// This action sheet's style, over [ComicComponentThemes.sheetStyle]: handed to its [ComicBottomSheet], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`.
   final ComicStyle? style;
 
   /// The choices, in order.

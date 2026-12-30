@@ -131,16 +131,16 @@ class ApplianceCombobox<T extends Object> extends StatefulWidget {
   /// An option's words; `toString` otherwise.
   final String Function(T option)? displayStringForOption;
 
-  /// The text over the well.
+  /// The label above it.
   final String? labelText;
 
-  /// What the well says while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, drawn over [labelText]: a [Text] keeps the
@@ -161,7 +161,7 @@ class ApplianceCombobox<T extends Object> extends StatefulWidget {
   /// [Text]'s words.
   final Widget? error;
 
-  /// The field's name for a screen reader, when [labelText] is not shown.
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// What the list says when nothing fits the text; null reads the reader's
@@ -171,7 +171,7 @@ class ApplianceCombobox<T extends Object> extends StatefulWidget {
   /// Whether leaving the field puts back the chosen option's words.
   final bool requireSelection;
 
-  /// Whether the field takes words.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The text's controller; one you give is yours to dispose.
@@ -181,10 +181,6 @@ class ApplianceCombobox<T extends Object> extends StatefulWidget {
   final FocusNode? focusNode;
 
   /// The well's style, over [ApplianceThemeData.textFieldStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -450,16 +446,16 @@ class ApplianceTagInput<T extends Object> extends StatefulWidget {
   /// An option's words; `toString` otherwise.
   final String Function(T option)? displayStringForOption;
 
-  /// The text over the well.
+  /// The label above it.
   final String? labelText;
 
-  /// What the well says while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, drawn over [labelText]: a [Text] keeps the
@@ -480,7 +476,7 @@ class ApplianceTagInput<T extends Object> extends StatefulWidget {
   /// [Text]'s words.
   final Widget? error;
 
-  /// The field's name for a screen reader, when [labelText] is not shown.
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// A remove key's name for a screen reader; null says the reader's word
@@ -492,9 +488,7 @@ class ApplianceTagInput<T extends Object> extends StatefulWidget {
 
   /// The well's style, over [ApplianceThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -832,7 +826,7 @@ class ApplianceChip extends StatelessWidget {
   /// ([RawWidgetsLocalizations.tagInputDeleteLabel], "Remove") and [label].
   final String? deleteLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// A glyph before the text.
@@ -840,9 +834,7 @@ class ApplianceChip extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.chipStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1116,9 +1108,7 @@ class ApplianceDropZone extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.panelStyle]: fill (the tray).
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `foreground`. Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1435,9 +1425,7 @@ class ApplianceColorPicker extends StatefulWidget {
   ///
   /// `textStyle` and `iconSize` don't apply: it prints no words or glyphs.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground`.
   final ApplianceStyle? style;
 
   @override

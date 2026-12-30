@@ -19,6 +19,11 @@ export 'knobs.dart' hide civicSpringOf;
 /// does (`shape` wins over `borderRadius`, which wins over `corners`). A part reads its `style:` first, then its component
 /// theme on [CivicThemeData], then Civic's own default.
 ///
+/// A component uses `fill`, `foreground`, `edge`, `side`, `shape`,
+/// `borderRadius`, `padding`, `corners`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `iconSize` and `shadows`. Where it uses others,
+/// its `style` says so.
+///
 /// ```dart
 /// CivicButton(
 ///   style: CivicStyle(

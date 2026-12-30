@@ -82,9 +82,7 @@ class Fluent2Switch extends StatelessWidget {
 
   /// This switch's own look, slot by slot, over the switch theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `tapTargetSize`.
+  /// Doesn't use `iconSize`.
   final Fluent2Style? style;
 
   /// {@macro fluent2.focusNode}

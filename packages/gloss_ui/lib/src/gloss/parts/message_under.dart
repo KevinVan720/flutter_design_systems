@@ -1,12 +1,9 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [control] laid out as it is alone, in the room its parent gives it, with
-/// [message] under it as wide as the control. A field round a control of its
-/// own size (a stepper, a time's wheels, a drop zone) so keeps the control's
-/// size and place: it fills a slot it filled and keeps its own width where
-/// it had it. A null [message] takes no room, and the control's element stays
-/// as a message comes and goes, so the focus in it stays.
+/// [control] with [message] under it, as wide as the control. The control keeps
+/// the size and place it has alone, and stays the same element as the message
+/// comes and goes, so it keeps the focus.
 class MessageUnder extends MultiChildRenderObjectWidget {
   /// [control] with [message] under it.
   MessageUnder({required Widget control, Widget? message, super.key})

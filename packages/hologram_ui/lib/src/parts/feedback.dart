@@ -513,7 +513,7 @@ class HologramSpinner extends StatefulWidget {
   /// A status its light speaks in.
   final HologramTone? tone;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [HologramThemeData.spinnerStyle]: `sideColor` (its

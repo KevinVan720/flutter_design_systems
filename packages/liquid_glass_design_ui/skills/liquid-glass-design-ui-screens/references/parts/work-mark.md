@@ -17,7 +17,7 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 - `required RawWorkState state`: Waiting, working, needs you, paused, done or failed.
 - `double? size`: How wide it is at the usual size of text, with which it grows.
 - `String? semanticLabel`: What a screen reader says in place of the state.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassButton`](icon-button.md), [`GlassListRow`](list-row.md), [`GlassListSection`](section-header.md).
 

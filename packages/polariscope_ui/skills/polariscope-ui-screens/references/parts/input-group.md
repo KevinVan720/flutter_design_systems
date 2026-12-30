@@ -12,16 +12,16 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `PolariscopeTextField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? label`: The field's name, over its window.
-- `String? hintText`: What shows while it is empty.
-- `String? helperText`: A line of help under it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What is wrong, under it; puts it in error.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether its text can be selected but not changed.
 - `bool obscureText = false`: Whether it hides what is typed (a password).
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The keyboard a phone shows: numbers with a decimal point.
 - `TextInputAction? textInputAction`: The keyboard's action key.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How it capitalises.

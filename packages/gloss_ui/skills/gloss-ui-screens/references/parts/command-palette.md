@@ -14,22 +14,22 @@ A command palette finds a command by its name and runs it.
 `GlossCommandPalette(…)`
 
 - `required List<GlossCommand> commands`: Searchable action names and callbacks.
-- `ValueChanged<GlossCommand>? onSelected`: Takes the chosen command; null runs its own onPressed.
+- `ValueChanged<GlossCommand>? onSelected`: Called with the command chosen, in place of its own onPressed.
 - `String? hintText`: Prompt in the search field.
-- `String? emptyText`: What it says when nothing matches; null: the platform's words.
-- `bool autofocus = false`: Whether the well takes the focus once built.
+- `String? emptyText`: The text when nothing matches; ui_core's when null.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 
 `GlossCommand(…)`
 
 - `required Widget label`: What it says.
-- `String? semanticLabel`: Spoken name for content that has no plain text.
-- `required VoidCallback? onPressed`: What it does; null disables it.
-- `String? group`: The heading it lists under.
-- `Widget? icon`: Its glyph: an `Icon` (sized and coloured by the row), an SVG, a painted mark.
-- `String? shortcut`: The keys that do it too.
-- `List<String> keywords = const []`: More words it is found by.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
+- `required VoidCallback? onPressed`: Runs it; null disables it.
+- `String? group`: The heading it is listed under.
+- `Widget? icon`: An icon; an `Icon` takes the row's size and colour.
+- `String? shortcut`: Its keyboard shortcut.
+- `List<String> keywords = const []`: Other words it is found by.
 
 Used with it: [`GlossButton`](button.md).
 

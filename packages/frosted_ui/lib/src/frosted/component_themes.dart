@@ -18,6 +18,10 @@ export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 /// the widget's wins, then the theme's, then the theme's knobs, then the
 /// look.
 ///
+/// A component uses `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+/// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`. Where it uses others, its
+/// `style` says so.
+///
 /// ```dart
 /// FrostedButton(
 ///   onPressed: save,

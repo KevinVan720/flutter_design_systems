@@ -18,7 +18,7 @@ A split button joins an action with a menu of its variants.
 - `required List<RawSplitAction> actions`: Supplies the alternate save action.
 - `String? menuLabel`: Names the control that opens the alternate action.
 
-`GlossSplitButton.filled(…)`: A gel split key, for the one action a screen is for.
+`GlossSplitButton.filled(…)`: A split button in the accent colour, for the one main action on a screen.
 
 ## Choose how to save
 

@@ -37,7 +37,7 @@ class CyberdeckButtonGroup extends StatelessWidget {
     this.style,
   });
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The action controls in the group.
@@ -52,8 +52,7 @@ class CyberdeckButtonGroup extends StatelessWidget {
   /// Overrides for the optional tray, over
   /// [CyberdeckThemeData.buttonGroupStyle] and [CyberdeckThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -173,9 +172,7 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
 
   /// Overrides, over [CyberdeckThemeData.segmentedButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`,
+  /// Also uses `iconColor`, `overlay`, `iconSize`, `depth`, `shadows`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -379,9 +376,7 @@ class CyberdeckSplitButton extends StatelessWidget {
   /// and [CyberdeckThemeData.primaryButtonStyle]. The menu panel reads
   /// [CyberdeckThemeData.menuStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// Also uses `overlay`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -654,15 +649,14 @@ class CyberdeckLink extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.linkStyle] and
   /// [CyberdeckThemeData.textButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `mouseCursor`.
+  /// Doesn't use `edge`. Also uses `iconColor`, `overlay`, `iconSize` and
+  /// `mouseCursor`.
   final CyberdeckStyle? style;
 
-  /// Optional focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether to take focus when mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -802,8 +796,7 @@ class CyberdeckKbd extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.kbdStyle] and
   /// [CyberdeckThemeData.tagStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final CyberdeckStyle? style;
 
   @override

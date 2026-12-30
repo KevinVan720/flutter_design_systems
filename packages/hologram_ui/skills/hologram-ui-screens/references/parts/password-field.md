@@ -13,18 +13,18 @@ A password field hides what is typed into it, and shows it when asked.
 
 `HologramPasswordField(…)`
 
-- `TextEditingController? controller`: Its words.
-- `FocusNode? focusNode`: The focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: Its label, over it.
-- `String? hintText`: Its hint, in it while it is empty.
+- `String? hintText`: Shown while it is empty.
 - `String? helperText`: Help under it.
 - `String? errorText`: What is wrong, under it in the danger light.
 - `ValueChanged<String>? onChanged`: Called as the words change.
 - `ValueChanged<String>? onSubmitted`: Called with the words on the keyboard's action.
 - `FormFieldValidator<String>? validator`: Checks the words in a form.
 - `FormFieldSetter<String>? onSaved`: Saves the words in a form.
-- `bool required = false`: Whether a form needs it.
-- `bool enabled = true`: Whether it takes words.
+- `bool required = false`: Whether it has to be filled in.
+- `bool enabled = true`: Whether it can be used.
 - `Iterable<String> autofillHints = const [AutofillHints.password]`: What the platform may fill it with.
 
 ## Check your typing

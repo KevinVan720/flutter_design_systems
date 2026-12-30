@@ -16,22 +16,22 @@ A text field takes an answer of a few words on one line.
 
 - `String? labelText`: Visible name of the editable field.
 - `Widget? label`: The label as a widget, drawn in `labelText`'s place in the label's type; a screen reader hears `labelText`, else the widget's words.
-- `String? hintText`: What an empty field says.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: The hint as a widget, shown while the field is empty in the hint's type; a screen reader hears `hintText`, else the widget's words.
 - `String? errorText`: The message under the field; also turns its rule to the destructive colour.
 - `Widget? error`: The error as a widget, drawn in `errorText`'s place and announced as it appears (`errorText`, else the widget's words); it turns the rule to the destructive colour as `errorText` does.
 - `Widget? icon`: A glyph at the field's start, in the tertiary colour.
-- `TextEditingController? controller`: The text; null keeps its own.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `bool obscureText = false`: Whether it hides what is typed.
 - `int maxLines = 1`: Above 1 the field becomes a notes box that grows to this many lines and scrolls past them.
 - `int? minLines`: Where the field rests; unstated it is `maxLines`, so a notes box stands at its full height.
 - `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
 - `bool bare = false`: The page-as-field register: no box, no rule, no label.
 - `TextStyle? textStyle`: The bare register's type step; `MinimalThemeData.bodyLarge` unstated.
-- `FocusNode? focusNode`: Its focus; null keeps its own.
-- `bool enabled = true`: Whether it takes input.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The keyboard it asks for.
 - `TextInputAction? textInputAction`
 - `ValueChanged<String>? onSubmitted`: Reports the text when the keyboard's action is pressed.
@@ -39,7 +39,7 @@ A text field takes an answer of a few words on one line.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the keyboard capitalises.
 - `bool autocorrect = true`: Whether the keyboard corrects spelling.
 - `bool? enableSuggestions`: Whether the keyboard offers and learns suggestions; unstated, off for an `obscureText` field and on otherwise.
-- `String? helperText`: A quiet line under the field; the `errorText` replaces it.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: The help as a widget, drawn in `helperText`'s place; a screen reader hears `helperText`, else the widget's words.
 - `bool clearable = false`: Show a clear glyph at the end while the field holds text.
 - `ValueChanged<bool>? onFocusChange`: Reports when it gains or loses focus.

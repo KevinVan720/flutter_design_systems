@@ -47,13 +47,13 @@ class KeycapSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint as a widget, in place of [hintText]'s text.
@@ -68,15 +68,15 @@ class KeycapSearchField extends StatefulWidget {
   /// Called when the reader submits.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether the field takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether the field is on.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
@@ -188,16 +188,16 @@ class KeycapPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether the text shows; the field keeps its own when null.
   final RawPasswordController? passwordController;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, in place of [labelText]'s text.
@@ -209,16 +209,16 @@ class KeycapPasswordField extends StatelessWidget {
   /// What is wrong as a widget, in place of [errorText]'s.
   final Widget? error;
 
-  /// The text in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint as a widget, in place of [hintText]'s text.
   final Widget? hint;
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the field.
+  /// The error text under it.
   final String? errorText;
 
   /// Called as the text changes.
@@ -230,12 +230,12 @@ class KeycapPasswordField extends StatelessWidget {
   /// What autofill may offer (a new password's hint for a sign-up).
   final Iterable<String> autofillHints;
 
-  /// Whether the field is on.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
@@ -315,13 +315,13 @@ class KeycapInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The entry's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, in place of [labelText]'s text.
@@ -333,19 +333,19 @@ class KeycapInputGroup extends StatefulWidget {
   /// What is wrong as a widget, in place of [errorText]'s.
   final Widget? error;
 
-  /// The text in the empty entry.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint as a widget, in place of [hintText]'s text.
   final Widget? hint;
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the field.
+  /// The error text under it.
   final String? errorText;
 
-  /// The field's name for a screen reader, when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// Text printed before the entry.
@@ -366,13 +366,13 @@ class KeycapInputGroup extends StatefulWidget {
   /// Rules for what may be entered.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether the field is on.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `textStyle`.
+  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -667,7 +667,7 @@ class KeycapOtpField extends StatelessWidget {
   /// The code; the field keeps its own when null.
   final RawOtpController? controller;
 
-  /// The field's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Called as the code changes.
@@ -683,10 +683,10 @@ class KeycapOtpField extends StatelessWidget {
   /// Whether the code was wrong: the wells' edges in the danger text colour.
   final bool invalid;
 
-  /// Whether the field is on.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether the characters are hidden.
@@ -694,7 +694,7 @@ class KeycapOtpField extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// Uses only `fill`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `textStyle`.
   final KeycapStyle? style;
 
@@ -833,20 +833,16 @@ class KeycapStepper extends StatelessWidget {
   /// How many decimals it shows; whole numbers when null and [step] is.
   final int? fractionDigits;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// A unit printed after the figure, inside the well ("min").
   final String? unit;
 
-  /// The entry's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// What is wrong, under the stepper after the error glyph, as a
@@ -1064,7 +1060,7 @@ class KeycapField extends StatelessWidget {
   /// What the control is.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under it; an empty string marks it wrong without text,

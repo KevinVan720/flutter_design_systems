@@ -108,8 +108,7 @@ class CivicPieChart extends StatefulWidget {
   /// `side`, `shape`, `borderRadius` and `corners` don't apply: a pie is round,
   /// and its key's mark is the focus's bar.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `edge`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override

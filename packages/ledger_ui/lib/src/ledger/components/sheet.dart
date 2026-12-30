@@ -55,9 +55,7 @@ class LedgerSheetHead extends StatelessWidget {
 
   /// Its look, over `components.sheet`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `overlay`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -224,9 +222,7 @@ class LedgerSheetShell extends StatelessWidget {
 
   /// Its look, over `components.sheet`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `textStyle` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -307,9 +303,7 @@ class LedgerSheetCard extends StatelessWidget {
 
   /// Its look, over `components.sheet`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `padding`, `textStyle` and `iconSize`.
   final LedgerStyle? style;
 
   @override

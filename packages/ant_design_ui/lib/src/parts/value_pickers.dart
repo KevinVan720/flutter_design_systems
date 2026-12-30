@@ -97,7 +97,7 @@ class AntRulerPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called as a drag begins.
@@ -106,10 +106,10 @@ class AntRulerPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [AntThemeData.valuePickerStyle]: the line in the
@@ -311,7 +311,7 @@ class AntDialPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called as a drag begins.
@@ -320,10 +320,10 @@ class AntDialPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [AntThemeData.valuePickerStyle]: the ring

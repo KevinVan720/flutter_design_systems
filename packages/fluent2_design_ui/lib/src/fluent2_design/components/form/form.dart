@@ -152,13 +152,13 @@ class Fluent2TextFormField extends StatefulWidget {
   /// [labelText] as a widget of the app's own ([Fluent2FormField.label]).
   final Widget? label;
 
-  /// What an empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own ([Fluent2TextField.hint]).
   final Widget? hint;
 
-  /// A quiet line under the field.
+  /// The help text under it.
   final String? helperText;
 
   /// [helperText] as a widget of the app's own ([Fluent2FormField.helper]).
@@ -177,7 +177,7 @@ class Fluent2TextFormField extends StatefulWidget {
   /// Whether the text can be selected and copied but not changed.
   final bool readOnly;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard it asks for.
@@ -199,10 +199,6 @@ class Fluent2TextFormField extends StatefulWidget {
   /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.textField].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

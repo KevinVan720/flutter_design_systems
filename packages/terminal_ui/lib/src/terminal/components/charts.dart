@@ -209,8 +209,8 @@ class TermBarChart extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.chart]: `foreground`
   /// (the blocks) and `edge` (the dots left).
   ///
-  /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment` and `textStyle`.
+  /// Uses only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment` and `textStyle`.
   final TermStyle? style;
 
   /// Whether a disclosure under the chart opens its values as a table for
@@ -598,8 +598,7 @@ class TermLineChart extends StatelessWidget {
   /// no outline round it; its axes take `edge`. `textStyle` doesn't apply:
   /// its figures stand on the plot's lines, a cell each.
   ///
-  /// Reads only `edge`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `alignment`.
+  /// Doesn't use `fill`, `foreground` and `mouseCursor`.
   final TermStyle? style;
 
   /// Whether the dots under each line are filled.
@@ -968,8 +967,7 @@ class TermAreaChart extends StatelessWidget {
   /// axes take `edge`. `textStyle` doesn't apply: its figures stand on the
   /// plot's lines, a cell each.
   ///
-  /// Reads only `edge`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `alignment`.
+  /// Doesn't use `fill`, `foreground` and `mouseCursor`.
   final TermStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values

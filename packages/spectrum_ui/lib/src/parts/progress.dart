@@ -195,7 +195,7 @@ class SpectrumProgressBar extends StatefulWidget {
   /// How far it has come, 0 to 1; null when nobody knows.
   final double? value;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
   /// How far it has come in words, over its end; the share in percent when

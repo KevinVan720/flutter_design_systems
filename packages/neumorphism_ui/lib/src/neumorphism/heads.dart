@@ -259,11 +259,8 @@ class NeumorphicCard extends StatelessWidget {
   /// child text and icons inherit its content settings; inner controls retain
   /// their own component styles.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final NeumorphicStyle? style;
 
   /// Whether the card, standing in another surface, is moulded from it as the look draws it ([NeumorphicMerge.merge]: a
@@ -661,7 +658,7 @@ class NeumorphicStatus extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.labelStyle].
   ///
-  /// Reads only `foreground`, `textStyle` and `iconSize`.
+  /// Uses only `foreground`, `textStyle` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -725,10 +722,6 @@ class NeumorphicTag extends StatelessWidget {
   const NeumorphicTag({required this.label, super.key, this.style});
 
   /// Chip plate and text before the chip component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The label to display.

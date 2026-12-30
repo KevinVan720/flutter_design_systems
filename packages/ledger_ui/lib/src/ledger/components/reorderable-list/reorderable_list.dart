@@ -56,9 +56,7 @@ class LedgerReorderableList<T extends Object> extends StatelessWidget {
   /// Its look, over `components.row`: each row's paper, rule, corners, space,
   /// height, handle glyph and touch target, and the lifted row's shadows.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `overlay` and `textStyle`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

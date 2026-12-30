@@ -12,10 +12,10 @@ A text field takes an answer of a few words on one line.
 
 `TermTextField(…)`
 
-- `TextEditingController? controller`: The text; one given is the caller's to dispose.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: Visible name of the editable field.
-- `String? hintText`: The dim text shown while the field is empty.
+- `String? hintText`: Shown while it is empty.
 - `String? helperText`: Help, cut into the bottom line.
 - `String? errorText`: What is wrong with the value, cut into the bottom line in place of `helperText`; null while it is fine.
 - `Widget? label`: The label as a widget, in place of `labelText`'s text: a `Text` is cut into the top line as `labelText` is; any other widget (an icon and text) stands in the line as laid out.
@@ -26,7 +26,7 @@ A text field takes an answer of a few words on one line.
 - `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
 - `ValueChanged<String>? onSubmitted`: Called on Return, the field then giving up its focus.
 - `VoidCallback? onEditingComplete`: Called on Return in place of giving up the focus: a field that keeps it after Return (a tag input's, a combobox's, an add-another field) takes Return here, with no `onSubmitted`.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
 - `bool obscureText = false`: Whether the text is hidden, each character written `*`.
 - `bool autofocus = false`

@@ -23,8 +23,9 @@ import 'package:ui_core/ui_core.dart';
 /// | [textStyle] | the text's style, merged over the look's (its colour comes from [foreground]) |
 /// | [iconSize] | an icon's size |
 ///
-/// Each part's doc says which properties it reads. Its shape animates when a state changes it, as a Material 3 button's
-/// does.
+/// A component uses `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+/// `maximumSize`, `fixedSize` and `textStyle`. Where it uses others, its `style` says so. Its shape animates when a
+/// state changes it, as a Material 3 button's does.
 ///
 /// ```dart
 /// ComicChip(

@@ -19,7 +19,7 @@ A range slider sets a lowest and a highest value on one track.
 - `double max = 1`: The highest value.
 - `int? divisions`: The number of steps. Null allows any value.
 - `double minGap = 0`: The smallest distance between the two knobs.
-- `String? labelText`: Its name, over it.
+- `String? labelText`: The label above it.
 - `String? valueText`: Its span in words, over its end.
 - `SpectrumSize? size`: How large the words and the handles are; its form's size when null, and medium outside one.
 - `bool? emphasized`: Whether the filled part is in the accent; its form's when null.

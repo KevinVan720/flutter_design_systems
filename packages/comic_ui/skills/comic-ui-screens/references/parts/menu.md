@@ -27,7 +27,7 @@ A menu is a list of commands or choices that opens from a button.
 - `String label`: Its visible and spoken name.
 - `Widget? labelWidget`: The label as a widget, drawn in its place: a `Text` is lettered as the string is; any other widget is laid out as given.
 - `Widget? icon`: An optional leading glyph.
-- `bool enabled = true`: Whether it can be selected.
+- `bool enabled = true`: Whether it can be chosen.
 - `bool selected = false`: Whether it is the current option.
 
 Used with it: [`ComicButton`](button.md).

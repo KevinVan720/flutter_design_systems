@@ -41,16 +41,16 @@ class RetroDesktopFieldset extends StatelessWidget {
   /// The legend: what the controls answer, in the frame's line.
   final String? labelText;
 
-  /// A note under the controls.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, in the note's place, or null.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether an answer is required: a mark after the legend, "required" spoken.
   final bool required;
 
-  /// Whether the controls take input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Down (the default) or along, wrapping.
@@ -170,16 +170,16 @@ class RetroDesktopCheckboxGroup<T> extends StatelessWidget {
   /// Told the options checked, in the options' order; null turns every row off.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// The legend: the question the rows answer.
+  /// The label above it.
   final String? labelText;
 
-  /// A note under the rows.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong with the set, or null: every box is marked wrong.
   final String? errorText;
 
-  /// Whether an answer is required.
+  /// Whether it has to be filled in.
   final bool required;
 
   /// Whether an option takes a press; null: all do.
@@ -191,7 +191,7 @@ class RetroDesktopCheckboxGroup<T> extends StatelessWidget {
   /// Down (the default) or along, wrapping.
   final Axis direction;
 
-  /// What a screen reader calls the group when it has no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   @override

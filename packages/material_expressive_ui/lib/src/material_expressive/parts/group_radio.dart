@@ -62,7 +62,7 @@ class ExpressiveGroupRadio<T> extends StatefulWidget {
   /// What choosing the radio makes the group's value.
   final T value;
 
-  /// Whether the radio can be chosen.
+  /// Whether it can be chosen.
   final bool enabled;
 
   /// Builds the control round the radio (the default constructor).
@@ -80,7 +80,7 @@ class ExpressiveGroupRadio<T> extends StatefulWidget {
   /// The radio's focus node; one of its own when null.
   final FocusNode? focusNode;
 
-  /// Whether the radio takes the focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

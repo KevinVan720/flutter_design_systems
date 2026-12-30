@@ -20,7 +20,7 @@ Chips are small labels that each turn a filter on or off.
 - `Widget? icon`: Comes before the `label`.
 - `Color? tint`: The colour of the glass when it is chosen; the page's accent (`GlassScope.accentOf`) when null.
 - `Color? color`: The colour of its words when it is chosen; white when null. Give a dark one on yellow, mint and cyan.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

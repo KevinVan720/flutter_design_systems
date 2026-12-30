@@ -29,7 +29,7 @@ class RawEnterToSend extends StatelessWidget {
     required this.child,
   });
 
-  /// The text field's controller.
+  /// The text.
   final TextEditingController controller;
 
   /// Sends the text. It is called for an empty text too: it decides whether

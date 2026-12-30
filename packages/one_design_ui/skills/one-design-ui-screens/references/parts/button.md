@@ -21,9 +21,9 @@ A button runs an action on the current screen.
 - `bool isDestructiveAction = false`: Whether the action deletes or ends something. The label turns red.
 - `bool loading = false`: Whether the action is still running. Dots go round in the button, and presses are ignored.
 - `OneButtonSize size = OneButtonSize.medium`: How large it is.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `String? semanticLabel`: What a screen reader says in place of the words.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 `OneButton.primary(…)`: The main action, in the accent.

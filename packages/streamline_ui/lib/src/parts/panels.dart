@@ -35,7 +35,7 @@ class _Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    return InkPaint(
+    return StreamlinePaint(
       painter: _PanelPainter(m, m.theme.shapes.card),
       child: StreamlineSeat(
         child: Padding(
@@ -491,7 +491,7 @@ class StreamlineSplitView extends StatelessWidget {
         children: [
           // The rail the panes hang on.
           Positioned.fill(
-            child: InkPaint(painter: _RailPainter(m, across: across)),
+            child: StreamlinePaint(painter: _RailPainter(m, across: across)),
           ),
           // The grip: a small catalin key on the rail.
           Center(
@@ -595,7 +595,7 @@ class StreamlineScrollArea extends StatefulWidget {
   /// Whether the area takes focus for the keys.
   final bool focusable;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.scrollAreaStyle]: its own light
@@ -654,7 +654,7 @@ class _ScrollAreaState extends State<StreamlineScrollArea> {
       semanticLabel: widget.semanticLabel,
       step: 48,
       trackBuilder: (context, thumb) => thumb.visible
-          ? InkPaint(
+          ? StreamlinePaint(
               painter: _SlotPainter(
                 m,
                 streamlineSeated(context, StreamlineScrollArea),
@@ -721,6 +721,7 @@ class StreamlineMedia extends StatelessWidget {
     this.caption,
     this.placeholderIcon = StreamlineIcons.grid,
     this.semanticLabel,
+    this.clipBehavior = Clip.antiAlias,
     this.style,
   });
 
@@ -742,6 +743,11 @@ class StreamlineMedia extends StatelessWidget {
 
   /// What a screen reader says the picture shows.
   final String? semanticLabel;
+
+  /// How the picture is cut to the bezel's round corners. A [child] that is round
+  /// by itself, a dial drawn in a [StreamlinePaint] say, needs no cut
+  /// ([Clip.none]): on the web everything under one takes programs of its own.
+  final Clip clipBehavior;
 
   static const double _rim = 6;
 
@@ -774,9 +780,13 @@ class StreamlineMedia extends StatelessWidget {
           ),
         );
     shown = inner == null
-        ? ClipOval(child: shown)
-        : ClipRRect(borderRadius: BorderRadius.circular(inner), child: shown);
-    Widget frame = InkPaint(
+        ? ClipOval(clipBehavior: clipBehavior, child: shown)
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(inner),
+            clipBehavior: clipBehavior,
+            child: shown,
+          );
+    Widget frame = StreamlinePaint(
       painter: _BezelPainter(m, radius),
       foregroundPainter: _GlassPainter(m, radius),
       child: Padding(padding: EdgeInsets.all(rim), child: shown),

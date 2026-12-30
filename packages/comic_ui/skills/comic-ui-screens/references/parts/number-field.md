@@ -22,7 +22,7 @@ A number field takes a number, typed or changed in steps.
 - `int step = 1`: How far one press moves the count.
 - `String Function(int)? format`: Writes the count; null: the number in the reader's digits.
 - `String? unit`: Identifies the quantity being adjusted.
-- `String? helperText`: Secondary explanatory text.
+- `String? helperText`: The help text under it.
 - `String? lessLabel`: Overrides the localized decrease label.
 - `String? moreLabel`: Overrides the localized increase label.
 

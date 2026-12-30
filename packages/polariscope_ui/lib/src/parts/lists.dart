@@ -54,7 +54,7 @@ class PolariscopeListTile extends StatelessWidget {
   /// Whether it is the chosen row.
   final bool selected;
 
-  /// Whether it takes presses.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Its style over [PolariscopeThemeData.listRowStyle]: `backgroundColor` (the
@@ -530,7 +530,7 @@ class PolariscopeProgressBar extends StatefulWidget {
   /// How much is done, 0 to 1; null while unknown.
   final double? value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.progressStyle]: `backgroundColor`

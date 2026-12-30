@@ -36,7 +36,7 @@ class HologramProgress extends StatelessWidget {
   /// A status its light speaks in.
   final HologramTone? tone;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The bar's thickness.

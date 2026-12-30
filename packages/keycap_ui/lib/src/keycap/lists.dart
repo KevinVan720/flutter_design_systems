@@ -45,7 +45,7 @@ class KeycapSectionHeader extends StatelessWidget {
   /// Overrides: [RawStyle.foregroundColor], [RawStyle.textStyle],
   /// [RawStyle.padding].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
@@ -129,7 +129,7 @@ class KeycapDivider extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.dividerStyle]: [RawStyle.sideColor] the
   /// rule's colour, [RawStyle.side] its colour and width.
   ///
-  /// Reads only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
+  /// Uses only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final KeycapStyle? style;
 
@@ -234,8 +234,8 @@ class KeycapListGroup extends StatelessWidget {
 
   /// Overrides for the well, over [KeycapThemeData.wellStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding` and `textStyle`.
+  /// Doesn't use `foreground`, `overlay`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -396,7 +396,7 @@ class KeycapListTile extends StatelessWidget {
   /// Whether pressing it destroys something.
   final bool isDestructiveAction;
 
-  /// Whether the row is on.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The most lines [subtitle] wraps to.
@@ -407,8 +407,7 @@ class KeycapListTile extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.listTileStyle].
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// Doesn't use `fill`, `edge`, `overlay`, `depth` and `shadows`. Also uses
   /// `iconSize` and `mouseCursor`.
   final KeycapStyle? style;
 
@@ -680,7 +679,7 @@ class KeycapCard extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.wellStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding` and `mouseCursor`.
   final KeycapStyle? style;
 
@@ -754,15 +753,13 @@ class KeycapValueCap extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.selectStyle], as a key's: fill (the
   /// cap's top), foreground (its text), edge, side and shape.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `motion`.
+  /// Also uses `motion`.
   final KeycapStyle? style;
 
   /// Whether its row is held down.
   final bool pressed;
 
-  /// Whether its row can be pressed.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The cap's height: a small key, under a row's.

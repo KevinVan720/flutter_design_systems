@@ -123,8 +123,8 @@ class CivicSwipeActions extends StatelessWidget {
 
   /// Overrides for this row's look.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle` and `iconSize`.
+  /// Doesn't use `edge`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `shadows`.
   final CivicStyle? style;
 
   RawSwipeAction _design(CivicSwipeAction a) => RawSwipeAction(

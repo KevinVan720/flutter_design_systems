@@ -24,7 +24,7 @@ A slider sets a value by moving a handle along a track.
 - `double? neutralValue`: The value from which the line is coloured to the knob; from its start when null.
 - `bool showThumb = true`: Whether it has a knob; without one the line is pulled from anywhere.
 - `Color? color`: The colour of the line up to the knob; a blue when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls it.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says a value; as a share of the way in percent when null.
 - `FocusNode? focusNode`

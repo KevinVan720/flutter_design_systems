@@ -65,7 +65,7 @@ class AntBreadcrumb extends StatelessWidget {
   /// What stands between two steps; a slash when null.
   final Widget? separator;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AntThemeData.breadcrumbStyle]: the words and the corner of

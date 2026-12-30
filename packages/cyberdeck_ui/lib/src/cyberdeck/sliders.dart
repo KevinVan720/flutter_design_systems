@@ -73,7 +73,7 @@ class CyberdeckSlider extends StatefulWidget {
   /// How many steps it moves in; null for any value.
   final int? divisions;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The value as a screen reader says it.
@@ -95,10 +95,10 @@ class CyberdeckSlider extends StatefulWidget {
   /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [CyberdeckThemeData.sliderStyle]: `fill` for the
@@ -109,8 +109,7 @@ class CyberdeckSlider extends StatefulWidget {
   /// `padding` doesn't apply: the track runs half the thumb's reach in from
   /// each end, so the thumb meets both.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`.
   final CyberdeckStyle? style;
 
   /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
@@ -609,7 +608,7 @@ class CyberdeckProgressBar extends StatelessWidget {
   /// How much is done, from 0 to 1.
   final double value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The done segments' text colour, in place of the fill text colour (a status's).
@@ -619,7 +618,7 @@ class CyberdeckProgressBar extends StatelessWidget {
   /// done segments, `edge` for the rest, `side` for the frame,
   /// `minimumSize` height.
   ///
-  /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `edge`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `motion`.
   final CyberdeckStyle? style;
 
@@ -788,7 +787,7 @@ class CyberdeckRangeSlider extends StatelessWidget {
   /// run and the thumbs, `edge` or `side` for the track, `minimumSize`
   /// height (44 by default).
   ///
-  /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize` and
+  /// Uses only `fill`, `edge`, `side`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final CyberdeckStyle? style;
 
@@ -961,7 +960,7 @@ class CyberdeckRating extends StatelessWidget {
   /// marks given, `edge` or `side` for their outline, `minimumSize` for a
   /// mark (24 square by default).
   ///
-  /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize` and
+  /// Uses only `fill`, `edge`, `side`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final CyberdeckStyle? style;
 
@@ -1167,8 +1166,8 @@ class CyberdeckMeter extends StatelessWidget {
   /// [CyberdeckProgressBar.style], `foreground` for the label, `textStyle`
   /// for the read-out.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `motion`.
+  /// Doesn't use `shape`, `borderRadius`, `corners` and `padding`. Also uses
+  /// `motion`.
   final CyberdeckStyle? style;
 
   @override

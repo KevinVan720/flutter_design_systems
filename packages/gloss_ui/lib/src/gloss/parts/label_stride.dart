@@ -1,12 +1,9 @@
 // How crowded labels thin: a chart's steps along its foot, its figures up
 // its scale.
 
-/// The stride (every label, every other, every third...) at which [n]
-/// labels in a row stand evenly with space between them: the least at which
-/// [fits] holds, so as many stand as there is space for, then widened as far
-/// as it keeps as many, so they reach as near the far end as they can (a
-/// week with space for two keeps Mon and Sun, not Mon and Sat; a scale, 0
-/// and its top). Null when not even the first fits alone.
+/// Every how manyth of [n] labels to show in a row, so that they stand evenly:
+/// as many as [fits] allows, reaching as far as they can. Null when not even
+/// one fits.
 int? glossLabelStride(int n, bool Function(int every) fits) {
   for (var every = 1; every <= (n < 1 ? 1 : n); every++) {
     if (!fits(every)) continue;

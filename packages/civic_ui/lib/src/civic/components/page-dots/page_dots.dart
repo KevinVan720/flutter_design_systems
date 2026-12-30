@@ -55,9 +55,7 @@ class CivicPageDots extends StatelessWidget {
 
   /// Overrides for these marks' look.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `tapTargetSize`.
+  /// Doesn't use `edge`, `iconSize` and `shadows`. Also uses `tapTargetSize`.
   final CivicStyle? style;
 
   @override

@@ -21,7 +21,7 @@ The app itself: light, dark, density, toasts, page motion.
 - `Color? color`: The app's colour to the platform (its task switcher); null is the theme's brand colour.
 - `Fluent2ThemeData? light`: The theme in light mode; null is Fluent 2's own (`Fluent2ThemeData.lapis`).
 - `Fluent2ThemeData? dark`: The theme in dark mode; null is Fluent 2's own (`Fluent2ThemeData.lapis`).
-- `Brightness? brightness`: Pins the appearance; null follows the platform's.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `TargetPlatform? platform`: The platform whose behaviour the app follows, as `Fluent2Host.platform`; null follows the ambient one.
 - `Fluent2Density? density`: How compact the controls stand, as `Fluent2Host.density`.
 - `Fluent2Flavor? flavor`: Which Fluent 2 the themes draw, as `Fluent2Host.flavor`.

@@ -67,26 +67,26 @@ class RetroDesktopTextArea extends StatelessWidget {
   /// The first text when no controller supplies them (Flutter's `TextFormField.initialValue`).
   final String? initialValue;
 
-  /// The text shown while the box is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint as a widget, drawn in its place; it wins over [hintText].
   final Widget? hint;
 
-  /// The text above the box.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
   /// given.
   final Widget? label;
 
-  /// The text under the box.
+  /// The help text under it.
   final String? helperText;
 
   /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
   final Widget? helper;
 
-  /// The error under the box, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
@@ -107,7 +107,7 @@ class RetroDesktopTextArea extends StatelessWidget {
   /// Null: none.
   final String? suggestion;
 
-  /// Whether the box takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro retro_desktop.focusNode}
@@ -121,11 +121,7 @@ class RetroDesktopTextArea extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => RetroDesktopTextField(
@@ -233,33 +229,33 @@ class RetroDesktopPasswordField extends StatelessWidget {
   /// {@macro retro_desktop.autofocus}
   final bool autofocus;
 
-  /// The text above the box.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
   /// given.
   final Widget? label;
 
-  /// The text in the box while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint as a widget, drawn in its place; it wins over [hintText].
   final Widget? hint;
 
-  /// The text under the box.
+  /// The help text under it.
   final String? helperText;
 
   /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
   final Widget? helper;
 
-  /// The error that replaces the helper.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
   /// [errorText].
   final Widget? error;
 
-  /// Whether the box takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Called with the text after each edit.
@@ -273,11 +269,7 @@ class RetroDesktopPasswordField extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -411,26 +403,26 @@ class RetroDesktopInputGroup extends StatefulWidget {
   /// {@macro retro_desktop.autofocus}
   final bool autofocus;
 
-  /// The text above the box.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
   /// given.
   final Widget? label;
 
-  /// The text in the box while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint as a widget, drawn in its place; it wins over [hintText].
   final Widget? hint;
 
-  /// The text under the box.
+  /// The help text under it.
   final String? helperText;
 
   /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
   final Widget? helper;
 
-  /// The error that replaces the helper.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
@@ -450,7 +442,7 @@ class RetroDesktopInputGroup extends StatefulWidget {
   /// A small button at the box's end.
   final Widget? trailing;
 
-  /// Whether the box takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The platform keyboard requested.
@@ -464,11 +456,7 @@ class RetroDesktopInputGroup extends StatefulWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   State<RetroDesktopInputGroup> createState() => _InputGroupState();
@@ -904,26 +892,26 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
   /// Reports the option taken.
   final ValueChanged<T>? onSelected;
 
-  /// The text above the box.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
   /// given.
   final Widget? label;
 
-  /// The text in the box while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint as a widget, drawn in its place; it wins over [hintText].
   final Widget? hint;
 
-  /// The text under the box.
+  /// The help text under it.
   final String? helperText;
 
   /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
   final Widget? helper;
 
-  /// The error that replaces the helper.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
@@ -933,7 +921,7 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
   /// Whether the box keeps only an option (it clears free text on leaving).
   final bool requireSelection;
 
-  /// Whether the box takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro retro_desktop.controller}
@@ -947,9 +935,8 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -1221,30 +1208,30 @@ class RetroDesktopFormField extends StatelessWidget {
   /// The control: a field, a select, a group of boxes.
   final Widget child;
 
-  /// The name above the control.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
   /// given.
   final Widget? label;
 
-  /// The help under the control.
+  /// The help text under it.
   final String? helperText;
 
   /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
   final Widget? helper;
 
-  /// The error under the control, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
   /// [errorText].
   final Widget? error;
 
-  /// Whether the field must be filled.
+  /// Whether it has to be filled in.
   final bool required;
 
-  /// Whether the control takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The control's focus, so a press on the name reaches it.
@@ -1262,9 +1249,8 @@ class RetroDesktopFormField extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

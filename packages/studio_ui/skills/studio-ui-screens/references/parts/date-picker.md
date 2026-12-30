@@ -20,13 +20,13 @@ A date picker takes one day, chosen from a calendar or typed.
 - `required DateTime lastDate`: Latest available date.
 - `String? labelText`: The label above it.
 - `String? hintText`: What it says while empty; when null, the localized `StudioLocalizations.datePickerHintText` ("Choose a day").
-- `String? helperText`: A note under it.
-- `String? errorText`: What is wrong, under it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label as a widget, in `labelText`'s place (the widget wins): a `Text` is printed as the label is, any other widget as given.
 - `Widget? hint`: The hint as a widget, in `hintText`'s place (the widget wins).
 - `Widget? helper`: The note under it as a widget, in `helperText`'s place (the widget wins).
 - `Widget? error`: What is wrong as a widget, in `errorText`'s place (the widget wins); it marks the field invalid.
-- `DateTime? currentDate`: Today; the clock's when null.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `bool clearable = true`: Whether a Clear key under the calendar empties a field that holds a day; false for a day the form must have.
 
 ## Set a due date

@@ -74,7 +74,7 @@ class StreamlineWorkMark extends StatelessWidget {
             curve: Curves.easeInOut,
           ),
       turnTime: const Duration(milliseconds: 1400),
-      builder: (context, details) => InkPaint(
+      builder: (context, details) => StreamlinePaint(
         size: Size.square(MediaQuery.textScalerOf(context).scale(size)),
         painter: _DialPainter(
           details,

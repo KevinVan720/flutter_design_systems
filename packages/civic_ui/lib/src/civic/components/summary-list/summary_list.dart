@@ -79,9 +79,7 @@ class CivicSummaryList extends StatelessWidget {
 
   /// Overrides for this list's look.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `fill`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -312,7 +310,7 @@ class CivicSummaryCard extends StatelessWidget {
 
   /// Overrides for this card's look.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners` and
+  /// Uses only `fill`, `side`, `shape`, `borderRadius`, `corners` and
   /// `padding`.
   final CivicStyle? style;
 

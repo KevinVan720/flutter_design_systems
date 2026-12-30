@@ -17,9 +17,9 @@ A command palette finds a command by its name and runs it.
 - `String? hintText`: Prompt in the search field.
 - `String? semanticLabel`: What a screen reader calls the field and its results.
 - `ValueChanged<RawCommand>? onRun`: Runs a chosen command; null runs its own `onPressed`.
-- `TextEditingController? controller`: The field's text; null keeps its own.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The field's focus node, if any; the palette makes its own when null.
-- `bool autofocus = false`: Whether the field takes focus when built.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `double maxHeight = 320`: The results' greatest height before they scroll.
 
 Used with it: [`ComicButton`](button.md).

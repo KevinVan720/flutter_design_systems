@@ -18,10 +18,10 @@ A one-time code field takes a code of a known length, with a place for each char
 - `TextEditingController? controller`: Holds the digits, when the caller does.
 - `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
 - `ValueChanged<String>? onSubmitted`: Told the keyboard's done.
-- `String? errorText`: What is wrong, under the boxes.
-- `bool enabled = true`: Whether it takes input.
-- `FocusNode? focusNode`: The input's focus.
-- `bool autofocus = false`: Whether it asks for focus when it first appears.
+- `String? errorText`: The error text under it.
+- `bool enabled = true`: Whether it can be used.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputAction textInputAction = TextInputAction.done`: The keyboard's action key.
 - `ValueChanged<String>? onCompleted`: Told once each time every box is filled.
 - `VoidCallback? onEditingComplete`: Called when editing is completed.

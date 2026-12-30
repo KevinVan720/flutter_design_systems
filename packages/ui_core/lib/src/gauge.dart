@@ -167,7 +167,7 @@ class RawGauge extends StatelessWidget {
   /// reader's numbers, and a screen reader hears a percentage.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader hears as its reading; null: [valueFormat]'s text,

@@ -108,7 +108,7 @@ class GlassMenuPicker<T> extends StatelessWidget {
   /// What is wrong with the choice, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
   final String? errorText;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   // How far in its words start on glass and on AppKit's pop-up button, with a Mac's sizes.

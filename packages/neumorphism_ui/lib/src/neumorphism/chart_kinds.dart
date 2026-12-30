@@ -31,13 +31,9 @@ class NeumorphicLineChart extends StatelessWidget {
   }) : assert(height > 0);
 
   /// Frame styling before the shared card component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
-  /// The accessible name of the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The series drawn together on a shared scale.
@@ -153,13 +149,9 @@ class NeumorphicBarChart extends StatelessWidget {
   }) : assert(height > 0);
 
   /// Frame styling before the shared card component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
-  /// The accessible name of the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The series drawn together on a shared scale.
@@ -276,13 +268,9 @@ class NeumorphicAreaChart extends StatelessWidget {
   }) : assert(height > 0);
 
   /// Frame styling before the shared card component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
-  /// The accessible name of the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The series drawn together on a shared scale.

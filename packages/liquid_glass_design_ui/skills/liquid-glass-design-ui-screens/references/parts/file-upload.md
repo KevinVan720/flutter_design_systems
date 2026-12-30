@@ -15,7 +15,7 @@ A file upload takes a file from someone’s device.
 - `String? semanticLabel`: What a screen reader calls it; the `label`'s and the `buttonLabel`'s words when null.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 
@@ -26,7 +26,7 @@ A file upload takes a file from someone’s device.
 - `Widget? detail`: How much has gone in words, smaller and grey ("1.2 of 2.4 MB"), or its size once it is there.
 - `VoidCallback? onCancel`: Stops it; no cross when null.
 - `String? cancelLabel`: What a screen reader calls the cross, such as "Cancel upload" where a list holds several; Cancel in the app's language when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Attach a file
 

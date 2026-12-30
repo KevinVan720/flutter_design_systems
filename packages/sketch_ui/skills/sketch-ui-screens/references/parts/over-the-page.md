@@ -30,7 +30,7 @@ Commands on a right click or a long press.
 
 - `required List<SketchMenuItem> items`: What it holds.
 - `required Widget child`: What it is the menu of.
-- `String? semanticLabel`: What a screen reader calls the menu.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? regionLabel`: What a screen reader calls the region the menu opens over, for a `child` of several parts each heard inside it; null: the words of the parts in it.
 - `bool mergeSemantics = false`: Whether `child` and the menu's "Show menu" are heard as one node, the child's words and actions with the menu's: for a child that is one thing (a message, a file's tile).
 

@@ -18,9 +18,9 @@ An icon button is a button with a symbol in place of words.
 - `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
 - `bool? isSelected`: Whether a toggle is on: the key stays latched half down. Null when it is no toggle.
 - `bool flat = false`: Whether it shows no key at rest, as a bar's quiet action.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
-- `WidgetStatesController? statesController`: Its states, to read them or hold one on.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 Used with it: [`PixelGapY`](page.md), [`PixelIcon`](drawn-in-pixels.md), [`PixelText`](drawn-in-pixels.md).
 

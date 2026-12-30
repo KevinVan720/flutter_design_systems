@@ -16,7 +16,7 @@ A checkbox answers one question with yes or no.
 - `required bool? value`: Whether a receipt is requested.
 - `required ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
 - `String? labelText`: Names the choice.
-- `String? helperText`: A hint under the text.
+- `String? helperText`: The help text under it.
 - `bool tristate = false`: Whether a press steps through ticked, unticked and the bar.
 - `FocusNode? focusNode`
 - `bool autofocus = false`

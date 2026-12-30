@@ -65,8 +65,8 @@ class ApplianceAppBar extends StatelessWidget {
   /// Its style, over [ApplianceThemeData.appBarStyle]: `fill` (the
   /// housing's tint), `foreground` and `textStyle` (the title), `padding`.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `edge`, `shape`, `borderRadius`, `corners`, `depth` and
+  /// `shadows`.
   final ApplianceStyle? style;
 
   /// The bar's row height.
@@ -309,10 +309,6 @@ class ApplianceBadge extends StatelessWidget {
   final Widget text;
 
   /// Its style, over [ApplianceThemeData.tagStyle]: fill, foreground.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -470,9 +466,7 @@ class ApplianceNavigationBar extends StatelessWidget {
   /// `padding` doesn't apply: each key stands its glyph over its name, centred
   /// in its share of the bar.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// A key's height.
@@ -1105,9 +1099,7 @@ class ApplianceNavigationRail extends StatelessWidget {
   /// `padding` doesn't apply: each key stands its glyph over its name, centred
   /// in the rail's width.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The rail's width.
@@ -1217,9 +1209,7 @@ class ApplianceSideNavigation extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.navigationStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The panel's width.
@@ -1428,9 +1418,7 @@ class ApplianceScaffold extends StatelessWidget {
   /// The bars' style (the key strip, the rail, the side panel), over
   /// [ApplianceThemeData.navigationStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override

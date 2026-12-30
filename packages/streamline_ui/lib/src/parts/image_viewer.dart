@@ -74,10 +74,10 @@ class StreamlineThumbnail extends StatelessWidget {
   /// What a screen reader says; null: the image's title.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [StreamlineThemeData.mediaStyle]: `borderRadius`, and its
@@ -399,7 +399,7 @@ class _Layout extends StatelessWidget {
           top: 0,
           child: shown(
             from: -12,
-            InkPaint(
+            StreamlinePaint(
               painter: _BarPainter(m),
               child: Padding(
                 padding: EdgeInsets.only(

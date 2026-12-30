@@ -28,7 +28,7 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 - `AntIconData icon`: The icon.
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
-- `String? semanticLabel`: What a screen reader hears.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Ant Design's own theme, it does).
 
 Used with it: [`AntButton`](icon-button.md), [`AntSwap`](swap.md).

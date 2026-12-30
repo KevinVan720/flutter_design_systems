@@ -18,7 +18,7 @@ The app itself: the page's colour under the glass, page motion, toasts.
 - `TransitionBuilder? builder`: Wraps every page, on the glass's ground.
 - `String title = ''`: The app's name for the platform.
 - `GenerateAppTitle? onGenerateTitle`: The app's name in the language in force; `title` when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `GlassAccent? accent`: See `GlassHost.accent`.
 - `double? tintAmount`: See `GlassHost.tintAmount`.
 - `Color? pageColor`: See `GlassHost.pageColor`.
@@ -76,7 +76,7 @@ The app's places at a phone's foot.
 - `Brightness? brightness`: Light or dark; the platform's when null.
 - `Color? color`: The colour of the chosen tab: the page's accent when null, and on a `tint` of at least half its strength the names' colour.
 - `Color? tint`: The colour of the glass; plain glass when null.
-- `String? semanticLabel`: What a screen reader calls the bar.
+- `String? semanticLabel`: The name for a screen reader.
 - `ScrollController? controller`: The page over which the bar lies, for `shrinksOnScroll`.
 - `bool shrinksOnScroll = false`: Whether a bar along the bottom gets small as the page of `controller` scrolls down, as `GlassNavigationBar.hidesOnScroll` lets the bar at the top go.
 - `bool backOnScrollUp = false`: Whether a bar that `shrinksOnScroll` comes back whole as soon as its page is scrolled back up 16 points, as Apple's documentation has it, and not only at the top.
@@ -119,7 +119,7 @@ The app's places down the side of a wide window.
 - `required T? value`: The place chosen; none when null.
 - `ValueChanged<T>? onChanged`: Called with the place a finger or a key chooses; nothing can be chosen when null.
 - `List<GlassBarItem> actions = const []`: Buttons at the end of its head, on one capsule of glass; a `GlassSplitView` adds the one that hides the sidebar, except on a desktop, where its own stands at the head's start.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls the list of places.
 
 `GlassSidebar<T>.tabs(…)`: Creates the sidebar of an app's tabs, as a tab view's on an iPad: denser than a split view's, 280 points wide, its places 44 apart. Also takes `Widget? header`, `List<Widget> buttons = const []`. Without `title`, `actions`.
@@ -135,7 +135,7 @@ Groups one under another, scrolling, on the grouped page colour.
 - `ScrollController? controller`: Scrolls it from outside.
 - `EdgeInsetsGeometry? padding`: Room round the sections; the system bars' when null.
 - `bool shrinkWrap = false`: Whether it is as high as its sections, up to the room there is, as a `ListView.shrinkWrap`: for a `GlassSheet` that is no higher than the form on it.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## `GlassSizes`
 

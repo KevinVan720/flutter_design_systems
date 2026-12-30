@@ -1,4 +1,4 @@
-/// A board: columns of the app's own cards, moved from one to another.
+/// A board of cards in columns.
 library;
 
 import 'dart:math' as math;
@@ -15,26 +15,21 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawBoardColumn, RawBoardMove, RawBoardPlace;
 
-/// A board: columns of cards that move within a column and from one to another,
-/// like the steps of a job. A column is a well pressed into the page; a card is a
-/// glazed tile that comes up out of it as it is held, and a socket opens where it
-/// would lie.
+/// Columns of cards that can be moved within a column or to another, like the
+/// steps of a job. [onMove] tells you where a card was put, and you change
+/// [columns].
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
+/// A mouse drags a card at once, a finger after a short press. With the
+/// keyboard, the arrow keys go from card to card, Space picks one up and puts
+/// it down, and Escape puts it back.
 ///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
-///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// Give it a height, with an [Expanded] or a [SizedBox].
 ///
 /// ```dart
 /// SizedBox(height: 400, child: GlossBoard<String>(columns: const [RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']), RawBoardColumn(id: 'done', label: 'Done', items: [])], labelOf: (item) => item, itemBuilder: (context, item) => Text(item), onMove: (move) {}))
 /// ```
 class GlossBoard<T extends Object> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A board of [columns].
@@ -54,47 +49,45 @@ class GlossBoard<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, from the start of the reading direction.
+  /// The columns, in reading order.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// A card's name, for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Builds what is on a card.
+  /// Builds a card's content.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called with a card's new place; null makes the board read-only.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card can go to a place; anywhere when null.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// A card's key, unique on the board; the card itself when null.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
-  /// nothing.
+  /// Called when a card is pressed or opened with Enter.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
+  /// The width of a column where they don't all fit; where they do, they share
   /// the board's width.
   final double columnWidth;
 
-  /// The space round the columns, which scrolls with them.
+  /// The padding round the columns, inside the scroll view.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// Scrolls the board sideways. Dispose it yourself.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The board's name for a screen reader.
   final String? semanticLabel;
 
-  /// A card's look, over [GlossThemeData.boardStyle], at each of its states (`dragged`
-  /// while it is held).
+  /// A card's style, over [GlossThemeData.boardStyle]; the state is `dragged`
+  /// while it is held.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconColor`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override

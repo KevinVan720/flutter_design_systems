@@ -72,10 +72,6 @@ class NeumorphicAvatar extends StatelessWidget {
   }) : assert(size > 0);
 
   /// Portrait frame and fallback text before the avatar theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The initials shown when no usable image is available.
@@ -241,10 +237,6 @@ class NeumorphicAvatarGroup extends StatelessWidget {
 
   /// The cluster's face and the text of its initials and count, before the avatar theme. The cluster keeps its own
   /// round outline: a shape is for a lone [NeumorphicAvatar].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The available face data, in display order.
@@ -259,7 +251,7 @@ class NeumorphicAvatarGroup extends StatelessWidget {
   /// The diameter of each face in logical pixels, whatever the letters; it grows with the reader's text size.
   final double size;
 
-  /// The text identifying this item or control.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Opens the people behind the group. Null shows the group without a press.
@@ -272,10 +264,10 @@ class NeumorphicAvatarGroup extends StatelessWidget {
   /// How far a picture stands in from its lobe's edge and from the neck to the next lobe.
   static const double inset = 3;
 
-  /// An optional focus node for the control; it uses its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the control takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

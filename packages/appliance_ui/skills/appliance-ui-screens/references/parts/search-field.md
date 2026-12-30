@@ -21,7 +21,7 @@ A search field narrows a list to what matches the words typed into it.
 - `String? clearLabel`: The clear key's name for a screen reader; null reads the reader's word ("Clear").
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
 - `ValueChanged<String>? onSubmitted`: Runs the search.
-- `bool enabled = true`: Whether the field takes words.
+- `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`
 
 ## Find a title

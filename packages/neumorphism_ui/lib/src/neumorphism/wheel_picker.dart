@@ -43,7 +43,7 @@ class NeumorphicWheelPicker<T> extends StatelessWidget {
   /// Called with the value the wheel comes to rest on; null: out of use (quiet, still).
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// A value's text; null: its `toString()`.
@@ -59,10 +59,6 @@ class NeumorphicWheelPicker<T> extends StatelessWidget {
   final double? width;
 
   /// The well's own style, before the text-field theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   String _words(T value) => displayStringForOption?.call(value) ?? '$value';

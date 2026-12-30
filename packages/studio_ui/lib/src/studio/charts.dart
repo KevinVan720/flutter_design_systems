@@ -915,11 +915,6 @@ class StudioLineChart extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.chart].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The steps' names, along the scope's foot.
@@ -1011,11 +1006,6 @@ class StudioAreaChart extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.chart].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The steps' names, along the scope's foot.
@@ -1106,11 +1096,6 @@ class StudioBarChart extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.chart].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The steps' names, along the scope's foot.
@@ -1217,17 +1202,12 @@ class StudioPieChart extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.chart].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The shares.
   final List<StudioSlice> slices;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The ring's diameter.
@@ -1602,16 +1582,13 @@ class StudioSparkline extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.chart].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// The values, in order.
   final List<double> values;
 
-  /// What a screen reader hears.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Its width.

@@ -21,7 +21,7 @@ A segmented control is a row of short options, one of which is always on.
 - `bool multiSelectionEnabled = false`: Whether each toggles on its own.
 - `bool emptySelectionAllowed = false`: Whether the last chosen one may be pressed off.
 - `bool Function(T)? isEnabled`: Whether an option can be pressed; null: every one.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Choose a reporting period
 

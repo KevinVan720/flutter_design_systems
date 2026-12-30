@@ -103,7 +103,7 @@ class StreamlineBoard<T extends Object> extends StatelessWidget {
   /// Scrolls the board sideways. Yours to dispose.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// A card's style over [StreamlineThemeData.boardStyle]: `backgroundColor`
@@ -133,8 +133,9 @@ class StreamlineBoard<T extends Object> extends StatelessWidget {
       semanticLabel: semanticLabel,
       motion: const RawMotion.spring(dampingRatio: 0.86, stiffness: 520),
       itemsPadding: const EdgeInsets.fromLTRB(_inset, 2, _inset, _inset + 3),
-      slotBuilder: (context) =>
-          InkPaint(painter: _RecessPainter(m, _floorOf(m, ground), corner)),
+      slotBuilder: (context) => StreamlinePaint(
+        painter: _RecessPainter(m, _floorOf(m, ground), corner),
+      ),
       columnBuilder: (context, column, cards) => MetalPart(
         states: const {},
         reactive: false,

@@ -88,7 +88,7 @@ class RawInputDecoratorDetails {
   /// Whether the field must be filled (draw its mark).
   final bool required;
 
-  /// Whether the control takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether anything in the field has focus.
@@ -179,7 +179,7 @@ class RawInputDecorator extends StatefulWidget {
   /// What the field is: its label's text, and its control's name.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, or null. A field with an error is invalid: a screen
@@ -208,7 +208,7 @@ class RawInputDecorator extends StatefulWidget {
   /// [labelText], its hint starts with them).
   final bool required;
 
-  /// Whether the control takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The control's focus: a tap on the label requests it. The caller's,

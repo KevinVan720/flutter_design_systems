@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showGlossSideSheet<T>(…)` gives `Future<T?>`: Shows a side sheet `builder` fills: a porcelain panel the page's height sliding in from the reading end (or `edge`), rounded on its inner side, its `title` and a close bead at the top.
+`showGlossSideSheet<T>(…)` gives `Future<T?>`: Shows a sheet with `builder`'s content at the side, as tall as the page, with its `title` and a close button.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

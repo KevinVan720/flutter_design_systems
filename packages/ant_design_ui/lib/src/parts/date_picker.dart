@@ -86,23 +86,23 @@ class AntDatePicker extends StatelessWidget {
   /// Whether the hours go to 24; as the device has it when null.
   final bool? alwaysUse24HourFormat;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
   /// What stands in it on a phone while it is empty; the localized "Select
   /// date" when null.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -378,7 +378,7 @@ class AntDateRangePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
@@ -389,17 +389,17 @@ class AntDateRangePicker extends StatefulWidget {
   /// default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
   /// What stands in it on a phone while it is empty; the localized "Select
   /// range" when null.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -644,17 +644,17 @@ class AntTimePicker extends StatelessWidget {
   /// Whether the hours go to 24; as the device has it when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
   /// What stands in it on a phone while it is empty; the localized "Select
   /// time" when null.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.

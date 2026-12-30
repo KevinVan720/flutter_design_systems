@@ -18,17 +18,17 @@ A combobox is a field that suggests matching items from a list as people type.
 - `RawOptionSearch<T>? search`: Finds the options for the text typed, in place of filtering `options`; it may take time and fail.
 - `Duration? debounceDuration`: How long typing rests before `search` runs; null: at every change.
 - `String? labelText`: Names the field.
-- `String? hintText`: Text in the tertiary text colour while it is empty.
-- `String? helperText`: The note under the rule.
-- `String? errorText`: What is wrong, in the vermilion; it replaces `helperText`.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `T? value`: The option taken, ticked on the paper.
 - `String Function(T)? displayStringForOption`: Each option's text; null: its `toString`.
 - `String? Function(T)? noteOf`: A note at an option's end, in the mono; null: none.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
 - `bool requireSelection = false`: Whether the text must be an option's.
-- `TextEditingController? controller`: Its text; null: its own.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
-- `bool enabled = true`: Whether it takes text.
+- `bool enabled = true`: Whether it can be used.
 
 ## Find a city
 

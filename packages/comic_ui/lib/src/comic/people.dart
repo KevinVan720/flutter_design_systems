@@ -72,8 +72,7 @@ class ComicPerson extends StatelessWidget {
 
   /// This person's style, over [ComicComponentThemes.avatarStyle]: fill (the head), side or edge (the ring), text style and foreground (the initials).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding` and
-  /// `textStyle`.
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `padding` and `textStyle`.
   final ComicStyle? style;
 
   /// Uses the first letters of the name as a monogram.
@@ -395,9 +394,6 @@ class ComicLineup extends StatelessWidget {
   /// This part's style, over [ComicComponentThemes.cardStyle]: fill (each place but the reader's), side or edge (the rules), text style and foreground (the names).
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: its people stand in a strip between rules, with no outline.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The people shown in the lineup, in order.

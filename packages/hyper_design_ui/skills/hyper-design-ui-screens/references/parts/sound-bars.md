@@ -29,7 +29,7 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
 - `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
-- `String? semanticLabel`: What a screen reader hears.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
 
 Used with it: [`HyperIconButton`](icon-button.md), [`HyperSwap`](swap.md).

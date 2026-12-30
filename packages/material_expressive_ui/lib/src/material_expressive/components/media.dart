@@ -104,12 +104,6 @@ class ExpressiveImagePlaceholder extends StatelessWidget {
   final bool _framed;
 
   /// Visual overrides for the fallback fill and image glyph.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What picks the tone: any id, such as the picture's.
@@ -383,12 +377,6 @@ class ExpressiveMedia extends StatelessWidget {
   }) : corner = ExpressiveCorner.none;
 
   /// Stateful visual overrides for the image frame and fallback glyph.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The picture: an asset, a file, the network or bytes in memory, as
@@ -612,10 +600,8 @@ class ExpressiveAvatar extends StatelessWidget {
 
   /// Stateful visual overrides before the avatar theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
-  /// `elevation` and `shadows`.
+  /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Whose avatar this is: its initials, and what a screen reader says.
@@ -858,12 +844,8 @@ class ExpressiveAvatarGroup extends StatelessWidget {
 
   /// Stateful visual overrides for every avatar and the remaining count.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `borderRadius`, `maximumSize`, `fixedSize`, `alignment`,
-  /// `elevation`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`. `iconSize` doesn't apply: a group's avatars show
-  /// initials or pictures, never a glyph.
+  /// Doesn't use `iconColor`. Also uses `tapTargetSize`. `iconSize` doesn't
+  /// apply: a group's avatars show initials or pictures, never a glyph.
   final ExpressiveComponentThemeData? style;
 
   /// The members, in order; the first stands at the start.

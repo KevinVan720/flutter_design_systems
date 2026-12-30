@@ -15,7 +15,7 @@ Page dots show how many pages a short series has, and which is in view.
 
 - `required int pageCount`: Total number of pages.
 - `required int selectedIndex`: Zero-based position of the current page.
-- `required String semanticLabel`: The group's accessible label.
+- `required String semanticLabel`: The name for a screen reader.
 - `ValueChanged<int>? onPageChanged`: Receives the position requested by a dot.
 
 ## Browse three pages

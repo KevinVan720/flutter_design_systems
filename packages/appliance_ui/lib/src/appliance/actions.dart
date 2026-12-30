@@ -65,7 +65,7 @@ class ApplianceToolbar extends StatelessWidget {
   /// The keys.
   final List<Widget> children;
 
-  /// The group's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the keys stand in a row or a column.
@@ -76,9 +76,7 @@ class ApplianceToolbar extends StatelessWidget {
   /// `textStyle` and `iconSize` don't apply: the keys in it are the app's own,
   /// with their own styles.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground`.
   final ApplianceStyle? style;
 
   @override
@@ -233,9 +231,7 @@ class ApplianceToggleGroup<T> extends StatelessWidget {
 
   /// Each key's style, over [ApplianceThemeData.buttonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override
@@ -432,9 +428,7 @@ class ApplianceSplitButton extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.filledButtonStyle]: textStyle.
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`, `shadows`
-  /// and `tapTargetSize`.
+  /// Doesn't use `fill` and `foreground`. Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -664,7 +658,7 @@ class ApplianceLink extends StatelessWidget {
   /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
   /// apply: a link is printed words, with no surface to shape or raise.
   ///
-  /// Reads only `foreground`, `textStyle` and `tapTargetSize`.
+  /// Uses only `foreground`, `textStyle` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// {@macro design.focusNode}
@@ -771,9 +765,7 @@ class ApplianceKbd extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.tagStyle]: foreground, textStyle.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `fill`.
   final ApplianceStyle? style;
 
   @override

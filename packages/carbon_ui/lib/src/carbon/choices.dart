@@ -108,7 +108,7 @@ class CarbonCheckbox extends StatelessWidget {
   /// What a screen reader calls it; [label]'s words when null.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides, over [CarbonThemeData.checkboxStyle] (then
@@ -126,11 +126,7 @@ class CarbonCheckbox extends StatelessWidget {
   /// ([RawStyle.mouseCursor]) and what stands under and over the box
   /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final CarbonStyle? style;
 
   @override
@@ -381,10 +377,10 @@ class CarbonCheckboxGroup extends StatelessWidget {
   /// What the group is, over it (Carbon's `legendText`).
   final String? legendText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in `text-error`, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether its text reads as on; the checkboxes turn off on their own.
@@ -473,10 +469,10 @@ class CarbonCheckboxOptions<T> extends StatelessWidget {
   /// What the group is, over it (Carbon's `legendText`).
   final String? legendText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in `text-error`, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The words of a parent checkbox over the options that checks or clears
@@ -596,10 +592,10 @@ class CarbonRadioGroup<T> extends StatelessWidget {
   /// radios.
   final String? legendText;
 
-  /// Help 6 under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, 6 under it in `text-error`, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The options, in order.
@@ -625,7 +621,7 @@ class CarbonRadioGroup<T> extends StatelessWidget {
   /// Down the page or along a row.
   final Axis direction;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.radioStyle], for each option's state
@@ -639,10 +635,7 @@ class CarbonRadioGroup<T> extends StatelessWidget {
   /// [RawStyle.textStyle]); each row's space ([RawStyle.padding]) and least
   /// height ([RawStyle.minimumSize], 44 of its own).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -789,10 +782,10 @@ class CarbonSwitch extends StatelessWidget {
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides, over [CarbonThemeData.switchStyle] (then
@@ -802,10 +795,7 @@ class CarbonSwitch extends StatelessWidget {
   /// `foreground`, `textStyle` and `padding` don't apply: a switch has no
   /// words of its own.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `mouseCursor`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final CarbonStyle? style;
 
   @override
@@ -1059,7 +1049,7 @@ class CarbonSegmentedButton<T> extends StatelessWidget {
   /// don't fit side by side they stack whatever this says.
   final bool expand;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.segmentedStyle]. The row's box, for
@@ -1074,10 +1064,7 @@ class CarbonSegmentedButton<T> extends StatelessWidget {
   /// ([RawStyle.motion]), its space ([RawStyle.padding]) and its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -1435,7 +1422,7 @@ class CarbonChip extends StatelessWidget {
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onSelected;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// A 16 glyph before its text (Carbon's `renderIcon`).
@@ -1458,11 +1445,7 @@ class CarbonChip extends StatelessWidget {
   /// ([RawStyle.mouseCursor]) and what stands under and over it
   /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final CarbonStyle? style;
 
   @override
@@ -1649,7 +1632,7 @@ class CarbonTabBar<T> extends StatefulWidget {
   /// Called with a newly chosen tab's value; null turns the row off.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.tabStyle], for each tab's state
@@ -1663,9 +1646,7 @@ class CarbonTabBar<T> extends StatefulWidget {
   /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: a
   /// tab is words over the row's hairline, with no box of its own.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize` and `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -1923,8 +1904,7 @@ class CarbonPaletteSwatch extends StatelessWidget {
   /// `maximumSize` and `fixedSize` don't apply: the swatch is three squares
   /// of [RawStyle.iconSize] across.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `iconSize` and `shadows`.
+  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `iconSize` and `shadows`.
   final CarbonStyle? style;
 
   @override

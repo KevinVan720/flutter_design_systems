@@ -787,7 +787,7 @@ class CarbonLineChart extends StatelessWidget {
   /// The series.
   final List<CarbonChartSeries> series;
 
-  /// The chart's name, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Overrides, over [CarbonThemeData.chartStyle]: the plane behind it
@@ -801,8 +801,8 @@ class CarbonLineChart extends StatelessWidget {
   /// [CarbonThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
   /// and `shadows` don't apply: a chart lies flat on the page.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `motion`.
+  /// Doesn't use `overlay`, `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   /// How x reads.
@@ -950,9 +950,8 @@ class CarbonBarChart extends StatelessWidget {
   /// [CarbonThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
   /// and `shadows` don't apply: a chart lies flat on the page.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `motion`.
+  /// Doesn't use `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   /// The series; a point's x is its category's index.
@@ -961,7 +960,7 @@ class CarbonBarChart extends StatelessWidget {
   /// The categories' names.
   final List<String> categories;
 
-  /// The chart's name, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// A value in words.
@@ -1058,7 +1057,7 @@ class CarbonPieChart extends StatelessWidget {
   /// The slices.
   final List<CarbonPieSlice> slices;
 
-  /// The chart's name, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// A value in words.
@@ -1092,8 +1091,8 @@ class CarbonPieChart extends StatelessWidget {
   /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: each
   /// slice is outlined in its own text colour.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `motion`.
+  /// Doesn't use `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its
@@ -1357,8 +1356,8 @@ class CarbonSparkline extends StatelessWidget {
   /// `foreground`, `textStyle` and `motion` don't apply: a sparkline is
   /// one line in a row of words.
   ///
-  /// Reads only `fill`, `iconColor`, `side`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Doesn't use `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override

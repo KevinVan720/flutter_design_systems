@@ -64,7 +64,7 @@ class SpectrumBreadcrumbs extends StatelessWidget {
   /// Whether the steps can be pressed.
   final bool enabled;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [SpectrumThemeData.linkStyle]: the words and the corner of

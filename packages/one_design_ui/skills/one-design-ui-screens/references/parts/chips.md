@@ -19,7 +19,7 @@ Chips are small labels that each turn a filter on or off.
 - `ValueChanged<bool>? onSelected`: Called with the new value when the chip is pressed.
 - `Widget? icon`: An icon before the text.
 - `bool enabled = true`: Whether it can be used.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Filter saved items

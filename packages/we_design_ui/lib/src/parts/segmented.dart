@@ -33,7 +33,7 @@ class WeSegment<T> {
   /// An icon before them.
   final Widget? icon;
 
-  /// What a screen reader says in place of [label].
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
   /// Whether it can be chosen.
@@ -82,7 +82,7 @@ class WeSegmentedButton<T> extends StatelessWidget {
   /// Whether it is as wide as its place, and as high as a button of a form.
   final bool expand;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [WeThemeData.segmentedStyle]: the grounds, the words,

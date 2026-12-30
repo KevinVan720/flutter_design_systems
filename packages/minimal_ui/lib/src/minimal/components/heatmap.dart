@@ -167,10 +167,10 @@ class MinimalHeatmap extends StatelessWidget {
   /// Offered to a screen reader as "Show data table".
   final VoidCallback? onShowTable;
 
-  /// The grid's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the grid takes the focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a touch or a click on a general heatmap does: picks a cell (the
@@ -665,7 +665,7 @@ class MinimalGauge extends StatelessWidget {
   /// The gauge's width and height.
   final double size;
 
-  /// What a screen reader calls it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// What a screen reader hears as the reading; null, the reading as
@@ -977,7 +977,7 @@ class _MinimalHeatGrid extends StatelessWidget {
   /// Each column's name, under the grid (as many as fit).
   final List<String> columnLabels;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The scale's least value; null, the least value given.
@@ -1013,10 +1013,10 @@ class _MinimalHeatGrid extends StatelessWidget {
   /// table (`RawChartTable` of [RawHeatmap.seriesOf]).
   final VoidCallback? onShowTable;
 
-  /// The grid's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the grid takes the focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a touch or a click does: picks a cell (the default), or goes on to
@@ -1378,7 +1378,7 @@ class MinimalScatterChart extends StatelessWidget {
   /// The points, a series each.
   final List<RawChartSeries> series;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The plot's height with its labels (the key, for more than one series,
@@ -1407,10 +1407,10 @@ class MinimalScatterChart extends StatelessWidget {
   /// Offered to a screen reader as "Show data table".
   final VoidCallback? onShowTable;
 
-  /// The chart's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the chart takes the focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a touch or a click does: picks a point and a drag scrubs (the

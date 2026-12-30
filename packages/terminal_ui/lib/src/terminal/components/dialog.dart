@@ -53,9 +53,7 @@ class TermDialog extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.dialog]: `fill` (the
   /// background), `foreground` (the title) and `edge` (the box lines).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;
 
   /// What it asks, cut into the top line; a screen reader hears it as the
@@ -210,9 +208,7 @@ class TermConfirmDialog extends StatefulWidget {
   /// `mouseCursor` doesn't apply: the pane takes no press; its buttons and field read
   /// their own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Also uses `shadows`.
   final TermStyle? style;
 
   /// What it asks, in the top line.
@@ -514,9 +510,7 @@ class TermSheet extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.sheet]: `fill` (the
   /// background), `foreground` (the title) and `edge` (the box lines).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;
 
   /// What it is about, cut into the top line; a screen reader hears it as

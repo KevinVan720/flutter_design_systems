@@ -47,7 +47,7 @@ class LacquerSpinner extends StatefulWidget {
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LacquerStyle? style;
 
   @override

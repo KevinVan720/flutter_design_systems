@@ -339,10 +339,6 @@ class ComicDialog extends StatelessWidget {
   final List<Widget> actions;
 
   /// Appearance above this surface's component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) => _ModalPanel(
@@ -691,8 +687,7 @@ class ComicBottomSheet extends StatelessWidget {
 
   /// Appearance above this surface's component theme.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground` and `textStyle`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -884,7 +879,7 @@ class ComicMenuItem<T> {
   /// An optional leading glyph.
   final Widget? icon;
 
-  /// Whether it can be selected.
+  /// Whether it can be chosen.
   final bool enabled;
 
   /// Whether it is the current option.
@@ -945,9 +940,7 @@ class ComicMenu<T> extends StatefulWidget {
 
   /// Appearance above this surface's component theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
   @override
   State<ComicMenu<T>> createState() => _ComicMenuState<T>();
@@ -1408,8 +1401,7 @@ class ComicMenuAnchor<T> extends StatelessWidget {
 
   /// Surface appearance above the menu theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
 
   /// Builds the anchor using the supplied open callback.
@@ -1624,8 +1616,7 @@ class ComicTooltipBox extends StatelessWidget {
 
   /// Appearance above this surface's component theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) => ComicBalloon(
@@ -1747,8 +1738,7 @@ class ComicTooltip extends StatelessWidget {
 
   /// Appearance of the explanation balloon.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
 
   // Under the child and centred on it, 6 px off; above it where too little room is left below.
@@ -1966,10 +1956,6 @@ class ComicSnackBar extends StatelessWidget {
   final String? dismissLabel;
 
   /// Appearance above this surface's component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2467,10 +2453,6 @@ class ComicToast extends StatelessWidget {
   final Widget? icon;
 
   /// Appearance above the snack bar's component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   @override
@@ -2804,10 +2786,6 @@ class ComicRaisedFrame extends StatelessWidget {
   });
 
   /// Appearance above the menu's component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// What the surface holds.
@@ -3174,10 +3152,10 @@ class ComicCombobox<T extends Object> extends StatefulWidget {
   /// The field's name.
   final String? labelText;
 
-  /// Its placeholder.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the field, as a text field shows it: its field takes the danger
@@ -3193,10 +3171,6 @@ class ComicCombobox<T extends Object> extends StatefulWidget {
   final int maxOptions;
 
   /// Appearance of the list above the menu's component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// {@macro comic.focusNode}

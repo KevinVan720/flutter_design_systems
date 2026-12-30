@@ -60,12 +60,10 @@ class TermPasswordField extends StatelessWidget {
   /// Overrides for the field, over the theme's
   /// [TermComponentThemes.textField], as a [TermTextField] reads them.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `mouseCursor`.
+  /// Doesn't use `fill` and `alignment`.
   final TermStyle? style;
 
-  /// The text; one given is the caller's to dispose.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro term.focusNode}
@@ -74,13 +72,13 @@ class TermPasswordField extends StatelessWidget {
   /// What the field is.
   final String? labelText;
 
-  /// The dim text while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help, under the text.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of the help.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The label as a widget, in place of [labelText]'s text (see
@@ -100,7 +98,7 @@ class TermPasswordField extends StatelessWidget {
   /// Called on Return.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro term.autofocus}
@@ -184,9 +182,7 @@ class TermOtpField extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.otpField]:
   /// `foreground` (the characters) and `edge` (the brackets).
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `mouseCursor`.
+  /// Doesn't use `fill`, `padding` and `alignment`.
   final TermStyle? style;
 
   /// How many characters.
@@ -207,7 +203,7 @@ class TermOtpField extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// What is wrong with the code, said on the line under it after a `✗`
@@ -417,9 +413,8 @@ class TermNumberField extends StatelessWidget {
   /// Overrides for the two steppers, over the theme's
   /// [TermComponentThemes.iconButton], as a [TermIconButton] reads them.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `padding` and `alignment`. Also uses `iconSize` and
+  /// `tapTargetSize`.
   final TermStyle? style;
 
   /// The number.
@@ -683,9 +678,7 @@ class TermCombobox<T extends Object> extends StatelessWidget {
   /// [TermComponentThemes.textField]; the list's rows read
   /// [TermComponentThemes.menu].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `mouseCursor`.
+  /// Doesn't use `fill` and `alignment`.
   final TermStyle? style;
 
   /// The options it filters, when there is no [search].
@@ -733,10 +726,10 @@ class TermCombobox<T extends Object> extends StatelessWidget {
   /// What the field is.
   final String? labelText;
 
-  /// The dim text while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the text.
+  /// The help text under it.
   final String? helperText;
 
   /// The label as a widget, in place of [labelText]'s text (see
@@ -758,7 +751,7 @@ class TermCombobox<T extends Object> extends StatelessWidget {
   /// Arabic or German in an app in either; a string is shown as given.
   final String? emptyText;
 
-  /// The text typed; one given is the caller's to dispose.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro term.focusNode}
@@ -968,9 +961,7 @@ class TermTagInput<T extends Object> extends StatelessWidget {
   /// [TermComponentThemes.textField]; the tags read
   /// [TermComponentThemes.tag], the suggestions [TermComponentThemes.menu].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `mouseCursor`.
+  /// Doesn't use `fill`.
   final TermStyle? style;
 
   /// The tags.
@@ -997,10 +988,10 @@ class TermTagInput<T extends Object> extends StatelessWidget {
   /// What the field is.
   final String? labelText;
 
-  /// The dim text while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the text.
+  /// The help text under it.
   final String? helperText;
 
   /// The label as a widget, in place of [labelText]'s text (see

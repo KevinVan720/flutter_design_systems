@@ -27,7 +27,7 @@ Tabs switch between the sections of one page.
 - `required Widget label`: Its words: usually a `Text`.
 - `Widget? badge`: A count or a mark of its own, at the end of its words: usually a `PixelBadge` (`PixelBadge(label: '2', semanticLabel: '2 unread')`), so it reads as the tab's and not the whole bar's.
 - `bool enabled = true`: Whether it can be chosen.
-- `WidgetStatesController? statesController`: Its states, to read them or hold one on.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 Used with it: [`PixelGapY`](page.md).
 

@@ -30,7 +30,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `required VoidCallback onPressed`: What it does.
 - `bool isDestructiveAction = false`: Whether it destroys something: its words in the danger light.
 - `Widget? icon`: A glyph before its words.
-- `String? semanticLabel`: What a screen reader says in place of `label`.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 
 Used with it: [`HologramButton`](button.md).
 

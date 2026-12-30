@@ -116,9 +116,7 @@ class ComicTextContextMenu extends StatelessWidget {
 
   /// This text context menu's style, over [ComicComponentThemes.menuStyle]: fill (the bar and its overflow), side or edge (their borders).
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `tapTargetSize`.
+  /// Doesn't use `foreground`. Also uses `tapTargetSize`.
   final ComicStyle? style;
 
   /// Where the selection is: the menu stands above it, or below when there is no space.

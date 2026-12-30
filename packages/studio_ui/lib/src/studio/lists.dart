@@ -42,7 +42,7 @@ class StudioSectionHeader extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.sectionHeader].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize` and
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final StudioStyle? style;
 
@@ -128,10 +128,7 @@ class StudioListGroup extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.listGroup].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// The rows, usually [StudioListTile]s.
@@ -331,10 +328,7 @@ class StudioListTile extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.listTile].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor`. Also uses `motion`.
   final StudioStyle? style;
 
   /// A toggle or check row's value.

@@ -87,7 +87,7 @@ class FrostedSlideToConfirm extends StatelessWidget {
   /// This part's style, over the theme's `components.confirm`: `fill` the
   /// trail, `foreground` the words.
   ///
-  /// Reads only `fill`, `foreground` and `textStyle`.
+  /// Uses only `fill`, `foreground` and `textStyle`.
   final FrostedStyle? style;
 
   @override
@@ -376,7 +376,7 @@ class FrostedHoldToConfirm extends StatelessWidget {
   /// This part's style, over the theme's `components.confirm`: `fill` what
   /// fills the pill, `foreground` the glyph and the words.
   ///
-  /// Reads only `fill`, `foreground` and `textStyle`.
+  /// Uses only `fill`, `foreground` and `textStyle`.
   final FrostedStyle? style;
 
   @override

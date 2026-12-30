@@ -1,7 +1,5 @@
-/// Gloss's controls for a value: the checkbox's socket, the radio's socket
-/// and its bead (and [GlossRadioGroup], radios and their words, one Tab
-/// stop), the switch's slot, the segmented trough and its gel thumb, the
-/// stepper, the slider's groove and bead, and the latching chip.
+/// Checkboxes, radio buttons, the switch, the segmented button, the stepper,
+/// the slider and the filter chip.
 library;
 
 import 'parts/compact_field.dart';
@@ -30,8 +28,7 @@ import 'parts/corners.dart';
 import 'parts/error_well.dart';
 import 'parts/own_tones.dart';
 
-/// A 0-to-1 value that springs to [target] whenever it changes: what a
-/// control's moving part rides on.
+/// A value from 0 to 1 that moves to [target] on a spring.
 class _Sprung extends StatefulWidget {
   const _Sprung({
     required this.target,
@@ -87,17 +84,14 @@ class _SprungState extends State<_Sprung> with SingleTickerProviderStateMixin {
   );
 }
 
-/// A Gloss checkbox: a rounded-square socket pressed into the surface; when
-/// checked, a jade gel insert fills it with a white check.
-///
-/// A null [onChanged] turns it off. With [tristate], a null [value] is the
-/// mixed state (a bar in the insert).
+/// A checkbox. A null [onChanged] disables it. With [tristate], a null [value]
+/// is the mixed state.
 ///
 /// ```dart
 /// GlossCheckbox(value: true, onChanged: (value) {})
 /// ```
 class GlossCheckbox extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A checkbox at [value].
@@ -116,24 +110,22 @@ class GlossCheckbox extends StatelessWidget {
   /// Whether it is checked; null is mixed, with [tristate].
   final bool? value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the next value; null disables the checkbox.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether a press steps through mixed as well.
+  /// Whether pressing goes through the mixed state too.
   final bool tristate;
 
-  /// Whether its value is in error: the socket's border turns ruby, and a
-  /// screen reader hears it.
+  /// Whether it has an error: the border is red, and a screen reader says so.
   final bool isError;
 
-  /// What a screen reader calls it, when no words beside it say.
+  /// The name for a screen reader, where no text beside it gives one.
   final String? semanticLabel;
 
-  /// This checkbox's own style, over [GlossThemeData.checkboxStyle].
+  /// Its style, over [GlossThemeData.checkboxStyle].
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`,
-  /// `shadows`, `tapTargetSize` and `motion`.
+  /// Doesn't use `foreground`, `padding`, `alignment`, `textStyle` and
+  /// `mouseCursor`. Also uses `motion`.
   final GlossStyle? style;
 
   /// {@macro design.focusNode}
@@ -266,30 +258,20 @@ Widget _checkFace(
   );
 }
 
-/// Checkboxes for one question, under one label: a [GlossFormField]'s
-/// [labelText] over a socket per one of [options], each beside its words
-/// with the whole row one target, and the help or the error under them. The
-/// set's value is one [Set]. [selectAllLabel] adds a box over the options,
-/// mixed (a bar in the insert) while only some are checked, the options set
-/// in under it. [direction] [Axis.horizontal] lays them along a row,
-/// wrapping.
+/// Checkboxes under one label: one for each of [options], with a help or error
+/// text below. [selectAllLabel] adds one that checks them all.
 ///
-/// Each box is its own Tab stop and Space checks it. The label names the
-/// group to a screen reader and the error (else the help) is its hint; in
-/// error each socket's border turns ruby and says it is invalid. A null
-/// [onChanged] disables them.
-///
-/// Reads [style] as [GlossCheckbox] does, over
-/// [GlossThemeData.checkboxStyle].
+/// Each checkbox is a Tab stop. A screen reader reads the label as the group's
+/// name and the error or help as its hint.
 ///
 /// ```dart
 /// GlossCheckboxGroup<String>(labelText: 'Diet', options: const ['Vegetarian', 'Gluten-free'], labelOf: (v) => v, value: diet, onChanged: (next) => setState(() => diet = next))
 /// ```
 class GlossCheckboxGroup<T> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A checkbox per one of [options], under one label.
+  /// A checkbox for each of [options], under one label.
   const GlossCheckboxGroup({
     super.key,
     required this.options,
@@ -310,47 +292,44 @@ class GlossCheckboxGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// Each option's words, beside its box, which a screen reader says too.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// The checked options, the caller's; null: its own, from [initialValue].
+  /// The checked options; null keeps them inside, from [initialValue].
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options checked at first, while [value] is null.
   final Set<T> initialValue;
 
-  /// Called with the checked options after a press; null disables the
-  /// group.
+  /// Called with the checked options; null disables the group.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether one option can be changed; all can when null. One that can't
-  /// keeps its state, also under the select-all box's press.
+  /// Whether an option can be changed; all can when null. The checkbox for all
+  /// leaves the others as they are.
   final bool Function(T value)? isEnabled;
 
-  /// The question the boxes answer, over them.
+  /// The label above the checkboxes.
   final String? labelText;
 
-  /// Help under the boxes.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the boxes in ruby; null while the answer is fine.
+  /// The error text below the checkboxes.
   final String? errorText;
 
-  /// Whether it must be answered: the label says so.
+  /// Whether it must be answered, which the label shows.
   final bool isRequired;
 
-  /// The words of a box over the options that checks or clears them all;
-  /// null: none.
+  /// The label of a checkbox for all options; null leaves it out.
   final String? selectAllLabel;
 
-  /// Down the page (the default) or along a row.
+  /// Whether the options stand below each other or side by side.
   final Axis direction;
 
-  /// The boxes' style, over [GlossThemeData.checkboxStyle].
+  /// The checkboxes' style, over [GlossThemeData.checkboxStyle].
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`,
-  /// `shadows` and `motion`.
+  /// Doesn't use `foreground`, `padding`, `alignment`, `textStyle`,
+  /// `mouseCursor` and `tapTargetSize`. Also uses `motion`.
   final GlossStyle? style;
 
   @override
@@ -508,16 +487,16 @@ class _GroupCheckRow extends StatelessWidget {
   }
 }
 
-/// A Gloss radio: a round socket; the chosen one holds a jade gel bead.
+/// A radio button.
 ///
 /// ```dart
 /// GlossRadio<String>(value: 'metric', groupValue: units, onChanged: (v) {})
 /// ```
 class GlossRadio<T> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// The radio for [value] in a group whose choice is [groupValue].
+  /// The radio button for [value], in a group where [groupValue] is chosen.
   const GlossRadio({
     super.key,
     required this.value,
@@ -529,23 +508,22 @@ class GlossRadio<T> extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The value this radio stands for.
+  /// The value it stands for.
   final T value;
 
-  /// The group's choice; this radio is chosen when it equals [value].
+  /// The group's value; the button is on when it equals [value].
   final T? groupValue;
 
-  /// Called with [value] when chosen; null turns it off.
+  /// Called with [value] when chosen; null disables the button.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls it, when no words beside it say.
+  /// The name for a screen reader, where no text beside it gives one.
   final String? semanticLabel;
 
-  /// This radio's own style, over [GlossThemeData.radioStyle].
+  /// Its style, over [GlossThemeData.radioStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`,
-  /// `tapTargetSize` and `motion`.
+  /// Doesn't use `foreground`, `iconColor`, `padding`, `alignment`,
+  /// `textStyle`, `iconSize` and `mouseCursor`. Also uses `motion`.
   final GlossStyle? style;
 
   /// {@macro design.focusNode}
@@ -610,7 +588,7 @@ class _RadioSocket extends StatelessWidget {
   final GlossStyle? style;
   final Set<WidgetState> states;
 
-  /// Whether its group is wrong: the socket's rim turns ruby.
+  /// Whether its group has an error, which turns the border red.
   final bool error;
 
   @override
@@ -656,26 +634,20 @@ class _RadioSocket extends StatelessWidget {
   }
 }
 
-/// Radios and their words, one choice of [options]: each row a round socket
-/// that holds the jade bead when chosen, beside its text, the whole row
-/// one target. Tab reaches the group once, at its choice; the arrows choose
-/// the next or the previous (mirrored right to left in a row) and wrap,
-/// Home and End its ends, Space chooses, as Flutter's RadioGroup does; a
-/// screen reader hears a radio group of radios. A null [onChanged]
-/// disables it.
+/// Radio buttons with labels, one for each of [options]. Pressing anywhere in a
+/// row chooses it.
 ///
-/// Built on Flutter's RadioGroup, each row a RawRadio, with ui_core's
-/// RawRadioGroupTraversal inside the group. Reads [style] as [GlossRadio]
-/// does.
+/// The group is one Tab stop; the arrow keys, Home and End choose another
+/// option.
 ///
 /// ```dart
 /// GlossRadioGroup<String>(options: const ['metric', 'imperial'], groupValue: units, labelOf: (u) => u == 'metric' ? 'Metric' : 'Imperial', onChanged: (u) {})
 /// ```
 class GlossRadioGroup<T> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A group of [options], [groupValue] chosen.
+  /// A group of [options] with [groupValue] chosen.
   const GlossRadioGroup({
     super.key,
     this.errorText,
@@ -693,40 +665,32 @@ class GlossRadioGroup<T> extends StatelessWidget {
   /// The choices, in order.
   final List<T> options;
 
-  /// The one chosen; none when null.
+  /// The chosen option; null for none.
   final T? groupValue;
 
-  /// The text beside a choice's socket, which a screen reader says too.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// What stands after a choice's words (a palette's swatches); null for
-  /// none. A screen reader hears the text alone.
+  /// What stands after an option's label, such as a colour swatch; null for
+  /// nothing. A screen reader doesn't read it.
   final Widget? Function(T value)? trailingOf;
 
-  /// Called with the choice the reader makes; null disables the group.
+  /// Called with the option chosen; null disables the group.
   final ValueChanged<T>? onChanged;
 
-  /// Whether a choice can be made; null: all can.
+  /// Whether an option can be chosen; all can when null.
   final bool Function(T value)? isEnabled;
 
-  /// Which way the rows run, and which arrows move along them: a column
-  /// by default.
+  /// Whether the options stand below each other or side by side.
   final Axis direction;
 
-  /// What is wrong with the choice, said and drawn under it in the danger
-  /// colour, its well holding the ruby gel as a wrong field's does; null when
-  /// nothing is. A GlossFormField round it in error marks it as well.
+  /// The error text below the options.
   final String? errorText;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The sockets' style, over [GlossThemeData.radioStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// The radio buttons' style, over [GlossThemeData.radioStyle].
   final GlossStyle? style;
 
   @override
@@ -920,7 +884,7 @@ class _GlossRadioRow<T> extends StatelessWidget {
   final Axis direction;
   final GlossStyle? style;
 
-  /// Whether the group is wrong.
+  /// Whether the group has an error.
   final bool error;
 
   @override
@@ -1205,15 +1169,13 @@ class _SocketPainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// A Gloss switch: a capsule slot pressed into the surface with a pearl bead
-/// in it. On, the slot lights jade from inside and the bead sits at the end;
-/// the bead snaps through and settles, and follows a finger dragging it.
+/// A switch, which can be pressed or dragged.
 ///
 /// ```dart
 /// GlossSwitch(value: true, onChanged: (value) {})
 /// ```
 class GlossSwitch extends StatefulWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A switch at [value].
@@ -1230,17 +1192,16 @@ class GlossSwitch extends StatefulWidget {
   /// Whether it is on.
   final bool value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the next value; null disables the switch.
   final ValueChanged<bool>? onChanged;
 
-  /// What a screen reader calls it, when no words beside it say.
+  /// The name for a screen reader, where no text beside it gives one.
   final String? semanticLabel;
 
-  /// This switch's own style, over [GlossThemeData.switchStyle].
+  /// Its style, over [GlossThemeData.switchStyle].
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`,
-  /// `tapTargetSize` and `motion`.
+  /// Doesn't use `foreground`, `iconColor`, `edge`, `padding`, `alignment`,
+  /// `textStyle`, `iconSize` and `mouseCursor`. Also uses `motion`.
   final GlossStyle? style;
 
   /// {@macro design.focusNode}
@@ -1582,7 +1543,7 @@ class _SwitchPainter extends CustomPainter {
 /// One choice of a [GlossSegmentedButton].
 @immutable
 class GlossSegment<T> {
-  /// The choice [value], shown as [label] (and [icon]).
+  /// The choice [value], labelled [label], with an optional [icon].
   const GlossSegment({
     required this.value,
     required this.label,
@@ -1596,38 +1557,29 @@ class GlossSegment<T> {
   /// Its text.
   final Widget label;
 
-  /// Spoken name for content that has no plain text.
+  /// The name for a screen reader, where the label isn't text.
   final String? semanticLabel;
 
-  /// The name used for announcements and keyboard matching.
+  /// The name that is read aloud, and that typing finds.
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
-  /// A glyph before its text: an [Icon] (sized and coloured by the segment),
-  /// an SVG, a painted mark.
+  /// An icon before the label; an [Icon] takes the segment's size and colour.
   final Widget? icon;
 }
 
-/// A Gloss segmented control: a capsule trough pressed into the surface,
-/// one equal slot per choice, and one raised pearl thumb that slides to the
-/// chosen slot, its text in jade. A choice is a state, so it is pearl, as
-/// a latched chip is: the jade gel stays the screen's one action. Labels
-/// never move.
+/// One choice of a few, side by side: a thumb slides to the chosen one.
 ///
-/// A screen reader hears a group of radios, the chosen one checked. Tab
-/// reaches the control once, at its choice; the arrows choose the next or
-/// the previous slot and wrap, as Flutter's RadioGroup does.
-///
-/// Below 600 px of window it fills its row; wider, it hugs its text unless
-/// [expanded] says otherwise.
+/// It is one Tab stop; the arrow keys choose. In a window under 600 wide it
+/// fills its row, unless [expanded] says otherwise.
 ///
 /// ```dart
 /// GlossSegmentedButton<String>(segments: const [GlossSegment(value: 'day', label: Text('Daily')), GlossSegment(value: 'week', label: Text('Weekly'))], selected: 'week', onChanged: (value) {})
 /// ```
 class GlossSegmentedButton<T> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A control over [segments], [selected] chosen.
+  /// A control with [segments] and [selected] chosen.
   const GlossSegmentedButton({
     super.key,
     required this.segments,
@@ -1644,21 +1596,18 @@ class GlossSegmentedButton<T> extends StatelessWidget {
   /// The chosen value.
   final T selected;
 
-  /// Called with the value a person chooses; null turns the control off.
+  /// Called with the value chosen; null disables the control.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it fills its row; null fills below 600 px and hugs above.
+  /// Whether it fills its row; null does so in a window under 600 wide.
   final bool? expanded;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// This control's own style, over [GlossThemeData.segmentedButtonStyle].
+  /// Its style, over [GlossThemeData.segmentedButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize` and `motion`.
+  /// Also uses `motion`.
   final GlossStyle? style;
 
   @override
@@ -2024,20 +1973,16 @@ class _SegmentState<T> extends State<_Segment<T>> {
   }
 }
 
-/// A Gloss stepper: a readout window pressed into the surface between two
-/// pearl beads, minus and plus, the beads as tall as the window (the
-/// control's height, or taller as the text grows). The count steps with a
-/// detent; the arrow keys step it too, and a screen reader hears it as an
-/// adjustable value.
+/// A number with a minus and a plus button. The arrow keys change it as well.
 ///
 /// ```dart
 /// GlossStepper(value: 4, min: 1, max: 12, onChanged: (value) {})
 /// ```
 class GlossStepper extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A stepper at [value], between [min] and [max].
+  /// A stepper at [value], from [min] to [max].
   const GlossStepper({
     super.key,
     this.errorText,
@@ -2056,7 +2001,7 @@ class GlossStepper extends StatelessWidget {
   /// The count.
   final int value;
 
-  /// Called with the next count; null turns it off.
+  /// Called with the next number; null disables the stepper.
   final ValueChanged<int>? onChanged;
 
   /// The least count.
@@ -2065,30 +2010,22 @@ class GlossStepper extends StatelessWidget {
   /// The most count.
   final int max;
 
-  /// How far one press moves it.
+  /// How much one press changes it.
   final int step;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How the count reads in the window (`4 servings`); its number alone when
-  /// null.
+  /// The number with its unit ("4 servings"); null shows the number alone.
   final String Function(int value)? format;
 
-  /// This stepper's own style, over [GlossThemeData.stepperStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.stepperStyle].
   final GlossStyle? style;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// What is wrong with the count, said and drawn under it in the danger
-  /// colour, its well holding the ruby gel as a wrong field's does; null when
-  /// nothing is. A GlossFormField round it in error marks it as well.
+  /// The error text below the stepper.
   final String? errorText;
 
   @override
@@ -2253,7 +2190,7 @@ class GlossStepper extends StatelessWidget {
   }
 }
 
-/// The count rolling a notch when it changes, up for more, down for less.
+/// The number as it changes: up for more, down for less.
 class _Rolling extends StatefulWidget {
   const _Rolling({required this.value, required this.child});
 
@@ -2304,18 +2241,17 @@ class _RollingState extends State<_Rolling>
   );
 }
 
-/// A Gloss slider: a groove pressed into the surface, in jade up to the
-/// value, and a pearl bead the finger carries. Keys move it by [divisions]
-/// (or a hundredth), Page Up and Down by a tenth, Home and End to the ends.
+/// A slider. The arrow keys move it by one of its [divisions] or a hundredth,
+/// Page Up and Page Down by a tenth, and Home and End to the ends.
 ///
 /// ```dart
 /// GlossSlider(value: 0.6, onChanged: (value) {}, semanticLabel: 'Volume')
 /// ```
 class GlossSlider extends StatefulWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A slider at [value], between [min] and [max].
+  /// A slider at [value], from [min] to [max].
   const GlossSlider({
     super.key,
     required this.value,
@@ -2338,13 +2274,13 @@ class GlossSlider extends StatefulWidget {
   /// The value.
   final double value;
 
-  /// Called as the value moves; null turns it off.
+  /// Called while the value changes; null disables the slider.
   final ValueChanged<double>? onChanged;
 
   /// Called when a drag or a key starts to move it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when it comes to rest.
+  /// Called when it stops.
   final ValueChanged<double>? onChangeEnd;
 
   /// The least value.
@@ -2353,27 +2289,22 @@ class GlossSlider extends StatefulWidget {
   /// The most value.
   final double max;
 
-  /// How many steps it moves in; null for any value.
+  /// How many steps it has; null allows any value.
   final int? divisions;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How a screen reader says the value.
+  /// The value as a screen reader reads it.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// This slider's own style, over [GlossThemeData.sliderStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.sliderStyle].
   final GlossStyle? style;
 
-  /// Style of the moving bead, over the theme's slider thumb.
+  /// The thumb's style, over [GlossThemeData.sliderThumbStyle].
   final GlossStyle? thumbStyle;
 
-  /// Style of the recessed track, over the theme's slider track.
+  /// The track's style, over [GlossThemeData.sliderTrackStyle].
   final GlossStyle? trackStyle;
 
   /// {@macro design.focusNode}
@@ -2655,14 +2586,13 @@ class _GroovePainter extends CustomPainter {
       old.highContrast != highContrast;
 }
 
-/// A Gloss filter chip: a small pearl key that latches. Chosen, it stays
-/// pressed in, its text and check in jade.
+/// A filter chip, on or off. When on, it stays down and shows a check mark.
 ///
 /// ```dart
 /// GlossChip(label: Text('Vegetarian'), selected: true, onSelected: (on) {})
 /// ```
 class GlossChip extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A chip reading [label].
@@ -2679,21 +2609,16 @@ class GlossChip extends StatelessWidget {
   /// Its text.
   final Widget label;
 
-  /// Whether it is latched in.
+  /// Whether it is on.
   final bool selected;
 
-  /// Called with the next state; null turns it off.
+  /// Called with the next state; null disables the chip.
   final ValueChanged<bool>? onSelected;
 
-  /// A glyph before the text, when it is not chosen.
+  /// An icon before the label, while it is off.
   final Widget? icon;
 
-  /// This chip's own style, over [GlossThemeData.chipStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.chipStyle].
   final GlossStyle? style;
 
   /// {@macro design.focusNode}

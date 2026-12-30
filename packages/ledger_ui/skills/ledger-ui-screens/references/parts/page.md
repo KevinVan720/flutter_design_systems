@@ -22,7 +22,7 @@ The app itself: currency, theme, dark theme, paper, toasts, page motion.
 - `Color? color`: The app's colour in the task switcher; null is the light theme's accent.
 - `LedgerThemeData? theme`: The theme in light mode; null is Ledger's own book, `LedgerThemeData.light` (an app's own colours: `LedgerThemeData.from`).
 - `LedgerThemeData? darkTheme`: The theme in dark mode; null is Ledger's own dark book, `LedgerThemeData.dark`.
-- `Brightness? brightness`: Pins the appearance; null follows the platform's light or dark.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `TargetPlatform? platform`: The platform whose behaviour the app follows, as `LedgerHost.platform`; null follows the device's.
 - `LedgerDensity? density`: How tightly controls and rows are set, in light and dark mode; null keeps each theme's own (compact on a desktop).
 - `Locale? locale`: The language the app is in; null follows the device, as resolved against `supportedLocales`.

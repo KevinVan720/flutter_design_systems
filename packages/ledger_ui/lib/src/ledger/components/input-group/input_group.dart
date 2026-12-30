@@ -52,13 +52,13 @@ class LedgerInputGroup extends StatefulWidget {
   /// The small capitals over the line.
   final String? labelText;
 
-  /// Text in the tertiary text colour while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The note under the rule.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the vermilion; it replaces [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The add-on before the text.
@@ -70,7 +70,7 @@ class LedgerInputGroup extends StatefulWidget {
   /// A control closing the line (a copy or a clear button).
   final Widget? action;
 
-  /// Its text; null: its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro ledger.focusNode}
@@ -85,7 +85,7 @@ class LedgerInputGroup extends StatefulWidget {
   /// Whether the label carries the required mark.
   final bool isRequired;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Called as the text changes.
@@ -95,9 +95,7 @@ class LedgerInputGroup extends StatefulWidget {
   /// colour, its column rules, and the frame's paper, rule, corners, lift,
   /// sizes and space ([LedgerFieldFrame]).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlay` and `iconSize`.
   final LedgerStyle? style;
 
   @override

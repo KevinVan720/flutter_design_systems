@@ -80,13 +80,13 @@ class SpectrumPromptField extends StatefulWidget {
   /// What a screen reader calls the button that stops.
   final String? stopLabel;
 
-  /// Its text; its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// What stands before the text: a `SpectrumPixelLoader`.
@@ -108,7 +108,7 @@ class SpectrumPromptField extends StatefulWidget {
   /// How many lines show before the text scrolls.
   final int maxLines;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a screen reader calls it; the [hintText] when null.

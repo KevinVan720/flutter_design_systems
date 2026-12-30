@@ -253,7 +253,7 @@ class _MetalPartState extends State<MetalPart> with TickerProviderStateMixin {
       );
     }
     final t = _touch;
-    Widget body = InkPaint(
+    Widget body = StreamlinePaint(
       painter: _MetalPainter(widget.paint, () => _pv, repaint),
       child: t == null || child == null
           ? child

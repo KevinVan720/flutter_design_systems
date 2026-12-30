@@ -30,7 +30,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required T value`: What it stands for.
 - `required String label`: Its words.
 - `Widget? icon`: An icon before them.
-- `String? semanticLabel`: What a screen reader says in place of `label`.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a layout

@@ -72,7 +72,7 @@ class FrostedSlider extends StatelessWidget {
   /// The value the drag, press or key step ended on: the one to keep.
   final ValueChanged<double>? onChangeEnd;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The least value.
@@ -105,9 +105,7 @@ class FrostedSlider extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `iconColor`, `textStyle` and `iconSize`.
   final FrostedStyle? style;
 
   double get _fraction => ((value - min) / (max - min)).clamp(0.0, 1.0);

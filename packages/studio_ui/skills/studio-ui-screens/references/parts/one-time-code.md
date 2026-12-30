@@ -19,11 +19,11 @@ A one-time code field takes a code of a known length, with a place for each char
 - `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
 - `ValueChanged<String>? onCompleted`: Called once every window holds a figure.
 - `String? labelText`: Names the single code entry.
-- `String? semanticLabel`: What a screen reader calls it; `labelText` when null.
-- `String? errorText`: What is wrong, under it.
+- `String? semanticLabel`: The name for a screen reader; null uses `labelText`.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label as a widget, in `labelText`'s place (the widget wins): a `Text` is printed as the label is, any other widget as given.
 - `Widget? error`: What is wrong as a widget, in `errorText`'s place (the widget wins); it marks the field invalid.
-- `bool enabled = true`: Whether it takes figures.
+- `bool enabled = true`: Whether it can be used.
 - `bool obscureText = false`: Whether its figures are hidden.
 - `bool autofocus = false`
 

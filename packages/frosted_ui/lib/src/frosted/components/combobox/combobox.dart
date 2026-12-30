@@ -75,7 +75,7 @@ class FrostedCombobox<T extends Object> extends StatefulWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The field's name, over its well.
+  /// The label above it.
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
@@ -118,7 +118,7 @@ class FrostedCombobox<T extends Object> extends StatefulWidget {
   /// An option's words.
   final String Function(T option) displayStringForOption;
 
-  /// The placeholder.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in the empty field in
@@ -126,7 +126,7 @@ class FrostedCombobox<T extends Object> extends StatefulWidget {
   final Widget? hint;
 
   /// {@template frosted.helper}
-  /// The help line under the well.
+  /// The help text under it.
   /// {@endtemplate}
   final String? helperText;
 
@@ -136,7 +136,7 @@ class FrostedCombobox<T extends Object> extends StatefulWidget {
   final Widget? helper;
 
   /// {@template frosted.error}
-  /// What is wrong, in place of the help line.
+  /// The error text under it, shown instead of [helperText].
   /// {@endtemplate}
   final String? errorText;
 
@@ -151,7 +151,7 @@ class FrostedCombobox<T extends Object> extends StatefulWidget {
   /// The text's controller, when the caller holds it.
   final TextEditingController? controller;
 
-  /// The field's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The tallest the list stands before it scrolls.
@@ -159,10 +159,6 @@ class FrostedCombobox<T extends Object> extends StatefulWidget {
 
   /// This part's style, over the theme's `components.combobox`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -448,7 +444,7 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The field's name, over its well.
+  /// The label above it.
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
@@ -486,7 +482,7 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
   /// The most values it takes.
   final int? maxTags;
 
-  /// The placeholder, while nothing is typed.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in the empty field in
@@ -509,7 +505,7 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
   /// a [Text]'s words) is what a screen reader hears.
   final Widget? error;
 
-  /// The field's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The tallest the list stands before it scrolls.
@@ -519,10 +515,7 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
   /// fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
-  /// `shadows`.
+  /// Also uses `overlay`.
   final FrostedStyle? style;
 
   @override

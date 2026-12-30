@@ -81,13 +81,12 @@ class NeumorphicTimeline extends StatelessWidget {
   /// The stops, in order.
   final List<NeumorphicTimelineStop> stops;
 
-  /// What a screen reader calls the whole.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -386,13 +385,12 @@ class NeumorphicDescriptionList extends StatelessWidget {
   /// The terms and their details, in order.
   final List<NeumorphicDescription> items;
 
-  /// What a screen reader calls the whole.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -554,9 +552,7 @@ class NeumorphicMeter extends StatelessWidget {
   /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle]. [parts] have colours of their
   /// own.
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `edge`, `side`, `padding` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1153,10 +1149,6 @@ class NeumorphicStatusView extends StatelessWidget {
   final VoidCallback? onAction;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.stateViewStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

@@ -8,7 +8,7 @@ A name and a line of help round a control that has none of its own.
 
 - `required String labelText`: The field's name, in the small capitals over it.
 - `TextEditingController? controller`: The text typed; the field makes its own when none is given, and never disposes one it was given.
-- `String? hintText`: The text shown while it is empty.
+- `String? hintText`: Shown while it is empty.
 - `String? prefix`: Text in the serif before the typed ones (`$`).
 - `Widget? note`: A line under the field.
 - `ValueChanged<String>? onChanged`: Called with the text as they are typed.

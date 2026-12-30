@@ -66,7 +66,7 @@ class CarbonField extends StatelessWidget {
   /// words.
   final Widget? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under it, in place of [helperText].
@@ -241,19 +241,19 @@ class CarbonTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// The text in an empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// How the text could go on, whole, from its first letter: while the caret is
@@ -266,20 +266,20 @@ class CarbonTextField extends StatefulWidget {
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under the field.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, under it, in place of [errorText]; given, the field is
   /// wrong.
   final Widget? error;
 
-  /// The field's name for a screen reader, when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// A glyph at the field's start (a search field's).
@@ -323,13 +323,13 @@ class CarbonTextField extends StatefulWidget {
   /// Rules for what may be entered.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether the field is on.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the text can be read and selected but not changed.
   final bool readOnly;
 
-  /// Whether the field takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The most lines the field grows to; null for no limit.
@@ -353,11 +353,6 @@ class CarbonTextField extends StatefulWidget {
   /// [RawStyle.iconSize]), the space round the text ([RawStyle.padding]),
   /// its size ([RawStyle.minimumSize] its height), its cursor, the spring
   /// its line moves on and the layers under and over it.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override

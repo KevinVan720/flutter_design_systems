@@ -340,10 +340,6 @@ class NeumorphicDialog extends StatelessWidget {
   });
 
   /// Surface, outline and spacing before the component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The primary heading.
@@ -714,10 +710,6 @@ class NeumorphicBottomSheet extends StatelessWidget {
   }) : assert(child == null || slivers == null);
 
   /// Surface, outline and spacing before the component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The primary heading.
@@ -946,7 +938,7 @@ class NeumorphicMenuItem<T> {
   /// The glyph displayed with the content.
   final Widget? icon;
 
-  /// Whether the control accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether this item is selected.
@@ -979,10 +971,6 @@ class NeumorphicMenu<T> extends StatefulWidget {
   }) : assert((width ?? 1) > 0);
 
   /// Surface, outline and spacing before the component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// Where the field it opens from (a select) starts its value: its options' text starts there too, and the chosen
@@ -998,10 +986,10 @@ class NeumorphicMenu<T> extends StatefulWidget {
   /// The preferred width in logical pixels.
   final double? width;
 
-  /// The text identifying this item or control.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether to request focus when first attached.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
   @override
   State<NeumorphicMenu<T>> createState() => _NeumorphicMenuState<T>();
@@ -1802,10 +1790,6 @@ class NeumorphicTooltipSurface extends StatelessWidget {
   });
 
   /// Surface, outline and spacing before the component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The explanatory message.
@@ -1989,10 +1973,6 @@ class NeumorphicTooltip extends StatelessWidget {
   });
 
   /// State-resolved surface styling passed to the raised tooltip.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The explanatory message.
@@ -2150,10 +2130,6 @@ class NeumorphicSnackBar extends StatelessWidget {
   final bool live;
 
   /// Surface, outline and spacing before the component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The explanatory message.

@@ -90,7 +90,7 @@ class LacquerMenu extends StatelessWidget {
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it lines up with the key's end rather than its start.
@@ -105,9 +105,7 @@ class LacquerMenu extends StatelessWidget {
   /// Also `iconSize` its glyphs; `depth` its shadow (1 the design, 0 none); and
   /// `fixedSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconColor`, `depth` and `shadows`.
   final LacquerStyle? style;
 
   @override
@@ -319,7 +317,7 @@ class LacquerContextMenu extends StatelessWidget {
   /// What it is the menu of.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader calls the region the menu opens over, for a
@@ -338,9 +336,7 @@ class LacquerContextMenu extends StatelessWidget {
   /// Also `iconSize` its glyphs; `depth` its shadow (1 the design, 0 none); and
   /// `fixedSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconColor`, `depth` and `shadows`.
   final LacquerStyle? style;
 
   @override
@@ -497,7 +493,7 @@ class LacquerPopover extends StatelessWidget {
   /// Its width.
   final double width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it lines up with the key's end rather than its start: for a key at
@@ -511,9 +507,7 @@ class LacquerPopover extends StatelessWidget {
   /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`. Also uses `depth` and `shadows`.
   final LacquerStyle? style;
 
   @override
@@ -588,7 +582,7 @@ class LacquerHoverCard extends StatelessWidget {
   /// Its width.
   final double width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.hoverCardStyle], as
@@ -597,9 +591,7 @@ class LacquerHoverCard extends StatelessWidget {
   /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`. Also uses `depth` and `shadows`.
   final LacquerStyle? style;
 
   @override
@@ -681,9 +673,7 @@ class LacquerTooltip extends StatelessWidget {
   /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`. Also uses `depth` and `shadows`.
   final LacquerStyle? style;
 
   @override

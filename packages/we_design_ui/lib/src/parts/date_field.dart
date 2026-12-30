@@ -56,19 +56,19 @@ class WeDateField extends StatelessWidget {
   /// null turns the field off.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it takes.
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// The last day it takes.
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
   /// Its name, before what is in it.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -179,10 +179,10 @@ class WeTimeField extends StatelessWidget {
   /// Its name, before what is in it.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.

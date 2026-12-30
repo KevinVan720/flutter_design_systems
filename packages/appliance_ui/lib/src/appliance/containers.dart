@@ -124,10 +124,6 @@ class ApplianceDisclosure extends StatefulWidget {
   final int? headingLevel;
 
   /// The row's style, over [ApplianceThemeData.listTileStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -323,8 +319,7 @@ class ApplianceAccordion<T> extends StatelessWidget {
   /// The plate's style, over [ApplianceThemeData.panelStyle], as
   /// [ApplianceListGroup] reads it.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ApplianceStyle? style;
 
   @override
@@ -462,7 +457,7 @@ class ApplianceTable extends StatelessWidget {
   /// `shape`, `borderRadius` and `corners` don't apply: a table has no surface,
   /// only rules between its rows.
   ///
-  /// Reads only `side`, `padding` and `textStyle`.
+  /// Uses only `side`, `padding` and `textStyle`.
   final ApplianceStyle? style;
 
   @override
@@ -629,9 +624,6 @@ class ApplianceDataTable<R> extends StatelessWidget {
   ///
   /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: its rows take
   /// their cells' height and its columns share its width.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   static const double _box = 48;
@@ -900,7 +892,7 @@ class ApplianceScrollArea extends StatefulWidget {
   /// Which way it scrolls.
   final Axis axis;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.scrollAreaStyle]: the thumb's
@@ -909,8 +901,7 @@ class ApplianceScrollArea extends StatefulWidget {
   /// `padding`, `textStyle` and `iconSize` don't apply: it draws only its bar
   /// beside what it scrolls.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `depth` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1077,8 +1068,7 @@ class ApplianceSplitView extends StatelessWidget {
   /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: its panes share
   /// the space it is given.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `depth` and `shadows`.
+  /// Doesn't use `padding` and `textStyle`.
   final ApplianceStyle? style;
 
   @override
@@ -1210,7 +1200,7 @@ class ApplianceCarousel extends StatelessWidget {
   /// Called with the slide turned to.
   final ValueChanged<int>? onPageChanged;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.displayStyle]: fill (the window),
@@ -1219,9 +1209,7 @@ class ApplianceCarousel extends StatelessWidget {
   ///
   /// `textStyle` and `iconSize` don't apply: its slides are the app's own.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground`.
   final ApplianceStyle? style;
 
   @override
@@ -1432,10 +1420,6 @@ class ApplianceReorderableList<T extends Object> extends StatelessWidget {
   /// Its style, over [ApplianceThemeData.reorderableListStyle]: a row's
   /// `fill`, `foreground` (its title), `edge` (the rule between rows),
   /// `padding` and `textStyle`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -1583,8 +1567,7 @@ class ApplianceSwipeActions extends StatelessWidget {
   /// `fill`, `foreground` and `textStyle`, by its states (a destructive
   /// key keeps its danger plastic).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1680,8 +1663,7 @@ class ApplianceRefresh extends StatelessWidget {
   /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: it takes the
   /// size of the list it holds.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `depth` and `shadows`.
+  /// Doesn't use `padding` and `textStyle`.
   final ApplianceStyle? style;
 
   @override
@@ -1772,15 +1754,13 @@ class ApplianceTree<T extends Object> extends StatelessWidget {
   /// Opens a node (Enter, a press).
   final ValueChanged<T>? onActivate;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.treeStyle] and then
   /// [ApplianceThemeData.tableStyle]: foreground.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `fill`.
   final ApplianceStyle? style;
 
   @override
@@ -1963,8 +1943,7 @@ class ApplianceTimeline extends StatelessWidget {
   ///
   /// `depth` and `shadows` don't apply: its rings are printed on the panel.
   ///
-  /// Reads only `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `foreground` and `edge`.
   final ApplianceStyle? style;
 
   @override

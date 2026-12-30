@@ -67,7 +67,7 @@ class GlassWorkMark extends StatelessWidget {
   /// What a screen reader hears; the state in words when null, and nothing when empty, for a mark beside words that say it.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

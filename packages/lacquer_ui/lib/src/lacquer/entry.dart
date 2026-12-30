@@ -72,19 +72,19 @@ class LacquerTextArea extends StatelessWidget {
     this.style,
   }) : assert(minLines > 0);
 
-  /// Its text; the area makes its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Text shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under it; the seal stands at its end.
@@ -99,7 +99,7 @@ class LacquerTextArea extends StatelessWidget {
   /// In a `RawForm`: called with its text when the form saves.
   final FormFieldSetter<String>? onSaved;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its text can be read and copied but not changed.
@@ -119,10 +119,6 @@ class LacquerTextArea extends StatelessWidget {
   ///
   /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
   /// or `maximumSize` its size.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -179,7 +175,7 @@ class LacquerSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// Its text; the field makes its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -194,7 +190,7 @@ class LacquerSearchField extends StatefulWidget {
   /// Called on the keyboard's search key.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro design.autofocus}
@@ -207,10 +203,6 @@ class LacquerSearchField extends StatefulWidget {
   ///
   /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
   /// or `maximumSize` its size.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -287,22 +279,22 @@ class LacquerPasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// Its text; the field makes its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Text shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// Called as the password changes.
@@ -317,7 +309,7 @@ class LacquerPasswordField extends StatefulWidget {
   /// In a `RawForm`: called with the password when the form saves.
   final FormFieldSetter<String>? onSaved;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// What autofill may offer: a password by default; give
@@ -331,10 +323,6 @@ class LacquerPasswordField extends StatefulWidget {
   ///
   /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
   /// or `maximumSize` its size.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -414,22 +402,22 @@ class LacquerInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// Its text; the field makes its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Text shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// Text at the well's start, behind a hairline (https://).
@@ -470,17 +458,13 @@ class LacquerInputGroup extends StatefulWidget {
   /// In a `RawForm`: called with its text when the form saves.
   final FormFieldSetter<String>? onSaved;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Overrides, over [LacquerThemeData.textFieldStyle].
   ///
   /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
   /// or `maximumSize` its size.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -637,7 +621,7 @@ class LacquerOtpField extends StatelessWidget {
   /// Called with the whole code once every well is filled.
   final ValueChanged<String>? onCompleted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the code was wrong: the seal stands after the last well.
@@ -660,8 +644,7 @@ class LacquerOtpField extends StatelessWidget {
   /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -818,7 +801,7 @@ class LacquerNumberField extends StatelessWidget {
   /// The well's width between the plates.
   final double width;
 
-  /// Its text, when the caller reads or sets them.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -827,7 +810,7 @@ class LacquerNumberField extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its name to a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the well,
@@ -835,10 +818,6 @@ class LacquerNumberField extends StatelessWidget {
   ///
   /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   /// What is wrong, under the field after the seal glyph, as a [LacquerField]
@@ -1129,38 +1108,34 @@ class LacquerCombobox<T extends Object> extends StatefulWidget {
   /// How long the typing rests before [search] runs; null runs it at once.
   final Duration? debounceDuration;
 
-  /// Its text, when the caller reads or sets them.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Text shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its name to a screen reader; null: [labelText].
+  /// The name for a screen reader; null uses [labelText].
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.textFieldStyle].
   ///
   /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
   /// or `maximumSize` its size.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -1305,22 +1280,22 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
   /// Text shown while it holds no tag.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its name to a screen reader; null: [labelText].
+  /// The name for a screen reader; null uses [labelText].
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the well.
@@ -1328,9 +1303,7 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
   /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Also uses `iconColor`.
   final LacquerStyle? style;
 
   @override
@@ -1676,7 +1649,7 @@ class LacquerFileDrop extends StatelessWidget {
   /// the files show no key.
   final ValueChanged<int>? onRemove;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
   /// What it takes (kinds, sizes), inside the well.
@@ -1686,10 +1659,10 @@ class LacquerFileDrop extends StatelessWidget {
   /// app's own, as a button's are.
   final Widget chooseLabel;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// The glyph in the well: the theme's upload glyph when null.
@@ -1707,8 +1680,8 @@ class LacquerFileDrop extends StatelessWidget {
   /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `side`, `shape`, `borderRadius` and `corners`. Also uses
+  /// `iconColor` and `edge`.
   final LacquerStyle? style;
 
   @override

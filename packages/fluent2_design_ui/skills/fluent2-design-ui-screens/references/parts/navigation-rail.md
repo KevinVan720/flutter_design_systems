@@ -19,7 +19,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
 - `Widget? header`: What stands over the destinations.
 - `Widget? footer`: What stands at the rail's foot.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

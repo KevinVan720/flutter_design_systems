@@ -174,13 +174,9 @@ class NeumorphicPanel extends StatelessWidget {
   final EdgeInsets padding;
 
   /// The surface's own style, before the menu theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it holds a menu's rows: whichever moved last, the keys or the pointer, has the one lit
@@ -311,8 +307,7 @@ class NeumorphicPanelRow extends StatelessWidget {
 
   /// The menu's own style for the row's states.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius` and `corners`.
   final NeumorphicStyle? style;
 
   @override

@@ -17,7 +17,7 @@ A date range picker takes a first and a last day.
 - `required ValueChanged<RawDateRange?>? onChanged`: Called when the range changes; null disables the field.
 - `required DateTime firstDate`: Earliest selectable date.
 - `required DateTime lastDate`: Latest selectable date.
-- `DateTime? currentDate`: The day marked as today; the device's when null.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 - `String? labelText`: Optional label above the field.
 - `String? hintText`: Placeholder text when `value` is null.

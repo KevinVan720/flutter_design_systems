@@ -198,7 +198,7 @@ class Fluent2App extends StatefulWidget {
   /// The theme in dark mode; null is Fluent 2's own ([Fluent2ThemeData.lapis]).
   final Fluent2ThemeData? dark;
 
-  /// Pins the appearance; null follows the platform's.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The platform whose behaviour the app follows, as [Fluent2Host.platform];

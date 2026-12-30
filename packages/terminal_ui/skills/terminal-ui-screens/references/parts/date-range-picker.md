@@ -19,12 +19,12 @@ A date range picker takes a first and a last day.
 - `required DateTime lastDate`: Last available day.
 - `String? labelText`: What the range is.
 - `String? hintText`: The dim text while none is chosen.
-- `String? helperText`: Help under the frame.
-- `String? errorText`: What is wrong, in place of the help.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `Widget? label`: The label as a widget, in place of `labelText`'s text (see `TermTextField.label`).
 - `Widget? helper`: The help as a widget, in place of `helperText`.
 - `Widget? error`: The error as a widget, in place of `errorText`: the field is in error while it is given.
-- `DateTime? currentDate`: Today; null: the clock's.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 
 ## Book a date range

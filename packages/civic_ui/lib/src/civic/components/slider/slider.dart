@@ -87,7 +87,7 @@ class CivicSlider extends StatefulWidget {
   /// What it sets; a screen reader hears it.
   final String? labelText;
 
-  /// How to use it.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix; null while the value is fine.
@@ -119,9 +119,7 @@ class CivicSlider extends StatefulWidget {
 
   /// Overrides for the thumb's look.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground`, `padding` and `iconSize`. Also uses `depth`.
   final CivicStyle? style;
 
   /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
@@ -464,7 +462,7 @@ class CivicRangeSlider extends StatelessWidget {
   /// What it sets.
   final String? labelText;
 
-  /// How to use it.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix; null while the range is fine.
@@ -499,9 +497,7 @@ class CivicRangeSlider extends StatelessWidget {
 
   /// Overrides for the thumbs' look.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground`, `padding` and `iconSize`. Also uses `depth`.
   final CivicStyle? style;
 
   @override

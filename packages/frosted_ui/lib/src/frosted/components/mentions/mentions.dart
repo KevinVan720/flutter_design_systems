@@ -53,10 +53,7 @@ class FrostedMentions extends StatelessWidget {
   /// fill, edge or side, outline, shadows, depth and space, its text and
   /// glyphs ([FrostedStyled.isSurface]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
-  /// `shadows`.
+  /// Also uses `overlay`.
   final FrostedStyle? style;
 
   @override

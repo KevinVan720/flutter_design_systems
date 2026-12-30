@@ -101,7 +101,7 @@ class FieldFrame extends StatelessWidget {
   /// red jewel.
   final String? errorText;
 
-  /// Whether the field takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The control's focus: a tap on the label requests it.
@@ -115,7 +115,7 @@ class FieldFrame extends StatelessWidget {
   /// fieldset): its legend names the group, and the group keeps its width.
   final bool group;
 
-  /// What a screen reader calls the control; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// The label, engraved: ui_core's own (a screen reader skips it, a tap on
@@ -322,10 +322,10 @@ class StreamlineTextField extends StatelessWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The words above the window.
@@ -334,13 +334,13 @@ class StreamlineTextField extends StatelessWidget {
   /// Printed on the dial while the field is empty.
   final String? hintText;
 
-  /// Help below the window.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below the window, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its text can be selected but not changed.
@@ -349,7 +349,7 @@ class StreamlineTextField extends StatelessWidget {
   /// Whether its text is hidden, for passwords.
   final bool obscureText;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard to show.

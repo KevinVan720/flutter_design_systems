@@ -24,14 +24,14 @@ A multi-select is a field that holds several answers from a list.
 - `T? Function(String)? onCreate`: Makes a value of typed text; null takes only `options`.
 - `String? labelText`: Names the collection of selected tags.
 - `String? hintText`: What it says while it holds nothing.
-- `String? helperText`: A note under it.
-- `String? errorText`: What is wrong, under it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label as a widget, in `labelText`'s place (the widget wins): a `Text` is printed as the label is, any other widget as given.
 - `Widget? hint`: The hint as a widget, in `hintText`'s place (the widget wins).
 - `Widget? helper`: The note under it as a widget, in `helperText`'s place (the widget wins).
 - `Widget? error`: What is wrong as a widget, in `errorText`'s place (the widget wins); it marks the field invalid.
 - `int? maxTags`: The most values it takes.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool Function(T)? isOptionEnabled`: Whether `option` may be taken.
 - `String? removeLabel`: A plate's cross's name, before the plate's text ("Remove Interviews"); when null, the localized `RawWidgetsLocalizations.tagInputDeleteLabel` ("Remove").
 

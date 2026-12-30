@@ -79,7 +79,7 @@ class TermHost extends StatelessWidget {
   /// [TermThemeData.defaultPalette].
   final RawNamedPalette? palette;
 
-  /// Pins the appearance; null follows the platform.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The app.

@@ -79,7 +79,7 @@ class ExpressiveHost extends StatefulWidget {
   /// at high contrast when [darkTheme] is null too.
   final ExpressiveThemeData? highContrastDarkTheme;
 
-  /// The brightness to wear; null follows the platform's.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The platform Expressive's parts and ui_core's follow below the host — a

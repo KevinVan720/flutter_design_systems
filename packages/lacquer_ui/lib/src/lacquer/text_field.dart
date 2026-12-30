@@ -55,7 +55,7 @@ class LacquerFieldLabel extends StatelessWidget {
   ///
   /// Also `padding` the space inside it.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final LacquerStyle? style;
 
   @override
@@ -130,10 +130,10 @@ class LacquerField extends StatelessWidget {
   /// What the control is.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// The label, any widget, in place of [labelText]; a screen reader hears
@@ -146,10 +146,10 @@ class LacquerField extends StatelessWidget {
   /// What is wrong under it, any widget, in place of [errorText].
   final Widget? error;
 
-  /// Whether an answer is required.
+  /// Whether it has to be filled in.
   final bool required;
 
-  /// Whether the control takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The control's focus node, so a tap on the label focuses it.
@@ -164,8 +164,8 @@ class LacquerField extends StatelessWidget {
   /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `iconColor`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `fill`, `side`, `shape`, `borderRadius` and `corners`. Also
+  /// uses `iconColor`.
   final LacquerStyle? style;
 
   @override
@@ -318,7 +318,7 @@ class LacquerWell extends StatelessWidget {
   /// Whether to set the seal at its end.
   final bool error;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Its fill, over the look's sunk lacquer.
@@ -547,19 +547,19 @@ class LacquerTextField extends StatefulWidget {
     this.style,
   });
 
-  /// Its text; the field makes its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Text shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under it; the seal stands at its end.
@@ -579,10 +579,10 @@ class LacquerTextField extends StatefulWidget {
   /// stands at its end.
   final Widget? error;
 
-  /// Its name to a screen reader, when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its text can be read and copied but not changed.
@@ -653,10 +653,6 @@ class LacquerTextField extends StatefulWidget {
   ///
   /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
   /// or `maximumSize` its size.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -828,13 +824,13 @@ class LacquerSelect<T> extends StatefulWidget {
   /// The select's name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// The text shown while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// The label, any widget, in place of [labelText]; a screen reader hears
@@ -861,8 +857,7 @@ class LacquerSelect<T> extends StatefulWidget {
   /// Also `padding` the space inside it; `textStyle` over its text; `iconSize`
   /// its glyphs; and `fixedSize` or `maximumSize` its size.
   ///
-  /// Reads only `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `fill` and `foreground`.
   final LacquerStyle? style;
 
   @override
@@ -1167,8 +1162,8 @@ class LacquerMenuPanel extends StatelessWidget {
   /// Also `padding` the space inside it; `depth` its shadow (1 the design, 0
   /// none); and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `textStyle` and `iconSize`. Also uses `depth`
+  /// and `shadows`.
   final LacquerStyle? style;
 
   /// Whether it is a menu's panel (false: a popover's or a hover card's).
@@ -1243,9 +1238,7 @@ class LacquerMenuRow extends StatelessWidget {
   /// concentric; `side` its border; `iconSize` its glyphs; and `fixedSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `iconColor`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Doesn't use `fill`. Also uses `iconColor`.
   final LacquerStyle? style;
 
   @override

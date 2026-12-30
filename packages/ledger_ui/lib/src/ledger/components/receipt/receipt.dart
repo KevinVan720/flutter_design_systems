@@ -34,9 +34,7 @@ class LedgerSlip extends StatelessWidget {
 
   /// The slip's look, over `components.slip`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `textStyle` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -124,7 +122,7 @@ class LedgerSlipBand extends StatelessWidget {
   /// `side` doesn't apply: the band is a strip of the guilloche with no edge of
   /// its own.
   ///
-  /// Reads only `fill`, `shape`, `borderRadius`, `corners`, `minimumSize`,
+  /// Uses only `fill`, `shape`, `borderRadius`, `corners`, `minimumSize`,
   /// `maximumSize` and `fixedSize`.
   final LedgerStyle? style;
 
@@ -179,7 +177,7 @@ class LedgerStub extends StatelessWidget {
 
   /// Its look, over `components.stub`.
   ///
-  /// Reads only `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LedgerStyle? style;
 
   @override
@@ -282,7 +280,7 @@ class LedgerSlipHead extends StatelessWidget {
 
   /// Its look, over `components.receipt`.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -394,9 +392,7 @@ class LedgerReceipt extends StatelessWidget {
 
   /// Its look, over `components.receipt`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override

@@ -26,6 +26,9 @@ import 'fonts.dart';
 /// follow the corners a cut border has, and stand at the box's corners on
 /// any other shape.
 ///
+/// A component uses `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+/// `maximumSize`, `fixedSize` and `textStyle`. Where it uses others, its `style` says so.
+///
 /// ```dart
 /// CyberdeckStyle(corners: const WidgetStatePropertyAll(RawCorners(bottomStart: RawCorner.none, bottomEnd: RawCorner.none)))
 /// ```

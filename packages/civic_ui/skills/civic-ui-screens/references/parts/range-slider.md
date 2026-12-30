@@ -20,7 +20,7 @@ A range slider sets a lowest and a highest value on one track.
 - `int? divisions`: How many steps the track has.
 - `double minGap = 0`: The least distance between the ends.
 - `String? labelText`: Asks for the range.
-- `String? helperText`: How to use it.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What to fix; null while the range is fine.
 - `bool isQuestion = false`: Whether the label is a question of its own on a page that asks a few (How much do you read a week?): it stands at a fieldset's legend size, as a question's does; else in the body's weight, as every field's label.
 - `String Function(double)? valueLabel`: Says a value as text, at each end and to a screen reader.

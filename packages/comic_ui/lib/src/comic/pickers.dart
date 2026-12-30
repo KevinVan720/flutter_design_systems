@@ -74,10 +74,10 @@ class ComicDatePicker extends StatefulWidget {
   /// the same with its own error.
   final String? errorText;
 
-  /// Earliest allowed date, inclusive.
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// Latest allowed date, inclusive.
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
   /// Overrides the device's current date.
@@ -100,9 +100,7 @@ class ComicDatePicker extends StatefulWidget {
 
   /// Appearance above the picker component theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ComicStyle? style;
 
   /// A day's cell, wide and tall, above the smallest tap target. Every month Comic draws ([ComicCalendar], the range picker)
@@ -768,9 +766,7 @@ class ComicTimePicker extends StatelessWidget {
 
   /// Appearance above the picker component theme.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlay`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   @override
@@ -987,9 +983,7 @@ class ComicDateField extends StatefulWidget {
 
   /// Per-state field appearance.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlay`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The day shown; null: none yet, and [hintText] stands in the box.
@@ -1004,7 +998,7 @@ class ComicDateField extends StatefulWidget {
   /// What the box says while [value] is null. Null: the localized "Choose a date".
   final String? hintText;
 
-  /// Supporting text under the box; an error takes its place.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, in the danger tone under the box, its border in the danger tone too. With a [validator], the form's
@@ -1017,10 +1011,10 @@ class ComicDateField extends StatefulWidget {
   /// Whether it must be filled: a mark beside the label, and said aloud.
   final bool required;
 
-  /// The first day the calendar offers; null: no limit.
+  /// The first day that can be chosen; null sets no limit.
   final DateTime? firstDate;
 
-  /// The last day the calendar offers; null: no limit.
+  /// The last day that can be chosen; null sets no limit.
   final DateTime? lastDate;
 
   /// Checks [value] in the form above, as a text field's validator does; it is given the day shown, or null.

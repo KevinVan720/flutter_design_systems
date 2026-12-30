@@ -77,7 +77,7 @@ class StreamlineTable extends StatelessWidget {
   /// The rows, a widget for each column, usually a [Text].
   final List<List<Widget>> rows;
 
-  /// What a screen reader calls the table.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.tableStyle]: `backgroundColor` (its
@@ -133,7 +133,7 @@ class StreamlineTable extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            InkPaint(
+            StreamlinePaint(
               painter: _HeadSeat(m),
               child: row(widths, head: true, [
                 for (final c in columns)
@@ -154,7 +154,7 @@ class StreamlineTable extends StatelessWidget {
               ]),
             ),
             for (final (i, cells) in rows.indexed)
-              InkPaint(
+              StreamlinePaint(
                 painter: i == 0 ? null : _RowRule(m),
                 child: row(widths, [
                   for (final (j, cell) in cells.indexed)
@@ -337,7 +337,7 @@ class StreamlineDataTable<R> extends StatelessWidget {
         way: Rolling.open,
         child: Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 8),
-          child: InkPaint(
+          child: StreamlinePaint(
             painter: _Drawer(m),
             child: Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
@@ -360,7 +360,7 @@ class StreamlineDataTable<R> extends StatelessWidget {
       ),
       headerRowBuilder: (context, cells) => Padding(
         padding: const EdgeInsets.only(bottom: 3),
-        child: InkPaint(
+        child: StreamlinePaint(
           painter: _HeadSeat(m),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),
@@ -679,7 +679,7 @@ class _SlidesUnderState extends State<_SlidesUnder> {
         onNotification: (n) => _moved(n.metrics),
         child: NotificationListener<ScrollNotification>(
           onNotification: (n) => _moved(n.metrics),
-          child: InkPaint(
+          child: StreamlinePaint(
             foregroundPainter: _EdgeShade(
               _hidden,
               night: Metal.of(context).night,
@@ -956,7 +956,7 @@ class _LedgerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    return InkPaint(
+    return StreamlinePaint(
       painter: first ? null : _RowRule(m),
       child: Padding(
         padding: const EdgeInsets.only(top: 2),

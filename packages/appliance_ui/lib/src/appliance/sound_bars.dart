@@ -72,8 +72,8 @@ class ApplianceSoundBars extends StatelessWidget {
   /// needle, `edge` the ones still to come, `iconColor` the newest column of a
   /// recording.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
-  /// `corners`, `depth`, `shadows` and `iconColor`.
+  /// Doesn't use `side`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`. Also uses `iconColor`.
   final ApplianceStyle? style;
 
   @override

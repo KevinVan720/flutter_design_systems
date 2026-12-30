@@ -23,9 +23,9 @@ A button runs an action on the current screen.
 - `SpectrumSize size = SpectrumSize.m`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
 - `SpectrumStaticColor? staticColor`: Its colour on a picture or a coloured ground.
 - `bool pending = false`: Whether the action is still running. A ring takes the place of the words after a second, and presses are ignored.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `String? semanticLabel`: What a screen reader says in place of the words.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 `SpectrumButton.icon(…)`: A round button that holds one icon. Without `child`.

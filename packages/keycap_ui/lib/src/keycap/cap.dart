@@ -685,13 +685,36 @@ double keycapSocketReach(BuildContext context) {
       : 0;
 }
 
-// Fills what the canvas is clipped to with [color], but for [hole]. As one outline with a hole in it the web's engine
-// would draw a picture as large as the card for it, in every frame; a round box within a plain one costs none.
-void _fillAround(Canvas canvas, RRect hole, Color color) => canvas.drawDRRect(
-  RRect.fromRectAndRadius(hole.outerRect.inflate(24), Radius.zero),
-  hole,
-  Paint()..color = color,
-);
+// Fills [box] with [color] but for itself moved by [by]. The canvas is clipped to it, or, of a [shape], needs no clip.
+// As one outline with a hole in it the web's engine would draw a picture as large as the card for it, in every frame, and
+// another for a clip that is no round box; a round box within a plain one costs none.
+void _fillAround(
+  Canvas canvas,
+  RRect box,
+  Offset by,
+  Color color, {
+  required OutlinedBorder? shape,
+  required TextDirection direction,
+}) {
+  if (shape != null) {
+    return paintInnerShadow(
+      canvas,
+      box,
+      color: color,
+      sigma: 0,
+      offset: by,
+      shape: shape,
+      textDirection: direction,
+      clip: true,
+    );
+  }
+  final hole = box.shift(by);
+  canvas.drawDRRect(
+    RRect.fromRectAndRadius(hole.outerRect.inflate(24), Radius.zero),
+    hole,
+    Paint()..color = color,
+  );
+}
 
 class _CapPainter extends CustomPainter {
   _CapPainter(this.face, this.walls, this.direction, {this.seat});
@@ -742,7 +765,13 @@ class _CapPainter extends CustomPainter {
 
   void _draw(Canvas canvas, RRect box, Paint paint) => face.shape == null
       ? canvas.drawRRect(box, paint)
-      : canvas.drawPath(_outline(box), paint);
+      : paintShape(
+          canvas,
+          face.shape!,
+          box.outerRect,
+          paint,
+          textDirection: direction,
+        );
 
   // The same in [color] with a soft edge.
   void _soft(Canvas canvas, RRect box, Color color, double sigma) =>
@@ -795,29 +824,23 @@ class _CapPainter extends CustomPainter {
       );
       draw(cut, Paint()..color = seat.floor);
       canvas.save();
-      if (shape == null) {
-        canvas.clipRRect(cut);
-      } else {
-        canvas.clipPath(outline(cut));
-      }
-      final back = cut.shift(Offset(0, seat.depth));
-      final front = cut.shift(Offset(0, -_lipOf(seat.depth)));
-      if (shape == null) {
-        _fillAround(canvas, back, seat.shade);
-        _fillAround(canvas, front, seat.lip);
-      } else {
-        final band = Path()
-          ..fillType = PathFillType.evenOdd
-          ..addPath(outline(cut), Offset.zero)
-          ..addPath(outline(back), Offset.zero);
-        final lip = Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(cut.outerRect.inflate(12))
-          ..addPath(outline(front), Offset.zero);
-        canvas
-          ..drawPath(band, Paint()..color = seat.shade)
-          ..drawPath(lip, Paint()..color = seat.lip);
-      }
+      if (shape == null) canvas.clipRRect(cut);
+      _fillAround(
+        canvas,
+        cut,
+        Offset(0, seat.depth),
+        seat.shade,
+        shape: shape,
+        direction: direction,
+      );
+      _fillAround(
+        canvas,
+        cut,
+        Offset(0, -_lipOf(seat.depth)),
+        seat.lip,
+        shape: shape,
+        direction: direction,
+      );
       canvas.restore();
       draw(
         cut.deflate(0.5),
@@ -970,14 +993,27 @@ class _CapPainter extends CustomPainter {
 
     // The skirt: the side walls, the back catching the light and the deep
     // front, meeting at the corners along the diagonals as moulded walls do.
+    // A browser clips to four straight sides or a round box as it draws, and to
+    // another shape by a mask it paints in script, again in every frame: of a
+    // shape, the foot is drawn within each wall.
+    void wall(Path side, Paint paint) {
+      if (shape == null) return canvas.drawPath(side, paint);
+      canvas
+        ..save()
+        ..clipPath(side);
+      draw(foot, paint);
+      canvas.restore();
+    }
+
     canvas.save();
     if (shape == null) {
-      canvas.clipRRect(foot);
+      canvas
+        ..clipRRect(foot)
+        ..drawRect(foot.outerRect, Paint()..color = f.wall);
     } else {
-      canvas.clipPath(outline(foot));
+      draw(foot, Paint()..color = f.wall);
     }
-    canvas.drawRect(foot.outerRect, Paint()..color = f.wall);
-    canvas.drawPath(
+    wall(
       Path()
         ..moveTo(0, dy)
         ..lineTo(size.width, dy)
@@ -986,7 +1022,7 @@ class _CapPainter extends CustomPainter {
         ..close(),
       Paint()..color = f._backWall,
     );
-    canvas.drawPath(
+    wall(
       Path()
         ..moveTo(faceRect.left, faceRect.bottom)
         ..lineTo(faceRect.right, faceRect.bottom)
@@ -1076,30 +1112,19 @@ class _CapPainter extends CustomPainter {
     }
     // The finish: a gloss across the top of the face, a matte grain.
     final finish = f.finish;
-    if ((finish.sheen > 0 || finish.grain > 0) && f.top.a > 0 && f.sculpt > 0) {
-      canvas.save();
-      if (shape == null) {
-        canvas.clipRRect(top);
-      } else {
-        canvas.clipPath(outline(top));
-      }
+    if (f.top.a > 0 && f.sculpt > 0) {
       if (finish.sheen > 0) {
-        final shine = const Color(0xFFFFFFFF);
-        canvas.drawRect(
-          faceRect,
+        final shine = const Color(0xFFFFFFFF)
+            .withValues(alpha: finish.sheen * f.top.a * f.sculpt);
+        draw(
+          top,
           Paint()
             ..shader = LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                shine.withValues(
-                  alpha:
-                      (dark ? 0.22 : 0.42) * finish.sheen * f.top.a * f.sculpt,
-                ),
-                shine.withValues(
-                  alpha:
-                      (dark ? 0.06 : 0.12) * finish.sheen * f.top.a * f.sculpt,
-                ),
+                shine.withValues(alpha: shine.a * (dark ? 0.22 : 0.42)),
+                shine.withValues(alpha: shine.a * (dark ? 0.06 : 0.12)),
                 shine.withValues(alpha: 0),
               ],
               stops: const [0, 0.4, 0.62],
@@ -1107,9 +1132,15 @@ class _CapPainter extends CustomPainter {
         );
       }
       if (finish.grain > 0) {
-        _grain(canvas, faceRect, finish.grain * f.top.a * f.sculpt, dark);
+        canvas
+          ..save()
+          ..translate(faceRect.left, faceRect.top);
+        draw(
+          top.shift(-faceRect.topLeft),
+          _grain(math.min(1, finish.grain * f.top.a * f.sculpt), dark),
+        );
+        canvas.restore();
       }
-      canvas.restore();
     }
     // The rim where the face turns down into the walls.
     draw(
@@ -1161,9 +1192,18 @@ class _CapPainter extends CustomPainter {
         stops: const [0, 0.55, 1],
       ).createShader(faceRect);
 
-  // A fine matte grain over [rect]: specks a shade darker and a shade
-  // lighter, the same specks every frame.
-  static void _grain(Canvas canvas, Rect rect, double amount, bool dark) {
+  // A fine matte grain: specks a shade darker and a shade lighter, the same specks
+  // on every cap and in every frame.
+  static Paint _grain(double amount, bool dark) => Paint()
+    ..color = Color.from(alpha: amount, red: 0, green: 0, blue: 0)
+    ..shader = tileShader(
+      (_CapPainter, dark),
+      size: const Size(128, 64),
+      filterQuality: FilterQuality.none,
+      draw: (canvas) => _specks(canvas, const Size(128, 64), dark),
+    );
+
+  static void _specks(Canvas canvas, Size size, bool dark) {
     final shade = <Offset>[];
     final light = <Offset>[];
     var seed = 0x2545F491;
@@ -1174,8 +1214,8 @@ class _CapPainter extends CustomPainter {
       return seed;
     }
 
-    for (var y = rect.top; y < rect.bottom; y += 2) {
-      for (var x = rect.left; x < rect.right; x += 2) {
+    for (var y = 0.0; y < size.height; y += 2) {
+      for (var x = 0.0; x < size.width; x += 2) {
         final n = next();
         final at = Offset(
           x + (n & 0xFF) / 255 * 2,
@@ -1195,16 +1235,14 @@ class _CapPainter extends CustomPainter {
         shade,
         Paint()
           ..strokeWidth = 1
-          ..color = const Color(0xFF000000)
-              .withValues(alpha: (dark ? 0.22 : 0.10) * amount),
+          ..color = Color.fromRGBO(0, 0, 0, dark ? 0.22 : 0.10),
       )
       ..drawPoints(
         PointMode.points,
         light,
         Paint()
           ..strokeWidth = 1
-          ..color = const Color(0xFFFFFFFF)
-              .withValues(alpha: (dark ? 0.08 : 0.22) * amount),
+          ..color = Color.fromRGBO(255, 255, 255, dark ? 0.08 : 0.22),
       );
   }
 
@@ -1340,7 +1378,7 @@ class KeycapWell extends StatelessWidget {
   /// [RawStyle.borderRadius] its corners' radii (over [radius]), else
   /// [RawStyle.corners] its corners (steps of the theme's scale).
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
   /// `padding`.
   final KeycapStyle? style;
 
@@ -1593,13 +1631,17 @@ class _WellPainter extends CustomPainter {
     // A shaped well draws each outline as its shape's path over the rounded
     // rectangle's box.
     final shape = this.shape;
-    Path outline(RRect rr) =>
-        shape!.getOuterPath(rr.outerRect, textDirection: direction);
     void draw(RRect rr, Paint paint) {
       if (shape == null) {
         canvas.drawRRect(rr, paint);
       } else {
-        canvas.drawPath(outline(rr), paint);
+        paintShape(
+          canvas,
+          shape,
+          rr.outerRect,
+          paint,
+          textDirection: direction,
+        );
       }
     }
 
@@ -1617,41 +1659,29 @@ class _WellPainter extends CustomPainter {
       return;
     }
     canvas.save();
-    if (shape == null) {
-      canvas.clipRRect(well);
-    } else {
-      canvas.clipPath(outline(well));
-    }
+    if (shape == null) canvas.clipRRect(well);
     // The plate's thickness, seen along the top inside edge of the cut: a
     // hard band, no soft shadow, so the opening reads as a hole cut in the
     // plate and never as a tray or a card.
-    final back = well.shift(Offset(0, look.depth));
-    if (shape == null) {
-      _fillAround(canvas, back, look.shade);
-    } else {
-      canvas.drawPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addPath(outline(well), Offset.zero)
-          ..addPath(outline(back), Offset.zero),
-        Paint()..color = look.shade,
-      );
-    }
+    _fillAround(
+      canvas,
+      well,
+      Offset(0, look.depth),
+      look.shade,
+      shape: shape,
+      direction: direction,
+    );
     // The light caught along the bottom inside edge.
-    final front = well.shift(Offset(0, -_lipOf(look.depth)));
     canvas.save();
     canvas.clipRect(Rect.fromLTRB(0, size.height / 2, size.width, size.height));
-    if (shape == null) {
-      _fillAround(canvas, front, look.lip);
-    } else {
-      canvas.drawPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(rect.inflate(12))
-          ..addPath(outline(front), Offset.zero),
-        Paint()..color = look.lip,
-      );
-    }
+    _fillAround(
+      canvas,
+      well,
+      Offset(0, -_lipOf(look.depth)),
+      look.lip,
+      shape: shape,
+      direction: direction,
+    );
     canvas.restore();
     canvas.restore();
     // The cut's edge, a hard pixel: darker along the top, lit along the

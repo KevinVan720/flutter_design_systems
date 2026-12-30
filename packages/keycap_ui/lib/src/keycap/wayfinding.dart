@@ -53,7 +53,7 @@ class KeycapBreadcrumb extends StatelessWidget {
   /// current place is selected): [RawStyle.foregroundColor] a place's text,
   /// [RawStyle.textStyle] their style.
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
+  /// Uses only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `textStyle` and `mouseCursor`.
   final KeycapStyle? style;
 
@@ -266,7 +266,7 @@ class KeycapPagination extends StatelessWidget {
   /// Called with the page to go to; null turns it off.
   final ValueChanged<int>? onPageChanged;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides for the page keys, over [KeycapThemeData.paginationStyle], as
@@ -274,9 +274,7 @@ class KeycapPagination extends StatelessWidget {
   /// foreground (its figure), edge, side, shape; foreground also colours
   /// "Page 3 of 12" below 600 wide.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows` and `motion`.
+  /// Also uses `mouseCursor` and `motion`.
   final KeycapStyle? style;
 
   /// A page key's side.
@@ -502,8 +500,7 @@ class KeycapStepProgress extends StatelessWidget {
   /// [RawStyle.sideColor] the current step's ring, [RawStyle.textStyle] the
   /// steps' names.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// The step under way (from 0); [steps]' length once all are done.
@@ -709,8 +706,7 @@ class KeycapPageDots extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.pageDotsStyle]: [RawStyle.backgroundColor] the
   /// page showing, [RawStyle.sideColor] the rest.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `overlay`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override

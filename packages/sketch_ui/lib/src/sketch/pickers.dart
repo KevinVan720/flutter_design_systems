@@ -113,10 +113,10 @@ class SketchCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The chosen day.
@@ -131,7 +131,7 @@ class SketchCalendar extends StatefulWidget {
   /// Called with the span once both ends are chosen; null turns it off.
   final ValueChanged<SketchDateRange>? onRangeChanged;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day may be chosen; null: every day between the bounds.
@@ -145,7 +145,7 @@ class SketchCalendar extends StatefulWidget {
   /// default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [SketchThemeData.calendarStyle], for each day's state
@@ -158,9 +158,8 @@ class SketchCalendar extends StatefulWidget {
   /// its size; the month keys' glyphs ([RawStyle.iconColor],
   /// [RawStyle.iconSize]) and the space round it all ([RawStyle.padding]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   final bool _range;
@@ -673,38 +672,38 @@ class SketchDatePicker extends StatelessWidget {
   /// calling [onChanged] with null. False for a day the field must hold.
   final bool clearable;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// Text shown while no day is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, under it, in place of [errorText]; given, the field is
   /// wrong.
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day may be chosen; null: every day between the bounds.
@@ -713,11 +712,7 @@ class SketchDatePicker extends StatelessWidget {
   /// Overrides for the field, over [SketchThemeData.datePickerStyle] (then
   /// [SketchThemeData.textFieldStyle]), as [SketchSelect.style] reads them.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final SketchStyle? style;
 
   /// Overrides for the calendar it opens, over
@@ -846,38 +841,38 @@ class SketchDateRangePicker extends StatelessWidget {
   /// calling [onChanged] with null.
   final bool clearable;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// Text shown while no span is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, under it, in place of [errorText]; given, the field is
   /// wrong.
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
@@ -888,11 +883,7 @@ class SketchDateRangePicker extends StatelessWidget {
   /// Overrides for the field, over [SketchThemeData.datePickerStyle] (then
   /// [SketchThemeData.textFieldStyle]), as [SketchSelect.style] reads them.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final SketchStyle? style;
 
   /// Overrides for the calendar it opens, over
@@ -1023,19 +1014,19 @@ class SketchTimeField extends StatelessWidget {
   /// Called with the new time; null turns it off.
   final ValueChanged<SketchTime?>? onChanged;
 
-  /// The text over it.
+  /// The label above it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, under it, in place of [errorText]; given, the field is
@@ -1045,7 +1036,7 @@ class SketchTimeField extends StatelessWidget {
   /// Whether the clock runs to 24; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// What a screen reader calls it when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.timeFieldStyle] (then
@@ -1056,10 +1047,7 @@ class SketchTimeField extends StatelessWidget {
   /// ([RawStyle.overlayColor], focused); the clock glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor`.
   final SketchStyle? style;
 
   @override
@@ -1150,29 +1138,29 @@ class SketchDateTimePicker extends StatelessWidget {
   /// Called with the moment typed or chosen; null turns the field off.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The time the sheet offers while [value] is null; null leaves it to be
   /// typed.
   final RawTimeOfDay? initialTime;
 
-  /// The text over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What a screen reader calls it when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day may be chosen; null: all between the bounds.
@@ -1188,10 +1176,7 @@ class SketchDateTimePicker extends StatelessWidget {
   /// [SketchThemeData.textFieldStyle]), as [SketchTimeField.style] reads
   /// them.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor`.
   final SketchStyle? style;
 
   @override
@@ -1498,7 +1483,7 @@ class SketchWheelPicker extends StatelessWidget {
   /// Called with the new rows; null turns it off.
   final ValueChanged<List<int>>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How many rows show.
@@ -1513,8 +1498,8 @@ class SketchWheelPicker extends StatelessWidget {
   /// wheel's size. `fill`, `shape`, `borderRadius`, `corners`, `depth`,
   /// `shadows` and `padding` don't apply: a wheel is text under a band.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `motion`.
+  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1689,9 +1674,8 @@ class SketchColorPicker extends StatefulWidget {
   /// its size (360 wide at most of its own). `fill` doesn't apply: the
   /// swatch is the colour.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1920,7 +1904,7 @@ class SketchRating extends StatelessWidget {
   /// A star's side; null: the style's [RawStyle.iconSize], else 24.
   final double? size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.ratingStyle], for each star's state
@@ -1933,8 +1917,8 @@ class SketchRating extends StatelessWidget {
   /// `corners`, `shadows`, `padding`, `foreground` and `textStyle` don't
   /// apply: a star is a pencil line, filled.
   ///
-  /// Reads only `iconColor`, `edge`, `side`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `iconSize`.
+  /// Doesn't use `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

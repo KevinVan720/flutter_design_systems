@@ -26,8 +26,8 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `NothingChartInteraction interaction = NothingChartInteraction.tapAndDrag`: Which presses pick a cell. A pointer over a cell and the arrow keys always do.
 - `ValueChanged<NothingHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or null when it is let go.
 - `VoidCallback? onShowTable`: Called when a screen reader asks for the data as a table.
-- `FocusNode? focusNode`: Its focus; null, its own.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Read a week of activity
 

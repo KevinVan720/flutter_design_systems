@@ -188,7 +188,7 @@ class RawPartsMeter extends StatefulWidget {
   /// Draws the meter.
   final RawPartsMeterBuilder builder;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The whole; null, or less than the parts together: their sum.

@@ -27,7 +27,7 @@ A segmented control is a row of short options, one of which is always on.
 - `required T value`: What it stands for.
 - `required String label`: Its words.
 - `Widget? icon`: An icon before them.
-- `String? semanticLabel`: What a screen reader says in place of `label`.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a reporting period

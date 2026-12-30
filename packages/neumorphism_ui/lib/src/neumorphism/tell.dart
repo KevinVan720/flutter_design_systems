@@ -46,10 +46,6 @@ class NeumorphicBanner extends StatelessWidget {
   });
 
   /// Frame styling before the shared card component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The explanatory message.
@@ -324,8 +320,7 @@ class NeumorphicCircularProgressIndicator extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle].
   ///
-  /// Reads only `fill`, `side`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth` and `shadows`.
+  /// Uses only `fill`, `side`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -492,9 +487,7 @@ class NeumorphicLinearProgressIndicator extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `edge`, `padding` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -768,13 +761,12 @@ class NeumorphicSkeleton extends StatelessWidget {
   /// Whether to include a leading avatar placeholder.
   final bool row;
 
-  /// The text identifying this item or control.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.skeletonStyle].
   ///
-  /// Reads only `fill`, `shape`, `borderRadius`, `corners`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `edge`, `side`, `padding`, `textStyle` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -966,10 +958,6 @@ class NeumorphicSuccessState extends StatelessWidget {
   final Widget? action;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.stateViewStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1074,9 +1062,7 @@ class NeumorphicBadge extends StatelessWidget {
 
   /// Count plate and type before the badge theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final NeumorphicStyle? style;
 
   /// The number represented by the badge.

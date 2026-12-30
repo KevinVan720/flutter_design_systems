@@ -143,7 +143,7 @@ class AntMenu<T extends Object> extends StatefulWidget {
   /// The names whose places show at first; those over [value] when null.
   final Set<T>? initiallyOpen;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AntThemeData.menuStyle]: the ground, the words, the icons

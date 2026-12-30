@@ -59,10 +59,10 @@ class CivicRadioGroup<T> extends StatefulWidget {
   /// The answers: [CivicRadio]s, and [CivicRadioDivider]s between them.
   final List<Widget> children;
 
-  /// The question: the group's name.
+  /// The label above it.
   final String? labelText;
 
-  /// How to answer.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix; null while the answer is fine.
@@ -193,7 +193,7 @@ class CivicRadio<T> extends StatefulWidget {
   /// The text.
   final String labelText;
 
-  /// A hint under the text.
+  /// The help text under it.
   final String? helperText;
 
   /// Whether it can be chosen.
@@ -212,9 +212,7 @@ class CivicRadio<T> extends StatefulWidget {
 
   /// Overrides for this answer's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `iconSize` and `shadows`.
   final CivicStyle? style;
 
   /// Drawn between the circle and the text, on the middle of their first
@@ -356,7 +354,7 @@ class CivicRadioDivider extends StatelessWidget {
 
   /// Overrides for this divider's look.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 

@@ -13,13 +13,13 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `ComicInputGroup(…)`
 
-- `TextEditingController? controller`: The caller-owned text.
-- `FocusNode? focusNode`: The caller-owned focus.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: Identifies the value and its unit.
-- `String? hintText`: The placeholder.
-- `String? helperText`: The help under it.
-- `String? errorText`: What is wrong, in the help's place.
-- `bool enabled = true`: Whether it takes input.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `bool enabled = true`: Whether it can be used.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
 - `ValueChanged<String>? onSubmitted`: Told when the keyboard's done.
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.

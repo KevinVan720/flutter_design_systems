@@ -16,7 +16,7 @@ A button group joins a few buttons that act on the same thing.
 - `required List<Widget> children`: The action controls in the group.
 - `double spacing = CyberdeckSpacing.small`: Horizontal and vertical gap between controls.
 - `bool framed = false`: Whether to wrap the strip in a flat cut tray.
-- `String? semanticLabel`: What a screen reader calls the toolbar.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`CyberdeckIconButton`](icon-button.md).
 

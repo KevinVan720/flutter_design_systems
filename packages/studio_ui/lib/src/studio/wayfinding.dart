@@ -57,10 +57,8 @@ class StudioBreadcrumb extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.breadcrumb].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `depth`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `fill`, `iconColor`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`. Also uses `tapTargetSize` and `motion`.
   final StudioStyle? style;
 
   @override
@@ -213,10 +211,7 @@ class StudioPagination extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.pagination].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// The page shown, from 1.
@@ -322,11 +317,6 @@ class StudioStepProgress extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.stepProgress].
   ///
   /// `depth` doesn't apply: the steps stand on no surface of their own, and the lit run between them glows rather than stands.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The steps' names, in order: each a [Text] or any widget.
@@ -482,10 +472,7 @@ class StudioPageDots extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.pageDots].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `tapTargetSize`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`. Also uses `tapTargetSize`.
   final StudioStyle? style;
 
   /// How many pages.

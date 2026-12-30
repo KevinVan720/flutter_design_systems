@@ -27,8 +27,8 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `String? emptyLabel`: The words a general heatmap with no values shows; null, "No data".
 - `ValueChanged<RawHeatmapCell?>? onActiveCellChanged`: Called when the picked cell changes; null when none is picked.
 - `VoidCallback? onShowTable`: Adds "Show data table" for a screen reader.
-- `FocusNode? focusNode`: The grid's focus node.
-- `bool autofocus = false`: Whether the grid takes the focus when it first builds.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
 
 ## Read a week of activity

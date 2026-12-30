@@ -139,9 +139,7 @@ class Fluent2TabList extends StatefulWidget {
   /// This tab list's own look, slot by slot, over its component theme
   /// ([Fluent2ThemeData.tabListTheme]): the slots its doc names.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `tapTargetSize`.
+  /// Doesn't use `iconSize`.
   final Fluent2Style? style;
 
   /// The tabs' words (the default constructor).
@@ -166,7 +164,7 @@ class Fluent2TabList extends StatefulWidget {
   /// Lays the tabs in a column, the indicator at their start.
   final bool vertical;
 
-  /// What a screen reader calls the list.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   List<Fluent2Tab> get _all =>

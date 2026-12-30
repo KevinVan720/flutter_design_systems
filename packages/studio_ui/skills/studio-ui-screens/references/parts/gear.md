@@ -58,7 +58,7 @@ A ring of small lamps for a part of a whole.
 - `required double lit`: How far round it is lit, 0 to 1.
 - `double size = 32`: Its diameter.
 - `int lamps = 10`: How many lamps round it.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `StudioLegend`
 

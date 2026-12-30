@@ -15,7 +15,7 @@ A data table is a table whose rows people can sort.
 
 - `required GlossTableController<R> controller`: Its rows, columns and state.
 - `String Function(R, String)? cell`: A cell's text.
-- `Widget Function(BuildContext, R, String)? cellBuilder`: Builds a custom cell, over its text formatter.
+- `Widget Function(BuildContext, R, String)? cellBuilder`: Builds a cell of your own, in place of its text.
 - `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
 - `bool selectable = true`: Whether rows can be chosen.
 - `ValueChanged<R>? onActivate`: A row opened (Enter, a double press).

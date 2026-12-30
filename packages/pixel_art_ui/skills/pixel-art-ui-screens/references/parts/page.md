@@ -17,7 +17,7 @@ The app itself: Pixel in light and dark mode, page motion, toasts.
 - `String title = ''`: The app's title.
 - `PixelThemeData? theme`: The theme in light mode.
 - `PixelThemeData? darkTheme`: The theme in dark mode.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `PixelEffects? effects`: How much decoration shows.
 - `Locale? locale`: The locale; the platform's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.

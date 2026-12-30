@@ -185,11 +185,7 @@ class BrutalButton extends StatelessWidget {
 
   /// This button's style, over its kind's theme slot.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `alignment`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   /// {@macro design.focusNode}
@@ -646,10 +642,8 @@ class BrutalIconButton extends StatelessWidget {
 
   /// This button's style, over [BrutalThemeData.iconButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `alignment`, `iconSize`,
+  /// `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   /// {@macro design.focusNode}
@@ -809,10 +803,7 @@ class BrutalSplitButton extends StatelessWidget {
   /// its text. Its `tapTargetSize` raises each half's target, never under
   /// the base.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final BrutalStyle? style;
 
   @override
@@ -1032,10 +1023,7 @@ class BrutalFloatingButton extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.floatingButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize` and `mouseCursor`.
   final BrutalStyle? style;
 
   @override

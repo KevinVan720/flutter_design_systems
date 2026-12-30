@@ -209,7 +209,7 @@ class ExpressiveApp extends StatefulWidget {
   /// [ExpressiveHost.highContrastDarkTheme].
   final ExpressiveThemeData? highContrastDarkTheme;
 
-  /// Pins the appearance; null follows the platform's.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The platform whose behaviour the app follows, as

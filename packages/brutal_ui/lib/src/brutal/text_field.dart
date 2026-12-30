@@ -44,7 +44,7 @@ class BrutalFieldLabel extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.fieldLabelStyle].
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -107,10 +107,10 @@ class BrutalFieldMessage extends StatelessWidget {
     this.style,
   });
 
-  /// The help.
+  /// The help text under it.
   final String? helperText;
 
-  /// The error.
+  /// The error text under it.
   final String? errorText;
 
   /// The help as a widget, over [helperText].
@@ -129,7 +129,7 @@ class BrutalFieldMessage extends StatelessWidget {
   /// line of words under its field, as wide as the field and as tall as its
   /// words.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -278,14 +278,13 @@ class BrutalTextField extends StatefulWidget {
     this.autovalidateMode,
   });
 
-  /// The text being edited. Yours to dispose; given none, the field makes
-  /// its own and disposes it.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The text over the box.
+  /// The label above it.
   final String? labelText;
 
   /// Words in the empty box, in the off grey so they never read as typed:
@@ -299,7 +298,7 @@ class BrutalTextField extends StatefulWidget {
   /// Null: none.
   final String? suggestion;
 
-  /// Help under the box.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong with the text, under the box in red; null when nothing.
@@ -393,10 +392,7 @@ class BrutalTextField extends StatefulWidget {
 
   /// This field's style, over [BrutalThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`.
   final BrutalStyle? style;
 
   /// Checks the text in the `RawForm` (or Flutter's `Form`) above, as

@@ -15,8 +15,8 @@ A date-time picker takes a day and a time as one answer.
 
 - `required DateTime? value`: The day and the time; null while none is chosen.
 - `required ValueChanged<DateTime?>? onChanged`: Called with the day at the time once both are whole; null turns the field off.
-- `required DateTime firstDate`: The earliest day it takes.
-- `required DateTime lastDate`: The latest day it takes.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `String? labelText`: The text over the glass, the field's spoken name and the card's title.
 - `Widget? label`: `labelText` as a widget of the app's own, drawn in its place.
 - `String? helperText`

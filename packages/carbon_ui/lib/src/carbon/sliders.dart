@@ -87,7 +87,7 @@ class CarbonSlider extends StatefulWidget {
   /// typed (Carbon's, unless `hideTextInput`).
   final bool showInput;
 
-  /// Its name, for a screen reader; null: [labelText].
+  /// The name for a screen reader; null uses [labelText].
   final String? semanticLabel;
 
   /// The value in words ("20 minutes"), for a screen reader and the range
@@ -100,10 +100,10 @@ class CarbonSlider extends StatefulWidget {
   /// Called as it ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The thumb's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [CarbonThemeData.sliderStyle]: [RawStyle.backgroundColor] the
@@ -116,9 +116,8 @@ class CarbonSlider extends StatefulWidget {
   /// resolved for the disabled and dragged states). The motion the thumb
   /// follows a key on ([RawStyle.motion]).
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `mouseCursor`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `foreground`, `iconColor`, `side`, `padding`, `textStyle`,
+  /// `iconSize`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -775,7 +774,7 @@ class CarbonRangeSlider extends StatelessWidget {
   /// over a thumb, grabbing for a whole drag, the arrow when off, of its
   /// own).
   ///
-  /// Reads only `fill`, `edge` and `mouseCursor`.
+  /// Uses only `fill`, `edge` and `mouseCursor`.
   final CarbonStyle? style;
 
   @override

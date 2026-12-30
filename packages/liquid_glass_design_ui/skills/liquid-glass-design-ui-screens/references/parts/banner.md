@@ -21,7 +21,7 @@ A banner is a message in the page that stays while it matters.
 - `VoidCallback? onAction`: Called when its action is chosen.
 - `VoidCallback? onClose`: Called by its close button; it has none when null.
 - `EdgeInsetsGeometry margin = const EdgeInsets.fromLTRB(16, 4, 16, 8)`: The room round it: 16 points at the sides, as the page's words have.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassButton`](icon-button.md).
 

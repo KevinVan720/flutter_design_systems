@@ -87,9 +87,7 @@ class CyberdeckDisclosure extends StatefulWidget {
   /// Overrides, over [CyberdeckThemeData.disclosureStyle] and
   /// [CyberdeckThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `mouseCursor`.
+  /// Also uses `overlay`, `iconSize` and `mouseCursor`.
   final CyberdeckStyle? style;
 
   @override
@@ -384,8 +382,7 @@ class CyberdeckAccordion<T> extends StatelessWidget {
   /// The panel's overrides, over [CyberdeckThemeData.disclosureStyle] and
   /// [CyberdeckThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `padding` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -501,8 +498,7 @@ class CyberdeckTable extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.tableStyle] and
   /// [CyberdeckThemeData.cardStyle]: `textStyle` is the cells'.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -652,8 +648,7 @@ class CyberdeckDataTable<R> extends StatelessWidget {
 
   /// Overrides, over [CyberdeckThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`.
   final CyberdeckStyle? style;
 
   // The chevron's room at a row's start.
@@ -941,8 +936,7 @@ class CyberdeckDivider extends StatelessWidget {
   /// is the rule's text colour (`side`'s width its weight), `foreground` the
   /// label's, `fill` the end diamonds', `padding` round the label.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `shape`, `borderRadius` and `corners`.
   final CyberdeckStyle? style;
 
   @override
@@ -1080,7 +1074,7 @@ class CyberdeckScrollArea extends StatefulWidget {
   /// hovered or focused (`overlay` by state over both), `side`'s width the
   /// bar's thickness.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay` and `side`.
+  /// Uses only `fill`, `foreground`, `edge`, `overlay` and `side`.
   final CyberdeckStyle? style;
 
   @override
@@ -1187,8 +1181,7 @@ class CyberdeckSplitView extends StatelessWidget {
   /// `shape`, `borderRadius` and `corners` don't apply: the divider is a
   /// straight rule across the split.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `minimumSize`,
-  /// `maximumSize` and `fixedSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `overlay`.
   final CyberdeckStyle? style;
 
   @override
@@ -1291,8 +1284,7 @@ class CyberdeckCarousel extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.carouselStyle]: the viewport's
   /// fill, edge, side, shape and corners.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `padding` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -1421,8 +1413,7 @@ class CyberdeckReorderableList<T extends Object> extends StatelessWidget {
   /// `shape`, `borderRadius` and `corners` don't apply: its rows lie flat, edge
   /// to edge, in the list.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -1540,7 +1531,7 @@ class CyberdeckSwipeActions extends StatelessWidget {
   /// action's `fill`, words' `foreground` and `textStyle` (a destructive
   /// one keeps the danger text colours).
   ///
-  /// Reads only `fill`, `foreground` and `textStyle`.
+  /// Uses only `fill`, `foreground` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -1606,7 +1597,7 @@ class CyberdeckRefreshIndicator extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.refreshIndicatorStyle], for its
   /// spinner ([CyberdeckSpinner.style]); `iconSize` is the spinner's size.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `iconSize`.
   final CyberdeckStyle? style;
 
@@ -1664,15 +1655,15 @@ class CyberdeckTreeView<T extends Object> extends StatelessWidget {
   /// Called when a node is activated.
   final ValueChanged<T>? onActivate;
 
-  /// Screen-reader label.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CyberdeckThemeData.treeStyle]: a row's fill, words,
   /// padding, minimum size and chevron size; `overlay` by state over the
   /// row.
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius` and `corners`. Also
+  /// uses `overlay` and `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -1811,8 +1802,7 @@ class CyberdeckTimeline extends StatelessWidget {
   /// is the spine (`side`'s width its weight), `fill` an active event's
   /// diamond, `foreground` the others', `textStyle` the headings'.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `shape`, `borderRadius` and `corners`.
   final CyberdeckStyle? style;
 
   @override
@@ -1996,14 +1986,13 @@ class CyberdeckAvatar extends StatelessWidget {
   /// Outer square size.
   final double size;
 
-  /// Screen-reader label.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CyberdeckThemeData.avatarStyle] and
   /// [CyberdeckThemeData.tagStyle]: `textStyle` is the initials'.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `padding`.
   final CyberdeckStyle? style;
 
   @override
@@ -2110,8 +2099,7 @@ class CyberdeckAvatarGroup extends StatelessWidget {
 
   /// Overrides for the `+N` tile ([CyberdeckAvatar.style]).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `padding`.
   final CyberdeckStyle? style;
 
   @override
@@ -2164,10 +2152,6 @@ class CyberdeckBadge extends StatelessWidget {
 
   /// Overrides, over [CyberdeckThemeData.badgeStyle] and
   /// [CyberdeckThemeData.tagStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -2268,9 +2252,7 @@ class CyberdeckMedia extends StatelessWidget {
   /// [CyberdeckThemeData.cardStyle]: the plate's glyph (`iconSize`) and
   /// caption (`foreground`, `textStyle`).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `padding`. Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -2398,10 +2380,6 @@ class CyberdeckDescriptionList extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.descriptionListStyle] and
   /// [CyberdeckThemeData.cardStyle]: `padding` is each row's,
   /// `foreground` and `textStyle` the values'.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override

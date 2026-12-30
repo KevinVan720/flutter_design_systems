@@ -79,10 +79,6 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
   final Widget? cancelLabel;
 
   /// The panels' own style, before the menu theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override

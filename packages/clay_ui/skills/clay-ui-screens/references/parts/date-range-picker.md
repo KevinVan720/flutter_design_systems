@@ -19,11 +19,11 @@ A date range picker takes a first and a last day.
 - `required DateTime lastDate`: The last day it offers.
 - `String? labelText`: The label above the field.
 - `Widget? label`: The label above the field, as a widget: a `Text` takes Clay lettering.
-- `String? hintText`: What the empty well says.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: The hint in the empty field, as a widget.
-- `String? helperText`: Help under the well.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: Help under the field, as a widget.
-- `String? errorText`: What is wrong, under the well.
+- `String? errorText`: The error text under it.
 - `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
 - `DateTime? currentDate`: Today; null: the clock's.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.

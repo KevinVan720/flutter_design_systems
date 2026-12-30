@@ -110,16 +110,16 @@ class ApplianceSelect<T> extends StatefulWidget {
   /// Called with the value chosen; null disables the select.
   final ValueChanged<T>? onChanged;
 
-  /// The text over the key.
+  /// The label above it.
   final String? labelText;
 
   /// The select's name for a screen reader when [labelText] is not shown.
   final String? semanticLabel;
 
-  /// What the key says while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under the key.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the key beside a red lamp.
@@ -148,9 +148,7 @@ class ApplianceSelect<T> extends StatefulWidget {
 
   /// The key's style, over [ApplianceThemeData.selectStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The widest a select stands alone from 600 px up; below 600, and in an
@@ -493,9 +491,7 @@ class ApplianceMenuPlate extends StatelessWidget {
   /// Its style, over [ApplianceThemeData.menuStyle]: the plate's `fill`,
   /// `edge` and corners.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `textStyle`.
   final ApplianceStyle? style;
 
   @override

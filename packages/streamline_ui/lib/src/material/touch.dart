@@ -129,7 +129,7 @@ class PV {
   /// Latched, chosen or switched on.
   final double on;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The mouse pointer over it, for its reflection; null where it has none.

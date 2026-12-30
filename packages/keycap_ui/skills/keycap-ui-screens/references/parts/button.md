@@ -19,8 +19,8 @@ A button runs an action on the current screen.
 - `VoidCallback? onLongPress`: Called when the key is held.
 - `Widget? icon`: An icon before the legend.
 - `bool isDestructiveAction = false`: Whether the action destroys something.
-- `FocusNode? focusNode`: The key's focus node.
-- `bool autofocus = false`: Whether the key takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: What a screen reader says, when the legend is not enough.
 
 `KeycapButton.modifier(…)`: A darker modifier key: a secondary action beside the main one.

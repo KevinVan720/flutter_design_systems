@@ -92,8 +92,7 @@ class CivicTopBar extends StatelessWidget {
   /// `padding` doesn't apply: the band's space is the page's margins, so its
   /// title stands on the page's column.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `shape`, `borderRadius`, `corners` and `shadows`.
   final CivicStyle? style;
 
   /// The rule under the band.

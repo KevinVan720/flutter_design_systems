@@ -67,8 +67,8 @@ class KeycapToolbar extends StatelessWidget {
   /// plate under the keys (none by default), [RawStyle.padding] the space
   /// round them.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `edge`, `overlay`, `textStyle`, `depth` and
+  /// `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -208,7 +208,7 @@ class KeycapToggleOption<T> {
   /// alone).
   final String? semanticLabel;
 
-  /// Whether it can be pressed.
+  /// Whether it can be used.
   final bool enabled;
 }
 
@@ -252,15 +252,12 @@ class KeycapToggleGroup<T> extends StatelessWidget {
   /// Whether every key can be let up.
   final bool emptySelectionAllowed;
 
-  /// The group's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides for the keys, over [KeycapThemeData.toggleStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `tapTargetSize`
-  /// and `motion`.
+  /// Also uses `iconSize`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -477,10 +474,7 @@ class KeycapSplitButton extends StatelessWidget {
   /// Overrides for both keys, over [KeycapThemeData.buttonStyle] (or
   /// [KeycapThemeData.accentButtonStyle]).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `tapTargetSize` and
-  /// `motion`.
+  /// Also uses `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override

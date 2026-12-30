@@ -70,7 +70,7 @@ class OneGauge extends StatelessWidget {
   /// How the reading is written; null, as a share of the scale.
   final OneChartValueFormat? valueFormat;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The reading for a screen reader, where the words on it are not enough.

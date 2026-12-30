@@ -231,7 +231,7 @@ class _PlateLamp extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(end: focused ? 1 : 0),
       duration: const Duration(milliseconds: 120),
-      builder: (context, focus, child) => InkPaint(
+      builder: (context, focus, child) => StreamlinePaint(
         painter: _PlateLampPainter(m, focus, behind: true),
         foregroundPainter: _PlateLampPainter(m, focus, behind: false),
         child: child,
@@ -268,7 +268,7 @@ class _SpeedLines extends StatelessWidget {
   const _SpeedLines();
 
   @override
-  Widget build(BuildContext context) => InkPaint(
+  Widget build(BuildContext context) => StreamlinePaint(
     size: const Size(22, 11),
     painter: _SpeedLinesPainter(Metal.of(context)),
   );

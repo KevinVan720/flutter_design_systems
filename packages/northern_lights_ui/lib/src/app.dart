@@ -167,7 +167,7 @@ class AuroraApp extends StatefulWidget {
   /// The dark theme; [AuroraThemeData.dark] when null.
   final AuroraThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// What the light does in both themes, in place of their own settings.
@@ -369,7 +369,7 @@ class AuroraHost extends StatefulWidget {
   /// The dark theme; [AuroraThemeData.dark] when null.
   final AuroraThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// What the light does in both themes, in place of their own settings.

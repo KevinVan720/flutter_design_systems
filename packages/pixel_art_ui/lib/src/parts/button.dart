@@ -91,10 +91,10 @@ class PixelButton extends StatelessWidget {
   /// Whether the action destroys something: the danger colour.
   final bool isDestructiveAction;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a screen reader says, when the label is not enough.
@@ -297,7 +297,7 @@ class PixelIconButton extends StatelessWidget {
   /// The glyph: usually a [PixelIcon].
   final Widget icon;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Called when pressed; null turns it off.
@@ -310,13 +310,13 @@ class PixelIconButton extends StatelessWidget {
   /// pointer, a press or a latch raises its key.
   final bool flat;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Overrides, over [PixelThemeData.iconButtonStyle], for each state: the

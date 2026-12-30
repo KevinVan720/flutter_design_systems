@@ -1,5 +1,4 @@
-/// Gloss's ruler picker: [GlossRulerPicker], a scale slid along a pressed
-/// well under a gel mark.
+/// The ruler.
 library;
 
 import 'dart:math' as math;
@@ -16,24 +15,14 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 
-/// A number set by sliding a scale under a fixed mark: a weight, a length,
-/// a long range where each step counts. Drawn from the slider: the scale
-/// runs in its pressed well, fine ticks cut into the floor and a figure
-/// under each long one, under a mark of the slider's jade gel; the value
-/// stands over the well in the headline's figures of one width.
-///
-/// Drag the scale, or fling it and let it settle on a step. With the
-/// picker focused the arrow keys move a step, Page Up and Page Down
-/// [majorEvery] steps, Home and End to the ends; held by the keys, the well
-/// lights jade from inside, as a field's does. A screen reader hears a
-/// slider named [semanticLabel] with the value as [format] writes it
-/// ("68 kg"). Right to left the values grow to the left. Inside a field in
-/// error the well takes the ruby gel under its glaze, the mark turns ruby and
-/// the value takes the danger ink.
+/// A number set by sliding a scale under a mark, for a long range where each
+/// step counts: a weight or a length. Drag it, or use the arrow keys for a
+/// step, Page Up and Page Down for [majorEvery] steps and Home and End for the
+/// ends.
 ///
 /// It fills its width; its height follows the text size.
 class GlossRulerPicker extends StatelessWidget {
-  /// A ruler picker at [value].
+  /// A ruler at [value].
   const GlossRulerPicker({
     super.key,
     required this.value,
@@ -53,7 +42,7 @@ class GlossRulerPicker extends StatelessWidget {
   /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each new value; null turns the ruler off.
+  /// Called with each new value; null disables the ruler.
   final ValueChanged<double>? onChanged;
 
   /// The scale's lowest value.
@@ -62,29 +51,29 @@ class GlossRulerPicker extends StatelessWidget {
   /// The scale's highest value.
   final double max;
 
-  /// The scale's step: a tick each, and what a drag settles on.
+  /// The step between two marks.
   final double step;
 
-  /// How many steps between two numbered ticks.
+  /// How many steps there are between two numbers.
   final int majorEvery;
 
-  /// The value in words, written over the scale, under its numbered ticks
-  /// and read to a screen reader; null writes the figure alone.
+  /// The value as text, on the ruler and for a screen reader; null shows the
+  /// number.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called when a drag or a key starts to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called when the change ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The ruler's focus node; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

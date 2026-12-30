@@ -107,7 +107,7 @@ class SpectrumSelectBoxes<T> extends StatelessWidget {
   /// name.
   final Axis direction;
 
-  /// What a screen reader calls them.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [SpectrumThemeData.selectBoxStyle]: the box, its edge, the

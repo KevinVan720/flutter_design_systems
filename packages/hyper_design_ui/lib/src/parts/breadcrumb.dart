@@ -47,7 +47,7 @@ class HyperBreadcrumb extends StatelessWidget {
   /// The steps, the first page first.
   final List<HyperCrumb> crumbs;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [HyperThemeData.linkStyle]: the feel, the words and the

@@ -32,7 +32,7 @@ class PixelProgressBar extends StatefulWidget {
   /// How far, 0 to 1; null when unknown.
   final double? value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The fill; the theme's fill colour when null.

@@ -50,7 +50,7 @@ class CivicSearchField extends StatefulWidget {
     this.buttonStyle,
   });
 
-  /// The text; the field's own when null, and never disposed when given.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
@@ -62,13 +62,13 @@ class CivicSearchField extends StatefulWidget {
   /// What a search can find.
   final String? helperText;
 
-  /// Shown in the box while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// What a screen reader says for the button; null says "Search".
   final String? buttonLabel;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro civic.autofocus}
@@ -82,10 +82,6 @@ class CivicSearchField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
 
   /// Overrides for the box's look.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   /// Overrides for the button's look.

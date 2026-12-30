@@ -13,17 +13,17 @@ A form field puts a label, a hint and an error message around one input.
 
 `LedgerTextField(…)`
 
-- `TextEditingController? controller`: The text; the field's own when null.
-- `FocusNode? focusNode`: Its focus; the field's own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: Visible name for the entry.
-- `String? hintText`: Shown while it is empty, in the tertiary text colour.
+- `String? hintText`: Shown while it is empty.
 - `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
 - `String? helperText`: Instruction displayed beside the entry.
 - `String? errorText`: Validation message for a one-letter project name.
 - `String? prefix`: Before the text, in the serif: a currency sign, a unit.
 - `Widget? trailing`: After the text: a small button (a clear, a reveal).
 - `bool isRequired = false`: Whether it must be filled: its label carries a mark, and a screen reader says so.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether its text can be selected but not changed.
 - `bool obscureText = false`: Whether the text is hidden (a password).
 - `bool autofocus = false`

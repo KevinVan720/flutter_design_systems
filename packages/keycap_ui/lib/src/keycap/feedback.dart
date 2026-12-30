@@ -195,8 +195,8 @@ class KeycapProgressBar extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.progressStyle]: [RawStyle.backgroundColor]
   /// the bar's plastic, [RawStyle.minimumSize] the slot's height.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `edge`, `overlay`, `padding`, `textStyle`,
+  /// `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -284,7 +284,7 @@ class KeycapSpinner extends StatelessWidget {
   /// unknown (it turns).
   final double? value;
 
-  /// What a screen reader hears.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The arc's colour; the accent when null.
@@ -294,7 +294,7 @@ class KeycapSpinner extends StatelessWidget {
   /// [KeycapThemeData.progressStyle]: [RawStyle.backgroundColor] the arc,
   /// [RawStyle.sideColor] the track, [RawStyle.side]'s width the stroke.
   ///
-  /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize` and
+  /// Uses only `fill`, `edge`, `side`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final KeycapStyle? style;
 
@@ -481,8 +481,8 @@ class KeycapMeter extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.progressStyle].
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`, `edge`, `overlay`, `padding`, `depth` and
+  /// `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -677,8 +677,8 @@ class KeycapSkeleton extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.skeletonStyle]: [RawStyle.backgroundColor] the
   /// background it breathes from, [RawStyle.sideColor] its border.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `overlay`, `padding`, `textStyle`, `depth` and
+  /// `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -817,8 +817,8 @@ class KeycapBanner extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.bannerStyle]: [RawStyle.backgroundColor] its
   /// background.
   ///
-  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `textStyle`.
+  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -999,7 +999,7 @@ class KeycapStatusView extends StatelessWidget {
   /// mark's well, [RawStyle.foregroundColor] its glyph, [RawStyle.textStyle] the
   /// headline's, [RawStyle.padding] the space round it all.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
@@ -1131,7 +1131,7 @@ class KeycapEmptyState extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.emptyStateStyle] and
   /// [KeycapThemeData.statusViewStyle]: as [KeycapStatusView.style].
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 

@@ -149,7 +149,7 @@ class _Bank extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     final seated = streamlineSeated(context, kind);
-    return InkPaint(
+    return StreamlinePaint(
       painter: _BankPainter(m, seated),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
@@ -240,7 +240,7 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
   /// widest name.
   final bool expanded;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.segmentedStyle]: `foregroundColor` and
@@ -378,7 +378,7 @@ class StreamlineToggleGroup<T> extends StatelessWidget {
   /// widest name, or, in a [StreamlineToolbar], as its own.
   final bool expanded;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.toggleGroupStyle]: `foregroundColor`
@@ -535,7 +535,7 @@ class StreamlineTabBar extends StatefulWidget {
   /// Called with the tab chosen.
   final ValueChanged<int> onChanged;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.tabsStyle]: `foregroundColor` and
@@ -679,7 +679,7 @@ class StreamlineChip extends StatelessWidget {
   /// An icon before the name, for a chip that is not a choice.
   final Widget? icon;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style over [StreamlineThemeData.chipStyle]: `backgroundColor` (the

@@ -16,7 +16,7 @@ Pagination divides a long list into numbered pages.
 - `required int count`: How many pages there are.
 - `required ValueChanged<int>? onChanged`: Called with the page a key or a chevron goes to; off when null.
 - `RawPageWindow window = const RawPageWindow()`: Which pages show around the one shown, and where "…" folds the rest.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls the row.
 
 ## Browse result pages

@@ -92,8 +92,8 @@ class TermSlideToConfirm extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.confirm]: `fill` the
   /// cells behind the knob, `foreground` the words, `edge` the frame.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners` and `textStyle`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment` and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -431,8 +431,8 @@ class TermHoldToConfirm extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.confirm]: `fill` the
   /// cells filled, `foreground` the glyph and the words, `edge` the brackets.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners` and `textStyle`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment` and `mouseCursor`.
   final TermStyle? style;
 
   @override

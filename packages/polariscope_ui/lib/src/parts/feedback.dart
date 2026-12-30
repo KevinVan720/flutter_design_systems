@@ -856,7 +856,7 @@ class PolariscopeMeter extends StatelessWidget {
   /// The best value: it says whether low or high is good.
   final double? optimum;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader says for the value; a percentage when null.

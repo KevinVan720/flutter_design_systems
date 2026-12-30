@@ -51,7 +51,7 @@ class CivicCheckbox extends StatelessWidget {
   /// `Semantics` label).
   final String? labelText;
 
-  /// A hint under the text.
+  /// The help text under it.
   final String? helperText;
 
   /// Whether a press steps through ticked, unticked and the bar.
@@ -65,9 +65,7 @@ class CivicCheckbox extends StatelessWidget {
 
   /// Overrides for this checkbox's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override

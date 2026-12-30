@@ -22,19 +22,19 @@ class FieldWithError extends StatefulWidget {
     required this.child,
   });
 
-  /// What is wrong, or null.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether the field takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The field's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// How far in the words start.
   final double start;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The field.

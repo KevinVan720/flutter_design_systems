@@ -23,8 +23,8 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - `String? semanticLabel`: What a screen reader calls the slider: Weight. A radio's tuning scale: the ticks slide in a moulded well under a 2 px needle in the signal colour.
 - `ValueChanged<double>? onChangeStart`: Called when a drag or a key starts to change the value.
 - `ValueChanged<double>? onChangeEnd`: Called when the value settles.
-- `FocusNode? focusNode`: The ruler's focus node; null: its own.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set your weight
 

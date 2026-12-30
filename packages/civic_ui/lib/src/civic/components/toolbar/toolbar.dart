@@ -36,7 +36,7 @@ class CivicToolbar extends StatelessWidget {
   /// Its controls, in order.
   final List<Widget> children;
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Along a row (the default) or down a column.

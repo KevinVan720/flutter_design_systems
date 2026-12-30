@@ -18,7 +18,7 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `bool hero = false`: Whether it is the screen's lead panel.
 - `VoidCallback? onTap`: Called when the card is pressed; null for a card that is not a button.
 - `String? semanticLabel`: What a screen reader calls the card, when it is a button.
-- `WidgetStatesController? statesController`: Its states, to read them or hold one on.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 Used with it: [`CyberdeckButton`](button.md).
 

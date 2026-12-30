@@ -13,20 +13,20 @@ A password field hides what is typed into it, and shows it when asked.
 
 `GlossPasswordField(…)`
 
-- `TextEditingController? controller`: The text, when the caller reads or sets them; null: the field keeps its own.
-- `FocusNode? focusNode`: The focus, when the caller moves it; null: the field keeps its own.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? label`: Custom label content.
 - `String? labelText`: Identifies the password even when the entry is concealed.
 - `Widget? hint`: Custom hint content.
-- `String? hintText`: What the empty field says.
+- `String? hintText`: Shown while it is empty.
 - `Widget? helper`: Custom helper content.
-- `String? helperText`: Help under the well.
+- `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
-- `String? errorText`: What is wrong, under the well.
+- `String? errorText`: The error text under it.
 - `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
 - `ValueChanged<String>? onSubmitted`: Enter.
-- `bool enabled = true`: Whether it takes input.
-- `Iterable<String> autofillHints = const [AutofillHints.password]`: What autofill may offer: a password by default; give `AutofillHints.newPassword` where one is made.
+- `bool enabled = true`: Whether it can be used.
+- `Iterable<String> autofillHints = const [AutofillHints.password]`: What autofill can offer: a saved password by default.
 
 ## Check your typing
 

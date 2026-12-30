@@ -23,7 +23,7 @@ Chips are small labels that each turn a filter on or off.
 - `String? deleteLabel`: The name of the cross, for a screen reader. By default "Delete" and the text on the chip.
 - `Widget? icon`: An icon before the text.
 - `bool enabled = true`: Whether the chip can be used.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Filter saved items

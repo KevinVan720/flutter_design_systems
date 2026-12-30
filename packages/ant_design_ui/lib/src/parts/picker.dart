@@ -63,7 +63,7 @@ class AntPicker extends StatelessWidget {
   /// How many rows a wheel shows.
   final int visibleItemCount;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the first wheel takes the focus when it opens.

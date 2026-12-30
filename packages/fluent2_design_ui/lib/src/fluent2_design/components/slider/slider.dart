@@ -63,8 +63,7 @@ class Fluent2Slider extends StatefulWidget {
   /// ([Fluent2ThemeData.sliderTheme]): the slots its doc names. `textStyle`
   /// doesn't apply: a slider draws no words.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `tapTargetSize`.
+  /// Doesn't use `side`, `shape`, `borderRadius`, `corners` and `iconSize`.
   final Fluent2Style? style;
 
   /// The value the thumb stands at.
@@ -76,7 +75,7 @@ class Fluent2Slider extends StatefulWidget {
   /// Called with the value when the thumb is let go.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The spoken name.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The value at the track's start.

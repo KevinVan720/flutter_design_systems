@@ -23,9 +23,9 @@ A date picker takes one day, chosen from a calendar or typed.
 - `Widget? helper`: Help as a widget, in place of `helperText`'s.
 - `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
 - `String? hintText`: What the well says before a day is chosen; null says "Choose a day" in English and ui_core's `datePickerHelpText` in another language.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
-- `String? semanticLabel`: Its name, for a screen reader, when there is no `labelText`.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 - `bool Function(DateTime)? selectable`: Which days can be chosen; every day when null.
 - `DateTime? currentDate`: Today; the clock's when null.
 

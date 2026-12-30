@@ -10,7 +10,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `Widget? home`
 - `StudioThemeData? theme`: The theme in light mode; Studio's own (`StudioThemeData.light`) when null.
 - `StudioThemeData? darkTheme`: The theme in dark mode; Studio's own (`StudioThemeData.dark`) when null.
-- `Brightness? brightness`: Light or dark, whatever the device says; the device's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `StudioDensity? density`: How tight the controls stand, in light and dark mode alike; each theme's own when null.
 - `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
 - `String? initialRoute`

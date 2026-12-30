@@ -237,7 +237,7 @@ class BrutalAppBarAction extends StatelessWidget {
   /// The glyph, 24 px.
   final Widget icon;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Called when pressed; null disables it.
@@ -245,10 +245,8 @@ class BrutalAppBarAction extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.iconButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `edge`, `padding` and `textStyle`. Also uses `iconSize` and
+  /// `mouseCursor`.
   final BrutalStyle? style;
 
   @override
@@ -355,8 +353,8 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// `maximumSize` and `fixedSize` don't apply: its height is its
   /// [preferredSize], which the page lays out.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding` and
-  /// `textStyle`.
+  /// Doesn't use `iconColor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   // The room the bar keeps below its row for its rule: a rule up to 4 px.
@@ -582,10 +580,7 @@ class BrutalNavigationBar extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.navigationBarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize` and `mouseCursor`.
   final BrutalStyle? style;
 
   /// The places, two to five.
@@ -754,10 +749,7 @@ class BrutalNavigationRail extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.navigationRailStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize` and `mouseCursor`.
   final BrutalStyle? style;
 
   /// The places.
@@ -923,10 +915,7 @@ class BrutalSideNavigation extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.sideNavigationStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize` and `mouseCursor`.
   final BrutalStyle? style;
 
   /// The places.
@@ -1464,11 +1453,6 @@ class BrutalTabBar extends StatefulWidget {
   });
 
   /// Its style, over [BrutalThemeData.tabBarStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The tabs' names.
@@ -2040,7 +2024,7 @@ class BrutalBrand extends StatelessWidget {
   /// Its style, over [BrutalThemeData.brandStyle]: `foreground`,
   /// `padding` and `textStyle`.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override

@@ -17,12 +17,12 @@ A one-time code field takes a code of a known length, with a place for each char
 - `RawOtpController? controller`: The code.
 - `FocusNode? focusNode`
 - `String? labelText`: Names the single code entry.
-- `String? helperText`: Help under the cells.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What is wrong, under the cells in red.
 - `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
 - `ValueChanged<String>? onCompleted`: Called once every cell holds a character.
 - `bool autofocus = false`
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool obscureText = false`: Whether the characters are hidden.
 - `TextInputAction? textInputAction`: The keyboard's action key; null takes the platform's (done).
 - `ValueChanged<String>? onSubmitted`: Called with the code when the action key is pressed.

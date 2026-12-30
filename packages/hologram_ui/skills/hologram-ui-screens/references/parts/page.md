@@ -17,7 +17,7 @@ The app itself: theme, dark theme, the room, toasts, page motion.
 - `String title = ''`: The app's name for the platform.
 - `HologramThemeData? theme`: The theme in light mode.
 - `HologramThemeData? darkTheme`: The theme in dark mode.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `HologramEffects? effects`: The effects dial, over the themes' own.
 - `Locale? locale`: The locale; the platform's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own localizations; ui_core's words follow them.
@@ -48,7 +48,7 @@ The one act of an app on a phone, in its HologramScaffold.
 - `required Widget icon`: Its glyph.
 - `required String? semanticLabel`: What a screen reader hears, for a glyph alone.
 - `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `FocusNode? focusNode`: The focus node.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 `HologramFloatingButton.extended(…)`: A pill with `icon` and `label`. Also takes `required Widget label`. Without `semanticLabel`.
 

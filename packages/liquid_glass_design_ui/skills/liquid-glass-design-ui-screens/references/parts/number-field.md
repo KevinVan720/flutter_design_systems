@@ -23,7 +23,7 @@ A number field takes a number, typed or changed in steps.
 - `double step = 1`: How far a step goes; one by default.
 - `double? pageStep`: How far Page Up and Page Down go; ten steps when null.
 - `int? fractionDigits`: The decimals a typed number keeps.
-- `TextEditingController? controller`: The text; the field keeps its own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 - `String? hintText`: Shown while it is empty, in a faint grey.
@@ -31,7 +31,7 @@ A number field takes a number, typed or changed in steps.
 - `String? semanticLabel`: What a screen reader calls it; the label's words when null.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says the numbers a step goes to ("3 guests"); the number when null.
 - `String? errorText`: What is wrong with the number, in words under it, or null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

@@ -143,7 +143,7 @@ class ApplianceTextFormField extends StatefulWidget {
   /// submit the form checks every field as it is edited, whatever this says.
   final AutovalidateMode autovalidateMode;
 
-  /// The text over the well.
+  /// The label above it.
   final String? labelText;
 
   /// What the well says while it is empty: a format, never the label.
@@ -156,7 +156,7 @@ class ApplianceTextFormField extends StatefulWidget {
   /// Null: none.
   final String? suggestion;
 
-  /// Help under the well; the error replaces it.
+  /// The help text under it.
   final String? helperText;
 
   /// The label as a widget, drawn over [labelText]: a [Text] keeps the
@@ -196,13 +196,13 @@ class ApplianceTextFormField extends StatefulWidget {
   /// Formatters run on every change.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether the field takes words.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The most lines; 1 centres one line in the well.
@@ -214,9 +214,7 @@ class ApplianceTextFormField extends StatefulWidget {
   /// The well's style, over [ApplianceThemeData.textFieldStyle], as an
   /// [ApplianceTextField]'s.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override

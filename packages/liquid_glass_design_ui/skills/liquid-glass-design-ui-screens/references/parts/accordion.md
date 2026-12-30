@@ -18,7 +18,7 @@ An accordion is a stack of headings that each open their own text.
 - `ValueChanged<bool>? onExpansionChanged`: Called with the new state when a person opens or shuts it.
 - `ExpansibleController? controller`: Opens and shuts it from outside.
 - `bool enabled = true`: Whether it can be used.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md), [`GlassListSection`](section-header.md).
 

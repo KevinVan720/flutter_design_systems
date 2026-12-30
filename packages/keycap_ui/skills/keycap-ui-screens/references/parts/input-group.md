@@ -13,24 +13,24 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `KeycapInputGroup(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: The entry's focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The label above the field.
 - `Widget? label`: The label as a widget, in place of `labelText`'s text.
 - `Widget? helper`: Help as a widget, in place of `helperText`'s.
 - `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
-- `String? hintText`: The text in the empty entry.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: The hint as a widget, in place of `hintText`'s text.
-- `String? helperText`: Help under the field.
-- `String? errorText`: What is wrong, under the field.
-- `String? semanticLabel`: The field's name for a screen reader, when there is no `labelText`.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 - `String? prefixText`: Text printed before the entry.
 - `String? suffixText`: Text printed after it.
 - `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the reader submits.
 - `TextInputType? keyboardType`: The keyboard to show.
 - `List<TextInputFormatter>? inputFormatters`: Rules for what may be entered.
-- `bool enabled = true`: Whether the field is on.
+- `bool enabled = true`: Whether it can be used.
 
 ## Weigh a parcel
 

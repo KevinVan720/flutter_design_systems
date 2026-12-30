@@ -22,11 +22,11 @@ A checkbox group is one question with several answers, any number of which can b
 - `String? labelText`: The legend: the question the boxes answer.
 - `String? helperText`: Says what to choose.
 - `String? errorText`: Says what to fix in the error colour, in place of the help; every box takes its error colours.
-- `bool required = false`: Whether an answer is required.
+- `bool required = false`: Whether it has to be filled in.
 - `bool Function(T)? isEnabled`: Whether an option takes a press; null: all do.
 - `String? selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
 - `Axis direction = Axis.vertical`: Down a column, or along a row.
-- `String? semanticLabel`: What a screen reader calls the group when it has no `labelText`.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 
 ## Choose alerts
 

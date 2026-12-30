@@ -44,7 +44,7 @@ Commands on a right click or a long press.
 
 - `required List<StreamlineMenuEntry> entries`: The menu's entries.
 - `required Widget child`: What the menu is for.
-- `String? semanticLabel`: What a screen reader calls the menu.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

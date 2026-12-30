@@ -69,7 +69,7 @@ class PixelWheelPicker extends StatelessWidget {
   /// Called with the new rows; null turns it off.
   final ValueChanged<List<int>>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How many rows show.
@@ -468,7 +468,7 @@ class PixelRulerPicker extends StatelessWidget {
   /// How a value is written; null: the locale's decimal.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called when a drag starts.
@@ -692,7 +692,7 @@ class PixelDialPicker extends StatelessWidget {
   /// How a value is written; null: the locale's decimal.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called when a drag starts.

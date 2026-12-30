@@ -1,7 +1,5 @@
-/// Gloss's ways of showing things: the disclosure and the accordion, the table, the
-/// description list, the timeline, avatars, the badge and the tag, media in
-/// a sunken frame, the divider engraved in the page, the skeleton and the
-/// meter.
+/// Ways to show content: disclosures, tables, lists of details, the timeline,
+/// avatars, badges, tags, pictures, dividers, skeletons and meters.
 library;
 
 import 'parts/part_style.dart';
@@ -32,23 +30,20 @@ import 'parts/corners.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// A disclosure: a title that opens to [child] under it, its chevron in a
-/// small pearl bead turning over as it opens.
+/// A title that opens and closes the [child] under it.
 ///
-/// In a [GlossDisclosureGroup] or a [GlossAccordion] the arrows move between
-/// the titles; in a [GlossAccordion] its [value] names it in the accordion's
-/// open set. A screen reader hears the title as a button that says whether
-/// it is expanded, a heading too in a group or at a [headingLevel]; what it
-/// holds, open, is a region named by its title.
+/// In a [GlossDisclosureGroup] or a [GlossAccordion] the arrow keys move
+/// between the titles. A screen reader reads the title as a button, open or
+/// closed.
 ///
 /// ```dart
 /// GlossDisclosure(title: Text('Storage'), child: Text('Keeps three days in the fridge.'))
 /// ```
 class GlossDisclosure extends StatefulWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A disclosure titled [title] over [child].
+  /// A disclosure with [title] and [child].
   const GlossDisclosure({
     super.key,
     required this.title,
@@ -74,29 +69,23 @@ class GlossDisclosure extends StatefulWidget {
   /// What it opens to.
   final Widget child;
 
-  /// Whether it is open, when the caller holds it; null: it holds its own.
+  /// Whether it is open; null keeps the state inside.
   final bool? expanded;
 
-  /// Whether it starts open, when it holds its own.
+  /// Whether it is open at first, while [expanded] is null.
   final bool initiallyExpanded;
 
   /// Called with whether it is now open.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Its name in a [GlossAccordion]'s open set; null keeps its own state.
+  /// Its value in a [GlossAccordion].
   final Object? value;
 
-  /// The title's level as a heading to a screen reader, 1 to 6, where the
-  /// page's outline places it. Null: a heading with no level in a group,
-  /// none alone.
+  /// The title's heading level for a screen reader, 1 to 6. When null it is a
+  /// heading without a level in a group, and none alone.
   final int? headingLevel;
 
-  /// Its own style, over [GlossThemeData.disclosureStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.disclosureStyle].
   final GlossStyle? style;
 
   @override
@@ -290,27 +279,17 @@ class _InGroup extends InheritedWidget {
   bool updateShouldNotify(_InGroup old) => false;
 }
 
-/// Disclosures stacked in one well, engraved lines between them.
-///
-/// Each keeps its own state. Each title is a Tab stop; while one has the
-/// focus, Down and Up move to the next and the previous title, round the
-/// ends, and Home and End to the first and the last. Each is a heading to a
-/// screen reader. For one open at a time, or open state held by value, use a
-/// [GlossAccordion].
+/// [GlossDisclosure]s below each other in one panel, each open or closed by
+/// itself. To allow only one open, use a [GlossAccordion].
 ///
 /// ```dart
 /// GlossDisclosureGroup(children: [GlossDisclosure(title: Text('Storage'), child: Text('Three days.')), GlossDisclosure(title: Text('Freezing'), child: Text('A month.'))])
 /// ```
 class GlossDisclosureGroup extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.disclosureGroupStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.disclosureGroupStyle].
   final GlossStyle? style;
 
   /// A group of [children].
@@ -331,22 +310,17 @@ class GlossDisclosureGroup extends StatelessWidget {
   }
 }
 
-/// An accordion: [children] ([GlossDisclosure]s, each with its own
-/// [GlossDisclosure.value]) stacked in one well, engraved lines between
-/// them, as a [GlossDisclosureGroup] sets them. One or several open at once
-/// ([multiple]); the open one shuts again when [collapsible]. Which are open
-/// is the caller's ([expanded], told through [onExpansionChanged]) or the
-/// accordion's own from [initiallyExpanded].
+/// [GlossDisclosure]s in one panel, one open at a time or several with
+/// [multiple]. Give each a [GlossDisclosure.value].
 ///
-/// Each title is a Tab stop; while one has the focus, Down and Up move to
-/// the next and the previous title, round the ends, and Home and End to the
-/// first and the last. Each is a heading to a screen reader.
+/// Which are open is up to you ([expanded] with [onExpansionChanged]), or kept
+/// inside from [initiallyExpanded].
 ///
 /// ```dart
 /// GlossAccordion<String>(multiple: false, initiallyExpanded: const {'storage'}, children: const [GlossDisclosure(value: 'storage', title: Text('Storage'), child: Text('Three days.')), GlossDisclosure(value: 'freezing', title: Text('Freezing'), child: Text('A month.'))])
 /// ```
 class GlossAccordion<T> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// An accordion of [children].
@@ -367,28 +341,23 @@ class GlossAccordion<T> extends StatelessWidget {
   /// The disclosures, each with a value.
   final List<GlossDisclosure> children;
 
-  /// The open disclosures' values, the caller's; null: its own, from
+  /// The values of the open ones; null keeps them inside, from
   /// [initiallyExpanded].
   final Set<T>? expanded;
 
-  /// The disclosures open at first, by value.
+  /// The values of those open at first.
   final Set<T> initiallyExpanded;
 
-  /// Called with the open disclosures' values after a press.
+  /// Called with the values of the open ones.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether more than one may stand open.
+  /// Whether several can be open.
   final bool multiple;
 
-  /// Whether the open one may be shut again (with none open after).
+  /// Whether the last open one can be closed.
   final bool collapsible;
 
-  /// Instance style over [GlossThemeData.disclosureGroupStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.disclosureGroupStyle].
   final GlossStyle? style;
 
   @override
@@ -481,25 +450,20 @@ class _DisclosureWell extends StatelessWidget {
   }
 }
 
-/// A line engraved in the page: a dark cut with the light catching its
-/// lower lip. [GlossDivider.vertical] stands upright.
+/// A divider. [GlossDivider.vertical] is upright.
 ///
 /// ```dart
 /// const GlossDivider()
 /// ```
 class GlossDivider extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.dividerStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.dividerStyle].
   final GlossStyle? style;
 
-  /// A level line, [indent] in from its start and [endIndent] from its end.
+  /// A horizontal divider, [indent] in from the start and [endIndent] from the
+  /// end.
   const GlossDivider({
     this.style,
     super.key,
@@ -590,25 +554,23 @@ class GlossTableColumn {
   /// Its heading.
   final Widget label;
 
-  /// Whether it holds figures: set at its end, in even widths.
+  /// Whether it holds numbers, which are aligned at the end.
   final bool numeric;
 
   /// Its share of the width.
   final double flex;
 }
 
-/// A table of words: a well, the headings letterpressed along its
-/// top, the rows parted by engraved lines. Narrower than its columns need,
-/// it scrolls sideways.
+/// A table of text. Where the columns don't fit it scrolls sideways.
 ///
 /// ```dart
 /// GlossTable(columns: const [GlossTableColumn(Text('Day')), GlossTableColumn(Text('Minutes'), numeric: true)], rows: const [['Monday', '35'], ['Tuesday', '20']])
 /// ```
 class GlossTable extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A table of [rows] under [columns].
+  /// A table of [rows] with [columns].
   const GlossTable({
     super.key,
     required this.columns,
@@ -621,7 +583,7 @@ class GlossTable extends StatelessWidget {
   /// The columns.
   final List<GlossTableColumn> columns;
 
-  /// The rows, a string per column.
+  /// The rows, each with a string for every column.
   final List<List<String>> rows;
 
   /// The narrowest a column gets before the table scrolls.
@@ -630,12 +592,7 @@ class GlossTable extends StatelessWidget {
   /// Replaces the displayed cell.
   final Widget Function(BuildContext, List<String>, int)? cellBuilder;
 
-  /// Its own style, over [GlossThemeData.tableStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.tableStyle].
   final GlossStyle? style;
 
   @override
@@ -772,7 +729,7 @@ class GlossTable extends StatelessWidget {
 /// One line of a [GlossDescriptionList].
 @immutable
 class GlossDescription {
-  /// [term] and what it is.
+  /// [term] with its detail.
   const GlossDescription(this.term, this.detail);
 
   /// What is described.
@@ -782,22 +739,17 @@ class GlossDescription {
   final Widget detail;
 }
 
-/// Facts as term and detail, a line each, in a well with engraved lines
-/// between: on a phone the detail under its term, wider beside it.
+/// Terms with their details, one line each. On a phone the detail stands under
+/// its term.
 ///
 /// ```dart
 /// GlossDescriptionList(entries: const [GlossDescription(Text('Serves'), Text('4')), GlossDescription(Text('Time'), Text('35 min'))])
 /// ```
 class GlossDescriptionList extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.descriptionListStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.descriptionListStyle].
   final GlossStyle? style;
 
   /// A list of [entries].
@@ -912,7 +864,7 @@ class GlossTimelineEntry {
   /// What happened or will.
   final Widget title;
 
-  /// When, as words.
+  /// When it happened, as text.
   final Widget? time;
 
   /// More about it.
@@ -921,26 +873,22 @@ class GlossTimelineEntry {
   /// Whether it has happened.
   final bool done;
 
-  /// A small mark on the groove in the socket's place, 20 across at the reader's normal text size: a `GlossWorkMark`.
+  /// A mark of your own in place of the dot, 20 px at normal text size, such as
+  /// a `GlossWorkMark`.
   final Widget? mark;
 }
 
-/// A timeline: events down a groove pressed into the page, a socket at
-/// each; the ones done hold a jade gel bead.
+/// Events below each other along a line, with a dot for each, filled when it is
+/// done.
 ///
 /// ```dart
 /// GlossTimeline(entries: const [GlossTimelineEntry(title: Text('Soak the beans'), time: Text('08:00'), done: true), GlossTimelineEntry(title: Text('Simmer'), time: Text('18:30'))])
 /// ```
 class GlossTimeline extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.timelineStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.timelineStyle].
   final GlossStyle? style;
 
   /// A timeline of [entries].
@@ -1122,10 +1070,8 @@ Widget _titleWithTime(Widget title, Widget? time) => time == null
         drop: GlossMetrics.lineGap,
       );
 
-/// A timeline event's [title] with its [time] at the end of its line, the two on
-/// one baseline, while the title keeps room there for its longest word; when
-/// it doesn't, the time on a line of its own under the title, at its start, so
-/// a long time (a date in words, at twice the text) never runs past the event.
+/// An event's [title] with its [time] at the end of the line, or on a line
+/// below when the title needs the room.
 class _TitleTime extends MultiChildRenderObjectWidget {
   _TitleTime({
     required Widget title,
@@ -1134,10 +1080,10 @@ class _TitleTime extends MultiChildRenderObjectWidget {
     required this.drop,
   }) : super(children: [title, time]);
 
-  /// The room between the two beside each other.
+  /// The gap between them side by side.
   final double gap;
 
-  /// The room between the two, one under the other.
+  /// The gap between them below each other.
   final double drop;
 
   @override
@@ -1321,14 +1267,13 @@ String _initials(String name, Locale? locale) {
 TextStyle _avatarLetters(GlossThemeData theme, double side) =>
     theme.textTheme.label.copyWith(fontSize: side * 0.38, height: 1);
 
-/// An avatar: a round pearl bead with a person's initials, or their
-/// picture under a clear lens with the top light on it.
+/// A person's picture, or their initials.
 ///
 /// ```dart
 /// const GlossAvatar(name: 'Noa Ferreira')
 /// ```
 class GlossAvatar extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// An avatar for [name].
@@ -1341,24 +1286,19 @@ class GlossAvatar extends StatelessWidget {
     this.style,
   });
 
-  /// Whose it is: a screen reader says it, the initials come from it.
+  /// The person's name, for the initials and a screen reader.
   final String name;
 
   /// Their picture.
   final ImageProvider? image;
 
-  /// Custom avatar content over the pearl.
+  /// Your own content in place of the initials.
   final Widget? child;
 
   /// Its width and height.
   final double size;
 
-  /// Its own style, over [GlossThemeData.avatarStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.avatarStyle].
   final GlossStyle? style;
 
   @override
@@ -1479,22 +1419,16 @@ Widget _pictureClip(
         child: picture,
       );
 
-/// Avatars overlapping in a row, each ringed in the page's colour, the
-/// ones past [max] counted on a last pearl bead.
+/// Overlapping avatars. Those past [max] are counted on a last one.
 ///
 /// ```dart
 /// const GlossAvatarGroup(avatars: [GlossAvatar(name: 'Noa Ferreira'), GlossAvatar(name: 'Ivo Matos')])
 /// ```
 class GlossAvatarGroup extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.avatarGroupStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.avatarGroupStyle].
   final GlossStyle? style;
 
   /// A group of [avatars].
@@ -1509,7 +1443,7 @@ class GlossAvatarGroup extends StatelessWidget {
   /// The avatars.
   final List<GlossAvatar> avatars;
 
-  /// How many show before the rest are counted.
+  /// How many are shown before the rest are counted.
   final int max;
 
   /// Each one's size.
@@ -1606,14 +1540,14 @@ class GlossAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A badge: a small ruby gel bead with a count, set on [child]'s top end
-/// corner (or alone). Past [maxCount] it reads max+.
+/// A small red count at the corner of [child], or alone. Past [maxCount] it
+/// shows that number and a plus.
 ///
 /// ```dart
 /// GlossBadge(count: 3, child: Icon(LucideIcons.bell))
 /// ```
 class GlossBadge extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A badge counting [count].
@@ -1626,7 +1560,7 @@ class GlossBadge extends StatelessWidget {
     this.style,
   });
 
-  /// What it counts; 0 hides the bead.
+  /// The number; 0 hides the badge.
   final int count;
 
   /// What it sits on.
@@ -1635,15 +1569,10 @@ class GlossBadge extends StatelessWidget {
   /// The most it shows.
   final int maxCount;
 
-  /// What a screen reader says; null: the count.
+  /// What a screen reader reads; the count when null.
   final String? semanticLabel;
 
-  /// Its own style, over [GlossThemeData.badgeStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.badgeStyle].
   final GlossStyle? style;
 
   @override
@@ -1752,31 +1681,24 @@ class GlossBadge extends StatelessWidget {
   }
 }
 
-/// A tag's glaze.
+/// A tag's colour.
 enum GlossTagTone {
-  /// Pearl, second text colour: a plain fact.
+  /// Off-white: a plain fact.
   neutral,
 
-  /// The palette's gel, pale: something good or chosen. It follows the
-  /// palette, its text in the gel's text colour.
+  /// The accent colour, pale: something good or chosen.
   accent,
 
-  /// Pale ruby: something to watch.
+  /// Pale red: something to watch.
   danger,
 
-  /// Pale jade: something done or well. It keeps jade whatever the gel, so
-  /// a sapphire or an amber palette never makes it read as the gel or as a
-  /// warning; where the gel is itself near jade (jade's own palette), it
-  /// takes leaf, a yellower green, so it never reads as the accent.
+  /// Pale green: something done or going well. It stays green with any accent
+  /// colour.
   success,
 }
 
-/// The pale glaze of [colors]' gel an accent tag stands on: the gel's hue at
-/// a page's tone in light mode (93) and a deep one in dark mode (28), its colour held
-/// low, so the gel's text colour reads on it in every palette. In light mode a cool gel that
-/// holds little colour that light (sapphire) would near a plain tag's
-/// porcelain, so it is laid a tone deeper, to 89 at most, until it stands
-/// apart.
+/// The background of an accent tag: the accent colour made pale in light mode
+/// and deep in dark mode, so its text can be read.
 @visibleForTesting
 Color glossAccentPlate(GlossColors colors) {
   var plate = _palePlate(colors.jade, colors.brightness);
@@ -1792,10 +1714,8 @@ Color glossAccentPlate(GlossColors colors) {
   return plate;
 }
 
-/// The pale plate a success tag stands on: jade's hue held low, at a page's
-/// tone in light mode and a deep one in dark mode, as [glossAccentPlate] is the gel's;
-/// leaf's where the gel is near jade, a little fuller in light mode so it stands
-/// apart from the gel's.
+/// The background of a success tag: jade, made pale in light mode and deep in
+/// dark mode, or a yellower green where the accent colour is close to jade.
 @visibleForTesting
 Color glossSuccessPlate(GlossColors colors) => _successIsLeaf(colors)
     ? _palePlate(_leaf, colors.brightness, dayChroma: 20)
@@ -1866,14 +1786,13 @@ Color _palePlate(
       .toColor();
 }
 
-/// A tag: a small level enamel capsule naming a fact about a thing (Vegetarian,
-/// 3 left).
+/// A small label for a fact about something, such as "Vegetarian" or "3 left".
 ///
 /// ```dart
 /// const GlossTag(Text('Vegetarian'), tone: GlossTagTone.accent)
 /// ```
 class GlossTag extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A tag reading [label].
@@ -1888,19 +1807,13 @@ class GlossTag extends StatelessWidget {
   /// Its text.
   final Widget label;
 
-  /// Its glaze.
+  /// Its colour.
   final GlossTagTone tone;
 
-  /// A glyph before the text: an [Icon] (sized and coloured by the tag), an
-  /// SVG, a painted mark.
+  /// An icon before the text; an [Icon] takes the tag's size and colour.
   final Widget? icon;
 
-  /// Its own style, over [GlossThemeData.tagStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.tagStyle].
   final GlossStyle? style;
 
   @override
@@ -2009,22 +1922,16 @@ class GlossTag extends StatelessWidget {
   }
 }
 
-/// A picture set in a sunken frame, the top light glazing it; with no
-/// picture yet, the frame's base with a picture glyph pressed into it.
+/// A picture in a frame. Without one, the frame shows a placeholder.
 ///
 /// ```dart
 /// const GlossMedia(image: null, semanticLabel: 'Lemon risotto in a bowl')
 /// ```
 class GlossMedia extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.mediaStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.mediaStyle].
   final GlossStyle? style;
 
   /// A frame for [image].
@@ -2038,20 +1945,19 @@ class GlossMedia extends StatelessWidget {
     this.radius,
   });
 
-  /// The picture; null: the empty frame.
+  /// The picture; null shows the placeholder.
   final ImageProvider? image;
 
-  /// What it shows, for a screen reader.
+  /// What the picture shows, for a screen reader.
   final String semanticLabel;
 
-  /// Its width over its height.
+  /// The width divided by the height.
   final double aspectRatio;
 
   /// How the picture fills the frame.
   final BoxFit fit;
 
-  /// The frame's corner; null: the theme's [RawCorner.large] step, a
-  /// card's.
+  /// The corner radius; the theme's [RawCorner.large] when null.
   final double? radius;
 
   @override
@@ -2128,25 +2034,20 @@ class GlossMedia extends StatelessWidget {
   }
 }
 
-/// A skeleton: a shallow well where words or a picture will be, a soft
-/// sheen passing along it while it waits (still under Reduce Motion).
+/// A placeholder for content that is loading. With Reduce Motion on, it stands
+/// still.
 ///
 /// ```dart
 /// const GlossSkeleton(width: 200)
 /// ```
 class GlossSkeleton extends StatefulWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.skeletonStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.skeletonStyle].
   final GlossStyle? style;
 
-  /// A skeleton [width] by [height].
+  /// A placeholder of [width] by [height].
   const GlossSkeleton({
     this.style,
     super.key,
@@ -2155,14 +2056,13 @@ class GlossSkeleton extends StatefulWidget {
     this.radius,
   });
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// The width; null fills the space, or is 160 in a [Row].
   final double? width;
 
   /// Its height.
   final double height;
 
-  /// Its corner; null: a capsule.
+  /// The corner radius; null rounds the ends fully.
   final double? radius;
 
   @override
@@ -2247,15 +2147,14 @@ class _GlossSkeletonState extends State<GlossSkeleton>
   }
 }
 
-/// A meter: how full something is, as jade gel standing in a groove, turning
-/// ruby past [high]. Its label and value read above it. What it measures in
-/// several parts, each a gel of its own, is a [GlossMeter.parts].
+/// How full something is, with its label and value above. It turns red past
+/// [high]. [GlossMeter.parts] shows what the whole is made of.
 ///
 /// ```dart
 /// const GlossMeter(value: 0.6, label: Text('Pantry space'))
 /// ```
 class GlossMeter extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A meter at [value] of [max].
@@ -2274,11 +2173,9 @@ class GlossMeter extends StatelessWidget {
        legend = false,
        onActivePartChanged = null;
 
-  /// A meter of several [parts]: gels in the chart's colours lying one after the
-  /// other in the groove, and under it each one's name and amount.
-  ///
-  /// The pointer, a tap or the arrow keys pick a part: it keeps its light, and
-  /// the others cloud over.
+  /// A meter of several [parts], each in its own colour, with a name and an
+  /// amount below. Pointing at a part, tapping it or using the arrow keys
+  /// highlights it.
   ///
   /// ```dart
   /// GlossMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB', valueText: const Text('145 GB of 256 GB'))
@@ -2298,25 +2195,23 @@ class GlossMeter extends StatelessWidget {
        max = 1,
        high = null;
 
-  /// The parts, in order ([GlossMeter.parts]); null: it measures one thing.
+  /// The parts, in order ([GlossMeter.parts]).
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The whole; the sum of the [parts] when null or smaller.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty groove.
+  /// A label for what is left of [total], such as "Free"; null leaves it empty.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// How a value is written ("84.2 GB"); null shows the number.
   final String Function(double value)? formatValue;
 
-  /// Whether each part's name and value stand under the groove.
+  /// Whether names and values are listed below.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the highlighted part, [parts]' length for what is
+  /// free, or null.
   final ValueChanged<int?>? onActivePartChanged;
 
   /// How full.
@@ -2328,18 +2223,13 @@ class GlossMeter extends StatelessWidget {
   /// Full.
   final double max;
 
-  /// Past this the gel turns ruby; null: never.
+  /// The value past which it turns red; null for never.
   final double? high;
 
-  /// The value as words; null: a percentage, or of [parts] nothing.
+  /// The value as text; a percentage when null.
   final Widget? valueText;
 
-  /// Its own style, over [GlossThemeData.meterStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.meterStyle].
   final GlossStyle? style;
 
   @override

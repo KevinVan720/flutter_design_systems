@@ -194,7 +194,7 @@ class LedgerApp extends StatefulWidget {
   /// [LedgerThemeData.dark].
   final LedgerThemeData? darkTheme;
 
-  /// Pins the appearance; null follows the platform's light or dark.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The platform whose behaviour the app follows, as [LedgerHost.platform];

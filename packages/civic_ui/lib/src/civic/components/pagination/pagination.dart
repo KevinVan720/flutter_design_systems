@@ -76,7 +76,7 @@ class CivicPagination extends StatelessWidget {
 
   /// Overrides for the numbers' look.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final CivicStyle? style;
 

@@ -73,10 +73,6 @@ class LedgerPieChart extends StatelessWidget {
       format?.call(v) ?? RawWidgetsLocalizations.of(context).formatDecimal(v);
 
   /// Its look, over `components.chart`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -462,10 +458,6 @@ class LedgerSparkline extends StatelessWidget {
   final String Function(double value)? format;
 
   /// Its look, over `components.chart`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

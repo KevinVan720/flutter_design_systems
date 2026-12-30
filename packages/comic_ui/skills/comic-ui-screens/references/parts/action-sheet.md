@@ -30,7 +30,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `required T value`: What `showComicActionSheet` returns for it.
 - `Widget? icon`: An optional glyph before the text.
 - `bool isDestructiveAction = false`: Destroys something: the danger tone.
-- `bool enabled = true`: Whether it can be taken.
+- `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`ComicButton`](button.md).
 

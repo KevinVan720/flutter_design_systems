@@ -139,10 +139,8 @@ class CivicButton extends StatelessWidget {
 
   /// Overrides for this button's look.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`
-  /// and `tapTargetSize`.
+  /// Doesn't use `shadows`. Also uses `iconColor`, `alignment`, `mouseCursor`,
+  /// `depth` and `tapTargetSize`.
   final CivicStyle? style;
 
   /// {@template civic.focusNode}

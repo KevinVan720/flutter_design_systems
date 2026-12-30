@@ -76,14 +76,14 @@ class TermSpinner extends StatelessWidget {
   /// spinner's cell. `textStyle` doesn't apply: each frame is fit to its
   /// cell.
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `alignment`.
   final TermStyle? style;
 
   /// The dots' colour; null: the accent.
   final Color? color;
 
-  /// What a screen reader hears.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -152,7 +152,7 @@ class TermProgressBar extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.progress]: `fill` (the
   /// blocks, under [color]) and `edge` (the dots of the cells left).
   ///
-  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `alignment` and `textStyle`.
   final TermStyle? style;
 
@@ -168,7 +168,7 @@ class TermProgressBar extends StatelessWidget {
   /// The bar's colour; null: the accent.
   final Color? color;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -414,8 +414,8 @@ class TermCaret extends StatelessWidget {
   /// by default, the mark the surface's height in it) and `shape`,
   /// `borderRadius`, `corners` and `side` (a block's outline and line).
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `edge`, `padding`, `alignment`, `textStyle` and
+  /// `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -597,9 +597,7 @@ class TermToast extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.toast]: `fill` (the
   /// background), `foreground` (the title) and `edge` (the box lines).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;
 
   /// What the toaster says about the toast.

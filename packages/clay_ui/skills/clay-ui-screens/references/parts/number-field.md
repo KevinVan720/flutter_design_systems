@@ -21,9 +21,9 @@ A number field takes a number, typed or changed in steps.
 - `double step = 1`: How far a key or an arrow moves it.
 - `int fractionDigits = 0`: The places after the point it keeps.
 - `double width = 96`: The well's width between the keys.
-- `TextEditingController? controller`: The text, when the caller reads or sets them.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: What a screen reader calls it.
 - `String? errorText`: What is wrong, under it, as a text field shows it: its well takes the danger tint and it says it is invalid.
 

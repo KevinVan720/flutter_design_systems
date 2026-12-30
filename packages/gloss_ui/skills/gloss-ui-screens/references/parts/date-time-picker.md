@@ -13,16 +13,16 @@ A date-time picker takes a day and a time as one answer.
 
 `GlossDateTimePicker(…)`
 
-- `required DateTime? value`: The day and the time; null while none is chosen.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the day at the time once both are whole; null turns the field off.
-- `required DateTime firstDate`: The earliest day it takes.
-- `required DateTime lastDate`: The latest day it takes.
-- `Widget? label`: The field's label as a widget; wins over `labelText`.
-- `String? labelText`: The field's label as text.
-- `Widget? helper`: The help under the field as a widget; wins over `helperText`.
-- `String? helperText`: The help under the field as text.
-- `Widget? error`: What is wrong as a widget; wins over `errorText`.
-- `String? errorText`: What is wrong, under the field, as text.
+- `required DateTime? value`: The day and time; null while none is chosen.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the day and time once both are complete; null disables the field.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `Widget? label`: The label as a widget, in place of `labelText`.
+- `String? labelText`: The label above it.
+- `Widget? helper`: The help as a widget, in place of `helperText`.
+- `String? helperText`: The help text under it.
+- `Widget? error`: The error as a widget, in place of `errorText`.
+- `String? errorText`: The error text under it.
 - `DateTime? currentDate`: Today, marked in the calendar.
 - `RawTimeOfDay? initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
 - `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.

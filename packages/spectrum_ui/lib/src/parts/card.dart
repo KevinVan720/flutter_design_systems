@@ -127,13 +127,13 @@ class SpectrumCard extends StatelessWidget {
   /// itself where it has no [onPressed].
   final ValueChanged<bool>? onSelectedChanged;
 
-  /// What a screen reader says in place of its words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
   /// Its focus where it is pressed; its own when null.
   final FocusNode? focusNode;
 
-  /// Its states where it is pressed, to read or to set.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Its look over [SpectrumThemeData.cardStyle]: the box, its edge, the

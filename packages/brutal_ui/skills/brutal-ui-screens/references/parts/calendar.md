@@ -16,7 +16,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required DateTime lastDate`: Last day available.
 - `required ValueChanged<DateTime>? onDateChanged`: Receives the chosen day.
 - `DateTime? selectedDate`: Day marked on the grid.
-- `DateTime? currentDate`: Today; null: the clock's.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day inside the bounds may be chosen.
 - `bool autofocus = false`
 

@@ -156,8 +156,7 @@ class ComicBar extends StatelessWidget {
 
   /// This bar's style, over [ComicComponentThemes.chartStyle]: fill (the track), side or edge (the border), text style and foreground (the label and count).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `shape`, `borderRadius`, `corners` and `padding`.
   final ComicStyle? style;
 
   /// What the bar measures, in its head at the start.
@@ -366,8 +365,7 @@ class ComicBarList extends StatelessWidget {
 
   /// This bar list's style, over [ComicComponentThemes.chartStyle]: handed to each bar; text style and foreground (its text).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
   /// The entries displayed in order.
@@ -575,8 +573,7 @@ class ComicTally extends StatelessWidget {
   ///
   /// `padding` doesn't apply: its marks fill the space they're given, with no frame to keep space in.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`.
   final ComicStyle? style;
 
   /// The question heading the tally.
@@ -962,8 +959,7 @@ class ComicFlow extends StatelessWidget {
 
   /// This flow's style, over [ComicComponentThemes.chartStyle]: side or edge (the colour line), text style and foreground (its text).
   ///
-  /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `shape`, `borderRadius`, `corners` and `padding`.
   final ComicStyle? style;
 
   /// The sources represented by the flow.
@@ -1439,8 +1435,7 @@ class ComicShares extends StatelessWidget {
   ///
   /// `side`, `shape`, `borderRadius`, `corners` and `padding` don't apply: its shares are a printed strip, drawn to the space it's given, with no frame.
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `fill` and `edge`.
   final ComicStyle? style;
 
   /// The parts represented by the chart.
@@ -1804,8 +1799,7 @@ class ComicUnits extends StatelessWidget {
   /// This chart's style, over [ComicComponentThemes.chartStyle]: side or edge (the colour line), text style and
   /// foreground (its text).
   ///
-  /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `shape`, `borderRadius`, `corners` and `padding`.
   final ComicStyle? style;
 
   /// The number or specification of columns in the layout.
@@ -2081,10 +2075,6 @@ class ComicPieChart extends StatelessWidget {
   });
 
   /// This pie chart's style, over [ComicComponentThemes.chartStyle]: fill (the plate), side or edge (the colour line), text style and foreground (its text).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// The slices represented by the pie.
@@ -2434,10 +2424,6 @@ class ComicSegments extends StatelessWidget {
   });
 
   /// This segments's style, over [ComicComponentThemes.chartStyle]: fill (the inactive segments), side or edge (the colour line), text style and foreground (its scale).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// The amounts represented in order.
@@ -2779,8 +2765,7 @@ class ComicProgressCells extends StatelessWidget {
 
   /// This progress cells's style, over [ComicComponentThemes.progressStyle]: fill (the cells done), side or edge (their borders), shape.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `padding`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The total represented by the composition.

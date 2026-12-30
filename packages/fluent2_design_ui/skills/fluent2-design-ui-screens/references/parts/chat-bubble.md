@@ -31,7 +31,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - `required List<RawMenuEntry> entries`: The rows, in order; `RawMenuEntry.divider` rules between groups.
 - `required Widget child`: What the menu is for.
-- `String? semanticLabel`: What a screen reader calls the menu.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`Fluent2Button`](button.md), [`Fluent2IconButton`](icon-button.md).
 

@@ -19,7 +19,7 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `bool selected = false`: Whether it is the chosen one: its frame doubles in the fill colour.
 - `int padding = 6`: The room inside, in art pixels.
 - `String? semanticLabel`: What a screen reader says for a pressable card.
-- `WidgetStatesController? statesController`: Its states, to read them or hold one on.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

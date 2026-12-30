@@ -569,7 +569,7 @@ class OneNavigationBar extends StatelessWidget {
   /// Called with the place chosen; null turns them off.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [OneThemeData.navigationStyle], as [OneScaffold.style].
@@ -664,7 +664,7 @@ class OneNavigationRail extends StatelessWidget {
   /// What stands at the rail's foot.
   final Widget? footer;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [OneThemeData.navigationStyle], as [OneScaffold.style].

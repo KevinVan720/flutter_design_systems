@@ -19,8 +19,8 @@ A checkbox answers one question with yes or no.
 - `bool isError = false`: Whether to show an error. The ring turns red.
 - `Widget? label`: The text beside the box. Pressing it checks the box as well.
 - `String? semanticLabel`: The name of the box for a screen reader, when there is no label.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Request a receipt

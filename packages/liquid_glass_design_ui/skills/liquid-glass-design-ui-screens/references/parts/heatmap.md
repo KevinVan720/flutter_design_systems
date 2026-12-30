@@ -28,7 +28,7 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `ValueChanged<RawHeatmapCell?>? onSelected`: Called with the cell picked, or null when the pick goes.
 - `GlassHeatmapCalloutBuilder? calloutBuilder`: What the callout over a picked cell shows; null: a `GlassChartCallout` of its row, its column and its value.
 - `bool enabled = true`: Whether a finger, a mouse or the keyboard picks a cell.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Read a week of activity
 

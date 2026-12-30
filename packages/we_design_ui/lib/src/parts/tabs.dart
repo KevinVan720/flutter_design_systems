@@ -79,7 +79,7 @@ class WeTabBar extends StatelessWidget {
   /// Whether they share the page's width; else each is as wide as the widest.
   final bool expand;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Their look over [WeThemeData.tabStyle]: the ground, the words,

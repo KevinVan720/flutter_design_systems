@@ -53,7 +53,7 @@ class StreamlineToolbar extends StatelessWidget {
   /// The keys, with [StreamlineToolbarDivider]s between groups.
   final List<Widget> children;
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// A row or a column.
@@ -131,7 +131,7 @@ class StreamlineToolbar extends StatelessWidget {
       semanticLabel: semanticLabel,
       child: InToolbar(
         child: framed
-            ? InkPaint(
+            ? StreamlinePaint(
                 painter: _PlatePainter(Metal.of(context), radius),
                 child: StreamlineSeat(child: line),
               )
@@ -185,7 +185,7 @@ class StreamlineToolbarDivider extends StatelessWidget {
       child: SizedBox(
         width: across ? 2 : 28,
         height: across ? 28 : 2,
-        child: InkPaint(
+        child: StreamlinePaint(
           painter: _CutPainter(Metal.of(context), across: across),
         ),
       ),
@@ -259,10 +259,10 @@ class StreamlineFloatingActionButton extends StatelessWidget {
   /// Words beside the icon: an extended key.
   final Widget? label;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   static const double _size = 60;

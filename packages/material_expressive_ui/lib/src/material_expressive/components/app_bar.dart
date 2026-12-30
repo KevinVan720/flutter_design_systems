@@ -195,11 +195,7 @@ class ExpressiveAppBarAction extends StatelessWidget {
 
   /// Stateful visual overrides, retained when the action folds into a menu.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The glyph: one of [ExpressiveSymbols].
@@ -212,10 +208,10 @@ class ExpressiveAppBarAction extends StatelessWidget {
   /// What a tap does; null disables it.
   final VoidCallback? onPressed;
 
-  /// The focus node of its press target; null lets the target keep its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -326,11 +322,10 @@ class ExpressiveAppBar extends StatelessWidget {
 
   /// Stateful visual overrides for this screen-edge frame.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `borderRadius`, `elevation` and `shadows`.
-  /// `maximumSize` and `fixedSize` don't apply: the bar spans its parent, and
-  /// its height follows its [size] and its title (`minimumSize` grows it).
+  /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`. `maximumSize` and `fixedSize` don't apply: the bar
+  /// spans its parent, and its height follows its [size] and its title
+  /// (`minimumSize` grows it).
   final ExpressiveComponentThemeData? style;
 
   /// The title.
@@ -1472,11 +1467,7 @@ class ExpressiveSearchBar extends StatefulWidget {
 
   /// Stateful visual overrides for the search input and its open view.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The input's height, including its outline inset and requested padding.
@@ -1514,7 +1505,7 @@ class ExpressiveSearchBar extends StatefulWidget {
     );
   }
 
-  /// The query's text; one is made when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// What the empty field says (the strings' `search` when null).
@@ -2034,18 +2025,12 @@ class ExpressiveSearchField extends StatefulWidget {
        autofocus = true;
 
   /// Stateful visual overrides for the input.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// The query's text; one is made when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// What the empty field says (the strings' `search` when null).
@@ -2070,7 +2055,7 @@ class ExpressiveSearchField extends StatefulWidget {
   /// With it, the leading icon is a back arrow that cancels the search.
   final VoidCallback? onCancel;
 
-  /// Whether to take focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   final bool _bare;

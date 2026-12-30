@@ -70,7 +70,7 @@ class CyberdeckSoundBars extends StatelessWidget {
   /// what is heard, `fill` what is still to come, `iconColor` the needle and
   /// the newest tick of a recording.
   ///
-  /// Reads only `fill`, `foreground` and `iconColor`.
+  /// Uses only `fill`, `foreground` and `iconColor`.
   final CyberdeckStyle? style;
 
   @override
