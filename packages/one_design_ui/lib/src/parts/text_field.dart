@@ -10,6 +10,7 @@ import '../face/surface.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'button.dart';
 import 'common.dart';
 import 'field.dart';
 import 'screen.dart' show OneScreen;
@@ -424,8 +425,14 @@ class _OneTextFieldState extends State<OneTextField> {
           if (widget.trailing case final end?) ...[
             SizedBox(width: button ? 4 : 10),
             ConstrainedBox(
+              // As high as one line of the field at most, whatever it is itself.
               constraints: BoxConstraints(
                 minHeight: oneLine ? 0 : line + 2 * room.bottom,
+                maxHeight: math.max(size.minHeight, line + 2 * room.bottom),
+                // An icon button is as wide as that, too.
+                maxWidth: end is OneIconButton
+                    ? math.max(size.minHeight, line + 2 * room.bottom)
+                    : double.infinity,
               ),
               child: Center(
                 widthFactor: 1,
