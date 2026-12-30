@@ -23,8 +23,10 @@ import 'parts/field_room.dart';
 import 'parts/glyph.dart';
 import 'parts/lettered.dart';
 
-/// Raises [builder]'s [ComicSheet] from the screen's side: the end edge unless [edge] says otherwise. A tap on the
-/// scrim or a drag toward the edge closes it. Completes with what the sheet popped.
+/// Opens a [ComicSheet] at the side of the window, and completes with what it
+/// is closed with.
+///
+/// A press outside closes it, or a swipe to its edge.
 ///
 /// ```dart
 /// showComicSheet<void>(context, builder: (_) => const ComicSheet(title: Text('Filters'), child: Text('Only unread')))
@@ -59,14 +61,16 @@ Future<T?> showComicSheet<T>(
   );
 }
 
-/// The drawn panel a side sheet holds: a title and a close at its head, words that scroll, and actions along its foot.
-/// It stands clear of the screen's edges so every corner of the shape family shows.
+/// The content of a side sheet: a title with a close button, a [child] that
+/// scrolls, and buttons at the bottom.
+///
+/// Open it with [showComicSheet].
 ///
 /// ```dart
 /// ComicSheet(title: Text('Filters'), child: Text('Only unread'))
 /// ```
 class ComicSheet extends StatelessWidget {
-  /// Creates a side sheet's surface.
+  /// A sheet with [child].
   const ComicSheet({
     super.key,
     this.style,
@@ -78,27 +82,29 @@ class ComicSheet extends StatelessWidget {
     this.showClose = true,
   });
 
-  /// The sheet's name, read as the route's name.
+  /// The title.
   final Widget? title;
 
-  /// What the sheet says; it scrolls past the screen.
+  /// The content.
   final Widget child;
 
-  /// Buttons along the foot.
+  /// The buttons at the bottom, with the main one last.
   final List<Widget> actions;
 
-  /// What the close does; null pops the route.
+  /// Called when the close button is pressed; it closes the sheet when null.
   final VoidCallback? onClose;
 
-  /// What a screen reader calls the close.
+  /// The close button's name for a screen reader; "Close" in the app's language
+  /// when null.
   final String? closeLabel;
 
-  /// Whether the close shows when [onClose] is null.
+  /// Whether it has a close button when [onClose] is null.
   final bool showClose;
 
-  /// Appearance above the component theme.
+  /// Its style, over [ComicComponentThemes.sheetStyle].
   ///
-  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
   final ComicStyle? style;
 
   @override
@@ -259,15 +265,16 @@ Widget _panel(
   ),
 );
 
-/// A small raised panel that opens from whatever [anchorBuilder] draws, pressed: a filter, a colour, a few settings.
-/// Press its anchor again, press away or Escape to close it. For a list of commands use a menu; for a modal question, a
-/// dialog.
+/// A small panel that opens beside a button, such as for a filter or a few
+/// settings. Escape or a press outside closes it.
+///
+/// For a list of commands use a menu, and for a question a dialog.
 ///
 /// ```dart
 /// ComicPopover(anchorBuilder: (context, a) => ComicButton(onPressed: a.toggle, child: Text('Filter')), builder: (context, close) => Text('Only unread'))
 /// ```
 class ComicPopover extends StatelessWidget {
-  /// Creates a [ComicPopover].
+  /// A popover that [anchorBuilder] opens.
   const ComicPopover({
     super.key,
     this.style,
@@ -281,32 +288,32 @@ class ComicPopover extends StatelessWidget {
     this.onOpenChanged,
   });
 
-  /// This popover's style, over [ComicComponentThemes.popoverStyle]: the raised panel (fill, side, shape) and its padding.
+  /// Its style, over [ComicComponentThemes.popoverStyle].
   final ComicStyle? style;
 
-  /// Draws what opens it: call the anchor's `toggle` when pressed.
+  /// Builds the button. Call `toggle` of the anchor when it is pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor)
   anchorBuilder;
 
-  /// Draws what the panel holds; `close` closes it.
+  /// Builds the content. Call `close` to close it.
   final Widget Function(BuildContext context, VoidCallback close) builder;
 
-  /// Which side of the anchor it opens on, space allowing.
+  /// The side it prefers.
   final RawPopoverSide side;
 
-  /// How it lines up with the anchor.
+  /// How it is aligned with the button.
   final RawPopoverAlign align;
 
-  /// The panel's greatest width.
+  /// The largest width.
   final double width;
 
-  /// What a screen reader calls the panel.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Opens and closes it from elsewhere.
+  /// Opens and closes the panel; null creates one.
   final MenuController? controller;
 
-  /// Told when it opens and closes.
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
   @override
@@ -378,15 +385,17 @@ class ComicPopover extends StatelessWidget {
   }
 }
 
-/// A card that comes up while the pointer rests on [child], or the keyboard is on it, and goes when it leaves: more
-/// about a name, without a press. What it says must also be reachable some other way; touch gets it on a long press.
-/// For a tap to open it too, give [child]'s press the [controller]'s `open`.
+/// Shows a [card] about [child] while the pointer is on it or it has the
+/// keyboard focus.
+///
+/// On a touch screen a long press opens it, but not everybody finds that, so
+/// show what is important in another place too.
 ///
 /// ```dart
 /// ComicHoverCard(card: Text('Inker, issue 12 on'), child: ComicLink(Text('Ada'), onPressed: open))
 /// ```
 class ComicHoverCard extends StatelessWidget {
-  /// Creates a [ComicHoverCard].
+  /// A card for [child].
   const ComicHoverCard({
     super.key,
     this.style,
@@ -399,29 +408,29 @@ class ComicHoverCard extends StatelessWidget {
     this.controller,
   });
 
-  /// This hover card's style, over [ComicComponentThemes.popoverStyle]: the raised panel (fill, side, shape) and its padding.
+  /// Its style, over [ComicComponentThemes.popoverStyle].
   final ComicStyle? style;
 
-  /// What the pointer rests on.
+  /// The widget that the card is about.
   final Widget child;
 
-  /// What comes up.
+  /// The content of the card.
   final Widget card;
 
-  /// Which side of [child] it comes up on, space allowing.
+  /// The side of [child] where it opens, when there is space.
   final RawPopoverSide side;
 
-  /// How it lines up with [child].
+  /// How it is aligned with [child].
   final RawPopoverAlign align;
 
-  /// The card's greatest width.
+  /// The width of the card.
   final double width;
 
-  /// What a screen reader calls the card.
+  /// The name of the card for a screen reader.
   final String? semanticLabel;
 
-  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
-  /// one of its own.
+  /// Opens and closes it from outside, as for a tap on a phone; null creates
+  /// one.
   final MenuController? controller;
 
   @override
@@ -485,11 +494,10 @@ class ComicHoverCard extends StatelessWidget {
 // Tour
 // ---------------------------------------------------------------------------
 
-/// One step of a [ComicTour]: the part it points at and what its card says.
+/// A step of a [ComicTour].
 @immutable
 class ComicTourStep {
-  /// A step pointing at [target]; with none its card stands in the middle of
-  /// the screen (a welcome, a last word).
+  /// A step about [target].
   const ComicTourStep({
     this.target,
     required this.title,
@@ -499,42 +507,28 @@ class ComicTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the part the step points at; null: no part.
+  /// The key of the widget that the step is about; when null, the card is in
+  /// the middle.
   final GlobalKey? target;
 
-  /// What the step is about: its card's title, and the name a screen reader
-  /// hears with the step's place ("Search, Step 1 of 3").
+  /// The title.
   final String title;
 
-  /// What the card says.
+  /// The text.
   final String body;
 
-  /// A picture over the title; null: none.
+  /// A picture above the title.
   final Widget? media;
 
-  /// The side of the target the card stands on; it flips to the other side
-  /// when that one lacks room.
+  /// The side of the target the card stands on, where it has room.
   final RawPopoverSide side;
 
-  /// Whether the target takes pointers through the spotlight.
+  /// Whether the target can be used during the step.
   final bool targetInteractive;
 }
 
-/// A tour: walks a person through a screen a step at a time, each part it points at lifted out of the
-/// screen in a spotlight inked round like a panel, and the popover's raised
-/// panel beside it with the step's place, its title lettered and its words,
-/// and Skip, Back and Next as Comic's text button, button and filled button.
-///
-/// [step] is the step shown, null for none: the page holds it, as a tab
-/// bar's index. Next moves on and finishes on the last step ([onFinish]),
-/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
-/// calls [onStepChanged] with the step to show, null when it ends. The
-/// target is scrolled into view and followed through scrolls and resizes;
-/// the card stands beside it on [ComicTourStep.side], flipping when that
-/// side lacks room, mirrored right to left. Focus moves into the card on
-/// Next, Tab stays inside it, and returns to where it was when the tour
-/// ends; each step is announced with its title and its place, and the
-/// screen behind is hidden from a screen reader.
+/// Shows the user around a page: one widget after another is highlighted, with
+/// a card that explains it.
 ///
 /// ```dart
 /// ComicTour(steps: [ComicTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
@@ -554,19 +548,19 @@ class ComicTour extends StatelessWidget {
   /// The steps, in order.
   final List<ComicTourStep> steps;
 
-  /// The step shown; null: no tour.
+  /// The index of the current step; null when the tour isn't running.
   final int? step;
 
-  /// Called with the step to show next; null when the tour ends.
+  /// Called with the index of the next step, and with null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done ends the tour on its last step.
+  /// Called when the user finishes the last step.
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour early.
+  /// Called when the user skips the rest.
   final VoidCallback? onSkip;
 
-  /// The screen the tour walks.
+  /// The page.
   final Widget child;
 
   @override

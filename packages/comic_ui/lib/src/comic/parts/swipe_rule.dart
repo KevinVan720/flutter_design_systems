@@ -1,18 +1,16 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Where a swipe's slide starts: inside it, a row's rule paints where the row
-/// rests, so the rules of a list stay whole while a row slides under them.
-///
-/// `ComicSwipeActions` stands one round its strip; `ComicRuled` reads it.
+/// Keeps the lines between the rows of a list in their place while a row is
+/// swiped.
 class ComicSwipeRuleAnchor extends StatelessWidget {
-  /// Holds [child]'s rules at rest.
+  /// Keeps the lines in [child] in their place.
   const ComicSwipeRuleAnchor({super.key, required this.child});
 
-  /// The strip that slides.
+  /// The row that is swiped.
   final Widget child;
 
-  /// Whether a swipe holds the rules at [context].
+  /// Whether [context] is in a row that can be swiped.
   static bool on(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_SwipeRuleScope>() != null;
 
@@ -37,9 +35,7 @@ class _SwipeRuleBox extends SingleChildRenderObjectWidget {
 
 class _RenderSwipeRule extends RenderProxyBox {}
 
-/// How far the swipe round [ruled] has slid it along: the translation of the
-/// transform nearest the swipe's [ComicSwipeRuleAnchor] (the slide itself, not a
-/// transform of the row's own), 0 outside one.
+/// How far the row around [ruled] is swiped; 0 when it can't be.
 double comicSwipeSlideOf(RenderObject ruled) {
   var dx = 0.0;
   RenderObject child = ruled;

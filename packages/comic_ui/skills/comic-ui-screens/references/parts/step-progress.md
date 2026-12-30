@@ -17,7 +17,7 @@ Step progress shows the steps of a task and which one people are at.
 - `required int count`: Total number of steps.
 - `required int currentStep`: Zero-based index of the current step.
 - `required Widget name`: Accessible name for the sequence.
-- `Widget? phase`: An optional description of the current step.
+- `Widget? phase`: The name of the current step, shown above the steps; `name` when null.
 
 Used with it: [`ComicButton`](button.md).
 

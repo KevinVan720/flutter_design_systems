@@ -7,16 +7,17 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Resolves [layers] (the part's `style:` first, then its part theme) for [states].
+/// The style of a component in [states]. For each value the first of [layers]
+/// that sets it counts.
 RawStyleOf comicStyleOf(List<RawStyle?> layers, Set<WidgetState> states) =>
     RawStyleOf(layers, states);
 
-/// [base] with [look]'s text style over it and its foreground as the colour, where it gives them.
+/// [base] with the text style and the text colour of [look] over it.
 TextStyle comicTextStyle(TextStyle base, RawStyleOf look) =>
     base.merge(look.textStyle).copyWith(color: look.foregroundColor);
 
-/// The box a part's surface takes: at least [least] (the style's `minimumSize` where it gives one, else the part's own),
-/// at most the style's `maximumSize`, and its `fixedSize` on each finite side, within those.
+/// The limits for a component's size: at least [least], and the sizes of
+/// [look].
 BoxConstraints comicSizeBox(RawStyleOf look, Size least) {
   final most = look.maximumSize ?? Size.infinite;
   final fixed = look.fixedSize;
@@ -37,11 +38,11 @@ BoxConstraints comicSizeBox(RawStyleOf look, Size least) {
   );
 }
 
-/// [side] when it is a finite length (a style's `fixedSize` side), else null.
+/// [side] when it is a finite number; else null.
 double? comicFixedSide(double? side) =>
     side != null && side.isFinite ? side : null;
 
-/// [shape] with [look]'s border on it, where it gives one.
+/// [shape] with the outline of [look].
 OutlinedBorder comicShapeWith(OutlinedBorder shape, RawStyleOf look) {
   final side = look.side;
   final edge = look.sideColor;
@@ -52,14 +53,13 @@ OutlinedBorder comicShapeWith(OutlinedBorder shape, RawStyleOf look) {
   return shape;
 }
 
-/// Whether [look] asks for a size: a `fixedSize`, a `minimumSize` or a `maximumSize`.
+/// Whether [look] sets a size.
 bool comicAsksSize(RawStyleOf look) =>
     look.fixedSize != null ||
     look.minimumSize != null ||
     look.maximumSize != null;
 
-/// [child] in the box [look]'s size properties ask ([comicSizeBox] from its `minimumSize`); [child] as it is when none is
-/// given.
+/// [child] with the sizes of [look].
 Widget comicSized(RawStyleOf look, Widget child) => comicAsksSize(look)
     ? ConstrainedBox(
         constraints: comicSizeBox(look, look.minimumSize ?? Size.zero),
@@ -67,8 +67,7 @@ Widget comicSized(RawStyleOf look, Widget child) => comicAsksSize(look)
       )
     : child;
 
-/// [child] at the width [look]'s size properties ask (the widths of its `fixedSize`, `minimumSize` and `maximumSize`), its
-/// height its own: for a part whose height is its text and its track (a slider). [child] as it is when none is given.
+/// [child] with the widths of [look]. Its height stays its own.
 Widget comicWidthSized(RawStyleOf look, Widget child) {
   if (!comicAsksSize(look)) return child;
   final widths = comicWidthsOf(look);
@@ -78,8 +77,7 @@ Widget comicWidthSized(RawStyleOf look, Widget child) {
   );
 }
 
-/// A body's size: [own] (Comic's) unless [look] asks for one, then its `fixedSize` within its `minimumSize` and
-/// `maximumSize`.
+/// The size of a component: [own], or the one that [look] sets.
 Size comicSizeOf(RawStyleOf look, Size own) => comicAsksSize(look)
     ? comicSizeBox(
         look,
@@ -87,18 +85,18 @@ Size comicSizeOf(RawStyleOf look, Size own) => comicAsksSize(look)
       ).constrain(look.fixedSize ?? own)
     : own;
 
-/// Whether [look] gives an outline: a `shape`, a `borderRadius` or `corners`.
+/// Whether [look] sets the shape or the corners.
 bool comicGivesOutline(RawStyleOf look) =>
     look.shape != null || look.borderRadius != null || look.corners != null;
 
-/// [child] with [look]'s `textStyle` over its text; [child] as it is when none is given.
+/// [child] with the text style of [look].
 Widget comicTextStyled(RawStyleOf look, Widget child) =>
     switch (look.textStyle) {
       final style? => DefaultTextStyle.merge(style: style, child: child),
       null => child,
     };
 
-/// [child] with [look]'s `iconSize` over its glyphs; [child] as it is when none is given.
+/// [child] with the icon size of [look].
 Widget comicIconSized(RawStyleOf look, Widget child) => switch (look.iconSize) {
   final size? => IconTheme.merge(
     data: IconThemeData(size: size),
@@ -107,15 +105,15 @@ Widget comicIconSized(RawStyleOf look, Widget child) => switch (look.iconSize) {
   null => child,
 };
 
-/// [child] in [look]'s `padding` when it gives one; [child] as it is otherwise.
+/// [child] with the padding of [look].
 Widget comicPadded(BuildContext context, RawStyleOf look, Widget child) =>
     switch (look.padding(Directionality.of(context))) {
       final room? => Padding(padding: room, child: child),
       null => child,
     };
 
-/// One side of a part's box: [look]'s finite `fixedSize` side, else its `minimumSize` side, else [own] (Comic's); at
-/// most its `maximumSize` side.
+/// The width of a component, or its height with [vertical]: [own], or the one
+/// that [look] sets.
 double comicSideOf(RawStyleOf look, double own, {required bool vertical}) {
   double? side(Size? size) =>
       size == null ? null : (vertical ? size.height : size.width);
@@ -125,8 +123,7 @@ double comicSideOf(RawStyleOf look, double own, {required bool vertical}) {
   return most != null && most.isFinite ? math.min(asked, most) : asked;
 }
 
-/// The widths [look] asks of a part's box: its finite `fixedSize` width, else its `minimumSize` width (or [least])
-/// up to its `maximumSize` width.
+/// The smallest and the largest width that [look] sets.
 ({double min, double max}) comicWidthsOf(RawStyleOf look, {double least = 0}) {
   final fixed = comicFixedSide(look.fixedSize?.width);
   final lo = fixed ?? look.minimumSize?.width ?? least;
@@ -134,9 +131,9 @@ double comicSideOf(RawStyleOf look, double own, {required bool vertical}) {
   return (min: lo, max: math.max(lo, hi));
 }
 
-/// An app border with its disabled fade or explicit state colour already resolved.
+/// An outline that already has its colour for the disabled state.
 class ComicAnsweredSide extends BorderSide {
-  /// Keeps the stroke geometry from [side], in [color].
+  /// [side] with [color].
   ComicAnsweredSide(BorderSide side, Color color)
     : super(
         color: color,
@@ -146,7 +143,8 @@ class ComicAnsweredSide extends BorderSide {
       );
 }
 
-/// Hands a row's resolved press styling to its mark while retaining the state's side and edge resolvers.
+/// The style of the control in a row, such as its checkbox, from the style of
+/// the row.
 RawStyle comicMarkStyle(RawStyleOf look) => look.freeze().copyWith(
   side: WidgetStateProperty.resolveWith((states) => look.at(states).side),
   sideColor: WidgetStateProperty.resolveWith(

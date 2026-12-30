@@ -25,7 +25,7 @@ import 'parts/glyph.dart';
 
 import 'parts/corners.dart';
 
-/// Words in the lettering, in caps, plain: a panel's title. Pass any `t.type` style from the lettering set; `panel` if left out.
+/// Text in Comic's capital letters, for a title of your own.
 ///
 /// ```dart
 /// ComicLetters('All six of us!')
@@ -43,16 +43,16 @@ class ComicLetters extends StatelessWidget {
          'lettering shows at least one line',
        );
 
-  /// The text displayed in this composition.
+  /// The text. Write it in normal case.
   final String words;
 
-  /// The visual treatment supplied by the caller.
+  /// The text style; that of a panel's title when null.
   final TextStyle? style;
 
-  /// How text aligns within its line box.
+  /// How the text is aligned.
   final TextAlign? textAlign;
 
-  /// The greatest number of text lines to display.
+  /// The most lines; null for no limit.
   final int? maxLines;
   @override
   Widget build(BuildContext context) => Text(
@@ -85,26 +85,25 @@ class ComicLetters extends StatelessWidget {
   }
 }
 
-/// A section's head, on the gutter between tiers: big lettering, a small word after it on one baseline. If both won't fit on
-/// a line the small word goes under.
+/// A heading above a section of a page, with an optional [note].
 ///
 /// ```dart
 /// ComicSectionHeader(Text('Coming up'), note: Text('Next three weeks'))
 /// ```
 class ComicSectionHeader extends StatelessWidget {
-  /// Creates a [ComicSectionHeader].
+  /// A heading with [title].
   const ComicSectionHeader(this.title, {super.key, this.note, this.style});
 
-  /// The primary heading: a Text is lettered in capitals in the section typeface; any other widget is laid out as given.
+  /// The heading.
   final Widget title;
 
-  /// Secondary explanatory text, in small capitals after the title.
+  /// A small text after the heading.
   final Widget? note;
 
-  /// The header's style over [ComicComponentThemes.sectionHeaderStyle]: its text style and foreground letter the
-  /// title, its padding is the space around the header.
+  /// Its style, over [ComicComponentThemes.sectionHeaderStyle].
   ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -201,13 +200,14 @@ class ComicSectionHeader extends StatelessWidget {
   }
 }
 
-/// A panel's head: its lettered title, a quiet line under it, a way to more at its end.
+/// The heading of a panel, with a text below it and a link or a widget at its
+/// end.
 ///
 /// ```dart
 /// ComicPanelHead(Text('Who owes who'), sub: Text('Since the last settle-up'), more: Text('See all'), onMore: () {})
 /// ```
 class ComicPanelHead extends StatelessWidget {
-  /// Creates a [ComicPanelHead].
+  /// A heading with [title].
   const ComicPanelHead(
     this.title, {
     super.key,
@@ -219,28 +219,28 @@ class ComicPanelHead extends StatelessWidget {
     this.gapBelow = 12,
   });
 
-  /// The primary heading: a Text is lettered in the panel part; any other widget is laid out as given.
+  /// The heading.
   final Widget title;
 
-  /// The secondary line under the main heading.
+  /// The text below the heading.
   final Widget? sub;
 
-  /// The label for the additional-content action.
+  /// The label of the link at the end.
   final Widget? more;
 
-  /// Opens the additional content.
+  /// Called when the link is pressed.
   final VoidCallback? onMore;
 
-  /// In place of the way to more.
+  /// Something at the end, in place of the link.
   final Widget? trailing;
 
-  /// The head's style over [ComicComponentThemes.sectionHeaderStyle]: its text style and foreground letter the title,
-  /// its padding replaces the space below.
+  /// Its style, over [ComicComponentThemes.sectionHeaderStyle].
   ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
-  /// Space after the heading in logical pixels.
+  /// The space below, in logical pixels.
   final double gapBelow;
   @override
   Widget build(BuildContext context) {
@@ -329,13 +329,15 @@ class ComicPanelHead extends StatelessWidget {
   }
 }
 
-/// A score out of stars, drawn: the font has none. Filled with the lamp, the rest empty.
+/// A rating with stars, only to show.
+///
+/// For one that the user gives, use [ComicRating].
 ///
 /// ```dart
 /// ComicStars(4)
 /// ```
 class ComicStars extends StatelessWidget {
-  /// Creates a [ComicStars].
+  /// A rating of [count] out of [of] stars.
   const ComicStars(
     this.count, {
     super.key,
@@ -346,24 +348,24 @@ class ComicStars extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides the localized rating label.
+  /// The rating for a screen reader; when null, "4 of 5" in the app's language.
   final String? semanticLabel;
 
-  /// The stars' style over [ComicComponentThemes.ratingStyle]: the fill of a filled star and the edge of every star.
+  /// Its style, over [ComicComponentThemes.ratingStyle].
   ///
-  /// Uses only `fill`, `edge` and `side`.
+  /// Uses only `backgroundColor`, `sideColor` and `side`.
   final ComicStyle? style;
 
-  /// The count printed in the main figure.
+  /// The number of filled stars.
   final int count;
 
-  /// The total used to normalize the displayed value.
+  /// The number of all stars.
   final int of;
 
-  /// The visual size in logical pixels.
+  /// The size of a star, in logical pixels.
   final double size;
 
-  /// It stands on a balloon, which is paper in dark mode as well: its outline stays dark there.
+  /// Whether it is in a balloon, which is light in dark mode too.
   final bool onPaper;
   @override
   Widget build(BuildContext context) {
@@ -442,13 +444,13 @@ class _StarPainter extends CustomPainter {
       o.fill != fill || o.line != line || o.width != width;
 }
 
-/// A way to more: a word and an arrow in the group's colour. A small tap target of its own: the smallest target tall.
+/// A link with an arrow, such as "Show all".
 ///
 /// ```dart
 /// ComicMoreLink(Text('See all'), onPressed: () {})
 /// ```
 class ComicMoreLink extends StatelessWidget {
-  /// Creates a [ComicMoreLink].
+  /// A link with [label].
   const ComicMoreLink(
     this.label, {
     super.key,
@@ -458,10 +460,10 @@ class ComicMoreLink extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// This more link's own style (it has no part theme): `foreground` colours its word and its arrow, and `textStyle`
-  /// merges over its word's.
+  /// Its style.
   ///
-  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// {@macro comic.label}
@@ -534,24 +536,24 @@ class ComicMoreLink extends StatelessWidget {
   }
 }
 
-/// A small label in caps: a form field's name, a column's name.
+/// A small label in capitals, such as above a column.
 ///
 /// ```dart
 /// ComicLabel(Text('How many'))
 /// ```
 class ComicLabel extends StatelessWidget {
-  /// Creates a [ComicLabel].
+  /// A label with [text].
   const ComicLabel(this.label, {super.key, this.quiet = false, this.style});
 
-  /// The label's words: a Text is set in small capitals; any other widget is laid out as given.
+  /// The label.
   final Widget label;
 
-  /// Uses the quieter colour treatment.
+  /// Whether it has the quieter colour.
   final bool quiet;
 
-  /// The label's style over [ComicComponentThemes.tagStyle]: its foreground and text style.
+  /// Its style, over [ComicComponentThemes.tagStyle].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Uses only `foregroundColor` and `textStyle`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -589,23 +591,17 @@ class ComicLabel extends StatelessWidget {
   }
 }
 
-/// A small square tag: a status, a kind, a count of what's left. It hugs its word. Leave [tone] off for a plain one.
+/// A small label for a fact about something, such as a status or a kind.
 ///
-/// Its [tone] is a [ComicSpeaker], a comic's role. For a status:
-///
-/// | Status | Tone |
-/// | --- | --- |
-/// | Waiting, new, not started (To read) | none, or [ComicSpeaker.plain] |
-/// | Under way, yours, active (Reading) | [ComicSpeaker.currentUser] |
-/// | Done, settled, a fact (Read) | [ComicSpeaker.fact] |
-/// | Today, featured, a notice | [ComicSpeaker.narrator] |
-/// | Shared, the group's | [ComicSpeaker.group] |
+/// [tone] gives it a colour. For a status, use none while something waits,
+/// [ComicSpeaker.currentUser] while it is under way, and [ComicSpeaker.fact]
+/// when it is done.
 ///
 /// ```dart
 /// ComicTag(Text('Booked'), tone: ComicSpeaker.narrator, icon: Icon(ComicGlyphs.check))
 /// ```
 class ComicTag extends StatelessWidget {
-  /// Creates a [ComicTag].
+  /// A tag with [label].
   const ComicTag(
     this.label, {
     super.key,
@@ -615,20 +611,19 @@ class ComicTag extends StatelessWidget {
     this.style,
   });
 
-  /// The tag's word: a Text is lettered in small capitals; any other widget is laid out as given.
+  /// The label.
   final Widget label;
 
-  /// Whose fill the tag takes (a status table is in the class doc); null is a plain tag on the page.
+  /// Its colour; null for none.
   final ComicSpeaker? tone;
 
-  /// The optional glyph beside the text.
+  /// An icon beside the label.
   final Widget? icon;
 
-  /// The icon after the word, for an arrow that says where a press goes.
+  /// Whether the icon is after the label.
   final bool iconEnd;
 
-  /// The tag's style over [ComicComponentThemes.tagStyle]: fill, foreground, side, shape, padding, minimum size, text
-  /// style and icon size.
+  /// Its style, over [ComicComponentThemes.tagStyle].
   ///
   /// Also uses `iconSize`.
   final ComicStyle? style;
@@ -740,25 +735,24 @@ class ComicTag extends StatelessWidget {
   }
 }
 
-/// The small print a comic carries at its foot: who made it, and what this page is. Put it last on a page that has a colophon
-/// to give; it isn't automatic. A bold first word if you give [lead].
+/// The small text at the bottom of a page, such as who made it.
 ///
 /// ```dart
 /// ComicIndicia(Text('Published on every first Friday. No refunds on the cake.'), lead: Text('Volume 1, number 27.'))
 /// ```
 class ComicIndicia extends StatelessWidget {
-  /// Creates a [ComicIndicia].
+  /// Small text with [child].
   const ComicIndicia(this.child, {super.key, this.style, this.lead});
 
-  /// This indicia's own style (it has no part theme): `foreground` colours the small print and `textStyle` merges over it.
+  /// Its style.
   ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final ComicStyle? style;
 
-  /// The small print: a Text runs on after [lead]; any other widget is laid out as given.
+  /// The text.
   final Widget child;
 
-  /// The bold words that open the small print.
+  /// Bold words before the text.
   final Widget? lead;
   @override
   Widget build(BuildContext context) {
@@ -827,15 +821,15 @@ InlineSpan _span(Widget slot, TextStyle? span, TextStyle base, String after) =>
       ),
     };
 
-/// A score the reader gives: a row of stars to press, filled up to the one chosen. Pressing the chosen star again clears
-/// it when [clearable]. Each star is its own target, the smallest target square, with a round mark of its own size; [ComicStars] shows a score
-/// that isn't asked for.
+/// A rating with stars that the user presses.
+///
+/// To only show one, use [ComicStars].
 ///
 /// ```dart
 /// ComicRating(semanticLabel: 'Rate this issue', value: 3, onChanged: (v) => setState(() => rating = v))
 /// ```
 class ComicRating extends StatelessWidget {
-  /// Creates a rating input.
+  /// A rating of [value] out of [of] stars.
   const ComicRating({
     super.key,
     this.semanticLabel,
@@ -847,31 +841,30 @@ class ComicRating extends StatelessWidget {
     this.style,
   }) : assert(value >= 0 && value <= of);
 
-  /// The rating's style over [ComicComponentThemes.ratingStyle]: the fill of a filled star, the edge of every star and
-  /// the overlay of a press.
+  /// Its style, over [ComicComponentThemes.ratingStyle].
   ///
-  /// Doesn't use `foreground`, `padding` and `textStyle`. Also uses `overlay` and `tapTargetSize`.
+  /// Doesn't use `foregroundColor`, `padding` and `textStyle`. Also uses
+  /// `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The question, as a screen reader names the group. Null names it with
-  /// ui_core's `ratingLabel`, the reader's word for "Rating", or, inside a
-  /// labelled `ComicFormField`, with the field's label alone: leave it out
-  /// there, and the same words given here are heard once.
+  /// The name for a screen reader; "Rating" in the app's language when null.
+  ///
+  /// Leave it out in a `ComicFormField`, whose label is read.
   final String? semanticLabel;
 
-  /// Stars chosen, from 0 (none) to [of].
+  /// The number of filled stars; 0 for none.
   final int value;
 
-  /// How many stars there are.
+  /// The number of all stars.
   final int of;
 
-  /// Reports a new score; null shows the score without taking presses.
+  /// Called with the new rating; null only shows it.
   final ValueChanged<int>? onChanged;
 
-  /// A star's size.
+  /// The width of a star.
   final double size;
 
-  /// Pressing the chosen star again clears the score to 0.
+  /// Whether a press on the chosen star removes the rating.
   final bool clearable;
 
   @override

@@ -20,28 +20,25 @@ import 'parts/corners.dart';
 import 'parts/content.dart';
 import 'parts/glyph_box.dart';
 
-/// Who a filled label belongs to: [narrator] is the narrator and today, [fact] a fact in full contour, [currentUser] is
-/// yours, [group] the group, [plain] a plain box. Each brings its own letters, and each follows the print run: the
-/// palette's captions, act and group colour.
+/// Who a caption or a tag speaks for, which gives it its colour.
 enum ComicSpeaker {
-  /// The narrator's caption fill (`ComicColors.caption`).
+  /// The story itself: the colour of captions, [ComicColors.caption].
   narrator,
 
-  /// A full-colour label: the contour's colour, lettered in paper, in light mode and in
-  /// dark mode (a light control in dark mode read as plain paper).
+  /// A fact: a dark label with light text.
   fact,
 
-  /// Yours: the act's fill (`ComicColors.primary`).
+  /// The current user: the accent colour, [ComicColors.primary].
   currentUser,
 
-  /// The group's colour (`ComicColors.shade`).
+  /// The group: the second colour, [ComicColors.shade].
   group,
 
-  /// Plain paper and its reading colour.
+  /// Nobody: plain paper.
   plain,
 }
 
-/// The background and foreground colours for [tone].
+/// The background and the text colour of [tone].
 (Color, Color) comicToneColors(ComicSpeaker tone, ComicColors c) =>
     switch (tone) {
       ComicSpeaker.narrator => (c.caption, c.onCaption),
@@ -51,15 +48,16 @@ enum ComicSpeaker {
       ComicSpeaker.plain => (c.paper, c.onPaper),
     };
 
-/// A narration caption: the square box a narrator talks from. By default it is ruled on its two open sides, to hang flush
-/// in a corner of art. [free] stands it alone with all four edges, as a panel's caption stands inset from its rim, or to lay
-/// over art. [tight] is the size for a small panel.
+/// A small box with a text that tells the story, such as "Meanwhile…".
+///
+/// It fits into the corner of a panel. With [free] it has an outline on all
+/// sides, for a place on a picture.
 ///
 /// ```dart
 /// ComicCaption(Text('Meanwhile, by the lake'), icon: Icon(ComicGlyphs.mapPin))
 /// ```
 class ComicCaption extends StatelessWidget {
-  /// Creates a [ComicCaption].
+  /// A caption with [words].
   const ComicCaption(
     this.words, {
     super.key,
@@ -71,28 +69,29 @@ class ComicCaption extends StatelessWidget {
     this.textStart,
   });
 
-  /// How far in from the caption's start edge its text begins. A panel sets it to its own inset, so the caption's text
-  /// lines up with its rows' text. Null keeps the caption's own padding.
+  /// The distance from the start of the caption to its text, to align it with
+  /// something; that of its padding when null.
   final double? textStart;
 
-  /// Surface appearance above the badge theme.
+  /// Its style, over [ComicComponentThemes.captionStyle], then
+  /// [ComicComponentThemes.badgeStyle].
   ///
   /// Also uses `iconColor` and `iconSize`.
   final ComicStyle? style;
 
-  /// The text displayed in this composition.
+  /// The text.
   final Widget words;
 
-  /// The optional glyph beside the text.
+  /// An icon before the text.
   final Widget? icon;
 
-  /// The semantic or surface tone of this component.
+  /// Its colour.
   final ComicSpeaker tone;
 
-  /// Draws the caption as a standalone framed label.
+  /// Whether it has an outline on all sides.
   final bool free;
 
-  /// Uses reduced spacing for the compact label.
+  /// Whether it is smaller, for a small panel.
   final bool tight;
   @override
   Widget build(BuildContext context) {
@@ -222,25 +221,25 @@ class ComicCaption extends StatelessWidget {
   }
 }
 
-/// Backgrounds for [ComicPanel]. The tinted fills use full-strength text colour.
+/// The backgrounds of a [ComicPanel].
 enum ComicPanelFill {
-  /// The panel background.
+  /// The normal background, [ComicColors.card].
   plain,
 
-  /// A recessed tonal background.
+  /// A quieter background, [ComicColors.inset].
   inset,
 
-  /// The secondary print tint.
+  /// The light tint of the second colour.
   dots,
 
-  /// The viewer’s print tint.
+  /// The light tint of the accent colour, for the current user.
   currentUserDots,
 
-  /// The warm narration fill.
+  /// The yellow of captions.
   lamp,
 }
 
-/// A slanted gutter's side, handed down by `ComicTier(slanted: true)`.
+/// Gives the panels of a slanted [ComicTier] their slanted side.
 class _SlantScope extends InheritedWidget {
   const _SlantScope({
     required this.slant,
@@ -254,7 +253,8 @@ class _SlantScope extends InheritedWidget {
       old.slant != slant || old.lastPanel != lastPanel;
 }
 
-/// How much space the slanted gutter takes from a panel's end and its start: (start, end). A bleeding panel's own band reads it.
+/// The space that a slanted side takes from a panel, at its start and at its
+/// end.
 (double, double) comicSlantInset(BuildContext context) {
   final s = context.dependOnInheritedWidgetOfExactType<_SlantScope>();
   if (s == null) return (0, 0);
@@ -291,7 +291,7 @@ class _SlantClip extends CustomClipper<Path> {
 }
 
 extension _StartAt on EdgeInsets {
-  /// These insets with the start side set to [start], when given.
+  /// The same space with [start] at the start side.
   EdgeInsets startAt(double? start, TextDirection direction) => start == null
       ? this
       : direction == TextDirection.ltr
@@ -299,14 +299,14 @@ extension _StartAt on EdgeInsets {
       : copyWith(right: start);
 }
 
-/// The start side of [insets] in [context]'s direction.
+/// The space at the start side.
 double _startOf(EdgeInsetsGeometry insets, BuildContext context) {
   final direction = Directionality.of(context);
   final resolved = insets.resolve(direction);
   return direction == TextDirection.ltr ? resolved.left : resolved.right;
 }
 
-/// The everyday inside of a panel: 14 on a phone, 20 22 22 on a desktop.
+/// The usual space inside a panel.
 EdgeInsets comicPanelInset(ComicThemeData t) => t.desk
     ? const EdgeInsets.fromLTRB(
         ComicSpace.room,
@@ -316,15 +316,14 @@ EdgeInsets comicPanelInset(ComicThemeData t) => t.desk
       )
     : const EdgeInsets.all(ComicSpace.gap);
 
-/// The panel: a 3 px square contour on a fill, with an optional caption inset in its top corner. Every box on a page is one of these. It
-/// takes the height its tier gives it, and its child grows to fill that. Children: anything. [bleed] takes away the inside, for
-/// art that runs to the contour. [compact] asks a star inside for its short form on a phone.
+/// The box that everything on a page is in: an outline, a background, and an
+/// optional [caption] in its corner.
 ///
 /// ```dart
 /// ComicPanel(caption: Text('Coming up'), captionIcon: Icon(ComicGlyphs.calendar), child: ComicListTile(isFirst: true, title: Text('Fri 4 Dec')))
 /// ```
 class ComicPanel extends StatelessWidget {
-  /// Creates a [ComicPanel].
+  /// A panel with [child].
   const ComicPanel({
     super.key,
     this.style,
@@ -344,45 +343,46 @@ class ComicPanel extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Per-state frame and content style, above cardTheme.
+  /// Its style, over [ComicComponentThemes.panelStyle], then
+  /// [ComicComponentThemes.cardStyle].
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// Content placed inside this widget.
+  /// The content.
   final Widget? child;
 
-  /// The optional narration caption.
+  /// A caption in the corner; null for none.
   final Widget? caption;
 
-  /// An optional glyph beside the narration caption.
+  /// An icon in the caption.
   final Widget? captionIcon;
 
-  /// The caption's semantic surface treatment.
+  /// The colour of the caption.
   final ComicSpeaker captionTone;
 
-  /// The background treatment behind this content.
+  /// The background.
   final ComicPanelFill fill;
 
-  /// Allows content to reach the frame's inside edges.
+  /// Whether [child] fills the panel up to its outline, such as a picture.
   final bool bleed;
 
-  /// Uses the compact form of the composition.
+  /// Whether a picture chart inside has its short form on a phone.
   final bool compact;
 
-  /// Hugs the content of a captionless panel, for compact control surfaces.
+  /// Whether it is only as large as [child], for a panel without a caption.
   final bool shrinkWrap;
 
-  /// Space between the content and its boundary.
+  /// The space inside; when null, [comicPanelInset].
   final EdgeInsetsGeometry? padding;
 
   /// {@macro comic.onPressed}
   final VoidCallback? onPressed;
 
-  /// What a screen reader says of a pressable panel.
+  /// The name for a screen reader, when the panel can be pressed.
   final String? semanticLabel;
 
-  /// The selection state of a selectable panel; null omits that state.
+  /// Whether it is selected; null when it can't be.
   final bool? selected;
 
   /// {@macro comic.focusNode}
@@ -661,26 +661,22 @@ class ComicPanel extends StatelessWidget {
   }
 }
 
-/// How a tier stands on a phone. `pairs`: two across, a lone last taking the row. `strip`: two, one, two, one, as a comic page
-/// breaks up a grid. `stack`: one under another, for panels of words.
+/// How a [ComicTier] arranges its panels on a phone.
 enum ComicTierLayout {
-  /// Pairs panels on a compact screen.
+  /// Two beside each other.
   pairs,
 
-  /// Scrolls the panels in a horizontal strip.
+  /// Two beside each other, then one, and so on.
   strip,
 
-  /// Stacks panels vertically.
+  /// Below each other.
   stack,
 }
 
-/// A tier of a comic page: panels side by side from 600 up (a tablet, a desk), sharing a height and a 16 gutter, reflowed
-/// on a phone (under 600) with a 10 gutter. Give it plain children, usually `ComicPanel`s. It picks their shares by how
-/// many there are: one takes the row, two halves, three thirds, four quarters, five with the last one wider. [spans] sets
-/// them yourself, in parts of their sum, from 600 up only: on a phone the tier reflows by [phone] and the spans don't
-/// hold. Where a column would be under 130 (grown with the text size) it reflows as on a phone, however wide the
-/// window. Keep it to two or three tiers before a splash breaks
-/// them up. [slanted] cuts the gutter between two panels on a lean, once a page.
+/// A row of panels of the same height, for the pages of an app that looks like
+/// a comic. On a phone it wraps as [phone] says.
+///
+/// Without [spans] the panels are equally wide; of five, the last is wider.
 ///
 /// ```dart
 /// ComicTier(spans: const [5, 3], phone: ComicTierLayout.pairs, children: [ComicPanel(child: a), ComicPanel(child: b)])
@@ -695,16 +691,17 @@ class ComicTier extends StatelessWidget {
     this.slanted = false,
   });
 
-  /// Child widgets in their display order.
+  /// The panels, usually [ComicPanel]s.
   final List<Widget> children;
 
-  /// The panels' shares from 600 up, in parts of their sum. A phone reflows by [phone] instead.
+  /// The share of the width for each panel. A phone doesn't use them.
   final List<int>? spans;
 
-  /// How a tier reflows on a compact screen.
+  /// How the panels are arranged on a phone.
   final ComicTierLayout phone;
 
-  /// Leans adjacent panels along a shared gutter.
+  /// Whether the gap between two panels is slanted. Use it at most once on a
+  /// page.
   final bool slanted;
 
   static const double _least = 130;
@@ -822,8 +819,7 @@ class ComicTier extends StatelessWidget {
   }
 }
 
-/// A column of panels inside a tier, with the page's gutter. [grow] lets its last panel take the height the tier has left, so
-/// the column ends level with its neighbour rather than on a blank third.
+/// Panels below each other in one place of a [ComicTier].
 ///
 /// ```dart
 /// ComicPanelStack(children: [ComicPanel(child: a), ComicPanel(child: b)])
@@ -832,10 +828,11 @@ class ComicPanelStack extends StatelessWidget {
   /// Creates a [ComicPanelStack].
   const ComicPanelStack({super.key, required this.children, this.grow = true});
 
-  /// Child widgets in their display order.
+  /// The panels.
   final List<Widget> children;
 
-  /// Whether the layout uses available space for this child.
+  /// Whether the last panel takes the height left over, so that the stack is as
+  /// high as the panel beside it.
   final bool grow;
   @override
   Widget build(BuildContext context) => ComicColumn(
@@ -862,13 +859,13 @@ class ComicPanelStack extends StatelessWidget {
   }
 }
 
-/// A box inside a panel, a step off its fill: one space of three, one figure of three.
+/// A smaller box inside a panel, such as for one of three numbers.
 ///
 /// ```dart
 /// ComicWell(child: Text('30 min'))
 /// ```
 class ComicWell extends StatelessWidget {
-  /// Creates a [ComicWell].
+  /// A box for [child].
   const ComicWell({
     super.key,
     this.style,
@@ -882,18 +879,18 @@ class ComicWell extends StatelessWidget {
     this.lamp = false,
   });
 
-  /// Per-state surface appearance above the card theme.
+  /// Its style, over [ComicComponentThemes.cardStyle].
   ///
   /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
 
-  /// Content placed inside this widget.
+  /// The content.
   final Widget child;
 
-  /// Space between the content and its boundary.
+  /// The space inside.
   final EdgeInsetsGeometry padding;
 
-  /// The one that matters: the narrator's fill and its letters.
+  /// Whether it has the yellow of captions, for the most important one.
   final bool lamp;
   @override
   Widget build(BuildContext context) {
@@ -956,7 +953,8 @@ class ComicWell extends StatelessWidget {
   }
 }
 
-/// What a `ComicPanel(compact: true)` tells the star inside it; a star asks with [comicCompactHere].
+/// Tells the charts inside a [ComicPanel.compact] panel to use their short
+/// form.
 ///
 /// ```dart
 /// ComicCompactScope(on: true, child: ComicBurst(number: '12'))
@@ -965,7 +963,7 @@ class ComicCompactScope extends InheritedWidget {
   /// Creates a [ComicCompactScope].
   const ComicCompactScope({super.key, required this.on, required super.child});
 
-  /// Whether the mark is active.
+  /// Whether the short form is used.
   final bool on;
   @override
   bool updateShouldNotify(ComicCompactScope old) => old.on != on;
@@ -979,7 +977,7 @@ class ComicCompactScope extends InheritedWidget {
   }
 }
 
-/// Whether a star should draw its compact form: inside a compact frame, on a phone.
+/// Whether [context] is in a compact panel on a phone.
 bool comicCompactHere(BuildContext context) =>
     !ComicTheme.of(context).desk &&
     (context.dependOnInheritedWidgetOfExactType<ComicCompactScope>()?.on ??

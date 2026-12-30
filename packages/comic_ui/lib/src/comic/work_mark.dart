@@ -12,22 +12,14 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. A round head with three dots in it waits, a burst whose rays light
-/// up one after another is at work, two bars in a round are a pause, a balloon
-/// with a question mark needs its reader, a check is done, and a burst with a
-/// cross has failed.
-///
-/// When [state] changes, the new mark is stamped over the old one. Under Reduce
-/// Motion nothing turns and the marks change for a moment into each other. A
-/// screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// A small icon for the state of a task: waiting, running, paused, done, failed
+/// or waiting for the user.
 ///
 /// ```dart
 /// const ComicWorkMark(state: RawWorkState.working)
 /// ```
 class ComicWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for [state].
   const ComicWorkMark({
     super.key,
     required this.state,
@@ -36,21 +28,20 @@ class ComicWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height. It grows with the user's text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// The name for a screen reader; the state in the app's language when null.
+  /// Use an empty one when a text beside it says the same.
   final String? semanticLabel;
 
-  /// This part's style, over [ComicComponentThemes.workMarkStyle]: `fill` the
-  /// round of a mark that waits or is paused, `edge` its line, `foreground`
-  /// what is in it and the rays at work.
+  /// Its style, over [ComicComponentThemes.workMarkStyle].
   ///
-  /// Uses only `fill`, `foreground`, `edge`, `side` and `motion`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side` and
+  /// `motion`.
   final ComicStyle? style;
 
   @override

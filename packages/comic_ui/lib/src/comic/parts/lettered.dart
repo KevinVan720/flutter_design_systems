@@ -3,27 +3,28 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// Marks [child] as standing on a filled background whose letters a `ComicLetteringScope` chose (a lamp panel, a chosen
-/// row): a part popping there keeps that fill behind its text rather than laying its own.
+/// Tells [child] that it is on a coloured background, so that its focus doesn't
+/// put another one behind the text.
 class ComicLettered extends InheritedWidget {
-  /// Marks [child] as standing on a fill on a page in the theme [page].
+  /// [child] is on a coloured background, in a page with the theme [page].
   const ComicLettered({
     super.key,
     required ComicThemeData this.page,
     required super.child,
   });
 
-  /// Marks [child] as standing on the page again.
+  /// [child] is on the page again.
   const ComicLettered.off({super.key, required super.child}) : page = null;
 
-  /// The theme round the fill, or null off it.
+  /// The theme of the page; null when there is no coloured background.
   final ComicThemeData? page;
 
-  /// Whether [context] stands on a lettered background.
+  /// Whether [context] is on a coloured background.
   static bool of(BuildContext context) =>
       context.getInheritedWidgetOfExactType<ComicLettered>()?.page != null;
 
-  /// The theme of the page the background at [context] stands on, or null when there is none.
+  /// The theme of the page around the coloured background at [context]; null
+  /// when there is none.
   static ComicThemeData? pageOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ComicLettered>()?.page;
 
@@ -31,9 +32,8 @@ class ComicLettered extends InheritedWidget {
   bool updateShouldNotify(ComicLettered oldWidget) => page != oldWidget.page;
 }
 
-/// [child] in the theme [page], for a menu or a panel that opens over the page. Opened from a part on a lettered
-/// background ([ComicLettered.pageOf]), it would take that background's letters on a surface of its own. As it is with
-/// no [page].
+/// [child] in the theme [page], for a menu or a panel that opens from a
+/// coloured background. When [page] is null, [child] as it is.
 Widget comicOnPage(ComicThemeData? page, Widget child) => page == null
     ? child
     : ComicTheme(

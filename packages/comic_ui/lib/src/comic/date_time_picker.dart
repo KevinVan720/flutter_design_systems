@@ -1,5 +1,4 @@
-/// Comic's date-time picker: [ComicDateTimePicker], a day and a time typed
-/// in one field, or picked in one dialog and committed once.
+/// The field for a day and a time.
 library;
 
 import 'dart:math' as math;
@@ -28,31 +27,16 @@ import 'rows.dart' show ComicFormField;
 import 'styled.dart';
 import 'theme.dart';
 
-/// A day and a time as one value, such as when a call starts: the day's
-/// figures and the time's typed in one inked field, and a calendar button at
-/// its end that opens a dialog, as the date field's does, with the month, an
-/// Enter time field, Cancel and Choose. It is the date picker's calendar
-/// and the text field together, committed once as MUI X's and Ant Design's
-/// are.
+/// A day and a time in one field. Both can be typed, or chosen in a dialog that
+/// opens from the button at the end and takes effect with Choose.
 ///
-/// The dialog holds a draft: a day picked and a time typed change only the
-/// draft, Choose (or Enter in the time) sends it to [onChanged] once, Cancel
-/// or Escape drops it. The field sends a value once both its day and its
-/// time are complete, and null when a figure is cleared. The day is kept
-/// between [firstDate] and [lastDate]; one typed outside them puts the field
-/// in error.
-///
-/// Tab goes through the day's figures and the time's, then to the button;
-/// the figure being typed wears the text selection's tint. A screen reader
-/// hears the field's label and its value, the dialog by its title and each
-/// day by its date. Right to left the figures and the month's days run from
-/// the right; where the field is too narrow the time moves under the day.
+/// [onChanged] is called once both are complete, never with the day alone.
 ///
 /// ```dart
 /// ComicDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2026, 12, 31), onChanged: (when) {})
 /// ```
 class ComicDateTimePicker extends StatelessWidget {
-  /// A date-time field at [value].
+  /// A field with [value].
   const ComicDateTimePicker({
     super.key,
     required this.value,
@@ -68,11 +52,11 @@ class ComicDateTimePicker extends StatelessWidget {
     this.alwaysUse24HourFormat,
   });
 
-  /// The day and time; null while there is none.
+  /// The day and time; null while a part of it is empty.
   final DateTime? value;
 
-  /// A day and a time committed or typed, or null when a figure is cleared;
-  /// null turns the field off.
+  /// Called with the day and time once both are complete, and with null when a
+  /// part is deleted; null disables the field.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -81,7 +65,7 @@ class ComicDateTimePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it, and the dialog's title.
+  /// The label above it, also the title of the dialog.
   final String? labelText;
 
   /// The help text under it.
@@ -90,17 +74,16 @@ class ComicDateTimePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Whether the label carries the form's required mark.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// The time the dialog offers while [value] is null; null leaves it empty,
-  /// so Choose waits for one to be typed.
+  /// The time the dialog offers while [value] is null; null leaves it empty.
   final ComicTime? initialTime;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   Future<void> _open(BuildContext context) {

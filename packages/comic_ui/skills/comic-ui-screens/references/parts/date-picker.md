@@ -16,16 +16,16 @@ A date picker takes one day, chosen from a calendar or typed.
 
 - `DateTime? value`: Selected due date.
 - `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
-- `String? errorText`: What is wrong, under the month, as a text field shows it: its month takes the danger ink and says it is invalid.
+- `String? errorText`: The error text under it.
 - `DateTime? firstDate`: Earliest available date.
 - `DateTime? lastDate`: Latest available date.
-- `DateTime? currentDate`: Overrides the device's current date.
-- `int? firstWeekday`: First column, with Monday as 1 and Sunday as 7; null: the language's.
-- `List<String>? monthNames`: Optional month names, January first.
-- `List<String>? dayNames`: Optional weekday names, Monday first.
-- `String? previousLabel`: Overrides the localized previous-month label.
-- `String? nextLabel`: Overrides the localized next-month label.
-- `bool autofocus = false`: Whether the keys start on the chosen day (else today, or the nearest day allowed) when the calendar first shows, as they do in `showComicDatePicker`'s.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `int? firstWeekday`: The first day of the week, from 1 for Monday to 7 for Sunday; that of the app's language when null.
+- `List<String>? monthNames`: The names of the months, starting with January; those of the app's language when null.
+- `List<String>? dayNames`: The short names of the weekdays, starting with Monday; those of the app's language when null.
+- `String? previousLabel`: The name of the button for the previous month, for a screen reader; one in the app's language when null.
+- `String? nextLabel`: The name of the button for the next month, for a screen reader; one in the app's language when null.
+- `bool autofocus = false`: Whether the chosen day, or else today, takes the focus when it first appears.
 
 ## Set a due date
 

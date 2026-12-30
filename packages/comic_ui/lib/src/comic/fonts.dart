@@ -1,16 +1,15 @@
-/// Where Comic's typefaces come from: the `comic_ui` package bundles Bangers and ShantellSans, and every Comic text
-/// style loads them from the package [comicFontPackage] names.
+/// Comic's fonts.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Comic's typefaces, or null when the app does. Every Comic text style names its
-/// family under it, as Flutter registers it.
+/// The package that contains Comic's fonts, or null when your app contains them
+/// itself.
 // ignore: unnecessary_nullable_for_final_variable_declarations, null where an app bundles the fonts itself.
 const String? comicFontPackage = 'comic_ui';
 
-/// [family] under the name Flutter registers it by: `ShantellSans` when the app bundles it, `packages/comic_ui/ShantellSans` from the
-/// package. A test that loads the typefaces itself loads them under this name.
+/// The full name of the font [family], for a [TextStyle] or a test that loads
+/// it.
 ///
 /// ```dart
 /// final loader = FontLoader(comicFontFamily('ShantellSans'))..addFont(bytes);
@@ -19,11 +18,10 @@ const String? comicFontPackage = 'comic_ui';
 String comicFontFamily(String family) =>
     comicFontPackage == null ? family : 'packages/$comicFontPackage/$family';
 
-/// The typeface of code, every letter as wide as the next: Recursive Mono Casual, drawn with the same brush as Shantell Sans, in one weight (400). It holds
-/// Latin with its accents, punctuation, arrows and box lines; other scripts fall back as in every Comic text.
+/// The font for code, Recursive Mono, in one weight and for Latin letters.
 const String comicCodeFontFamily = 'RecursiveMono';
 
-/// The typefaces Comic bundles, by family, each file's name under `assets/fonts/`.
+/// The bundled font files, by family.
 const Map<String, List<String>> _faces = {
   'Bangers': ['Bangers-Regular'],
   'ShantellSans': [
@@ -36,18 +34,15 @@ const Map<String, List<String>> _faces = {
   comicCodeFontFamily: ['RecursiveMono-Regular'],
 };
 
-/// Loads the typefaces Comic bundles and the Lucide icon font its parts draw their glyphs from (`ComicGlyphs`) into
-/// a widget test.
+/// Loads Comic's fonts and icons in a widget test, which otherwise draws its
+/// test font.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and on the web before the first frame.
-/// `flutter_test` doesn't, and draws text in its test font until a test loads them, as a golden does:
+/// An app doesn't need it: Flutter loads a package's fonts by itself. A file
+/// that can't be loaded is reported, and the others still load.
 ///
 /// ```dart
 /// setUpAll(comicLoadFonts);
 /// ```
-///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
 Future<void> comicLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
     comicFontFamily(family): [

@@ -17,18 +17,13 @@ import '../theme.dart';
 import '../knobs.dart' show ComicSpace;
 import 'pop.dart';
 
-/// The trough: [shape] filled with [fill] and ringed by [side], holding [cells] in reading order.
+/// The bar of a control with several cells side by side, such as a
+/// [ComicSegmentedButton], with a thumb under the selected one.
 ///
-/// The trough stands exactly a field's height. A cell gets the trough's whole height, the border's bands above and below
-/// it included (the border is drawn over the cells), so its press is the trough's full target and the smallest tap target
-/// never makes the trough taller than the field beside it; what a cell draws stands the border and [gap] in from the
-/// trough's outline, in [cellShape] ([shape] inset by the border and [gap]). With [selectedIndex] set, the thumb, [thumb]-filled
-/// in [cellShape], sits under that cell and slides when [selectedIndex] changes (a cut under Reduce Motion).
-///
-/// With [equal] every cell takes the widest one's width (or [cellWidth] where the row is unbounded), shrinking all
-/// alike where the row is narrower; without it each cell takes its own width and [grow] cells share what is left.
+/// With [equal] all cells have the same width. Without it each has its own, and
+/// those in [grow] share what is left.
 class ComicTrack extends StatelessWidget {
-  /// Creates a trough.
+  /// A bar with [cells].
   const ComicTrack({
     super.key,
     required this.shape,
@@ -46,64 +41,64 @@ class ComicTrack extends StatelessWidget {
     this.minHeight,
   });
 
-  /// The gap between the thumb and the inside of the track's border.
+  /// The space between the thumb and the outline of the bar.
   static const double inset = 2;
 
-  /// The trough's outline.
+  /// The shape of the bar.
   final OutlinedBorder shape;
 
-  /// The trough's border.
+  /// The outline of the bar.
   final BorderSide side;
 
-  /// The trough's fill.
+  /// The background of the bar.
   final Color fill;
 
-  /// The thumb's fill.
+  /// The colour of the thumb.
   final Color? thumb;
 
-  /// The chosen cell, from zero; null draws no thumb.
+  /// The index of the selected cell; null for none.
   final int? selectedIndex;
 
-  /// The space between the border and a cell's surface.
+  /// The space between the outline of the bar and the background of a cell.
   final double gap;
 
-  /// Whether every cell takes one width.
+  /// Whether all cells have the same width.
   final bool equal;
 
-  /// Whether choices stack when their labels would otherwise shrink: when even with the space beside each label at its
-  /// least ([ComicTrackCell.leastPadding]) the labels don't fit side by side.
+  /// Whether the cells go below each other when their labels don't fit side by
+  /// side.
   final bool stackWhenNarrow;
 
-  /// Whether the cells share the whole width a bounded row offers, as they share a least width they are given; a
-  /// track that hugs takes only the width its cells need. An unbounded row hugs either way.
+  /// Whether the bar fills the width it can have.
   final bool expand;
 
-  /// One cell's width where the row is unbounded; null takes the widest cell's.
+  /// The width of a cell where the width has no limit; that of the widest cell
+  /// when null.
   final double? cellWidth;
 
-  /// Cells, by position, that take the width the others leave when [equal] is false.
+  /// The indexes of the cells that share the width left over, when [equal] is
+  /// false.
   final Set<int> grow;
 
-  /// The least outer height; null takes a field's.
+  /// The least height; that of a field when null.
   final double? minHeight;
 
-  /// The cells, in reading order.
+  /// The cells, in order.
   final List<Widget> cells;
 
-  /// The outline a cell's surface, tint and focus print take inside a trough of [shape] with [side].
+  /// The shape of a cell's background in a bar with [shape].
   static OutlinedBorder cellShape(
     OutlinedBorder shape,
     BorderSide rim, [
     double gap = inset,
   ]) => comicInsetShape(shape, rim.width + gap);
 
-  /// Whether the thumb is under the cell at [index], for the ink of its words: while the thumb slides, the cell it has
-  /// more of. Called in the cell; a trough without a thumb has it under none.
+  /// Whether the thumb is under the cell at [index], for the colour of its
+  /// label.
   static bool hasThumb(BuildContext context, int index) =>
       context.dependOnInheritedWidgetOfExactType<_ThumbPlace>()?.index == index;
 
-  /// A field's height at [context]: the trough stands as tall as the fields beside it, and under large text as tall
-  /// as a field's words need ([comicOneLineHeight]).
+  /// The height of a field at [context], with the user's text size.
   static double fieldHeight(BuildContext context) {
     final t = ComicTheme.of(context);
     return math.max(
@@ -158,7 +153,7 @@ class ComicTrack extends StatelessWidget {
   }
 }
 
-/// The cell the thumb is under as it slides.
+/// Tells the cells which of them the thumb is under.
 class _ThumbPlace extends InheritedWidget {
   const _ThumbPlace({required this.index, required super.child});
 
@@ -168,11 +163,10 @@ class _ThumbPlace extends InheritedWidget {
   bool updateShouldNotify(_ThumbPlace old) => index != old.index;
 }
 
-/// A trough round cells it does not lay out: [shape] filled with [fill] and ringed by [side] over [child], which stands
-/// the border in from each end and spans the border's bands above and below, as a [ComicTrack]'s cells do (a tab bar's strip
-/// sits in it). With [clip] the child is cut to the outline, for a strip that scrolls under the border.
+/// The background and the outline of a bar around [child], for cells that
+/// another widget puts in place.
 class ComicTrough extends StatelessWidget {
-  /// Creates a trough round [child].
+  /// A bar around [child].
   const ComicTrough({
     super.key,
     required this.shape,
@@ -183,19 +177,19 @@ class ComicTrough extends StatelessWidget {
     this.thumb,
   });
 
-  /// The chosen cell's fill, which a focused chosen cell pops on.
+  /// The background of the selected cell.
   final Color? thumb;
 
-  /// The trough's outline.
+  /// The shape of the bar.
   final OutlinedBorder shape;
 
-  /// The trough's border, drawn over the child.
+  /// The outline of the bar.
   final BorderSide side;
 
-  /// The trough's fill.
+  /// The background of the bar.
   final Color fill;
 
-  /// Whether the child is cut to [shape].
+  /// Whether [child] is cut off at [shape].
   final bool clip;
 
   /// The cells.
@@ -231,7 +225,7 @@ class ComicTrough extends StatelessWidget {
   }
 }
 
-/// The border's width, for the parts of a trough's cells: a cell spans the border's bands, its surface stands inside them.
+/// Tells the cells the width of the bar's outline.
 class _TrackRim extends InheritedWidget {
   const _TrackRim({
     required this.rim,
@@ -242,7 +236,7 @@ class _TrackRim extends InheritedWidget {
 
   final double rim;
 
-  /// The trough's fill and its thumb's, which a focused cell pops on.
+  /// The colours of the bar and of the thumb.
   final Color? fill, thumb;
 
   static _TrackRim? _of(BuildContext context) =>
@@ -256,11 +250,10 @@ class _TrackRim extends InheritedWidget {
       rim != old.rim || fill != old.fill || thumb != old.thumb;
 }
 
-/// A cell's surface inside a trough: [child] centred [gap] inside the cell, with the press's marks in [shape], so its
-/// tint and its focus print are concentric with the trough and the thumb. Where the row is too narrow for a cell's words they
-/// shrink on one line rather than break, so every cell keeps one height and its text their place.
+/// A cell of a [ComicTrack]. A label that is too wide gets smaller, unless it
+/// can [wrap].
 class ComicTrackCell extends StatelessWidget {
-  /// Creates a cell.
+  /// A cell with [child].
   const ComicTrackCell({
     super.key,
     required this.states,
@@ -275,38 +268,35 @@ class ComicTrackCell extends StatelessWidget {
     this.side,
   });
 
-  /// The least space beside the text, a side, that [padding] gives down to before the text wraps or shrink; null keeps
-  /// [padding] whole. Its least width (its min intrinsic width) is then its text's whole width and this space, which a
-  /// track that stacks ([ComicTrack.stackWhenNarrow]) reads to keep a row while only the space is short.
+  /// The least space beside the label, for when there is too little for
+  /// [padding]; null always keeps [padding].
   final double? leastPadding;
 
-  /// A styled part's tint for these states, drawn as given.
+  /// The colour over the background in the current states.
   final Color? overlay;
 
-  /// The cell's own fill in [shape], under its marks: a cell highlighted on its own where several can be on at once (a toggle
-  /// group), as the thumb lights one.
+  /// The background, for a group where several cells can be on.
   final Color? fill;
 
-  /// A disabled cell's state border when supplied by its part style.
+  /// The outline.
   final BorderSide? side;
 
-  /// The press's states.
+  /// The current states.
   final Set<WidgetState> states;
 
-  /// The cell's outline: the trough's less the border and [gap].
+  /// The shape.
   final OutlinedBorder shape;
 
-  /// What the cell says.
+  /// The content.
   final Widget child;
 
-  /// The space between the border and the part.
+  /// The space between the outline of the bar and the cell.
   final double gap;
 
-  /// Whether the label can use more than one line.
+  /// Whether the label can have more than one line.
   final bool wrap;
 
-  /// The space inside the part: by default 14, so with the trough's 2.5 border and the 2 px [gap] an end cell's words
-  /// stand on a text field's keyline ([comicFieldTextStart]) from the trough's outline.
+  /// The space around the label.
   final EdgeInsetsGeometry padding;
 
   @override
@@ -652,7 +642,8 @@ class _RenderCells extends RenderBox
 
   List<RenderBox> get _kids => getChildrenAsList();
 
-  /// Each cell's width and the row's height under [constraints].
+  /// The width of each cell, the height of the bar, and whether the cells are
+  /// below each other.
   (List<double>, double, bool) _measure(BoxConstraints constraints) {
     final kids = _kids;
     if (kids.isEmpty) return (const [], _least, false);
@@ -852,17 +843,15 @@ class _RenderCells extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// Where a boxed control's words start inside its box, before density: a text field's 16 inside its 2.5 border. Fields,
-/// selects and choices stacked in a panel share it, so their words stand on one inner keyline.
+/// The distance from the edge of a field to its text.
 const double comicFieldTextStart = 16 + 2.5;
 
-/// [comicFieldTextStart] under [t]'s density.
+/// [comicFieldTextStart] at the density of [t].
 double comicFieldTextStartAt(ComicThemeData t) => t.density
     .padding(const EdgeInsets.symmetric(horizontal: comicFieldTextStart))
     .left;
 
-/// The space inside a picker's box under [t]'s density: its text on [comicFieldTextStart], as a text field's; a select's
-/// list sets its text on [EdgeInsetsDirectional.start].
+/// The space inside a field at the density of [t].
 EdgeInsetsDirectional comicFieldInset(ComicThemeData t) {
   final p = t.density.padding(
     const EdgeInsets.symmetric(
@@ -873,16 +862,15 @@ EdgeInsetsDirectional comicFieldInset(ComicThemeData t) {
   return EdgeInsetsDirectional.fromSTEB(p.left, p.top, p.right, p.bottom);
 }
 
-/// The width from which a button stretched by its parent keeps its content's width ([ComicButtonWidthLimit]) at 600 up.
+/// The largest width of a button that its parent makes wider than its label, in
+/// a window from 600 up.
 const double comicDropdownMost = 320;
 
-/// [field], a dropdown's closed part with its label, taking the width its column gives it at every size, as a text
-/// field beside it does (Material's form fields do the same); a form that wants it narrower gives it a narrower box.
-/// The part is marked ([ComicAnchorBox]) so a menu anchored on the space around it opens from the part.
+/// [field], marked so that its menu opens at the field and not at its label.
 Widget comicDropdownWidth(BuildContext context, Widget field) =>
     ComicAnchorBox(child: field);
 
-/// Marks a dropdown's drawn surface inside the space [comicDropdownWidth] gives it; [comicAnchorBoxOf] finds it.
+/// Marks the box of a field, so that [comicAnchorBoxOf] finds it.
 class ComicAnchorBox extends SingleChildRenderObjectWidget {
   /// Creates a [ComicAnchorBox].
   const ComicAnchorBox({super.key, super.child});
@@ -893,8 +881,9 @@ class ComicAnchorBox extends SingleChildRenderObjectWidget {
 
 class _RenderAnchorBox extends RenderProxyBox {}
 
-/// The box a menu opens from when anchored on [root]: the one marked part under [root] (a labelled field's box,
-/// not its label), or [root] itself when there is none or more than one.
+/// The box a menu opens from when anchored on [root]: the one marked part under
+/// [root] (a labelled field's box, not its label), or [root] itself when there
+/// is none or more than one.
 RenderBox comicAnchorBoxOf(RenderBox root) {
   final faces = <RenderBox>[];
   void find(RenderObject at) {
@@ -909,8 +898,8 @@ RenderBox comicAnchorBoxOf(RenderBox root) {
   return faces.length == 1 ? faces.single : root;
 }
 
-/// Keeps a button at its content width on screens at least 600 pixels wide
-/// when its parent would stretch it beyond [comicDropdownMost].
+/// Keeps a button as wide as its label when its parent would make it wider than
+/// [comicDropdownMost], in a window from 600 up.
 class ComicButtonWidthLimit extends SingleChildRenderObjectWidget {
   /// Creates a [ComicButtonWidthLimit].
   const ComicButtonWidthLimit({super.key, required Widget super.child});
@@ -988,15 +977,12 @@ class _RenderButtonRoom extends RenderShiftedBox {
   }
 }
 
-/// A one-line field's words: what [ComicTrack.fieldHeight] makes space for.
+/// The text style in a field with one line.
 TextStyle comicFieldText(ComicThemeData t) =>
     t.type.text(16, 1.3, weight: FontWeight.w600);
 
-/// The height a one-line part takes for its text in [style], at the text size in force at [context], to keep their
-/// glyphs [ComicSpace.tight] clear of an outline [borderWidth] wide, with their capitals ([capHeight] of the size) on its
-/// middle as a label's are, and their ends on the field keyline ([comicFieldTextStart]) clear of a capsule's round end.
-/// Shantell Sans's glyphs stand taller than its line: at 130% text a 40 field (compact density, the smallest) cut into
-/// its text's space.
+/// The height that a line of [style] needs inside an outline of [borderWidth],
+/// at the user's text size.
 double comicOneLineHeight(
   BuildContext context,
   TextStyle style,

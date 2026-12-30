@@ -16,10 +16,10 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 - `Widget? title`: Heading inside the sheet.
 - `required Widget child`: Details shown below the heading.
-- `List<Widget> actions = const []`: Buttons along the foot.
+- `List<Widget> actions = const []`: The buttons at the bottom, with the main one last.
 - `VoidCallback? onClose`: Handles the close button.
-- `String? closeLabel`: What a screen reader calls the close.
-- `bool showClose = true`: Whether the close shows when `onClose` is null.
+- `String? closeLabel`: The close button's name for a screen reader; "Close" in the app's language when null.
+- `bool showClose = true`: Whether it has a close button when `onClose` is null.
 
 Used with it: [`ComicButton`](button.md).
 

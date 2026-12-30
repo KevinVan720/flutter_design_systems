@@ -16,8 +16,8 @@ Pagination divides a long list into numbered pages.
 - `required int pageCount`: Total number of result pages.
 - `required int page`: Current page, counted from 0.
 - `ValueChanged<int>? onPageChanged`: Receives the requested page.
-- `int window = 1`: How many numbers stand either side of the current one.
-- `String? semanticLabel`: The pager's accessible name.
+- `int window = 1`: How many page numbers show on each side of the current one.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse result pages
 

@@ -15,18 +15,16 @@ import 'theme.dart';
 import 'ink.dart' show ComicDots, ComicScreen;
 import 'knobs.dart';
 
-/// What a print device with no child stands on: the box it's given, or a band if it's given no height.
+/// What a pattern without a child fills.
 const Widget _empty = LimitedBox(
   maxWidth: 320,
   maxHeight: 120,
   child: SizedBox.expand(),
 );
 
-/// A screen of dots laid on whole device pixels, so a tile repeats exactly and there's no moiré at any scale.
+/// A grid of dots in whole device pixels, for a painter of your own.
 ///
-/// [pitch] is the distance between dots in a row and [radius] a dot's size, in logical pixels. Staggered rows sit half a pitch
-/// apart in x. The pitch is rounded to whole device pixels (even ones when staggered, so the half-step is whole too), and
-/// the radius moves with it so a tone stays the tone. [dpr] is `MediaQuery.devicePixelRatioOf(context)`.
+/// The distance between the dots is rounded for this.
 class ComicScreenGrid {
   /// Creates a [ComicScreenGrid].
   ComicScreenGrid(
@@ -42,33 +40,32 @@ class ComicScreenGrid {
        ),
        radius = radius * _snap(pitch * dpr, staggered) / (pitch * dpr);
 
-  /// The physical pixels per logical pixel.
+  /// The device's pixel ratio, from `MediaQuery.devicePixelRatioOf`.
   final double dpr;
 
-  /// The radius in logical pixels.
+  /// The radius of a dot, in logical pixels.
   final double radius;
 
-  /// The horizontal dot period in physical pixels.
+  /// The distance between the dots in a row, in device pixels.
   final int devicePitch;
 
-  /// The vertical dot period in physical pixels.
+  /// The distance between the rows, in device pixels.
   final int deviceRow;
 
-  /// Offsets alternating rows of dots by half a period.
+  /// Whether every second row is moved by half of the distance.
   final bool staggered;
   static int _snap(double device, bool even) {
     final d = math.max(2.0, device);
     return even ? math.max(2, (d / 2).round() * 2) : d.round();
   }
 
-  /// The dot period in logical pixels after physical-pixel snapping.
+  /// The distance between the dots in a row, in logical pixels.
   double get pitch => devicePitch / dpr;
 
-  /// The row period in logical pixels after physical-pixel snapping.
+  /// The distance between the rows, in logical pixels.
   double get row => deviceRow / dpr;
 
-  /// Dot centres inside [size], x and y pairs, in device pixels: whole numbers, each worked out on its own, so no error can
-  /// build along a row.
+  /// The centres of the dots in [size], x and y in turn, in device pixels.
   Float32List _deviceCentres(Size size) {
     final out = <double>[];
     final reach = radius * dpr;
@@ -85,14 +82,13 @@ class ComicScreenGrid {
     return Float32List.fromList(out);
   }
 
-  /// Dot centres inside [size], x and y pairs, in logical pixels.
+  /// The centres of the dots in [size], x and y in turn, in logical pixels.
   Float32List points(Size size) {
     final device = _deviceCentres(size);
     return Float32List.fromList([for (final v in device) v / dpr]);
   }
 
-  /// Paints this screen's dots in [rect], clipped to it. A few of them are drawn once, on whole device pixels, and
-  /// repeated: no drift, no moire, and a page of them scrolls as lightly as a plain colour.
+  /// Fills [rect] with the dots.
   void paint(Canvas canvas, Rect rect, Color color) {
     if (rect.isEmpty || color.a == 0) return;
     canvas
@@ -155,11 +151,9 @@ class _ScreenPainter extends CustomPainter {
       o.rowFactor != rowFactor;
 }
 
-/// A tint for wordless illustrations, printed in the theme's screen ([ComicThemeData.screen]: Ben-Day dots unless an
-/// app sets another), or in [screen].
+/// A dotted area, or one in the pattern of the theme, for a drawing.
 ///
-/// [pitch] and [radius] are the tone asked, in Comic's own dots: their distance and size. A finer screen prints the same
-/// tone finer, a line screen in rules as heavy. Dots land on device pixels. Give lettering a solid background.
+/// Don't put text on it without a background.
 ///
 /// ```dart
 /// ComicBenDay(color: t.colors.dotTint, pitch: 9, radius: 2.4)
@@ -177,25 +171,25 @@ class ComicBenDay extends StatelessWidget {
     this.child,
   });
 
-  /// The colour used by this drawing.
+  /// The colour of the dots.
   final Color color;
 
-  /// The screen it is printed in; null: the theme's.
+  /// The pattern; [ComicThemeData.screen] when null.
   final ComicScreen? screen;
 
-  /// The horizontal dot period in logical pixels.
+  /// The distance between the dots, in logical pixels.
   final double pitch;
 
-  /// The radius in logical pixels.
+  /// The radius of a dot, in logical pixels.
   final double radius;
 
-  /// The vertical dot period relative to its horizontal pitch.
+  /// The distance between the rows, as a multiple of [pitch].
   final double rowFactor;
 
-  /// Offsets alternating rows of dots by half a period.
+  /// Whether every second row is moved by half of [pitch].
   final bool staggered;
 
-  /// Content placed inside this widget.
+  /// The content.
   final Widget? child;
   @override
   Widget build(BuildContext context) => RepaintBoundary(
@@ -236,22 +230,21 @@ class ComicBenDay extends StatelessWidget {
   }
 }
 
-/// A halftone that fades, as on a cover: dots largest at [from] and gone by [reach], in the design's own box (see
-/// [ComicCoverPrint]).
+/// Dots that get smaller away from a point, for a cover.
 class ComicDotFade {
   /// Creates a [ComicDotFade].
   const ComicDotFade(this.from, this.reach, this.most, this.color);
 
-  /// The center of the radial dot fade in design coordinates.
+  /// The point where the dots are largest.
   final Offset from;
 
-  /// The distance to zero dots.
+  /// The distance at which there are no more dots.
   final double reach;
 
-  /// The maximum dot radius.
+  /// The radius of the largest dots.
   final double most;
 
-  /// The colour used by this drawing.
+  /// The colour of the dots.
   final Color color;
 
   @override
@@ -358,10 +351,9 @@ class _CoverPainter extends CustomPainter {
       !listEquals(o.fades, fades);
 }
 
-/// Action lines radiating from one point, with halftones fading in from two corners, over a [child]. It fills the box it's
-/// given and crops to it like an SVG's `slice`, so it composes at any shape. No per-frame work: it stands in a
-/// `RepaintBoundary` and redraws only if it's resized. Put words on it only inside a paper or caption box, or in
-/// `ComicLettering`: nothing small reads on rays and dots.
+/// The background of a cover: rays from one point, with dots in two corners.
+///
+/// Don't put small text on it without a background.
 ///
 /// ```dart
 /// ComicCoverPrint(child: ComicLettering('Volume one', style: ComicLetteringStyle.title))
@@ -376,16 +368,16 @@ class ComicCoverPrint extends StatelessWidget {
     this.child,
   });
 
-  /// Where the lines meet, in a design box of 900 by 520.
+  /// The point of the rays, in an area of 900 by 520.
   final Offset origin;
 
-  /// The two corner halftones.
+  /// Whether there are dots in two corners.
   final bool dots;
 
-  /// The number of radial wedges in the print pattern.
+  /// The number of rays.
   final int wedges;
 
-  /// Content placed inside this widget.
+  /// The content.
   final Widget? child;
   @override
   Widget build(BuildContext context) {
@@ -442,7 +434,7 @@ class ComicCoverPrint extends StatelessWidget {
   }
 }
 
-/// Action lines alone, in any colour: every other wedge of a sunburst, behind a [child].
+/// Rays from one point, without dots.
 ///
 /// ```dart
 /// ComicActionLines(color: t.colors.ray, child: drawing)
@@ -458,19 +450,19 @@ class ComicActionLines extends StatelessWidget {
     this.child,
   });
 
-  /// The lines; `ray` if left out.
+  /// The colour of the rays; [ComicColors.ray] when null.
   final Color? color;
 
-  /// The background under them, if any.
+  /// The colour behind the rays; null for none.
   final Color? background;
 
-  /// The origin of the radiating print pattern.
+  /// The point of the rays, in an area of 900 by 520.
   final Offset origin;
 
-  /// The number of radial wedges in the print pattern.
+  /// The number of rays.
   final int wedges;
 
-  /// Content placed inside this widget.
+  /// The content.
   final Widget? child;
   @override
   Widget build(BuildContext context) => RepaintBoundary(
@@ -511,51 +503,51 @@ class ComicActionLines extends StatelessWidget {
   }
 }
 
-/// How lettering is outlined: contour width, then the layers behind it from nearest to farthest.
-///
-/// A value, as a [TextStyle] is: two styles with the same [outline] and [layers] are equal.
+/// The outline of a [ComicLettering] and the layers behind its letters.
 @immutable
 class ComicLetteringStyle {
   /// Creates a [ComicLetteringStyle].
   const ComicLetteringStyle({this.outline = 0, this.layers = const []});
 
-  /// The contour's width outside the glyph.
+  /// The width of the outline.
   final double outline;
 
-  /// Each (x, y, width of the layer's own stroke, colour name) behind the glyph: `line`, `drama` or `act`.
+  /// The layers behind the letters, the nearest first: how far each is moved
+  /// along and down, the width of its outline, and its colour, `line`, `drama`
+  /// or `act`.
   final List<(double, double, double, String)> layers;
 
-  /// A masthead's extrude: contour, a drama plate, a line.
+  /// For the name of a comic, with two layers.
   static const masthead = ComicLetteringStyle(
     outline: 3.8,
     layers: [(6, 6, 2, 'drama'), (9.2, 9.2, 2, 'line')],
   );
 
-  /// A splash's title: contour and a hard drop.
+  /// For a large title.
   static const title = ComicLetteringStyle(
     outline: 2.9,
     layers: [(5.5, 5.5, 1, 'line')],
   );
 
-  /// A cover's second line.
+  /// For the line below a title on a cover.
   static const subtitle = ComicLetteringStyle(
     outline: 2.4,
     layers: [(3, 4, 0, 'line')],
   );
 
-  /// A big sound effect: contour, a drama plate, a line.
+  /// For a large sound effect.
   static const sfx = ComicLetteringStyle(
     outline: 2.4,
     layers: [(4, 4, 0, 'drama'), (5, 5, 0, 'line')],
   );
 
-  /// A small sound effect: contour and a drop.
+  /// For a small sound effect.
   static const pow = ComicLetteringStyle(
     outline: 1.9,
     layers: [(2, 3, 0, 'line')],
   );
 
-  /// The app's name in the top bar: contour, an act plate, a line.
+  /// For the name of the app in the top bar.
   static const logo = ComicLetteringStyle(
     outline: 2.4,
     layers: [(3.5, 3.5, 1, 'act'), (5, 4.5, 1, 'line')],
@@ -572,10 +564,8 @@ class ComicLetteringStyle {
   int get hashCode => Object.hash(outline, Object.hashAll(layers));
 }
 
-/// Outlined lettering: the concept's stacked `text-shadow`, as one part. It lays out once and paints that one layout in every
-/// layer, so the layers can't come apart in RTL or on a wrap, and it stays vector at any scale: no blur, no filter. Its hard
-/// print falls down and toward the end, as a control's does: to the right in LTR, to the left in RTL. Lettering is set in
-/// caps. [fit] shrinks one line to the width, for a masthead. Its box is the text's box; the outline paints outside.
+/// Large letters with an outline and a print, for a title or a sound effect.
+/// They are shown in capitals.
 ///
 /// ```dart
 /// ComicLettering('Volume one', size: 60, fill: t.colors.paper, style: ComicLetteringStyle.title)
@@ -597,39 +587,38 @@ class ComicLettering extends LeafRenderObjectWidget {
     this.slant = 0,
   });
 
-  /// The text rendered by this object.
+  /// The text.
   final String text;
 
-  /// The contour round the glyphs: its width outside them and its colour, in place of [style]'s; [BorderSide.none] draws
-  /// none. Null: [style]'s, in the theme's line.
+  /// The outline of the letters, in place of that of [style]; [BorderSide.none]
+  /// for none.
   final BorderSide? outline;
 
-  /// How far the letters lean toward the reading end, as a shear: 0 upright (Comic's own), .2 a letterer's italic.
-  /// Right to left they lean left.
+  /// How much the letters lean, from 0; 0.2 is as much as italics.
   final double slant;
 
-  /// The visual size in logical pixels.
+  /// The font size.
   final double size;
 
-  /// Line height as a multiple of the text size.
+  /// The line height, as a multiple of the font size.
   final double lineHeight;
 
-  /// Letter spacing relative to the text size.
+  /// The space between the letters, as a multiple of the font size.
   final double tracking;
 
-  /// Whether or how the component fills its available space.
+  /// The colour of the letters; [ComicColors.paper] when null.
   final Color? fill;
 
-  /// The visual treatment supplied by the caller.
+  /// The outline and the layers behind the letters.
   final ComicLetteringStyle style;
 
-  /// Scale down to one line in the width given, whole.
+  /// Whether it gets smaller so that it fits on one line.
   final bool fit;
 
-  /// How the row aligns its children vertically.
+  /// How the text is aligned.
   final TextAlign align;
 
-  /// Per-word colours: (text, colour) in order, in place of one [fill].
+  /// Words with a colour each, shown in place of [text].
   final List<(String, Color)>? spans;
 
   @override
@@ -688,9 +677,7 @@ class ComicLettering extends LeafRenderObjectWidget {
   }
 }
 
-/// Lays out and paints the [ComicLettering] widget. It lays out again when the system's fonts change, as a paragraph
-/// does: on the web a glyph the parts lack (Arabic in the lettering) comes from a fallback font that arrives after the
-/// first frame, and painters laid out before it would keep its boxes.
+/// The render object of a [ComicLettering].
 class RenderComicLettering extends RenderBox
     with RelayoutWhenSystemFontsChangeMixin {
   /// Creates a [RenderComicLettering].
@@ -712,10 +699,10 @@ class RenderComicLettering extends RenderBox
   Locale? _locale;
   final List<(TextPainter, Offset)> _layers = [];
 
-  /// The number of painters laid out: each with the same words and the same width.
+  /// The number of layers that are painted.
   int get layerCount => _layers.length;
 
-  /// Updates the rendered lettering, palette and reading direction.
+  /// Changes the widget, the colours and the text direction.
   void update(
     ComicLettering w,
     ComicColors c,
@@ -888,11 +875,11 @@ class RenderComicLettering extends RenderBox
     _layers.add((_painter(fontSize, max, null, null), Offset.zero));
   }
 
-  /// The widest of its lines as the text itself breaks them, before any wrapping.
+  /// The width of the longest line before it wraps.
   @internal
   double get widestLine => getMaxIntrinsicWidth(double.infinity);
 
-  /// The widest of its words: in less width than this the word breaks.
+  /// The width of the longest word.
   @internal
   double get widestWord {
     final tp = _painter(_w.size, 100000, _c.paper, null);
@@ -936,8 +923,7 @@ class RenderComicLettering extends RenderBox
       ..textDirection = _dir;
   }
 
-  /// Where the text stands across a box wider than it is, as a fraction of the space left: a painter is only as
-  /// wide as its longest line, so its own alignment can't place it in the box. Start is the right in RTL.
+  /// Where the text is in a wider box, from 0 at the left to 1 at the right.
   double get _across => switch (_w.align) {
     TextAlign.left => 0,
     TextAlign.right => 1,
@@ -995,8 +981,9 @@ class RenderComicLettering extends RenderBox
   }
 }
 
-/// A sound effect: lettered, tilted, sitting on art. It paints outside its box as lettering does. Colour it by the art background
-/// under it: `t.colors.sfxOn(background)`.
+/// A sound effect, such as "POW!", on a drawing.
+///
+/// `ComicColors.sfxOn` gives a colour that shows on the drawing's background.
 ///
 /// ```dart
 /// ComicSfx('Krash!', size: 32, fill: t.colors.sfxOn(2))
@@ -1012,19 +999,19 @@ class ComicSfx extends StatelessWidget {
     this.big = false,
   });
 
-  /// The text rendered by this object.
+  /// The text.
   final String text;
 
-  /// The visual size in logical pixels.
+  /// The font size.
   final double size;
 
-  /// Its colour; the lamp if left out.
+  /// The colour; [ComicColors.caption] when null.
   final Color? fill;
 
-  /// Degrees, negative leaning back.
+  /// How far it is turned, in degrees; clockwise when positive.
   final double tilt;
 
-  /// The big form, with a drama plate behind it.
+  /// Whether it has the outline of a large sound effect.
   final bool big;
   @override
   Widget build(BuildContext context) {

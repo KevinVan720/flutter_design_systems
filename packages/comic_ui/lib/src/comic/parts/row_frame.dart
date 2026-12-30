@@ -5,14 +5,13 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Which rows of a group are highlighted, so the rules beside them stand aside. A rule reads the highlighted rows' places as it
-/// paints, after every row has its place, and repaints when a row is highlighted or stops being.
+/// The highlighted rows of a group. The lines beside them don't show.
 class ComicRowHighlights extends ChangeNotifier {
   RenderBox? _anchor;
   final Set<RenderBox> _highlighted = {};
   bool _disposed = false;
 
-  /// Marks [row] highlighted or not.
+  /// Sets whether [row] is highlighted.
   void mark(RenderBox row, bool highlighted) {
     final changed = highlighted
         ? _highlighted.add(row)
@@ -20,7 +19,8 @@ class ComicRowHighlights extends ChangeNotifier {
     if (changed && !_disposed) notifyListeners();
   }
 
-  /// [box]'s vertical span in the group, or null when it is not inside the group.
+  /// The top and the bottom of [box] in the group; null when it isn't in the
+  /// group.
   (double, double)? spanOf(RenderBox box) {
     final anchor = _anchor;
     if (anchor == null || !anchor.attached || !box.attached || !box.hasSize) {
@@ -33,7 +33,7 @@ class ComicRowHighlights extends ChangeNotifier {
     return (rect.top, rect.bottom);
   }
 
-  /// Whether a rule spanning [top] to [bottom] touches a highlighted row's edge.
+  /// Whether a line from [top] to [bottom] touches a highlighted row.
   bool touches(double top, double bottom) {
     for (final row in _highlighted) {
       final span = spanOf(row);
@@ -52,10 +52,10 @@ class ComicRowHighlights extends ChangeNotifier {
   }
 }
 
-/// Hands the rows of one group the outline their fill takes, how far they reach past the group's padding on each
-/// side, and the group's [ComicRowHighlights].
+/// Gives the rows of a group their shape, how far they go to the sides, and
+/// which are highlighted.
 class ComicRowFrame extends InheritedWidget {
-  /// Scopes [shape] over [child].
+  /// A group with the rows in [child].
   const ComicRowFrame({
     super.key,
     required this.shape,
@@ -64,43 +64,44 @@ class ComicRowFrame extends InheritedWidget {
     required super.child,
   });
 
-  /// Leaves [child] out of the group's frame: a row inside another row's layout keeps its own.
+  /// Takes [child] out of the group, for a row inside another row.
   const ComicRowFrame.off({super.key, required super.child})
     : shape = null,
       reach = EdgeInsets.zero,
       highlights = null;
 
-  /// The outline a row's fill, tint and ring take; null outside a group.
+  /// The shape of a row's background; null outside a group.
   final OutlinedBorder? shape;
 
-  /// How far a row reaches past the group's padding, left and right; its text keeps the padding.
+  /// How far a row goes into the group's padding at the left and right. Its
+  /// text doesn't.
   final EdgeInsets reach;
 
-  /// The group's highlighted rows.
+  /// The highlighted rows of the group.
   final ComicRowHighlights? highlights;
 
   static ComicRowFrame? _of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ComicRowFrame>();
 
-  /// The nearest group's row outline, or null outside a group.
+  /// The shape of a row in the group at [context]; null outside a group.
   static OutlinedBorder? maybeOf(BuildContext context) => _of(context)?.shape;
 
-  /// How far a row reaches past the nearest group's padding.
+  /// How far a row goes to the sides in the group at [context].
   static EdgeInsets reachOf(BuildContext context) =>
       _of(context)?.reach ?? EdgeInsets.zero;
 
-  /// The nearest group's highlighted rows.
+  /// The highlighted rows of the group at [context].
   static ComicRowHighlights? highlightsOf(BuildContext context) =>
       _of(context)?.highlights;
 
-  /// Whether the row stands in another row's layout, beside that row's action ([ComicRowFrame.off]).
+  /// Whether the row at [context] is beside its action, inside another row.
   static bool besideAction(BuildContext context) {
     final frame = _of(context);
     return frame != null && frame.shape == null;
   }
 
-  /// What a group's first row adds above itself and its last row below, the group's padding less its rows' inset:
-  /// zero for the rows between.
+  /// The extra space above the first row of the group at [context], and below
+  /// the last one.
   static EdgeInsets endsOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_RowEnds>()?.ends ??
       EdgeInsets.zero;
@@ -110,11 +111,11 @@ class ComicRowFrame extends InheritedWidget {
       shape != old.shape || reach != old.reach || highlights != old.highlights;
 }
 
-/// Where a row stands in its list. [ComicList], [ComicListSection] and a chapter's rows tell each child, through any
-/// wrapper around it (a swipe action, a key of its own), so the first row draws no rule above it.
+/// Tells a row whether it is the first of its list, which has no line above it.
 ///
-/// A row's own `isFirst` overrides it. Rows that stand together inside one child of a list (a column of rows in one
-/// panel) all hear that child's place: make them a list of their own.
+/// [ComicList] and [ComicListSection] contain it. A row's own `isFirst`
+/// replaces it. Rows inside one child of a list all have the place of that
+/// child, so put them into a list of their own.
 class ComicListPosition extends InheritedWidget {
   /// Tells [child] whether it is the [first] of its list.
   const ComicListPosition({
@@ -123,11 +124,11 @@ class ComicListPosition extends InheritedWidget {
     required super.child,
   });
 
-  /// Whether the child is the first of its list.
+  /// Whether it is the first of its list.
   final bool first;
 
-  /// Whether the row at [context] is the first of its list: [own] when the row says, else what its list says, else
-  /// false (a row on its own keeps its rule).
+  /// Whether the row at [context] is the first of its list: [own], or else what
+  /// the list says, or else false.
   static bool isFirst(BuildContext context, [bool? own]) =>
       own ??
       context.dependOnInheritedWidgetOfExactType<ComicListPosition>()?.first ??
@@ -137,9 +138,9 @@ class ComicListPosition extends InheritedWidget {
   bool updateShouldNotify(ComicListPosition old) => first != old.first;
 }
 
-/// A group's rows, one under another at the full width, drawing into the [reach] past their own edges.
+/// The rows of a group, below each other.
 class ComicRowGroup extends StatefulWidget {
-  /// Creates a group of [children] whose fills take [shape].
+  /// Creates a [ComicRowGroup].
   const ComicRowGroup({
     super.key,
     required this.shape,
@@ -148,16 +149,16 @@ class ComicRowGroup extends StatefulWidget {
     required this.children,
   });
 
-  /// What the first row adds above itself and the last below.
+  /// The extra space above the first row and below the last one.
   final EdgeInsets ends;
 
-  /// The outline a row's fill takes.
+  /// The shape of a row's background.
   final OutlinedBorder shape;
 
-  /// How far a row reaches past the group's padding.
+  /// How far a row goes into the group's padding.
   final EdgeInsets reach;
 
-  /// Rows in reading order.
+  /// The rows, in order.
   final List<Widget> children;
 
   @override
@@ -346,13 +347,13 @@ class _RenderRowColumn extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// A row that reaches [reach] past its own edges, left and right, in what it draws (its fill, its press's shade); it
-/// lays out as wide as its place, and a tap and a screen reader reach that place, the one box.
+/// Paints a row up to [reach] beyond its place at the sides. A press counts
+/// only in its place.
 class ComicRowReach extends SingleChildRenderObjectWidget {
-  /// Lets [child] reach [reach] past the row's edges.
+  /// [child], painted up to [reach] beyond its place.
   const ComicRowReach({super.key, required this.reach, required super.child});
 
-  /// How far past each edge.
+  /// How far it goes on each side.
   final EdgeInsets reach;
 
   @override
@@ -370,11 +371,11 @@ class ComicRowReach extends SingleChildRenderObjectWidget {
 
 /// The render object of [ComicRowReach].
 class RenderComicRowReach extends RenderShiftedBox {
-  /// Lets its child reach [reach] past its edges.
+  /// Creates a [RenderComicRowReach].
   RenderComicRowReach(this._reach) : super(null);
   EdgeInsets _reach;
 
-  /// How far past each edge.
+  /// How far it goes on each side.
   set reach(EdgeInsets value) {
     if (value == _reach) return;
     _reach = value;
@@ -446,9 +447,10 @@ class RenderComicRowReach extends RenderShiftedBox {
   Rect? describeSemanticsClip(RenderObject? child) => Offset.zero & size;
 }
 
-/// Marks a group's row highlighted while [highlighted], so the rules beside it stand aside.
+/// Marks a row of a group as highlighted, so that the lines beside it don't
+/// show.
 class ComicRowHighlight extends SingleChildRenderObjectWidget {
-  /// Marks [child] highlighted in [highlights] while [highlighted].
+  /// Marks [child] in [highlights] while [highlighted] is true.
   const ComicRowHighlight({
     super.key,
     required this.highlights,
@@ -456,7 +458,7 @@ class ComicRowHighlight extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  /// The group's highlighted rows.
+  /// The highlighted rows of the group.
   final ComicRowHighlights highlights;
 
   /// Whether the row is highlighted.
@@ -479,7 +481,7 @@ class ComicRowHighlight extends SingleChildRenderObjectWidget {
 
 /// The render object of [ComicRowHighlight].
 class RenderComicRowHighlight extends RenderProxyBox {
-  /// Marks its row highlighted in [highlights] while [highlighted].
+  /// Creates a [RenderComicRowHighlight].
   RenderComicRowHighlight(this._highlights, this._highlighted);
   ComicRowHighlights _highlights;
 
@@ -500,7 +502,7 @@ class RenderComicRowHighlight extends RenderProxyBox {
     _marked = row;
   }
 
-  /// The group's highlighted rows.
+  /// The highlighted rows of the group.
   set highlights(ComicRowHighlights value) {
     if (value == _highlights) return;
     if (_marked != null) _highlights.mark(_marked!, false);

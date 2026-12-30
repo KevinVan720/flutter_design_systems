@@ -1,4 +1,4 @@
-/// Data plotted as drawn lines, areas and square bars, with no animated distortion, and an inline sparkline.
+/// The charts with lines, areas and bars.
 library;
 
 import 'package:ui_core/ui_core.dart';
@@ -20,16 +20,16 @@ import 'theme.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/corners.dart';
 
-/// One named series; a missing value breaks the line.
+/// A series of a [ComicChart].
 @immutable
 class ComicChartSeries {
-  /// Creates a series in point order.
+  /// A series called [label].
   const ComicChartSeries(this.label, this.values);
 
-  /// Its legend and accessible name.
+  /// The name, for the legend and a screen reader.
   final String label;
 
-  /// Values in point order; null is a gap.
+  /// The values, one for each label of the chart; null leaves a gap.
   final List<double?> values;
 
   @override
@@ -42,19 +42,19 @@ class ComicChartSeries {
   int get hashCode => Object.hash(label, Object.hashAll(values));
 }
 
-/// An optional target range behind a chart.
+/// A range behind the values of a [ComicChart], such as a target.
 @immutable
 class ComicChartBand {
-  /// Creates a band from low to high.
+  /// A range from [low] to [high].
   const ComicChartBand(this.low, this.high, {this.label}) : assert(low <= high);
 
-  /// The band's low limit, inclusive.
+  /// The lowest value.
   final double low;
 
-  /// The band's high limit, inclusive.
+  /// The highest value.
   final double high;
 
-  /// Legend text.
+  /// The text in the legend.
   final String? label;
 
   @override
@@ -68,27 +68,27 @@ class ComicChartBand {
   int get hashCode => Object.hash(low, high, label);
 }
 
-/// What a [ComicChart] draws its series as.
+/// How a [ComicChart] shows its values.
 enum ComicChartType {
-  /// Drawn lines with square point marks.
+  /// Lines, with a mark at each value.
   line,
 
-  /// Lines with the background under each filled in its colour.
+  /// Lines, with the area below them filled.
   area,
 
-  /// Grouped bars.
+  /// Bars, side by side for each label.
   bar,
 }
 
-/// A chart of one or more series, drawn as its [type]: drawn lines with square point marks, an area filled under
-/// them, or grouped bars, over a zero baseline with gaps, an optional target band, a value axis, the x labels and a legend. Hover, a
-/// touch or the arrow keys show a point's values in a plate. With no values it says so; [loading] holds its place.
+/// A chart of one or more series, as lines, areas or bars.
+///
+/// The pointer, a touch or the arrow keys show the values of a point.
 ///
 /// ```dart
 /// ComicChart(semanticLabel: 'Weekly pages', series: [ComicChartSeries('Pages', [12, 18, 16])])
 /// ```
 class ComicChart extends StatefulWidget {
-  /// Creates a drawn plot; labels and legend stand outside the plot height.
+  /// A chart of [series].
   const ComicChart({
     super.key,
     this.style,
@@ -106,49 +106,48 @@ class ComicChart extends StatefulWidget {
     this.labelHeader,
   });
 
-  /// This chart's style, over [ComicComponentThemes.chartStyle]: fill, side or edge and shape (the reading's panel), foreground and textStyle (the axis words).
+  /// Its style, over [ComicComponentThemes.chartStyle].
   final ComicStyle? style;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Series in legend order.
+  /// The series, in the order of the legend.
   final List<ComicChartSeries> series;
 
-  /// X-axis labels.
+  /// The labels below the chart, one for each value.
   final List<String> labels;
 
-  /// What the series are drawn as: lines, an area or grouped bars.
+  /// Whether it shows lines, areas or bars.
   final ComicChartType type;
 
   bool get _bars => type == ComicChartType.bar;
 
-  /// Optional target range.
+  /// A range behind the values.
   final ComicChartBand? band;
 
-  /// Overrides the accessible value summary.
+  /// A sentence for a screen reader, in place of all the values.
   final String? summary;
 
-  /// Plot height, excluding axis labels and legend.
+  /// The height of the chart, without the labels and the legend.
   final double height;
 
-  /// How values read in the accessible summary, on the value axis and on the plate, in the reader's digits, with
-  /// their unit (`RawChartValueFormat(suffix: ' h')`); null: whole numbers.
+  /// How a value is written, with a unit if you like
+  /// (`RawChartValueFormat(suffix: ' h')`); as a whole number when null.
   final RawChartValueFormat? valueFormat;
 
-  /// The values are on their way: the plot holds its place, quietly.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// What a chart with no values says; null: the localized "Nothing to show yet".
+  /// The text when there are no values; "Nothing to show yet" in the app's
+  /// language when null.
   final String? empty;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -201,14 +200,13 @@ class ComicChart extends StatefulWidget {
   }
 }
 
-/// The chart row's three names (the shared stems): a [ComicChart] of drawn lines, of an area under them, or of grouped
-/// bars. Each takes [ComicChart]'s own arguments, the form aside.
+/// A [ComicChart] with lines.
 ///
 /// ```dart
 /// ComicLineChart(semanticLabel: 'Pages read', labels: const ['Mon', 'Tue', 'Wed'], series: [ComicChartSeries('You', [12, 18, 16])])
 /// ```
 class ComicLineChart extends StatelessWidget {
-  /// Creates a [ComicLineChart].
+  /// A line chart with [series].
   const ComicLineChart({
     super.key,
     this.style,
@@ -225,40 +223,43 @@ class ComicLineChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// This line chart's style, over [ComicComponentThemes.chartStyle]: handed to its [ComicChart], which reads it over its part theme.
+  /// Its style, over [ComicComponentThemes.chartStyle].
   final ComicStyle? style;
 
-  /// See [ComicChart.semanticLabel].
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// See [ComicChart.series].
+  /// The series.
   final List<ComicChartSeries> series;
 
-  /// See [ComicChart.labels].
+  /// The labels below the chart, one for each value.
   final List<String> labels;
 
-  /// See [ComicChart.band].
+  /// A range behind the values.
   final ComicChartBand? band;
 
-  /// See [ComicChart.summary].
+  /// A sentence for a screen reader, in place of all the values.
   final String? summary;
 
-  /// See [ComicChart.height].
+  /// The height of the chart, without the labels and the legend.
   final double height;
 
-  /// See [ComicChart.valueFormat].
+  /// How a value is written, with a unit if you like
+  /// (`RawChartValueFormat(suffix: ' h')`); as a whole number when null.
   final RawChartValueFormat? valueFormat;
 
-  /// See [ComicChart.loading].
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// See [ComicChart.empty].
+  /// The text when there are no values; "Nothing to show yet" in the app's
+  /// language when null.
   final String? empty;
 
-  /// See [ComicChart.showTableToggle].
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open it.
   final bool showTableToggle;
 
-  /// See [ComicChart.labelHeader].
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -317,13 +318,13 @@ class ComicLineChart extends StatelessWidget {
   }
 }
 
-/// A [ComicChart] with the area under each line filled: a running total, a level over time.
+/// A [ComicChart] with the area below each line filled, for amounts.
 ///
 /// ```dart
 /// ComicAreaChart(semanticLabel: 'Visitors', labels: const ['Wk 1', 'Wk 2'], series: [ComicChartSeries('Visitors', [310, 402])])
 /// ```
 class ComicAreaChart extends ComicLineChart {
-  /// Creates a [ComicAreaChart].
+  /// An area chart with [series].
   const ComicAreaChart({
     super.key,
     required super.semanticLabel,
@@ -356,13 +357,13 @@ class ComicAreaChart extends ComicLineChart {
   );
 }
 
-/// A [ComicChart] of grouped bars: amounts side by side, one group a label.
+/// A [ComicChart] with bars, for amounts side by side.
 ///
 /// ```dart
 /// ComicBarChart(semanticLabel: 'Orders', labels: const ['Wk 1', 'Wk 2'], series: [ComicChartSeries('Online', [42, 51])])
 /// ```
 class ComicBarChart extends ComicLineChart {
-  /// Creates a [ComicBarChart].
+  /// A bar chart with [series].
   const ComicBarChart({
     super.key,
     required super.semanticLabel,
@@ -768,10 +769,8 @@ class _ComicChartState extends State<ComicChart> {
   }
 }
 
-/// Round guides from [low] to [high], top down, as kit_chart's `_niceTicks` chooses them: a step of 1, 2, 2.5 or 5 times
-/// a power of ten, the first at least a third of the span, from the step at or under [low] to the first at or over
-/// [high] (0 to 27 reads 0, 10, 20, 30; 0 to 612 reads 0, 250, 500, 750). Whole-number labels take whole steps only, so
-/// no two guides read the same.
+/// The values of the lines across the chart, the highest first: round numbers
+/// from [low] to [high].
 List<double> _roundGuides(double low, double high, {required bool whole}) {
   final raw = (high - low) / 3;
   final magnitude = math
@@ -792,17 +791,15 @@ List<double> _roundGuides(double low, double high, {required bool whole}) {
   return guides.reversed.toList();
 }
 
-/// Where point or group [i] of [count] stands across the plot: 0 at its start, 1 at its end. Lines run end to end; bars
-/// stand in the middle of equal bands.
+/// The place of the value [i] across the chart, from 0 to 1.
 double _across(int i, int count, bool bars) => bars
     ? (i + .5) / math.max(1, count)
     : count < 2
     ? .5
     : i / (count - 1);
 
-/// The x labels under the plot, each at its own width and centred on its point (a line) or its group (bars), never
-/// moved off it. When they don't all fit with space between them they thin evenly: every k-th, the same k throughout,
-/// the first and the last always kept (k divides the run, so the last falls on the beat).
+/// The labels below the chart. When not all fit, only every second, third and
+/// so on shows.
 class _XLabels extends StatelessWidget {
   const _XLabels({
     required this.labels,
@@ -813,7 +810,7 @@ class _XLabels extends StatelessWidget {
   });
   final List<String> labels;
 
-  /// The labels shown, as [pick] picks them.
+  /// The indexes of the labels that show.
   final List<int> named;
   final bool bars;
   final int count;
@@ -822,7 +819,7 @@ class _XLabels extends StatelessWidget {
   /// The space between two labels.
   static const double air = 8;
 
-  /// A label's width as it lays out in [style].
+  /// The width of [text] in [style].
   static double widthOf(String text, TextStyle style, BuildContext context) {
     final painter = TextPainter(
       text: TextSpan(text: text, style: style),
@@ -835,7 +832,7 @@ class _XLabels extends StatelessWidget {
     return w;
   }
 
-  /// The [labels] that fit side by side under a plot [width] wide.
+  /// The indexes of the labels that fit into [width].
   static List<int> pick(
     BuildContext context,
     List<String> labels,
@@ -925,14 +922,14 @@ class _ChartInk extends CustomPainter {
     required this.plate,
   });
 
-  /// Where a bar's hard shadow falls from it, the theme's print, and its colour.
+  /// The distance of a bar's shadow, and its colour.
   final Offset drop;
   final Color plate;
 
-  /// The device's pixels per logical pixel: an area's dots land on whole ones.
+  /// The number of pixels in a logical pixel.
   final double dpr;
 
-  /// The screen an area is printed in.
+  /// The pattern of a filled area.
   final ComicScreen screen;
   final List<ComicChartSeries> series;
   final bool bars, area, loading;
@@ -944,7 +941,7 @@ class _ChartInk extends CustomPainter {
   final TextStyle? axis;
   final int? at;
 
-  /// How the mark the keys are on pops; null while their focus doesn't show.
+  /// How a value with the keyboard focus looks; null for none.
   final ComicKeysMark? keys;
   final int slots;
   final TextScaler textScaler;
@@ -1230,14 +1227,13 @@ class _ChartInk extends CustomPainter {
       old.textScaler != textScaler;
 }
 
-/// A trend in a line's height, inline beside a figure: no axes, a drawn line over its first series colour, the last
-/// value marked. [values] may hold gaps; a run of continuous values reads best (120 x 32 is a legible size).
+/// A small line chart without axes and names, beside a number or in a table.
 ///
 /// ```dart
 /// ComicSparkline(semanticLabel: 'Sales this week', values: const [3, 5, 4, 8, 7])
 /// ```
 class ComicSparkline extends StatelessWidget {
-  /// Creates a sparkline.
+  /// A line through [values].
   const ComicSparkline({
     super.key,
     this.style,
@@ -1249,28 +1245,27 @@ class ComicSparkline extends StatelessWidget {
     this.valueFormat,
   });
 
-  /// This sparkline's style, over [ComicComponentThemes.chartStyle]: foreground (the line), side or edge (the baseline).
+  /// Its style, over [ComicComponentThemes.chartStyle].
   ///
-  /// Uses only `foreground`, `edge` and `side`.
+  /// Uses only `foregroundColor`, `sideColor` and `side`.
   final ComicStyle? style;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The values in order; null is a gap.
+  /// The values, with the oldest first; null leaves a gap.
   final List<double?> values;
 
-  /// Its width in logical pixels.
+  /// The width.
   final double width;
 
-  /// Its height in logical pixels.
+  /// The height.
   final double height;
 
-  /// Fills under the line, faintly.
+  /// Whether the area below the line is filled.
   final bool area;
 
-  /// How the values a screen reader hears read, in the reader's digits;
-  /// null: whole numbers.
+  /// How a value is written for a screen reader; as a whole number when null.
   final RawChartValueFormat? valueFormat;
 
   @override
@@ -1357,16 +1352,16 @@ class _SparkInk extends CustomPainter {
     this.rule,
   ]);
 
-  /// The line's colour, over the first series colour.
+  /// The colour of the line; that of the first series when null.
   final Color? lineInk;
 
-  /// The baseline's colour, over the divider.
+  /// The colour of the line that shows when there are no values.
   final Color? rule;
 
-  /// The device's pixels per logical pixel: the area's dots land on whole ones.
+  /// The number of pixels in a logical pixel.
   final double dpr;
 
-  /// The screen the area is printed in.
+  /// The pattern of a filled area.
   final ComicScreen screen;
   final List<double?> values;
   final ComicColors colors;

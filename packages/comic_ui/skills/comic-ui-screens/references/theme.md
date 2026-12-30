@@ -4,110 +4,110 @@
 
 ## `ComicTextTheme`: `theme.type.small`
 
-- `typeface`: Font families and scale used by every generated style.
-- `hero`: The hero text role.
-- `section`: The section text role.
-- `panel`: The panel text role.
-- `question`: The question text role.
-- `item`: The item text role.
-- `button`: The button text role.
-- `buttonSmall`: The buttonSmall text role.
-- `body`: The body text role.
-- `title`: The title text role.
-- `meta`: The meta text role.
-- `small`: The small text role.
-- `label`: The label text role.
-- `balloon`: The balloon text role.
-- `data`: The data text role.
-- `colors`: The palette used by the component.
-- `desk`: Whether the layout uses its expanded form.
+- `typeface`: The fonts.
+- `hero`: The largest title.
+- `section`: The title of a section on the page's background.
+- `panel`: The title of a panel.
+- `question`: A question.
+- `item`: The title of an item in a row of panels.
+- `button`: The label of a button.
+- `buttonSmall`: The label of a small button.
+- `body`: Normal text.
+- `title`: The title of a row.
+- `meta`: Quieter text beside a title.
+- `small`: Quieter text below something.
+- `label`: A small label.
+- `balloon`: The text in a balloon.
+- `data`: A small number.
+- `colors`: The colours of the text.
+- `desk`: Whether the styles are for a desktop.
 
 ## `ComicColors`: `theme.colors.shade`
 
-- `scrim`: The colour of the Ben-Day screen over the page behind an open surface, its alpha the share of the page the dots cover, a quarter.
-- `tones`: Semantic status colours on the current panel background.
-- `status`: Custom semantic colours; null uses the appearance defaults.
-- `brightness`: Whether these colours are for a light page or a dark one, as `ThemeData.brightness`.
-- `background`: The page's background: newsprint in light mode, the black gutter in dark mode.
-- `card`: A panel's fill.
-- `inset`: A quiet well inside a panel.
-- `outline`: The contour.
-- `text`: Words on a panel.
-- `textSecondary`: Quieter words on a panel.
-- `divider`: The hairline between rows.
-- `caption`: The narrator's lamp: captions, the hero burst, today, the leader.
-- `onCaption`: The letters on `caption`.
-- `primary`: You, and the thing to press: the fill.
-- `onPrimary`: The letters on `primary`.
-- `primaryText`: `primary`'s meaning as words on a panel.
-- `currentUserBackground`: The pale background of the current user's own items (a sent message, your row).
-- `primaryLargeText`: You, as big lettering: stays lit on dots, where `primaryText` gives way to the colour.
-- `shade`: The group and the halftone: bars, links, the cover.
-- `onShade`: The letters on `shade`.
-- `shadeText`: `shade`'s meaning as words on a panel.
-- `shadeTint`: The pale background of a dotted panel, in `shade`'s hue.
-- `drama`: Drama: the burst's back plate and sound effects.
-- `paper`: Balloons, corner boxes, stamps: paper at any hour.
-- `onPaper`: The text on `paper`.
-- `onPaperSecondary`: Quieter words on `paper`.
-- `control`: A control's fill (paper in dark mode, the light thing).
-- `hint`: The text waiting in an empty field.
-- `track`: An empty bar's background.
-- `inactive`: A mark not lit: a step not reached, a cell not begun.
-- `series`: A chart's own colours, in order: a pie's slices and its key.
-- `dotTint`: The dots of a shaded panel.
-- `lampDot`: The drama's dots where they stand on the lamp: a lead bar's fill, the month that's now.
-- `cover`: The cover's background.
-- `coverRay`: The cover's action lines.
-- `coverDot`: The cover's first halftone.
-- `coverDotSecondary`: The cover's second halftone.
-- `head`: A small head's fill and ring, plain and yours; a monogram's other two fills.
-- `headRing`: A small head's fill and ring, plain and yours; a monogram's other two fills.
-- `currentUserHead`: A small head's fill and ring, plain and yours; a monogram's other two fills.
-- `currentUserHeadRing`: A small head's fill and ring, plain and yours; a monogram's other two fills.
-- `monogramSecondary`: A small head's fill and ring, plain and yours; a monogram's other two fills.
-- `monogramTertiary`: A small head's fill and ring, plain and yours; a monogram's other two fills.
-- `art1`: The first art background behind a drawing.
-- `art2`: The second art background behind a drawing.
-- `art3`: The third art background behind a drawing.
-- `art4`: The fourth art background behind a drawing.
-- `artDot`: The dots laid over the first three art backgrounds.
-- `art4Dot`: The dots laid over `art4`.
-- `darkModeLine`: A loose line that must read on a dark background: the contour in light mode, the light colour in dark mode.
-- `sky`: The scene's sky colour.
-- `window`: The scene's window colour.
-- `check`: The check-mark colour used by the drawing.
-- `ray`: The ray colour used by the drawing.
-- `scene`: The colours a drawing prints in beside the roles (a scene's sun, hills and lake, a kitchen's smoke, wood and chili): an app's own art reads them, as the example's illustrations do, so its drawings print in the same run as its parts.
+- `scrim`: The colour of the dots over the page behind a dialog.
+- `tones`: The colours for information, success, a warning and danger.
+- `status`: Your own colours for `tones`; Comic's when null.
+- `brightness`: Light or dark.
+- `background`: The background of the page.
+- `card`: The background of panels, cards, dialogs and menus.
+- `inset`: The background of a quieter area inside a panel.
+- `outline`: The outline of panels and controls.
+- `text`: The colour of text and icons.
+- `textSecondary`: The colour of quieter text.
+- `divider`: The line between rows.
+- `caption`: The yellow of captions, of today and of the first in a list.
+- `onCaption`: Text on `caption`.
+- `primary`: The accent colour: the main button, and what is selected.
+- `onPrimary`: Text on `primary`.
+- `primaryText`: The accent colour for text, such as a link.
+- `currentUserBackground`: The background of what belongs to the current user, such as a message they sent.
+- `primaryLargeText`: The accent colour for large text.
+- `shade`: The second colour: bars, covers and dots.
+- `onShade`: Text on `shade`.
+- `shadeText`: `shade` for text.
+- `shadeTint`: The background of a dotted panel.
+- `drama`: The red of bursts and sound effects.
+- `paper`: The background of balloons and stamps, light in both modes.
+- `onPaper`: Text on `paper`.
+- `onPaperSecondary`: Quieter text on `paper`.
+- `control`: The background of controls.
+- `hint`: The hint in an empty field.
+- `track`: The empty part of a progress bar.
+- `inactive`: The background of something not reached yet, such as a later step.
+- `series`: The colours of a chart's series, in order.
+- `dotTint`: The dots of a dotted panel.
+- `lampDot`: The dots on `caption`.
+- `cover`: The background of a cover.
+- `coverRay`: The rays of a cover.
+- `coverDot`: The first dots of a cover.
+- `coverDotSecondary`: The second dots of a cover.
+- `head`: The background and the ring of a small avatar, those of the current user's, and the two other backgrounds for initials.
+- `headRing`: The background and the ring of a small avatar, those of the current user's, and the two other backgrounds for initials.
+- `currentUserHead`: The background and the ring of a small avatar, those of the current user's, and the two other backgrounds for initials.
+- `currentUserHeadRing`: The background and the ring of a small avatar, those of the current user's, and the two other backgrounds for initials.
+- `monogramSecondary`: The background and the ring of a small avatar, those of the current user's, and the two other backgrounds for initials.
+- `monogramTertiary`: The background and the ring of a small avatar, those of the current user's, and the two other backgrounds for initials.
+- `art1`: The first background for a drawing.
+- `art2`: The second background for a drawing.
+- `art3`: The third background for a drawing.
+- `art4`: The fourth background for a drawing.
+- `artDot`: The dots on the first three backgrounds for a drawing.
+- `art4Dot`: The dots on `art4`.
+- `darkModeLine`: A line that shows on any background: `outline` in light mode and a light colour in dark mode.
+- `sky`: The sky in a drawing.
+- `window`: A window in a drawing.
+- `check`: The check mark in a drawing.
+- `ray`: The rays in a drawing.
+- `scene`: The colours for drawings, such as a sun or a lake.
 
 ## `ComicSpace`: `ComicSpace.gap`
 
-- `hair`: 1: a hairline's nudge.
-- `fine`: 2: a mark's breath against its neighbour.
-- `nib`: 3: a pen nib, the step between a border and what it holds.
-- `tight`: 4: words against their glyph, a tag's inset.
-- `close`: 8: a label over its field, chips beside each other.
-- `near`: 12: a part's inset, items in a list.
-- `gap`: 16: a panel's inset, fields side by side.
-- `wide`: 20: fields down a form.
-- `room`: 24: a raised panel's inset, a desktop page's top.
-- `tier`: 32: sections down a page, a desktop page's margin.
-- `spread`: 40: around an empty state, columns apart.
+- `hair`: 1 logical pixel.
+- `fine`: 2 logical pixels.
+- `nib`: 3 logical pixels.
+- `tight`: 4, such as between an icon and its label.
+- `close`: 8, such as between a label and its field.
+- `near`: 12, such as between the items of a list.
+- `gap`: 16, such as inside a panel.
+- `wide`: 20, such as between the fields of a form.
+- `room`: 24, such as inside a dialog.
+- `tier`: 32, such as between the sections of a page.
+- `spread`: 40, such as around the message of an empty page.
 
 ## `ComicSpeaker`: `ComicSpeaker.narrator`
 
-- `narrator`: The narrator's caption fill (`ComicColors.caption`).
-- `fact`: A full-colour label: the contour's colour, lettered in paper, in light mode and in dark mode (a light control in dark mode read as plain paper).
-- `currentUser`: Yours: the act's fill (`ComicColors.primary`).
-- `group`: The group's colour (`ComicColors.shade`).
-- `plain`: Plain paper and its reading colour.
+- `narrator`: The story itself: the colour of captions, `ComicColors.caption`.
+- `fact`: A fact: a dark label with light text.
+- `currentUser`: The current user: the accent colour, `ComicColors.primary`.
+- `group`: The group: the second colour, `ComicColors.shade`.
+- `plain`: Nobody: plain paper.
 
 ## `ComicTone`: `ComicTone.success`
 
 - `info`: Information.
-- `success`: A successful result.
-- `warning`: Something needs attention.
-- `danger`: A destructive action or error.
+- `success`: Success.
+- `warning`: A warning.
+- `danger`: An error, or something that destroys data.
 
 ## `ComicGlyphs`: `Icon(ComicGlyphs.star)`
 

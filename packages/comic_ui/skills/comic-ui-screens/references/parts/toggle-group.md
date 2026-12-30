@@ -14,16 +14,16 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `ComicToggleGroup<T>(…)`
 
-- `Widget Function(BuildContext, T)? labelBuilder`: Draws a button's words as a widget in place of `labelOf`'s string, which stays what a screen reader reads.
+- `Widget Function(BuildContext, T)? labelBuilder`: Builds a label as a widget, in place of the text of `labelOf`.
 - `required List<T> values`: List and Grid, in reading order.
 - `required Set<T> selected`: Current layout.
 - `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
-- `required String Function(T) labelOf`: A value's words, and its name for a screen reader.
-- `Widget? Function(T)? iconOf`: A value's glyph, if it has one.
-- `bool iconOnly = false`: Shows each glyph alone (give every value an icon).
-- `bool multiSelectionEnabled = false`: Any number can be on; otherwise one at a time.
-- `bool emptySelectionAllowed = false`: The last one can be turned off.
-- `bool Function(T)? isEnabled`: Whether a value can be pressed; null: all.
+- `required String Function(T) labelOf`: The label of a value.
+- `Widget? Function(T)? iconOf`: The icon of a value; null for none.
+- `bool iconOnly = false`: Whether only the icons show.
+- `bool multiSelectionEnabled = false`: Whether several can be on; false allows one.
+- `bool emptySelectionAllowed = false`: Whether all of them can be off.
+- `bool Function(T)? isEnabled`: Whether a value can be chosen; null for all.
 - `String? semanticLabel`: Names the group.
 
 ## Choose a layout

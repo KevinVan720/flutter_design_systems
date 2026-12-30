@@ -23,9 +23,9 @@ A stat tile shows one figure with its name, and often its change.
 - `String? comparison`: The period it is compared with: vs last month.
 - `List<double>? history`: Recent values, drawn small under the figure; the tile says the figure, not the history.
 - `String? historySummary`: The history's gist for a screen reader: Rising over six months.
-- `String? footnote`: A line under it all ("Updated 5 min ago").
+- `String? footnote`: A note below it.
 - `ComicSpeaker captionTone = ComicSpeaker.narrator`: Who speaks the caption: the narrator's yellow box by default.
-- `VoidCallback? onPressed`: Opens what it counts; null: it is not a button.
+- `VoidCallback? onPressed`: Called when pressed; null when the card isn't a button.
 
 ## Its pieces
 

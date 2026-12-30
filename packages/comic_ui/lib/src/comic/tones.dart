@@ -1,29 +1,30 @@
-/// Semantic colours kept separate from the comic's dramatic accent.
+/// The colours for information, success, a warning and danger.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import 'theme.dart' show comicLightTones, comicDarkTones;
 
-/// Meaning expressed by both a colour and a distinct mark.
+/// What a tag, a badge or a banner means, which gives it its colour and its
+/// icon.
 enum ComicTone {
   /// Information.
   info,
 
-  /// A successful result.
+  /// Success.
   success,
 
-  /// Something needs attention.
+  /// A warning.
   warning,
 
-  /// A destructive action or error.
+  /// An error, or something that destroys data.
   danger,
 }
 
-/// Four semantic colours, each legible on the current panel background.
+/// The colours of the four [ComicTone]s.
 @immutable
 class ComicTones {
-  /// Creates semantic colours.
+  /// Creates the colours.
   const ComicTones({
     required this.info,
     required this.success,
@@ -31,25 +32,25 @@ class ComicTones {
     required this.danger,
   });
 
-  /// Information colour.
+  /// The colour for information.
   final Color info;
 
-  /// Success colour.
+  /// The colour for success.
   final Color success;
 
-  /// Warning colour.
+  /// The colour for a warning.
   final Color warning;
 
-  /// Danger colour.
+  /// The colour for danger.
   final Color danger;
 
-  /// Colours for light newsprint.
+  /// The colours in light mode.
   static const light = comicLightTones;
 
-  /// Colours for dark panels.
+  /// The colours in dark mode.
   static const dark = comicDarkTones;
 
-  /// The colour corresponding to a meaning.
+  /// The colour of [tone].
   Color of(ComicTone tone) => switch (tone) {
     ComicTone.info => info,
     ComicTone.success => success,
@@ -57,7 +58,7 @@ class ComicTones {
     ComicTone.danger => danger,
   };
 
-  /// Changes only the supplied colours.
+  /// A copy with the given colours replaced.
   ComicTones copyWith({
     Color? info,
     Color? success,
@@ -70,7 +71,7 @@ class ComicTones {
     danger: danger ?? this.danger,
   );
 
-  /// Blends all four colours.
+  /// Between [a] and [b] at [t].
   static ComicTones lerp(ComicTones a, ComicTones b, double t) => ComicTones(
     info: Color.lerp(a.info, b.info, t)!,
     success: Color.lerp(a.success, b.success, t)!,

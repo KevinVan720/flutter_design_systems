@@ -6,13 +6,13 @@ import '../knobs.dart' show ComicSpace;
 import '../theme.dart';
 import 'glyph.dart';
 
-/// What takes the words a field suggests, behind them: the word Tab in a
-/// small box, or on a phone a lamp with an arrow.
+/// The button that takes a field's suggested text: the Tab key, or an arrow on
+/// a phone.
 class ComicTakeKey extends StatelessWidget {
-  /// A key that calls [take].
+  /// A button that calls [take].
   const ComicTakeKey({super.key, required this.take});
 
-  /// Takes the suggested words.
+  /// Takes the suggested text.
   final VoidCallback take;
 
   @override

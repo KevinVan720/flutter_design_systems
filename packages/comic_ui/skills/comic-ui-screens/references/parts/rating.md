@@ -15,10 +15,10 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 - `String? semanticLabel`: Names what the reader is rating.
 - `required int value`: Score currently shown by the marks.
-- `int of = 5`: How many stars there are.
+- `int of = 5`: The number of all stars.
 - `ValueChanged<int>? onChanged`: Receives the new score.
-- `double size = 28`: A star's size.
-- `bool clearable = true`: Pressing the chosen star again clears the score to 0.
+- `double size = 28`: The width of a star.
+- `bool clearable = true`: Whether a press on the chosen star removes the rating.
 
 ## Rate a guide
 

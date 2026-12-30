@@ -15,19 +15,19 @@ A time picker takes a time of day.
 
 - `ComicTime? value`: Hour and minute of the reminder.
 - `ValueChanged<ComicTime>? onChanged`: Receives the updated reminder time.
-- `String? errorText`: What is wrong, under the wheels, as a text field shows it: its wheels takes the danger ink and says it is invalid.
-- `int minuteStep = 1`: Minute increments; must divide 60.
-- `bool? use24hFormat`: Uses 24 hours without a period menu; null follows the platform's setting (`MediaQuery.alwaysUse24HourFormatOf`).
-- `String? hourLabel`: Overrides the localized hour label.
-- `String? minuteLabel`: Overrides the localized minute label.
-- `String? periodLabel`: Overrides the localized period label.
+- `String? errorText`: The error text under it.
+- `int minuteStep = 1`: The minutes from one choice to the next, such as 15.
+- `bool? use24hFormat`: Whether it uses a 24-hour clock; null follows the platform.
+- `String? hourLabel`: The label of the hour; "Hour" in the app's language when null.
+- `String? minuteLabel`: The label of the minute; "Minute" in the app's language when null.
+- `String? periodLabel`: The label of AM and PM; one in the app's language when null.
 
 ## Its pieces
 
 `ComicTime(hour, minute)`
 
-- `int hour`: Hour, 0 through 23.
-- `int minute`: Minute, 0 through 59.
+- `int hour`: The hour, from 0 to 23.
+- `int minute`: The minute, from 0 to 59.
 
 ## Set a reminder time
 

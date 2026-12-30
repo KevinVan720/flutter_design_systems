@@ -1,15 +1,13 @@
-/// Comic's glyph vocabulary. Directional controls mirror their marks in RTL.
+/// Comic's icons, from Lucide.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// The one icon set Comic's parts draw.
+/// The icons that Comic uses, from Lucide.
 abstract final class ComicGlyphs {
-  /// The glyphs Comic's parts draw by role (ui_core's `RawGlyph`): a close key, the chevrons, a check, the tones' marks.
-  /// [ComicThemeData.glyphs] starts from these; an app's roles given there are drawn in their place, and `RawGlyph.values`
-  /// lists every role.
+  /// An icon for every role.
   ///
   /// ```dart
   /// final theme = ComicThemeData(glyphs: RawGlyphs({RawGlyph.close: (context) => const Text('×')}));
@@ -47,192 +45,198 @@ abstract final class ComicGlyphs {
     RawGlyph.error: LucideIcons.octagonAlert,
   });
 
-  /// The add mark.
+  /// A plus.
   static const IconData add = LucideIcons.plus;
 
-  /// The arrowLeft mark.
+  /// An arrow to the left.
   static const IconData arrowLeft = LucideIcons.arrowLeft;
 
-  /// The arrowRight mark.
+  /// An arrow to the right.
   static const IconData arrowRight = LucideIcons.arrowRight;
 
-  /// The back mark; it points the other way right to left.
+  /// An arrow back. In a language that is read from right to left it points to
+  /// the right.
   static const IconData back = LucideIcons.arrowLeftDir;
 
-  /// The bell mark.
+  /// A bell.
   static const IconData bell = LucideIcons.bell;
 
-  /// The book mark: an open book, for a library or a reading list.
+  /// An open book, such as for a library.
   static const IconData book = LucideIcons.bookOpen;
 
-  /// The bookmark mark: a ribbon, for a saved place or a favourite.
+  /// A bookmark, for something that is saved.
   static const IconData bookmark = LucideIcons.bookmark;
 
-  /// The calendar mark.
+  /// A calendar.
   static const IconData calendar = LucideIcons.calendar;
 
-  /// The camera mark.
+  /// A camera.
   static const IconData camera = LucideIcons.camera;
 
-  /// The check mark.
+  /// A check mark.
   static const IconData check = LucideIcons.check;
 
-  /// The chevronDown mark.
+  /// An arrowhead down.
   static const IconData chevronDown = LucideIcons.chevronDown;
 
-  /// The chevronLeft mark.
+  /// An arrowhead to the left.
   static const IconData chevronLeft = LucideIcons.chevronLeft;
 
-  /// The chevronRight mark.
+  /// An arrowhead to the right.
   static const IconData chevronRight = LucideIcons.chevronRight;
 
-  /// The chevronUp mark.
+  /// An arrowhead up.
   static const IconData chevronUp = LucideIcons.chevronUp;
 
-  /// The circleCheck mark.
+  /// A check mark in a circle.
   static const IconData circleCheck = LucideIcons.circleCheck;
 
-  /// The clear mark.
+  /// A cross, to clear a field.
   static const IconData clear = LucideIcons.x;
 
-  /// The close mark.
+  /// A cross, to close something.
   static const IconData close = LucideIcons.x;
 
-  /// The contacts mark.
+  /// A contact card.
   static const IconData contacts = LucideIcons.contact;
 
-  /// The danger mark.
+  /// An exclamation mark in an octagon, for an error.
   static const IconData danger = LucideIcons.octagonAlert;
 
-  /// The delete mark.
+  /// A trash can, to delete something.
   static const IconData delete = LucideIcons.trash2;
 
-  /// The devices mark.
+  /// A computer and a phone.
   static const IconData devices = LucideIcons.monitorSmartphone;
 
-  /// The edit mark: a pencil.
+  /// A pencil, to edit something.
   static const IconData edit = LucideIcons.pencil;
 
-  /// The email mark.
+  /// An envelope.
   static const IconData email = LucideIcons.mail;
 
-  /// The external mark.
+  /// An arrow out of a box, for a link to another site.
   static const IconData external = LucideIcons.externalLink;
 
-  /// The forward mark; it points the other way right to left.
+  /// An arrowhead forward. In a language that is read from right to left it
+  /// points to the left.
   static const IconData forward = LucideIcons.chevronRightDir;
 
-  /// The heart mark, for a favourite or a like.
+  /// A heart, such as for a favourite.
   static const IconData heart = LucideIcons.heart;
 
-  /// The hide mark.
+  /// A crossed-out eye, to hide something.
   static const IconData hide = LucideIcons.eyeOff;
 
-  /// The house mark.
+  /// A house.
   static const IconData house = LucideIcons.house;
 
-  /// The info mark.
+  /// An "i" in a circle, for information.
   static const IconData info = LucideIcons.info;
 
-  /// The key mark.
+  /// A key.
   static const IconData key = LucideIcons.keyRound;
 
-  /// The location mark.
+  /// A pin on a map.
   static const IconData location = LucideIcons.mapPin;
 
-  /// The lock mark.
+  /// A lock.
   static const IconData lock = LucideIcons.lock;
 
-  /// The mapPin mark.
+  /// A pin on a map.
   static const IconData mapPin = LucideIcons.mapPin;
 
-  /// The microphone mark.
+  /// A microphone.
   static const IconData microphone = LucideIcons.mic;
 
-  /// The minus mark.
+  /// A minus.
   static const IconData minus = LucideIcons.minus;
 
-  /// The more mark.
+  /// Three dots, for a menu.
   static const IconData more = LucideIcons.ellipsis;
 
-  /// The notifications mark.
+  /// A bell, for notifications.
   static const IconData notifications = LucideIcons.bell;
 
-  /// The octagonAlert mark.
+  /// An exclamation mark in an octagon.
   static const IconData octagonAlert = LucideIcons.octagonAlert;
 
-  /// The open mark; it points the other way right to left.
+  /// An arrowhead forward. In a language that is read from right to left it
+  /// points to the left.
   static const IconData open = LucideIcons.chevronRightDir;
 
-  /// The pending mark.
+  /// An hourglass, for something that isn't ready.
   static const IconData pending = LucideIcons.hourglass;
 
-  /// The person mark.
+  /// A person.
   static const IconData person = LucideIcons.userRound;
 
-  /// The phone mark.
+  /// A phone.
   static const IconData phone = LucideIcons.phone;
 
-  /// The photos mark.
+  /// A picture.
   static const IconData photos = LucideIcons.image;
 
-  /// The plus mark.
+  /// A plus.
   static const IconData plus = LucideIcons.plus;
 
-  /// The refresh mark.
+  /// Two round arrows, to load something again.
   static const IconData refresh = LucideIcons.refreshCw;
 
-  /// The remove mark.
+  /// A minus.
   static const IconData remove = LucideIcons.minus;
 
-  /// The search mark.
+  /// A magnifying glass.
   static const IconData search = LucideIcons.search;
 
-  /// The send mark; it flies the other way right to left.
+  /// A paper plane, to send something. It is mirrored in a language that is
+  /// read from right to left.
   static const IconData send = LucideIcons.sendDir;
 
-  /// The sendHorizontal mark; it flies the other way right to left.
+  /// A paper plane that flies sideways. It is mirrored in a language that is
+  /// read from right to left.
   static const IconData sendHorizontal = LucideIcons.sendHorizontalDir;
 
-  /// The settings mark: a cog.
+  /// A gear.
   static const IconData settings = LucideIcons.settings;
 
-  /// The share mark.
+  /// Three connected dots, to share something.
   static const IconData share = LucideIcons.share2;
 
-  /// The share2 mark.
+  /// Three connected dots, to share something.
   static const IconData share2 = LucideIcons.share2;
 
-  /// The show mark.
+  /// An eye, to show something.
   static const IconData show = LucideIcons.eye;
 
-  /// The signOut mark.
+  /// An arrow out of a door, to sign out. It is mirrored in a language that is
+  /// read from right to left.
   static const IconData signOut = LucideIcons.logOutDir;
 
-  /// The star mark, for a favourite or a rating.
+  /// A star.
   static const IconData star = LucideIcons.star;
 
-  /// The success mark.
+  /// A check mark in a circle, for success.
   static const IconData success = LucideIcons.circleCheck;
 
-  /// The time mark.
+  /// A clock.
   static const IconData time = LucideIcons.clock;
 
-  /// The trash2 mark.
+  /// A trash can.
   static const IconData trash2 = LucideIcons.trash2;
 
-  /// The triangleAlert mark.
+  /// An exclamation mark in a triangle.
   static const IconData triangleAlert = LucideIcons.triangleAlert;
 
-  /// The upload mark.
+  /// An arrow up, to upload something.
   static const IconData upload = LucideIcons.upload;
 
-  /// The verified mark.
+  /// A check mark in a badge, for something verified.
   static const IconData verified = LucideIcons.badgeCheck;
 
-  /// The warning mark.
+  /// An exclamation mark in a triangle, for a warning.
   static const IconData warning = LucideIcons.triangleAlert;
 
-  /// The x mark.
+  /// A cross.
   static const IconData x = LucideIcons.x;
 }

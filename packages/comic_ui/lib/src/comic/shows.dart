@@ -1,4 +1,4 @@
-/// People and quantities in the comic's drawn frames.
+/// Avatars, the meter and the carousel.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -32,8 +32,7 @@ Size _avatarSize(double size, ComicStyleOf look) {
   );
 }
 
-/// The line box [initials] lay out in, unconstrained, and the reach of their
-/// glyphs (which can pass the line) from its centre, as half extents.
+/// The size of [initials], and how far their letters reach from the middle.
 (Size, Size) _measure(
   String initials,
   TextStyle style,
@@ -64,11 +63,8 @@ Size _avatarSize(double size, ComicStyleOf look) {
   );
 }
 
-/// The scale (at most 1) at which centred initials, measured by [_measure],
-/// keep 4 px clear of [shape]'s inner contour, [rim] inside an outline drawn
-/// round a [box]-sized box: with the line box at that scale and the height
-/// their glyphs then paint. Null for an outline other than a circle, capsule
-/// or rounded rectangle.
+/// The scale at which the initials fit into [shape]; null when it can't be
+/// known for that shape.
 (double, Size, double)? _initialsScale(
   OutlinedBorder shape,
   Size box,
@@ -166,13 +162,13 @@ Size _avatarSize(double size, ComicStyleOf look) {
   return (initials, scale);
 }
 
-/// A framed photo with an initials fallback while loading or on failure.
+/// A person's picture, or their initials while there is none.
 ///
 /// ```dart
 /// ComicAvatar('NW', name: 'Nia Walker', image: NetworkImage(url))
 /// ```
 class ComicAvatar extends StatelessWidget {
-  /// Creates an avatar with caller-owned image data.
+  /// An avatar with [initials].
   const ComicAvatar(
     this.initials, {
     super.key,
@@ -183,25 +179,25 @@ class ComicAvatar extends StatelessWidget {
     this.selected = false,
   }) : assert(size > 0);
 
-  /// Initials visible until a photo is available.
-  /// Appearance above the avatar component theme.
+  /// Its style, over [ComicComponentThemes.avatarStyle].
   ///
-  /// `padding` doesn't apply: the part fills its frame, its letters on its middle.
+  /// Doesn't use `padding`.
   final ComicStyle? style;
 
-  /// Letters shown when no portrait is supplied.
+  /// The initials, usually two letters. In a small avatar with large text only
+  /// the first shows.
   final String initials;
 
-  /// Optional photo provider.
+  /// The picture; null shows the initials.
   final ImageProvider? image;
 
-  /// Accessible person name; defaults to initials.
+  /// The person's name for a screen reader; [initials] when null.
   final String? name;
 
-  /// Preferred frame size. Component styles can supply a larger minimum.
+  /// The width and height, unless the style sets them.
   final double size;
 
-  /// Emphasizes the frame with the caption colour.
+  /// Whether it is selected, which gives it the yellow of captions.
   final bool selected;
   @override
   Widget build(BuildContext context) {
@@ -362,19 +358,19 @@ class ComicAvatar extends StatelessWidget {
   }
 }
 
-/// Data for an avatar group.
+/// A person in a [ComicAvatarGroup].
 @immutable
 class ComicAvatarGroupMember {
-  /// Creates a member with initials and an optional photo.
+  /// A person with [initials].
   const ComicAvatarGroupMember(this.initials, {this.image, this.name});
 
-  /// Fallback initials.
+  /// The initials.
   final String initials;
 
-  /// Optional image.
+  /// The picture; null shows the initials.
   final ImageProvider? image;
 
-  /// Accessible name.
+  /// The person's name for a screen reader; [initials] when null.
   final String? name;
   @override
   bool operator ==(Object other) =>
@@ -386,13 +382,14 @@ class ComicAvatarGroupMember {
   int get hashCode => Object.hash(initials, image, name);
 }
 
-/// Overlapping framed parts, followed by the number of remaining people.
+/// The avatars of several people, partly on top of each other, with a number
+/// for the rest.
 ///
 /// ```dart
 /// ComicAvatarGroup([ComicAvatarGroupMember('NW'), ComicAvatarGroupMember('AK')], semanticLabel: 'Contributors')
 /// ```
 class ComicAvatarGroup extends StatelessWidget {
-  /// Creates an avatar group.
+  /// A group with [members].
   const ComicAvatarGroup(
     this.members, {
     super.key,
@@ -403,21 +400,21 @@ class ComicAvatarGroup extends StatelessWidget {
   }) : assert(max >= 0),
        assert(size > 0);
 
-  /// This avatar group's style, over [ComicComponentThemes.avatarStyle]: handed to its [ComicAvatar], which reads it over its part theme; each avatar takes its size properties and the members overlap by a quarter of that size.
+  /// Its style, over [ComicComponentThemes.avatarStyle].
   ///
-  /// `padding`, `depth` and `shadows` don't apply: its members overlap flat in a row, each a [ComicAvatar] reading this style, with no space or relief of the row's own.
+  /// Doesn't use `padding`, `depth` and `shadows`.
   final ComicStyle? style;
 
-  /// People in reading order.
+  /// The people, in order.
   final List<ComicAvatarGroupMember> members;
 
-  /// Maximum visible members before the remaining count.
+  /// How many are shown before the rest are counted.
   final int max;
 
-  /// Preferred frame size. Custom marks and the avatar theme may enlarge it.
+  /// The width and height of an avatar, unless the style sets them.
   final double size;
 
-  /// Overrides the joined names or initials.
+  /// The name for a screen reader, instead of those of the avatars.
   final String? semanticLabel;
   @override
   Widget build(BuildContext context) {
@@ -501,15 +498,16 @@ class ComicAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A measured quantity with a value, unit and ruled bar. [max] is drawn only as the bar's length: the text read the value
-/// and [unit], so a goal that should be read goes in [label] ('Goal: 24 books'), or in [valueLabel] with the value
-/// ('118 h of 160 h').
+/// A value with a bar that shows how much it is of [max], such as used storage.
+///
+/// A screen reader doesn't read [max]. When it matters, write it into
+/// [valueLabel], such as "118 h of 160 h".
 ///
 /// ```dart
 /// ComicMeter(label: Text('Capacity'), value: 35, max: 100, unit: 'pages')
 /// ```
 class ComicMeter extends StatelessWidget {
-  /// Creates a meter.
+  /// A meter at [value].
   const ComicMeter({
     super.key,
     this.style,
@@ -521,27 +519,28 @@ class ComicMeter extends StatelessWidget {
     this.valueLabel,
   }) : assert(max > min);
 
-  /// This meter's style, over [ComicComponentThemes.meterStyle]: foreground and textStyle (the label and the reading); its bar reads the progress style.
+  /// Its style, over [ComicComponentThemes.meterStyle].
   ///
-  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
-  /// Quantity name.
+  /// What it measures.
   final Widget label;
 
-  /// Measured value.
+  /// The value.
   final double value;
 
-  /// Scale start.
+  /// The lowest value.
   final double min;
 
-  /// Scale end.
+  /// The highest value.
   final double max;
 
-  /// Optional unit suffix.
+  /// A unit after the value, such as "h".
   final String? unit;
 
-  /// The reading, in place of [value] and [unit] in the reader's digits: the value against its goal, say.
+  /// The value as a widget, in place of [value] with its [unit].
   final Widget? valueLabel;
 
   @override
@@ -606,15 +605,16 @@ class ComicMeter extends StatelessWidget {
   }
 }
 
-/// A row of panels that slides sideways one at a time: the next one peeks at the edge, page dots centred below say
-/// where you are, and on a wide window a step back and a step on stand at either end. Each item sits on Comic's panel,
-/// as a card does, cut to the medium corner, so pictures follow the shape theme and run to the panel's border.
+/// Slides beside each other, turned with a swipe, the arrow keys, the dots or,
+/// on a desktop, two buttons.
+///
+/// The next slide shows at the edge.
 ///
 /// ```dart
 /// ComicCarouselView(semanticLabel: 'This week', children: [for (final p in picks) ComicPictureCard(image: p.image, title: Text(p.title))])
 /// ```
 class ComicCarouselView extends StatefulWidget {
-  /// Creates a carousel.
+  /// A carousel of [children].
   const ComicCarouselView({
     super.key,
     this.style,
@@ -633,33 +633,30 @@ class ComicCarouselView extends StatefulWidget {
          'RawCarouselController(initialPage: ...).',
        );
 
-  /// This carousel view's style, over [ComicComponentThemes.cardStyle]: each item's panel, as a card's (`fill` its
-  /// background, `side` or `edge` its border, `foreground` and `textStyle` its lettering), and its shape (each item's cut
-  /// and the focus round the view).
+  /// Its style, over [ComicComponentThemes.cardStyle].
   final ComicStyle? style;
 
-  /// The carousel's accessible name.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The items, in order.
   final List<Widget> children;
 
-  /// The items' height.
+  /// The height of the slides.
   final double height;
 
-  /// An item's width; null takes 86% of a phone's width and 40% of a wide one.
+  /// The width of a slide; when null, 86% of the width on a phone and 40% on a
+  /// desktop.
   final double? itemWidth;
 
-  /// The item shown first.
+  /// The index of the slide that shows first.
   final int initialIndex;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page, so leave [initialIndex] at 0 with one. The
-  /// caller disposes it, as a [PageController]. ui_core's
-  /// [RawCarouselController] shows a carousel with a pager of an app's own.
+  /// Turns the slides from elsewhere, as a [PageController] does for a
+  /// [PageView].
+  ///
+  /// Set the first slide in the controller, not in [initialIndex]. Dispose it
+  /// yourself.
   ///
   /// ```dart
   /// ComicCarouselView(
@@ -670,7 +667,7 @@ class ComicCarouselView extends StatefulWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// Reports the item that settles in view.
+  /// Called with the index of the new slide.
   final ValueChanged<int>? onChanged;
 
   /// {@macro comic.focusNode}
@@ -846,9 +843,7 @@ class _ComicCarouselState extends State<ComicCarouselView> {
     );
   }
 
-  /// One item on Comic's panel, drawn as a card's: the card's background behind it and the panel's border over its edge, both
-  /// on the item's cut. The item runs to the border, as a picture card's picture does, so an item that is a panel already
-  /// (a card, a picture with its contour) keeps its one border, the carousel's lying on its own.
+  /// A slide with the background and the outline of a panel.
   Widget _slide(ComicThemeData t, ComicStyleOf look, Widget item) {
     final shape = comicShapeOr(look, t.shapes.medium, t, RawCorner.medium);
     Widget lettered = item;
