@@ -152,6 +152,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | A step that takes a slide or a hold | `RawSlideToConfirm`, `RawHoldToConfirm` | (none) |
 | Mentions and commands in a text field | `RawMentions`, `RawMentionsController` | (none) |
 | Enter sends a message, Shift+Enter starts a line | `RawEnterToSend` | (none) |
+| A message field that stays whole in view as it grows, its send button too | `RawWholeInView` | `TextField.scrollPadding` |
 | A picture that opens out of its small one | `RawThumbnail`, `RawImageViewerRoute` | `Hero`, `InteractiveViewer` |
 | A board of cards in columns | `RawBoard` | `Draggable`, `DragTarget` |
 | A meter with several colours | `RawPartsMeter` | (none) |

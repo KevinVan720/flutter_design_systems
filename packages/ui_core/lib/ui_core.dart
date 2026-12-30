@@ -120,6 +120,7 @@ export 'src/upper_case.dart';
 export 'src/value_handle.dart';
 export 'src/web_semantics_actions.dart';
 export 'src/wheel_picker.dart';
+export 'src/whole_in_view.dart';
 export 'src/whole_letters.dart';
 export 'src/work_mark.dart';
 export 'src/wrap.dart';

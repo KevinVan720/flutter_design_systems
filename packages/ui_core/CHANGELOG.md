@@ -1,3 +1,10 @@
+## 3.22.0
+
+### Added
+
+- `RawWholeInView` keeps all of a message field in view as it grows. A page that scrolls goes to the caret alone, and
+  near the window's foot the send button under the words stayed out of sight.
+
 ## 3.21.1
 
 ### Fixed

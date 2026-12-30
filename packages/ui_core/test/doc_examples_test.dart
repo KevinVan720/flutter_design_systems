@@ -179,6 +179,18 @@ final Map<String, DocExample> _examples = {
       child: RawTextField(controller: draft, maxLines: null),
     );
   },
+  'RawWholeInView': (context) {
+    final draft = _own(TextEditingController());
+    const sendButton = Text('Send');
+    return RawWholeInView(
+      child: Column(
+        children: [
+          RawTextField(controller: draft, maxLines: null),
+          sendButton,
+        ],
+      ),
+    );
+  },
   'RawBoard': (context) => RawBoard<String>(
     columns: const [
       RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']),
