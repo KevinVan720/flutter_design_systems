@@ -2,36 +2,31 @@
 
 ### Added
 
-- `RawStatGroup` round `BrutalStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
-  tile, so the longer number was the smaller one.
-- `AnimatedBrutalSurface.builder` builds the content of the surface with the current foreground colour, for text on a
-  surface that goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
-- The skill `brutal-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
-  package's.
-- The package's own import brings ui_core's `RawBranchBackBehavior`, `RawCorner`, `RawCorners`,
-  `RawDataTableController`, `RawPopoverSide`, `RawToastController` and `RawWidgetsLocalizations` too, so an app needs no
-  import of ui_core for them.
+- `RawStatGroup`: put it round `BrutalStat`s that are beside each other, and their numbers have the same size.
+- `AnimatedBrutalSurface.builder` builds the content with the current foreground colour. Use it for text on a surface
+  that changes from light to dark, so that the text can be read all the time.
+- The skill `brutal-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBranchBackBehavior`, `RawCorner`, `RawCorners`, `RawDataTableController`, `RawPopoverSide`,
+  `RawToastController` and `RawWidgetsLocalizations` now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar. What scrolls in a sheet without a footer runs on to the bottom; it was cut off above the home bar.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before. What scrolls in a sheet
+  without a footer goes down to the bottom of the screen; it was cut off above the home indicator.
 
 ### Fixed
 
-- The slashes of a `BrutalBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The numbers of a `BrutalRulerPicker` are whole in a browser. The bottom of the "g" in "60 kg" was cut off.
-- The text of a component that turns black, or back, can be read all the way: a `BrutalListTile`, a `BrutalDisclosure`,
-  segments, a button group, toggles, tabs and the navigation's destinations. It changed at once while the black faded
-  in, and couldn't be read for some 60 ms at every tap.
-- A `BrutalTagInput` is as high as a `BrutalTextField`, with a tag as without one: 48 under a finger, 40 under a
-  pointer. It was 4 to 8 px higher. So is a `BrutalDateTimePicker`.
-- A button at the end of a `BrutalTextField` is flush with the field's end, as it is with its top and its foot. There
-  was a gap of 14 px behind it.
-- A series has the same colour in every chart: blue, pink, the lead block's colour, violet, the signal. In
-  `BrutalScatter` and in the segments of a meter the third and the fourth stood the other way round, and the fifth was
-  blue again.
+- The space between the steps of a `BrutalBreadcrumb` is even now, also beside a short one.
+- In a browser the bottom of the "g" in "60 kg" was cut off in a `BrutalRulerPicker`.
+- The text of a component that turns black, or back, can be read all the time: a `BrutalListTile`, a `BrutalDisclosure`,
+  segments, a button group, toggles, tabs and the destinations of the navigation. It changed at once while the black
+  faded in, and couldn't be read for a moment at every tap.
+- A `BrutalTagInput` is as high as a `BrutalTextField`, with a tag as without one: 48 on a touch screen, 40 with a
+  mouse. It was 4 to 8 px higher. So is a `BrutalDateTimePicker`.
+- There was a gap of 14 px after a button at the end of a `BrutalTextField`. Now the button reaches the field's end, as
+  it reaches its top and its bottom.
+- A series has the same colour in every chart: blue, pink, green, violet, orange. In `BrutalScatter` and in the segments
+  of a meter the third and the fourth had changed places, and the fifth was blue again.
 
 ## 5.8.1
 

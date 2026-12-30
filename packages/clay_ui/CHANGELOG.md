@@ -2,56 +2,44 @@
 
 ### Added
 
-- `RawStatGroup` round `ClayStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
-  tile, so the longer number was the smaller one.
-- `AnimatedClaySurface.builder` builds the content of the surface with the current foreground colour, for text on a
-  surface that goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
-- The skill `clay-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
-  package's.
-- The package's own import brings ui_core's `RawBranchBackBehavior`, `RawCorner`, `RawCorners`,
-  `RawDataTableController`, `RawHct`, `RawOtpController`, `RawPopoverSide`, `RawSheetEdge`, `RawTapTargetScope` and
-  `RawToastController` too, so an app needs no import of ui_core for them.
+- `RawStatGroup`: put it round `ClayStat`s that are beside each other, and their numbers have the same size.
+- `AnimatedClaySurface.builder` builds the content with the current foreground colour. Use it for text on a surface that
+  changes from light to dark, so that the text can be read all the time.
+- The skill `clay-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBranchBackBehavior`, `RawCorner`, `RawCorners`, `RawDataTableController`, `RawHct`,
+  `RawOtpController`, `RawPopoverSide`, `RawSheetEdge`, `RawTapTargetScope` and `RawToastController` now, so you don't
+  have to import ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
 
 ### Fixed
 
-- The arrows of a `ClayBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The last step of a `ClayBreadcrumb` stands on one line with the links before it. It was half a pixel lower.
+- The space between the steps of a `ClayBreadcrumb` is even now, also beside a short one.
+- The last step of a `ClayBreadcrumb` is on one line with the links before it. It was half a pixel lower.
 - The last step of a `ClayBreadcrumb` is as far from its arrow as the others. It was 4 px nearer.
-- The digits of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one digit than
-  from the minutes. A press beside them goes to the nearest.
-- The row under the pointer keeps inside its menu, its list of options, its command palette and its card in a theme with
-  corners rounder than Clay's own. It reached out of them at the corners.
-- The number of a day in a `ClayCalendar` can be read as the day is chosen. In dark mode it was gone while the ball
-  coloured.
-- The glow of what has the focus, the light along a glazed part and the shadow of a mention cost a phone's browser
-  less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are
-  drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same, in a shape of your own too.
-- The lists of a `ClayCombobox` and a `ClayTagInput` are a `ClaySelect`'s: rows as high, one row lit at a time, and the
-  arrow keys go on from the row the pointer is on.
-- A `ClayTagInput` stays as high as a `ClayTextField` under a pointer when it has a tag. It grew by 2 px.
-- A `ClayIconButton` or a `ClayButton` in a `ClayTextField` or a `ClayInputGroup` leaves the field's edge free, 4 px
-  over and under it. It was 2 px from it, or on it.
-- The space after such a button in a `ClayTextField` is the same as above it, 4 px, for a finger and for a mouse, right
-  to left too. It was 16.
-- At 200 % text size a `ClayTagInput` grows as a `ClayTextField` does, 72 high under a finger. It stayed 48.
-- A `ClayNumberField` is wider than its `width` where the number needs it. At 200 % text size it cut off a number of four
-  digits.
-- A `ClayDatePicker` and a `ClayDateRangePicker` show a `hint` given as a widget. They left it out.
-- An `IntrinsicHeight` round a row of `ClayStat`s with a `history` makes them equally high. It threw an error.
-- In a browser the page stands still for less time when a visit begins: the engine compiled a program for each kind of
-  soft shadow. The shadow of a part of clay, the light on its upper edge and the shade along its lower one are drawn
-  without a blur now (`paintBoxShadow` and `paintInnerShadow` of ui_core 3.22.0), and so are those of a slider's ball and
-  of the handles of a selection. They look the same.
+- A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
+  nearest part.
+- In a theme with corners rounder than Clay's own, the highlighted row of a menu, a list of options, a command palette
+  or a card reached out of the corners. Now it stays inside.
+- In dark mode the number of a day in a `ClayCalendar` couldn't be seen for a moment as the day was chosen. Now it can
+  be read all the time.
+- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
+- The lists of a `ClayCombobox` and a `ClayTagInput` look and work like the list of a `ClaySelect`: rows as high, one
+  row lit at a time, and the arrow keys go on from the row under the mouse.
+- With a mouse a `ClayTagInput` grew by 2 px when it had a tag. Now it stays as high as a `ClayTextField`.
+- A `ClayIconButton` or a `ClayButton` in a `ClayTextField` or a `ClayInputGroup` has 4 px above and below it now. It
+  was too near the field's edge.
+- The space after such a button in a `ClayTextField` is 4 px now, the same as above it. It was larger.
+- At 200 % text size a `ClayTagInput` grows as a `ClayTextField` does, 72 high on a touch screen. It stayed 48.
+- At 200 % text size a `ClayNumberField` cut off a number with four digits. Now it gets wider than its `width` if the
+  number needs it.
+- A `ClayDatePicker` and a `ClayDateRangePicker` didn't show a `hint` given as a widget. Now they do.
+- An `IntrinsicHeight` round a row of `ClayStat`s with a `history` threw an error. Now it makes them equally high.
+- An app's first visit in a browser has shorter pauses.
 - The dots of a `ClayPageDots` for the other pages are a little darker in light mode, so that they are easy to see on a
   phone too.
-- In a browser the gradients of a picker, a ruler and the focus are compiled sooner (`RawGradient` of ui_core 3.22.0).
-  They look the same.
 
 ## 5.9.1
 

@@ -2,42 +2,38 @@
 
 ### Added
 
-- `RawStatGroup` round `SketchStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
-  tile, so the longer number was the smaller one.
-- `SketchFrame.builder` builds the content of the surface with the current foreground colour, for text on a surface that
-  goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
-- The skill `sketch-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
-  package's.
-- The package's own import brings ui_core's `RawBranchBackBehavior`, `RawCornerScale`, `RawDataTableController`,
-  `RawOtpController`, `RawTapTargetScope`, `RawToastController` and `RawWidgetsLocalizations` too, so an app needs no
-  import of ui_core for them.
+- `RawStatGroup`: put it round `SketchStat`s that are beside each other, and their numbers have the same size.
+- `SketchFrame.builder` builds the content with the current foreground colour. Use it for text on a surface that changes
+  from light to dark, so that the text can be read all the time.
+- The skill `sketch-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBranchBackBehavior`, `RawCornerScale`, `RawDataTableController`, `RawOtpController`,
+  `RawTapTargetScope`, `RawToastController` and `RawWidgetsLocalizations` now, so you don't have to import ui_core for
+  them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar. `SketchFrame.extendBelow` draws a panel of your own on below the screen, so that no edge shows along
-  it.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before. Set
+  `SketchFrame.extendBelow` for a panel of your own at the bottom of the screen, so that no edge shows there.
 
 ### Fixed
 
-- The slashes of a `SketchBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
+- The space between the steps of a `SketchBreadcrumb` is even now, also beside a short one.
 - The last step of a `SketchBreadcrumb` is as far from its slash as the others. It was 2 px nearer.
-- The digits of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one digit than
-  from the minutes. A press beside them goes to the nearest.
-- What a pointer and a press bring on a half of a `SketchSplitButton`, in a `SketchButtonGroup` and in a
-  `SketchSegmentedButton` keeps to the `shape` a style gives them. It filled the corners outside it.
-- The number of a step in a `SketchStepProgress` can be read as the step is reached, while its circle fills.
-- A theme with a see-through pen (`SketchPen.marker`, `ballpoint`, `chalk`, `charcoal`) scrolls faster in a phone's
-  browser: each stroke was drawn in a layer of its own, again in every frame, 34 of them on a page of cards. The strokes
-  look the same.
-- The lists of a `SketchCombobox` and a `SketchTagInput` mark their rows as a `SketchSelect`'s: the value has a tick
-  alone, one row is shaded, and the row the arrow keys are on has the zigzag under its text.
+- A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
+  nearest part.
+- The highlight of a half of a `SketchSplitButton`, of a `SketchButtonGroup` and of a `SketchSegmentedButton` filled the
+  corners outside the `shape` of its style. Now it stays inside.
+- The number of a step in a `SketchStepProgress` can be read all the time while its circle fills.
+- Pages with a pen that you can see through (`SketchPen.marker`, `ballpoint`, `chalk`, `charcoal`) scroll more smoothly
+  in a phone's browser. The strokes look the same.
+- The lists of a `SketchCombobox` and a `SketchTagInput` mark their rows as that of a `SketchSelect` does: the selected
+  row has only a tick, the row under the mouse is shaded, and the row that the arrow keys are on has a zigzag under its
+  text.
 - A press on the arrow of a `SketchCombobox` opens its list. It did nothing.
-- A `SketchTagInput` is as high as a `SketchTextField`, with a tag as without one: 48 under a finger, 40 under a
-  pointer. It was 6 px higher.
-- The rings of a line or area chart are open, and the hatching of a pie chart lies on what the chart stands on: a card
-  or a colour of your own shows there, where they were filled with the page's paper.
+- A `SketchTagInput` is as high as a `SketchTextField`, with a tag as without one: 48 on a touch screen, 40 with a
+  mouse. It was 6 px higher.
+- The rings of a line or area chart and the space between the lines of a pie chart's hatching had the page's colour,
+  also on a card. Now they show what is behind the chart.
 - At a large text size a `SketchDateRangePicker` shows its whole range, on a second line where it needs one. The last
   date was cut off.
 

@@ -2,34 +2,26 @@
 
 ### Added
 
-- `RawStatGroup` round `LedgerStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
-  tile, so the longer number was the smaller one.
-- The skill `ledger-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
-  package's.
-- The package's own import brings ui_core's `RawBranchBackBehavior`, `RawCorner`, `RawCornerScale`, `RawCorners`,
-  `RawOtpController`, `RawShapeScheme`, `RawTapTargetScope` and `RawTimeOfDay` too, so an app needs no import of ui_core
-  for them.
+- `RawStatGroup`: put it round `LedgerStat`s that are beside each other, and their numbers have the same size.
+- The skill `ledger-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBranchBackBehavior`, `RawCorner`, `RawCornerScale`, `RawCorners`, `RawOtpController`,
+  `RawShapeScheme`, `RawTapTargetScope` and `RawTimeOfDay` now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
 
 ### Fixed
 
-- The slashes of a `LedgerBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- A page scrolls with a growing message until the whole `LedgerComposer` is in view. One whose buttons stand under the
-  text had them out of sight near the bottom of a window.
-- The README gives `LedgerThemeData.from` its `text`, where it said `ink`, and the example of `LedgerMentions` compiles.
+- The space between the steps of a `LedgerBreadcrumb` is even now, also beside a short one.
+- As the message in a `LedgerComposer` grew, its buttons could go out of sight at the bottom of a window. Now the page
+  scrolls until all of it is in view.
 - At 200 % text size a `LedgerMultiSelect` with a tag is as high as the other fields. It was 4 px higher.
-- The hint of a `LedgerCommandPalette` is "Type a command or search", where it was "Type an act or a place". In another
-  language it is ui_core's word for searching, where it was the English one.
-- The thin gap between the shares of a `LedgerPieChart` and beside the pace of a `LedgerGauge` shows what the chart
-  stands on, where it had the page's colour.
-- In a browser the page no longer stands still for about a second at the first menu of a visit, while the engine
-  compiled seven programs for its shadow. The shadow of a menu, a list, a sheet, a dialog, a card or a toast is drawn
-  without a blur now (`RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0) and looks the same.
+- The hint of a `LedgerCommandPalette` is "Type a command or search" in place of "Type an act or a place". In other
+  languages it is ui_core's translation; it was English.
+- The thin gap between the shares of a `LedgerPieChart` and beside the mark for the pace of a `LedgerGauge` had the
+  page's colour, also on a card. Now it shows what is behind the chart.
+- The first menu of a visit opens without a pause in a browser.
 
 ## 5.8.1
 

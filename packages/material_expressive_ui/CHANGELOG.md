@@ -2,28 +2,23 @@
 
 ### Added
 
-- `RawStatGroup` round `ExpressiveStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
-  own tile, so the longer number was the smaller one.
-- The skill `material-expressive-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that
-  looks like the package's.
-- The package's own import brings ui_core's `RawTimeOfDay` too, so an app needs no import of ui_core for it.
+- `RawStatGroup`: put it round `ExpressiveStat`s that are beside each other, and their numbers have the same size.
+- The skill `material-expressive-ui-screens` has a page on painting a widget of your own in this style, such as a chart
+  or a dial.
+- The package exports `RawTimeOfDay` now, so you don't have to import ui_core for it.
 
 ### Fixed
 
-- The README says where an app's own fallback fonts go: into the typefaces given to `ExpressiveTextTheme`. It named a
-  property that does not exist.
-- The content of an `ExpressiveScaffold` may get short while the page still runs from a fling, under a large bar that
-  stays. In a debug build that was the error "Build scheduled during frame."
+- Making the content of an `ExpressiveScaffold` shorter while the page was still scrolling threw "Build scheduled during
+  frame." in a debug build, under a large app bar that stays.
 - An `ExpressiveMultiSelect` is as high as an `ExpressiveTextField` with one line of chips: 56, or 48 with compact
   density. It was 8 px higher.
 - At 200 % text size an `ExpressiveInputGroup` and an `ExpressiveMultiSelect` grow as an `ExpressiveTextField` does, to
   80. They stayed 56.
-- The numbers of an `ExpressiveRulerPicker` are whole in a browser. The bottom of the "g" in "60 kg" was cut off.
-- The gap round a picked point or cell in an area chart, a scatter chart and a heatmap shows the card or the colour
-  the chart stands on, where it had the page's colour.
-- In a browser the page stands still for less time when a visit begins and when the first menu opens: the engine
-  compiled a program for each kind of soft shadow. The shadow of what is raised, in any shape, and in between while a
-  shape changes, is drawn without a blur now (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
+- In a browser the bottom of the "g" in "60 kg" was cut off in an `ExpressiveRulerPicker`.
+- The gap round a picked point or cell in an area chart, a scatter chart and a heatmap had the page's colour, also on a
+  card. Now it shows what is behind the chart.
+- An app's first visit in a browser has shorter pauses.
 
 ## 5.6.3
 

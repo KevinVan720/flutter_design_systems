@@ -2,41 +2,34 @@
 
 ### Added
 
-- `AuroraStatGroup` round `AuroraStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
-  own tile, so the longer number was the smaller one.
-- The skill `northern-lights-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks
-  like the package's.
-- The package's own import brings ui_core's `RawOtpController`, `RawOverlayAnchor`, `RawPopoverSide`, `RawSheetEdge` and
-  `RawToastController` too, so an app needs no import of ui_core for them.
+- `AuroraStatGroup`: put it round `AuroraStat`s that are beside each other, and their numbers have the same size.
+- The skill `northern-lights-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a
+  dial.
+- The package exports `RawOtpController`, `RawOverlayAnchor`, `RawPopoverSide`, `RawSheetEdge` and `RawToastController`
+  now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar. A sheet is as wide as the phone, round at its top only.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before. A sheet is as wide as the
+  phone and round only at its top.
 
 ### Fixed
 
-- The arrows of an `AuroraBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The digits of a time and a date stand together under a finger too, and a day of one digit is as close to its slashes
-  as one of two: 8:30, 8/20/2026. A press beside them goes to the nearest.
-- The numbers of an `AuroraRulerPicker` are whole in a browser. The bottom of the "g" in "60 kg" was cut off.
-- What is built before it is shown, as a tab's page while the app starts, has its light when it is shown. It could stay
-  grey until something touched it.
-- The example of `AuroraSurface` compiles.
+- The space between the steps of an `AuroraBreadcrumb` is even now, also beside a short one.
+- On a touch screen a time and a date have no gaps between their digits any more: 8:30, 8/20/2026. A press beside the
+  digits goes to the nearest part.
+- In a browser the bottom of the "g" in "60 kg" was cut off in an `AuroraRulerPicker`.
+- A page that was built before it was shown, such as a tab's page while the app starts, could stay grey until somebody
+  touched it. Now it has its light when it is shown.
 - Any button at the end of an `AuroraTextField` with several lines takes the height of one line, as an
   `AuroraFieldButton` does. An `AuroraIconButton` made a field of 46 one of 66.
-- An `AuroraIconButton` or an `AuroraButton` in an `AuroraTextField` leaves the field's edge free, 4 px over and under
-  it. It was 1 px from it.
-- The space after such a button is the same as above it, 5 px under a finger and 4 under a mouse, right to left too. It
-  was 14 to 18. With a mouse an `AuroraButton` had only 2 px above it.
+- An `AuroraIconButton` or an `AuroraButton` in an `AuroraTextField` has 4 px above and below it now. It was too near
+  the field's edge.
+- The space after such a button is the same as above it now, 5 px on a touch screen and 4 with a mouse. It was larger.
+  With a mouse an `AuroraButton` had only 2 px above it.
 - At 200 % text size an `AuroraNumberField`, an `AuroraDateField`, an `AuroraTimeField` and an `AuroraTagInput` grow as
   an `AuroraTextField` does, to 62. They were 46 to 56.
-- In a browser the first menu, sheet or dialog of a visit opens sooner: the engine compiled a program for each kind of
-  soft shadow, while the page stood still. The shadow and the glow of a surface are drawn without a blur now
-  (`paintBoxShadow` of ui_core 3.22.0) and look the same.
-- In a browser the gradients of charts, a skeleton and sound bars are compiled sooner (`RawGradient` of ui_core
-  3.22.0). They look the same.
+- An app's first visit in a browser has shorter pauses.
 
 ## 1.0.2
 

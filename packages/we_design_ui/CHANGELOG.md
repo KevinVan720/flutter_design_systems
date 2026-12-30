@@ -2,32 +2,27 @@
 
 ### Added
 
-- `WeStatGroup` round `WeStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
-  tile, so the longer number was the smaller one.
-- The skill `we-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
-  the package's.
-- The package's own import brings ui_core's `RawOtpController`, `RawOverlayAnchor`, `RawSheetEdge` and
-  `RawToastController` too, so an app needs no import of ui_core for them.
+- `WeStatGroup`: put it round `WeStat`s that are beside each other, and their numbers have the same size.
+- The skill `we-design-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawOtpController`, `RawOverlayAnchor`, `RawSheetEdge` and `RawToastController` now, so you don't
+  have to import ui_core for them.
 
 ### Fixed
 
-- A button of a `WeButtonGroup` gets a quiet grey under a pointer, as every button does. It had none.
-- In dark mode the row the arrow keys are on is greyer than a row under a pointer, as in light mode. Both had one grey.
-- A place of a slim `WeNavigationRail`, and of the one a `WeScaffold` brings, gets a quiet grey under a pointer, as a
-  place of an extended one does. It had none.
-- A short step of a `WeBreadcrumb` is easier to press: a tap beside its word reaches it.
-- In a `WeCommandPalette` the grey of the last row keeps to the round corners. It ran out past them.
-- The marks of a `WeDialPicker` are as dark as the long ones of a `WeRulerPicker`. In dark mode they could hardly be
-  seen.
+- The buttons of a `WeButtonGroup` had no highlight under the mouse. Now they have one.
+- In dark mode the row that the arrow keys are on had the same grey as the row under the mouse. Now the two differ, as
+  in light mode.
+- The destinations of a slim `WeNavigationRail`, also in a `WeScaffold`, had no highlight under the mouse. Now they have
+  one, as those of an extended one.
+- A tap beside a short step of a `WeBreadcrumb` reaches it now, so it is easier to press.
+- The highlight of the last row in a `WeCommandPalette` reached out of the round corners. Now it stays inside.
+- In dark mode the marks of a `WeDialPicker` could hardly be seen. Now they are as strong as the long ones of a
+  `WeRulerPicker`.
 - At 200 % text size a `WeDateField`, a `WeTimeField` and a `WeTagInput` grow as a `WeTextField` does, to 80. They were
   56 to 76.
-- In a browser the first menu of a visit opens sooner: the engine compiled a program for its soft shadow, while the page
-  stood still. The shadow of a menu, a popover, a switch or a slider's handle is drawn without a blur now
-  (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
-- In a browser the gradients of a skeleton, a spinner and a picker are compiled sooner (`RawGradient` of ui_core
-  3.22.0). They look the same.
-- A field's name with a word that is a little too wide for the column of names is over the field. The word's last letter
-  was on a second line.
+- An app's first visit in a browser has shorter pauses.
+- A field's name is above the field if one of its words is too wide for the column of names. The word's last letter was
+  on a second line before.
 
 ## 1.0.2
 

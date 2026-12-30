@@ -2,34 +2,25 @@
 
 ### Added
 
-- `AntStatisticGroup` round `AntStatistic`s that stand side by side shows their numbers in one size. Each shrank to fit
-  its own tile, so the longer number was the smaller one.
-- The skill `ant-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
-  the package's.
-- The package's own import brings ui_core's `RawMenuEntry`, `RawOverlayAnchor`, `RawToastController` and `RawTypeface`
-  too, so an app needs no import of ui_core for them.
+- `AntStatisticGroup`: put it round `AntStatistic`s that are beside each other, and their numbers have the same size.
+- The skill `ant-design-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a
+  dial.
+- The package exports `RawMenuEntry`, `RawOverlayAnchor`, `RawToastController` and `RawTypeface` now, so you don't have
+  to import ui_core for them.
 
 ### Fixed
 
-- The slashes of an `AntBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
+- The space between the steps of an `AntBreadcrumb` is even now, also beside a short one.
 - A button at the end of an `AntInput` takes the field's height. It made the field up to 18 px higher.
 - An `AntButton` in an `AntInput` is a small one, 24 high in a field of 32, and leaves the field's edge free.
-- The space after an `AntButton` at the end of an `AntInput` is the same as above it, 4 px, for a finger and for a
-  mouse, right to left too. It was 12 to 20. On a phone, where the field is as high as the button needs, both are 12; an
-  icon's button had 16 after it.
+- The space after an `AntButton` at the end of an `AntInput` is the same as above it now: 4 px, and 12 on a phone. It
+  was larger.
 - At 200 % text size an `AntMultiSelect` is as high as an `AntInput`. It was 2 px higher.
-- On a phone an `AntInputNumber` is wider where its number needs it. It cut off a number of five digits.
-- On a phone the spinner over a picture that `AntUploadPictures` is sending is white. It was grey on its dark layer, and
-  with high contrast black, so that nobody saw it.
-- With reduced motion the spinner on a phone is two thirds of a circle. It stood still at its shortest, as a small dash.
-- In a browser the page stands still for less time when a visit begins and when the first menu opens: the engine
-  compiled a program for each kind of soft shadow. The shadow of a card, a menu, a drawer, a dialog or a slider's handle
-  is drawn without a blur now (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
-- In a browser the first scroll and the first change of page of a visit compile fewer programs: every rounded clip takes
-  the same one now, wherever it lies (`RawClipRRect` of ui_core 3.22.0).
-- In a browser the gradients of a skeleton, a picker and a heatmap are compiled sooner (`RawGradient` of ui_core
-  3.22.0). They look the same.
+- On a phone an `AntInputNumber` cut off a number with five digits. Now it gets wider if its number needs it.
+- On a phone the spinner over a picture that `AntUploadPictures` is sending could hardly be seen: it was grey on dark
+  grey, and black with high contrast. Now it is white.
+- With reduced motion the spinner on a phone looked like a small dash. Now it is two thirds of a circle.
+- An app's first visit in a browser has shorter pauses.
 
 ## 1.2.0
 

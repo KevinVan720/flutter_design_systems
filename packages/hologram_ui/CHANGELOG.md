@@ -2,37 +2,30 @@
 
 ### Added
 
-- `HologramStatGroup` round `HologramStat`s that stand side by side shows their numbers in one size. Each shrank to fit
-  its own tile, so the longer number was the smaller one.
-- The skill `hologram-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
-  the package's.
-- The package's own import brings ui_core's `RawSortDirection`, `RawSwipeActionsController`, `RawToastController` and
-  `RawWidgetsLocalizations` too, so an app needs no import of ui_core for them.
+- `HologramStatGroup`: put it round `HologramStat`s that are beside each other, and their numbers have the same size.
+- The skill `hologram-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawSortDirection`, `RawSwipeActionsController`, `RawToastController` and
+  `RawWidgetsLocalizations` now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On the web the first page comes sooner: the shapes that only a touch needs are drawn once soon after it, a few a
-  frame, and not all of them before it.
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar. Cancel in an action sheet stands on the sheet's own panel, where the page doesn't show through its
-  label.
+- The first page of an app comes sooner in a browser.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before. The page no longer shows
+  through the Cancel button of an action sheet.
 
 ### Fixed
 
-- A sheet stays whole while a finger drags it on a phone, and as it opens and closes. Its light went down twice as far
-  as its text, which was left over the page's own, and an action sheet lost its text.
-- The arrows of a `HologramBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The digits of a time stand together: 8:30, not 8 : 30. The colon was further from an hour of one digit than from the
-  minutes. A press beside them goes to the nearest.
-- A number too long for its place in a `HologramStat` gets smaller as a whole, as in the other design systems. It broke
-  into two lines.
-- A button in a `HologramInputGroup` takes the field's height, 40. It made the field 52. A `HologramTagInput` is 40
-  under a finger too, with a tag as without one.
+- On a phone the light and the text of a sheet moved apart while the sheet opened, closed or was dragged, and an action
+  sheet lost its text. Now they stay together.
+- The space between the steps of a `HologramBreadcrumb` is even now, also beside a short one.
+- A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
+  nearest part.
+- A number that is too long for a `HologramStat` gets smaller. It broke into two lines.
+- A button in a `HologramInputGroup` takes the field's height, 40. It made the field 52. A `HologramTagInput` is 40 on a
+  touch screen too, with a tag as without one.
 - At 200 % text size a `HologramSelect`, a `HologramDatePicker` and a `HologramTimeField` grow as a `HologramTextField`
   does, to 62. They were 44 to 60.
-- The text and the tick of a chosen row can be read while it is pressed, in light mode. The row went as dark as the
-  tick.
+- In light mode the text and the tick of a chosen row couldn't be read while the row was pressed. Now they can.
 
 ## 5.8.0
 

@@ -2,49 +2,37 @@
 
 ### Added
 
-- `HyperStatGroup` round `HyperStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
-  own tile, so the longer number was the smaller one.
-- `HyperSurface.builder` builds the content of the surface with the current foreground colour, for text on a surface
-  that goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
-- The skill `hyper-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks
-  like the package's.
-- The package's own import brings ui_core's `RawDensity`, `RawOtpController`, `RawOverlayAnchor`, `RawPopoverAlign`,
-  `RawPopoverSide`, `RawSheetEdge` and `RawToastController` too, so an app needs no import of ui_core for them.
+- `HyperStatGroup`: put it round `HyperStat`s that are beside each other, and their numbers have the same size.
+- `HyperSurface.builder` builds the content with the current foreground colour. Use it for text on a surface that
+  changes from light to dark, so that the text can be read all the time.
+- The skill `hyper-design-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a
+  dial.
+- The package exports `RawDensity`, `RawOtpController`, `RawOverlayAnchor`, `RawPopoverAlign`, `RawPopoverSide`,
+  `RawSheetEdge` and `RawToastController` now, so you don't have to import ui_core for them.
 
 ### Fixed
 
-- A page that hides the navigation bar no longer shows the bar's shadow at its bottom edge, nor the blue glow of the
-  button beside it in the compact style.
-- Scrolling is much less work for a phone's browser. Each bar and button of glass blurred the page in every frame, even while
-  only a caret blinked. The page is now blurred once, from a small copy, and not at all while it stands still
-  (`RawBackdropScope` of ui_core 3.22.0).
-- The first scroll of a visit in a browser doesn't wait. What the app drew ahead for it, unseen, was far more than a
-  first page can show, and not all of it was drawn as on a page.
-- In dark mode what is under a pointer can be seen on the black page: the numbers of a `HyperPagination`, a place of a
-  navigation drawer, a row that stands on no card. They were as good as black.
-- A place of a slim `HyperNavigationRail`, and of the one a `HyperScaffold` brings, shows that a pointer is on it, as a
-  place of an extended one does.
-- The ring of the keyboard round a number of a `HyperPagination` lies inside it. It touched the number beside it.
-- The chosen word of a `HyperToggleGroup` can be read under a pointer and with the keyboard's focus as well as without.
-  The grey behind it came close to its blue.
-- A short step of a `HyperBreadcrumb` is easier to press: a tap beside its word reaches it.
-- The slashes of a date are as close to a day or a month of one digit as to one of two. A press beside the digits goes
-  to the nearest.
-- Under a pointer a `HyperTimeField` and a `HyperDateField` are as high as a `HyperTextField`. They were 2 px higher.
-- The text on something that turns blue as it is chosen can be read all the way: a day of a `HyperCalendar`, a
-  `HyperChip` and the number of a step in a `HyperStepProgress`. In light mode it turned white before the blue came, and
-  couldn't be read for some 140 ms.
+- A page that hides the navigation bar still showed the bar's shadow at its bottom edge, and in the compact style the
+  blue glow of the button beside it. Now neither is left.
+- Pages scroll more smoothly in a phone's browser: what is behind the glass is blurred only when it changes.
+- The first scroll after an app has opened in a browser has no pause any more.
+- In dark mode the highlight under the mouse couldn't be seen on the black page: on the numbers of a `HyperPagination`,
+  a destination of a navigation drawer and a row outside a card. Now it can.
+- The destinations of a slim `HyperNavigationRail`, also in a `HyperScaffold`, have a highlight under the mouse, as
+  those of an extended one have.
+- The focus ring round a number of a `HyperPagination` touched the number beside it. Now it is inside its own.
+- The chosen text of a `HyperToggleGroup` was hard to read under the mouse and with the focus: grey behind blue. Now it
+  can be read.
+- A tap beside a short step of a `HyperBreadcrumb` reaches it now, so it is easier to press.
+- The space beside the slashes of a date is even now, also after a day or a month of one digit. A press beside the
+  digits goes to the nearest part.
+- With a mouse a `HyperTimeField` and a `HyperDateField` are as high as a `HyperTextField`. They were 2 px higher.
+- In light mode the text on something that turns blue as it is chosen couldn't be read for a moment: a day of a
+  `HyperCalendar`, a `HyperChip` and the number of a step in a `HyperStepProgress`. Now it can be read all the time.
 - At 200 % text size a `HyperTagInput` and a `HyperNumberField` are as high as a `HyperTextField`, 74. They were 64 and
   76.
-- The documentation of `HyperTimelineStatus` says what is drawn: a grey disc for what is still to come, a red one with
-  a cross for what went wrong.
-- The shadow of what floats, a toast or a menu, and the shadows a style gives cost a phone's browser less: the engine
-  blurred each in passes of its own, again in every frame, also while a page only scrolled, and drew the piece in a
-  layer to take the shadow out from under it. They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and
-  look the same.
-- An app stands still for less long on its first visit in a phone's browser: the gradients of its edge light, veils and
-  page pictures are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They
-  look the same.
+- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
+- An app's first visit in a browser has shorter pauses.
 
 ## 1.0.2
 

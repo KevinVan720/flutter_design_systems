@@ -2,42 +2,37 @@
 
 ### Added
 
-- `RawStatGroup` round `TermStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
-  tile, so the longer number was the smaller one.
-- The skill `terminal-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
-  the package's.
-- The package's own import brings ui_core's `RawBranchBackBehavior`, `RawCalendarController`, `RawColorController`,
-  `RawDataColumn`, `RawDataTableController`, `RawDateRange`, `RawOtpController`, `RawScrollbarVisibility`,
-  `RawTapTargetScope`, `RawTapTargets`, `RawTimeOfDay`, `RawToastController` and `RawTreeController` too, so an app
-  needs no import of ui_core for them.
+- `RawStatGroup`: put it round `TermStat`s that are beside each other, and their numbers have the same size.
+- The skill `terminal-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBranchBackBehavior`, `RawCalendarController`, `RawColorController`, `RawDataColumn`,
+  `RawDataTableController`, `RawDateRange`, `RawOtpController`, `RawScrollbarVisibility`, `RawTapTargetScope`,
+  `RawTapTargets`, `RawTimeOfDay`, `RawToastController` and `RawTreeController` now, so you don't have to import ui_core
+  for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the window list and the status line, their frame 16 above the bottom of
-  the screen. They ended above the dimmed list.
+- On a phone a sheet and an action sheet cover the window list and the status line. They ended above them before.
 
 ### Fixed
 
-- The slashes of a `TermBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- A title in a border keeps the same gap behind it in Chinese, Japanese and Korean. `TermGrid.widthOf` counted two cells
-  for each of their signs, which are drawn narrower than that: it measures them as they are drawn, as it does Arabic.
-- A long line of Arabic in a `TermListTile` breaks between its words. It broke inside a word, at a wide letter.
-- The text of a row, a button, a chip and a menu's button can be read as it goes to inverse video under a press, and
-  back. It faded with the bar and couldn't be read for some 70 ms.
-- The text under the cursor block can be read as the block comes and goes: the value of a date field and of a select
-  under a finger, and any control that gets the keyboard's focus. It faded with the block and couldn't be read for some
-  80 ms.
-- What is drawn with characters (the bars of a chart, a progress bar and a meter, a spinner, frames and brackets) grows
-  with the text size. It kept its size, so at 200 % text a `#` stood in a cell twice its width.
-- The last word under a `TermLineChart` or a `TermAreaChart` ends where the axis does. It stood up to a letter past it.
-- A `TermCombobox` has the `▾` of a list at its end, as a `TermSelect` has.
-- A hint of two lines, in large text, no longer holds a field that grows two lines high once something is written.
-- A `TermTextField` tells a screen reader, and a browser, the frame it draws. It told them half a line more over it and
-  under it.
-- The example of `TermSlideToConfirm` compiles.
-- The tabs of a `TermTabBar` may go while the strip still runs from a fling. In a debug build that was the error "Build
-  scheduled during frame."
+- The space between the steps of a `TermBreadcrumb` is even now, also beside a short one.
+- The gap after a title in a border was too large in Chinese, Japanese and Korean. `TermGrid.widthOf` now measures these
+  characters as they are drawn, as it does Arabic.
+- A long line of Arabic in a `TermListTile` could break inside a word. Now it breaks between words.
+- The text of a row, a button, a chip and a menu's button couldn't be read for a moment while it was pressed. Now it can
+  be read all the time.
+- The text under the cursor block couldn't be read for a moment as the block came and went: the value of a date field
+  and of a select on a touch screen, and any control that gets the focus. Now it can be read all the time.
+- What is drawn with characters (the bars of a chart, a progress bar, a meter, a spinner, frames and brackets) now grows
+  with the text size. It always had the same size.
+- The last label under a `TermLineChart` or a `TermAreaChart` could reach past the axis. Now it ends where the axis
+  does.
+- A `TermCombobox` has a `▾` at its end, as a `TermSelect` has.
+- With large text, a field that grows with its text stayed two lines high after something was written, if its hint had
+  two lines. Now it is as high as what is written.
+- A `TermTextField` told screen readers and browsers a frame that was half a line larger at the top and at the bottom.
+  Now it is the frame that you see.
+- Taking tabs out of a `TermTabBar` while it was still scrolling threw "Build scheduled during frame." in a debug build.
 
 ## 5.11.0
 

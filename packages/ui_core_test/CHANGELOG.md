@@ -2,54 +2,48 @@
 
 ### Added
 
-- `even_gaps.dart` with `testCrumbGaps` and `testTypedGaps`: the arrow between two steps of a breadcrumb stands in the
-  middle, as far from a step of one letter as from one of ten, and the colon of a time and the slashes of a date as
-  close to the digits before as after. A time or date field is as high as a text field, and its first digit starts where
-  the words of one do. The steps of a breadcrumb stand on one line, with the arrows in the middle of their capitals, and
-  a tap beside a short one reaches it. It needs ui_core 3.22.0.
-- `message_in_view.dart` with `testMessageInView`: a message that grows at the bottom of a page stays whole in view,
-  with the button that sends it, from one line to six, on a phone and on a computer, at 200 % text size too. A field
-  that fails it wants a `RawWholeInView` round it, from ui_core 3.22.0.
-- `DesignTapTargetGuideline` in `guidelines.dart`: Flutter's `MinimumTapTargetGuideline` for screens with typed dates
-  and times too. The parts of one are as wide as their digits and share one target, so the field is held to the size and
-  its parts are left out.
-- `testRowCorners` in `select_beside_combobox.dart`: the first row and the last of a list, a menu and a command palette
-  keep to its corners under the pointer. Run it in the roundest theme a design system has.
-- `shader_pixels.dart` with `shaderScreens`: how many times over a window's pixels go through the design system's own
-  fragment programs when the page is painted once. A phone's chip pays for each time, so a test holds it low.
-- `select_keys.dart` with `testSelectKeys`: the arrow keys go on from a select's value, whether its list was opened with a
-  click, with Return or with Space.
-- `drawn.dart` with `readDrawnHole`: the outline that a shadow, a glow or a focus ring goes round, read from the
-  picture. A test that a ring follows its component's corners holds whether the light is a blurred shape, a line or the
-  net of points that `paintSoftShadow` draws.
-- `DesignBlurCheck.mostOnWeb`: how many blurs may be on the screen in a browser. The shadow of a pill, a key or any
-  outline that is no large round box it draws in several passes, again in every frame. That of a large round box it
-  blurs once, but the first one holds the page while its programs are compiled. Not counted unless it is given.
-  `paintSoftShadow`, `RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0 draw the same without. It then
-  names, too, what makes its `Vertices` anew when it only moves, as a list's rows do in every frame of a scroll.
-- `testSelectBesideCombobox` presses the arrow at the end of a combobox too: its list opens, as on a press on its text.
-- `testSheetOverBar` in `sheet.dart`: on a phone a sheet and an action sheet cover the design system's navigation bar.
-  They stand where they do without a bar, clear of the home indicator, with no line along the bottom of the screen.
-  While a finger drags one it stays as it is: the page doesn't show through it, and nothing on it disappears.
-- `whole_numbers.dart` with `testWholeNumbers`: a number field shows its whole number, with one, two and four digits, at
-  200 % text size too. A field as wide as its digits cuts them off when it leaves no room for the text cursor.
-- `field_height.dart` with `testFieldHeight`: a text field, a search field, a select, a tag input and a date field are as
-  high as each other, with a button, a tag or a cross in them as without, at a finger's sizes as at a pointer's, at 200 %
-  text size too. What lies in a field stands 4 px or more from its edge; `onEdge` names the fields in which it is joined
-  to it. A button with a surface of its own has as much space after it as above and below it, left to right and right to
-  left, and the text ends before it; `faces` names the widgets that draw this surface where its edges are soft or many.
+- `even_gaps.dart` has two tests. `testCrumbGaps` checks that the arrows of a breadcrumb are in the middle between two
+  steps, however short, and that a tap beside a short step reaches it. `testTypedGaps` checks that a time and a date
+  have no gaps between their digits, and that their fields are as high as a text field. They need ui_core 3.22.0.
+- `message_in_view.dart` with `testMessageInView` checks that a message field at the bottom of a page stays in view as
+  it grows, together with its send button, on a phone and on a computer. If it fails, put a `RawWholeInView` (ui_core
+  3.22.0) round the field.
+- `DesignTapTargetGuideline` in `guidelines.dart` is Flutter's `MinimumTapTargetGuideline` for screens with date and
+  time fields too: it checks the size of the whole field, not of its parts.
+- `testRowCorners` in `select_beside_combobox.dart` checks that the highlight of the first and the last row stays inside
+  the corners of a list, a menu and a command palette. Run it with the roundest theme that your design system has.
+- `shader_pixels.dart` with `shaderScreens` counts how many pixels your own fragment shaders draw for a page, as a
+  multiple of the window. A high number is slow on a phone.
+- `select_keys.dart` with `testSelectKeys` checks that the arrow keys start from the selected option of a select,
+  whether it was opened with a click, with Enter or with Space.
+- `drawn.dart` with `readDrawnHole` reads from a picture the outline that a shadow, a glow or a focus ring goes round.
+  Use it to test that a ring follows the corners of its component.
+- `DesignBlurCheck.mostOnWeb` limits how many blurs may be on the screen in a browser, where the blurred shadow of a
+  small shape is slow. Without it they are not counted. `paintSoftShadow`, `RawBoxDecoration` and `RawShapeDecoration`
+  of ui_core 3.22.0 draw the same shadows without a blur. With it the check also reports a widget that makes its
+  `Vertices` again when it only moves.
+- `testSelectBesideCombobox` also checks that a press on a combobox's arrow opens its list, as a press on its text does.
+- `testSheetOverBar` in `sheet.dart` checks that on a phone a sheet and an action sheet cover the navigation bar, that
+  their content keeps clear of the home indicator, and that nothing shows through or disappears while a finger drags
+  one.
+- `testWholeNumbers` in `whole_numbers.dart` checks that a number field shows its whole number, with one, two and four
+  digits, also at 200 % text size.
+- `field_height.dart` with `testFieldHeight` checks that a text field, a search field, a select, a tag input and a date
+  field have the same height, also with a button or a tag in them, on a touch screen and with a mouse, and at 200 % text
+  size. It also checks the space round a button in a field. `onEdge` names the fields whose button is joined to their
+  edge, and `faces` the widgets that draw a button's surface if its edges are soft.
 
 ### Changed
 
-- `DesignEdgeShapeCheck` names what a pointer, a press or the focus brings in a card and draws out of its corners, and
-  `testSelectBesideCombobox` holds the first and the last row of a list, a menu and a command palette to theirs.
+- `DesignEdgeShapeCheck` reports a highlight that reaches out of the corners of its card, for the mouse, a press and the
+  focus, and `testSelectBesideCombobox` does so for the first and the last row of a list, a menu and a command palette.
 
 ### Fixed
 
-- `DesignLabelCheck` and `DesignFaceInsetCheck` pass over a `CustomPaint` that draws nothing that shows, such as the one
-  round the scale of a `RawRulerPicker` in ui_core 3.22.0: its box is no surface for the text in it.
-- The checks pass over what a render object lays out and doesn't paint, as its `paintsChild` says: a button that a
-  `RawToolbarOverflow` has no room for, say. They read it as if it were on the screen.
+- `DesignLabelCheck` and `DesignFaceInsetCheck` ignore a `CustomPaint` that draws nothing that can be seen, such as the
+  one round the scale of a `RawRulerPicker` in ui_core 3.22.0.
+- The checks no longer look at what a render object lays out but doesn't paint, such as a button that has no room in a
+  `RawToolbarOverflow`.
 
 ## 2.12.0
 

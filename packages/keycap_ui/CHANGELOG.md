@@ -2,44 +2,35 @@
 
 ### Added
 
-- `RawStatGroup` round `KeycapStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
-  tile, so the longer number was the smaller one.
-- The skill `keycap-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
-  package's.
-- The package's own import brings ui_core's `RawBranchBackBehavior`, `RawCorner`, `RawCornerScale`, `RawShapeScheme`,
-  `RawTapTargetScope` and `RawToastController` too, so an app needs no import of ui_core for them.
+- `RawStatGroup`: put it round `KeycapStat`s that are beside each other, and their numbers have the same size.
+- The skill `keycap-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBranchBackBehavior`, `RawCorner`, `RawCornerScale`, `RawShapeScheme`, `RawTapTargetScope` and
+  `RawToastController` now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar. `KeycapPanel.extendBelow` draws a panel of your own on below the screen, so that no edge shows along
-  it.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before. Set
+  `KeycapPanel.extendBelow` for a panel of your own at the bottom of the screen, so that no edge shows there.
 
 ### Fixed
 
-- The arrows of a `KeycapBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The example at `KeycapTone.colorIn` names the method as it is.
-- The rows of a `KeycapTagInput` stand equally far apart. The row you type in stood 2 px further from the others.
-- In a `KeycapTimePicker` the sockets of AM and PM stand apart and end where the wheels do. They touched, and stood out
-  past the wheels. The keys of a `KeycapSegmentedButton` on a card or a sheet stand as far apart.
-- The shadow and the dish of a keycap, the light under it and the glow of a legend cost a phone's browser less: the
-  engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are drawn
-  without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same, on keycaps with continuous or cut corners too.
-  So is the glow of the picked slice of a `KeycapDonutChart`.
+- The space between the steps of a `KeycapBreadcrumb` is even now, also beside a short one.
+- The row that you type in was 2 px further from the other rows of a `KeycapTagInput`. Now all have the same space
+  between them.
+- In a `KeycapTimePicker` AM and PM touched each other and were higher than the wheels. Now there is a space between
+  them, and they end where the wheels do. The keys of a `KeycapSegmentedButton` on a card or a sheet have a space
+  between them too.
+- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
 - A press on the arrow of a `KeycapCombobox` opens its list. It did nothing.
-- A `KeycapIconButton` or a `KeycapButton` in a `KeycapTextField` leaves the field's edge free, 4 px over and under it.
-  It filled the field from edge to edge.
-- The space after such a button is the same as above it, 4 px, for a finger and for a mouse, right to left too. It was
-  10 to 12.
+- A `KeycapIconButton` or a `KeycapButton` in a `KeycapTextField` filled the field from edge to edge. Now it has 4 px
+  above and below it.
+- The space after such a button is 4 px now, the same as above it. It was larger.
 - At 200 % text size a `KeycapDatePicker`, a `KeycapTimePicker` and a `KeycapTagInput` are as high as a
-  `KeycapTextField`, 72 under a finger. They were 68 to 84.
-- A `KeycapStepper` is wider where its number needs it. At 200 % text size it cut off a number of four digits.
-- Scrolling keycaps with continuous or cut corners, or with the matte grain of `KeycapFinish.pbt`, is much less work for
-  a phone's browser. Every outline and every speck was worked out anew in each frame. They look the same; the specks
-  are as many, in other places.
-- An app stands still for less long on its first visit in a phone's browser: the gradients of the keycaps are drawn with
-  shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
+  `KeycapTextField`, 72 on a touch screen. They were 68 to 84.
+- At 200 % text size a `KeycapStepper` cut off a number with four digits. Now it gets wider if its number needs it.
+- Pages with keycaps that have continuous or cut corners, or the matte grain of `KeycapFinish.pbt`, scroll more smoothly
+  in a phone's browser. They look the same, but the grains are in other places.
+- An app's first visit in a browser has shorter pauses.
 - At a large text size a `KeycapDateRangePicker` shows its whole range, on a second line where it needs one. The last
   date was cut off.
 

@@ -2,38 +2,31 @@
 
 ### Added
 
-- `RawStatGroup` round `CyberdeckStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
-  own tile, so the longer number was the smaller one.
-- The skill `cyberdeck-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
-  the package's.
-- The package's own import brings ui_core's `RawBottomSheetController`, `RawDensity`, `RawOtpController`,
-  `RawPasswordController`, `RawPopoverPlacement`, `RawPopoverSide`, `RawScrollbarVisibility`, `RawSheetEdge`,
-  `RawToastController` and `RawWidgetsLocalizations` too, so an app needs no import of ui_core for them.
+- `RawStatGroup`: put it round `CyberdeckStat`s that are beside each other, and their numbers have the same size.
+- The skill `cyberdeck-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
+- The package exports `RawBottomSheetController`, `RawDensity`, `RawOtpController`, `RawPasswordController`,
+  `RawPopoverPlacement`, `RawPopoverSide`, `RawScrollbarVisibility`, `RawSheetEdge`, `RawToastController` and
+  `RawWidgetsLocalizations` now, so you don't have to import ui_core for them.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
-  the dimmed bar.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
 
 ### Fixed
 
-- The arrows of a `CyberdeckBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The colon of a time stands in the middle between the hour and the minutes. It was further from an hour of one digit.
-- What a pointer and a press bring on the header of a `CyberdeckDisclosure` keeps to the cut corners of its panel, in a
-  `CyberdeckAccordion` too. It filled them.
-- The glow of `CyberdeckLineStyle.glow` costs a phone's browser less: the engine blurred each line in passes of its
-  own, again in every frame, 30 of them on a page of cards. It is drawn without a blur (`paintSoftBorder` of ui_core
-  3.22.0) and looks the same.
-- The tabs of a `CyberdeckTabBar` may go while the strip still runs from a fling. In a debug build that was the error
-  "Build scheduled during frame."
+- The space between the steps of a `CyberdeckBreadcrumb` is even now, also beside a short one.
+- The colon of a time is in the middle between the hour and the minutes. It was further from an hour of one digit.
+- The highlight of a `CyberdeckDisclosure`'s header filled the cut corners of its panel, in a `CyberdeckAccordion` too.
+  Now it stays inside them.
+- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
+- Taking tabs out of a `CyberdeckTabBar` while it was still scrolling threw "Build scheduled during frame." in a debug
+  build.
 - A button in a `CyberdeckTextField`, a `CyberdeckInputGroup` or a `CyberdeckDateTimePicker` takes the field's height,
-  and so does the cross of a search field and the eye of a password. Under a pointer it made a field of 36 one of 40.
-- A `CyberdeckInputGroup` shows its `hintText` while it is empty, and a screen reader hears it. It left it out.
-- An `IntrinsicHeight` round a row of `CyberdeckStat`s with a `history` makes them equally high. It was an error in
-  Flutter.
-- An app stands still for less long on its first visit in a phone's browser: the gradients of its pickers and bar are
-  drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
+  and so does the cross of a search field and the eye of a password. With a mouse it made a field of 36 one of 40.
+- The `hintText` of a `CyberdeckInputGroup` didn't show, and a screen reader didn't read it. Now it shows while the
+  field is empty.
+- An `IntrinsicHeight` round a row of `CyberdeckStat`s with a `history` threw an error. Now it makes them equally high.
+- An app's first visit in a browser has shorter pauses.
 - At a large text size a `CyberdeckDateRangePicker` shows its whole range, on a second line where it needs one. The last
   date was cut off.
 
