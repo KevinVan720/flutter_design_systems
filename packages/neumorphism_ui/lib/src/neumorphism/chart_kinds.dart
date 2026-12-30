@@ -6,15 +6,14 @@ import 'package:flutter/widgets.dart';
 import 'chart.dart';
 import 'component_themes.dart';
 
-/// Values over time as one line a series, in the chart's pressed well: round-step gridlines labelled beside the plot, a
-/// label under each point, a key, and a raised readout on hover or touch. [loading] shows the well's skeleton; no
-/// values show the empty state.
+/// A line chart. The pointer, a finger or the arrow keys pick a point and show the values there. If there are several
+/// series, their names are below the chart.
 ///
 /// ```dart
 /// NeumorphicLineChart(semanticLabel: 'Hours slept', series: const [NeumorphicChartSeries('Sleep', [7, 6.5, 8])], labels: const ['Mon', 'Tue', 'Wed'])
 /// ```
 class NeumorphicLineChart extends StatelessWidget {
-  /// Creates a [NeumorphicLineChart].
+  /// A line chart of [series].
   const NeumorphicLineChart({
     super.key,
     this.style,
@@ -30,40 +29,37 @@ class NeumorphicLineChart extends StatelessWidget {
     this.labelHeader,
   }) : assert(height > 0);
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle]. It is for the recessed area round the chart.
   final NeumorphicStyle? style;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The series drawn together on a shared scale.
+  /// The series, drawn on the same scale.
   final List<NeumorphicChartSeries> series;
 
-  /// Category labels corresponding to sample positions.
+  /// The labels of the horizontal axis, one for each value.
   final List<String> labels;
 
-  /// An optional shaded reference interval.
+  /// A range of values to mark behind the series, such as a target; null marks none.
   final NeumorphicChartBand? band;
 
-  /// An optional spoken summary of the chart.
+  /// A sentence on what the data shows, for a screen reader; null makes one from the values.
   final String? summary;
 
-  /// Height of the plotted area; labels grow outside it.
+  /// The height of the chart without its labels.
   final double height;
 
-  /// Formats numeric values for labels and semantics.
+  /// Writes a value with its unit; null writes the number in the user's language.
   final String Function(double value)? format;
 
-  /// Whether the series are still on their way: the well holds a skeleton of the plot.
+  /// Whether the values are still loading. A placeholder then shows.
   final bool loading;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of the table, such as "Month"; null shows none.
   final String? labelHeader;
 
   @override
@@ -125,14 +121,14 @@ class NeumorphicLineChart extends StatelessWidget {
   }
 }
 
-/// Values side by side as columns, one text colour a series, in the chart's pressed well, with its gridlines, labels, key and
-/// readout.
+/// A bar chart, with the bars of all series side by side in each category. The pointer, a finger or the arrow keys pick
+/// a category and show its values.
 ///
 /// ```dart
 /// NeumorphicBarChart(semanticLabel: 'Visits', series: const [NeumorphicChartSeries('Visits', [12, 18, 9])], labels: const ['Mon', 'Tue', 'Wed'])
 /// ```
 class NeumorphicBarChart extends StatelessWidget {
-  /// Creates a [NeumorphicBarChart].
+  /// A bar chart of [series].
   const NeumorphicBarChart({
     super.key,
     this.style,
@@ -148,40 +144,37 @@ class NeumorphicBarChart extends StatelessWidget {
     this.labelHeader,
   }) : assert(height > 0);
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle]. It is for the recessed area round the chart.
   final NeumorphicStyle? style;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The series drawn together on a shared scale.
+  /// The series, drawn on the same scale.
   final List<NeumorphicChartSeries> series;
 
-  /// Category labels corresponding to sample positions.
+  /// The labels of the horizontal axis, one for each value.
   final List<String> labels;
 
-  /// An optional shaded reference interval.
+  /// A range of values to mark behind the series, such as a target; null marks none.
   final NeumorphicChartBand? band;
 
-  /// An optional spoken summary of the chart.
+  /// A sentence on what the data shows, for a screen reader; null makes one from the values.
   final String? summary;
 
-  /// Height of the plotted area; labels grow outside it.
+  /// The height of the chart without its labels.
   final double height;
 
-  /// Formats numeric values for labels and semantics.
+  /// Writes a value with its unit; null writes the number in the user's language.
   final String Function(double value)? format;
 
-  /// Whether the series are still on their way: the well holds a skeleton of the plot.
+  /// Whether the values are still loading. A placeholder then shows.
   final bool loading;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of the table, such as "Month"; null shows none.
   final String? labelHeader;
 
   @override
@@ -244,14 +237,13 @@ class NeumorphicBarChart extends StatelessWidget {
   }
 }
 
-/// A line over a faint fill down to zero, for an amount whose size matters more than its turns, in the chart's pressed
-/// well with its gridlines, labels, key and readout.
+/// An area chart: a line chart with the area below each line filled. The y scale starts at zero.
 ///
 /// ```dart
 /// NeumorphicAreaChart(semanticLabel: 'Energy used', series: const [NeumorphicChartSeries('kWh', [3.2, 4.1, 2.8])], labels: const ['Mon', 'Tue', 'Wed'])
 /// ```
 class NeumorphicAreaChart extends StatelessWidget {
-  /// Creates a [NeumorphicAreaChart].
+  /// An area chart of [series].
   const NeumorphicAreaChart({
     super.key,
     this.style,
@@ -267,40 +259,37 @@ class NeumorphicAreaChart extends StatelessWidget {
     this.labelHeader,
   }) : assert(height > 0);
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle]. It is for the recessed area round the chart.
   final NeumorphicStyle? style;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The series drawn together on a shared scale.
+  /// The series, drawn on the same scale.
   final List<NeumorphicChartSeries> series;
 
-  /// Category labels corresponding to sample positions.
+  /// The labels of the horizontal axis, one for each value.
   final List<String> labels;
 
-  /// An optional shaded reference interval.
+  /// A range of values to mark behind the series, such as a target; null marks none.
   final NeumorphicChartBand? band;
 
-  /// An optional spoken summary of the chart.
+  /// A sentence on what the data shows, for a screen reader; null makes one from the values.
   final String? summary;
 
-  /// Height of the plotted area; labels grow outside it.
+  /// The height of the chart without its labels.
   final double height;
 
-  /// Formats numeric values for labels and semantics.
+  /// Writes a value with its unit; null writes the number in the user's language.
   final String Function(double value)? format;
 
-  /// Whether the series are still on their way: the well holds a skeleton of the plot.
+  /// Whether the values are still loading. A placeholder then shows.
   final bool loading;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of the table, such as "Month"; null shows none.
   final String? labelHeader;
 
   @override

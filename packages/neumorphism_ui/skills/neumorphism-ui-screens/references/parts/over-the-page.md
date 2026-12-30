@@ -4,7 +4,7 @@
 
 Opens a dialog and waits for its answer.
 
-`showNeumorphicDialog<T>(context, …)` gives `Future<T?>`: Raises a soft dialog on ui_core's dialog route (`RawModalDialogRoute`): it rises and fades in on a spring as long as the theme's raise, Escape, back or its dismissible scrim close it, Tab stays inside it, the focus goes back to its opener, and a screen reader hears a dialog named by `NeumorphicDialog`'s title.
+`showNeumorphicDialog<T>(context, …)` gives `Future<T?>`: Shows a dialog over the page and completes with the value it is closed with.
 
 - `BuildContext context`
 - `required WidgetBuilder builder`
@@ -18,12 +18,12 @@ What can be done to one thing, from the foot of a phone.
 
 `NeumorphicActionSheet<T>(…)`
 
-- `required List<NeumorphicActionSheetAction<T>> actions`: The choices, in order.
-- `required ValueChanged<T> onSelected`: Called with the chosen action's value.
-- `Widget? title`: A heading: what the actions act on.
-- `Widget? message`: A line more under the heading.
-- `VoidCallback? onCancel`: Called by Cancel; null: no Cancel.
-- `Widget? cancelLabel`: Cancel's text; null: the localized Cancel.
+- `required List<NeumorphicActionSheetAction<T>> actions`: The actions, in order.
+- `required ValueChanged<T> onSelected`: Called with the value of the chosen action.
+- `Widget? title`: The title, such as what the actions are for.
+- `Widget? message`: The text below the title.
+- `VoidCallback? onCancel`: Called when Cancel is pressed; null shows no such button.
+- `Widget? cancelLabel`: The label of that button; null says "Cancel" in the user's language.
 
 ## `NeumorphicSheet`
 
@@ -31,10 +31,10 @@ A panel at one side of the page.
 
 `NeumorphicSheet(…)`
 
-- `required Widget title`: The heading, also what a screen reader calls the panel.
-- `required Widget child`: The body; it scrolls when taller than the panel.
-- `List<Widget> actions = const []`: The actions at the panel's foot.
-- `VoidCallback? onClose`: The close action; null leaves it out.
+- `required Widget title`: The title, usually a `Text`.
+- `required Widget child`: The content.
+- `List<Widget> actions = const []`: The buttons at the bottom.
+- `VoidCallback? onClose`: Called by the close button; null shows no close button.
 
 ## `NeumorphicContextMenu`
 
@@ -42,20 +42,20 @@ Commands on a right click or a long press.
 
 `NeumorphicContextMenu(…)`
 
-- `required List<RawMenuEntry> menuChildren`: The menu's rows: commands, checks, submenus and dividers.
-- `required Widget child`: The region that opens it.
-- `String? semanticLabel`: What a screen reader calls the menu; null: none.
-- `String? regionLabel`: What a screen reader calls the region the menu opens over, for a `child` of several parts each heard inside it; null: the words of the parts in it.
-- `bool mergeSemantics = false`: Whether `child` and the menu's "Show menu" are heard as one node, the child's words and actions with the menu's: for a child that is one thing (a message, a file's tile).
-- `MenuController? controller`: Opens it at a point of `child` from outside (`open(position:)`) and closes it; null: it makes its own.
-- `ValueChanged<bool>? onOpenChanged`: Told when it opens (true) and when it has closed (false).
+- `required List<RawMenuEntry> menuChildren`: The menu's items.
+- `required Widget child`: The widget the menu is for.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? regionLabel`: The name for a screen reader of a `child` that holds several things; null uses the text in it.
+- `bool mergeSemantics = false`: Whether a screen reader gets `child` and its menu as one item.
+- `MenuController? controller`: Opens the menu at a point of `child` with `open(position:)`, and closes it.
+- `ValueChanged<bool>? onOpenChanged`: Called with true when it opens and false when it closes.
 
 ## Its pieces
 
 `NeumorphicActionSheetAction<T>(value, …)`
 
-- `T value`: What choosing it returns.
-- `required Widget label`: Its text.
-- `Widget? icon`: A glyph before its text.
-- `bool destructive = false`: Whether it destroys something: a warning mark after its text, and it stands last before Cancel.
-- `bool enabled = true`: Whether it can be chosen now.
+- `T value`: The value that `showNeumorphicActionSheet` returns for it.
+- `required Widget label`: The label.
+- `Widget? icon`: An icon before the label.
+- `bool destructive = false`: Whether it destroys something, such as deleting.
+- `bool enabled = true`: Whether it can be chosen.

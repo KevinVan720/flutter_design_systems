@@ -9,19 +9,9 @@ import 'component_themes.dart';
 import 'styled.dart';
 import 'helpers/moulded.dart';
 
-/// A palette (ui_core's [RawNamedPalette]: an id, a label and its swatches)
-/// as a palette choice shows it beside the palette's name: a round well
-/// pressed into the palette's plaster, its pigment set in the middle as a
-/// bead, as they show in light or dark mode.
-///
-/// The well is lit as every part is, from the top start of the reading
-/// direction, and ringed in a hairline of [NeumorphicColors.quiet], the mark
-/// that stands clear on every surface and well, so the plaster of a palette as
-/// pale or as dark as the wall still reads as a well. [size] is its
-/// diameter, 24 by default (a radio's mark); it goes in a [NeumorphicRadio]'s
-/// `suffix` or a row's leading place. The name beside it says which palette
-/// it is: the swatch is left out of the semantics tree unless given a
-/// [semanticLabel].
+/// A small preview of a colour palette, such as beside its name in a list of
+/// palettes. It shows the accent colour on the background colour, and fits the
+/// `suffix` of a [NeumorphicRadio].
 ///
 /// ```dart
 /// NeumorphicRadioGroup<String>(
@@ -39,7 +29,7 @@ import 'helpers/moulded.dart';
 /// )
 /// ```
 class NeumorphicPaletteSwatch extends StatelessWidget {
-  /// [palette]'s well, [size] across.
+  /// A preview of [palette].
   const NeumorphicPaletteSwatch(
     this.palette, {
     this.size = 24,
@@ -49,25 +39,21 @@ class NeumorphicPaletteSwatch extends StatelessWidget {
     this.style,
   });
 
-  /// The palette it shows: its first swatch is the pigment, its second (when
-  /// it has one) the plaster; with one, the well is the theme's wall.
+  /// The palette. Its first colour is the accent, and its second one the
+  /// background; without a second one, the theme's background shows.
   final RawNamedPalette palette;
 
-  /// Its diameter.
+  /// The width and height.
   final double size;
 
-  /// Whether it shows the palette in light or dark mode; null follows the theme
-  /// in scope.
+  /// Whether it shows the palette in light or dark mode; null uses the theme's.
   final Brightness? brightness;
 
-  /// What a screen reader says for it alone; null leaves it out, for the
-  /// text beside it name the palette.
+  /// The name for a screen reader; null leaves it out.
   final String? semanticLabel;
 
-  /// The swatch's own style, over the theme's [NeumorphicThemeData.swatchStyle]: its size is the well's, its side's
-  /// colour the well's ring.
-  ///
-  /// Uses only `side`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// The style; it overrides [NeumorphicThemeData.swatchStyle]. Uses only
+  /// `side`, `minimumSize`, `maximumSize` and `fixedSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -126,9 +112,7 @@ class NeumorphicPaletteSwatch extends StatelessWidget {
   }
 }
 
-/// A round well of [plaster] with a bead of [pigment], its shade on the
-/// inner edge toward the light and its catch-light on the edge away from it
-/// ([away] points away from the light), in a hairline [ring].
+/// Paints a circle in [plaster] with a smaller one in [pigment].
 class _Well extends CustomPainter {
   const _Well({
     required this.plaster,

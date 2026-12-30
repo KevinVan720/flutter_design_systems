@@ -5,28 +5,23 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// How far a part out of use moves each colour it paints toward the background: its text lands near the quiet text colour.
+/// How far the colours of a disabled component move towards the background, from 0 to 1.
 const double _towardGround = .5;
 
-/// Out of use, in the material: every colour the part paints moves halfway to the background. Its text reads in the quiet
-/// text colour, its pigment pales, and its light and shade come out half as strong, so a raised surface stands shallow and a well
-/// stays a shallow well. Nothing is faded or removed: the background under it stays the background, nothing shows through, and
-/// the part keeps its shape. In use it changes nothing and adds no layer, and the wrapper stays in the tree either way,
-/// so turning a part off never remounts it.
-///
-/// Inside another part that is out of use it adds nothing: the colours move toward the background once.
+/// Draws [child] as disabled: all its colours move halfway towards the background, but nothing becomes transparent.
+/// Neumorphism's components do this by themselves; use it for one of your own.
 ///
 /// ```dart
 /// NeumorphicOutOfUse(off: onPressed == null, child: face)
 /// ```
 class NeumorphicOutOfUse extends StatelessWidget {
-  /// Creates a [NeumorphicOutOfUse].
+  /// A widget that is disabled when [off].
   const NeumorphicOutOfUse({super.key, required this.off, required this.child});
 
-  /// Whether the part is out of use.
+  /// Whether it is disabled.
   final bool off;
 
-  /// The part.
+  /// The content.
   final Widget child;
 
   @override
@@ -51,7 +46,7 @@ class NeumorphicOutOfUse extends StatelessWidget {
   }
 }
 
-/// Marks a subtree whose colours already move toward the background.
+/// Tells the widgets inside it that their colours are changed already.
 class _Off extends InheritedWidget {
   const _Off({required this.active, required super.child});
   final bool active;

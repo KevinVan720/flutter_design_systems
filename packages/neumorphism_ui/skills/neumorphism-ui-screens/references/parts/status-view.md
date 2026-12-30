@@ -14,17 +14,17 @@ A status view says what happened to a part of the page and what people can do ab
 
 `NeumorphicStatusView(…)`
 
-- `required NeumorphicStatusKind status`: Which status it shows.
+- `required NeumorphicStatusKind status`: What it shows.
 - `Widget? title`: Heading that describes the failure.
 - `Widget? message`: Explains the failure.
 - `Widget? actionLabel`: The label on the recovery action.
 - `VoidCallback? onAction`: Handles the retry action.
 
-`NeumorphicStatusView.loading(…)`: The loading status: the mark, and `title` and `message` when given. Without `status`, `actionLabel`, `onAction`.
+`NeumorphicStatusView.loading(…)`: A page that is loading. Without `status`, `actionLabel`, `onAction`.
 
-`NeumorphicStatusView.error(…)`: The failed status: `title`, `message`, and Try again (or `actionLabel`) calling `onAction`. Without `status`.
+`NeumorphicStatusView.error(…)`: A page that failed. Without `status`.
 
-`NeumorphicStatusView.success(…)`: The done status: `title`, `message`, and `actionLabel` calling `onAction`. Without `status`.
+`NeumorphicStatusView.success(…)`: A page that says that something is done. Without `status`.
 
 ## Its pieces
 

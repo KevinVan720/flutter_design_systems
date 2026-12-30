@@ -15,21 +15,21 @@ A pie or donut chart shows how a whole is divided.
 
 - `required String semanticLabel`: Names the budget and plan.
 - `required List<NeumorphicPieSlice> slices`: Names each category and its share of the total.
-- `String? total`: The figure in the middle; null prints the formatted sum.
-- `String? caption`: The text under the middle figure.
-- `String? summary`: An optional spoken summary; null reads every slice and its share.
+- `String? total`: The text in the middle; null writes the sum of the values.
+- `String? caption`: A second text in the middle, below `total`.
+- `String? summary`: A sentence on what the data shows, for a screen reader; null reads every slice with its share.
 - `double size = 168`: Sets the diameter of the chart.
-- `String Function(double)? format`: Formats amounts for the middle and the key.
-- `bool loading = false`: Whether the parts are still on their way.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `String Function(double)? format`: Writes a value; null writes the number in the user's language.
+- `bool loading = false`: Whether the values are still loading.
+- `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
+- `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.
 
 ## Its pieces
 
 `NeumorphicPieSlice(label, value)`
 
-- `String label`: The part's name, in the key and the readout.
-- `double value`: The part's amount; the ring shows its share of the sum.
+- `String label`: The name.
+- `double value`: The value.
 
 Used with it: [`NeumorphicButton`](button.md).
 

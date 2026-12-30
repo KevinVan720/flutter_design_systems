@@ -18,13 +18,13 @@ A number field takes a number, typed or changed in steps.
 - `required ValueChanged<double?>? onChanged`: Keeps the field and the total in sync.
 - `double? min`: Smallest quantity allowed.
 - `double? max`: Largest quantity allowed.
-- `double step = 1`: What a key or an arrow moves the number by: whole numbers by default.
-- `Widget? unit`: A unit displayed under the figure; read out as the field's name when there is no `labelText`.
-- `String? helperText`: Supporting text displayed with the primary content.
+- `double step = 1`: How much a button or an arrow key changes it.
+- `Widget? unit`: The unit after the number.
+- `String? helperText`: The help text under it.
 - `String? labelText`: Identifies the quantity being adjusted.
-- `FocusNode? focusNode`: The figure's focus; null, its own.
-- `bool autofocus = false`: Whether the figure takes focus when it first shows.
-- `String? errorText`: What is wrong, said under the number field as a field says it: the look's error mark leads the words, and a screen reader hears the number field as invalid, the words as its hint.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? errorText`: The error text under it.
 
 ## Choose a quantity
 

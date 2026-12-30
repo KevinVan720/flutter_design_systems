@@ -18,7 +18,7 @@ Tabs switch between the sections of one page.
 - `int selectedIndex = 0`: Index of the visible section.
 - `ValueChanged<int>? onChanged`: Receives the chosen index.
 - `String? semanticLabel`: Accessible name for the group.
-- `Map<int, NeumorphicBadge> badges = const {}`: A count after a tab's name, beside it, by the tab's index: what is new there, say.
+- `Map<int, NeumorphicBadge> badges = const {}`: A number after the label of a tab, such as for what is new there.
 
 Used with it: [`NeumorphicBadge`](badge.md).
 

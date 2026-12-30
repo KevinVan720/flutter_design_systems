@@ -31,8 +31,8 @@ import 'helpers/field_room.dart';
 import 'helpers/slot.dart';
 import 'helpers/icon_slot.dart';
 
-/// Words or a small form on a raised panel beside its trigger, opened and closed by a press on it. Escape, a press
-/// outside and Tab out close it, and focus goes back to the trigger.
+/// A small panel with [content] that opens beside a button. [trigger] builds the button, which calls `toggle`. Escape
+/// or a press outside closes it.
 ///
 /// ```dart
 /// NeumorphicPopover(semanticLabel: 'Opening hours', trigger: (context, toggle) => NeumorphicButton(onPressed: toggle, child: Text('Hours')), content: const Text('Nine to six'))
@@ -53,22 +53,22 @@ class NeumorphicPopover extends StatelessWidget {
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Builds the control that opens it; call `toggle` from its press.
+  /// Builds the button, with a function that opens and closes the panel.
   final Widget Function(BuildContext context, VoidCallback toggle) trigger;
 
-  /// What the popover holds.
+  /// The content of the panel.
   final Widget content;
 
-  /// The side of the trigger it opens on; it flips when there is no space.
+  /// The side of the button where it opens; the opposite one when there is no space.
   final RawPopoverSide side;
 
-  /// How it lines up with the trigger along that side.
+  /// The side of the button that the panel keeps to.
   final RawPopoverAlign align;
 
-  /// Its width, clamped to the screen.
+  /// The width. In a narrow window it is smaller.
   final double width;
 
-  /// The panel's own style, before the menu theme.
+  /// The style; it overrides [NeumorphicThemeData.menuStyle]. It is for the panel.
   final NeumorphicStyle? style;
 
   @override
@@ -137,14 +137,14 @@ class NeumorphicPopover extends StatelessWidget {
   }
 }
 
-/// A preview on a raised panel while the pointer rests on [child] (or focus reaches it), gone when both leave: a
-/// person's card over their name. Touch has no hover: give the same text a page of their own.
+/// A small panel with [content] that opens while the pointer rests on [child]. The keyboard focus and a long press open
+/// it too.
 ///
 /// ```dart
 /// NeumorphicHoverCard(content: const Text('Host since 2019'), child: NeumorphicLink(onPressed: openMarta, child: Text('Marta')))
 /// ```
 class NeumorphicHoverCard extends StatelessWidget {
-  /// A preview, [content], over [child].
+  /// A hover card for [child].
   const NeumorphicHoverCard({
     super.key,
     required this.child,
@@ -155,22 +155,22 @@ class NeumorphicHoverCard extends StatelessWidget {
     this.style,
   }) : assert(width > 0);
 
-  /// What the pointer rests on.
+  /// The widget that opens it.
   final Widget child;
 
-  /// The preview.
+  /// The content of the panel.
   final Widget content;
 
-  /// What a screen reader calls the preview.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its width, clamped to the screen.
+  /// The width. In a narrow window it is smaller.
   final double width;
 
-  /// How long the pointer rests before it shows.
+  /// How long the mouse has to be over [child] before the panel opens.
   final Duration openDelay;
 
-  /// The panel's own style, before the menu theme.
+  /// The style; it overrides [NeumorphicThemeData.menuStyle]. It is for the panel.
   final NeumorphicStyle? style;
 
   @override
@@ -216,16 +216,14 @@ class NeumorphicHoverCard extends StatelessWidget {
   }
 }
 
-/// A panel standing on one side of the page for filters, details or a form beside the work: a heading with a close
-/// action, the body scrolling under it, the actions at its foot. A slab, every corner round as the look's every
-/// corner is; [showNeumorphicSheet] stands it on the page's side. [showNeumorphicSheet] opens one on a route that traps
-/// focus, closes on Escape, a press on the scrim or a drag toward its edge, and gives focus back.
+/// A panel at the side of the page, such as for filters, with a title, a [child] that scrolls and buttons at the
+/// bottom. [showNeumorphicSheet] opens one over the page.
 ///
 /// ```dart
 /// NeumorphicSheet(title: Text('Filters'), actions: [NeumorphicButton.filled(onPressed: apply, child: Text('Show 12 rooms'))], child: filters)
 /// ```
 class NeumorphicSheet extends StatelessWidget {
-  /// A sheet headed [title].
+  /// A sheet with [title] and [child].
   const NeumorphicSheet({
     super.key,
     required this.title,
@@ -235,19 +233,19 @@ class NeumorphicSheet extends StatelessWidget {
     this.style,
   });
 
-  /// The heading, also what a screen reader calls the panel.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// The body; it scrolls when taller than the panel.
+  /// The content. It scrolls when it is too long.
   final Widget child;
 
-  /// The actions at the panel's foot.
+  /// The buttons at the bottom.
   final List<Widget> actions;
 
-  /// The close action; null leaves it out.
+  /// Called by the close button; null shows no close button.
   final VoidCallback? onClose;
 
-  /// The panel's own style, before the sheet theme.
+  /// The style; it overrides [NeumorphicThemeData.sheetStyle].
   final NeumorphicStyle? style;
 
   @override
@@ -334,8 +332,10 @@ class NeumorphicSheet extends StatelessWidget {
   }
 }
 
-/// Opens a [NeumorphicSheet] from [builder] on the page's [edge], [width] wide (never wider than leaves 56 of the page
-/// showing). The builder gets the sheet's close; the future completes with the value it closes with.
+/// Opens a [NeumorphicSheet] at the [edge] of the page and completes with the value it is closed with. [builder] gets a
+/// function that closes it.
+///
+/// It is [width] wide, but always leaves 56 of the page visible.
 ///
 /// ```dart
 /// showNeumorphicSheet<void>(context, builder: (context, close) => NeumorphicSheet(title: Text('Filters'), onClose: close, child: filters))
@@ -364,14 +364,14 @@ Future<T?> showNeumorphicSheet<T>(
   );
 }
 
-/// A command palette: a search field over every command the app has, filtered as one types, grouped, with their
-/// shortcuts; arrows move the highlight, Enter runs it. [showNeumorphicCommand] opens one over the page.
+/// A search field with a list of all commands of the app, which gets shorter as the user types. The arrow keys move
+/// through the list, and Enter runs a command. [showNeumorphicCommand] opens one over the page.
 ///
 /// ```dart
 /// NeumorphicCommand(commands: [RawCommand(label: 'New booking', group: 'Bookings', onPressed: book)])
 /// ```
 class NeumorphicCommand extends StatelessWidget {
-  /// A palette of [commands].
+  /// A search in [commands].
   const NeumorphicCommand({
     super.key,
     this.style,
@@ -383,29 +383,28 @@ class NeumorphicCommand extends StatelessWidget {
     this.focusNode,
   }) : assert(maxHeight > 0);
 
-  /// The search field's keyboard focus; its own when null.
+  /// The focus node of the search field; null creates one.
   final FocusNode? focusNode;
 
-  /// Every command, in the order they list before a search.
+  /// The commands, in order.
   final List<RawCommand> commands;
 
-  /// Called with the command run, after its own `onRun`.
+  /// Called with the chosen command, after its own `onRun`.
   final ValueChanged<RawCommand>? onRun;
 
-  /// The field's placeholder; null: the localized Search.
+  /// Shown while the search field is empty; null says "Search" in the user's language.
   final String? hintText;
 
-  /// The tallest the result list grows before it scrolls.
+  /// The largest height of the list, before it scrolls.
   final double maxHeight;
 
-  /// Whether its field takes focus once built. Inline on a page it waits to be reached, so false by default.
+  /// Whether the search field takes the focus when it first appears.
   final bool autofocus;
 
-  /// The palette's own style, over the theme's [NeumorphicThemeData.commandStyle]: its rows take it over the menu
-  /// style, its most or fixed height is the list's, its text the group names' and the empty note's, its icon size and
-  /// text colour the search glyph's.
+  /// The style; it overrides [NeumorphicThemeData.commandStyle]. It is for the rows, but `maximumSize` and `fixedSize`
+  /// set the height of the list.
   ///
-  /// Doesn't use `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Doesn't use `sideColor`, `side`, `shape`, `borderRadius` and `corners`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -537,8 +536,7 @@ RawCommandPalette _palette({
   ),
 );
 
-/// Opens a [NeumorphicCommand] of [commands] on a raised panel over the page; Escape or a press outside closes it, and
-/// focus goes back.
+/// Opens a [NeumorphicCommand] with [commands] over the page. Escape or a press outside closes it.
 ///
 /// ```dart
 /// showNeumorphicCommand(context, commands: commands)
@@ -566,15 +564,13 @@ Future<void> showNeumorphicCommand(
   );
 }
 
-/// A desktop menu bar: titles in a row along a window's top, each opening its menu of commands, checks and submenus.
-/// Arrows move along the bar and through menus, Escape closes, and a letter jumps. A title whose menu is open, or which
-/// is held, is pressed in.
+/// A menu bar for a desktop app. The left and right arrow keys move between the menus, up and down inside of one.
 ///
 /// ```dart
 /// NeumorphicMenuBar(menus: [RawMenuEntry(label: 'File', children: [RawMenuEntry(label: 'New', onPressed: create)])])
 /// ```
 class NeumorphicMenuBar extends StatelessWidget {
-  /// A bar of [menus].
+  /// A menu bar with [menus].
   const NeumorphicMenuBar({
     super.key,
     this.style,
@@ -582,13 +578,13 @@ class NeumorphicMenuBar extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The bar's menus, each with its entries.
+  /// The menus, in order.
   final List<RawMenuEntry> menus;
 
-  /// What a screen reader calls the bar; null: the localized Menu.
+  /// The name for a screen reader; null uses a text in the user's language.
   final String? semanticLabel;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.menuBarStyle].
+  /// The style; it overrides [NeumorphicThemeData.menuBarStyle].
   ///
   /// Also uses `tapTargetSize`.
   final NeumorphicStyle? style;
@@ -767,17 +763,13 @@ Widget _menuRow(
   submenu: entry.isSubmenu,
 );
 
-/// A menu of commands over [child], where the user asks for one: a right click or a long press opens it at the pointer,
-/// Shift+F10 or the Menu key at the focused control inside, and a screen reader finds Show menu among the region's
-/// actions. Its rows are a menu bar's: commands with their keys, checks, submenus and engraved dividers; the pointer's
-/// row is the highlighted one, and a letter jumps. Escape or a tap outside closes it and the focus goes back; a command closes it,
-/// then runs. On the web the browser's own menu stays shut over [child].
+/// A menu for [child], opened at the pointer by a right click, a long press or the menu key.
 ///
 /// ```dart
 /// NeumorphicContextMenu(menuChildren: [RawMenuEntry(label: 'Rename', onPressed: rename)], child: const Text('Hall lamp'))
 /// ```
 class NeumorphicContextMenu extends StatelessWidget {
-  /// A menu of [menuChildren] over [child].
+  /// A menu with [menuChildren] for [child].
   const NeumorphicContextMenu({
     super.key,
     this.style,
@@ -790,32 +782,30 @@ class NeumorphicContextMenu extends StatelessWidget {
     this.onOpenChanged,
   });
 
-  /// The menu's rows: commands, checks, submenus and dividers. Empty: no menu.
+  /// The menu's items. When empty, no menu opens.
   final List<RawMenuEntry> menuChildren;
 
-  /// The region that opens it.
+  /// The widget the menu is for.
   final Widget child;
 
-  /// What a screen reader calls the menu; null: none.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader calls the region the menu opens over, for a
-  /// [child] of several parts each heard inside it; null: the words of the
-  /// parts in it. Not used with [mergeSemantics].
+  /// The name for a screen reader of a [child] that holds several things; null uses the text in it. Not used with
+  /// [mergeSemantics].
   final String? regionLabel;
 
-  /// Whether [child] and the menu's "Show menu" are heard as one node, the
-  /// child's words and actions with the menu's: for a child that is one
-  /// thing (a message, a file's tile). False by default.
+  /// Whether a screen reader gets [child] and its menu as one item. Set it for a child that is a single thing, such as
+  /// a message.
   final bool mergeSemantics;
 
-  /// Opens it at a point of [child] from outside (`open(position:)`) and closes it; null: it makes its own.
+  /// Opens the menu at a point of [child] with `open(position:)`, and closes it. Null creates one.
   final MenuController? controller;
 
-  /// Told when it opens (true) and when it has closed (false).
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// The menu's own style, over the theme's [NeumorphicThemeData.menuStyle]: its panel and its rows take it.
+  /// The style; it overrides [NeumorphicThemeData.menuStyle]. It is for the panel and its rows.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => RawContextMenu(
@@ -867,16 +857,14 @@ class NeumorphicContextMenu extends StatelessWidget {
   }
 }
 
-/// The place transient messages queue in, above the whole app: up to three snack bars stacked at the foot, the newest
-/// nearest, each with its time running out as a thin line of the pigment, held while pointed at or focused; F6 reaches
-/// them from anywhere. [NeumorphicHost] installs one, so an app on the look has it;
-/// [showNeumorphicSnackBar] queues into it from anywhere below.
+/// Shows snack bars over [child]: short messages at the bottom of the screen. Call `showNeumorphicSnackBar` to show
+/// one. A `NeumorphicHost` has a toaster already.
 ///
 /// ```dart
 /// NeumorphicToaster(child: child)
 /// ```
 class NeumorphicToaster extends StatelessWidget {
-  /// A toaster over [child].
+  /// Shows snack bars over [child].
   const NeumorphicToaster({
     super.key,
     this.style,
@@ -887,11 +875,11 @@ class NeumorphicToaster extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// How many show at once; the rest wait their turn.
+  /// How many are visible at once; the others wait.
   final int maxVisible;
 
-  /// The toasts' own style, over the theme's [NeumorphicThemeData.snackBarStyle], as a [NeumorphicSnackBar]'s; its most
-  /// or fixed width is the stack's.
+  /// The style; it overrides [NeumorphicThemeData.snackBarStyle]. `maximumSize` or `fixedSize` sets the width of all of
+  /// them.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

@@ -20,7 +20,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `T? value`: Currently committed paper size.
 - `ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `String? labelText`: Visible name of the selection field.
-- `String? hintText`: Text shown before an option has been selected.
+- `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 
@@ -28,15 +28,15 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `NeumorphicMenuItem<T>(value, …)`
 
-- `T value`: The value returned when this entry is selected.
-- `required Widget? label`: The text identifying this item or control.
-- `Widget? icon`: The glyph displayed with the content.
-- `Widget? note`: Supporting text displayed with the primary content.
-- `bool enabled = true`: Whether it can be used.
-- `bool selected = false`: Whether this item is selected.
-- `bool danger = false`: Whether this entry represents a destructive action: its text and glyph are in the danger colour, and one without a glyph has the warning mark.
+- `T value`: The value it stands for.
+- `required Widget? label`: The label.
+- `Widget? icon`: An icon before the label.
+- `Widget? note`: A second text below the label.
+- `bool enabled = true`: Whether it can be chosen.
+- `bool selected = false`: Whether it is marked as the chosen one.
+- `bool danger = false`: Whether it destroys something, such as deleting.
 
-`NeumorphicMenuItem<T>.divider(…)`: Creates a divider between two choices. Without `value`, `label`, `icon`, `note`, `enabled`, `selected`, `danger`.
+`NeumorphicMenuItem<T>.divider(…)`: A line between two options. Without `value`, `label`, `icon`, `note`, `enabled`, `selected`, `danger`.
 
 ## Choose a paper size
 

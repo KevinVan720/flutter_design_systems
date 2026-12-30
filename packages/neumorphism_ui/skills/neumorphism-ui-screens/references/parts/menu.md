@@ -12,7 +12,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## How it is made
 
-`showNeumorphicMenu<T>(context, …)` gives `Future<T?>`: Opens a menu beside a screen-coordinate anchor and returns the selected value.
+`showNeumorphicMenu<T>(context, …)` gives `Future<T?>`: Opens a menu beside `anchor`, in screen coordinates, and completes with the value of the chosen option, or with null if none is chosen.
 
 - `BuildContext context`
 - `required Rect anchor`: Global bounds of the button that opened the menu.
@@ -29,15 +29,15 @@ A menu is a list of commands or choices that opens from a button.
 
 `NeumorphicMenuItem<T>(value, …)`
 
-- `T value`: The value returned when this entry is selected.
-- `required Widget? label`: The text identifying this item or control.
-- `Widget? icon`: The glyph displayed with the content.
-- `Widget? note`: Supporting text displayed with the primary content.
-- `bool enabled = true`: Whether it can be used.
-- `bool selected = false`: Whether this item is selected.
-- `bool danger = false`: Whether this entry represents a destructive action: its text and glyph are in the danger colour, and one without a glyph has the warning mark.
+- `T value`: The value it stands for.
+- `required Widget? label`: The label.
+- `Widget? icon`: An icon before the label.
+- `Widget? note`: A second text below the label.
+- `bool enabled = true`: Whether it can be chosen.
+- `bool selected = false`: Whether it is marked as the chosen one.
+- `bool danger = false`: Whether it destroys something, such as deleting.
 
-`NeumorphicMenuItem<T>.divider(…)`: Creates a divider between two choices. Without `value`, `label`, `icon`, `note`, `enabled`, `selected`, `danger`.
+`NeumorphicMenuItem<T>.divider(…)`: A line between two options. Without `value`, `label`, `icon`, `note`, `enabled`, `selected`, `danger`.
 
 Used with it: [`NeumorphicButton`](button.md).
 

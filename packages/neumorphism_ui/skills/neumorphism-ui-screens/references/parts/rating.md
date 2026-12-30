@@ -15,10 +15,10 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 - `required String semanticLabel`: Names what the reader is rating.
 - `required double value`: Score currently shown by the marks.
-- `int count = 5`: How many stars make the scale.
+- `int count = 5`: How many stars there are.
 - `ValueChanged<int>? onChanged`: Receives the new score.
-- `bool enabled = true`: Whether a rating with `onChanged` takes a choice now.
-- `double size = 24`: Each star's size; a `style`'s size takes its place.
+- `bool enabled = true`: Whether it can be changed, with `onChanged`.
+- `double size = 24`: The width and height of a star, unless the style sets a size.
 
 ## Rate a guide
 

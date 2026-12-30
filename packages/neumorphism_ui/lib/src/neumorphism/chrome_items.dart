@@ -2,27 +2,26 @@
 // chrome draws them; they stand in a file of their own so a copied chrome.dart and the host share one type.
 import 'package:flutter/widgets.dart';
 
-/// The name and optional mark displayed by application chrome.
+/// The app's name and logo in its navigation.
 class NeumorphicBrand {
-  /// Creates a [NeumorphicBrand].
+  /// The app's [name].
   const NeumorphicBrand({this.name, this.mark});
 
-  /// An app-supplied brand mark; null uses the material's dimple motif.
+  /// The logo; null shows a small round mark.
   final Widget? mark;
 
-  /// The app's name beside the mark; null shows the mark alone.
+  /// The app's name; null shows only the [mark].
   final Widget? name;
 }
 
-/// A destination of a [NeumorphicAppShell]: its name and its icon, any widget (an `Icon`), drawn at the destination's size
-/// and text colour.
+/// A destination in the navigation of a [NeumorphicAppShell].
 ///
 /// ```dart
 /// NeumorphicDestination(label: Text('Books'), icon: Icon(NeumorphicGlyphs.house))
 /// ```
 @immutable
 class NeumorphicDestination {
-  /// A destination named [label], showing [icon].
+  /// A destination with [icon] and [label].
   const NeumorphicDestination({
     required this.label,
     required this.icon,
@@ -30,22 +29,22 @@ class NeumorphicDestination {
     this.enabled = true,
   });
 
-  /// Its name, and what a screen reader calls it.
+  /// Its name.
   final Widget label;
 
-  /// Its icon.
+  /// The icon.
   final Widget icon;
 
-  /// Its icon while it is the destination shown; null: [icon].
+  /// The icon while its page shows; null uses [icon].
   final Widget? selectedIcon;
 
-  /// Whether it can be chosen; one out of use is skipped by the arrows.
+  /// Whether it can be used.
   final bool enabled;
 }
 
-/// A navigation destination shared by the bar and drawer.
+/// A destination in a navigation bar or a sidebar.
 class NeumorphicNavItem {
-  /// Creates a [NeumorphicNavItem].
+  /// A destination with [label] and [icon].
   const NeumorphicNavItem({
     required this.label,
     required this.icon,
@@ -57,27 +56,28 @@ class NeumorphicNavItem {
     this.key,
   });
 
-  /// `label` on the sidebar and in the tab bar; [short] if the tab needs less.
+  /// The label. If it is too long for the bar, use [short] too.
   final Widget label;
 
-  /// An abbreviated label for compact navigation.
+  /// A shorter label for the bar at the bottom.
   final Widget? short;
 
-  /// The glyph displayed with the content.
+  /// The icon.
   final Widget icon;
 
-  /// A plain figure at the end of the sidebar's row.
+  /// A number at the end of its row in the sidebar; null shows none.
   final Widget? count;
 
-  /// Something waiting on you: a figure on the accent, on the sidebar's row and over the tab's glyph.
+  /// What waits for the user, such as a number, on the accent colour. It shows in the sidebar and on the icon in the
+  /// bar.
   final Widget? badge;
 
-  /// Spoken description of a badge, such as "3 new".
+  /// What a screen reader reads for the [badge], such as "3 new".
   final String? badgeLabel;
 
-  /// Called when the item is activated.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// A key for the item's hit target, to find it in a test.
+  /// A key for the button itself, to find it in a test.
   final Key? key;
 }

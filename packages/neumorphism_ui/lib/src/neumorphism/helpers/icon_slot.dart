@@ -4,8 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// [icon] (an `Icon`, or any widget that reads the [IconTheme]) drawn at [size] in [color]; an empty square of
-/// [size] when there is none, as `Icon(null)` is.
+/// The [icon] in [size] and [color]; without one, an empty square of that size.
 Widget neumorphicIconSlot(Widget? icon, {double? size, Color? color}) {
   if (icon == null) return SizedBox.square(dimension: size);
   return IconTheme.merge(
@@ -14,8 +13,8 @@ Widget neumorphicIconSlot(Widget? icon, {double? size, Color? color}) {
   );
 }
 
-/// The theme's glyph for [role] ([NeumorphicThemeData.glyphs]: an app's own set swaps every part's system glyphs), at
-/// [size] in [color] when given, else the surrounding [IconTheme]'s. A directional role mirrors right to left.
+/// The theme's icon for [role], in [size] and [color], or in those of the [IconTheme]. An icon that shows a direction
+/// is mirrored in a right-to-left language.
 Widget neumorphicGlyph(
   BuildContext context,
   RawGlyph role, {

@@ -15,11 +15,11 @@ A link is text that takes people somewhere else.
 - `required Widget child`: The widget shown on the control.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `VoidCallback? onPressed`: Opens the guide or returns to the library.
-- `FocusNode? focusNode`: The link's keyboard focus.
-- `AlignmentGeometry alignment = AlignmentDirectional.centerStart`: Placement of a hugging surface inside a wider slot.
-- `bool busy = false`: Whether an operation is in progress and activation is blocked.
-- `bool showBusy = true`: Whether the busy state displays its progress indicator.
-- `Widget? leading`: Optional content before the main text.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `AlignmentGeometry alignment = AlignmentDirectional.centerStart`: Where the link is in a wider space.
+- `bool busy = false`: Whether the action is going on.
+- `bool showBusy = true`: Whether a loading mark shows while it is `busy`.
+- `Widget? leading`: A widget before the text, such as an icon.
 
 Used with it: [`NeumorphicPageRoute`](page.md).
 

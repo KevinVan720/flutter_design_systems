@@ -13,31 +13,22 @@ import 'knobs.dart' show NeumorphicDensity;
 import 'localizations.dart';
 import 'theme.dart';
 
-/// A Neumorphism app, as `CupertinoApp` is Cupertino's: a [WidgetsApp] with
-/// Neumorphism mounted over its navigator, so an app depends on Neumorphism
-/// alone.
+/// An app in Neumorphism, as `CupertinoApp` is one in Cupertino. It uses
+/// [theme] or [darkTheme], as [brightness] or the platform says, and brings the
+/// background, the toasts, Neumorphism's page transitions and scrolling, and
+/// the texts of its components in the app's [locale].
 ///
-/// It mounts a [NeumorphicHost] (the theme in light and dark mode, the wall,
-/// the toasts) above the app's navigator or router, and with it the look's
-/// scroll bar ([NeumorphicScrollBehavior]) and its body style for text that
-/// sets none. A page the navigator pushes for
-/// [routes], [onGenerateRoute] or [Navigator.push] changes with the look's
-/// page change ([NeumorphicPageRoute]), with iOS's swipe back, and a [Hero]
-/// flies between pages. ui_core's text and Neumorphism's own come in the
-/// language in force ([RawWidgetsLocalizations], [NeumorphicLocalizations]),
-/// with Flutter's widgets words in ui_core's languages. An app with Material
-/// or Cupertino widgets of its own gives their words itself.
+/// [NeumorphicApp.router] is for an app with a router, such as go_router; its
+/// pages get Neumorphism's transitions with [NeumorphicPage].
 ///
-/// [NeumorphicApp.router] takes a [Router]'s config (a go_router) for the
-/// navigator. An app on `MaterialApp`, `CupertinoApp` or `WidgetsApp`
-/// mounts Neumorphism in its `builder:` with a [NeumorphicHost] instead.
+/// If you use Material or Cupertino widgets inside it, add their localizations
+/// to [localizationsDelegates].
 ///
 /// ```dart
 /// const NeumorphicApp(title: 'Shelf', home: BooksPage())
 /// ```
 class NeumorphicApp extends StatefulWidget {
-  /// An app whose pages a [Navigator] holds: [home], [routes] and the
-  /// route factories.
+  /// An app that opens with [home], or with [initialRoute] from [routes].
   const NeumorphicApp({
     super.key,
     this.navigatorKey,
@@ -76,8 +67,8 @@ class NeumorphicApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app whose pages a [Router] holds: [routerConfig] (a go_router), or
-  /// [routerDelegate] with its parser and provider.
+  /// An app whose pages come from a [Router], with a [routerConfig] or a
+  /// [routerDelegate].
   const NeumorphicApp.router({
     super.key,
     this.routeInformationProvider,
@@ -120,125 +111,119 @@ class NeumorphicApp extends StatefulWidget {
        onUnknownRoute = null,
        navigatorObservers = null;
 
-  /// The key of the app's navigator, to push from outside the tree.
+  /// The key of the app's navigator, to open pages from outside the widget
+  /// tree.
   final GlobalKey<NavigatorState>? navigatorKey;
 
-  /// The app's first page, at `/`.
+  /// The first page.
   final Widget? home;
 
-  /// The app's named pages, each pushed with the look's page change.
+  /// The named pages. Each opens with Neumorphism's page transition.
   final Map<String, WidgetBuilder>? routes;
 
-  /// The first route the navigator shows.
+  /// The name of the first route.
   final String? initialRoute;
 
-  /// Builds a route [routes] does not name.
+  /// Builds a route that [routes] doesn't name.
   final RouteFactory? onGenerateRoute;
 
-  /// Builds the first routes from [initialRoute].
+  /// The first routes, as in [WidgetsApp.onGenerateInitialRoutes].
   final InitialRouteListFactory? onGenerateInitialRoutes;
 
-  /// Builds the route for a name nothing else built.
+  /// Builds the route for a name that nothing else builds.
   final RouteFactory? onUnknownRoute;
 
-  /// Observers of the app's navigator.
+  /// The observers of the app's navigator.
   final List<NavigatorObserver>? navigatorObservers;
 
-  /// Where the router reads the route from (the browser's address).
+  /// Where the router gets the route from, such as the address in a browser.
   final RouteInformationProvider? routeInformationProvider;
 
-  /// Turns route information into the app's state.
+  /// Reads the route for the router.
   final RouteInformationParser<Object>? routeInformationParser;
 
-  /// Builds the app's navigator from its state.
+  /// Builds the pages of a router.
   final RouterDelegate<Object>? routerDelegate;
 
-  /// Hands the system back button to the router.
+  /// Gives the system's back button to the router.
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// The router's four parts in one (a go_router's).
+  /// Everything for a router in one, such as that of go_router.
   final RouterConfig<Object>? routerConfig;
 
-  /// What stands between Neumorphism and the app's navigator or router (a
-  /// provider, a banner): it is built under the theme, so it reads the look.
+  /// Builds what goes between Neumorphism and the pages, such as a provider or
+  /// a banner. The theme can be read there.
   final TransitionBuilder? builder;
 
-  /// The app's one-line name for the task switcher; [onGenerateTitle] gives
-  /// it in the reader's language.
+  /// The app's name for the platform, such as in the app switcher. For a name
+  /// in the user's language, use [onGenerateTitle].
   final String? title;
 
-  /// The title in the language in force, built under the localizations.
+  /// Builds the [title] in the user's language.
   final GenerateAppTitle? onGenerateTitle;
 
-  /// What happens when a navigator under the app says whether it can pop,
-  /// as `WidgetsApp.onNavigationNotification`.
+  /// Called when a navigator inside the app says whether it can go back.
   final NotificationListenerCallback<NavigationNotification>?
   onNavigationNotification;
 
-  /// The app's colour in the task switcher; null is the light theme's accent.
+  /// The app's colour in the platform's app switcher; null uses the accent
+  /// colour of [theme].
   final Color? color;
 
-  /// The theme in light mode; null is Neumorphism's own,
-  /// [NeumorphicThemeData.porcelain] (an app's own colours:
-  /// [NeumorphicThemeData.from]).
+  /// The theme in light mode; null uses [NeumorphicThemeData.light].
   final NeumorphicThemeData? theme;
 
-  /// The theme in dark mode; null is Porcelain in dark mode.
+  /// The theme in dark mode; null uses [NeumorphicThemeData.dark].
   final NeumorphicThemeData? darkTheme;
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// How tight the controls stand, in light and dark mode; null keeps the
-  /// theme's own (the platform's: compact with a pointer, standard on touch).
+  /// How much space the controls take, in light and dark mode; null uses the
+  /// themes'.
   final NeumorphicDensity? density;
 
-  /// The corners and the depth, in light and dark mode; null keeps the theme's
-  /// own. Drawn as given ([NeumorphicThemeData.shapeRanges] names the look's
-  /// own ranges).
+  /// The corners, and how far surfaces are raised, in light and dark mode; null
+  /// uses the themes'.
   final RawShapeScheme? shapeScheme;
 
-  /// The language the app is in; null follows the device, as resolved
-  /// against [supportedLocales].
+  /// The app's language; null follows the device.
   final Locale? locale;
 
-  /// The app's own text and the languages it adds. ui_core's text and
-  /// Neumorphism's come after them, so the app's own translations win.
+  /// Your own localizations. They come before those of ui_core and Neumorphism.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
-  /// Picks the language from the device's list, as
-  /// `WidgetsApp.localeListResolutionCallback`.
+  /// Picks the language from the languages of the device.
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
-  /// Picks the language from the device's first, as
-  /// `WidgetsApp.localeResolutionCallback`.
+  /// Picks the language from the first language of the device.
+  /// [localeListResolutionCallback] comes first.
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The languages the app is in, the first the fallback
-  /// (`RawWidgetsLocalizations.supportedLocales` for every language ui_core
-  /// speaks).
+  /// The languages of the app. For all languages of ui_core, use
+  /// `RawWidgetsLocalizations.supportedLocales`.
   final Iterable<Locale> supportedLocales;
 
-  /// Shows Flutter's performance overlay.
+  /// Whether Flutter's performance overlay shows.
   final bool showPerformanceOverlay;
 
-  /// Shows what a screen reader reads, over the app.
+  /// Whether to show what a screen reader reads, over the app.
   final bool showSemanticsDebugger;
 
-  /// Shows the DEBUG banner in a debug build.
+  /// Whether the debug banner shows in a debug build.
   final bool debugShowCheckedModeBanner;
 
-  /// The app's key presses over the defaults, as `WidgetsApp.shortcuts`.
+  /// The app's keyboard shortcuts, in place of Flutter's.
   final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// The app's actions over the defaults, as `WidgetsApp.actions`.
+  /// The app's actions for shortcuts, in place of Flutter's.
   final Map<Type, Action<Intent>>? actions;
 
-  /// The id of the app's restoration scope; null restores nothing.
+  /// The name under which the app's state is saved and restored; null saves
+  /// nothing.
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll and show their bars; null is the
-  /// look's ([NeumorphicScrollBehavior]).
+  /// How the app's scroll views scroll; null uses [NeumorphicScrollBehavior].
   final ScrollBehavior? scrollBehavior;
 
   @override
@@ -560,17 +545,15 @@ class _NeumorphicAppState extends State<NeumorphicApp> {
   }
 }
 
-/// A page pushed with the look's page change, as `MaterialPageRoute` is
-/// Material's: the look's change (the page rises from the wall, with iOS's
-/// swipe back from the leading edge) whatever theme stands above, for
-/// [Navigator.push] in an app on [NeumorphicApp], which builds its named
-/// routes with it too. Under Reduce Motion the page changes still.
+/// A route that opens a page with Neumorphism's transition. On iOS a swipe from
+/// the edge goes back. [NeumorphicApp] uses it for its routes; for a router,
+/// use [NeumorphicPage].
 ///
 /// ```dart
 /// Navigator.of(context).push(NeumorphicPageRoute<void>(builder: (context) => const BooksPage()))
 /// ```
 class NeumorphicPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
-  /// A route showing what [builder] builds.
+  /// A route to the page that [builder] builds.
   NeumorphicPageRoute({
     required this.builder,
     super.settings,
@@ -587,7 +570,7 @@ class NeumorphicPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   @override
   final bool maintainState;
 
-  /// The page, without its transition.
+  /// The page without its transition.
   @protected
   Widget buildContent(BuildContext context) => builder(context);
 
@@ -669,13 +652,11 @@ class NeumorphicPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   String get debugLabel => '${super.debugLabel}(${settings.name})';
 }
 
-/// How a scroll view scrolls under [NeumorphicApp] and shows its bar: with a
-/// pointer (a desktop, the web opened on one) a thin bar in the look's quiet
-/// mark, rounded as the look's thumbs are; on touch, the platform's own
-/// scrolling with no bar, as Flutter's default. A `NeumorphicScrollArea`
-/// draws its own bar and hides this one, so a view shows one bar.
+/// How scroll views behave in Neumorphism; [NeumorphicApp] uses it. On a
+/// desktop they have a thin scroll bar; on a phone they are as the platform's.
+/// A `NeumorphicScrollArea` has a scroll bar of its own.
 class NeumorphicScrollBehavior extends ScrollBehavior {
-  /// The look's scroll behaviour.
+  /// Neumorphism's scroll behaviour.
   const NeumorphicScrollBehavior();
 
   @override

@@ -18,11 +18,11 @@ An icon button is a button with a symbol in place of words.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `required String semanticLabel`: Accessible name for the icon-only action.
 - `VoidCallback? onPressed`: Adds one day to the current loan period.
-- `double size = 44`: The surface diameter in logical pixels; the hit target may be larger.
-- `double? iconSize`: The glyph size in logical pixels; null uses the component default.
-- `Widget? badge`: Optional short text displayed over the icon.
-- `String? badgeLabel`: Spoken value for the decorative badge.
-- `bool selected = false`: Whether this item is selected.
+- `double size = 44`: The width and height.
+- `double? iconSize`: The size of the icon; null uses one that fits `size`.
+- `Widget? badge`: A small number or text at its corner, on the accent colour.
+- `String? badgeLabel`: What a screen reader reads for the `badge`, such as "3 new".
+- `bool selected = false`: Whether it is on.
 
 ## Add a day
 

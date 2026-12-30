@@ -5,9 +5,9 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import 'error_mark.dart';
 
-/// [child], usually a [Text], as an error message: every field, select and picker writes its failure with this.
+/// An error text, usually a [Text], as below a field.
 class NeumorphicErrorLine extends StatelessWidget {
-  /// An error line reading [child]; [live] announces it when it appears.
+  /// An error text that shows [child].
   const NeumorphicErrorLine({
     super.key,
     required this.child,
@@ -15,14 +15,13 @@ class NeumorphicErrorLine extends StatelessWidget {
     this.mark = true,
   });
 
-  /// The message.
+  /// The text.
   final Widget child;
 
-  /// Whether a screen reader announces the line when it appears.
+  /// Whether a screen reader reads it when it appears.
   final bool live;
 
-  /// Whether the line carries the error mark: false under a field that already carries it at its end, so the mark
-  /// shows once.
+  /// Whether it has an error mark. Set it to false below a field that has one already.
   final bool mark;
 
   @override

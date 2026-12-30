@@ -1,15 +1,12 @@
-/// The theme of a route that stands over the page. Not exported.
+/// The theme of dialogs, sheets and menus. Not exported.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// Dresses a route opened from [context]: in the app's theme as it is at every
-/// moment, or in the theme that stands between the app and [context].
-///
-/// A copy of the theme, read as the route opens, leaves a dialog light in an app
-/// that turns dark under it.
+/// Gives what opens from [context] the theme round [context], or the app's. It follows later changes, such as when the
+/// app turns dark while a dialog is open.
 Widget Function(Widget child) neumorphicRouteTheme(
   BuildContext context, {
   bool rootNavigator = true,
@@ -19,13 +16,12 @@ Widget Function(Widget child) neumorphicRouteTheme(
   return (child) => themes.wrap(NeumorphicRouteDefaults(child: child));
 }
 
-/// The look's own text and icons round [child]. The page's come with its themes,
-/// in the colours of the moment the route opened. Not exported.
+/// The text and icon styles of a dialog, a sheet or a menu. Not exported.
 class NeumorphicRouteDefaults extends StatelessWidget {
-  /// [child] in the text and the icons of the theme round it.
+  /// The [child] in the text and icon styles of the theme.
   const NeumorphicRouteDefaults({super.key, required this.child});
 
-  /// What stands on the route.
+  /// The content.
   final Widget child;
 
   @override

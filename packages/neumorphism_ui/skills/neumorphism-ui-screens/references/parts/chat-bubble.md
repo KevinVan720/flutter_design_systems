@@ -21,7 +21,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - `DateTime? time`: When it was sent, under the last of a run.
 - `RawChatStatus? status`: What became of yours (RawChatStatus): sending, sent, delivered, read or failed.
 - `VoidCallback? onRetry`: Adds Try again to a message that was not sent.
-- `bool? alwaysUse24HourFormat`: Whether the time prints on a 24-hour clock; null follows the platform.
+- `bool? alwaysUse24HourFormat`: Whether the time is shown on a 24-hour clock; null follows the platform.
 
 Used with it: [`NeumorphicButton`](button.md), [`NeumorphicIconButton`](icon-button.md).
 

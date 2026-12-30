@@ -23,13 +23,13 @@ import 'helpers/moulded.dart';
 import 'styled.dart';
 import 'helpers/icon_slot.dart';
 
-/// The engraved separator used by lists, with optional space on either side.
+/// A line between rows or sections.
 ///
 /// ```dart
 /// NeumorphicDivider(space: 24)
 /// ```
 class NeumorphicDivider extends StatelessWidget {
-  /// Creates a [NeumorphicDivider].
+  /// A line with [space] for its height.
   const NeumorphicDivider({
     super.key,
     this.style,
@@ -40,18 +40,16 @@ class NeumorphicDivider extends StatelessWidget {
        assert(indent >= 0),
        assert(endIndent >= 0);
 
-  /// The total vertical space occupied by the divider.
+  /// The height of the line with the space round it.
   final double space;
 
-  /// The logical start inset of the line.
+  /// The space before the line.
   final double indent;
 
-  /// The logical end inset of the line.
+  /// The space after the line.
   final double endIndent;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.dividerStyle].
-  ///
-  /// Reads only `side` and `padding`.
+  /// The style; it overrides [NeumorphicThemeData.dividerStyle]. Uses only `side` and `padding`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -89,13 +87,13 @@ class NeumorphicDivider extends StatelessWidget {
   }
 }
 
-/// Related rows on one slab, with a heading and an optional explanation below.
+/// Rows on a card, such as in settings, with a title and a text below the rows.
 ///
 /// ```dart
 /// NeumorphicListSection(label: Text('Account'), children: [NeumorphicListTile(title: Text('Profile'), onPressed: open)])
 /// ```
 class NeumorphicListSection extends StatelessWidget {
-  /// Creates a [NeumorphicListSection].
+  /// A card with [children].
   const NeumorphicListSection({
     super.key,
     this.style,
@@ -104,16 +102,16 @@ class NeumorphicListSection extends StatelessWidget {
     required this.children,
   });
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle].
   final NeumorphicStyle? style;
 
-  /// The text identifying this item or control.
+  /// The title.
   final Widget? label;
 
-  /// Optional text beneath the grouped rows.
+  /// The text below the rows.
   final Widget? footer;
 
-  /// The content widgets, in reading order.
+  /// The rows.
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => Semantics(
@@ -165,15 +163,14 @@ class NeumorphicListSection extends StatelessWidget {
   }
 }
 
-/// A heading that opens in place. The child keeps its state while it is hidden. A screen reader hears the heading
-/// expanded or collapsed and the open content as a region named by it; in a [NeumorphicAccordion] its [value] makes it
-/// one of the accordion's sections. Built on ui_core's RawDisclosure.
+/// A section that opens and closes with a press on its title. In a [NeumorphicAccordion] it is one of its sections,
+/// named by its [value].
 ///
 /// ```dart
 /// NeumorphicDisclosure(title: Text('What is included?'), child: Text(details))
 /// ```
 class NeumorphicDisclosure extends StatefulWidget {
-  /// Creates a [NeumorphicDisclosure].
+  /// A section with [title] and [child].
   const NeumorphicDisclosure({
     super.key,
     this.style,
@@ -191,37 +188,35 @@ class NeumorphicDisclosure extends StatefulWidget {
     this.headingLevel,
   });
 
-  /// Which section of a [NeumorphicAccordion] it is: the accordion keeps its open state by this value. Null: it keeps
-  /// its own, and still joins the accordion's arrow keys.
+  /// What stands for it in a [NeumorphicAccordion]. If null, it keeps by itself whether it is open.
   final Object? value;
 
-  /// The heading's level (1 to 6), as the page's outline places it; a [NeumorphicAccordion]'s sections take the
-  /// accordion's. Given, or in an accordion, a screen reader hears the title as a heading too.
+  /// The level of the title as a heading, from 1 to 6, for a screen reader. Null uses that of the
+  /// [NeumorphicAccordion]; without one the title isn't a heading.
   final int? headingLevel;
 
-  /// The primary heading.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// Supporting text displayed with the primary content.
+  /// A second text below the title.
   final Widget? subtitle;
 
-  /// The content placed inside this component.
+  /// The content shown while it is open.
   final Widget child;
 
-  /// The initial open state when expanded is not controlled.
+  /// Whether it is open at first, if you don't give [expanded].
   final bool initiallyExpanded;
 
-  /// The controlled open state, or null to keep local state.
+  /// Whether it is open, if you keep the state yourself; null lets it keep its own.
   final bool? expanded;
 
-  /// Reports when the user requests a different open state.
+  /// Called when it opens or closes.
   final ValueChanged<bool>? onExpansionChanged;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// No rule above, whatever its list says. False (the default) asks the list ([NeumorphicListPosition]):
-  /// [NeumorphicList] and [NeumorphicRailSet] tell their first row.
+  /// Whether it has no line above it. In a [NeumorphicList] or a [NeumorphicRailSet], the first row knows it by itself.
   final bool isFirst;
 
   /// The focus node; null creates one.
@@ -230,9 +225,9 @@ class NeumorphicDisclosure extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.disclosureStyle].
+  /// The style; it overrides [NeumorphicThemeData.disclosureStyle].
   ///
-  /// Doesn't use `edge`. Also uses `overlay` and `tapTargetSize`.
+  /// Doesn't use `sideColor`. Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   State<NeumorphicDisclosure> createState() => _NeumorphicDisclosureState();
@@ -437,14 +432,10 @@ class _NeumorphicDisclosureState extends State<NeumorphicDisclosure> {
   }
 }
 
-/// Sections one under another, a rule between them, as a [NeumorphicList]'s rows: a settings page's groups, a help
-/// page's questions. Several may be open at once ([multiple], the default) or one ([multiple] false), the open one
-/// closing on its own press unless [collapsible] is false.
+/// Sections that open and close, several at once or, if [multiple] is false, one at a time.
 ///
-/// Give each [NeumorphicDisclosure] a `value`: the accordion keeps which are open, from [initiallyExpanded], or the page
-/// does with [expanded] and [onExpansionChanged]. Each heading is a tab stop; with one focused, Up and Down move to the
-/// previous and next heading, Home and End to the first and last, wrapping at the ends. A screen reader hears each as a
-/// heading (at [headingLevel]), expanded or collapsed. Built on ui_core's RawAccordion.
+/// Give each [NeumorphicDisclosure] a `value`. The accordion keeps which ones are open, unless you set [expanded]. The
+/// up and down arrow keys, Home and End move between the titles.
 ///
 /// ```dart
 /// NeumorphicAccordion<String>(multiple: false, children: const [NeumorphicDisclosure(value: 'shipping', title: Text('Shipping'), child: Text('Three days.')), NeumorphicDisclosure(value: 'returns', title: Text('Returns'), child: Text('Thirty days.'))])
@@ -462,25 +453,25 @@ class NeumorphicAccordion<T> extends StatelessWidget {
     this.headingLevel,
   });
 
-  /// The sections, top to bottom.
+  /// The sections, in order.
   final List<Widget> children;
 
-  /// The values of the open sections, when the page holds them; null keeps them here, from [initiallyExpanded].
+  /// The values of the open sections. If null, the accordion keeps them itself.
   final Set<T>? expanded;
 
-  /// The sections open on first build, when the page does not hold them.
+  /// The values of the sections that are open at first, if [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Told the open sections' values as a person opens or closes one.
+  /// Called with the values of the open sections when one opens or closes.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether several sections may be open at once. Defaults to true.
+  /// Whether several sections can be open at once.
   final bool multiple;
 
-  /// Whether the open section of a one-open accordion ([multiple] false) closes on its own press. Defaults to true.
+  /// Whether the open section can be closed when [multiple] is false.
   final bool collapsible;
 
-  /// The sections' level as headings, 1 to 6; a disclosure's own `headingLevel` wins.
+  /// The level of the titles as headings, from 1 to 6. A section's own `headingLevel` comes first.
   final int? headingLevel;
 
   @override
@@ -543,7 +534,7 @@ class _NeumorphicAccordionScope extends InheritedWidget {
       headingLevel != old.headingLevel;
 }
 
-/// A cut along a box's foot alone: above it and to its sides, what is painted shows.
+/// A clip that cuts only the bottom of a box.
 class _FootCut extends CustomClipper<Rect> {
   const _FootCut();
 
@@ -555,30 +546,30 @@ class _FootCut extends CustomClipper<Rect> {
   bool shouldReclip(_FootCut oldClipper) => false;
 }
 
-/// One column, whose flex controls its share of the table's width.
+/// A column of a [NeumorphicTable].
 @immutable
 class NeumorphicTableColumn {
-  /// Creates a [NeumorphicTableColumn].
+  /// A column with [label].
   const NeumorphicTableColumn({
     required this.label,
     this.numeric = false,
     this.flex = 1,
   }) : assert(flex > 0);
 
-  /// The text identifying this item or control.
+  /// The label above the column.
   final Widget label;
 
-  /// Whether to align the column as numeric data.
+  /// Whether it holds numbers, which are then at the end of the column.
   final bool numeric;
 
-  /// The relative width of the column in the wide layout.
+  /// Its share of the width.
   final int flex;
 }
 
-/// Cells in column order. Short rows leave empty cells; a row can open a record.
+/// A row of a [NeumorphicTable], with a cell for each column.
 @immutable
 class NeumorphicTableRow {
-  /// Creates a [NeumorphicTableRow].
+  /// A row of [cells].
   const NeumorphicTableRow(
     this.cells, {
     this.onPressed,
@@ -587,29 +578,29 @@ class NeumorphicTableRow {
     this.semanticLabel,
   });
 
-  /// Cell content in column order; each entry is text or a widget.
+  /// The content of each cell: a widget, or anything else as text.
   final List<Object> cells;
 
-  /// Called when the item is activated.
+  /// Called when it is pressed; null for a row that can't be pressed.
   final VoidCallback? onPressed;
 
-  /// Whether this item is selected.
+  /// Whether it is selected.
   final bool selected;
 
-  /// The identity of this item when building its widget.
+  /// The key of the row.
   final Key? key;
 
-  /// An optional accessible name for the whole row.
+  /// What a screen reader reads for the row; null reads its cells.
   final String? semanticLabel;
 }
 
-/// Records in columns, becoming labelled cards when width or text size needs it.
+/// A simple table. For one whose rows can be sorted and selected, use [NeumorphicDataTable].
 ///
 /// ```dart
 /// NeumorphicTable(columns: const [NeumorphicTableColumn(label: Text('Item')), NeumorphicTableColumn(label: Text('Paid'), numeric: true)], rows: const [NeumorphicTableRow(['Dinner', '84.00'])])
 /// ```
 class NeumorphicTable extends StatelessWidget {
-  /// Creates a [NeumorphicTable].
+  /// A table with [columns] and [rows].
   const NeumorphicTable({
     super.key,
     this.style,
@@ -619,21 +610,21 @@ class NeumorphicTable extends StatelessWidget {
     this.stackBelow = 520,
   });
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle].
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The column descriptions, in display order.
+  /// The columns, in order.
   final List<NeumorphicTableColumn> columns;
 
-  /// The table records, in display order.
+  /// The rows, in order.
   final List<NeumorphicTableRow> rows;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The width below which rows become labelled vertical records.
+  /// The width below which each row becomes a card, with the label of the column beside each value.
   final double stackBelow;
 
   Widget _cell(BuildContext context, Object? cell, int index) {
@@ -656,7 +647,7 @@ class NeumorphicTable extends StatelessWidget {
     );
   }
 
-  /// A value in a labelled card: its own width, at the end of its line.
+  /// A value in such a card, at the end of its line.
   Widget _stackedValue(BuildContext context, Object? cell, int index) {
     final t = NeumorphicTheme.of(context);
     return DefaultTextStyle.merge(
@@ -669,12 +660,12 @@ class NeumorphicTable extends StatelessWidget {
     );
   }
 
-  /// [cell]'s words after the name of its column.
+  /// The text of [cell] after the label of its column.
   String _under(int index, Object cell) =>
       '${neumorphicStringOf(columns[index].label) ?? ''}: $cell';
 
-  /// A pressed [row] in one line, where all of its cells are words. Null: its
-  /// cells are heard one after the other, a button in one by itself.
+  /// What a screen reader reads for a [row] that can be pressed; null if a cell isn't a text. It then reads one cell
+  /// after the other.
   String? _spoken(NeumorphicTableRow row) {
     if (row.semanticLabel case final label?) return label;
     final cells = row.cells.take(columns.length);
@@ -683,8 +674,7 @@ class NeumorphicTable extends StatelessWidget {
         : [for (final (i, cell) in cells.indexed) _under(i, cell)].join(', ');
   }
 
-  /// A cell of a row without a line of its own, under its column's name: in a
-  /// wide table that stands far over it.
+  /// A cell that a screen reader reads by itself, with the label of its column.
   Widget _heard(NeumorphicTableRow row, int index, Widget child) {
     if (row.onPressed == null || _spoken(row) != null) return child;
     final cell = index < row.cells.length ? row.cells[index] : null;

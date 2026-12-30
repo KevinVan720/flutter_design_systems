@@ -13,12 +13,12 @@ An inline calendar keeps a month on the page, where people choose a day.
 `NeumorphicCalendar(…)`
 
 - `RawCalendarController? controller`: Owns the date limits, visible month and selected day.
-- `DateTime? firstDate`: The earliest day it offers, without a `controller`.
-- `DateTime? lastDate`: The latest day it offers, without a `controller`.
-- `DateTime? initialDate`: The day chosen when it first shows, without a `controller`; later changes are not read.
+- `DateTime? firstDate`: The first day that can be chosen, without a `controller`.
+- `DateTime? lastDate`: The last day that can be chosen, without a `controller`.
+- `DateTime? initialDate`: The day that is chosen at first, without a `controller`.
 - `int months = 1`: How many months show side by side.
-- `ValueChanged<DateTime>? onChanged`: Called with the day just chosen; the `controller` holds the whole choice.
-- `int? firstWeekday`: The week's first day, a `DateTime` weekday; the locale's when null.
+- `ValueChanged<DateTime>? onChanged`: Called with the day that the user chose.
+- `int? firstWeekday`: The first day of the week, such as `DateTime.monday`; null follows the language.
 
 ## Choose a day on the calendar
 

@@ -15,14 +15,14 @@ A meter shows how much of a limited amount is in use.
 
 - `required Widget label`: Names the measured quantity.
 - `required double value`: Current number of occupants.
-- `double min = 0`: The range's ends.
+- `double min = 0`: The value of an empty bar and that of a full one.
 - `double max = 1`: The maximum value.
-- `double? low`: Below this the reading is low; null: no low end.
+- `double? low`: Values below this are low; null if none is.
 - `double? high`: Sets the threshold for a high reading.
-- `double? optimum`: Where the reading is best; null: between `low` and `high`.
+- `double? optimum`: The best value, which decides which of the ranges is good; null is halfway between `low` and `high`.
 - `Widget? valueLabel`: Supplies the text used to describe the amount.
 
-`NeumorphicMeter.parts(…)`: A meter of several `parts`, laid one after the other in the groove, each in a tone of the pigment, and under it a line for each with its name and its value. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`.
+`NeumorphicMeter.parts(…)`: A meter with several `parts` of a whole, each in its own colour, with a row below for the name and the value of each. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`.
 
 Used with it: [`NeumorphicButton`](button.md).
 

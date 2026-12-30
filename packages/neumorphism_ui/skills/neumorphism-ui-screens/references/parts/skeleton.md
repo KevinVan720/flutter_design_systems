@@ -17,9 +17,9 @@ A skeleton shows the shape of content that is still loading.
 - `int lines`: Number of placeholder text lines.
 - `String? semanticLabel`: Supplies a description of the loading state.
 
-`NeumorphicSkeleton.box(…)`: Creates the shape of a picture, `aspect` times as wide as it is high. Also takes `double? aspect = 16 / 9`. Without `lines`.
+`NeumorphicSkeleton.box(…)`: A placeholder for a picture, `aspect` times as wide as it is high. Also takes `double? aspect = 16 / 9`. Without `lines`.
 
-`NeumorphicSkeleton.row(…)`: Creates the shape of a list row: a picture and two lines of text beside it. Without `lines`.
+`NeumorphicSkeleton.row(…)`: A placeholder for a row of a list, with a picture and two lines of text. Without `lines`.
 
 Used with it: [`NeumorphicButton`](button.md).
 

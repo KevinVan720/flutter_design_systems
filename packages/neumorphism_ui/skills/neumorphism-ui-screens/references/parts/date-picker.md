@@ -19,8 +19,8 @@ A date picker takes one day, chosen from a calendar or typed.
 - `DateTime? firstDate`: Earliest available date.
 - `DateTime? lastDate`: Latest available date.
 - `DateTime? currentDate`: The day marked as today; null takes the device's date.
-- `bool autofocus = false`: Whether the chosen day (else today, within the bounds) takes the focus as the picker mounts, as `RawCalendarDatePicker(autofocus:)` does.
-- `String? errorText`: What is wrong, said under the calendar as a field says it: the look's error mark leads the words, and a screen reader hears the calendar as invalid, the words as its hint.
+- `bool autofocus = false`: Whether the chosen day, or else today, takes the focus when the calendar first appears.
+- `String? errorText`: The error text under it.
 
 ## Set a due date
 

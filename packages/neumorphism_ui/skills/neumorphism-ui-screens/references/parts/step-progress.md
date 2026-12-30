@@ -17,7 +17,7 @@ Step progress shows the steps of a task and which one people are at.
 - `required int count`: Total number of steps.
 - `required int currentStep`: Zero-based index of the current step.
 - `required Widget name`: Accessible name for the sequence.
-- `Widget? phase`: Optional text naming the current phase.
+- `Widget? phase`: A second text with the name; null shows the place, such as "Step 2 of 4".
 
 Used with it: [`NeumorphicButton`](button.md).
 

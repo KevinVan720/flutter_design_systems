@@ -6,11 +6,11 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Lays [child], the drawn surface, at least [height] tall and centred in it. A press in the margin off the surface, or on
-/// the surface where nothing answers it (its edge), lands on the surface's middle line at the press's own x, at least [inset]
-/// in from its sides, so it reaches what stands there (a cell, a field's line, a chip's text or its cross).
+/// Makes the area that can be pressed at least [height] high, with [child] in its middle. A press above or below the
+/// child counts as one on its middle line, and a press at its side as one [inset] inside it. Neumorphism's components
+/// do this by themselves.
 class NeumorphicReach extends SingleChildRenderObjectWidget {
-  /// Gives [child] a reach [height] tall.
+  /// Around [child].
   const NeumorphicReach({
     super.key,
     required this.height,
@@ -18,10 +18,10 @@ class NeumorphicReach extends SingleChildRenderObjectWidget {
     super.child,
   }) : assert(height >= 0 && inset >= 0);
 
-  /// The least height of the reach: the platform's target.
+  /// The smallest height of the area.
   final double height;
 
-  /// How far in from the surface's sides a press there is taken: past the surface's edge, onto what it holds.
+  /// How far inside the child a press at its side counts.
   final double inset;
 
   @override
@@ -136,14 +136,13 @@ class _RenderReach extends RenderShiftedBox {
   }
 }
 
-/// A part of a surface, [child], whose target reaches past it up and down: the box keeps the part's own size (it stands
-/// in its surface's band), and its one spoken node and its presses take [height], centred on it. A chip's cross is a
-/// minimum touch target in a 32 band, never a key raised over the chip.
+/// Makes the area that can be pressed at least [height] high, without taking more space in the layout, such as for the
+/// remove button in a chip.
 class NeumorphicTallTarget extends SingleChildRenderObjectWidget {
-  /// Speaks and hit-tests [child] at least [height] tall.
+  /// An area for [child].
   const NeumorphicTallTarget({super.key, required this.height, super.child});
 
-  /// The least height of the target: the platform's.
+  /// The smallest height of the area.
   final double height;
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -201,11 +200,9 @@ class _RenderTallTarget extends RenderProxyBox {
   }
 }
 
-/// The root of a control that keeps its own size ([child], laid out at its target): its one spoken node, merged from
-/// what it holds and outlined at the control's own box, never the space round it. Handed a whole width (a stretched
-/// column), it keeps the control at its start, as a row's own box does.
+/// Keeps a control at its own size, at the start of a wider space, and makes it one element for a screen reader.
 class NeumorphicOwnRoot extends SingleChildRenderObjectWidget {
-  /// Roots [child], a control at its own size.
+  /// Keeps the size of [child].
   const NeumorphicOwnRoot({super.key, super.child});
 
   @override
@@ -282,27 +279,25 @@ class _RenderOwnRoot extends RenderShiftedBox {
   }
 }
 
-/// Where a control laid out at its target stands its surface (RawTapTargetPadding's alignment): on the start keyline unless
-/// set, since a control starts on the column's edge with its drawn surface, never its target; a slot at a
-/// row's end ([AlignmentDirectional.centerEnd]: a page head's trailing key, a stepper's last key) or inside a box
-/// ([AlignmentDirectional.center]: a field's own keys) sets its own. The target grows away from the surface.
+/// Where a small control is in the larger area that can be pressed: at its start by default, so that the control is in
+/// line with what is above and below it.
 class NeumorphicSurfacePlace extends InheritedWidget {
-  /// Stands the surfaces under [child] by [alignment].
+  /// Puts the controls in [child] at [alignment].
   const NeumorphicSurfacePlace({
     super.key,
     required this.alignment,
     required super.child,
   });
 
-  /// Where a surface stands in its target.
+  /// Where a control is in its area.
   final AlignmentDirectional alignment;
 
-  /// The nearest place set round [context], or null.
+  /// The nearest one, or null.
   static AlignmentDirectional? maybeOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<NeumorphicSurfacePlace>()
       ?.alignment;
 
-  /// The nearest place set round [context]; the start keyline when none is.
+  /// The nearest one, or the start without one.
   static AlignmentDirectional of(BuildContext context) =>
       maybeOf(context) ?? AlignmentDirectional.centerStart;
 
@@ -311,13 +306,13 @@ class NeumorphicSurfacePlace extends InheritedWidget {
       alignment != oldWidget.alignment;
 }
 
-/// Lays the controls under [child] at their surfaces: their targets stand outside them, a chip group's
-/// `RawTapTargetPadding` round each, so the group reads each surface and lets its target take the space between surfaces.
+/// Tells the controls in [child] to take only the space of their surface, because the area that can be pressed is added
+/// round them, as in a group of chips.
 class NeumorphicTargetOutside extends InheritedWidget {
-  /// Lays the controls under [child] at their surfaces.
+  /// Tells the controls in [child].
   const NeumorphicTargetOutside({super.key, required super.child});
 
-  /// Whether the controls at [context] are laid out at their surfaces, their targets outside them.
+  /// Whether the controls at [context] take only the space of their surface.
   static bool holds(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NeumorphicTargetOutside>() !=
       null;
@@ -326,8 +321,7 @@ class NeumorphicTargetOutside extends InheritedWidget {
   bool updateShouldNotify(NeumorphicTargetOutside oldWidget) => false;
 }
 
-/// [key], a round key that ends its row (a sheet's close key, the next month, the next page), with its surface on the
-/// row's end keyline.
+/// Puts [key], a round button at the end of a row, in line with the end of the row.
 Widget neumorphicAtEnd(Widget key) => NeumorphicSurfacePlace(
   alignment: AlignmentDirectional.centerEnd,
   child: key,

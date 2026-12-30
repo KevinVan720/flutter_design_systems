@@ -18,13 +18,13 @@ A slider sets a value by moving a handle along a track.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `required double value`: Current volume on the track.
 - `String semanticLabel = ''`: Names the volume control.
-- `double min = 0`: The lower bound of the value range.
+- `double min = 0`: The smallest value.
 - `double max = 1`: Highest volume the thumb can reach.
 - `int? divisions`: Number of equal intervals on the track.
 - `ValueChanged<double>? onChanged`: Receives the new volume.
-- `ValueChanged<double>? onChangeEnd`: The committed level after a pointer gesture or keyboard change.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when a drag or a key has changed it.
 - `String Function(double)? valueLabel`: Formats the value a screen reader hears, and the values a step either side.
-- `MouseCursor? mouseCursor`: The cursor over the groove and the thumb; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
+- `MouseCursor? mouseCursor`: The mouse cursor over it; a `WidgetStateMouseCursor` can differ by state.
 
 ## Set the volume
 

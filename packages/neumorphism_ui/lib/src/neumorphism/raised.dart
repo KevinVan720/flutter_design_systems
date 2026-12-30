@@ -260,10 +260,9 @@ Future<T?> _push<T>(
   return result;
 }
 
-/// Raises a soft dialog on ui_core's dialog route ([RawModalDialogRoute]): it rises and fades in on a spring as long as
-/// the theme's raise, Escape, back or its dismissible scrim close it, Tab stays inside it, the focus goes back to its
-/// opener, and a screen reader hears a dialog named by [NeumorphicDialog]'s title. Under Reduce Motion it only fades.
-/// The future returns the value passed to pop.
+/// Shows a dialog over the page and completes with the value it is closed with. [builder] usually returns a
+/// [NeumorphicDialog]. Escape and going back close it, and a press outside does too, unless [barrierDismissible] is
+/// false.
 ///
 /// ```dart
 /// showNeumorphicDialog<bool>(context, builder: (context) => NeumorphicDialog(title: Text('Keep this?'), actions: [NeumorphicButton.filled(onPressed: () => Navigator.pop(context, true), child: Text('Keep'))]))
@@ -316,19 +315,16 @@ class _NeumorphicDialogRoute<T> extends RawModalDialogRoute<T>
   });
 }
 
-/// A raised slab for a question or a decision. Content and actions scroll together
-/// when a small window or large text leaves too little height. Opened with [showNeumorphicDialog], it moves the focus
-/// to its safe action, the first of its [actions] in reading order (the dismissive one, as ui_core's dialog), unless
-/// its content took it, so the keys land inside it and Escape and Enter work at once; the focus shows as the input
-/// that opened it decides (after the keys, not after a pointer or a touch).
+/// A dialog with a [title], a [message], more [content] and buttons. Show it with [showNeumorphicDialog]. The first of
+/// its [actions] gets the focus, so put the one that cancels first and the main one last.
+///
+/// It is at most 520 wide; a `maximumSize` in [style] changes that.
 ///
 /// ```dart
 /// NeumorphicDialog(title: Text('Save changes?'), message: Text('Your changes will be kept.'), actions: [NeumorphicButton.filled(onPressed: save, child: Text('Save'))])
 /// ```
-///
-/// It is 520 wide at the most; a [style] whose `maximumSize` is wider makes room for wide content.
 class NeumorphicDialog extends StatelessWidget {
-  /// Creates a [NeumorphicDialog].
+  /// A dialog with [title].
   const NeumorphicDialog({
     super.key,
     required this.title,
@@ -339,24 +335,22 @@ class NeumorphicDialog extends StatelessWidget {
     this.style,
   });
 
-  /// Surface, outline and spacing before the component theme.
+  /// The style; it overrides [NeumorphicThemeData.dialogStyle].
   final NeumorphicStyle? style;
 
-  /// The primary heading.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// The explanatory message.
+  /// The text below the title.
   final Widget? message;
 
-  /// The message-body widgets, in reading order.
+  /// Widgets below the message, such as a field.
   final List<Widget> content;
 
-  /// The actions presented below the content, in reading order, the main one last: side by side at the end while
-  /// they fit; when they don't (long words on a phone, large text), stacked, each as wide as the slab, the main one on
-  /// top.
+  /// The buttons, the main one last. They are side by side, or below each other when they don't fit.
   final List<Widget> actions;
 
-  /// Optional artwork or an icon above the message.
+  /// An icon or a picture above the title.
   final Widget? mark;
   @override
   Widget build(BuildContext context) {
@@ -650,10 +644,11 @@ class _SheetHost extends StatelessWidget {
   }
 }
 
-/// Raises a sheet. Below a desktop's width (1024, where the app shell shows its tab bar) it rises from the screen's
-/// foot on ui_core's [RawBottomSheetRoute] and stands on the shell's tab bar, a page's foot standing on it, or the
-/// keyboard; the bar stays whole under the veil, and a drag down on the slab closes it. From a desktop's width it
-/// floats as a slab in the middle of the window. Back, Escape and a dismissible veil close it and return focus.
+/// Shows a sheet over the page and completes with the value it is closed with: at the bottom of a phone, and in the
+/// middle of a window of 1024 or wider. [builder] usually returns a [NeumorphicBottomSheet].
+///
+/// Escape, going back and dragging it down close it, and a press outside does too, unless [barrierDismissible] is
+/// false.
 ///
 /// ```dart
 /// showNeumorphicBottomSheet<void>(context, builder: (context) => NeumorphicBottomSheet(title: Text('Filters'), child: filters))
@@ -688,13 +683,14 @@ Future<T?> showNeumorphicBottomSheet<T>(
   );
 }
 
-/// A soft panel with a grip, a heading, scrolling content and fixed actions.
+/// The content of a sheet: a [title], a [child] or [slivers] that scroll, and [actions] at the bottom. Show it with
+/// [showNeumorphicBottomSheet].
 ///
 /// ```dart
 /// NeumorphicBottomSheet(title: Text('Filters'), actions: [NeumorphicButton.filled(onPressed: apply, child: Text('Apply'))], child: filters)
 /// ```
 class NeumorphicBottomSheet extends StatelessWidget {
-  /// Creates a [NeumorphicBottomSheet].
+  /// A sheet with [child] or [slivers].
   const NeumorphicBottomSheet({
     super.key,
     this.title,
@@ -709,35 +705,34 @@ class NeumorphicBottomSheet extends StatelessWidget {
     this.style,
   }) : assert(child == null || slivers == null);
 
-  /// Surface, outline and spacing before the component theme.
+  /// The style; it overrides [NeumorphicThemeData.sheetStyle].
   final NeumorphicStyle? style;
 
-  /// The primary heading.
+  /// The title.
   final Widget? title;
 
-  /// The content placed inside this component.
+  /// The content.
   final Widget? child;
 
-  /// Scroll slivers used instead of a single child.
+  /// The content as slivers, such as for a long list, in place of [child].
   final List<Widget>? slivers;
 
-  /// An optional externally owned sheet scroll controller.
+  /// The scroll controller of the content; null creates one.
   final ScrollController? controller;
 
-  /// The actions presented in the sheet footer, laid out as a [NeumorphicDialog]'s.
+  /// The buttons at the bottom.
   final List<Widget> actions;
 
-  /// Called when the close action is activated.
+  /// Called when the close button is pressed; null closes the sheet.
   final VoidCallback? onClose;
 
-  /// The accessible label for the close action; null uses localizations.
+  /// The name of the close button for a screen reader; null uses a text in the user's language.
   final String? closeLabel;
 
-  /// Whether to show the close action.
+  /// Whether it has a close button.
   final bool showClose;
 
-  /// An external presenter owns height, safe insets and dragging.
-  /// The supplied controller is used only by the body; the footer stays at the foot.
+  /// Whether what it is in already sets its height and keeps it clear of the keyboard.
   final bool inPlace;
   @override
   Widget build(BuildContext context) {
@@ -901,10 +896,10 @@ class NeumorphicBottomSheet extends StatelessWidget {
   }
 }
 
-/// One menu choice, or a divider between choices.
+/// An option of a menu or a select, or a line between two of them.
 @immutable
 class NeumorphicMenuItem<T> {
-  /// Creates a [NeumorphicMenuItem].
+  /// An option with [label] that stands for [value].
   const NeumorphicMenuItem(
     T this.value, {
     required this.label,
@@ -915,7 +910,7 @@ class NeumorphicMenuItem<T> {
     this.danger = false,
   }) : divider = false;
 
-  /// Creates a divider between two choices.
+  /// A line between two options.
   const NeumorphicMenuItem.divider()
     : value = null,
       label = null,
@@ -926,39 +921,39 @@ class NeumorphicMenuItem<T> {
       danger = false,
       divider = true;
 
-  /// The value returned when this entry is selected.
+  /// The value it stands for.
   final T? value;
 
-  /// The text identifying this item or control.
+  /// The label.
   final Widget? label;
 
-  /// Supporting text displayed with the primary content.
+  /// A second text below the label.
   final Widget? note;
 
-  /// The glyph displayed with the content.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it can be used.
+  /// Whether it can be chosen.
   final bool enabled;
 
-  /// Whether this item is selected.
+  /// Whether it is marked as the chosen one.
   final bool selected;
 
-  /// Whether this entry represents a destructive action: its text and glyph are in the danger colour, and one without a
-  /// glyph has the warning mark.
+  /// Whether it destroys something, such as deleting. It is then red, and has a warning mark if there is no [icon].
   final bool danger;
 
-  /// Whether this entry is a noninteractive separator.
+  /// Whether it is a line between two options.
   final bool divider;
 }
 
-/// A soft menu with arrow-key, Home, End and type-ahead navigation.
+/// A menu: a panel with a list of options. The arrow keys, Home, End and the first letter of an option move through it.
+/// [showNeumorphicMenu] opens one beside a button.
 ///
 /// ```dart
 /// NeumorphicMenu<String>(items: const [NeumorphicMenuItem('copy', label: Text('Copy'))], onSelected: choose)
 /// ```
 class NeumorphicMenu<T> extends StatefulWidget {
-  /// Creates a [NeumorphicMenu].
+  /// A menu with [items].
   const NeumorphicMenu({
     super.key,
     required this.items,
@@ -970,20 +965,20 @@ class NeumorphicMenu<T> extends StatefulWidget {
     this.textStart,
   }) : assert((width ?? 1) > 0);
 
-  /// Surface, outline and spacing before the component theme.
+  /// The style; it overrides [NeumorphicThemeData.menuStyle]. It is for the panel and its rows.
   final NeumorphicStyle? style;
 
-  /// Where the field it opens from (a select) starts its value: its options' text starts there too, and the chosen
-  /// one carries its check at its end. Null for a menu, whose check and glyphs keep a column before the text.
+  /// How far from the start the labels begin, for the list of a select. Null is for an ordinary menu, which has space
+  /// for icons there.
   final double? textStart;
 
-  /// The menu entries, in display order.
+  /// The options, in order.
   final List<NeumorphicMenuItem<T>> items;
 
-  /// Reports the value of the activated entry.
+  /// Called with the value of the chosen option.
   final ValueChanged<T>? onSelected;
 
-  /// The preferred width in logical pixels.
+  /// The width; null is as wide as the labels need, up to 280.
   final double? width;
 
   /// The name for a screen reader.
@@ -1022,7 +1017,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
   Timer? _resetSearch;
   bool _keyboardFocus = false;
 
-  /// The list's inset round its rows, from the last build: a row the keys reach comes into view with it.
+  /// The space between the edge of the list and its rows.
   double _inset = neumorphicMenuInset;
   void _resizeNodes() {
     while (_nodes.length > widget.items.length) {
@@ -1047,8 +1042,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
     HardwareKeyboard.instance.addHandler(_keys);
   }
 
-  /// Any key pressed while the menu is open means the keys move through it, Tab from outside included: an item that
-  /// takes focus then lifts. The menu never claims the key.
+  /// Notes that the keyboard is in use, so that the option with the focus is raised.
   bool _keys(KeyEvent event) {
     if (event is KeyDownEvent && !_keyboardFocus && mounted) {
       setState(() => _keyboardFocus = true);
@@ -1490,8 +1484,8 @@ class _MenuRowRelief extends CustomPainter {
       old.border != border;
 }
 
-/// A menu's list width: [width] exactly; for a field's list ([least]), the field's width at the least and as wide as
-/// its widest entry needs; for a menu that [hugs] its words, as wide as they are, up to [width].
+/// The width of a menu: [width], or with [hugs] as wide as its labels need, up to [width]. With [least] it is at least
+/// [width].
 class _MenuWidth extends StatelessWidget {
   const _MenuWidth({
     required this.width,
@@ -1538,13 +1532,13 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
   final double? width;
   final bool tooltip;
 
-  /// A field's list: [width] is its least, and it may widen to a control's most to fit its widest entry.
+  /// Whether [width] is only the smallest width, for the list of a field.
   final bool widens;
 
   /// How it lines up with [anchor].
   final RawPopoverAlign align;
 
-  /// How far it stands from [anchor].
+  /// The space between it and [anchor].
   final double gap;
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
@@ -1607,17 +1601,15 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
       old.gap != gap;
 }
 
-/// Opens a menu beside a screen-coordinate anchor and returns the selected value.
-/// Its position respects RTL, safe areas and the keyboard. [align]
-/// is how it lines up with the anchor: with its start, its middle or its end.
+/// Opens a menu beside [anchor], in screen coordinates, and completes with the value of the chosen option, or with null
+/// if none is chosen.
+///
+/// [align] lines it up with the start, the middle or the end of [anchor], and [label] is its name for a screen reader.
+/// [style] overrides [NeumorphicThemeData.menuStyle].
 ///
 /// ```dart
 /// showNeumorphicMenu<String>(context, anchor: rect, items: const [NeumorphicMenuItem('copy', label: Text('Copy'))])
 /// ```
-///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
 Future<T?> showNeumorphicMenu<T>(
   BuildContext context, {
   required Rect anchor,
@@ -1675,12 +1667,12 @@ Future<T?> showNeumorphicMenu<T>(
   );
 }
 
-/// A handle for a tooltip or snack bar raised without a route.
+/// An open tooltip or snack bar, to close it from your code.
 abstract class NeumorphicRaised {
-  /// Dismisses the raised surface; repeated calls have no effect.
+  /// Closes it. Calling it again does nothing.
   void dismiss();
 
-  /// Completes after the raised surface has been removed.
+  /// Completes when it is closed.
   Future<void> get closed;
 }
 
@@ -1776,23 +1768,23 @@ class _OverlayMotionState extends State<_OverlayMotion>
   );
 }
 
-/// The small soft panel drawn by a tooltip.
+/// The panel of a tooltip. A [NeumorphicTooltip] shows it by itself.
 ///
 /// ```dart
 /// NeumorphicTooltipSurface(message: 'Share this view')
 /// ```
 class NeumorphicTooltipSurface extends StatelessWidget {
-  /// Creates a [NeumorphicTooltipSurface].
+  /// A panel that says [message].
   const NeumorphicTooltipSurface({
     super.key,
     required this.message,
     this.style,
   });
 
-  /// Surface, outline and spacing before the component theme.
+  /// The style; it overrides [NeumorphicThemeData.tooltipStyle].
   final NeumorphicStyle? style;
 
-  /// The explanatory message.
+  /// The text.
   final String message;
   @override
   Widget build(BuildContext context) => _keepsRaisedWidth(
@@ -1842,8 +1834,7 @@ class NeumorphicTooltipSurface extends StatelessWidget {
   }
 }
 
-/// Centred text as narrow as their line count allows, so a wrapped tooltip ends with no word alone ('A tooltip says
-/// one / thing'); the surface shrinks round them.
+/// A centred text, as narrow as its number of lines allows, so that no word is alone on the last line.
 class _Balanced extends StatelessWidget {
   const _Balanced(this.text, {required this.style});
 
@@ -1885,9 +1876,7 @@ class _Balanced extends StatelessWidget {
   );
 }
 
-/// A raised surface shown in place (a menu, a tooltip, a toast in a page's column) keeps the width it takes raised, from
-/// [least] to [most], at the start of its column: never the column's whole width, so the same surface looks the same
-/// inline and raised. Raised, its route already gives it no more than [most], so this changes nothing there.
+/// Keeps [face] between [least] and [most] wide in a page, where it could be as wide as the page.
 Widget _keepsRaisedWidth(
   Widget face, {
   double least = 0,
@@ -1908,16 +1897,14 @@ void _escapeOverlay(_Overlaid handle) {
   handle.closed.whenComplete(() => _removeEscape(layer));
 }
 
-/// Raises a tooltip by a screen-coordinate anchor without taking focus.
-/// Dismiss its handle when its owner leaves; Escape also closes it.
+/// Shows a tooltip beside [anchor], in screen coordinates. Close it with the [NeumorphicRaised] that you get back;
+/// Escape closes it too. For the tooltip of a widget, use a [NeumorphicTooltip].
+///
+/// [style] overrides [NeumorphicThemeData.tooltipStyle].
 ///
 /// ```dart
 /// final tip = showNeumorphicTooltip(context, message: 'Share', anchor: rect);
 /// ```
-///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
 NeumorphicRaised showNeumorphicTooltip(
   BuildContext context, {
   required String message,
@@ -1955,15 +1942,14 @@ NeumorphicRaised showNeumorphicTooltip(
   return handle;
 }
 
-/// Shows help on pointer hover, keyboard focus or a long press, on Flutter's [RawTooltip]: the pointer may move onto
-/// the tip and it stays, Escape hides it, and a screen reader hears the message as the control's tooltip. The tip is
-/// the look's raised surface, faded in above the control (below where there is no space), its tail never drawn.
+/// A tooltip: a short text above [child] while a mouse is over it, when it gets the keyboard focus, or on a long press.
+/// A screen reader reads it too.
 ///
 /// ```dart
 /// NeumorphicTooltip(message: 'Share', child: NeumorphicRoundButton(Icon(NeumorphicGlyphs.info), semanticLabel: 'Share', onPressed: share))
 /// ```
 class NeumorphicTooltip extends StatelessWidget {
-  /// Creates a [NeumorphicTooltip].
+  /// A tooltip for [child] with [message].
   const NeumorphicTooltip({
     super.key,
     required this.message,
@@ -1972,16 +1958,16 @@ class NeumorphicTooltip extends StatelessWidget {
     this.style,
   });
 
-  /// State-resolved surface styling passed to the raised tooltip.
+  /// The style; it overrides [NeumorphicThemeData.tooltipStyle].
   final NeumorphicStyle? style;
 
-  /// The explanatory message.
+  /// The text.
   final String message;
 
-  /// The content placed inside this component.
+  /// The widget it explains.
   final Widget child;
 
-  /// The hover delay before showing the tooltip.
+  /// How long the mouse has to be over [child] before the tooltip shows.
   final Duration wait;
   @override
   Widget build(BuildContext context) => RawTooltipSemantics(
@@ -2038,13 +2024,11 @@ class NeumorphicTooltip extends StatelessWidget {
   }
 }
 
-/// A tooltip's tip fading in and out on ui_core's effects spring (critically damped, k 1600; under Reduce Motion a
-/// short fade), driven by the way [showing], the [RawTooltip]'s animation, runs: forward fades it in, reverse out.
+/// Fades a tooltip in and out, as [showing] says.
 class _NeumorphicTipFade extends StatefulWidget {
   const _NeumorphicTipFade({required this.showing, required this.child});
 
-  /// How long the [RawTooltip] keeps a hidden tip in the overlay: longer than the spring takes to fade it out
-  /// (about 230 ms).
+  /// How long the [RawTooltip] keeps a hidden tooltip, so that it can fade out.
   static const AnimationStyle life = AnimationStyle(
     duration: Duration(milliseconds: 150),
     reverseDuration: Duration(milliseconds: 300),
@@ -2106,13 +2090,14 @@ class _NeumorphicTipFadeState extends State<_NeumorphicTipFade>
       FadeTransition(opacity: _opacity, child: widget.child);
 }
 
-/// A soft notice with a tone glyph, an optional action and a dismiss button.
+/// The panel of a snack bar, with an icon for its [tone], an optional button and a close button. Show one with
+/// [showNeumorphicSnackBar].
 ///
 /// ```dart
 /// NeumorphicSnackBar(message: Text('Saved'), tone: NeumorphicTone.success, actionLabel: Text('Undo'), onAction: undo)
 /// ```
 class NeumorphicSnackBar extends StatelessWidget {
-  /// Creates a [NeumorphicSnackBar].
+  /// A panel that says [message].
   const NeumorphicSnackBar({
     required this.message,
     super.key,
@@ -2126,31 +2111,31 @@ class NeumorphicSnackBar extends StatelessWidget {
     this.live = true,
   });
 
-  /// Whether it announces itself when it appears; the toaster announces its own.
+  /// Whether a screen reader reads it when it appears.
   final bool live;
 
-  /// Surface, outline and spacing before the component theme.
+  /// The style; it overrides [NeumorphicThemeData.snackBarStyle].
   final NeumorphicStyle? style;
 
-  /// The explanatory message.
+  /// The text.
   final Widget message;
 
-  /// The primary heading.
+  /// The title above the text.
   final Widget? title;
 
-  /// The label of the optional action.
+  /// The label of its button; null shows none.
   final Widget? actionLabel;
 
-  /// The accessible label for dismissal; null uses localizations.
+  /// The name of the close button for a screen reader; null uses a text in the user's language.
   final String? dismissLabel;
 
-  /// The semantic tone used for the indicator and its colours.
+  /// What the message means, which decides its icon.
   final NeumorphicTone tone;
 
-  /// Called when the optional action is activated.
+  /// Called when its button is pressed.
   final VoidCallback? onAction;
 
-  /// Called when the dismiss action is activated.
+  /// Called when the close button is pressed; null shows no such button.
   final VoidCallback? onDismiss;
   @override
   Widget build(BuildContext context) {
@@ -2319,16 +2304,14 @@ class NeumorphicSnackBar extends StatelessWidget {
 
 final _snackBars = Expando<_Overlaid>();
 
-/// Shows one snack bar per overlay, for 4 s, or 10 s with an action ([duration] when longer). Hover or focus pauses
-/// its timeout; with an action, accessible navigation leaves it up until dismissed. Escape closes it.
+/// Shows a short message at the bottom of the screen: for 4 seconds, or for 10 with an action, or longer with a
+/// [duration]. It stays while a mouse is over it or it has the focus. Escape closes it.
+///
+/// [style] overrides [NeumorphicThemeData.snackBarStyle].
 ///
 /// ```dart
 /// showNeumorphicSnackBar(context, message: 'Saved', actionLabel: 'Undo', onAction: undo)
 /// ```
-///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
 NeumorphicRaised showNeumorphicSnackBar(
   BuildContext context, {
   required String message,
@@ -2534,6 +2517,6 @@ class _SnackHostState extends State<_SnackHost> {
   );
 }
 
-/// A dialog's and a sheet's title.
+/// The style of the title of a dialog or a sheet.
 TextStyle _titleStyle(NeumorphicThemeData t) =>
     t.textTheme.text(24, 30, weight: FontWeight.w600);

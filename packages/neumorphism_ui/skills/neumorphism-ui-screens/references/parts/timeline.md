@@ -20,11 +20,11 @@ A timeline lists events in the order they happened.
 
 `NeumorphicTimelineStop(…)`
 
-- `required Widget title`: What happened, or happens.
-- `Widget? time`: When, as the caller writes it.
-- `Widget? body`: A line more under the title.
-- `NeumorphicStepStatus state = NeumorphicStepStatus.past`: Behind, current or ahead.
-- `Widget? mark`: A small mark in the dot's place, 20 across at the reader's normal text size: a `NeumorphicWorkMark`.
+- `required Widget title`: The title.
+- `Widget? time`: The time, usually a `Text`.
+- `Widget? body`: A text below the title.
+- `NeumorphicStepStatus state = NeumorphicStepStatus.past`: Whether it is over, going on or still to come.
+- `Widget? mark`: A small mark in place of the dot, such as a `NeumorphicWorkMark`.
 
 Used with it: [`NeumorphicButton`](button.md).
 

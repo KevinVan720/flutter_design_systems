@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showNeumorphicSnackBar(context, …)` gives `NeumorphicRaised`: Shows one snack bar per overlay, for 4 s, or 10 s with an action (`duration` when longer).
+`showNeumorphicSnackBar(context, …)` gives `NeumorphicRaised`: Shows a short message at the bottom of the screen: for 4 seconds, or for 10 with an action, or longer with a `duration`.
 
 - `BuildContext context`
 - `required String message`: The confirmation shown after a save.
@@ -29,7 +29,7 @@ A toast says that something is done, and goes away by itself.
 `NeumorphicToaster(…)`
 
 - `required Widget child`: The app.
-- `int maxVisible = 3`: How many show at once; the rest wait their turn.
+- `int maxVisible = 3`: How many are visible at once; the others wait.
 
 `NeumorphicTone`: `info`, `success`, `warning`, `danger`
 

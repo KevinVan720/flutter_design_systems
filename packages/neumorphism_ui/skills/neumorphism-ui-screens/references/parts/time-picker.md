@@ -15,19 +15,19 @@ A time picker takes a time of day.
 
 - `NeumorphicTime? value`: Hour and minute of the reminder.
 - `ValueChanged<NeumorphicTime>? onChanged`: Receives the updated reminder time.
-- `int minuteStep = 5`: The interval between selectable minutes.
-- `bool? twentyFour`: Whether to use 24-hour time; null follows the media query.
-- `String? hourLabel`: An optional localized label for the hour group.
-- `String? minuteLabel`: An optional localized label for the minute group.
-- `String? periodLabel`: An optional localized label for the AM/PM group.
-- `String? errorText`: What is wrong, said under the picker as a field says it: the look's error mark leads the words, and a screen reader hears the picker as invalid, the words as its hint.
+- `int minuteStep = 5`: The minutes between two choices, such as 5.
+- `bool? twentyFour`: Whether it uses a 24-hour clock; null follows the device.
+- `String? hourLabel`: The label above the hours; null uses a text in the user's language.
+- `String? minuteLabel`: The label above the minutes; null uses a text in the user's language.
+- `String? periodLabel`: The label above AM and PM; null uses a text in the user's language.
+- `String? errorText`: The error text under it.
 
 ## Its pieces
 
 `NeumorphicTime(hour, minute)`
 
-- `int hour`: The hour in the 24-hour range 0 through 23.
-- `int minute`: The minute in the range 0 through 59.
+- `int hour`: The hour, from 0 to 23.
+- `int minute`: The minute, from 0 to 59.
 
 ## Set a reminder time
 

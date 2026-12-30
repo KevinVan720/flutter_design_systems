@@ -6,25 +6,23 @@ import 'package:flutter/widgets.dart';
 import 'component_themes.dart';
 import 'theme.dart';
 
-/// States supplied by the closest pressable to the surface it paints. A nested
-/// control supplies its own set, so an inner action never inherits a parent's
-/// press. Components add their own selected, disabled or error state.
+/// The states of the nearest control, such as pressed, for the surface that it draws.
 ///
 /// ```dart
 /// final states = NeumorphicStatesScope.of(context);
 /// ```
 class NeumorphicStatesScope extends InheritedWidget {
-  /// Provides [states] to the control's descendants.
+  /// Gives [states] to the widgets inside it.
   const NeumorphicStatesScope({
     super.key,
     required this.states,
     required super.child,
   });
 
-  /// The closest pressable's states.
+  /// The states.
   final Set<WidgetState> states;
 
-  /// The current states, or none outside a pressable.
+  /// The states of the nearest control; none outside of one.
   static Set<WidgetState> of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<NeumorphicStatesScope>()
@@ -42,9 +40,8 @@ class NeumorphicStatesScope extends InheritedWidget {
   }
 }
 
-/// Builds [builder] with [shape], easing to each new shape over the motion's state duration (a cut under Reduce
-/// Motion). Neumorphism's shapes morph into each other; other shapes snap at the middle. A null shape builds at once with
-/// null: the part draws its own.
+/// Builds a widget with a [shape], and animates it when the shape changes. Neumorphism's shapes change into each other
+/// little by little, and another one changes halfway. With Reduce Motion the shape changes at once.
 ///
 /// ```dart
 /// AnimatedNeumorphicShape(
@@ -55,17 +52,17 @@ class NeumorphicStatesScope extends InheritedWidget {
 /// )
 /// ```
 class AnimatedNeumorphicShape extends StatelessWidget {
-  /// Eases to [shape] whenever it changes.
+  /// A widget with an animated [shape].
   const AnimatedNeumorphicShape({
     super.key,
     required this.shape,
     required this.builder,
   });
 
-  /// The shape to ease to.
+  /// The shape to change to; null builds without one.
   final OutlinedBorder? shape;
 
-  /// What draws the shape, given the shape at this frame.
+  /// Builds the widget with the shape of the moment.
   final Widget Function(BuildContext context, OutlinedBorder? shape) builder;
 
   @override
@@ -141,7 +138,7 @@ class _ShapeTween extends Tween<ShapeBorder?> {
   ShapeBorder? lerp(double t) => ShapeBorder.lerp(begin, end, t);
 }
 
-/// An explicit styled edge or the high-contrast outline; otherwise none, and the relief draws the edge.
+/// The outline from a style, or else a line in high contrast; otherwise none.
 ///
 /// ```dart
 /// final look = RawStyleOf([style, theme.cardStyle], const {});

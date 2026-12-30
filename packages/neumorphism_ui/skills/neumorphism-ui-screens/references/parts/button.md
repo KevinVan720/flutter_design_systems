@@ -16,20 +16,20 @@ A button runs an action on the current screen.
 
 - `required Widget child`: The widget shown on the control.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `Widget? icon`: The glyph beside the text.
+- `Widget? icon`: An icon before the label; a warning mark by default with `isDestructiveAction`.
 - `Widget? leading`: Places a widget before the label.
 - `VoidCallback? onPressed`: Runs the action. Pass null to disable it.
 - `bool wide = false`: Lets the key take the available width.
 - `bool busy = false`: Shows the activity state.
-- `bool showBusy = true`: Whether progress is visible while `busy`; false keeps the resting surface.
-- `FocusNode? focusNode`: The button's focus, kept while busy.
-- `AlignmentGeometry alignment = AlignmentDirectional.centerStart`: Where a hugging surface stands inside a wider slot.
+- `bool showBusy = true`: Whether a loading mark shows while it is `busy`.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `AlignmentGeometry alignment = AlignmentDirectional.centerStart`: Where the button is in a wider space.
 - `NeumorphicButtonSize size = NeumorphicButtonSize.medium`: Selects the size of the raised button.
-- `bool isDestructiveAction = false`: Whether the action destroys something: a warning mark stands beside its text when no `icon` is given, the mark reads without colour, and a filled button stands as the plain key (the pigment is the page's one action).
+- `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
 
-`NeumorphicButton.filled(…)`: THE action: the one pigment-filled button on a screen.
+`NeumorphicButton.filled(…)`: A button filled with the accent colour, for the main action of a screen.
 
-`NeumorphicButton.text(…)`: A quiet text button, in the pigment's colour with no raised surface, for an action that does not need one.
+`NeumorphicButton.text(…)`: A button without a surface, for less important actions, such as in a row or a toast.
 
 ## Its pieces
 

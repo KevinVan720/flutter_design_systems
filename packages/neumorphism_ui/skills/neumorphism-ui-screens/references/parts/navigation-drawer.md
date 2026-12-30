@@ -17,22 +17,22 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<NeumorphicNavItem> items`: The destinations in reading order.
 - `int selectedIndex = 0`: Zero-based index of the visible page.
 - `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? header`: Optional content above the destinations.
-- `Widget? footer`: Optional content below the destinations.
-- `String? semanticLabel`: An accessible name for this navigation region.
-- `double width = 280`: The preferred width in logical pixels, at most the screen less 56, a strip of the page to press on.
+- `Widget? header`: A widget above the destinations, such as the app's brand.
+- `Widget? footer`: A widget below the destinations, such as the account.
+- `String? semanticLabel`: The name for a screen reader; null uses a text in the user's language.
+- `double width = 280`: The width.
 
 ## Its pieces
 
 `NeumorphicNavItem(…)`
 
-- `required Widget label`: `label` on the sidebar and in the tab bar; `short` if the tab needs less.
-- `required Widget icon`: The glyph displayed with the content.
-- `Widget? short`: An abbreviated label for compact navigation.
-- `Widget? count`: A plain figure at the end of the sidebar's row.
-- `Widget? badge`: Something waiting on you: a figure on the accent, on the sidebar's row and over the tab's glyph.
-- `String? badgeLabel`: Spoken description of a badge, such as "3 new".
-- `VoidCallback? onPressed`: Called when the item is activated.
+- `required Widget label`: The label.
+- `required Widget icon`: The icon.
+- `Widget? short`: A shorter label for the bar at the bottom.
+- `Widget? count`: A number at the end of its row in the sidebar; null shows none.
+- `Widget? badge`: What waits for the user, such as a number, on the accent colour.
+- `String? badgeLabel`: What a screen reader reads for the `badge`, such as "3 new".
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
 
 ## Choose from a sidebar
 

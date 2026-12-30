@@ -33,10 +33,8 @@ export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 bool _sameMonth(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month;
 
-/// A month's head: the back arrow, the name centred over the days, the forward arrow, as the date picker's month
-/// heads (one head for one job: alone, the name at the start and both arrows at the end read as a second design beside
-/// the picker). Months side by side turn together and read as one strip: the first has the back arrow, the last the
-/// forward arrow, each name centred over its days.
+/// The name of a month, with the buttons for the month before and the one after. Of several months, the first and the
+/// last have one button each.
 Widget _header(
   BuildContext context,
   RawCalendarHeaderDetails h, {
@@ -166,11 +164,11 @@ Widget _day(
   );
 }
 
-/// How far a day's well sits in from its cell.
+/// The space round the background of a chosen day.
 const double _wellInset = 3;
 
-/// Where [day] stands in the chosen run of its week: its place, the run's length, and whether the run's first and last
-/// days are the range's own ends (their figures in the pigment) or the week's edge. Null when [day] is not chosen.
+/// Where [day] is among the chosen days of its week, and whether the first and the last of them are the ends of the
+/// range. Null when [day] isn't chosen.
 ({int index, int count, bool deepFirst, bool deepLast})? _runOf(
   RawCalendarDayDetails day,
   RawCalendarController controller,
@@ -202,8 +200,7 @@ const double _wellInset = 3;
   );
 }
 
-/// A week's chosen run pressed in as one smooth channel: straight along the top and bottom, fully round at both ends,
-/// each day painting the part of it inside its own cell. A day chosen alone is one well with round corners.
+/// Draws the background of the chosen days of a week as one bar with round ends. Each day draws its own piece.
 class _Channel extends CustomPainter {
   _Channel(
     this.c,
@@ -219,7 +216,7 @@ class _Channel extends CustomPainter {
   final NeumorphicReliefDepth elevation;
   final ({int index, int count, bool deepFirst, bool deepLast}) run;
 
-  /// A lone chosen day's corner: the theme's cap.
+  /// The corner radius of a day that is chosen alone.
   final double cap;
   final bool flat, rtl, preview;
 
@@ -353,13 +350,11 @@ Widget _figure(
   );
 }
 
-/// A month (or [months] side by side) laid open on the page, for picking a day, a range or several days as the
-/// [controller]'s mode says. Arrows move the keyboard's day, Page Up and Down the month, Enter picks; a range shows its
-/// preview under the pointer or the keyboard before its second end is picked.
+/// A calendar to choose a day in, or a range or several days, as the [controller] says. The arrow keys move between the
+/// days, Page Up and Page Down between the months, and Enter chooses.
 ///
-/// A [controller] is the caller's, made once (in a State's initState, as `RawCalendarController(firstDate: start,
-/// lastDate: end)`) and disposed with it. Without one the calendar picks one day between [firstDate] and [lastDate] on
-/// a controller of its own, starting on [initialDate], and tells [onChanged].
+/// Without a [controller] it chooses one day between [firstDate] and [lastDate], and calls [onChanged]. Create a
+/// controller once, such as in `initState`, and dispose it.
 ///
 /// ```dart
 /// NeumorphicCalendar(controller: dates)
@@ -369,7 +364,7 @@ Widget _figure(
 /// NeumorphicCalendar(firstDate: DateTime(2026), lastDate: DateTime(2026, 12, 31), onChanged: (day) {})
 /// ```
 class NeumorphicCalendar extends StatefulWidget {
-  /// A calendar on [controller], or on one of its own between [firstDate] and [lastDate].
+  /// A calendar with [controller], or for one day between [firstDate] and [lastDate].
   const NeumorphicCalendar({
     super.key,
     this.controller,
@@ -387,33 +382,32 @@ class NeumorphicCalendar extends StatefulWidget {
          'A NeumorphicCalendar without a controller needs a firstDate and a lastDate.',
        );
 
-  /// The days, the mode and the choice. The caller keeps it and disposes it; when null, the calendar makes its own
-  /// from [firstDate], [lastDate] and [initialDate] and disposes it with itself.
+  /// Holds the chosen days, the month and the limits. You create it and dispose it; null chooses one day between
+  /// [firstDate] and [lastDate].
   final RawCalendarController? controller;
 
-  /// The earliest day it offers, without a [controller].
+  /// The first day that can be chosen, without a [controller].
   final DateTime? firstDate;
 
-  /// The latest day it offers, without a [controller].
+  /// The last day that can be chosen, without a [controller].
   final DateTime? lastDate;
 
-  /// The day chosen when it first shows, without a [controller]; later changes are not read.
+  /// The day that is chosen at first, without a [controller]. Later changes do nothing.
   final DateTime? initialDate;
 
   /// How many months show side by side.
   final int months;
 
-  /// Called with the day just chosen; the [controller] holds the whole choice.
+  /// Called with the day that the user chose.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The week's first day, a [DateTime] weekday; the locale's when null.
+  /// The first day of the week, such as `DateTime.monday`; null follows the language.
   final int? firstWeekday;
 
-  /// The day cells' own style, before the date picker's theme.
+  /// The style; it overrides [NeumorphicThemeData.datePickerStyle]. It is for the days, in each state.
   final NeumorphicStyle? style;
 
-  /// The narrowest a month is laid out: seven cells of 36, space for a day's well round its figure at a 1.3 text scale.
-  /// A column narrower than the months scrolls them sideways instead of crushing them.
+  /// The smallest width of a month. In less space the months scroll sideways.
   static const double minMonthWidth = 7 * 36;
 
   @override
@@ -462,9 +456,7 @@ class NeumorphicCalendar extends StatefulWidget {
   }
 }
 
-/// A calendar's own controller, kept while the caller hands in none: made from the widget's bounds and its first
-/// choice, made again when the bounds change (keeping the choice and the month while they are still in them), and
-/// disposed when a controller is handed in or the widget goes.
+/// Creates a controller when the widget gets none, and creates it again when the first or the last day changes.
 mixin _OwnCalendar<W extends StatefulWidget> on State<W> {
   RawCalendarController? _own;
 
@@ -498,7 +490,7 @@ bool _sameDay(DateTime? a, DateTime? b) => a == null || b == null
     ? a == b
     : a.year == b.year && a.month == b.month && a.day == b.day;
 
-/// [day] when it is still between [first] and [last], else null.
+/// The [day] if it is between [first] and [last], otherwise null.
 DateTime? _within(DateTime? day, DateTime first, DateTime last) {
   if (day == null) return null;
   final d = DateTime(day.year, day.month, day.day);
@@ -617,12 +609,11 @@ class _NeumorphicCalendarState extends State<NeumorphicCalendar>
   }
 }
 
-/// A range of days picked on the calendar, first end then second, with the span written above it ("14 June – 18 June, 4
-/// nights"). Two months side by side when there is space, one when there is not. [showNeumorphicDateRangePicker] raises
-/// one in a dialog. A [controller] is the caller's, made once (in a State's initState, as
-/// `RawCalendarController(firstDate: start, lastDate: end, mode: RawCalendarMode.range)`) and disposed with it.
-/// Without one the picker keeps a range between [firstDate] and [lastDate] on a controller of its own, starting on
-/// [initialDateRange], and tells [onChanged].
+/// A calendar to choose a range of days in, with the chosen range written above it. From a width of 640 it shows two
+/// months. To open it in a dialog, use [showNeumorphicDateRangePicker].
+///
+/// Without a [controller] it chooses a range between [firstDate] and [lastDate], and calls [onChanged]. Create a
+/// controller once, such as in `initState`, and dispose it.
 ///
 /// ```dart
 /// NeumorphicDateRangePicker(controller: stay)
@@ -632,8 +623,7 @@ class _NeumorphicCalendarState extends State<NeumorphicCalendar>
 /// NeumorphicDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2026, 12, 31), onChanged: (range) {})
 /// ```
 class NeumorphicDateRangePicker extends StatefulWidget {
-  /// A range picker on [controller], which should be in range mode, or on one of its own between [firstDate] and
-  /// [lastDate].
+  /// A calendar with [controller], which must be for a range, or for a range between [firstDate] and [lastDate].
   const NeumorphicDateRangePicker({
     super.key,
     this.controller,
@@ -650,35 +640,32 @@ class NeumorphicDateRangePicker extends StatefulWidget {
          'A NeumorphicDateRangePicker without a controller needs a firstDate and a lastDate.',
        );
 
-  /// What is wrong, said under the calendar as a field says it: the look's error mark leads the words, and a screen
-  /// reader hears the calendar as invalid, the words as its hint. Inside a [NeumorphicFormField], leave it null and give
-  /// the field the error.
+  /// The error text under it. In a [NeumorphicFormField], set the error there.
   final String? errorText;
 
-  /// The days and the range. The caller keeps it and disposes it; when null, the picker makes its own in range mode
-  /// from [firstDate], [lastDate] and [initialDateRange] and disposes it with itself.
+  /// Holds the chosen range, the month and the limits. You create it and dispose it; null chooses a range between
+  /// [firstDate] and [lastDate].
   final RawCalendarController? controller;
 
-  /// The earliest day it offers, without a [controller].
+  /// The first day that can be chosen, without a [controller].
   final DateTime? firstDate;
 
-  /// The latest day it offers, without a [controller].
+  /// The last day that can be chosen, without a [controller].
   final DateTime? lastDate;
 
-  /// The range chosen when it first shows, without a [controller]; later changes are not read.
+  /// The range that is chosen at first, without a [controller]. Later changes do nothing.
   final RawDateRange? initialDateRange;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the calendar or in a row over it, the one with the
-  /// days chosen marked. None by default.
+  /// Ranges to choose by name, such as "Last 7 days", beside the calendar or in a row above it.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Called when the range changes.
+  /// Called with the new range. Its `end` is null while only the first day is chosen.
   final ValueChanged<RawDateRange?>? onChanged;
 
-  /// The span's text after its dates; null: the look's text, [NeumorphicLocalizations.nights].
+  /// Writes the number of nights after the dates; null uses [NeumorphicLocalizations.nights].
   final String Function(int nights)? nightsLabel;
 
-  /// The day cells' own style, before the date picker's theme.
+  /// The style; it overrides [NeumorphicThemeData.datePickerStyle]. It is for the days, in each state.
   final NeumorphicStyle? style;
 
   @override
@@ -852,15 +839,12 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
 /// The width from which [NeumorphicDateRangePicker] shows two months.
 const double _twoMonths = 640;
 
-/// The room the list of [ranges] takes beside the months.
+/// The width of the list of [ranges] beside the months.
 double _besideOf(List<RawNamedDateRange> ranges) =>
     ranges.isEmpty ? 0 : NeumorphicNamedRanges.room;
 
-/// The range dialog's own style. On a phone its sides give way, from 24 to 12, before the days narrow under 40 each, the
-/// size of a touch; a day's well keeps its shade clear of the slab's edge at either. From a medium window up the slab is
-/// as wide as its months, two where the window has the room for them and else one, and the [beside] of a list beside
-/// them, so nothing stands empty.
-/// An app's own padding and width for its dialogs, on the theme, stay.
+/// The style of the dialog for a range: as wide as its months and the list [beside] them, with less padding on a phone.
+/// Padding and widths of the theme's dialog style come first.
 NeumorphicStyle? _rangeDialogStyle(BuildContext context, double beside) {
   final look = neumorphicStyleOf([
     NeumorphicTheme.of(context).dialogStyle,
@@ -893,10 +877,11 @@ NeumorphicStyle? _rangeDialogStyle(BuildContext context, double beside) {
   );
 }
 
-/// Raises a [NeumorphicDateRangePicker] in a dialog; completes with the range on Done, or null. [nightsLabel] names
-/// the span as the picker's own does. Two months stand side by side where the window has the room for them, and the
-/// dialog is as wide as what it shows. [namedRanges] offers ranges by their names, as the picker's own do, counted from
-/// [currentDate], the device's day when null.
+/// Opens a [NeumorphicDateRangePicker] in a dialog. Completes with the range after a press on "Done", otherwise with
+/// null.
+///
+/// [namedRanges] are ranges to choose by name, counted from [currentDate]; null uses today. [nightsLabel] writes the
+/// number of nights.
 ///
 /// ```dart
 /// final stay = await showNeumorphicDateRangePicker(context, firstDate: today, lastDate: nextYear);

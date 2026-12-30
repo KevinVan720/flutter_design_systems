@@ -23,16 +23,16 @@ A table sets the same facts of several items side by side.
 
 `NeumorphicTableColumn(…)`
 
-- `required Widget label`: The text identifying this item or control.
-- `bool numeric = false`: Whether to align the column as numeric data.
-- `int flex = 1`: The relative width of the column in the wide layout.
+- `required Widget label`: The label above the column.
+- `bool numeric = false`: Whether it holds numbers, which are then at the end of the column.
+- `int flex = 1`: Its share of the width.
 
 `NeumorphicTableRow(cells, …)`
 
-- `List<Object> cells`: Cell content in column order; each entry is text or a widget.
-- `VoidCallback? onPressed`: Called when the item is activated.
-- `bool selected = false`: Whether this item is selected.
-- `String? semanticLabel`: An optional accessible name for the whole row.
+- `List<Object> cells`: The content of each cell: a widget, or anything else as text.
+- `VoidCallback? onPressed`: Called when it is pressed; null for a row that can't be pressed.
+- `bool selected = false`: Whether it is selected.
+- `String? semanticLabel`: What a screen reader reads for the row; null reads its cells.
 
 Used with it: [`NeumorphicButton`](button.md).
 

@@ -3,10 +3,9 @@ import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 import 'localizations.dart';
 
-/// Display formatting from the Neumorphism localization at the call site.
-/// Explicit data goes in; no formatter reads the clock or ambient global locale.
+/// Writes numbers and dates in the language of the app.
 abstract final class NeumorphicFormat {
-  /// A number in the active locale, with at most [maximumFractionDigits].
+  /// A number, such as "1,234.5" in English, with at most [maximumFractionDigits] digits after the point.
   static String number(
     BuildContext context,
     num value, {
@@ -15,20 +14,19 @@ abstract final class NeumorphicFormat {
       NeumorphicLocalizations.of(context)
           .formatNumber(value, maximumFractionDigits: maximumFractionDigits);
 
-  /// A fraction expressed as a percentage in the active locale.
+  /// A fraction as a percentage: 0.42 is "42%".
   static String percent(BuildContext context, num value) =>
       NeumorphicLocalizations.of(context).formatPercent(value);
 
-  /// A full date, including weekday, month and year.
+  /// A full date, such as "Thursday, November 26, 2026".
   static String date(BuildContext context, DateTime value) =>
       NeumorphicLocalizations.of(context).formatFullDate(value);
 
-  /// A day as a field or a list shows one: the day, its month short and the year, in the locale's order ("Nov 26,
-  /// 2026" in American English, "26 nov. 2026" in French).
+  /// A short date, such as "Nov 26, 2026".
   static String mediumDate(BuildContext context, DateTime value) =>
       RawWidgetsLocalizations.of(context).formatMediumDate(value);
 
-  /// An hour and minute on the look's 24-hour scale.
+  /// A time with 24 hours, such as "16:05".
   static String time(BuildContext context, DateTime value) =>
       NeumorphicLocalizations.of(context).formatTime(value);
 }
