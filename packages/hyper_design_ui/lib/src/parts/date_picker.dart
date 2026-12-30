@@ -495,7 +495,6 @@ class HyperDateTimePicker extends StatelessWidget {
                     context,
                     [theme.textFieldStyle],
                     segments,
-                    first: hyperFirstOfTime(context, picker.time, long: long),
                   ),
                   literalBuilder: (context, literal) => hyperDateLiteral(
                     context,

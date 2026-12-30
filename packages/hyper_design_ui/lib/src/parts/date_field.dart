@@ -121,13 +121,6 @@ class HyperDateField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                // From right to left a date's figures still read from the left:
-                // its last part is the first at the field's edge.
-                first:
-                    words.dateFieldPattern.startsWith('y') ==
-                        (Directionality.of(context) == TextDirection.ltr)
-                    ? '0000'
-                    : '00',
               ),
               literalBuilder: (context, literal) =>
                   hyperDateLiteral(context, layers, literal, enabled: enabled),
@@ -253,7 +246,6 @@ class HyperTimeField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first: hyperFirstOfTime(context, value, long: long),
               ),
               literalBuilder: (context, literal) =>
                   hyperDateLiteral(context, layers, literal, enabled: enabled),
@@ -277,28 +269,7 @@ class HyperTimeField extends StatelessWidget {
   }
 }
 
-/// What the first part of a time field that shows [value] is as wide as. Not
-/// exported.
-String hyperFirstOfTime(
-  BuildContext context,
-  HyperTimeOfDay? value, {
-  required bool long,
-}) {
-  final words = RawWidgetsLocalizations.of(context);
-  final pattern = words.timeFieldPattern(alwaysUse24HourFormat: long);
-  if (pattern.startsWith('a')) return words.anteMeridiemAbbreviation;
-  // From right to left the figures still read from the left: the minutes are
-  // the first at the field's edge.
-  if (Directionality.of(context) == TextDirection.rtl) return '00';
-  if (value == null || !RegExp('^[hHkK](?![hHkK])').hasMatch(pattern)) {
-    return '00';
-  }
-  final hour = long ? value.hour : (value.hour + 11) % 12 + 1;
-  return hour < 10 ? '0' : '00';
-}
-
-/// The box round the parts of a date or a time, the first of which is as wide
-/// as [first]. Not exported.
+/// The box round the parts of a date or a time. Not exported.
 Widget hyperSegmentWell(
   BuildContext context,
   List<HyperStyle?> layers,
@@ -308,42 +279,29 @@ Widget hyperSegmentWell(
   VoidCallback? onOpen,
   bool enabled = true,
   bool wrong = false,
-  String first = '00',
 }) {
   final part = HyperPart(context, layers, {if (!enabled) WidgetState.disabled});
-  // The first part's words stand where a field's do, whatever room to hit the
-  // part has round it.
   final painter = TextPainter(
     text: TextSpan(
-      text: first.replaceAll(
-        '0',
-        RawWidgetsLocalizations.of(context).formatDecimal(0),
-      ),
+      text: RawWidgetsLocalizations.of(context).formatDecimal(0),
       style: DefaultTextStyle.of(context).style
           .merge(_segmentText(part, part.colors.ink)),
     ),
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
   )..layout();
-  final targets = RawTapTargets.of(context);
-  final isTouch = targets.inputOn() == RawInput.touch;
-  final pad = _segmentPad(isTouch);
-  final box = painter.width + 2 * pad;
   final line = painter.height;
   painter.dispose();
-  final Size(width: target, height: reach) = targets.sizeOn();
-  final room = first.length == 1 && !isTouch
-      ? target - box
-      : (math.max(target, box) - box) / 2;
-  final double start = math.max(1, 16 - pad - math.max(0, room));
   // As tall as a field with a line of text, in large text too.
+  final reach = RawTapTargets.of(context).sizeOn().height;
   final above = math.max(4.0, (line + 30 - math.max(reach, line + 4)) / 2);
   return HyperWell(
     layers: layers,
     enabled: enabled,
     isError: wrong,
     padding: EdgeInsetsDirectional.fromSTEB(
-      start,
+      // The first part's words stand where a field's do.
+      16 - _segmentPad,
       above,
       icon == null ? 16 : hyperKeySide(context),
       above,
@@ -370,9 +328,8 @@ Widget hyperSegmentWell(
   );
 }
 
-// The room at both sides of a part of a date: under a finger the year has as
-// much of it as the day.
-double _segmentPad(bool isTouch) => isTouch ? 8 : 3;
+// The room at both sides of a part's words.
+const double _segmentPad = 3;
 
 TextStyle _segmentText(HyperPart part, Color ink) => part.text(
   part.theme.textTheme.body.copyWith(
@@ -406,23 +363,21 @@ Widget hyperDateSegment(
   final c = part.colors;
   final here = segment.states.contains(WidgetState.focused);
   // An hour of one figure stands at the colon after it, not in the middle of
-  // the room for two. Under a finger that room is wide, and it stays.
-  final isTouch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+  // the room for two.
   final narrow =
-      !isTouch &&
-      segment.type == RawDateSegmentType.hour &&
-      segment.text.length == 1;
+      segment.type == RawDateSegmentType.hour && segment.text.length == 1;
   return RawTapTargetPadding(
-    // The colon is at its right from right to left too.
-    alignment: narrow ? Alignment.centerRight : Alignment.center,
+    // No room beside a part: it would spread the figures. A press beside them all
+    // goes to the first.
+    minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
     child: HyperWellSpot(
       active: here,
       child: ConstrainedBox(
         // One figure is as wide to hit as two.
         constraints: BoxConstraints(minWidth: narrow ? 0 : 24),
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: _segmentPad(isTouch),
+          padding: const EdgeInsets.symmetric(
+            horizontal: _segmentPad,
             vertical: 2,
           ),
           child: Center(
