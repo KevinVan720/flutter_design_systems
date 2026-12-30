@@ -323,13 +323,7 @@ class _ViewerState extends State<_Viewer> {
               if (phone)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      Expanded(child: removeKey),
-                      Expanded(child: closeKey),
-                    ],
-                  ),
+                  child: StintPair(first: removeKey, second: closeKey),
                 ),
             ],
           );
