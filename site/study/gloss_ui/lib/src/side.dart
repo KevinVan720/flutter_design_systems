@@ -357,7 +357,7 @@ class _SearchKey extends StatelessWidget {
   const _SearchKey();
 
   // Its glass and what it leaves free.
-  static const _taken = 13 + 17 + 9 + 13.0;
+  static const _taken = 13 + 19 + 8 + 13.0;
 
   static TextStyle _hint(GlossThemeData t) =>
       t.textTheme.body.copyWith(color: t.colors.textSecondary);
@@ -378,7 +378,7 @@ class _SearchKey extends StatelessWidget {
     final keys = stintShortcut(context, LogicalKeyboardKey.keyK);
     final hint = _hint(t);
     final both =
-        leastWidth(context) + 9 + widestOf(context, [keys], hint, least: 0);
+        leastWidth(context) + 8 + widestOf(context, [keys], hint, least: 0);
     return RawButton(
       onPressed: context.device.openSearch,
       semanticLabel: '${w.searchOrAsk}${w.dot}$keys',
@@ -387,19 +387,20 @@ class _SearchKey extends StatelessWidget {
         builder: (context, box) => AnimatedGlossSurface(
           decoration: _lit(
             t.colors,
-            GlossSurfaceDecoration.well(t.colors, radius: t.corner(18)),
+            GlossSurfaceDecoration.well(t.colors, radius: t.corner(20)),
             states,
           ),
+          // As high as the field that finds a task, on the page under it.
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 36),
+            constraints: const BoxConstraints(minHeight: 40),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
               child: Row(
-                spacing: 9,
+                spacing: 8,
                 children: [
                   Icon(
                     LucideIcons.search,
-                    size: 17,
+                    size: 19,
                     color: t.colors.textSecondary,
                   ),
                   Expanded(
