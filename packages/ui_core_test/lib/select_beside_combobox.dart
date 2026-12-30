@@ -24,6 +24,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/internal/drawn_shapes.dart';
+
 /// Tests that the lists a design system's fields open mark their rows alike, by
 /// what is drawn:
 ///
@@ -36,6 +38,8 @@ import 'package:flutter_test/flutter_test.dart';
 ///   arrow key has moved, as the select's. In a menu of actions nothing is marked
 ///   until the pointer or a key goes to a row, and one row at most is.
 /// * A page that builds its options anew while the list is open keeps the mark.
+/// * The first row and the last keep to the round corners of their list, a menu's
+///   and a palette's too ([testRowCorners]).
 ///
 /// [app] makes the design system's app, light or dark, with a home. [select] and
 /// [combobox] take the same options, all of one length, and the one that is the
@@ -56,6 +60,15 @@ void testSelectBesideCombobox({
 }) {
   const computer = TargetPlatformVariant({TargetPlatform.macOS});
 
+  testRowCorners(
+    app: app,
+    lists: {
+      'a select': (options) => select(options, options[1]),
+      'a combobox': (options) => combobox(options, options[1]),
+      'a menu': ?menu,
+    },
+    palette: palette,
+  );
   for (final brightness in Brightness.values) {
     Future<_List> open(WidgetTester tester, ValueGetter<Widget> field) =>
         _List.open(tester, app(brightness, _Page(field: field)));
@@ -254,6 +267,56 @@ void testSelectBesideCombobox({
           );
         }
       }, variant: computer);
+    }
+  }
+}
+
+/// Tests that what lights a row under the pointer keeps inside its list: at the
+/// first row and the last it doesn't reach out of the list's round or cut corners.
+///
+/// Each of [lists] makes a control that opens a list of these words with a press, a
+/// select or a button with a menu say, and [palette] opens a command palette. Give
+/// [app] the design system's roundest theme too: a row is round by half its height
+/// at most, and its list may be rounder.
+void testRowCorners({
+  required Widget Function(Brightness brightness, Widget home) app,
+  required Map<String, Widget Function(List<String> options)> lists,
+  void Function(BuildContext context, List<String> commands)? palette,
+}) {
+  for (final brightness in Brightness.values) {
+    for (final (name, field) in [
+      for (final MapEntry(key: name, value: list) in lists.entries)
+        (name, () => list(_words)),
+      if (palette != null)
+        (
+          'a command palette',
+          () => _Opener((context) => palette(context, _words)),
+        ),
+    ]) {
+      testWidgets('the rows of $name keep to its corners in '
+          '${brightness.name}', (tester) async {
+        final list = await _List.open(
+          tester,
+          app(brightness, _Page(field: field, wide: false)),
+        );
+        await list.over(2);
+        final between = await drawnShapes(tester);
+        final past = <String>[];
+        for (final (which, row) in [
+          ('first', 0),
+          ('last', _words.length - 1),
+        ]) {
+          await list.over(row);
+          for (final (_, out) in drawnPastCorners(
+            between,
+            await drawnShapes(tester),
+          )) {
+            past.add('the $which row: ${out.toStringAsFixed(1)} px');
+          }
+        }
+        await list.close();
+        expect(past, isEmpty, reason: 'Drawn out of the corner of the list.');
+      }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
     }
   }
 }

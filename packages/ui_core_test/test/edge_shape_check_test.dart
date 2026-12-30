@@ -77,6 +77,42 @@ class _Frame extends CustomPainter {
   bool shouldRepaint(_Frame oldDelegate) => false;
 }
 
+/// A row of 48 at the top of a card with corners of 16, lit under a pointer over its
+/// whole width, cut to the card's shape or not.
+class _Row extends StatelessWidget {
+  const _Row({required this.isCut});
+
+  final bool isCut;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      color: Color(0xFFEEEEEE),
+      borderRadius: BorderRadius.all(Radius.circular(16)),
+    ),
+    child: SizedBox(
+      width: 200,
+      height: 120,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(isCut ? 16 : 0),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: RawButton(
+            onPressed: () {},
+            semanticLabel: 'Delivery',
+            builder: (context, states, _) => ColoredBox(
+              color: states.contains(WidgetState.hovered)
+                  ? const Color(0x22000000)
+                  : const Color(0x00000000),
+              child: const SizedBox(width: 200, height: 48),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 void main() {
   Future<List<String>> read(WidgetTester tester, List<Widget> buttons) async {
     await tester.pumpWidget(
@@ -96,6 +132,17 @@ void main() {
     expect(report.label, 'Mine');
     return report.problems;
   }
+
+  testWidgets('what a pointer brings in a card keeps to its corners', (
+    tester,
+  ) async {
+    expect(await read(tester, const [_Row(isCut: true)]), isEmpty);
+    expect(await read(tester, const [_Row(isCut: false)]), [
+      for (final hand in ['pointer', 'finger'])
+        'what a $hand brings on a button "Delivery" is drawn 6.6 px out of the '
+            'corner of the panel round it',
+    ]);
+  });
 
   testWidgets('a line that has its control\'s own shape', (tester) async {
     expect(

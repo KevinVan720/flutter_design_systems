@@ -109,6 +109,7 @@ class DesignFaceInsetCheck implements DesignCheck {
     final marked = _markedFaces(context, faces);
     final (:held, marks: _, :entries) = _controlsIn(root);
     final pixels = <RenderRepaintBoundary, DrawnPixels>{};
+    final clear = <RenderBox, bool>{};
     final labels = DesignLabelCheck(label: label, pixelRatio: pixelRatio);
     final found = <String>[];
     final fallback = <String>[];
@@ -121,7 +122,8 @@ class DesignFaceInsetCheck implements DesignCheck {
         pixelRatio,
         runAsync,
       );
-      final reader = _FaceReader(labels, boundary, drawn, marked);
+      final reader = _FaceReader(labels, boundary, drawn, marked, clear);
+      await reader._askPaints(control, runAsync);
       found.addAll(reader._insets(control, texts, minimum));
       fallback.addAll(reader.fallback);
     }
@@ -952,7 +954,13 @@ extension on _LabelReader {
 // Reads a control's face for [DesignFaceInsetCheck]: as the label check
 // reads it, what a custom paint draws itself read more closely ([_ownInk]).
 class _FaceReader extends _LabelReader {
-  _FaceReader(super.check, super.boundary, super.pixels, super.marked);
+  _FaceReader(
+    super.check,
+    super.boundary,
+    super.pixels,
+    super.marked,
+    super.clear,
+  );
 
   // What a custom paint draws itself inside [r], the words, icons and text
   // entries under [holder] left out, and their words' ink past their line
