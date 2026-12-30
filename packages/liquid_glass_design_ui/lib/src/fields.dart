@@ -194,12 +194,19 @@ TextStyle _wordsIn(Color ink, double size) => TextStyle(
 
 /// Shows the ring only where the keyboard brought the focus: a field typed in after a tap shows its caret alone.
 ///
-/// The first answer after the focus came decides, and holds while the field keeps the focus: the keys typed later bring no ring, and a press
-/// that moves the caret (or the tap the web's semantics send as a field takes the focus) takes none away.
+/// The first answer after the focus came decides, and holds while the words keep the focus: the keys typed later bring no ring, and a press
+/// that moves the caret (or the tap the web's semantics send as a field takes the focus) takes none away. From a tag before the words or a key
+/// behind them the focus comes to the words anew.
 mixin _KeyRing<T extends StatefulWidget> on State<T> {
   bool ringed = false;
   bool? _byKey;
+  bool _wordsHad = false;
   late final RawFocusShown _shown;
+
+  static bool get _wordsHave =>
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<EditableText>() !=
+      null;
 
   @override
   void initState() {
@@ -213,11 +220,24 @@ mixin _KeyRing<T extends StatefulWidget> on State<T> {
   /// For a [Focus.onFocusChange] round the field.
   void focusChanged(bool on) {
     _byKey = null;
+    _wordsHad = on && _wordsHave;
+    on
+        ? FocusManager.instance.addListener(_focusMoved)
+        : FocusManager.instance.removeListener(_focusMoved);
     _shown.onFocusChange(on);
+  }
+
+  void _focusMoved() {
+    final had = _wordsHad;
+    _wordsHad = _wordsHave;
+    if (had || !_wordsHad) return;
+    _byKey = null;
+    _shown.onFocusChange(true);
   }
 
   @override
   void dispose() {
+    FocusManager.instance.removeListener(_focusMoved);
     _shown.dispose();
     super.dispose();
   }
@@ -380,10 +400,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
   bool _inWords = true;
 
   void _keysMoved() {
-    final words =
-        FocusManager.instance.primaryFocus?.context
-            ?.findAncestorWidgetOfExactType<EditableText>() !=
-        null;
+    final words = _KeyRing._wordsHave;
     if (words != _inWords && mounted) setState(() => _inWords = words);
   }
 

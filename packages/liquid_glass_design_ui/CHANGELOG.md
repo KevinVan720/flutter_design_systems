@@ -6,6 +6,8 @@
 - **New: `GlassList.shrinkWrap`**, for a sheet that is no higher than the form on it.
 - **On a sheet a `GlassList` has the sheet's ground.** On a grouped one short of its full height the glass shows between the cards, and in the
   dark the list was black on the sheet's grey.
+- **A `GlassTagInput` has its ring as Tab comes from a tag to the words**, as it does in a browser with a screen reader on. It had only its caret
+  there on a phone and an iPad.
 
 ## 1.0.1
 
