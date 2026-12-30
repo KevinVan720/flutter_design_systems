@@ -272,7 +272,9 @@ class _Key extends StatelessWidget {
     final least = look.minimumSize;
     final height = least?.height ?? theme.density.height(small ? 36 : 46);
     final radius = radiusOf(look, dir);
-    RRect shape(Size s) => rr(Offset.zero & s, radius ?? keyCorner(s.height));
+    RRect shape(Size s) => radius == null
+        ? m.key(Offset.zero & s, most: keyCorner(s.height))
+        : rr(Offset.zero & s, radius);
     final room =
         look.padding(dir) ??
         theme.density.padding(
@@ -529,7 +531,7 @@ class StreamlineIconButton extends StatelessWidget {
                 : (primary ? c.onAccent : c.onNeutral));
         final radius = radiusOf(look, Directionality.of(context));
         RRect shape(Size s) => radius == null
-            ? stadium(Offset.zero & s)
+            ? m.key(Offset.zero & s)
             : rr(Offset.zero & s, radius);
         final glyph = look.iconSize ?? size * 0.48;
         final seated = streamlineSeated(context, StreamlineIconButton);

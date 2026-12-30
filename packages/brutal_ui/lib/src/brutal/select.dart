@@ -351,14 +351,22 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
               context,
               (context) => FadeTransition(
                 opacity: info.animation,
-                child: _SelectList<T>(
-                  items: items,
-                  value: value,
-                  rowHeight: height,
-                  onChosen: (v) {
-                    info.close();
-                    onChanged(v);
-                  },
+                child: BrutalRowsIn(
+                  shape:
+                      RawStyleOf([
+                        theme.menuStyle,
+                      ], const {}).outlineIn(theme) ??
+                      theme.shape,
+                  rule: theme.borderWidth,
+                  child: _SelectList<T>(
+                    items: items,
+                    value: value,
+                    rowHeight: height,
+                    onChosen: (v) {
+                      info.close();
+                      onChanged(v);
+                    },
+                  ),
                 ),
               ),
             ),
@@ -531,14 +539,12 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                                     : c.foreground);
                             return SizedBox(
                               height: rowHeight - theme.borderWidth,
-                              child: CustomPaint(
-                                foregroundPainter: here
-                                    ? BrutalKeyedRowPainter(
-                                        lit || row.backgroundColor != null
-                                            ? words
-                                            : c.foreground,
-                                      )
-                                    : null,
+                              child: BrutalKeyedRow(
+                                color: !here
+                                    ? null
+                                    : lit || row.backgroundColor != null
+                                    ? words
+                                    : c.foreground,
                                 child: AnimatedBrutalSurface(
                                   motion: BrutalTheme.of(context).motion.color,
                                   decoration: row.formCell(

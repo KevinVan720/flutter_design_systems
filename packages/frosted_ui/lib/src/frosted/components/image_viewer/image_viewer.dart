@@ -493,6 +493,9 @@ class _StripState extends State<_Strip> {
     final details = widget.details;
     final motion = FrostedMotion.of(context);
     final words = RawWidgetsLocalizations.of(context);
+    final corners = BorderRadius.circular(
+      context.frostedTheme.corner(RawCorner.small, FrostedCorners.r9),
+    );
     final row = _width + _gap;
     return SizedBox(
       height: _height + 8,
@@ -537,9 +540,7 @@ class _StripState extends State<_Strip> {
                         width: _width,
                         height: _height,
                         foregroundDecoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(
-                            FrostedCorners.r9,
-                          ),
+                          borderRadius: corners,
                           border: chosen || states.contains(WidgetState.focused)
                               ? Border.all(
                                   color: const Color(0xFFFFFFFF),
@@ -548,9 +549,7 @@ class _StripState extends State<_Strip> {
                               : null,
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(
-                            FrostedCorners.r9,
-                          ),
+                          borderRadius: corners,
                           child: details.thumbnail(i),
                         ),
                       ),

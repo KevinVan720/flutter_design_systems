@@ -118,7 +118,7 @@ class _Cap extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final face = m.seat(c, rr(Offset.zero & s, 6));
+    final face = m.seat(c, rr(Offset.zero & s, m.corner(6)));
     m.catalin(c, face, m.neutral, PV.rest);
   }
 
@@ -912,7 +912,7 @@ class _PageLamp extends StatelessWidget {
       paint: (c, s, v) {
         final o = s.center(Offset.zero);
         m
-          ..pool(c, rr((Offset.zero & s).deflate(1), 8), v.focus)
+          ..pool(c, rr((Offset.zero & s).deflate(1), m.corner(8)), v.focus)
           ..jewel(c, o, 4, math.max(v.on, 0.4 * v.press).clamp(0.0, 1.0))
           // The reflection on the lamp's chrome bezel and its glass.
           ..streak(

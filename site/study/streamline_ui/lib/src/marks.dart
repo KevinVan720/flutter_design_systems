@@ -107,6 +107,10 @@ int _indexOf(String project) =>
 Color _projectColor(BuildContext context, String project) =>
     _enamelAt(context, context.crew.signOf(project)?.hue ?? _indexOf(project));
 
+/// A corner of [own], less where the theme's round ends are cut under 24.
+double _along(BuildContext context, double own) =>
+    own * math.min(1, (context.look.shapes.fullMaxRadius ?? 24) / 24);
+
 /// A sign inlaid in enamel, as a line's number is on a station's wall.
 class _Inlay extends StatelessWidget {
   const _Inlay(this.icon, {required this.color, required this.size});
@@ -122,7 +126,7 @@ class _Inlay extends StatelessWidget {
       dimension: size,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size * .28),
+          borderRadius: BorderRadius.circular(_along(context, size * .28)),
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -279,10 +283,10 @@ class _Well extends StatelessWidget {
 /// What is pressed without being a key: a light under a pointer and a finger, and
 /// for the keyboard the lamp at its foot, as under a row of Streamline's.
 class _Lit extends StatelessWidget {
-  const _Lit(this.states, {required this.child, this.radius = 10});
+  const _Lit(this.states, {required this.child, this.radius});
 
   final Set<WidgetState> states;
-  final double radius;
+  final double? radius;
   final Widget child;
 
   @override
@@ -292,7 +296,7 @@ class _Lit extends StatelessWidget {
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(radius ?? _along(context, 10)),
         color: focused
             ? null
             : c.ink.withValues(
@@ -421,7 +425,7 @@ class _Word extends StatelessWidget {
       builder: (context, states, _) => RawTapTargetPadding(
         child: _Lit(
           states,
-          radius: 6,
+          radius: _along(context, 6),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
             child: Text(
@@ -828,7 +832,9 @@ class _Days extends StatelessWidget {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: c.ink.withValues(alpha: .07),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(
+                            _along(context, 6),
+                          ),
                         ),
                         child: Align(
                           alignment: Alignment.bottomCenter,
@@ -875,7 +881,7 @@ class _Glass extends StatelessWidget {
     height: height,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(_along(context, 6)),
         gradient: LinearGradient(
           colors: [
             Color.lerp(color, const Color(0xFF000000), .12)!,

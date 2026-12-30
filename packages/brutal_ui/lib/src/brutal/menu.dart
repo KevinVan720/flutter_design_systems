@@ -143,21 +143,26 @@ class BrutalMenuPanel extends StatelessWidget {
               maxHeight: maxHeight,
             ),
           ),
-          child: SingleChildScrollView(
-            child: IntrinsicWidth(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, row) in children.indexed) ...[
-                    if (i > 0)
-                      SizedBox(
-                        height: theme.borderWidth,
-                        child: ColoredBox(color: rule),
-                      ),
-                    row,
+          child: BrutalRowsIn(
+            shape: layered.outlineIn(theme) ?? theme.shape,
+            rule: theme.borderWidth,
+            within: true,
+            child: SingleChildScrollView(
+              child: IntrinsicWidth(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, row) in children.indexed) ...[
+                      if (i > 0)
+                        SizedBox(
+                          height: theme.borderWidth,
+                          child: ColoredBox(color: rule),
+                        ),
+                      row,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -287,15 +292,15 @@ class BrutalMenuRow extends StatelessWidget {
             ),
           )
           .height,
-      child: CustomPaint(
+      child: BrutalKeyedRow(
         // The keyboard's row is ruled round in the row's own ink, as a
         // select's list marks it: the signal stays the screen's one main
         // action.
-        foregroundPainter: here
-            ? BrutalKeyedRowPainter(
-                lit || layered.backgroundColor != null ? words : bar,
-              )
-            : null,
+        color: !here
+            ? null
+            : lit || layered.backgroundColor != null
+            ? words
+            : bar,
         child: AnimatedBrutalSurface(
           motion: BrutalTheme.of(context).motion.color,
           decoration: layered.formCell(

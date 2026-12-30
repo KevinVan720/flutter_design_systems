@@ -489,7 +489,7 @@ class _Tag extends StatelessWidget {
         paint: (cv, s, v) {
           final face = m.frame(
             cv,
-            stadium(Offset.zero & s),
+            m.end(Offset.zero & s),
             2.4,
             true,
             focus: v.focus,
@@ -531,12 +531,8 @@ class _Tag extends StatelessWidget {
                     child: MetalPart(
                       states: const {},
                       reactive: enabled,
-                      paint: (cv, s, v) => m.streak(
-                        cv,
-                        stadium(Offset.zero & s),
-                        v,
-                        gloss: true,
-                      ),
+                      paint: (cv, s, v) =>
+                          m.streak(cv, m.end(Offset.zero & s), v, gloss: true),
                       child: Center(
                         child: StreamlineIcon(
                           StreamlineIcons.close,

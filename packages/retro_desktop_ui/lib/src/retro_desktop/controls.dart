@@ -2996,6 +2996,13 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
     final digits = RawWidgetsLocalizations.of(context);
     final enabled = !input.states.contains(WidgetState.disabled);
     final style = t.textTheme.small.copyWith(color: c.text);
+    final outline = retroDesktopOutlineOf(
+      context,
+      own: t.shapes.small,
+      style: w.style,
+      component: t.stepperTheme,
+      states: {if (!enabled) WidgetState.disabled},
+    );
     return _NumberInput(
       input: input,
       enabled: enabled,
@@ -3004,10 +3011,10 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
       // does.
       box: (editable) => retroDesktopErrorEdge(
         t,
-        t.shapes.small,
+        outline,
         on: input.states.contains(WidgetState.error),
         child: retroDesktopJoinedRing(
-          shape: t.shapes.small,
+          shape: outline,
           focused: input.states.contains(WidgetState.focused),
           // Inside the box's outline and bevel, which it shares with the keys.
           outlineWidth: retroDesktopEdgeWidth(t),
@@ -3901,7 +3908,13 @@ class _TabBarState extends State<RetroDesktopTabBar>
                 // under a closed tab, is what its label is centred on.
                 child: RetroDesktopFaceBounds(
                   child: retroDesktopJoinedRing(
-                    shape: tabShape ?? const RoundedRectangleBorder(),
+                    shape: retroDesktopOutlineOf(
+                      context,
+                      own: tabShape ?? const RoundedRectangleBorder(),
+                      style: widget.style,
+                      component: t.tabBarTheme,
+                      states: details.states,
+                    ),
                     outlineWidth: retroDesktopEdgeWidth(t),
                     child: retroDesktopSurface(
                       openBottom: selected && widget.child != null,

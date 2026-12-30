@@ -118,7 +118,8 @@ class StreamlineBoard<T extends Object> extends StatelessWidget {
     final onEnamel = streamlineOnEnamel(context);
     final ground = onEnamel ? m.enamel : m.colors.page;
     final look = RawStyleOf([style, m.theme.boardStyle], const {});
-    final corner = radiusOf(look, Directionality.of(context)) ?? _corner;
+    final corner =
+        radiusOf(look, Directionality.of(context)) ?? m.corner(_corner);
     return RawBoard<T>(
       columns: columns,
       labelOf: labelOf,
@@ -142,7 +143,7 @@ class StreamlineBoard<T extends Object> extends StatelessWidget {
         paint: (c, s, v) {
           final floor = m.seat(
             c,
-            rr(Offset.zero & s, _corner + _inset),
+            rr(Offset.zero & s, m.corner(_corner + _inset)),
             depth: _depth,
             ground: ground,
           );
@@ -159,8 +160,10 @@ class StreamlineBoard<T extends Object> extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.only(bottom: _rim),
                 child: ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(_corner + _inset - _rim),
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(
+                      math.max(0, m.corner(_corner + _inset) - _rim),
+                    ),
                   ),
                   child: cards,
                 ),

@@ -380,13 +380,13 @@ class _Place extends StatelessWidget {
       paint: wide
           ? (cv, s, v) => m.flush(
               cv,
-              stadium(Offset.zero & s),
+              m.end(Offset.zero & s),
               v,
               latch: v.on.clamp(0.0, 1.0),
             )
           : (cv, s, v) {
               final r = _plateIn(s);
-              m.flush(cv, stadium(r), v, latch: v.on.clamp(0.0, 1.0));
+              m.flush(cv, m.end(r), v, latch: v.on.clamp(0.0, 1.0));
               // In dark mode the lamp behind the icon: a soft bloom, no edge.
               final lamp = v.on.clamp(0.0, 1.0);
               if (lamp > 0 && m.night) {
@@ -976,7 +976,7 @@ class StreamlinePagination extends StatelessWidget {
                 states: details.states,
                 travel: Metal.plateTravel,
                 paint: (cv, s, v) =>
-                    m.chromeKey(cv, rr(Offset.zero & s, 10), v),
+                    m.chromeKey(cv, rr(Offset.zero & s, m.corner(10)), v),
                 child: Center(
                   child: StreamlineIcon(
                     details.step == RawPageStep.next

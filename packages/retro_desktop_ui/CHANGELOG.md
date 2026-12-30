@@ -8,6 +8,13 @@
 
 ### Fixed
 
+- `RetroDesktopSegmentedButton` keeps every word whole at the comfortable density. Its cells take more room at their
+  words' sides there, which the row didn't count, and a word such as "Normal" was broken in two.
+- The ring of the keyboard's focus has the corners of what it is drawn on where a style or the theme gives that a shape
+  of its own: an input group, a combobox, a `RetroDesktopInputOtp`, a number field, a tab. It was square there, and
+  round a cut corner it came too near the cut. The place that opens for a card in a `RetroDesktopBoard` has the card's
+  outline.
+- A card of a `RetroDesktopBoard` has a ring while the keyboard is on it. It had none.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.0

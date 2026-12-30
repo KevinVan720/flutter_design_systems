@@ -302,7 +302,7 @@ class StreamlineFieldButton extends StatelessWidget {
           // held in while [selected].
           paint: (c, s, v) => m.catalin(
             c,
-            m.frame(c, stadium(Offset.zero & s), 2.6, true, focus: v.focus),
+            m.frame(c, m.end(Offset.zero & s), 2.6, true, focus: v.focus),
             m.colors.neutral,
             v,
             latch: v.on,
@@ -791,7 +791,7 @@ class _StepKey extends StatelessWidget {
         paint: (cv, s, v) {
           final face = m.frame(
             cv,
-            stadium(Offset.zero & s),
+            m.end(Offset.zero & s),
             2.6,
             true,
             focus: v.focus,
@@ -902,7 +902,7 @@ class StreamlineOtpField extends StatelessWidget {
     final error = errorText != null;
     final scaler = MediaQuery.textScalerOf(context);
     final look = RawStyleOf([this.style, theme.otpFieldStyle], const {});
-    final corner = radiusOf(look, Directionality.of(context)) ?? 12;
+    final corner = radiusOf(look, Directionality.of(context)) ?? m.corner(12);
     final tall = math.max(heightOf(context, look, 54), scaler.scale(22) + 26);
     final style = theme.textTheme.title.copyWith(
       color: enabled ? c.ink : c.inkSoft,
@@ -1433,7 +1433,7 @@ class _NameplatePainter extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final r = rr(Offset.zero & s, 6);
+    final r = rr(Offset.zero & s, m.corner(6));
     c
       ..rrect(r, m.platePaint(r.outerRect))
       ..rrect(r.deflate(0.5), Ink(const Color(0x59000000)), stroke: 1);

@@ -462,12 +462,20 @@ class CyberdeckCheckIndicator extends StatelessWidget {
     final error = states.contains(WidgetState.error);
     final hovered = states.contains(WidgetState.hovered);
     final pressed = states.contains(WidgetState.pressed);
+    final size = cyberdeckIndicatorSize(
+      layered,
+      Size.square(
+        layered.minimumSize?.shortestSide ?? CyberdeckMetrics.checkbox,
+      ),
+    );
     final (:border, :defaultCut) = cyberdeckCut(
       theme,
       RawCorner.extraSmall,
       corners: layered.corners,
       shape: layered.shape,
       borderRadius: layered.borderRadius,
+      // Cut any deeper it is as good as round, no longer a box.
+      most: size.shortestSide / 4,
     );
     final fill =
         layered.backgroundColor ??
@@ -527,12 +535,7 @@ class CyberdeckCheckIndicator extends StatelessWidget {
         edge,
         rimWidth,
         SizedBox.fromSize(
-          size: cyberdeckIndicatorSize(
-            layered,
-            Size.square(
-              layered.minimumSize?.shortestSide ?? CyberdeckMetrics.checkbox,
-            ),
-          ),
+          size: size,
           child: CyberdeckSurface(
             style: layered,
             border: border,

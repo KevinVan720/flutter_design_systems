@@ -271,7 +271,7 @@ class _Glass extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) =>
-      m.instrument(c, rr(Offset.zero & s, 9), seated);
+      m.instrument(c, rr(Offset.zero & s, m.corner(9)), seated);
 
   @override
   bool shouldRepaint(_Glass old) => old.m != m || old.seated != seated;
@@ -704,7 +704,7 @@ class StreamlineRulerPicker extends StatelessWidget {
                 reactive: enabled,
                 travel: (_) => 0,
                 paint: (cv, s, v) {
-                  final r = rr(Offset.zero & s, _corner);
+                  final r = rr(Offset.zero & s, m.corner(_corner));
                   m
                     ..window(cv, r, PV(focus: v.focus), seated)
                     // The scale is what a mouse takes hold of, not the glass.
@@ -713,7 +713,9 @@ class StreamlineRulerPicker extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(_frame),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(_corner - _frame),
+                    borderRadius: BorderRadius.circular(
+                      math.max(0, m.corner(_corner) - _frame),
+                    ),
                     child: InkPaint(
                       foregroundPainter: _ScaleShade(m),
                       child: scale,
@@ -1046,7 +1048,7 @@ class _DrumCase extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final face = m.frame(c, rr(Offset.zero & s, 12), 3.4, seated);
+    final face = m.frame(c, rr(Offset.zero & s, m.corner(12)), 3.4, seated);
     c.rrect(face, Ink(m.colors.well));
   }
 

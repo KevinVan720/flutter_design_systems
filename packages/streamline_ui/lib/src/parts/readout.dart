@@ -94,7 +94,7 @@ class _ReadoutPainter extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) =>
-      m.instrument(c, rr(Offset.zero & s, 14), seated);
+      m.instrument(c, rr(Offset.zero & s, m.corner(14)), seated);
 
   @override
   bool shouldRepaint(_ReadoutPainter old) => old.m != m || old.seated != seated;
