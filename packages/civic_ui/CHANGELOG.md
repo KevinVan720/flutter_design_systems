@@ -15,8 +15,8 @@
   the words. It was 2 px lower.
 - With a finger the figures of a time and a date stand together, as under a pointer: 8:30, not 8 : 30. A press beside
   them goes to the nearest.
-- A chosen `CivicIconButton` keeps its blue under a pointer and a press, with the veil over it. The veil took the
-  blue's place, and in dark mode the glyph was lost as it was chosen.
+- A chosen `CivicIconButton` stays blue under a pointer and while it is pressed. The highlight took the blue's place,
+  and in dark mode the icon could not be seen.
 - In dark mode the part of a date or a time that takes the typing can be read as the yellow comes.
 - The examples of `CivicMentions` and `CivicToolbar` compile. Each gave a part an argument it does not have.
 - The tabs of a `CivicTabBar` may go while the strip still runs from a fling. In a debug build that was the error "Build

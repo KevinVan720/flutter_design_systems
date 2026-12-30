@@ -18,7 +18,7 @@
   (`RawBackdropScope` of ui_core 3.22.0).
 - The first scroll of a visit in a browser doesn't wait. What the app drew ahead for it, unseen, was far more than a
   first page can show, and not all of it was drawn as on a page.
-- On the black page of the dark look what is under a pointer is seen: the numbers of a `HyperPagination`, a place of a
+- In dark mode what is under a pointer can be seen on the black page: the numbers of a `HyperPagination`, a place of a
   navigation drawer, a row that stands on no card. They were as good as black.
 - A place of a slim `HyperNavigationRail`, and of the one a `HyperScaffold` brings, shows that a pointer is on it, as a
   place of an extended one does.

@@ -22,8 +22,8 @@
 
 - The arrows of a `FrostedBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- A page scrolls with a growing message until the whole `FrostedComposer` is in view. The assistant's, whose buttons stand
-  under the words, had them out of sight near a window's foot.
+- A page scrolls with a growing message until the whole `FrostedComposer` is in view. The assistant's, whose buttons
+  stand under the words, had them out of sight near the bottom of a window.
 - The list of a `FrostedCombobox` and a `FrostedMultiSelect` stands 4 clear of its field, under it and over it, as a
   `FrostedSelect`'s, and the help under the field makes way for it. A multi-select's list touched its field; a combobox's
   stood under the help, or over the name.
@@ -32,7 +32,7 @@
   their words on the same line, and the value's row not held as the list opens.
 - The words of a row in a `FrostedMenuBar`, a `FrostedContextMenu`, a `FrostedSplitButton`'s menu and a `FrostedCommand`
   stand in the middle of the row by their capitals, as in a `FrostedMenu`.
-- A press at the edge of a `FrostedMultiSelect`'s well goes to its field, as in a `FrostedTextField`. It did nothing.
+- A press at the edge of a `FrostedMultiSelect` goes to its field, as in a `FrostedTextField`. It did nothing.
 - A `FrostedMultiSelect` is as high as a `FrostedTextField` under a pointer, 36, with a tag as without one. It was 40,
   and 44 with a tag.
 - A `FrostedIconButton` in a `FrostedTextField` or a `FrostedInputGroup` leaves the field's edge free, 4 px over and

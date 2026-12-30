@@ -23,7 +23,7 @@
   browser: each stroke was drawn in a layer of its own, again in every frame, 34 of them on a page of cards. The strokes
   look the same.
 - The lists of a `SketchCombobox` and a `SketchTagInput` mark their rows as a `SketchSelect`'s: the value has a tick
-  alone, one row is shaded, and the keys' row has the zigzag under its words.
+  alone, one row is shaded, and the row the arrow keys are on has the zigzag under its words.
 - A press on the arrow of a `SketchCombobox` opens its list. It did nothing.
 - A `SketchTagInput` is as high as a `SketchTextField`, with a tag as without one: 48 under a finger, 40 under a
   pointer. It was 6 px higher.

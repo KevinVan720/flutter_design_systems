@@ -19,8 +19,8 @@
 - The number of a step in a `NothingStepProgress` can be read as the step is reached, while its circle fills.
 - At 200 % text size a `NothingNumberField`, a `NothingDateField`, a `NothingTimeField` and a `NothingTagInput` are as
   high as a `NothingTextField`, 63. They were 56 to 80.
-- Under a phone's floating bar a soft shade lies along the window's foot, as in Nothing's own apps, so that the page
-  shows less round the bar.
+- Under a phone's floating bar a soft shade lies along the window's bottom edge, as in Nothing's own apps, so that the
+  page shows less round the bar.
 
 ## 1.0.2
 
