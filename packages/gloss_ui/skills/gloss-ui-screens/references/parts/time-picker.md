@@ -13,11 +13,11 @@ A time picker takes a time of day.
 
 `GlossTimePicker(…)`
 
-- `String? errorText`: What is wrong with the time, said and drawn under it in the danger colour, its well holding the ruby gel as a wrong field's does; null when nothing is.
+- `String? errorText`: The error text under it.
 - `required GlossTime value`: Hour and minute of the reminder.
 - `required ValueChanged<GlossTime>? onChanged`: Receives the updated reminder time.
-- `int minuteInterval = 5`: The minutes it steps by.
-- `String? semanticLabel`: What a screen reader calls it.
+- `int minuteInterval = 5`: The step between minutes.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

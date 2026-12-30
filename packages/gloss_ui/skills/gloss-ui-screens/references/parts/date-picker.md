@@ -19,14 +19,14 @@ A date picker takes one day, chosen from a calendar or typed.
 - `required DateTime firstDate`: Earliest available date.
 - `required DateTime lastDate`: Latest available date.
 - `Widget? label`: Custom label content.
-- `String? labelText`: The text above the well.
+- `String? labelText`: The label above it.
 - `Widget? hint`: Custom hint content.
-- `String? hintText`: What the empty well says.
+- `String? hintText`: Shown while it is empty.
 - `Widget? helper`: Custom helper content.
-- `String? helperText`: Help under the well.
+- `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
-- `String? errorText`: What is wrong, under the well.
-- `DateTime? currentDate`: Today; null: the clock's.
+- `String? errorText`: The error text under it.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 
 ## Set a due date
 

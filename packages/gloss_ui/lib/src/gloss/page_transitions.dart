@@ -1,6 +1,4 @@
-/// Gloss's page change: the new page is set down on top, the one under it
-/// sinks back a little and dims, as a moulded part pressed in; and its switch
-/// between places.
+/// The transitions between pages and between destinations.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -8,13 +6,9 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
-/// Gloss's push and pop, for a `PageTransitionsTheme` (an app's own, through
-/// `glossPageTransitions`).
-///
-/// A pushed page rises 24 px into place and its glaze comes up from clear,
-/// on a curve shaped like a settling spring; the page under it sinks back
-/// (to 98.5% of its size) and dims, as a part pressed into its well. A pop
-/// runs it backwards. Under Reduce Motion only the fade stays.
+/// Gloss's page transition, for a `PageTransitionsTheme`: the new page rises
+/// and fades in while the one under it moves back a little. With Reduce Motion
+/// on, it only fades.
 ///
 /// ```dart
 /// final theme = ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: GlossPageTransitionsBuilder()}));
@@ -43,9 +37,10 @@ class GlossPageTransitionsBuilder extends PageTransitionsBuilder {
   );
 }
 
-/// The motion [GlossPageTransitionsBuilder] plays, for a route of one's own.
+/// The motion of [GlossPageTransitionsBuilder], for a route of your own.
 class GlossPageTransition extends StatefulWidget {
-  /// [child] arriving on [animation], sinking back on [secondaryAnimation].
+  /// [child] opening with [animation], and moving back with
+  /// [secondaryAnimation].
   const GlossPageTransition({
     super.key,
     required this.animation,
@@ -53,10 +48,10 @@ class GlossPageTransition extends StatefulWidget {
     required this.child,
   });
 
-  /// The page's own arrival (0 away, 1 in place).
+  /// The page opening, 0 to 1.
   final Animation<double> animation;
 
-  /// A page pushed over this one (0 none, 1 covering it).
+  /// Another page opening over it, 0 to 1.
   final Animation<double> secondaryAnimation;
 
   /// The page.
@@ -165,12 +160,8 @@ class _GlossPageTransitionState extends State<GlossPageTransition> {
   }
 }
 
-/// A switch between places (a bottom bar's, a rail's or a sidebar's): the
-/// place left fades as the new one rises 8 px out of the page and its glaze
-/// comes up, on the settling spring's curve. Under Reduce Motion only the
-/// fade stays.
-///
-/// [place] names the place shown; a new value plays the switch.
+/// The change between destinations of a bar, a rail or a sidebar: a new [place]
+/// fades in as the old one fades out.
 ///
 /// ```dart
 /// GlossPlaceSwitch(place: selectedIndex, child: pages[selectedIndex])
@@ -179,10 +170,10 @@ class GlossPlaceSwitch extends StatelessWidget {
   /// [child], the page of [place].
   const GlossPlaceSwitch({super.key, required this.place, required this.child});
 
-  /// Which place [child] is; when it changes, the switch plays.
+  /// Which destination [child] is; changing it plays the transition.
   final Object place;
 
-  /// The place's page.
+  /// The destination's page.
   final Widget child;
 
   @override
@@ -219,8 +210,7 @@ class GlossPlaceSwitch extends StatelessWidget {
   }
 }
 
-/// A curve shaped like Gloss's settling spring (damping 0.82, stiffness 260 at
-/// unit travel), normalised to end at 1.
+/// The curve of a spring that settles, ending at 1.
 class _SpringCurve extends Curve {
   const _SpringCurve();
 

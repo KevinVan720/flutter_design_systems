@@ -1,5 +1,4 @@
-/// Gloss's dial picker: [GlossDialPicker], the slider's groove bent round
-/// its value under its pearl bead.
+/// The dial.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,21 +11,11 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDialDetails;
 
-/// A number set round a dial, as a thermostat's or a volume's: the
-/// slider's pressed groove bent into the gauge's open arc, its jade gel
-/// filling to the value, its pearl bead riding the groove at the value.
-/// The value stands in the middle in the headline's figures of one width,
-/// [label] under it, and the scale's ends under the arc's.
-///
-/// A press on the arc or a drag round it sets the value, in [step]s. Held
-/// by the keys, the bead takes the jade reflection, as the slider's does;
-/// the arrow keys move a step, Page Up and Page Down [pageStep], Home and
-/// End to the ends. A screen reader hears a slider named [semanticLabel]
-/// (or [label]) with the value as [format] writes it. Right to left the arc
-/// rises from the right. Inside a field in error the gel turns ruby and the
-/// value takes the danger ink.
+/// A number set on a dial, as for a temperature or a volume. Press or drag
+/// along the arc, or use the arrow keys for a [step], Page Up and Page Down for
+/// a [pageStep] and Home and End for the ends.
 class GlossDialPicker extends StatelessWidget {
-  /// A dial picker at [value].
+  /// A dial at [value].
   const GlossDialPicker({
     super.key,
     required this.value,
@@ -48,7 +37,7 @@ class GlossDialPicker extends StatelessWidget {
   /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each new value; null turns the dial off.
+  /// Called with each new value; null disables the dial.
   final ValueChanged<double>? onChanged;
 
   /// The scale's lowest value.
@@ -57,20 +46,20 @@ class GlossDialPicker extends StatelessWidget {
   /// The scale's highest value.
   final double max;
 
-  /// What the arrow keys and a drag move by.
+  /// The step for the arrow keys and dragging.
   final double step;
 
-  /// What Page Up and Page Down move by; null: a tenth of the scale.
+  /// The step for Page Up and Page Down; a tenth of the scale when null.
   final double? pageStep;
 
-  /// The value in words, written in the middle and under the arc's ends and
-  /// read to a screen reader; null writes the figure alone.
+  /// The value as text, shown in the middle and read by a screen reader; null
+  /// shows the number.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, written under it.
+  /// The label under the value.
   final String? label;
 
-  /// What the value is, for a screen reader; null: [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// The dial's side.
@@ -79,13 +68,13 @@ class GlossDialPicker extends StatelessWidget {
   /// Called when a drag or a key starts to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called when the change ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The dial's focus node; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

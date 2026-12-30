@@ -1,4 +1,4 @@
-/// A part's corner on Gloss's steps.
+/// Corners.
 library;
 
 import 'dart:math' as math;
@@ -8,28 +8,25 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// The corner of [step] in [theme]; with [at], a part's corner at Gloss's own
-/// [step], kept in proportion as an app's theme makes the step rounder or
-/// squarer: a table's tick (6 beside a socket's 7), a row's plate in its
-/// well (10 in a well of 16).
+/// The corner for [step] in [theme]. With [at], a corner that Gloss draws at
+/// that size and that grows and shrinks with the step.
 double glossCorner(GlossThemeData theme, RawCorner step, [double? at]) {
   final r = theme.shapeScheme.corners.radius(step);
   if (at == null) return r;
   return r * at / GlossThemeData.defaultShapeScheme.corners.radius(step);
 }
 
-/// A corner of a surface's [GlossSurfaceDecoration.corners] that reaches half the surface's
-/// shorter side, as the surface is laid out: a [RawCorner.full] step.
+/// A corner that reaches half the shorter side of its surface:
+/// [RawCorner.full].
 const double glossFullCorner = 1e6;
 
-/// The corners [layered] gives a part whose own corners are [own], in a
-/// surface's own frame (start on the left: a surface's painter turns right to
-/// left), or null when it gives none and the part keeps its own.
+/// The corners that [layered] gives a component whose own are [own], or null
+/// when it gives none. Start is on the left; the surface's painter swaps them
+/// in right-to-left.
 ///
-/// Shape, explicit radius, then corner steps determine the round outline. A
-/// full corner reaches as far as the theme's scale lets it
-/// (`RawCornerScale.fullMaxRadius`), a part's own too; not one that is
-/// [alwaysRound], as a switch, a radio button or a person's picture is.
+/// A shape comes first, then a radius, then corner steps. A full corner follows
+/// `RawCornerScale.fullMaxRadius` unless it is [alwaysRound], as for a switch
+/// or a radio button.
 BorderRadius? glossCornersOf(
   GlossThemeData theme,
   RawStyleOf layered,
@@ -66,8 +63,8 @@ BorderRadius? glossCornersOf(
   );
 }
 
-/// The corners of a round part that no style reaches, a field's bead or a day,
-/// as [theme]'s scale holds a full corner; null, whole, where it doesn't.
+/// The corners of a round element inside a component, as [theme] limits a full
+/// corner; null leaves them round.
 BorderRadius? glossRoundEnds(GlossThemeData theme) => glossCornersOf(
   theme,
   const RawStyleOf([], {}),
@@ -75,9 +72,8 @@ BorderRadius? glossRoundEnds(GlossThemeData theme) => glossCornersOf(
   TextDirection.ltr,
 );
 
-/// [radii] drawn [by] further in, each corner concentric with its own (a
-/// square one stays square): a plate inside a part whose corners an app
-/// gave, or null when it gave none.
+/// [radii] for something [by] further in, so that both curves have one centre.
+/// Square corners stay square; null stays null.
 BorderRadius? glossCornersInset(BorderRadius? radii, double by) {
   if (radii == null) return null;
   Radius less(Radius r) => r == Radius.zero
@@ -94,10 +90,8 @@ BorderRadius? glossCornersInset(BorderRadius? radii, double by) {
   );
 }
 
-/// A key's corners in a row of keys whose outer corners are [outer] (a
-/// surface's own frame): its start corners [outer]'s when it [starts] the row,
-/// its end corners when it [ends] it, the rest [own], so the joins between
-/// keys stay as Gloss draws them.
+/// The corners of a button in a row of joined buttons: [outer] at the row's
+/// ends ([starts], [ends]), [own] elsewhere.
 BorderRadius glossEndCorners(
   BorderRadius outer,
   Radius own, {
@@ -135,13 +129,9 @@ BorderRadius? _radiiOf(ShapeBorder shape, TextDirection direction) {
   return radii.resolve(TextDirection.ltr);
 }
 
-/// A fill's corners in a groove whose inside corners are [inner] (a surface's
-/// own frame, start on the left), the fill [height] tall and [gap] short of
-/// the groove's end: its start corners the groove's; its tip round by its
-/// height while it stands short of the end, easing into the groove's end
-/// corners over the last [height] of the run, so a fill takes an app's end
-/// corners only where it meets them. Null (the part's own corners) stays
-/// null.
+/// The corners of a fill [height] tall in a track with corners [inner], [gap]
+/// from the track's end. Its end is round until it reaches the track's end
+/// corners. Null stays null.
 BorderRadius? glossFillCorners(BorderRadius? inner, double height, double gap) {
   if (inner == null) return null;
   final half = height / 2;
@@ -155,8 +145,7 @@ BorderRadius? glossFillCorners(BorderRadius? inner, double height, double gap) {
   );
 }
 
-/// [rect] with [corners], none past half the shorter side (a full corner
-/// reaches it), as a surface is drawn with them.
+/// [rect] with [corners], none larger than half the shorter side.
 RRect glossCornersOutline(Rect rect, BorderRadius corners) {
   final most = rect.shortestSide / 2;
   Radius held(Radius r) => Radius.elliptical(
@@ -172,17 +161,16 @@ RRect glossCornersOutline(Rect rect, BorderRadius corners) {
   );
 }
 
-/// Clips to [radii] (a surface's own frame, start on the left) as a surface is
-/// drawn with them: right to left turned, a full corner half the shorter
-/// side. What a part holds (a card's picture) stays inside its corners.
+/// Clips to [radii] as a surface draws them, so that a picture stays inside its
+/// card.
 class GlossCornerClipper extends CustomClipper<RRect> {
-  /// A clip to [radii], laid in [direction].
+  /// Clips to [radii] in [direction].
   GlossCornerClipper(this.radii, this.direction);
 
   /// The corners, start on the left.
   final BorderRadius radii;
 
-  /// Which way the part reads: right to left, start is on the right.
+  /// The reading direction.
   final TextDirection direction;
 
   @override
@@ -203,7 +191,7 @@ class GlossCornerClipper extends CustomClipper<RRect> {
       oldClipper.radii != radii || oldClipper.direction != direction;
 }
 
-/// The first layer that specifies an outline, including radius shorthands.
+/// The first of the styles that sets an outline.
 RawStyleOf glossShapeStyle(RawStyleOf styles) {
   for (final style in styles.layers) {
     if (style == null) continue;
@@ -217,8 +205,8 @@ RawStyleOf glossShapeStyle(RawStyleOf styles) {
   return const RawStyleOf([], {});
 }
 
-/// The part's resolved outline for a free-form painter. Round outlines also
-/// expose their radii to the original mould, preserving its light and shadow.
+/// A component's outline for a painter of its own, with its radii where it is
+/// round.
 OutlinedBorder? glossMould(RawStyleOf styles, GlossThemeData theme) {
   final shape = glossShapeStyle(styles).shape;
   if (theme.shapeScheme.corners.style != RawCornerStyle.round ||
@@ -233,11 +221,11 @@ OutlinedBorder? glossMould(RawStyleOf styles, GlossThemeData theme) {
   return shape;
 }
 
-/// Insets the same mould for a seated insert.
+/// The same outline, further in.
 OutlinedBorder? glossInsetMould(OutlinedBorder? shape, double inset) =>
     RawCornerBorder.maybeFrom(shape)?.inset(EdgeInsets.all(inset)) ?? shape;
 
-/// Resolved size limits for the visible control. Infinite fixed axes stay flexible.
+/// The size limits for a control as drawn.
 BoxConstraints glossConstraints(
   RawStyleOf styles, {
   Size minimum = Size.zero,
@@ -260,9 +248,8 @@ BoxConstraints glossConstraints(
         );
 }
 
-/// How tall a control [height] tall stands at the reader's text size: every
-/// control grows by the body line, so a field, a select and a button side by
-/// side stay one height and large text stays clear of their edges.
+/// The height of a control [height] tall at the reader's text size. All
+/// controls grow by the same line of text, so they stay equal in a row.
 double glossGrownHeight(BuildContext context, double height) =>
     RawControlBox.grownHeight(
       context,
@@ -270,11 +257,11 @@ double glossGrownHeight(BuildContext context, double height) =>
       GlossTheme.of(context).textTheme.body,
     );
 
-/// The painted size for a part that hugs a default size.
+/// The size to draw for a component that is as large as its content.
 Size glossBodySize(RawStyleOf styles, Size own) =>
     glossConstraints(styles).constrain(own);
 
-/// Minimum hit area for a styled part, independently of the painted body.
+/// The tap target of a component, whatever its size.
 Size glossHitSize(BuildContext context, RawStyleOf styles) {
   final targets = RawTapTargets.of(context);
   final input = targets.inputOn();
@@ -287,9 +274,9 @@ Size glossHitSize(BuildContext context, RawStyleOf styles) {
   );
 }
 
-/// Carries a group's mould to the inset plates it contains.
+/// Gives the rows in a panel the panel's outline.
 class GlossGroupMould extends InheritedWidget {
-  /// Provides the outer corners in the painter's reading direction.
+  /// Gives the panel's corners, start on the left.
   const GlossGroupMould({
     super.key,
     required this.corners,
@@ -300,10 +287,10 @@ class GlossGroupMould extends InheritedWidget {
   /// The group's round corners.
   final BorderRadius corners;
 
-  /// The group's free-form mould.
+  /// The panel's outline, where a style sets one.
   final OutlinedBorder? shape;
 
-  /// The closest mould around a row.
+  /// The nearest panel's outline.
   static GlossGroupMould? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<GlossGroupMould>();
 
@@ -312,9 +299,8 @@ class GlossGroupMould extends InheritedWidget {
       oldWidget.corners != corners || oldWidget.shape != shape;
 }
 
-/// Resolves an invalid part's border: [styles]' own side, as an app gives it
-/// for the state. Gloss's parts no longer recolour a side in error (an error
-/// is the ruby gel under a well's glaze), so [errorInk] is not read.
+/// The border an app's [styles] set for a component in error. Gloss's own
+/// border doesn't change, so [errorInk] isn't used.
 @Deprecated(
   'Use the style\'s side; an error no longer recolours it. '
   'This was deprecated in gloss_ui 5.2.0.',

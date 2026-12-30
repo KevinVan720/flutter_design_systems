@@ -6,26 +6,26 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [page.md](parts/page.md).
 
-- `GlossApp`: The app itself: theme, dark theme, porcelain, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
-- `GlossScreen`: Every page: its bar, its scrolling body, its footer. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `scrollController`.
+- `GlossApp`: The app: themes, page background, toasts, page transitions. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
+- `GlossScreen`: Every page: its top bar, its content, its footer. Needs `body`. Takes `topBar`, `footer`, `scroll`, `fullBleed`, `scrollController`.
 - `GlossPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`.
-- `GlossBrand`: The app's name at the head of its places. First `name`, without its name. Takes `maxTextScale`.
-- `GlossActKey`: The one act of an app, in its GlossAppShell. Needs `icon`, `label`, `onPressed`. Takes `accent`.
+- `GlossBrand`: The app's name above the navigation. First `name`, without its name. Takes `maxTextScale`.
+- `GlossActKey`: The main action of an app, in its GlossAppShell. Needs `icon`, `label`, `onPressed`. Takes `accent`.
 
 ## Forms
 
 All in [forms.md](parts/forms.md).
 
 - `GlossForm`: The fields of a form, checked together.
-- `GlossTextFormField`: A field with its name, checked by its form. Takes `controller`, `initialValue`, `label`, `hint`, `helper`, `error`, `labelText`, `hintText` and 19 more.
-- `GlossHoldToConfirm`: A key that has to be held, for a step that should never happen by accident. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
+- `GlossTextFormField`: A field with a label, checked by its form. Takes `controller`, `initialValue`, `label`, `hint`, `helper`, `error`, `labelText`, `hintText` and 19 more.
+- `GlossHoldToConfirm`: A button that has to be held, for a step that should never happen by accident. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
 
 ## Over the page
 
 All in [over-the-page.md](parts/over-the-page.md).
 
 - `showGlossDialog`: Shows a dialog and gives back its answer. Needs `context`, `builder`. Takes `isAlert`, `barrierDismissible`.
-- `GlossDialogAction`: A key at the foot of a GlossDialog. Needs `label`, `onPressed`. Takes `isDefaultAction`, `isDestructiveAction`.
+- `GlossDialogAction`: A button of a GlossDialog. Needs `label`, `onPressed`. Takes `isDefaultAction`, `isDestructiveAction`.
 
 ## Actions
 

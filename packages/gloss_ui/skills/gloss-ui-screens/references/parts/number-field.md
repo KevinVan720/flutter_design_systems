@@ -14,14 +14,14 @@ A number field takes a number, typed or changed in steps.
 
 `GlossStepper(…)`
 
-- `String? errorText`: What is wrong with the count, said and drawn under it in the danger colour, its well holding the ruby gel as a wrong field's does; null when nothing is.
+- `String? errorText`: The error text below the stepper.
 - `required int value`: Current number of copies.
 - `required ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
 - `int min = 0`: Smallest quantity allowed.
 - `int max = 99`: Largest quantity allowed.
-- `int step = 1`: How far one press moves it.
+- `int step = 1`: How much one press changes it.
 - `String? semanticLabel`: Identifies the quantity being adjusted.
-- `String Function(int)? format`: How the count reads in the window (`4 servings`); its number alone when null.
+- `String Function(int)? format`: The number with its unit ("4 servings"); null shows the number alone.
 - `FocusNode? focusNode`
 
 ## Choose a quantity

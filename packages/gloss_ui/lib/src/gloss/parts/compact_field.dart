@@ -4,11 +4,10 @@ import 'package:ui_core/ui_core.dart';
 import '../text_field.dart' show GlossFieldMessage;
 import 'message_under.dart';
 
-/// A control of its own width (a stepper, a time's drums) as a field: its
-/// error under it, the control keeping the size and place it has alone, the
-/// tree the same in error and out so the focus in it stays. [builder] draws the
-/// control, told whether it is wrong: by [errorText] or by a form field
-/// round it.
+/// A control of its own width, such as a stepper, with its error under it.
+/// [builder] draws the control and is told whether there is an error, from
+/// [errorText] or a form field around it. The widget tree stays the same, so
+/// the control keeps the focus.
 Widget glossCompactField({
   required String? errorText,
   required bool enabled,

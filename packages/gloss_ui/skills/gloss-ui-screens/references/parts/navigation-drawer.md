@@ -17,17 +17,17 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<GlossDestination> destinations`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? header`: Something above the places: the app's name.
-- `Widget? footer`: Something at the panel's foot: the account.
+- `Widget? header`: Something above the destinations, such as the app's name.
+- `Widget? footer`: Something at the bottom, such as the account.
 
 ## Its pieces
 
 `GlossDestination(…)`
 
-- `required Widget icon`: Its glyph: an `Icon` (sized and coloured by the bar, the rail or the sidebar), an SVG, a painted mark.
+- `required Widget icon`: The icon; an `Icon` takes the bar's size and colour.
 - `required Widget label`: Its name.
-- `String? semanticLabel`: Spoken name for content that has no plain text.
-- `Widget? selectedIcon`: Its glyph while it is the current place; `icon` when null.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
+- `Widget? selectedIcon`: The icon while it is selected; `icon` when null.
 
 ## Choose from a sidebar
 

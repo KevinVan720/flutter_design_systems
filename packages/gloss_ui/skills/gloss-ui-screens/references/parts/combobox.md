@@ -15,25 +15,25 @@ A combobox is a field that suggests matching items from a list as people type.
 `GlossCombobox<T>(…)`
 
 - `Iterable<T> options = const []`: The three city suggestions.
-- `RawOptionSearch<T>? search`: Finds the options for a query itself (a server's search), instead of filtering `options`.
+- `RawOptionSearch<T>? search`: Finds the options for a text, as from a server, in place of filtering `options`.
 - `T? value`: The option taken.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
-- `String Function(T)? displayStringForOption`: An option's words; null: its `toString`.
-- `bool Function(T)? isOptionEnabled`: Whether an option can be taken; null: all can.
-- `bool requireSelection = false`: Whether the field must hold an option's words when it loses the focus.
-- `Duration? debounceDuration`: How long the typing rests before `search` runs; null runs it at once.
-- `TextEditingController? controller`: The text, when the caller reads or sets them; null: the field keeps its own.
-- `FocusNode? focusNode`: The focus, when the caller moves it; null: the field keeps its own.
+- `String Function(T)? displayStringForOption`: An option's text; its `toString` when null.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; all can when null.
+- `bool requireSelection = false`: Whether the field must hold an option when it loses the focus.
+- `Duration? debounceDuration`: How long typing has to pause before `search` runs; null runs it at once.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? label`: Custom label content.
 - `String? labelText`: Names the field.
 - `Widget? hint`: Custom hint content.
-- `String? hintText`: What the empty field says.
+- `String? hintText`: Shown while it is empty.
 - `Widget? helper`: Custom helper content.
-- `String? helperText`: Help under the well.
+- `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
-- `String? errorText`: What is wrong, under the well.
-- `bool enabled = true`: Whether it takes input.
-- `String? semanticLabel`: What a screen reader calls it; null: `labelText`.
+- `String? errorText`: The error text under it.
+- `bool enabled = true`: Whether it can be used.
+- `String? semanticLabel`: The name for a screen reader; null uses `labelText`.
 
 ## Find a city
 

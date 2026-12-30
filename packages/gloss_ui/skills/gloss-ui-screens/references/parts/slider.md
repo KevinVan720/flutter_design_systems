@@ -20,11 +20,11 @@ A slider sets a value by moving a handle along a track.
 - `double max = 1`: Highest volume the thumb can reach.
 - `int? divisions`: Number of equal intervals on the track.
 - `ValueChanged<double>? onChangeStart`: Called when a drag or a key starts to move it.
-- `ValueChanged<double>? onChangeEnd`: Called when it comes to rest.
+- `ValueChanged<double>? onChangeEnd`: Called when it stops.
 - `String? semanticLabel`: Names the volume control.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says the value ((v) => '${v.round()} km'); null reads a percentage, as Flutter's Slider does.
-- `GlossStyle? thumbStyle`: Style of the moving bead, over the theme's slider thumb.
-- `GlossStyle? trackStyle`: Style of the recessed track, over the theme's slider track.
+- `GlossStyle? thumbStyle`: The thumb's style, over `GlossThemeData.sliderThumbStyle`.
+- `GlossStyle? trackStyle`: The track's style, over `GlossThemeData.sliderTrackStyle`.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

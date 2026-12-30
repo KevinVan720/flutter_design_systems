@@ -20,8 +20,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 `GlossCrumb(label, …)`
 
 - `Widget label`: Its text.
-- `VoidCallback? onPressed`: Goes there; null on the last crumb (where you are).
-- `String? semanticLabel`: Spoken name for an app widget without its own text.
+- `VoidCallback? onPressed`: Goes there; null for the last step, the current page.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
 
 Used with it: [`GlossButton`](button.md).
 

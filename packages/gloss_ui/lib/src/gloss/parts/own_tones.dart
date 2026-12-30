@@ -1,5 +1,4 @@
-/// Gloss's fixed tones in the colours of a theme: the porcelain of a card or a
-/// panel in the theme's finish, the lit floor in its gel.
+/// Gloss's fixed tones in a theme's colours.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -22,8 +21,8 @@ GlossColors _own(GlossColors c) => c.brightness == Brightness.light
     ? const GlossColors.light()
     : const GlossColors.dark();
 
-/// [tone], one of Gloss's own neutrals, in the finish the pearl of [c] has: as
-/// light as it is, in the pearl's hue. In Gloss's own finish it stays itself.
+/// [tone], one of Gloss's neutral colours, in the hue of [c]'s plain controls
+/// and as light as before.
 Color glossInFinish(GlossColors c, Color tone) =>
     c.pearlBottom == _own(c).pearlBottom
     ? tone
@@ -37,8 +36,8 @@ Color glossInFinish(GlossColors c, Color tone) =>
                 .withValues(alpha: tone.a),
       );
 
-/// [tone], one of Gloss's own jade tints, in the hue of the gel of [c]: as light
-/// and as strong as it is. In jade it stays itself.
+/// [tone], one of Gloss's jade tints, in the hue of [c]'s accent colour, as
+/// light and as strong as before.
 Color glossInGel(GlossColors c, Color tone) => c.jade == _own(c).jade
     ? tone
     : _once(c.jade, tone, true, () {

@@ -1,4 +1,4 @@
-/// How a Gloss well says it is in error, in its material and with no rim.
+/// How a field shows an error.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -6,14 +6,9 @@ import 'package:flutter/widgets.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// [well] as it stands while its [error] shows; as it is otherwise.
-///
-/// A ruby gel lies under the well's glaze, deepest toward its foot where the
-/// light collects, and a soft ruby light glows up from that foot; while the
-/// keys are on it ([focused]) the red light comes on inside, as the jade one
-/// does in a well that is fine. The rim stays as it is at rest: the message
-/// under the part says what is wrong. A small socket (a checkbox's, a radio's)
-/// holds the gel [deep]er, so that so small a floor still reads ruby.
+/// [well] with a red background for an [error], brighter while [focused]. The
+/// border stays as it is, and the message below says what is wrong. [deep]
+/// makes it stronger, for something as small as a checkbox.
 GlossSurfaceDecoration glossErrorWell(
   GlossSurfaceDecoration well,
   GlossColors colors, {

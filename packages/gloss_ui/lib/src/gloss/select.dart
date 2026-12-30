@@ -1,5 +1,4 @@
-/// Gloss's select: a field well with a pearl dial bead at its end, opening a
-/// porcelain list of choices under it.
+/// The select.
 library;
 
 import 'dart:math' as math;
@@ -22,7 +21,7 @@ import 'parts/own_tones.dart';
 /// One choice of a [GlossSelect].
 @immutable
 class GlossSelectItem<T> {
-  /// The choice [value], reading [label].
+  /// The option [value], labelled [label].
   const GlossSelectItem({
     required this.value,
     required this.label,
@@ -37,36 +36,29 @@ class GlossSelectItem<T> {
   /// Its text.
   final Widget label;
 
-  /// Optional glyph beside this option.
+  /// An icon at the start.
   final Widget? leading;
 
-  /// Spoken name for content that has no plain text.
+  /// The name for a screen reader, where the label isn't text.
   final String? semanticLabel;
 
-  /// The name used for announcements and keyboard matching.
+  /// The name that is read aloud, and that typing finds.
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A Gloss select: a field well showing the choice, a pearl dial bead at
-/// its end; a press opens the choices on a porcelain panel under it (above
-/// it when the space is there), the chosen one checked in jade and in view.
-///
-/// One row is current at a time: the pointer's row takes the keyboard's
-/// place (`highlightFollowsPointer`), and a list opened by a pointer lights
-/// no row until the pointer or a key moves. Up and Down move, Enter
-/// chooses, Escape closes and gives focus back to the field.
+/// A field that opens a list of options, for about 5 to 15 of them.
 ///
 /// ```dart
 /// GlossSelect<String>(labelText: 'Units', value: 'metric', items: const [GlossSelectItem(value: 'metric', label: Text('Metric')), GlossSelectItem(value: 'us', label: Text('US cups'))], onChanged: (value) {})
 /// ```
 class GlossSelect<T> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A select over [items], [value] chosen.
+  /// A select with [items] and [value] chosen.
   const GlossSelect({
     super.key,
     required this.items,
@@ -87,31 +79,31 @@ class GlossSelect<T> extends StatelessWidget {
   /// The choices.
   final List<GlossSelectItem<T>> items;
 
-  /// The chosen value; [hintText] shows when null.
+  /// The chosen value; null shows [hintText].
   final T? value;
 
-  /// Called with the value chosen; null turns it off.
+  /// Called with the value chosen; null disables the select.
   final ValueChanged<T>? onChanged;
 
-  /// The label above the field.
+  /// The label above it.
   final String? labelText;
 
   /// Custom label content.
   final Widget? label;
 
-  /// What the field says while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
   /// Custom hint content.
   final Widget? hint;
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong, under the field in ruby.
+  /// The error text under it.
   final String? errorText;
 
   /// Custom error content.
@@ -120,11 +112,10 @@ class GlossSelect<T> extends StatelessWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// This select's own style, over [GlossThemeData.selectStyle].
+  /// Its style, over [GlossThemeData.selectStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `foreground`, `iconColor`, `alignment`, `iconSize`,
+  /// `mouseCursor` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override

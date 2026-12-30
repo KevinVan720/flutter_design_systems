@@ -1,4 +1,4 @@
-/// Line, area, bar, pie, and sparkline charts in the Gloss theme.
+/// Line, area, bar and pie charts, and sparklines.
 library;
 
 import 'parts/part_style.dart';
@@ -16,41 +16,40 @@ import 'surface.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
 
-/// One series of figures in a chart.
+/// One series of values in a chart.
 @immutable
 class GlossSeries {
-  /// A series named [label] of [values], one per x label.
+  /// A series [label] with [values], one for each label along the axis.
   const GlossSeries(this.label, this.values, {this.color});
 
-  /// Its name, in the legend and for a screen reader.
+  /// The name, in the legend and for a screen reader.
   final String label;
 
   /// Its figures.
   final List<double> values;
 
-  /// Its gel; null: the next in Gloss's set (jade, then a blue, an amber, a
-  /// violet and a rose turned from it).
+  /// The colour; null takes the next of Gloss's five: jade, blue, amber, violet
+  /// and rose.
   final Color? color;
 }
 
 /// One slice of a [GlossPieChart].
 @immutable
 class GlossSlice {
-  /// A slice named [label] worth [value].
+  /// A slice [label] worth [value].
   const GlossSlice(this.label, this.value, {this.color});
 
   /// Its name.
   final String label;
 
-  /// Its share, against the others' sum.
+  /// Its size, as a share of all slices.
   final double value;
 
-  /// Its gel; null: the next in Gloss's set.
+  /// The colour; null takes the next of Gloss's five.
   final Color? color;
 }
 
-/// Gloss's figure for [value] in the reader's digits: as the scale writes
-/// it, compact past a thousand (1.2k).
+/// [value] in the reader's digits, shortened past a thousand (1.2k).
 String _compact(double value, String figure, RawWidgetsLocalizations words) {
   if (value.abs() < 1000) return figure;
   final k = words.formatDecimal(
@@ -60,7 +59,7 @@ String _compact(double value, String figure, RawWidgetsLocalizations words) {
   return '${k}k';
 }
 
-/// A chart's own format, or Gloss's compact figure.
+/// The chart's own format, or [_compact].
 RawChartValueFormat _formatOf(RawChartValueFormat? format) =>
     format ?? const RawChartValueFormat.custom(_compact);
 
@@ -95,8 +94,8 @@ class _Legend extends StatelessWidget {
   }
 }
 
-/// The frame every axes chart shares: the tray, the legend under it when
-/// there is more than one series, and one sentence for a screen reader.
+/// What charts with axes share: the background, the legend for more than one
+/// series, and the sentence for a screen reader.
 class _Framed extends StatelessWidget {
   const _Framed({
     required this.semanticLabel,
@@ -118,7 +117,7 @@ class _Framed extends StatelessWidget {
   final List<(String, Color)> legend;
   final double height;
 
-  /// The plot's painter, given the pick (null while none is).
+  /// Paints the plot, given the point picked or null.
   final _AxesPainter Function(_GlossPick? pick) painter;
   final List<GlossSeries> series;
   final List<String> labels;
@@ -242,19 +241,17 @@ class _Framed extends StatelessWidget {
   }
 }
 
-/// What a painter draws of a pick: the point or group picked, or the keys'
-/// place, and whether the keys are on it.
+/// The point picked by the pointer or the keyboard, for a painter.
 @immutable
 class _GlossPick {
   const _GlossPick(this.at, {this.keys = false});
 
   final int at;
 
-  /// Whether it is the keys' place, the light full; a pointer's is softer.
+  /// Whether the keyboard picked it, which lights it more.
   final bool keys;
 
-  /// The light a picked gel catches: the keyboard's in full, a pointer's
-  /// at less than half, as any Gloss part catches it.
+  /// How strong the light on it is.
   double get light => keys ? 1 : .45;
 
   @override
@@ -265,9 +262,8 @@ class _GlossPick {
   int get hashCode => Object.hash(at, keys);
 }
 
-/// A chart, and under it on request its values as a table: from a "Show
-/// data table" disclosure when [toggle] is on, or from a screen reader's
-/// "Show data table" action.
+/// A chart with its values as a table below: opened with "Show data table", or
+/// by a screen reader's action of that name.
 class _WithTable extends StatefulWidget {
   const _WithTable({
     required this.chart,
@@ -335,7 +331,8 @@ class _WithTableState extends State<_WithTable> {
   }
 }
 
-/// The axes charts' values as a table: a row per label, a column per series.
+/// The chart's values as a table: a row for each label, a column for each
+/// series.
 Widget _table(
   List<String> labels,
   List<GlossSeries> series,
@@ -370,8 +367,7 @@ Widget _table(
   );
 }
 
-/// A table cell as [GlossTable] sets one: captions over engraved rules, the
-/// figures at the end.
+/// A cell of that table; numbers stand at the end.
 Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   final theme = GlossTheme.of(context);
   final c = theme.colors;
@@ -398,8 +394,7 @@ Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   );
 }
 
-/// The reading of a pick: a pearl tag with the label and each series' figure
-/// by its gel.
+/// The label and values of the point picked.
 class _Readout extends StatelessWidget {
   const _Readout({required this.title, required this.rows});
 
@@ -457,8 +452,8 @@ class _Readout extends StatelessWidget {
   }
 }
 
-/// Lays the readout beside x [at], [gap] from it: after it in the reading
-/// direction, before it when there is no room; at the plot's top.
+/// Lays out the readout [gap] beside x [at]: after it, or before it where there
+/// is no room.
 class _Beside extends SingleChildLayoutDelegate {
   _Beside(this.at, this.gap, this.direction);
 
@@ -501,8 +496,7 @@ String _readOut(
     '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : words.formatDecimal(i + 1)} ${format.format(v, words)}'].join(', ')}',
 ].join('. ');
 
-/// What the axes charts share: the engraved grid, the figures up the start
-/// and the labels along the foot.
+/// Paints the grid and the labels of both axes.
 abstract class _AxesPainter extends CustomPainter {
   _AxesPainter({
     required this.c,
@@ -517,7 +511,7 @@ abstract class _AxesPainter extends CustomPainter {
     this.pick,
   });
 
-  /// The point or group picked, or the keys' place.
+  /// The point picked.
   final _GlossPick? pick;
 
   final GlossColors c;
@@ -528,18 +522,16 @@ abstract class _AxesPainter extends CustomPainter {
   final TextScaler textScaler;
   final double t;
 
-  /// The reader's words, for ui_core's ticks.
+  /// ui_core's strings in the reader's language.
   final RawWidgetsLocalizations words;
 
-  /// How the value axis writes its ticks: each at its scale's decimals.
+  /// How the value axis writes its numbers.
   final RawChartValueFormat valueFormat;
 
   // Whether no value is above 0.
   bool get _empty => series.expand((s) => s.values).fold(0.0, math.max) <= 0;
 
-  /// ui_core's scale up the start, from 0 to a whole tick over the most:
-  /// each step a round figure (1, 2 or 5 times a power of ten), never 1.3
-  /// or 3.8.
+  /// The value axis, from 0 up in round steps (1, 2 or 5 times a power of ten).
   late final RawLinearScale _scale = () {
     final most = series
         .expand((s) => s.values)
@@ -571,8 +563,8 @@ abstract class _AxesPainter extends CustomPainter {
   List<RawScaleTick> get _ticks =>
       valueFormat.labelTicks(_scale.ticks(words, count: _empty ? 1 : 5), words);
 
-  /// The plot's room in the painter's box: the figures' gutter at the start,
-  /// half a figure's line over it, the labels' line under it.
+  /// The room for the plot: the numbers stand at its start, the labels under
+  /// it.
   EdgeInsetsDirectional get room {
     final ticks = _ticks;
     final figures = [for (final tick in ticks) _words(tick.label)];
@@ -601,8 +593,7 @@ abstract class _AxesPainter extends CustomPainter {
     );
   }
 
-  /// Where the chart's points stand across the box, as [RawChart] picks
-  /// them.
+  /// Where the points stand across the chart, as [RawChart] picks them.
   EdgeInsetsDirectional get plotPadding => room;
 
   /// The plot's rectangle in a box of [size].
@@ -619,7 +610,7 @@ abstract class _AxesPainter extends CustomPainter {
     );
   }
 
-  /// Paints the grid and the labels, and gives the plot's rectangle.
+  /// Paints the grid and the labels, and returns the plot's rectangle.
   Rect paintAxes(Canvas canvas, Size size) {
     final ticks = _ticks;
     final figures = [for (final tick in ticks) _words(tick.label)];
@@ -701,7 +692,7 @@ abstract class _AxesPainter extends CustomPainter {
     return plot;
   }
 
-  /// Where the [i]th of [n] points sits along [plot].
+  /// Where point [i] of [n] stands along [plot].
   double xAt(Rect plot, int i, int n);
 
   @override
@@ -1003,8 +994,8 @@ class _BarPainter extends _AxesPainter {
   }
 }
 
-/// Grows a chart's figures in from nothing once, as it first shows (at once
-/// under Reduce Motion).
+/// Grows a chart's values in once, when it first appears; with Reduce Motion
+/// on, they are there at once.
 class _Grow extends StatelessWidget {
   const _Grow({required this.builder});
 
@@ -1023,14 +1014,13 @@ class _Grow extends StatelessWidget {
   }
 }
 
-/// A line chart with an engraved grid and a legend for multiple series.
-/// Axis labels use the ambient text scale and reading direction.
+/// A line chart, with a legend for several series.
 ///
 /// ```dart
 /// GlossLineChart(labels: const ['Mon', 'Tue', 'Wed'], series: const [GlossSeries('Minutes', [35, 20, 45])], semanticLabel: 'Cooking time this week')
 /// ```
 class GlossLineChart extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A line chart of [series] over [labels].
@@ -1052,33 +1042,26 @@ class GlossLineChart extends StatelessWidget {
   /// The lines.
   final List<GlossSeries> series;
 
-  /// What it shows, for a screen reader (which also hears the figures).
+  /// What the chart shows, for a screen reader, which also reads the values.
   final String semanticLabel;
 
   /// Its height.
   final double height;
 
-  /// How a value is written on the value axis and in what a screen reader
-  /// hears: in the reader's digits, each tick at its scale's decimals, with
-  /// a unit (`RawChartValueFormat(suffix: ' h')`); null: the figure,
-  /// compact past a thousand (1.2k).
+  /// How values are written on the axis and for a screen reader, with a unit if
+  /// you like (`RawChartValueFormat(suffix: ' h')`). Null shortens numbers past
+  /// a thousand (1.2k).
   final RawChartValueFormat? valueFormat;
 
-  /// Its own style, over [GlossThemeData.lineChartStyle] and [GlossThemeData.chartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.lineChartStyle] and
+  /// [GlossThemeData.chartStyle].
   final GlossStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a "Show data table" button stands under the chart. A screen reader
+  /// can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the [labels] are: "Month");
-  /// none when null.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
   @override
@@ -1174,7 +1157,7 @@ class GlossLineChart extends StatelessWidget {
   }
 }
 
-/// A line chart with a translucent fill between each series and the baseline.
+/// A line chart with the area under each line filled.
 ///
 /// ```dart
 /// GlossAreaChart(labels: const ['Mon', 'Tue', 'Wed'], series: const [GlossSeries('Meals', [2, 3, 2])], semanticLabel: 'Meals cooked')
@@ -1197,14 +1180,13 @@ class GlossAreaChart extends GlossLineChart {
   Widget build(BuildContext context) => _axes(context, area: true);
 }
 
-/// A bar chart that groups the series at each label. Axis labels use the
-/// ambient text scale and reading direction.
+/// A bar chart, with the series side by side at each label.
 ///
 /// ```dart
 /// GlossBarChart(labels: const ['Mon', 'Tue', 'Wed'], series: const [GlossSeries('Recipes', [3, 1, 4])], semanticLabel: 'Recipes cooked each day')
 /// ```
 class GlossBarChart extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A bar chart of [series] over [labels].
@@ -1226,33 +1208,26 @@ class GlossBarChart extends StatelessWidget {
   /// The series.
   final List<GlossSeries> series;
 
-  /// What it shows, for a screen reader.
+  /// What the chart shows, for a screen reader, which also reads the values.
   final String semanticLabel;
 
   /// Its height.
   final double height;
 
-  /// How a value is written on the value axis and in what a screen reader
-  /// hears: in the reader's digits, each tick at its scale's decimals, with
-  /// a unit (`RawChartValueFormat(suffix: ' h')`); null: the figure,
-  /// compact past a thousand (1.2k).
+  /// How values are written on the axis and for a screen reader, with a unit if
+  /// you like (`RawChartValueFormat(suffix: ' h')`). Null shortens numbers past
+  /// a thousand (1.2k).
   final RawChartValueFormat? valueFormat;
 
-  /// Its own style, over [GlossThemeData.barChartStyle] and [GlossThemeData.chartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.barChartStyle] and
+  /// [GlossThemeData.chartStyle].
   final GlossStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a "Show data table" button stands under the chart. A screen reader
+  /// can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the [labels] are: "Month");
-  /// none when null.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
   @override
@@ -1346,23 +1321,16 @@ class GlossBarChart extends StatelessWidget {
   }
 }
 
-/// A donut chart showing each slice and its value in a legend. The total
-/// appears in the center. The legend moves below the ring when its labels
-/// need the full width.
+/// A ring chart with the total in the middle and a legend beside or below it.
 ///
 /// ```dart
 /// GlossPieChart(slices: const [GlossSlice('Dinners', 7), GlossSlice('Lunches', 4)], semanticLabel: 'Meals this week')
 /// ```
 class GlossPieChart extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.pieChartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.pieChartStyle].
   final GlossStyle? style;
 
   /// A donut of [slices].
@@ -1380,22 +1348,20 @@ class GlossPieChart extends StatelessWidget {
   /// The slices.
   final List<GlossSlice> slices;
 
-  /// What it shows, for a screen reader.
+  /// What the chart shows, for a screen reader.
   final String semanticLabel;
 
   /// Its width and height.
   final double size;
 
-  /// What its middle says under the total; null: nothing.
+  /// A line under the total; null for none.
   final String? centerLabel;
 
-  /// Whether a "Show data table" disclosure under the ring opens its slices
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a "Show data table" button stands under the chart. A screen reader
+  /// can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the slices are: "Category");
-  /// none when null.
+  /// The heading of the table's first column, such as "Category".
   final String? labelHeader;
 
   @override
@@ -1548,8 +1514,7 @@ class GlossPieChart extends StatelessWidget {
   }
 }
 
-/// The words in a ring's hole: drawn smaller, whole, where the text size or
-/// a small chart would carry them onto the ring.
+/// Text in the middle of a ring, made smaller where it would touch the ring.
 class _InHole extends StatelessWidget {
   const _InHole({required this.radius, required this.child});
 
@@ -1583,7 +1548,7 @@ class _DonutPainter extends CustomPainter {
     this.pick,
   });
 
-  /// The ring's band, as a share of the side.
+  /// The ring's width, as a share of the side.
   static const double band = 0.17;
 
   final GlossColors c;
@@ -1591,11 +1556,11 @@ class _DonutPainter extends CustomPainter {
   final List<Color> colors;
   final double t;
 
-  /// Each slice's start and sweep as the chart under it picks them; null:
-  /// clockwise from twelve.
+  /// Where each slice starts and how far it goes; clockwise from the top when
+  /// null.
   final List<(double, double)>? angles;
 
-  /// The slice picked, or the keys' place: it swells and catches the light.
+  /// The slice picked, which is drawn larger.
   final _GlossPick? pick;
 
   @override
@@ -1713,22 +1678,16 @@ class _DonutPainter extends CustomPainter {
       !listEquals(old.colors, colors);
 }
 
-/// A sparkline: a small thread of jade gel tracing [values], a bead at its
-/// last figure. For a trend beside a number.
+/// A small line without axes that shows a trend beside a number.
 ///
 /// ```dart
 /// const GlossSparkline(values: [3, 5, 4, 6, 8], semanticLabel: 'Recipes saved, rising')
 /// ```
 class GlossSparkline extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.sparklineStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.sparklineStyle].
   final GlossStyle? style;
 
   /// A sparkline of [values].
@@ -1754,7 +1713,7 @@ class GlossSparkline extends StatelessWidget {
   /// Its height.
   final double height;
 
-  /// Its gel; null: jade.
+  /// The colour; the accent colour when null.
   final Color? color;
 
   @override

@@ -17,9 +17,9 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required List<GlossToggle<T>> toggles`: List and Grid, in reading order.
 - `required Set<T> selected`: Current layout.
 - `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
-- `bool multiSelectionEnabled = true`: Whether any number may be on; false makes it one choice of several.
-- `bool emptySelectionAllowed = true`: Whether every toggle may be off at once.
-- `bool iconsOnly = false`: Whether the toggles show their glyphs only.
+- `bool multiSelectionEnabled = true`: Whether several can be on; false allows one.
+- `bool emptySelectionAllowed = true`: Whether all can be off.
+- `bool iconsOnly = false`: Whether only icons show.
 - `String? semanticLabel`: Names the group.
 
 ## Its pieces
@@ -27,10 +27,10 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 `GlossToggle<T>(…)`
 
 - `required T value`: What choosing it means.
-- `required Widget label`: What it says; with `GlossToggleGroup.iconsOnly`, what a screen reader says.
-- `String? semanticLabel`: Spoken name for content that has no plain text.
-- `Widget? icon`: Its glyph: an `Icon` (sized and coloured by the toggle), an SVG, a painted mark.
-- `bool enabled = true`: Whether it can be pressed.
+- `required Widget label`: The label.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
+- `Widget? icon`: An icon; an `Icon` takes the toggle's size and colour.
+- `bool enabled = true`: Whether it can be used.
 
 ## Choose a layout
 

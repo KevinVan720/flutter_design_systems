@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showGlossSheet<T>(…)` gives `Future<T?>`: Shows a sheet `builder` fills: on a phone a porcelain panel rising from the foot, its top rounded 24 with a grip pressed into it; in a window `dialogFrom` wide a panel 560 wide in the middle, as a dialog, with no grip (null keeps it at the foot there too).
+`showGlossSheet<T>(…)` gives `Future<T?>`: Shows a sheet with `builder`'s content: from the bottom on a phone, in the middle and 560 wide in a window at least `dialogFrom` wide.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

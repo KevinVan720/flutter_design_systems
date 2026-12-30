@@ -1,15 +1,15 @@
-/// How a thing comes and goes in Gloss: it rises out of the porcelain and sinks
-/// into it, and a counter's digits slide on under a lens.
+/// How something appears and goes: it grows and fades, and the digits of a
+/// counter slide.
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// [child] sinking away in the first half of a change and rising in the second,
-/// so that one of two pieces is up at a time.
+/// [child] going in the first half of a change and appearing in the second, so
+/// that one of two is seen at a time.
 class GlossRising extends StatelessWidget {
-  /// [child], up as far as [presence].
+  /// [child], visible as far as [presence].
   const GlossRising({
     super.key,
     required this.presence,
@@ -18,13 +18,13 @@ class GlossRising extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How visible it is, 0 to 1.
   final Animation<double> presence;
 
-  /// How far a newer piece has come over it, 0 to 1.
+  /// How far a newer one covers it, 0 to 1.
   final ValueGetter<double>? covered;
 
-  /// Its size at its deepest.
+  /// Its size when it starts.
   final double from;
 
   /// What comes or goes.
@@ -45,10 +45,9 @@ class GlossRising extends StatelessWidget {
   );
 }
 
-/// [child] sliding in from under one edge of its place and away over the other,
-/// and a little past it before it settles.
+/// [child] sliding in at one edge and out at the other.
 class GlossSliding extends StatelessWidget {
-  /// [child], there as far as [presence].
+  /// [child], in place as far as [presence].
   const GlossSliding({
     super.key,
     required this.presence,
@@ -58,16 +57,16 @@ class GlossSliding extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How far it is in place, 0 to 1.
   final Animation<double> presence;
 
-  /// Whether it is the one that comes.
+  /// Whether it is the new one.
   final bool isAhead;
 
-  /// How far a newer piece has come over it, 0 to 1.
+  /// How far a newer one covers it, 0 to 1.
   final ValueGetter<double> covered;
 
-  /// Whether the digits slide up.
+  /// Whether it slides up.
   final bool isUp;
 
   /// What comes or goes.

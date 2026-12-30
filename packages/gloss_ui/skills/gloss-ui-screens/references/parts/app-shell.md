@@ -19,22 +19,22 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `int? selectedIndex`: The place on screen.
 - `ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
 - `Widget? header`: Names the app beside its navigation on wider windows.
-- `Widget? footer`: What stands at the sidebar's foot: the account, say.
-- `Widget? action`: The app's one act, a `GlossActKey`: in a phone's bar, its last cell; atop the rail and the sidebar, under `header`.
-- `List<GlobalKey<NavigatorState>>? navigatorKeys`: The places' navigators' keys, to push in a place from outside (a notification opening a record); null: the frame's own.
-- `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`: Where back goes from a place at its root page.
-- `bool hideBarOnPush = true`: Whether a phone's bar steps away while a page is pushed over a place's root (a rail or a sidebar stays).
+- `Widget? footer`: What stands at the bottom of the sidebar, such as the account.
+- `Widget? action`: The app's main action, a `GlossActKey`: at the end of the bottom bar, or under `header` in the rail and the sidebar.
+- `List<GlobalKey<NavigatorState>>? navigatorKeys`: Navigator keys for the destinations, to push a page from outside, as from a notification; null creates them.
+- `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`: Where back goes from a destination's first page.
+- `bool hideBarOnPush = true`: Whether a pushed page hides the bottom bar on a phone.
 
-`GlossAppShell.router(…)`: A frame round `body`, the page a router shows for the place at `selectedIndex`: the router keeps each place's pages (go_router's `StatefulNavigationShell`), and `onDestinationSelected` asks it for another place. Also takes `required Widget body`, `bool showBar = true`. Without `branches`, `navigatorKeys`, `backBehavior`, `hideBarOnPush`.
+`GlossAppShell.router(…)`: Navigation around `body`, for a router that keeps the pages itself, such as go_router's `StatefulNavigationShell`. Also takes `required Widget body`, `bool showBar = true`. Without `branches`, `navigatorKeys`, `backBehavior`, `hideBarOnPush`.
 
 ## Its pieces
 
 `GlossDestination(…)`
 
-- `required Widget icon`: Its glyph: an `Icon` (sized and coloured by the bar, the rail or the sidebar), an SVG, a painted mark.
+- `required Widget icon`: The icon; an `Icon` takes the bar's size and colour.
 - `required Widget label`: Its name.
-- `String? semanticLabel`: Spoken name for content that has no plain text.
-- `Widget? selectedIcon`: Its glyph while it is the current place; `icon` when null.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
+- `Widget? selectedIcon`: The icon while it is selected; `icon` when null.
 
 Used with it: [`GlossBrand`](page.md), [`GlossScreen`](page.md), [`GlossTopBar`](app-bar.md).
 

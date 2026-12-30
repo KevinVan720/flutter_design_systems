@@ -1,5 +1,4 @@
-/// Gloss's gels for the things that stand side by side in a chart, a meter or a
-/// board.
+/// Colours for things that stand side by side, as in a chart.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -8,9 +7,8 @@ import 'package:ui_core/ui_core.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// Gloss's set of gels for series: the theme's jade first, then jade turned
-/// round the hue circle (toward blue, amber, violet and rose) at its saturation
-/// and lightness, so a rebranded jade brings its own set.
+/// Five colours for series: the accent colour, then four turned from it round
+/// the colour circle.
 List<Color> glossGels(GlossColors c) {
   final jade = HSLColor.fromColor(c.jade);
   // The turned gels as bright as a gel reads on the panel: mid-tone in light
@@ -32,12 +30,11 @@ List<Color> glossGels(GlossColors c) {
   ];
 }
 
-/// The gel of the thing at [i]: [given], or the next in Gloss's set.
+/// [given], or the colour of the [i]th thing.
 Color glossGelAt(GlossColors c, Color? given, int i) =>
     given ?? glossGels(c)[i % glossGels(c).length];
 
-/// A gel surface for [color]: lighter at the top, deeper at the foot, the
-/// lens's sheen on it.
+/// A glossy surface in [color].
 GlossSurfaceDecoration glossGelOf(Color color, {double? radius}) {
   final hsl = HSLColor.fromColor(color);
   Color by(double d) =>

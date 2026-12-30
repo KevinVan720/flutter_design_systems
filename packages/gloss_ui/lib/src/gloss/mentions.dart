@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a list at the caret's line.
+/// Mentions and commands in a text field.
 library;
 
 import 'dart:math' as math;
@@ -19,25 +18,24 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Mentions and commands in the text field [child]: people after `@`, something
+/// to insert after `/`.
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes
-/// it for this word. What is chosen is one piece of the text, on a drop of gel:
-/// one Backspace takes it, and it is copied as its words.
+/// Typing one of the [triggers] opens a list, which narrows as typing goes on.
+/// The arrow keys and Enter, Tab or a press choose from it, Escape closes it.
+/// What is chosen stays one piece: one Backspace removes it.
 ///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces,
-/// with their places in the text.
+/// Give the field a [RawMentionsController]; its `mentions` are the pieces with
+/// their places in the text.
 ///
 /// ```dart
 /// GlossMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: GlossTextArea(labelText: 'Comment', controller: comment))
 /// ```
 class GlossMentions extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Mentions for the field in [child].
+  /// Mentions for the field [child].
   const GlossMentions({
     super.key,
     required this.triggers,
@@ -46,19 +44,21 @@ class GlossMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The characters, and what each offers.
   final List<RawMentionTrigger> triggers;
 
-  /// A piece's colour, made to read on its own tint; null: jade.
+  /// A piece's colour, adjusted so that it can be read; the accent colour when
+  /// null.
   final Color Function(RawMention mention)? colorOf;
 
   /// Holds the field.
   final Widget child;
 
-  /// Its look, over [GlossThemeData.mentionsStyle] and [GlossThemeData.menuStyle].
+  /// Its style, over [GlossThemeData.mentionsStyle] and
+  /// [GlossThemeData.menuStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconColor`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final GlossStyle? style;
 
   // The list's width at the reader's normal text size.

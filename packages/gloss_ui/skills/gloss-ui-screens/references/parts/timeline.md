@@ -20,10 +20,10 @@ A timeline lists events in the order they happened.
 `GlossTimelineEntry(…)`
 
 - `required Widget title`: What happened or will.
-- `Widget? time`: When, as words.
+- `Widget? time`: When it happened, as text.
 - `Widget? body`: More about it.
 - `bool done = false`: Whether it has happened.
-- `Widget? mark`: A small mark on the groove in the socket's place, 20 across at the reader's normal text size: a `GlossWorkMark`.
+- `Widget? mark`: A mark of your own in place of the dot, 20 px at normal text size, such as a `GlossWorkMark`.
 
 Used with it: [`GlossButton`](button.md).
 

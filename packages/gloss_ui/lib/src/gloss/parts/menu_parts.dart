@@ -1,6 +1,4 @@
-/// What Gloss's floating lists share: the porcelain panel a menu, a select's
-/// list, a combobox's list or the palette stands on, and the plate a row
-/// stands on when it is highlighted, pressed or chosen.
+/// What menus and lists of options share: the panel and the rows.
 library;
 
 import 'dart:math' as math;
@@ -12,13 +10,12 @@ import '../surface.dart';
 import '../theme.dart';
 import 'own_tones.dart';
 
-/// A menu row's [own] icon. Where it has none and another of its menu's [icons]
-/// is there, an empty place as wide, so that the words of a menu start at one
-/// edge.
+/// A menu row's [own] icon, or an empty space as wide where only others in
+/// [icons] have one, so that the labels line up.
 Widget? glossIconColumn(Widget? own, Iterable<Widget?> icons) =>
     own ?? (icons.any((icon) => icon != null) ? const Icon(null) : null);
 
-/// The entries of the menu that [entry] stands in: [menu] or a submenu of it.
+/// The entries of the menu that contains [entry]: [menu] or a submenu.
 List<RawMenuEntry> glossMenuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
   if (menu.contains(entry)) return menu;
   for (final other in menu) {
@@ -28,12 +25,10 @@ List<RawMenuEntry> glossMenuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
   return const [];
 }
 
-/// The inset between a floating list's panel and its rows, all round.
+/// The gap between a menu's panel and its rows.
 const double glossPanelInset = 4;
 
-/// The raised porcelain a floating list stands on, in [c], its corner
-/// [radius]: a floating list's is the theme's medium step
-/// (`glossCorner(theme, RawCorner.medium)`); left out, Gloss's own, 16.
+/// The panel of a menu, with corners of [radius]; Gloss's own, 16, when null.
 GlossSurfaceDecoration glossPanelDecoration(
   GlossColors c, {
   double radius = 16,
@@ -56,11 +51,8 @@ GlossSurfaceDecoration glossPanelDecoration(
   );
 }
 
-/// A row's plate in a floating list, in [c]: clear at rest, a pale glaze
-/// when [highlighted] (the pointer's or the keys' row), in light mode as in dark mode, deep
-/// enough to tell from the rows beside it at a glance; pressed into a well
-/// under a press. Concentric with the panel: its corner [radius] is the
-/// panel's less [glossPanelInset]; left out, Gloss's own panel's, 12.
+/// The background of a menu row: none, light when [highlighted], recessed when
+/// pressed. Its [radius] is the panel's less [glossPanelInset]; 12 when null.
 GlossSurfaceDecoration glossRowPlate(
   GlossColors c, {
   required bool highlighted,
@@ -99,8 +91,8 @@ GlossSurfaceDecoration glossRowPlate(
   );
 }
 
-/// The jade of a chosen row's words on its [plate], at the nearest tone that
-/// reads there: in dark mode a lit plate is lighter than the panel.
+/// The accent colour for the text of a chosen row, adjusted so that it can be
+/// read on its [plate].
 Color glossJadeOn(GlossColors c, GlossSurfaceDecoration plate) =>
     RawPalette.readableTone(
       c.jadeText,
@@ -111,14 +103,9 @@ Color glossJadeOn(GlossColors c, GlossSurfaceDecoration plate) =>
       ratio: 4.5,
     );
 
-/// A row's plate on the page or in a well (a list's row, a table's, a
-/// tree's, a disclosure's head), in [c], as [highlight] eases from rest (0) to
-/// under the pointer (1): an even pale glaze across the whole row, lit from
-/// above and lighter than the background round it, in light and dark mode,
-/// never a streak of light across part of it. As [keyed] eases to 1 (the
-/// keys' row) the row takes the same glaze and the gel's jade light glows up
-/// from inside its foot, as a recessed field's does; its edge never lights.
-/// Concentric with what holds it: its corner [radius], or its [corners].
+/// The background of a list row as the pointer comes over it ([highlight], 0 to
+/// 1), with light from below as the keyboard reaches it ([keyed], 0 to 1).
+/// [radius] or [corners] follow what holds the row.
 GlossSurfaceDecoration glossRowGlaze(
   GlossColors c, {
   required double highlight,
@@ -142,17 +129,14 @@ GlossSurfaceDecoration glossRowGlaze(
   );
 }
 
-/// The jade light that glows up from inside the foot of the row the keys
-/// are on: stronger than a focused well's ([glossFocusGlow]), as a row has no
-/// rim of its own to catch it.
+/// The light at the bottom of the row the keyboard is on, stronger than a
+/// field's ([glossFocusGlow]).
 Color glossKeyedGlow(GlossColors c) =>
     c.focus.withValues(alpha: c.brightness == Brightness.light ? 0.6 : 0.65);
 
-/// The floor of a well lit under the row chosen in it (a list's selected
-/// row, a table's, a sidebar's current place): a jade gel under the glaze,
-/// level with the well. It is the well's own floor, not a plate laid on it:
-/// no lift, no edge, no shadow. With the keys on it, its light glows up from
-/// its foot ([glossKeyedGlow]).
+/// The background of the selected row of a list or a sidebar: the panel in the
+/// accent colour, level with it. When the keyboard is on it, it has light from
+/// below ([glossKeyedGlow]).
 GlossSurfaceDecoration glossLitFloor(
   GlossColors c, {
   double? radius,

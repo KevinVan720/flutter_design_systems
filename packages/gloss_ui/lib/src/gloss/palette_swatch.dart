@@ -10,20 +10,10 @@ import 'parts/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// A palette (a [RawNamedPalette]: its gel and its page as swatches, in light
-/// and dark mode) as a settings choice draws it beside the palette's name: the
-/// gel as a glazed bead set in a dish of the page, as they show in light mode or in
-/// dark mode.
-///
-/// The dish is ringed in the theme's quieter text colour ([GlossColors.textSecondary],
-/// the text colour of the text beside it), so the swatch keeps its edge on every
-/// background it stands on (the page, a well, a pearl key, a menu's porcelain),
-/// in light and dark mode, whatever its own colours: a pale page on a pale
-/// background, a dark one on a dark background. It takes the size of an icon where it
-/// stands (the ambient [IconTheme], else 24), so it goes where an icon goes
-/// or after a radio's words (`GlossRadioGroup.trailingOf`). The name beside
-/// it says which palette it is: the swatch itself is left out of the
-/// semantics tree unless given a [semanticLabel].
+/// A palette's accent colour on its page colour, for a setting where people
+/// choose a [RawNamedPalette]. It is as large as an icon, so it can stand where
+/// one does, as with `GlossRadioGroup.trailingOf`. A screen reader skips it
+/// unless it has a [semanticLabel].
 ///
 /// ```dart
 /// GlossRadioGroup<RawNamedPalette>(
@@ -35,14 +25,13 @@ import 'theme.dart';
 /// )
 /// ```
 class GlossPaletteSwatch extends StatelessWidget {
-  /// Builds the swatch style from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// This swatch’s style, over [GlossThemeData.paletteSwatchStyle].
+  /// Its style, over [GlossThemeData.paletteSwatchStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `foreground`, `iconColor`, `alignment`, `textStyle`,
+  /// `mouseCursor` and `tapTargetSize`.
   final GlossStyle? style;
 
   /// The swatch of [palette].
@@ -55,17 +44,17 @@ class GlossPaletteSwatch extends StatelessWidget {
     super.key,
   });
 
-  /// The palette it draws: its first swatch is the gel, its second the page.
+  /// The palette; its first two colours are shown.
   final RawNamedPalette palette;
 
-  /// Its side; null takes the ambient [IconTheme]'s size, else 24.
+  /// Its size; that of the [IconTheme], or 24, when null.
   final double? size;
 
-  /// Which of the palette's colours it shows; null is the theme's brightness.
+  /// Whether to show its light or dark colours; the theme's when null.
   final Brightness? brightness;
 
-  /// What a screen reader hears; null leaves the swatch out of the semantics
-  /// tree, for the name beside it says which palette it is.
+  /// The name for a screen reader; null when the palette's name stands beside
+  /// it.
   final String? semanticLabel;
 
   @override

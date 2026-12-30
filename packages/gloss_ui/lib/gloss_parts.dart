@@ -1,6 +1,5 @@
-/// Helpers for customizing components copied from `gloss_ui`.
-///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// Helpers for a component you copy out of `gloss_ui` to change it: import this
+/// library in the copy.
 ///
 /// ```dart
 /// import 'package:gloss_ui/gloss_parts.dart';

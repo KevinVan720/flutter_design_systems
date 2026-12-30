@@ -1,5 +1,4 @@
-/// The chevron Gloss's openers share, and the pearl dial bead a field that
-/// opens a list ends in.
+/// The arrow of fields and buttons that open a list.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -10,13 +9,13 @@ import '../surface.dart';
 import 'corners.dart';
 import '../theme.dart';
 
-/// The chevron of a field or key that opens a list: it turns over as the
-/// list opens.
+/// The arrow of a field or a button that opens a list; it turns over while the
+/// list is open.
 class GlossChevron extends StatelessWidget {
-  /// A chevron in [color], turned over while [open].
+  /// An arrow in [color], turned over while [open].
   const GlossChevron({super.key, required this.open, required this.color});
 
-  /// Whether its list is open.
+  /// Whether the list is open.
   final bool open;
 
   /// Its text colour.
@@ -70,19 +69,16 @@ class _ChevronPainter extends CustomPainter {
   bool shouldRepaint(_ChevronPainter old) => old.color != color;
 }
 
-/// The text colour of a chevron on a pearl bead in [c]: supporting grey in light mode; in
-/// dark mode the pearl's own text colour, as the grey melts into the slate bead.
+/// The colour of an arrow on an off-white button.
 Color glossBeadColor(GlossColors c) =>
     c.brightness == Brightness.dark ? c.text : c.textSecondary;
 
-/// The choices on a porcelain panel rounded 16; a highlighted row is a plate
-/// inset 4 px, its corners 12, concentric with the panel's.
+/// The options on their panel; the highlighted row stands 4 px inside it.
 
-/// The pearl dial bead a field that opens a list ends in (a select, a
-/// combobox): a knob [size] across holding a [GlossChevron], sunk while
-/// [pressed] or [open]. Disabled, it lies flat and dull: nothing to press.
+/// The round button with an arrow at the end of a select or a combobox, down
+/// while [pressed] or [open].
 class GlossDialBead extends StatelessWidget {
-  /// A bead [size] across.
+  /// A button [size] across.
   const GlossDialBead({
     super.key,
     required this.size,
@@ -94,13 +90,13 @@ class GlossDialBead extends StatelessWidget {
   /// Its width and height.
   final double size;
 
-  /// Whether its field takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its list is open.
+  /// Whether the list is open.
   final bool open;
 
-  /// Whether its field is held down.
+  /// Whether its field is pressed.
   final bool pressed;
 
   @override

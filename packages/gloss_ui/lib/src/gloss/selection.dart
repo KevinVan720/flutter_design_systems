@@ -1,6 +1,4 @@
-/// More of Gloss's ways to choose: the range slider (two pearl beads in
-/// one groove, gel between them), the rating (gel stars), and the file
-/// drop (a deep tray to put files in).
+/// The range slider, the rating and the file drop.
 library;
 
 import 'localizations.dart';
@@ -48,14 +46,13 @@ class GlossRangeValues {
   String toString() => 'GlossRangeValues($start, $end)';
 }
 
-/// A range slider: two pearl beads in one groove, jade gel filled between
-/// them. A drag moves the nearer bead; the keys move the focused one.
+/// A slider with two thumbs, for a range.
 ///
 /// ```dart
 /// GlossRangeSlider(values: const GlossRangeValues(15, 45), max: 90, onChanged: (values) {})
 /// ```
 class GlossRangeSlider extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   // The groove's depth; it runs the column's width.
@@ -81,7 +78,7 @@ class GlossRangeSlider extends StatelessWidget {
   /// The range.
   final GlossRangeValues values;
 
-  /// A new range; null disables it.
+  /// Called with the new range; null disables it.
   final ValueChanged<GlossRangeValues>? onChanged;
 
   /// The lowest.
@@ -90,30 +87,26 @@ class GlossRangeSlider extends StatelessWidget {
   /// The highest.
   final double max;
 
-  /// How many steps; null: any value.
+  /// How many steps it has; null allows any value.
   final int? divisions;
 
-  /// What a screen reader calls the lower bead.
+  /// The lower thumb's name for a screen reader.
   final String? startLabel;
 
-  /// What a screen reader calls the upper bead.
+  /// The upper thumb's name for a screen reader.
   final String? endLabel;
 
-  /// A value as words, for a screen reader.
+  /// The value as a screen reader reads it.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Its own style, over [GlossThemeData.rangeSliderStyle] and [GlossThemeData.sliderStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.rangeSliderStyle] and
+  /// [GlossThemeData.sliderStyle].
   final GlossStyle? style;
 
-  /// Style of the moving bead, over the theme's slider thumb.
+  /// The thumbs' style, over [GlossThemeData.sliderThumbStyle].
   final GlossStyle? thumbStyle;
 
-  /// Style of the recessed track, over the theme's slider track.
+  /// The track's style, over [GlossThemeData.sliderTrackStyle].
   final GlossStyle? trackStyle;
 
   @override
@@ -341,26 +334,17 @@ class _RangeGroove extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// A rating: [max] stars, the ones given cast in jade gel, the rest
-/// engraved in the page. ui_core's rating runs it: a press gives that many
-/// (a press on the last star given takes it back), a drag sweeps across;
-/// one tab stop, Right and Left change it by one (as drawn), Home clears
-/// it, End gives all, a digit gives that many; a screen reader hears a
-/// slider.
+/// A rating in stars. Press or drag to set it, or press the last star again to
+/// remove it. The arrow keys, Home, End and the digits work too.
 ///
 /// ```dart
 /// GlossRating(value: 4, onChanged: (stars) {})
 /// ```
 class GlossRating extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.ratingStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.ratingStyle].
   final GlossStyle? style;
 
   /// A rating of [value] out of [max].
@@ -374,10 +358,10 @@ class GlossRating extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// How many stars are given.
+  /// How many stars are filled.
   final int value;
 
-  /// A new rating; null: it only shows.
+  /// Called with the new rating; null only shows it.
   final ValueChanged<int>? onChanged;
 
   /// How many stars there are.
@@ -386,7 +370,7 @@ class GlossRating extends StatelessWidget {
   /// Each star's size.
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -596,10 +580,10 @@ class _StarPainter extends CustomPainter {
       old.size != size;
 }
 
-/// A file chosen for a [GlossFileDrop].
+/// A file in a [GlossFileDrop].
 @immutable
 class GlossFile {
-  /// A file named [name] of [bytes].
+  /// A file [name] of [bytes].
   const GlossFile({required this.name, required this.bytes, this.progress});
 
   /// Its name.
@@ -608,7 +592,7 @@ class GlossFile {
   /// Its size.
   final int bytes;
 
-  /// How far it has uploaded, 0 to 1; null: done (or not uploading).
+  /// How much of it is uploaded, 0 to 1; null when it isn't uploading.
   final double? progress;
 }
 
@@ -626,25 +610,18 @@ String _size(BuildContext context, int bytes) {
   return '${words.formatDecimal(bytes / (1024 * 1024), fractionDigits: 1)} MB';
 }
 
-/// A file drop: a deep tray pressed into the page, a glyph and a key to
-/// choose files in it, and the chosen files listed under it, each with its
-/// progress and a bead to take it out. The app does the choosing
-/// ([onChoose]), and an app that takes drops sets [dragging] while a file is
-/// over the tray, which takes a focused field's edge and glow.
+/// An area for adding files, with the chosen ones listed below. Your app opens
+/// the file picker in [onChoose]; if it also accepts dropped files, set
+/// [dragging] while one is over the area.
 ///
 /// ```dart
 /// GlossFileDrop(labelText: 'Photos', chooseLabel: 'Choose photos', onChoose: () {}, files: const [GlossFile(name: 'risotto.jpg', bytes: 240000)])
 /// ```
 class GlossFileDrop extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.fileDropStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.fileDropStyle].
   final GlossStyle? style;
 
   /// A file drop.
@@ -661,33 +638,29 @@ class GlossFileDrop extends StatelessWidget {
     this.dragging = false,
   });
 
-  /// Opens the app's chooser; null disables it.
+  /// Opens your app's file picker; null disables it.
   final VoidCallback? onChoose;
 
   /// The files chosen.
   final List<GlossFile> files;
 
-  /// Takes a file out; null: files stay.
+  /// Removes a file; null leaves out the button.
   final ValueChanged<GlossFile>? onRemove;
 
-  /// The text above the tray.
+  /// The label above it.
   final String? labelText;
 
   /// What the tray says.
   final String? hintText;
 
-  /// The key's words: what it chooses (Add photos, Choose a recipe card);
-  /// null is [GlossLocalizations.chooseFilesLabel] (English: Choose files).
+  /// The button's label, such as "Add photos";
+  /// [GlossLocalizations.chooseFilesLabel] when null.
   final String? chooseLabel;
 
-  /// What is wrong with the files, said and drawn under it in the danger
-  /// colour, its well holding the ruby gel as a wrong field's does; null when
-  /// nothing is. A GlossFormField round it in error marks it as well.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether a dragged file is over the tray: its well takes the edge and
-  /// glow a focused field's has, until the file leaves or is let go. A tray that is
-  /// off stays as it is.
+  /// Whether a dragged file is over it.
   final bool dragging;
 
   @override
