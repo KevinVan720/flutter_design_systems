@@ -2,7 +2,6 @@
 // leads the page to its top.
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:ui_core_test/status_bar.dart';
@@ -38,10 +37,10 @@ void main() {
       ..viewPadding = const FakeViewPadding(top: 48);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      ExpressiveApp(
+      const ExpressiveApp(
         home: ExpressiveScaffold(
           topBar: ExpressiveAppBar.none,
-          body: const SizedBox(height: 3000, child: Text('Page')),
+          body: SizedBox(height: 3000, child: Text('Page')),
         ),
       ),
     );
