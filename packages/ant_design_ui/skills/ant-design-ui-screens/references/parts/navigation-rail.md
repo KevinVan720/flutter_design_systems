@@ -15,12 +15,12 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 - `bool collapsed = false`: Whether it is drawn in.
 - `ValueChanged<bool>? onCollapsed`: Called with whether it is to be drawn in: a bar at its foot when given.
-- `double width = 200`: How wide it is.
+- `double width = 200`: The width.
 - `double collapsedWidth = 80`: How wide it is drawn in.
 - `bool? dark`: Whether its words are white, in a light app too. When null, its ground says it.
 - `Widget? header`: What stands over the menu and does not scroll: the app's sign.
 - `Widget? footer`: What stands under the menu and does not scroll.
-- `String? semanticLabel`: What a screen reader says of the bar that draws it in.
+- `String? semanticLabel`: The name of the button at the bottom for a screen reader; in the app's language when null.
 - `required Widget child`: The menu.
 
 ## Its pieces
@@ -28,22 +28,22 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 `AntIcon(icon, …)`
 
 - `AntIconData icon`: The icon.
-- `double? size`: Its size; the `IconTheme`'s when null.
-- `Color? color`: Its colour; the `IconTheme`'s when null.
+- `double? size`: The size; that of the `IconTheme` when null.
+- `Color? color`: The colour; that of the `IconTheme` when null.
 - `String? semanticLabel`: The name for a screen reader.
-- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Ant Design's own theme, it does).
+- `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
 
 `AntMenuItem<T>(…)`
 
-- `required T? value`: What it stands for.
-- `required String label`: Its words.
-- `Widget? icon`: An icon before them.
-- `Widget? extra`: What stands at the row's end, usually how many things are there.
-- `bool danger = false`: Whether it destroys something.
-- `bool enabled = true`: Whether it can be chosen.
-- `List<AntMenuItem<T>>? children`: The places under it.
+- `required T? value`: The value it stands for.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
+- `Widget? extra`: What is at the end of the row, usually a number.
+- `bool danger = false`: Whether the item is destructive, such as deleting.
+- `bool enabled = true`: Whether it can be selected.
+- `List<AntMenuItem<T>>? children`: The items in the submenu or the group.
 
-`AntMenuItem<T>.group(…)`: A quiet name over the `children`. Without `value`, `icon`, `extra`, `danger`, `enabled`.
+`AntMenuItem<T>.group(…)`: A title above `children`. Without `value`, `icon`, `extra`, `danger`, `enabled`.
 
 Used with it: [`AntMenu`](page.md).
 

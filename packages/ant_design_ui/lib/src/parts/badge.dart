@@ -14,8 +14,8 @@ import 'common.dart';
 import 'spin.dart';
 import 'status.dart';
 
-/// How many things wait: a red figure, or a red dot, on the corner of [child]
-/// or alone.
+/// A red number or dot on the corner of [child], or alone, such as for new
+/// messages.
 ///
 /// ```dart
 /// AntBadge(
@@ -27,7 +27,7 @@ import 'status.dart';
 ///
 /// {@category Data}
 class AntBadge extends StatelessWidget {
-  /// The figure [count].
+  /// A badge with the number [count].
   const AntBadge({
     super.key,
     required int this.count,
@@ -42,7 +42,7 @@ class AntBadge extends StatelessWidget {
        status = null,
        label = null;
 
-  /// A dot, while [shows].
+  /// A dot, shown while [shows] is true.
   const AntBadge.dot({
     super.key,
     bool shows = true,
@@ -58,7 +58,7 @@ class AntBadge extends StatelessWidget {
        status = null,
        label = null;
 
-  /// A dot in the colour of [status] with its [label] beside it.
+  /// A dot in the colour of [status], with a [label] beside it.
   const AntBadge.status({
     super.key,
     required AntStatus this.status,
@@ -73,37 +73,39 @@ class AntBadge extends StatelessWidget {
        dot = false,
        child = null;
 
-  /// How many.
+  /// The number.
   final int? count;
 
-  /// The most it says; more is this with a plus.
+  /// The highest number shown; for more, a plus follows it.
   final int overflowCount;
 
-  /// Whether it shows a 0.
+  /// Whether 0 is shown.
   final bool showZero;
 
-  /// How large the figure is: 14 high when small, else 20.
+  /// The size of the number on a desktop: 14 high for [AntSize.small], else 20.
   final AntSize size;
 
-  /// Its colour in place of red, or of what [status] says.
+  /// The colour, instead of red or that of [status].
   final AntHue? hue;
 
   /// Whether it is a dot.
   final bool dot;
 
-  /// How something stands, for a dot with words.
+  /// The status, for a dot with a label.
   final AntStatus? status;
 
-  /// The words beside that dot.
+  /// The label beside the dot.
   final Widget? label;
 
-  /// What a screen reader says for the figure or the dot.
+  /// The name for a screen reader, instead of the number.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.badgeStyle]: the ground and the figure.
+  /// Its style, over [AntThemeData.badgeStyle].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor` and `textStyle`.
   final AntStyle? style;
 
-  /// What it stands on.
+  /// The widget with the badge on its corner.
   final Widget? child;
 
   @override
@@ -255,8 +257,8 @@ class AntBadge extends StatelessWidget {
   }
 }
 
-/// What [badge] says in words: its own name for a screen reader, or its figure;
-/// null for a badge that shows nothing, and for any other widget. Not exported.
+/// The text of [badge] for a screen reader; null for one that shows nothing,
+/// and for any other widget.
 String? antBadgeWords(BuildContext context, Widget? badge) => switch (badge) {
   AntBadge(:final semanticLabel?) => semanticLabel,
   AntBadge(:final count?, dot: false, :final showZero)
@@ -265,8 +267,8 @@ String? antBadgeWords(BuildContext context, Widget? badge) => switch (badge) {
   _ => null,
 };
 
-/// [sign] with [badge] on its corner; [sign] alone where [badge] is no figure
-/// and no dot. Not exported.
+/// [sign] with [badge] on its corner, or [sign] alone when [badge] is neither a
+/// number nor a dot.
 Widget antBadged(Widget sign, Widget? badge) => switch (badge) {
   AntBadge(status: null, child: null, dot: true) => AntBadge.dot(
     shows: badge.count! > 0,

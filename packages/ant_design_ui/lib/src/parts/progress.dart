@@ -12,29 +12,29 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'spin.dart';
 
-/// How the work of an [AntProgress] stands.
+/// The state of an [AntProgress].
 ///
 /// {@category Feedback}
 enum AntProgressStatus {
-  /// It goes on.
+  /// It is running.
   normal,
 
-  /// It goes on just now: a light runs along the bar.
+  /// It is running, with a light that moves along the bar.
   active,
 
-  /// It is done, or all that was asked of it: green.
+  /// It is done; green.
   success,
 
-  /// It stopped at a fault: red.
+  /// It has failed; red.
   exception,
 }
 
 enum _Shape { line, circle, dashboard }
 
-/// How far some work has come: a bar, a ring, or a ring open at its foot.
+/// A bar or a ring that shows how much of something is done, or only that it is
+/// running when [value] is null.
 ///
-/// With a null [value], when nobody knows how far, a piece runs along it. Where
-/// there is no room for that take an [AntSpin].
+/// For a small space, use an [AntSpin].
 ///
 /// ```dart
 /// AntProgress(value: 0.4, semanticLabel: 'Uploading')
@@ -42,7 +42,7 @@ enum _Shape { line, circle, dashboard }
 ///
 /// {@category Feedback}
 class AntProgress extends StatelessWidget {
-  /// A bar at [value], 0 to 1.
+  /// A bar with [value], from 0 to 1.
   const AntProgress({
     super.key,
     required this.value,
@@ -58,7 +58,7 @@ class AntProgress extends StatelessWidget {
   }) : _shape = _Shape.line,
        dimension = null;
 
-  /// A ring at [value], 0 to 1.
+  /// A ring with [value], from 0 to 1.
   const AntProgress.circle({
     super.key,
     required this.value,
@@ -74,7 +74,7 @@ class AntProgress extends StatelessWidget {
   }) : _shape = _Shape.circle,
        steps = null;
 
-  /// A ring open at its foot, as a dial is.
+  /// A ring that is open at the bottom, with [value] from 0 to 1.
   const AntProgress.dashboard({
     super.key,
     required this.value,
@@ -92,40 +92,41 @@ class AntProgress extends StatelessWidget {
 
   final _Shape _shape;
 
-  /// How far it has come, 0 to 1; null when nobody knows.
+  /// How much is done, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// The share of the whole that is done for good, 0 to 1: green, from the
-  /// start.
+  /// The share that is already complete, from 0 to 1, in green.
   final double? success;
 
-  /// How it stands; [AntProgressStatus.success] once it is full when null.
+  /// The state. When null, it is [AntProgressStatus.success] on a desktop once
+  /// [value] is 1, else [AntProgressStatus.normal].
   final AntProgressStatus? status;
 
-  /// Whether the share stands beside it, or in it; on a computer when null.
+  /// Whether the percentage is shown; only on a desktop when null.
   final bool? showInfo;
 
-  /// How large it is.
+  /// The size, on a desktop.
   final AntSize size;
 
-  /// How wide a ring is, where [size] does not fit.
+  /// The width of a ring, instead of that of [size].
   final double? dimension;
 
-  /// How thick the line is; by its size when null.
+  /// The thickness; by the size when null.
   final double? thickness;
 
-  /// How many pieces a bar is cut in.
+  /// How many blocks the bar is divided into; null for one line.
   final int? steps;
 
-  /// What a screen reader calls it; the localized "Loading" when null.
+  /// The name for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.progressStyle]: the line
-  /// ([AntStyle.foregroundColor]), the rail under it
-  /// ([AntStyle.backgroundColor]) and the words' style.
+  /// Its style, over [AntThemeData.progressStyle].
+  ///
+  /// Uses only `foregroundColor`, the colour of the done part,
+  /// `backgroundColor`, that of the rest, and `textStyle`.
   final AntStyle? style;
 
-  /// What stands in place of the share.
+  /// What is shown instead of the percentage.
   final Widget? info;
 
   @override

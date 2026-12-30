@@ -12,11 +12,9 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The pages of a long list, with an arrow at each end: the open one has a blue
-/// line round it.
+/// Buttons for the pages of a long list, and for the previous and the next one.
 ///
-/// Where the row has no room it leaves out pages, the ones far from the open
-/// one first.
+/// Without space for all pages it leaves some out.
 ///
 /// ```dart
 /// AntPagination(
@@ -28,7 +26,7 @@ import 'common.dart';
 ///
 /// {@category Navigation}
 class AntPagination extends StatelessWidget {
-  /// [pageCount] pages with [page] open.
+  /// Buttons for [pageCount] pages.
   const AntPagination({
     super.key,
     required this.page,
@@ -39,23 +37,24 @@ class AntPagination extends StatelessWidget {
     this.style,
   });
 
-  /// The open page; the first is 0.
+  /// The current page; the first is 0.
   final int page;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// Called with the page to open; null turns the row off.
+  /// Called with the page to open; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// How large the numbers' boxes are.
+  /// The size of the buttons.
   final AntSize size;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.paginationStyle]: the boxes, their lines and
-  /// the numbers.
+  /// The style of the buttons, over [AntThemeData.paginationStyle].
+  ///
+  /// Doesn't use `iconSize`, `padding`, `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
   @override
@@ -253,8 +252,9 @@ List<RawPageItem> _openOnly(int page, int count) => [
   if (count > 0) RawPageItem.page(page),
 ];
 
-/// Which of a few pages is open, as a row of dots: the open one is a short blue
-/// line.
+/// Dots that show which of a few pages is open.
+///
+/// With [onPageChanged], a press on a dot opens its page.
 ///
 /// ```dart
 /// AntPageIndicator(
@@ -266,7 +266,7 @@ List<RawPageItem> _openOnly(int page, int count) => [
 ///
 /// {@category Navigation}
 class AntPageIndicator extends StatelessWidget {
-  /// [pageCount] dots with that of [page] longer.
+  /// A dot for each of [pageCount] pages. That of [page] is longer.
   const AntPageIndicator({
     super.key,
     required this.pageCount,
@@ -277,23 +277,28 @@ class AntPageIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// The open page; the first is 0.
+  /// The current page; the first is 0.
   final int page;
 
-  /// Called with the page of a dot that is pressed; null: they only show.
+  /// Called with the page of the pressed dot; when null, the dots only show the
+  /// page.
   final ValueChanged<int>? onPageChanged;
 
-  /// Whether it lies on a picture: its dots are white then.
+  /// Whether it is over a picture. The dots are then white.
   final bool onPicture;
 
-  /// What a screen reader says for a dot, given its page and how many there
-  /// are.
+  /// The name of a dot for a screen reader; such as "Page 2 of 5" in the app's
+  /// language when null.
   final String Function(int index, int count)? pageLabel;
 
-  /// Its look over [AntThemeData.pageIndicatorStyle]: the dots.
+  /// The style of the dots, over [AntThemeData.pageIndicatorStyle]. It can
+  /// differ for [WidgetState.selected].
+  ///
+  /// Uses only `backgroundColor`, the border, `borderRadius`, `shadows` and
+  /// `mouseCursor`.
   final AntStyle? style;
 
   @override

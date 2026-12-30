@@ -19,14 +19,14 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `required String semanticLabel`: The chart's name for a screen reader, which then says what the data shows.
 - `double? min`: The value of the palest colour; null, the least of the values.
 - `double? max`: The value of the darkest colour; null, the greatest of the values.
-- `double cellHeight = 28`: How high a row is.
+- `double cellHeight = 28`: The height of a row, at least that of its name.
 - `AntChartValueFormat? valueFormat`: How values are written.
-- `AntHeatmapCell? highlighted`: The cell that has the ring while none is picked: this hour, today.
+- `AntHeatmapCell? highlighted`: The cell with a ring while none is picked, such as the one of today.
 - `bool showLegend = false`: Whether a strip over it says what the colours stand for.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `AntChartInteraction interaction = AntChartInteraction.tapAndDrag`: Which touches and clicks pick a cell.
-- `ValueChanged<AntHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or null when it is let go.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
+- `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `AntChartInteraction interaction = AntChartInteraction.tapAndDrag`: Which gestures pick a cell.
+- `ValueChanged<AntHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, and with null when none is picked.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

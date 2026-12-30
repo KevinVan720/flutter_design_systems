@@ -6,7 +6,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'rise.dart';
 
-/// A number whose digits move as it changes: up for more, down for less.
+/// A number whose digits roll when it changes.
 ///
 /// ```dart
 /// AntCounter(value: open, textStyle: type.heading3)
@@ -14,7 +14,7 @@ import 'rise.dart';
 ///
 /// {@category Display}
 class AntCounter extends StatelessWidget {
-  /// A number at [value].
+  /// The number [value].
   const AntCounter({
     super.key,
     required this.value,
@@ -26,14 +26,16 @@ class AntCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Its words; the reader's own way to write it when null.
+  /// Writes the number, such as with a unit; as the app's language does when
+  /// null.
   final String Function(num value)? format;
 
-  /// The digits' style over the one round it.
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// Its movement ([AntStyle.motion]) over
-  /// [AntThemeData.counterStyle].
+  /// Its style, over [AntThemeData.counterStyle].
+  ///
+  /// Uses only `motion`.
   final AntStyle? style;
 
   @override

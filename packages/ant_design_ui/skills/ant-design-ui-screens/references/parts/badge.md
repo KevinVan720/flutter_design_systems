@@ -21,9 +21,9 @@ A count badge shows a small number beside a name or a symbol.
 - `String? semanticLabel`: What a screen reader says for the figure or the dot.
 - `Widget? child`: What it stands on.
 
-`AntBadge.dot(…)`: A dot, while `shows`. Also takes `bool shows = true`. Without `count`, `overflowCount`, `showZero`, `size`.
+`AntBadge.dot(…)`: A dot, shown while `shows` is true. Also takes `bool shows = true`. Without `count`, `overflowCount`, `showZero`, `size`.
 
-`AntBadge.status(…)`: A dot in the colour of `status` with its `label` beside it. Also takes `required AntStatus status`, `Widget? label`. Without `count`, `overflowCount`, `showZero`, `size`, `child`.
+`AntBadge.status(…)`: A dot in the colour of `status`, with a `label` beside it. Also takes `required AntStatus status`, `Widget? label`. Without `count`, `overflowCount`, `showZero`, `size`, `child`.
 
 ## Its pieces
 

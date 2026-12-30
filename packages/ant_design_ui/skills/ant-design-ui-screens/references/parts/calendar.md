@@ -19,9 +19,9 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `DateTime? currentDate`: The day marked as today; the device's when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
 - `int months = 1`: How many months stand side by side.
-- `bool autofocus = false`: Whether a day takes the focus when it opens.
+- `bool autofocus = false`: Whether a day takes the focus when it first appears.
 
-`AntCalendar.range(…)`: A month to choose a span of days from: one press on its first day, one on its last. Also takes `required ValueChanged<AntDateRange>? onRangeChanged`, `AntDateRange? selectedRange`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+`AntCalendar.range(…)`: A calendar to choose a range, with a press on its first day and one on its last. Also takes `required ValueChanged<AntDateRange>? onRangeChanged`, `AntDateRange? selectedRange`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
 

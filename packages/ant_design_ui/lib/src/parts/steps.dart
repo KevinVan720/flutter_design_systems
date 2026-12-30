@@ -12,29 +12,29 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far a step has come.
+/// The status of a step.
 ///
 /// {@category Navigation}
 enum AntStepStatus {
-  /// It is still to come.
+  /// Not started yet.
   wait,
 
-  /// It is under way.
+  /// In progress.
   process,
 
-  /// It is done.
+  /// Done.
   finish,
 
-  /// It went wrong.
+  /// Failed.
   error,
 }
 
-/// One step of an [AntSteps].
+/// A step of an [AntSteps].
 ///
 /// {@category Navigation}
 @immutable
 class AntStep {
-  /// A step named [title].
+  /// A step with [title].
   const AntStep({
     required this.title,
     this.description,
@@ -42,24 +42,23 @@ class AntStep {
     this.status,
   });
 
-  /// Its name.
+  /// The title.
   final String title;
 
-  /// A line about it.
+  /// A text below the title.
   final String? description;
 
-  /// A sign in place of its number.
+  /// The icon, instead of the number.
   final Widget? icon;
 
-  /// How far it has come; by its place before or after the current one when
-  /// null.
+  /// The status. When null, the steps before the current one are done and those
+  /// after it haven't started.
   final AntStepStatus? status;
 }
 
-/// How far a task of a few steps has come: a tick on what is done, a blue disc
-/// on the step that is under way.
+/// The steps of a longer task, and which of them are done.
 ///
-/// Where the row has no room the steps stand under one another.
+/// Without space for a row, they are one below the other.
 ///
 /// ```dart
 /// const AntSteps(
@@ -74,7 +73,7 @@ class AntStep {
 ///
 /// {@category Navigation}
 class AntSteps extends StatelessWidget {
-  /// The steps [steps] with [current] under way.
+  /// A list of [steps].
   const AntSteps({
     super.key,
     required this.steps,
@@ -89,25 +88,28 @@ class AntSteps extends StatelessWidget {
   /// The steps, in order.
   final List<AntStep> steps;
 
-  /// The step under way; the first is 0. As many as there are steps: all are
+  /// The index of the current step. When it is the number of steps, all are
   /// done.
   final int current;
 
-  /// Called with a step that is pressed; null: they only show.
+  /// Called with the index of a pressed step, other than the current one; null
+  /// means they can't be pressed.
   final ValueChanged<int>? onChanged;
 
-  /// Beside one another, or under one another.
+  /// Whether they are in a row or one below the other.
   final Axis direction;
 
-  /// Whether the names stand under the discs and not beside them; on a phone
-  /// they always do.
+  /// Whether the titles are below the numbers instead of beside them. In a row
+  /// on a phone they always are.
   final bool titleBelow;
 
-  /// Whether the discs and the names are small.
+  /// Whether it is smaller; only on a desktop.
   final bool small;
 
-  /// Its look over [AntThemeData.stepsStyle]: the discs, the names and the
-  /// numbers.
+  /// Its style, over [AntThemeData.stepsStyle].
+  ///
+  /// Uses only `foregroundColor` and `textStyle`, those of the titles, and
+  /// `sideColor`, the colour of the lines.
   final AntStyle? style;
 
   AntStepStatus _statusOf(int i) =>
@@ -681,20 +683,19 @@ class _RenderGrow extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// The pieces of an [AntRailed]. Not exported.
+/// The children of an [AntRailed].
 enum AntRailSlot {
   /// The mark.
   mark,
 
-  /// What stands beside it.
+  /// The content.
   words,
 
-  /// The line under it.
+  /// The line below the mark.
   rail,
 }
 
-/// A mark beside the first line of [child], and a line from under it to the
-/// next one's. Not exported.
+/// A mark beside [child], with a line from it down to the next one.
 class AntRailed
     extends SlottedMultiChildRenderObjectWidget<AntRailSlot, RenderBox> {
   /// [mark] beside [child].
@@ -711,32 +712,31 @@ class AntRailed
     required this.child,
   });
 
-  /// How wide the mark's column is.
+  /// The width of the marks.
   final double side;
 
-  /// The room between that column and [child].
+  /// The space between the mark and [child].
   final double gap;
 
-  /// How high the first line is, on whose middle the mark stands.
+  /// The height of the first line of [child], which the mark is centred on.
   final double line;
 
-  /// The room between the marks and the line that joins them; below 0 the line
-  /// goes under them.
+  /// The space between a mark and the line.
   final double railGap;
 
-  /// How wide that line is.
+  /// The thickness of the line.
   final double railWidth;
 
-  /// Which side the marks are on.
+  /// The reading direction.
   final TextDirection direction;
 
   /// The mark.
   final Widget mark;
 
-  /// The line; none when null.
+  /// The line; null for none.
   final Widget? rail;
 
-  /// What stands beside.
+  /// The content.
   final Widget child;
 
   @override

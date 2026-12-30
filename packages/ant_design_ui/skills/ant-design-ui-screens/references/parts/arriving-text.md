@@ -18,7 +18,7 @@ Arriving text shows words as they come in, without moving what is already there.
 - `bool isNew = false`: Whether the words it starts with come in as well: the next paragraph of a text that is still being written.
 - `TextStyle? textStyle`: The text's own style, over the `DefaultTextStyle`.
 
-`AntArrivingText.rich(…)`: `span`, all of it so far: words in several styles, links, small widgets in the line. Also takes `InlineSpan span`. Without `text`.
+`AntArrivingText.rich(…)`: The `span` so far, with styles and links. Also takes `InlineSpan span`. Without `text`.
 
 Used with it: [`AntButton`](icon-button.md).
 

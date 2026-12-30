@@ -6,10 +6,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../surface/surface.dart';
 
-/// Items in a row (or a column) with one piece behind the chosen one,
-/// which glides to the next. Not exported.
+/// Items in a row or a column with a background behind the selected one, which
+/// moves to the next.
 class AntGlideRow extends StatefulWidget {
-  /// [children] with [piece] behind the one at [index].
+  /// A row of [children] with [piece] behind the one at [index].
   const AntGlideRow({
     super.key,
     required this.index,
@@ -26,41 +26,41 @@ class AntGlideRow extends StatefulWidget {
     this.springs = false,
   });
 
-  /// Which is chosen; none when it is out of range.
+  /// The index of the selected item; outside the list for none.
   final int index;
 
-  /// The piece behind the chosen item, laid out to its size.
+  /// The background, as large as the selected item.
   final Widget piece;
 
   /// The items.
   final List<Widget> children;
 
-  /// Along the page, or down it.
+  /// Whether they are in a row or in a column.
   final Axis direction;
 
-  /// Whether every item is as wide as the widest, as far as no word breaks.
+  /// Whether all items are as wide as the widest.
   final bool equal;
 
   /// Whether they share the whole width.
   final bool expand;
 
-  /// Whether they stand under each other where a row would break a word.
+  /// Whether they are below each other when a row has no space for them.
   final bool stacks;
 
-  /// The room between two items.
+  /// The space between two items.
   final double gap;
 
-  /// How wide they are together at least: what is left is shared out.
+  /// The smallest width of all items together. What is left is shared between
+  /// them.
   final double fill;
 
-  /// How much narrower the piece is at either side than its item, beside the
-  /// share that item got.
+  /// How much narrower the background is than its item, at each side.
   final double inset;
 
-  /// How the piece goes over time.
+  /// The curve of the background when it moves.
   final Curve curve;
 
-  /// Whether the piece goes on the spring of a phone's tabs, and not over time.
+  /// Whether the background moves like a spring instead of with [curve].
   final bool springs;
 
   @override
@@ -195,7 +195,7 @@ class _RenderGlideRow extends RenderBox
     markNeedsLayout();
   }
 
-  /// The piece sets off from where it is now.
+  /// Starts the movement from the place where the background is now.
   void leave() => _from = _piece;
 
   @override

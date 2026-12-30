@@ -4,79 +4,79 @@
 
 ## `AntColors`: `theme.colors.textTertiary`
 
-- `brightness`: Light or dark.
-- `isStrong`: Whether they are the stronger ones for someone who asks for more contrast.
-- `primary`: The app's main colour: the main button, what is chosen.
-- `success`: What went well.
-- `warning`: What needs care.
-- `error`: What went wrong, and what destroys something.
-- `info`: What is worth knowing.
-- `link`: A link.
-- `text`: Words.
-- `textSecondary`: Words of less weight.
+- `brightness`: Whether it is light or dark.
+- `isStrong`: Whether they are the stronger colours for high contrast.
+- `primary`: The main colour, for the main button and what is selected.
+- `success`: The colour for a success.
+- `warning`: The colour for a warning.
+- `error`: The colour for an error or a destructive action.
+- `info`: The colour for information.
+- `link`: The colour of a link.
+- `text`: The text.
+- `textSecondary`: Less important text.
 - `textTertiary`: Notes, and the icons in a field.
-- `textQuaternary`: Words in an empty field, and what is turned off.
-- `onSolid`: Words on a filled piece.
-- `fill`: The strongest grey ground: one that is pressed.
-- `fillSecondary`: A grey ground under a pointer, a track.
-- `fillTertiary`: A grey ground at rest.
-- `fillQuaternary`: The faintest grey ground.
-- `solid`: A piece filled with black, or with white on a dark page.
-- `solidHover`: It under a pointer.
-- `solidActive`: It under a press.
-- `onNeutral`: Words on a `solid` piece.
-- `layout`: The page.
-- `container`: Cards, fields and buttons on the page.
-- `elevated`: Menus, dialogs and what else stands over the page.
-- `spotlight`: A tooltip.
-- `border`: The line round a field or a button.
-- `borderSecondary`: The line round a card, or between two parts of one.
-- `split`: A line between two things on any ground.
-- `mask`: What lies over the page under a dialog.
-- `sider`: The ground of a dark side menu, the same in both looks.
-- `isDark`: Whether this is the dark look.
-- `strong`: These colours for someone who asks for more contrast: quiet words, lines and filled pieces are stronger.
+- `textQuaternary`: The text in an empty field, and disabled text.
+- `onSolid`: The text on a filled background.
+- `fill`: The strongest grey background, for something pressed.
+- `fillSecondary`: The grey background of something hovered, and of a track.
+- `fillTertiary`: A grey background.
+- `fillQuaternary`: The faintest grey background.
+- `solid`: A black background, or a white one in dark mode.
+- `solidHover`: That background when hovered.
+- `solidActive`: That background when pressed.
+- `onNeutral`: The text on `solid`.
+- `layout`: The background of a page.
+- `container`: The background of cards, fields and buttons.
+- `elevated`: The background of what is above the page, such as a menu or a dialog.
+- `spotlight`: The background of a tooltip.
+- `border`: The border of a field or a button.
+- `borderSecondary`: The border of a card, and the lines in it.
+- `split`: A line between two things, on any background.
+- `mask`: The layer over the page behind a dialog.
+- `sider`: The background of a dark side menu, the same in light and dark mode.
+- `isDark`: Whether these are the colours of dark mode.
+- `strong`: These colours with stronger texts and borders, for high contrast.
 
 ## `AntTone`: `theme.colors.primary.base`
 
-- `base`: The colour itself.
-- `hover`: It under a pointer.
-- `active`: It under a press.
-- `bg`: A pale ground, for a chosen row or a message.
-- `bgHover`: That ground under a pointer.
-- `bgActive`: That ground under a press.
-- `border`: The line round a pale ground, and the ring of keyboard focus.
-- `borderHover`: That line under a pointer.
-- `outline`: The clear glow round a field that is typed in.
+- `base`: The colour.
+- `hover`: The colour when hovered.
+- `active`: The colour when pressed.
+- `bg`: The pale background of a selected row or a message.
+- `bgHover`: The pale background when hovered.
+- `bgActive`: The pale background when pressed.
+- `border`: The border on a pale background.
+- `borderHover`: That border when hovered.
+- `outline`: The band around a focused field.
 
 ## `AntTextTheme`: `theme.textTheme.heading4`
 
-- `typeface`: The face the words are set in.
-- `codeTypeface`: The face code is set in.
-- `small`: Small words: 12, compact 10, on a phone 13.
-- `base`: Words: 14, compact 12, on a phone 15.
-- `large`: Large words, and the rows of a phone's list: 16, compact 14, on a phone 17.
-- `heading1`: The largest heading: 38.
-- `heading2`: 30.
-- `heading3`: 24.
-- `heading4`: 20.
-- `heading5`: The smallest heading: 16.
-- `code`: Code.
+- `typeface`: The font for text.
+- `codeTypeface`: The font for code.
+- `small`: Small text: 12, or 10 when compact; 13 on a phone.
+- `base`: Text: 14, or 12 when compact; 15 on a phone.
+- `large`: Large text, and the rows of a list on a phone: 16, or 14 when compact; 17 on a phone.
+- `heading1`: The largest heading: 38, on a phone 30.
+- `heading2`: A heading of 30, on a phone 24.
+- `heading3`: A heading of 24, on a phone 20.
+- `heading4`: A heading of 20, on a phone 18.
+- `heading5`: The smallest heading, for the title of a card or a dialog: 16, on a phone 15.
+- `code`: The style of code.
 
 ## `AntMetrics`: `theme.metrics.lg`
 
-- `controlHeight`: How high a control is.
-- `controlHeightSmall`: How high a small one is.
-- `controlHeightLarge`: How high a large one is.
-- `edge`: The room between a button's edge and its words: 16, compact 12.
-- `xxs`: The least room: 4.
-- `xs`: Between an icon and its words: 8, compact 4.
-- `sm`: 12, compact 8.
-- `base`: The usual room: 16, compact 8.
-- `md`: 20, compact 16.
-- `lg`: The room inside a card: 24, compact 16.
-- `xl`: 32.
-- `xxl`: 48.
+- `controlHeight`: The height of a control.
+- `controlHeightSmall`: The height of a small control.
+- `controlHeightLarge`: The height of a large control.
+- `edge`: The space between the edge of a button and its text: 16, or 12 when compact.
+- `xxs`: The smallest space: 4.
+- `xs`: The space between an icon and its text: 8, or 4 when compact.
+- `sm`: A space of 12, or 8 when compact.
+- `base`: The usual space: 16, or 8 when compact.
+- `md`: A space of 20, or 16 when compact.
+- `lg`: The space inside a card: 24, or 16 when compact.
+- `xl`: A space of 32.
+- `xxl`: A space of 48.
 
 ## `AntHue`: `AntHue.purple`
 
@@ -88,18 +88,18 @@
 - `lime`: Lime.
 - `green`: Polar green.
 - `cyan`: Cyan.
-- `blue`: Daybreak blue, the usual main colour.
+- `blue`: Daybreak blue, the main colour by default.
 - `geekblue`: Geek blue.
 - `purple`: Golden purple.
 - `magenta`: Magenta.
 
 ## `AntStatus`: `AntStatus.success`
 
-- `neutral`: Nothing to say; grey.
-- `processing`: It goes on; blue.
-- `success`: It worked; green.
-- `warning`: It needs care; orange.
-- `error`: It went wrong; red.
+- `neutral`: Nothing special; grey.
+- `processing`: In progress, or information; blue.
+- `success`: A success; green.
+- `warning`: A warning; orange.
+- `error`: An error; red.
 
 ## `AntIcons`: `AntIcon(AntIcons.plusOutlined)`
 

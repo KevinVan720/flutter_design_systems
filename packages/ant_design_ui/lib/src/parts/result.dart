@@ -7,8 +7,8 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'status.dart';
 
-/// How something ended, over a whole page or a card: a large sign, a title, a
-/// line, and where to go from there.
+/// The result of an action, for a whole page or a card: an icon, a title, a
+/// text and buttons.
 ///
 /// ```dart
 /// AntResult(
@@ -21,7 +21,7 @@ import 'status.dart';
 ///
 /// {@category Feedback}
 class AntResult extends StatelessWidget {
-  /// An end that reads [title].
+  /// A result with [title].
   const AntResult({
     super.key,
     this.status = AntStatus.processing,
@@ -33,26 +33,29 @@ class AntResult extends StatelessWidget {
     this.child,
   });
 
-  /// How it ended; [AntStatus.processing] is only something to know, blue.
+  /// The status, which sets the icon and its colour. [AntStatus.processing], in
+  /// blue, is for information.
   final AntStatus status;
 
-  /// A sign or a picture of its own, in place of the status's.
+  /// The icon or picture, instead of that of the [status].
   final Widget? icon;
 
-  /// What happened.
+  /// The title.
   final Widget title;
 
-  /// More about it.
+  /// A text below the title.
   final Widget? subtitle;
 
-  /// Where to go from here: buttons.
+  /// The buttons.
   final List<Widget> actions;
 
-  /// Its look over [AntThemeData.resultStyle]: the title, the sign and the room
-  /// round it.
+  /// Its style, over [AntThemeData.resultStyle]. The text is that of the title.
+  ///
+  /// Uses only `foregroundColor`, `textStyle`, `iconColor`, `iconSize` and
+  /// `padding`.
   final AntStyle? style;
 
-  /// More, on a grey ground under it all.
+  /// More content at the bottom, on a grey background.
   final Widget? child;
 
   @override

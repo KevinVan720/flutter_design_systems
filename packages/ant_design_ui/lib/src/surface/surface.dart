@@ -8,40 +8,40 @@ import '../theme/colors.dart';
 import '../theme/theme.dart';
 import 'face.dart';
 
-/// How a button's colours change, and what slides or unfolds: slow at both ends.
+/// The curve of a colour that changes, and of something that slides or unfolds:
+/// slow at both ends.
 const Curve antEaseInOut = Cubic(0.645, 0.045, 0.355, 1);
 
-/// How what comes slows down to its place. Not exported.
+/// The curve of something that appears: slow at the end.
 const Curve antEaseOut = Cubic(0.215, 0.61, 0.355, 1);
 
-/// How a piece comes to rest: fast at first, then for long.
+/// A curve that is fast at first and then slow for long.
 const Curve antEaseOutCirc = Cubic(0.08, 0.82, 0.17, 1);
 
-/// How a piece leaves.
+/// The curve of something that disappears: slow at the start.
 const Curve antEaseInOutCirc = Cubic(0.78, 0.14, 0.15, 0.86);
 
-/// How a list opens.
+/// The curve of a list that opens.
 const Curve antEaseOutQuint = Cubic(0.23, 1, 0.32, 1);
 
-/// How a list closes.
+/// The curve of a list that closes.
 const Curve antEaseInQuint = Cubic(0.755, 0.05, 0.855, 0.06);
 
-/// How a mark comes, past its size and back.
+/// The curve of a mark that appears: a little past its size and back.
 const Curve antEaseOutBack = Cubic(0.12, 0.4, 0.29, 1.46);
 
-/// 100 ms: a mark in a box, a tooltip.
+/// 100 ms, for a check mark or a tooltip.
 const Duration antFast = Duration(milliseconds: 100);
 
-/// 200 ms: a state.
+/// 200 ms, for a change of state.
 const Duration antMid = Duration(milliseconds: 200);
 
-/// 300 ms: a large piece, a panel.
+/// 300 ms, for something large, such as a panel.
 const Duration antSlow = Duration(milliseconds: 300);
 
-/// One piece of Ant Design: a flat rounded box behind [child], which passes
-/// from one [face] to the next in [duration]. On a phone it changes at once.
-///
-/// Every part stands on one or more.
+/// A rounded box behind [child], for a component of your own. When its [face]
+/// changes, it fades to the new one in [duration]; on a phone it changes at
+/// once.
 ///
 /// ```dart
 /// AntSurface(
@@ -55,7 +55,7 @@ const Duration antSlow = Duration(milliseconds: 300);
 ///
 /// {@category Surfaces}
 class AntSurface extends StatefulWidget {
-  /// A piece with [face].
+  /// A box with [face].
   const AntSurface({
     super.key,
     required this.face,
@@ -64,16 +64,16 @@ class AntSurface extends StatefulWidget {
     this.child,
   });
 
-  /// How it looks.
+  /// The background, the border, the corners and the shadow.
   final AntFace face;
 
   /// How long a change takes.
   final Duration duration;
 
-  /// How a change goes.
+  /// The curve of a change.
   final Curve curve;
 
-  /// What stands on it.
+  /// The content.
   final Widget? child;
 
   @override
@@ -169,7 +169,7 @@ class _Piece extends SingleChildRenderObjectWidget {
       box._set(this);
 }
 
-/// Paints an [AntSurface].
+/// The render object of an [AntSurface].
 ///
 /// {@category Surfaces}
 class RenderAntSurface extends RenderProxyBox {
@@ -192,7 +192,7 @@ class RenderAntSurface extends RenderProxyBox {
     }
   }
 
-  /// The face as it is drawn now.
+  /// How it is drawn now, also during a change.
   AntFace get face => AntFace.lerp(
     _piece.from,
     _piece.to,

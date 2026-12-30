@@ -3,13 +3,12 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// How one piece looks at one moment: a rounded box, the line on its edge, its
-/// shadow, and what shows a press, a cursor or the keyboard's focus.
+/// How an [AntSurface] looks: its fill, border, corners, shadow and focus ring.
 ///
 /// {@category Surfaces}
 @immutable
 class AntFace with Diagnosticable {
-  /// A box filled with [fill].
+  /// A box with [fill].
   const AntFace({
     this.fill = const Color(0x00000000),
     this.line,
@@ -25,47 +24,45 @@ class AntFace with Diagnosticable {
     this.focusGap = 1,
   });
 
-  /// The colour. Its opacity is drawn too.
+  /// The colour. It can be transparent.
   final Color fill;
 
-  /// The colour of the line on its edge; no line when null.
+  /// The colour of the border; null for none.
   final Color? line;
 
-  /// How wide that line is.
+  /// The width of the border.
   final double lineWidth;
 
-  /// Whether [line] and [shadows] come from a style: the line then lies over what
-  /// is on the face, and the shadows show round it, not through it.
+  /// Whether the border is drawn over the content instead of under it.
   final bool isRimmed;
 
-  /// Whether that line is made of dashes.
+  /// Whether the border is dashed.
   final bool dashed;
 
-  /// The radius of all four corners, half the shorter side at most:
-  /// [double.infinity] for round ends.
+  /// The radius of all corners; [double.infinity] makes round ends.
   final double radius;
 
-  /// Each corner's own radius, in place of [radius]: a piece in a group.
+  /// The radius of each corner, instead of [radius], such as for a button in a
+  /// group.
   final BorderRadius? corners;
 
-  /// Its shadows.
+  /// The shadows.
   final List<BoxShadow> shadows;
 
-  /// The colour of the band 2 wide round a field that is typed in; none when
-  /// null.
+  /// The colour of the band around a focused field, 2 wide; null for none.
   final Color? glow;
 
-  /// What lies over it, its line too, while a finger holds it; none when null.
+  /// The colour over the box and its border while it is pressed; null for none.
   final Color? veil;
 
-  /// Whether the ring of keyboard focus is round it.
+  /// Whether the focus ring is shown.
   final bool focus;
 
-  /// How far outside the box that ring stands; below 0 inside it, for a row
-  /// whose neighbours leave no room.
+  /// The space between the box and the focus ring; below 0, the ring is inside
+  /// the box.
   final double focusGap;
 
-  /// This with the values given changed.
+  /// A copy with the values you give.
   AntFace copyWith({
     Color? fill,
     Color? line,
@@ -94,7 +91,7 @@ class AntFace with Diagnosticable {
     focusGap: focusGap ?? this.focusGap,
   );
 
-  /// The box of this face in [rect].
+  /// The rounded box of this face in [rect].
   RRect boxIn(Rect rect) {
     final most = rect.shortestSide / 2;
     final own = corners;
@@ -116,7 +113,7 @@ class AntFace with Diagnosticable {
           t,
         );
 
-  /// Between [a] and [b]. The ring of focus is there at once.
+  /// Between [a] and [b]. The focus ring appears at once.
   static AntFace lerp(AntFace a, AntFace b, double t) {
     if (t <= 0 && a.focus == b.focus) return a;
     if (t >= 1) return b;

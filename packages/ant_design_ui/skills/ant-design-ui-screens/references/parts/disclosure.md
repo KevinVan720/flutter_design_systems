@@ -14,25 +14,25 @@ A disclosure hides a detail under a line that opens it.
 
 - `required List<AntCollapsePanel<T>> panels`: The panels.
 - `Set<T>? expanded`: The open ones; its own state when null.
-- `Set<T> initiallyExpanded = const {}`: The ones open at first, where `expanded` is null.
+- `Set<T> initiallyExpanded = const {}`: The values of those that are open at first, when `expanded` is null.
 - `ValueChanged<Set<T>>? onExpansionChanged`: Called with the ones that are to be open.
-- `bool accordion = false`: Whether one closes when another opens.
-- `bool bordered = true`: Whether a line is round it and each open panel is white.
+- `bool accordion = false`: Whether opening one closes the others.
+- `bool bordered = true`: Whether it has a border, and a white background behind open content.
 - `bool ghost = false`: Whether it has no ground and no lines at all.
 - `bool arrowAtEnd = false`: Whether the arrow stands at the title's end; on a phone it always does.
-- `AntSize size = AntSize.middle`: How large it is on a computer.
-- `int? headingLevel`: The titles' level among the page's headings.
+- `AntSize size = AntSize.middle`: The size on a desktop.
+- `int? headingLevel`: The heading level of the titles, for a screen reader.
 
 ## Its pieces
 
 `AntCollapsePanel<T>(…)`
 
-- `required T value`: What the collapse calls it.
-- `required Widget title`: Its title.
-- `required Widget child`: What it opens.
-- `Widget? extra`: What stands at the title's end, with a press of its own.
+- `required T value`: The value it stands for in `AntCollapse.expanded`.
+- `required Widget title`: The title.
+- `required Widget child`: The content.
+- `Widget? extra`: A widget at the end of the title, which can have its own button.
 - `bool enabled = true`: Whether it can be opened and closed.
-- `bool maintainState = false`: Whether `child` keeps its state while it is closed.
+- `bool maintainState = false`: Whether `child` keeps its state while it is hidden.
 
 `AntSize`: `small`, `middle`, `large`
 

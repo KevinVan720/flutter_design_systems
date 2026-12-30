@@ -11,7 +11,7 @@ A command palette finds a command by its name and runs it.
 
 ## How it is made
 
-`showAntCommandPalette(…)` gives `Future<void>`: Shows an `AntCommandPalette` of `commands` and does the one chosen.
+`showAntCommandPalette(…)` gives `Future<void>`: Opens an `AntCommandPalette` over the page.
 
 - `required BuildContext context`: The context of the page it opens over.
 - `required List<AntCommand> commands`: What can be found and run, each an `AntCommand`.
@@ -21,12 +21,12 @@ A command palette finds a command by its name and runs it.
 
 `AntCommand(…)`
 
-- `required String label`: Its name.
-- `required VoidCallback? onPressed`: Does it; null turns it off.
-- `Widget? icon`: A sign before the name.
-- `String? group`: The heading it stands under.
-- `List<String> keywords = const []`: Other words it is found by.
-- `String? shortcut`: The keys that do the same, to read beside it.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when the command is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
+- `String? group`: The heading above it.
+- `List<String> keywords = const []`: Other words that find it.
+- `String? shortcut`: The keyboard shortcut to show beside it on a desktop.
 
 Used with it: [`AntButton`](icon-button.md).
 
