@@ -149,7 +149,7 @@ class MinimalNavigationRail extends StatelessWidget {
       constraints: so.boxConstraints(
         BoxConstraints.tightFor(width: cellWidth + width - cell),
       ),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.card,
         border: rtl ? Border(left: rule) : Border(right: rule),
         boxShadow: so.lift(t, null),
@@ -383,7 +383,7 @@ class MinimalNavigationDrawer extends StatelessWidget {
     }
     return _SideColumn(
       constraints: so.boxConstraints(BoxConstraints.tightFor(width: width)),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.card,
         border: rtl ? Border(left: rule) : Border(right: rule),
         boxShadow: so.lift(t, null),

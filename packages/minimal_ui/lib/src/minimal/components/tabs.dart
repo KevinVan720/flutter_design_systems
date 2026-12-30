@@ -464,7 +464,7 @@ class _MinimalTabBarState extends State<MinimalTabBar>
           labelMax = math.max(0.0, box.maxWidth - inset.horizontal - 2 * _halo);
         }
         return DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             color: strip.backgroundColor,
             border: Border(bottom: strip.rule(t.rule)),
             boxShadow: strip.lift(t, null),

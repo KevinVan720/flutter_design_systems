@@ -28,6 +28,9 @@
   the row by their capitals, as in a `MinimalMenu`. They were 1.5 px higher.
 - A picked point in a line or area chart is open, and so are the gaps of a pie chart: they show the card or the colour
   the chart stands on, where they had the card's colour of the theme. `fill` in the chart's style still sets one.
+- In a browser the page no longer stands still for about a second at the first menu of a visit, while the engine
+  compiled seven programs for its shadow. The shadow of a menu, a list, a sheet, a dialog, a card or a toast is drawn
+  without a blur now (`RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0) and looks the same.
 
 ## 5.8.1
 
