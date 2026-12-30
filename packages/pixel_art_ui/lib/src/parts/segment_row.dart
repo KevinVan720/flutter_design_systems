@@ -10,7 +10,7 @@ import '../grid/grid.dart';
 /// equally ([expanded]) or take their own. Too little room for that gives
 /// each the width its words need, then wraps them, every child as tall as the
 /// tallest; where a word is wider than its share they stack, one to a row. So
-/// no choice's words are ever cut.
+/// no choice's words are ever cut, nor a name in Chinese signs taken apart.
 class PixelSegmentRow extends MultiChildRenderObjectWidget {
   /// A row of [children].
   const PixelSegmentRow({
@@ -115,14 +115,34 @@ class RenderPixelSegmentRow extends RenderBox
       return expanded ? _spread(needs, needs, room - need) : needs;
     }
     final least = [
-      for (final child in children)
-        _cells(child.getMinIntrinsicWidth(double.infinity)),
+      for (final (i, child) in children.indexed)
+        _keepsItsLine(child)
+            ? needs[i]
+            : _cells(child.getMinIntrinsicWidth(double.infinity)),
     ];
     final floor = least.fold(0, (sum, cells) => sum + cells);
     if (floor > room) return null;
     return _spread(least, [
       for (final (i, cells) in needs.indexed) cells - least[i],
     ], room - floor);
+  }
+
+  // Chinese and Japanese words may break between any two signs, which takes a
+  // choice's short name apart: beside others it keeps to one line.
+  static final _signs = RegExp('[\u{3040}-\u{30ff}\u{3400}-\u{9fff}]');
+
+  bool _keepsItsLine(RenderBox child) {
+    var keeps = false;
+    void visit(RenderObject object) {
+      keeps =
+          keeps ||
+          object is RenderParagraph &&
+              _signs.hasMatch(object.text.toPlainText());
+      if (!keeps) object.visitChildren(visit);
+    }
+
+    visit(child);
+    return keeps;
   }
 
   // [from], with [spare] more art pixels shared out by [weights].
