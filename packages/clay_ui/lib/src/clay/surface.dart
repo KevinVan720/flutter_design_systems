@@ -16,6 +16,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'shared/focus_glow.dart';
 import 'shared/plain_corners.dart';
+import 'shared/soft_shapes.dart';
 import 'shared/sprites.dart';
 import 'theme.dart';
 
@@ -990,23 +991,15 @@ class _ClayPainter extends CustomPainter {
       final unit = away / away.distance;
       final shift = unit * depth;
       final face = rect.deflate(inset);
-      Path shapeAt(Rect box) {
-        if (outline != null) {
-          return outline.getOuterPath(box, textDirection: textDirection);
-        }
-        final path = Path();
-        clayAddShape(path, box, math.max(0, radius - inset));
-        return path;
-      }
 
       // The face less the face moved away from the light, as the two
       // outlines filled even-odd: the moved one's own part lies past the
       // gradient's end and draws nothing. (Paths are not combined: Flutter's
       // web renderer fills some combined paths whole.)
-      final band = Path()
-        ..fillType = PathFillType.evenOdd
-        ..addPath(shapeAt(face), Offset.zero)
-        ..addPath(shapeAt(face.shift(shift)), Offset.zero);
+      final band = ClayBandShape(
+        ClayPartShape(math.max(0, radius - inset), given: outline),
+        shift,
+      );
       // As bright as the face's own light lets it be: a glint in light mode, a
       // faint sheen in dark mode.
       final alpha =
@@ -1018,24 +1011,23 @@ class _ClayPainter extends CustomPainter {
       final reach =
           (unit.dx.abs() * face.width + unit.dy.abs() * face.height) / 2;
       final from = face.center - unit * reach;
-      canvas.drawPath(
-        band,
-        Paint()
-          ..isAntiAlias = true
-          ..maskFilter = MaskFilter.blur(
-            BlurStyle.normal,
-            Shadow.convertRadiusToSigma(math.max(0.5, depth * 0.18)),
-          )
-          ..shader = ui.Gradient.linear(
-            from,
-            from + shift,
-            [
-              f.light.withValues(alpha: alpha),
-              f.light.withValues(alpha: alpha * 0.35),
-              f.light.withValues(alpha: 0),
-            ],
-            const [0, 0.45, 1],
-          ),
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectXY(face, 0, 0),
+        color: const Color(0xFFFFFFFF),
+        sigma: Shadow.convertRadiusToSigma(math.max(0.5, depth * 0.18)),
+        shape: band,
+        textDirection: textDirection,
+        shader: ui.Gradient.linear(
+          from,
+          from + shift,
+          [
+            f.light.withValues(alpha: alpha),
+            f.light.withValues(alpha: alpha * 0.35),
+            f.light.withValues(alpha: 0),
+          ],
+          const [0, 0.45, 1],
+        ),
       );
     }
     if (!raised && glow > 0) {
