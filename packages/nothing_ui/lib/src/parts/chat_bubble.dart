@@ -11,27 +11,22 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'link.dart';
 
-/// Whose message a [NothingChatBubble] is.
+/// Who sent the message of a [NothingChatBubble].
 ///
 /// {@category Containers}
 typedef NothingChatSide = RawChatSide;
 
-/// Where a [NothingChatBubble] falls among the messages one person sent one
-/// after the other.
+/// Where a [NothingChatBubble] is among several messages of one person.
 ///
 /// {@category Containers}
 typedef NothingChatRunPosition = RawChatRunPosition;
 
-/// What became of a message that was sent.
+/// Whether a message was sent, delivered or read, or failed.
 ///
 /// {@category Containers}
 typedef NothingChatStatus = RawChatStatus;
 
-/// One message of a conversation: yours at the reading end and filled, the
-/// others' on a card.
-///
-/// While yours is on its way it is paler; one that was not sent says so in red,
-/// and how to send it again.
+/// A message in a chat. Your own are at the end, the others' at the start.
 ///
 /// ```dart
 /// NothingChatBubble(
@@ -44,7 +39,7 @@ typedef NothingChatStatus = RawChatStatus;
 ///
 /// {@category Containers}
 class NothingChatBubble extends StatelessWidget {
-  /// A bubble that says [text], from [side].
+  /// A message with [text], sent from [side].
   const NothingChatBubble({
     super.key,
     required this.side,
@@ -58,32 +53,32 @@ class NothingChatBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Whose message it is.
+  /// Who sent it.
   final NothingChatSide side;
 
-  /// The message.
+  /// The text of the message.
   final String text;
 
-  /// Where it falls among those of its sender.
+  /// Where it is among several messages of one person.
   final NothingChatRunPosition position;
 
-  /// Who sent it, over the first of theirs.
+  /// The name of the sender, above the first of several messages.
   final String? sender;
 
-  /// When, under the last of theirs.
+  /// When it was sent, below the last of several messages.
   final DateTime? time;
 
-  /// What became of a message of yours.
+  /// Whether a message of your own was sent, delivered or read, or failed.
   final NothingChatStatus? status;
 
-  /// Sends it again, when it was not sent.
+  /// Called to send it again, if it failed.
   final VoidCallback? onRetry;
 
-  /// Whether the time counts 24 hours; as the device does when null.
+  /// Whether the time is written with 24 hours; null follows the device.
   final bool? alwaysUse24HourFormat;
 
-  /// Its look over [NothingThemeData.chatBubbleStyle]: the face, the words,
-  /// the corner and the padding.
+  /// Its style, over [NothingThemeData.chatBubbleStyle]: the background, the
+  /// text, the corners and the space inside.
   final NothingStyle? style;
 
   static const double _inset = 15;

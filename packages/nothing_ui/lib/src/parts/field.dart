@@ -6,16 +6,12 @@ import '../icons/icons.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A control with its name over it, and a line of help or what is wrong under
-/// it.
-///
-/// [NothingTextField] and [NothingSelect] bring their own; use this round
-/// anything else, such as a group of checkboxes. A control inside one with an
-/// [errorText] shows itself as wrong.
+/// A label, a help text and an error text for a control of your own.
+/// [NothingTextField] and [NothingSelect] have theirs.
 ///
 /// {@category Inputs}
 class NothingField extends StatelessWidget {
-  /// [child] with its words.
+  /// A field around [child].
   const NothingField({
     super.key,
     this.labelText,
@@ -28,14 +24,14 @@ class NothingField extends StatelessWidget {
     required this.child,
   });
 
-  /// Its name.
+  /// The label above it.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText]; an empty string marks the
-  /// control without words.
+  /// The error text under it, in place of [helperText]. An empty text only
+  /// marks the control as an error.
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -44,11 +40,11 @@ class NothingField extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus: a tap on the name gives it.
+  /// The focus node of the control. A press on the label focuses it.
   final FocusNode? focusNode;
 
-  /// Whether the name, the control and the help are read as one; decided by
-  /// the control when null.
+  /// Whether a screen reader reads the label, the control and the help text as
+  /// one; null lets the control decide.
   final bool? mergeSemantics;
 
   /// The control.
@@ -77,8 +73,8 @@ class NothingField extends StatelessWidget {
   }
 }
 
-/// [child] with a field's words. With [showsLabel] off the name is only heard.
-/// Not exported.
+/// The label and the texts of a field around [child]. Without [showsLabel] only
+/// a screen reader reads the label.
 Widget nothingField({
   String? labelText,
   String? helperText,
@@ -183,17 +179,17 @@ class _Control extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// What opens beside the control of a field: it stands past the field's name over
-/// the control or past the line under it, not half on them. Not exported.
+/// Keeps what a field opens away from the field's label and from the text below
+/// it.
 class NothingClearOfWords extends StatelessWidget {
-  /// [child], clear of the field's words.
+  /// [child], away from the texts of the field.
   const NothingClearOfWords({
     super.key,
     required this.side,
     required this.child,
   });
 
-  /// The side of the control that it opens on.
+  /// The side it opens on.
   final RawPopoverSide? side;
 
   /// What opens.

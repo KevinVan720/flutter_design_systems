@@ -19,17 +19,15 @@ import 'row_face.dart';
 /// {@category Containers}
 typedef NothingDataColumn<R> = RawDataColumn<R>;
 
-/// The rows and columns of a [NothingDataTable], how they are sorted, which
-/// page shows and which rows are chosen.
+/// The rows and the columns of a [NothingDataTable], with their sorting, the
+/// page that is shown and the chosen rows.
 ///
 /// {@category Containers}
 typedef NothingDataTableController<R> = RawDataTableController<R>;
 
-/// A table that sorts by its headings and whose rows can be chosen.
-///
-/// A row that is chosen has a face, and its box is ticked. A row with something
-/// inside ([detailBuilder]) opens below it. Where the columns have no room, the
-/// table goes sideways.
+/// A table that can be sorted by its columns, with pages and rows that can be
+/// chosen or opened. A table that is too wide scrolls sideways. For a plain
+/// one, use a [NothingTable].
 ///
 /// ```dart
 /// NothingDataTable<Item>(
@@ -43,7 +41,7 @@ typedef NothingDataTableController<R> = RawDataTableController<R>;
 ///
 /// {@category Containers}
 class NothingDataTable<R> extends StatelessWidget {
-  /// The page [controller] shows, each cell from [cellBuilder].
+  /// A table of what [controller] has, with cells from [cellBuilder].
   const NothingDataTable({
     super.key,
     required this.controller,
@@ -56,10 +54,10 @@ class NothingDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, the columns and the table's view of them.
+  /// The rows and the columns. Dispose it yourself.
   final NothingDataTableController<R> controller;
 
-  /// What stands in a cell.
+  /// Builds what is in a cell.
   final Widget Function(
     BuildContext context,
     R row,
@@ -67,27 +65,26 @@ class NothingDataTable<R> extends StatelessWidget {
   )
   cellBuilder;
 
-  /// Whether rows can be chosen, with a box before each.
+  /// Whether rows can be chosen, with a checkbox before each.
   final bool selectable;
 
-  /// Called with a row on Enter, or when it is pressed if rows can't be
-  /// selected.
+  /// Called with a row on Enter, or when it is pressed if rows can't be chosen.
   final ValueChanged<R>? onActivate;
 
-  /// What is inside a row; null for a row with nothing inside. The arrow at the
-  /// row's start, or the right and left arrow keys, open it below the row. The
-  /// [controller] knows which rows are open.
+  /// Builds what is shown below a row when it is opened with the arrow at its
+  /// start; null for a row without that.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// A column's share of the width; 1 for each when null.
+  /// The share of the width a column gets; null gives each 1.
   final int Function(NothingDataColumn<R> column)? flexOf;
 
-  /// What a screen reader calls the box that chooses the page's rows; the
-  /// localized "Select all" when null.
+  /// The name for a screen reader of the checkbox that chooses all rows of the
+  /// page; null is "Select all" in the app's language.
   final String? selectAllLabel;
 
-  /// Its look over [NothingThemeData.dataTableStyle]: the rows' face, the
-  /// cells' words and padding, and the cursor.
+  /// Its style, over [NothingThemeData.dataTableStyle]: the background of the
+  /// rows, their smallest height, the text and the space in the cells, and the
+  /// mouse cursor.
   final NothingStyle? style;
 
   static const double _box = 40, _arrow = 36;

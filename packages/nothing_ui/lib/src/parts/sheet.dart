@@ -109,14 +109,12 @@ Widget _body(
   child: DefaultTextStyle(style: part.type.body, child: child),
 );
 
-/// A sheet at the window's foot: a grip, a title, what the app puts on it and
-/// the buttons under that. [showNothingBottomSheet] shows one.
-///
-/// On a wide window it floats a little over the foot.
+/// A sheet at the bottom of the window, with a title and buttons. Open it with
+/// [showNothingBottomSheet].
 ///
 /// {@category Overlays}
 class NothingSheet extends StatelessWidget {
-  /// A sheet that holds [child].
+  /// A sheet with [child].
   const NothingSheet({
     super.key,
     this.title,
@@ -127,24 +125,24 @@ class NothingSheet extends StatelessWidget {
     required this.child,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// The buttons at its foot, the main one last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> actions;
 
-  /// Closes it: a button beside the title when given.
+  /// Called by the close button; null shows none.
   final VoidCallback? onClose;
 
-  /// Scrolls [child], so that a drag moves the sheet once the content is at
-  /// its top.
+  /// The scroll controller of [child], so that a drag moves the sheet when the
+  /// content is at its top.
   final ScrollController? scrollController;
 
-  /// Its look over [NothingThemeData.sheetStyle]: the face,
-  /// the title's words, the corner and the padding.
+  /// Its style, over [NothingThemeData.sheetStyle]: the background, the text of
+  /// the title, the corners and the space inside.
   final NothingStyle? style;
 
-  /// What it holds.
+  /// What is on it.
   final Widget child;
 
   @override
@@ -207,10 +205,8 @@ class NothingSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on a [NothingSheet] that rises from the
-/// window's foot. A drag moves it between [snapSizes], and down to close it.
-///
-/// Its future ends with what `Navigator.pop` is given, or null.
+/// Opens a [NothingSheet] that [builder] builds, and returns what it was closed
+/// with. It can be dragged between [snapSizes], and down to close it.
 ///
 /// ```dart
 /// showNothingBottomSheet<void>(
@@ -265,12 +261,12 @@ Future<T?> showNothingBottomSheet<T>({
   );
 }
 
-/// A sheet as tall as the window at one of its sides, for details beside a
-/// page or an app's places on a phone. [showNothingSideSheet] shows one.
+/// A sheet at the side of the window, for details or for the navigation of an
+/// app on a phone. Open it with [showNothingSideSheet].
 ///
 /// {@category Overlays}
 class NothingSideSheet extends StatelessWidget {
-  /// A sheet at [edge] that holds [child].
+  /// A sheet at [edge] with [child].
   const NothingSideSheet({
     super.key,
     this.title,
@@ -281,23 +277,23 @@ class NothingSideSheet extends StatelessWidget {
     required this.child,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// The buttons at its foot, the main one last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> actions;
 
-  /// Closes it: a button beside the title when given.
+  /// Called by the close button; null shows none.
   final VoidCallback? onClose;
 
-  /// The side it stands at.
+  /// The side it is at.
   final RawSheetEdge edge;
 
-  /// Its look over [NothingThemeData.sheetStyle]: the face, the title's words,
-  /// the corner and the padding.
+  /// Its style, over [NothingThemeData.sheetStyle]: the background, the text of
+  /// the title, the corners and the space inside.
   final NothingStyle? style;
 
-  /// What it holds.
+  /// What is on it.
   final Widget child;
 
   @override
@@ -346,8 +342,9 @@ class NothingSideSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on a [NothingSideSheet] that comes in at
-/// [edge], [width] wide or the window less 56. A drag back out closes it.
+/// Opens a [NothingSideSheet] that [builder] builds, and returns what it was
+/// closed with. It is [width] wide, or 56 less than the window. It can be
+/// dragged back out to close it.
 ///
 /// ```dart
 /// showNothingSideSheet<void>(

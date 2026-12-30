@@ -12,10 +12,8 @@ import 'common.dart';
 import 'dialog.dart';
 import 'opening.dart';
 
-/// Asks for one day in a dialog: a band with the day in large letters over its
-/// month, and two buttons. The day chosen, or null when it is left as it was.
-///
-/// For a field that holds a day take a [NothingDatePicker].
+/// Opens a dialog with a calendar, and returns the chosen day, or null. For a
+/// field, use a [NothingDatePicker].
 ///
 /// ```dart
 /// final day = await showNothingDatePicker(
@@ -54,9 +52,7 @@ Future<DateTime?> showNothingDatePicker({
   ),
 );
 
-/// The chooser of a date field: a band with the day over its month, in a
-/// popover, and in a dialog with its own buttons under a finger on a phone. Not
-/// exported.
+/// Opens the calendar of a date field: a popover, or a dialog on a phone.
 NothingChooser nothingDayChooser({
   required String title,
   required NothingChooserFieldBuilder fieldBuilder,

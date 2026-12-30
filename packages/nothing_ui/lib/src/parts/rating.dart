@@ -10,8 +10,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Stars to give or to show: a press, a drag across them or a number key sets
-/// them.
+/// Stars for giving or showing a rating.
 ///
 /// ```dart
 /// NothingRating(
@@ -23,7 +22,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class NothingRating extends StatelessWidget {
-  /// [value] of [count] stars.
+  /// A rating of [value] out of [count] stars.
   const NothingRating({
     super.key,
     required this.value,
@@ -38,26 +37,26 @@ class NothingRating extends StatelessWidget {
     this.style,
   }) : assert(value >= 0 && value <= count, 'value is between 0 and count');
 
-  /// How many stars are filled; a part of one shows too, as in an average.
+  /// How many stars are filled. A fraction fills some of a star, as for an
+  /// average.
   final double value;
 
-  /// Called with the new number; null turns it off.
+  /// Called with the new rating; null disables it.
   final ValueChanged<double>? onChanged;
 
   /// How many stars there are.
   final int count;
 
-  /// Whether half a star can be given.
+  /// Whether half a star can be chosen.
   final bool allowHalf;
 
-  /// Whether it only shows [value], as an average does.
+  /// Whether it only shows the [value].
   final bool readOnly;
 
-  /// How wide a star is.
+  /// The width of a star.
   final double size;
 
-  /// Its name for a screen reader; "Rating" in the reader's language when
-  /// null.
+  /// The name for a screen reader; null is "Rating" in the app's language.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -66,8 +65,8 @@ class NothingRating extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [NothingThemeData.ratingStyle]: the face under the star
-  /// being given and the stars' colour as [NothingStyle.iconColor].
+  /// Its style, over [NothingThemeData.ratingStyle]: the background of the star
+  /// that is pressed, and the colour of the stars ([NothingStyle.iconColor]).
   final NothingStyle? style;
 
   @override

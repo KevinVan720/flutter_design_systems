@@ -11,9 +11,7 @@ import 'parts/toast.dart';
 import 'theme/colors.dart';
 import 'theme/theme.dart';
 
-/// An app in Nothing: a [WidgetsApp] with the look's light and dark
-/// themes, its pages, its toasts and ui_core's words in the reader's
-/// language.
+/// An app in Nothing OS, with light and dark mode, its pages and its toasts.
 ///
 /// ```dart
 /// void main() => runApp(
@@ -145,31 +143,31 @@ class NothingApp extends StatefulWidget {
   /// As [WidgetsApp.backButtonDispatcher].
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// Builds what stands round every page, inside the theme.
+  /// Builds what is around every page, inside the theme.
   final TransitionBuilder? builder;
 
-  /// The app's name, for the system.
+  /// The app's name for the system, such as in the list of open apps.
   final String title;
 
-  /// The app's name in the reader's language, in place of [title].
+  /// The app's name in the app's language, in place of [title].
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour for the system; the light page's when null.
+  /// The app's colour for the system; null takes the page's in light mode.
   final Color? color;
 
-  /// The light theme; [NothingThemeData.light] when null.
+  /// The light theme; null takes [NothingThemeData.light].
   final NothingThemeData? theme;
 
-  /// The dark theme; [NothingThemeData.dark] when null.
+  /// The dark theme; null takes [NothingThemeData.dark].
   final NothingThemeData? darkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
 
-  /// The language; the system's when null.
+  /// The language; null takes the device's.
   final Locale? locale;
 
-  /// The app's own words, before ui_core's.
+  /// The texts of the app, before ui_core's.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
   /// As [WidgetsApp.localeListResolutionCallback].
@@ -306,11 +304,12 @@ class _NothingAppState extends State<NothingApp> {
   }
 }
 
-/// Gives an app that stands on another app widget all that a [NothingApp]
-/// gives its pages: the theme, the grey page, the toasts, the thin scroll
-/// bar, and the keyboard's focus kept in view.
+/// Nothing OS for an app that needs another app widget: its theme, its
+/// background, its toasts and its scroll bar. Put one around all pages, in the
+/// `builder` of that widget.
 ///
-/// One goes round every page, in the app's builder:
+/// The components are in the app's language if it has
+/// [RawWidgetsLocalizations.delegates], and in English otherwise.
 ///
 /// ```dart
 /// WidgetsApp(
@@ -323,12 +322,9 @@ class _NothingAppState extends State<NothingApp> {
 /// )
 /// ```
 ///
-/// The parts speak the reader's language when the app has
-/// [RawWidgetsLocalizations.delegates] among its own, and English otherwise.
-///
 /// {@category App}
 class NothingHost extends StatefulWidget {
-  /// Nothing round [child].
+  /// Nothing OS around [child].
   const NothingHost({
     super.key,
     required this.child,
@@ -341,13 +337,13 @@ class NothingHost extends StatefulWidget {
   /// The app's pages.
   final Widget child;
 
-  /// The light theme; [NothingThemeData.light] when null.
+  /// The light theme; null takes [NothingThemeData.light].
   final NothingThemeData? theme;
 
-  /// The dark theme; [NothingThemeData.dark] when null.
+  /// The dark theme; null takes [NothingThemeData.dark].
   final NothingThemeData? darkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Whether it is light or dark; null follows the device.
   final Brightness? brightness;
 
   /// How the scroll views in it scroll.

@@ -24,9 +24,9 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `double size = 168`: The diameter of the gauge.
 - `NothingChartValueFormat? valueFormat`: How the reading is written. By default as a percentage.
 - `String? semanticLabel`: The name of the gauge, for a screen reader.
-- `String? semanticValue`: The reading for a screen reader, where the words on it are not enough.
+- `String? semanticValue`: The value for a screen reader; null reads the one that is shown.
 
-`NothingGauge.dial(…)`: A whole ring with a hand at `value`, round `child`: a timer that runs, the hours of a day. Also takes `Widget? child`. Without `low`, `high`, `optimum`, `label`, `valueFormat`.
+`NothingGauge.dial(…)`: A ring with a hand at `value` and `child` in the middle, such as for a timer. Also takes `Widget? child`. Without `low`, `high`, `optimum`, `label`, `valueFormat`.
 
 Used with it: [`NothingButton`](button.md).
 

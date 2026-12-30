@@ -11,16 +11,13 @@ import 'charts.dart';
 import 'common.dart';
 import 'scroll_area.dart';
 
-/// One slice of a donut chart: a name and an amount.
+/// A slice of a donut chart: a name and a value.
 ///
 /// {@category Charts}
 typedef NothingPieSlice = RawPieSlice;
 
-/// The parts of a whole, as a ring.
-///
-/// The slices are greys, the first the strongest, and stand apart by a gap.
-/// While a slice is picked, or [highlighted], the others are faint, and its
-/// name and share stand in the middle.
+/// How a whole is divided, as a ring. The name and the share of the chosen
+/// slice are in the middle.
 ///
 /// ```dart
 /// NothingDonutChart(
@@ -55,41 +52,40 @@ class NothingDonutChart extends StatelessWidget {
     this.style,
   });
 
-  /// The parts, the greatest first where their order is free.
+  /// The slices. Put the largest first if they have no order of their own.
   final List<NothingPieSlice> slices;
 
-  /// The chart's name for a screen reader, which then says what the data
-  /// shows.
+  /// The name for a screen reader, which reads a summary of the values after
+  /// it.
   final String semanticLabel;
 
-  /// How wide the ring is.
+  /// The width of the ring.
   final double size;
 
-  /// What stands in the middle while no slice is picked: a total.
+  /// What is in the middle while no slice is chosen, such as the total.
   final Widget? center;
 
-  /// Whether the names of the slices stand beside the ring, or under it where
-  /// there is no room.
+  /// Whether the names of the slices are shown, beside the ring or below it.
   final bool legend;
 
-  /// How the amounts are written.
+  /// How the values are written.
   final NothingChartValueFormat? valueFormat;
 
-  /// The slice that stands out while none is picked.
+  /// The slice that stands out while no other is chosen.
   final int? highlighted;
 
-  /// What a screen reader hears of the data; null, a sentence made from it.
+  /// The summary for a screen reader; null takes one made from the values.
   final String? semanticSummary;
 
-  /// Which touches and clicks pick a slice. A pointer over it and the arrow
+  /// Which touches and clicks choose a slice. The mouse over it and the arrow
   /// keys always do.
   final NothingChartInteraction interaction;
 
-  /// Called with the picked slice's place, or null when it is let go.
+  /// Called with the number of the chosen slice, or null when none is chosen
+  /// any more.
   final ValueChanged<int?>? onActiveSliceChanged;
 
-  /// Shows the data as a table: offered to a screen reader. Null, not
-  /// offered.
+  /// Shows the values as a table. A screen reader offers it; null: it doesn't.
   final VoidCallback? onShowTable;
 
   /// The focus node; null creates one.
@@ -98,7 +94,7 @@ class NothingDonutChart extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [NothingThemeData.chartStyle]: the words.
+  /// Its style, over [NothingThemeData.chartStyle]: the text.
   final NothingStyle? style;
 
   @override

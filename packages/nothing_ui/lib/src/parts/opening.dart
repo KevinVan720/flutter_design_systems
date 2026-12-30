@@ -7,8 +7,7 @@ import 'common.dart';
 
 // How what stands over a page comes and goes. Not exported.
 
-/// A menu: from four fifths of its size, out of the corner nearest to what
-/// opened it.
+/// How a menu opens and closes.
 const RawMotion nothingOpeningMotion = RawMotion.timed(
   duration: Duration(milliseconds: 220),
   reverseDuration: Duration(milliseconds: 160),
@@ -16,7 +15,7 @@ const RawMotion nothingOpeningMotion = RawMotion.timed(
   reverseCurve: Curves.linear,
 );
 
-/// A dialog: from a little larger than it is.
+/// How a dialog opens and closes.
 const RawMotion nothingDialogMotion = RawMotion.timed(
   duration: Duration(milliseconds: 400),
   reverseDuration: Duration(milliseconds: 180),
@@ -24,7 +23,7 @@ const RawMotion nothingDialogMotion = RawMotion.timed(
   reverseCurve: Curves.easeIn,
 );
 
-/// A sheet: up from the edge.
+/// How a sheet opens and closes.
 const RawMotion nothingSheetMotion = RawMotion.timed(
   duration: Duration(milliseconds: 420),
   reverseDuration: Duration(milliseconds: 240),
@@ -32,7 +31,7 @@ const RawMotion nothingSheetMotion = RawMotion.timed(
   reverseCurve: Cubic(0.4, 0, 1, 0.8),
 );
 
-/// A note at the foot of the page.
+/// How a toast opens and closes.
 const RawMotion nothingNoteMotion = RawMotion.timed(
   duration: Duration(milliseconds: 240),
   reverseDuration: Duration(milliseconds: 160),
@@ -40,11 +39,10 @@ const RawMotion nothingNoteMotion = RawMotion.timed(
   reverseCurve: Curves.linear,
 );
 
-/// A piece that stands over the page and comes with [animation]: it grows or
-/// shrinks from [from] of its size to its own, and fades in on the way. Not
-/// exported.
+/// Something above the page that opens with [animation]: it grows or shrinks
+/// from the size [from] to its own.
 class NothingOpening extends StatelessWidget {
-  /// Opens [child] on a piece with [face].
+  /// Opens [child] on a surface that looks like [face].
   const NothingOpening({
     super.key,
     required this.part,
@@ -56,22 +54,22 @@ class NothingOpening extends StatelessWidget {
     required this.child,
   });
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final NothingPart part;
 
-  /// Its face.
+  /// How it looks when it is open.
   final NothingFace face;
 
-  /// How open it is; always, when null.
+  /// How far it is open; null is always open.
   final Animation<double>? animation;
 
-  /// Its size when it starts to open.
+  /// The size it opens from, as a share of its own.
   final double from;
 
-  /// Its size when it has closed; its own when null, so that it only fades.
+  /// The size it closes to; null keeps its own, so that it only fades.
   final double? fromAtEnd;
 
-  /// What stays in its place while it grows.
+  /// The point that stays in its place while the size changes.
   final AlignmentGeometry alignment;
 
   /// What is on it.
@@ -104,7 +102,7 @@ class NothingOpening extends StatelessWidget {
   }
 }
 
-/// The edge of a menu or a popover that stands at what opened it.
+/// The edge of a menu or a popover that is beside what opened it.
 AlignmentGeometry nothingOpensFrom(RawPopoverInfo info) =>
     info.side == RawPopoverSide.above
     ? Alignment.bottomCenter

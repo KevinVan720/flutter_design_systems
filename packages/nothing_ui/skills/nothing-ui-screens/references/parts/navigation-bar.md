@@ -18,7 +18,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `required int selectedIndex`: The index of the page shown.
 - `required ValueChanged<int>? onDestinationSelected`: Called with the index of the chosen page.
 
-Used with it: [`NothingDestination`](page.md), [`NothingIcon`](marks.md).
+Used with it: [`NothingDestination`](page.md), [`NothingIcon`](icons-and-pictures.md).
 
 ## Switch destinations
 

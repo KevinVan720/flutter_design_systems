@@ -10,12 +10,8 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
 
-/// Words about [child] on a small piece over it: they come after a pointer has
-/// rested on it for half a second, on a long press, and while it has keyboard
-/// focus.
-///
-/// A [NothingIconButton] says what it does to a screen reader by itself; a
-/// tooltip says it to everybody else.
+/// A short text that explains [child]. It opens when the mouse has been over it
+/// for half a second, on a long press, and with the keyboard focus.
 ///
 /// ```dart
 /// NothingTooltip(
@@ -30,7 +26,7 @@ import 'opening.dart';
 ///
 /// {@category Overlays}
 class NothingTooltip extends StatelessWidget {
-  /// [child] with [message] over it, or [richMessage].
+  /// A tooltip with [message] or [richMessage] for [child].
   const NothingTooltip({
     super.key,
     this.message,
@@ -42,17 +38,17 @@ class NothingTooltip extends StatelessWidget {
          'A tooltip needs a message or a richMessage.',
        );
 
-  /// The words; a screen reader reads them too.
+  /// The text. A screen reader reads it too.
   final String? message;
 
-  /// What is shown in place of [message]: words in several styles, a key.
+  /// What is shown in place of [message], such as text with a shortcut.
   final Widget? richMessage;
 
-  /// Its look over [NothingThemeData.tooltipStyle]: the face, the words, the
-  /// corner and the padding.
+  /// Its style, over [NothingThemeData.tooltipStyle]: the background, the text,
+  /// the corners and the space inside.
   final NothingStyle? style;
 
-  /// What it is about.
+  /// What it explains.
   final Widget child;
 
   @override

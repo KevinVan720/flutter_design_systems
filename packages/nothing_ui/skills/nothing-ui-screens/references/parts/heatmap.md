@@ -24,7 +24,7 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `NothingHeatmapCell? highlighted`: The cell with a ring while no other is picked, for example the current hour.
 - `String? semanticSummary`: What a screen reader reads for the whole chart.
 - `NothingChartInteraction interaction = NothingChartInteraction.tapAndDrag`: Which presses pick a cell. A pointer over a cell and the arrow keys always do.
-- `ValueChanged<NothingHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or null when it is let go.
+- `ValueChanged<NothingHeatmapCell?>? onActiveCellChanged`: Called with the chosen cell, or null when none is chosen any more.
 - `VoidCallback? onShowTable`: Called when a screen reader asks for the data as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

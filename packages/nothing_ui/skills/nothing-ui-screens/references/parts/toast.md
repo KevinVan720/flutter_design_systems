@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showNothingToast(context, message, …)` gives `RawToastController`: Shows `message` for a moment at the foot of the page, and says it to a screen reader.
+`showNothingToast(context, message, …)` gives `RawToastController`: Shows `message` at the bottom of the page for four seconds, or for ten with an action.
 
 - `BuildContext context`: A context below a `NothingToaster`. `NothingApp` already has one.
 - `Widget message`: The text of the toast, usually a `Text`.

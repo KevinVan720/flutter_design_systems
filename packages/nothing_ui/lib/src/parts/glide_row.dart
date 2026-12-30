@@ -6,8 +6,8 @@ import 'package:ui_core/ui_core.dart';
 
 import 'common.dart';
 
-/// Items in a row (or a column) with one piece behind the chosen one,
-/// which glides to the next. Not exported.
+/// Items in a row or a column, with a surface behind the chosen one that moves
+/// to the next.
 class NothingGlideRow extends StatefulWidget {
   /// [children] with [piece] behind the one at [index].
   const NothingGlideRow({
@@ -22,28 +22,28 @@ class NothingGlideRow extends StatefulWidget {
     this.gap = 0,
   });
 
-  /// Which is chosen; none when it is out of range.
+  /// The index of the chosen one; none is chosen if there is no such item.
   final int index;
 
-  /// The piece behind the chosen item, laid out to its size.
+  /// What is behind the chosen item.
   final Widget piece;
 
   /// The items.
   final List<Widget> children;
 
-  /// Along the page, or down it.
+  /// Whether they are beside each other or below each other.
   final Axis direction;
 
-  /// Whether every item is as wide as the widest, as far as no word breaks.
+  /// Whether all are as wide as the widest.
   final bool equal;
 
-  /// Whether they share the whole width.
+  /// Whether they fill the width.
   final bool expand;
 
-  /// Whether they stand under each other where a row would break a word.
+  /// Whether they are below each other where a row would break a word.
   final bool stacks;
 
-  /// The room between two items.
+  /// The space between two items.
   final double gap;
 
   @override
@@ -159,7 +159,7 @@ class _RenderGlideRow extends RenderBox
     markNeedsLayout();
   }
 
-  /// The piece sets off from where it is now.
+  /// Starts the surface from where it is now.
   void leave() => _from = _piece;
 
   @override

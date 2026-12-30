@@ -20,12 +20,12 @@ An area chart is a line chart with the space below the line filled.
 - `String Function(double)? formatX`: How an x value is written under the chart.
 - `double? height`: The height of the chart.
 - `NothingChartValueFormat? valueFormat`: How values are written on the axis and next to the picked point.
-- `NothingChartPointRef? highlighted`: The point that has the accent while none is picked: the one of today, the one that is still running.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `NothingChartInteraction interaction = NothingChartInteraction.tapAndDrag`: Which touches and clicks pick a point.
-- `String? emptyLabel`: What stands in the plot while there are no values; null, the reader's words for "no results".
+- `NothingChartPointRef? highlighted`: The point that has the accent colour while no other is chosen, such as today.
+- `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
+- `NothingChartInteraction interaction = NothingChartInteraction.tapAndDrag`: Which touches and clicks choose a point.
+- `String? emptyLabel`: What is shown while there are no values; null is "no results" in the app's language.
 - `ValueChanged<NothingChartPointRef?>? onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
+- `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

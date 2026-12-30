@@ -10,9 +10,8 @@ import 'option_views.dart';
 import 'select.dart';
 import 'text_field.dart';
 
-/// A field that is typed in and shows the choices that match under it.
-///
-/// For a few choices take a [NothingSelect].
+/// A text field with a list of the options that match what is typed. For a few
+/// options, use a [NothingSelect].
 ///
 /// ```dart
 /// NothingCombobox<City>(
@@ -26,7 +25,7 @@ import 'text_field.dart';
 ///
 /// {@category Inputs}
 class NothingCombobox<T extends Object> extends StatelessWidget {
-  /// A field that finds one of [options], or one that [search] finds.
+  /// A field for one of [options], or for what [search] finds.
   const NothingCombobox({
     super.key,
     this.options = const [],
@@ -49,24 +48,24 @@ class NothingCombobox<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// The choices.
+  /// The options.
   final Iterable<T> options;
 
-  /// Finds the choices for what is typed, in place of matching [options]. The
-  /// list says that they are on their way, or that they did not come.
+  /// Finds the options for what is typed, such as on a server, in place of
+  /// [options]. The list says when it is loading and when it has failed.
   final FutureOr<Iterable<T>> Function(String query)? search;
 
-  /// How long typing has to rest before [search] runs; at every letter when
-  /// null.
+  /// How long to wait after the last letter before [search] is called; null
+  /// calls it at every letter.
   final Duration? debounceDuration;
 
-  /// The words of a choice; typing is matched with them.
+  /// The text of an option. What is typed is compared with it.
   final String Function(T option) displayStringForOption;
 
-  /// Called with the choice made; null turns the list off.
+  /// Called with the chosen option; null disables it.
   final ValueChanged<T>? onSelected;
 
-  /// The choice that holds.
+  /// The chosen option.
   final T? value;
 
   /// The label above it.
@@ -78,7 +77,7 @@ class NothingCombobox<T extends Object> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -87,24 +86,24 @@ class NothingCombobox<T extends Object> extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether text that is no choice goes back to the last one when the field
-  /// loses the focus.
+  /// Whether a text that is no option is replaced by the last chosen one when
+  /// the field loses the focus.
   final bool requireSelection;
 
-  /// Whether a choice can be made; all can when null.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [NothingThemeData.textFieldStyle]: the face,
-  /// its edge, the words, the corner and the padding.
+  /// Its style, over [NothingThemeData.textFieldStyle]: the background, the
+  /// outline, the text, the corners, the space inside and the smallest size.
   final NothingStyle? style;
 
-  /// The list's look over [NothingThemeData.menuStyle].
+  /// The style of the list, over [NothingThemeData.menuStyle].
   final NothingStyle? menuStyle;
 
   static String _words(Object? value) => value.toString();

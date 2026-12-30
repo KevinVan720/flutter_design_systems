@@ -12,7 +12,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## How it is made
 
-`showNothingDialog<T>(…)` gives `Future<T?>`: Opens the `NothingDialog` that `builder` builds over a dimmed page, and gives what it is closed with.
+`showNothingDialog<T>(…)` gives `Future<T?>`: Opens the dialog of `builder`, and returns what it was closed with.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required WidgetBuilder builder`: Builds the dialog, usually a `NothingDialog` with a title, content and actions.
@@ -24,9 +24,9 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `NothingDialog(…)`
 
-- `required Widget title`: What it asks.
-- `Widget? content`: What it says about it, or the form.
-- `List<Widget> actions = const []`: Its buttons, the main one last.
+- `required Widget title`: The title.
+- `Widget? content`: The text or the form below the title.
+- `List<Widget> actions = const []`: The buttons, the main one last.
 
 Used with it: [`NothingButton`](button.md).
 

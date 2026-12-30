@@ -3,9 +3,9 @@ import 'common.dart';
 
 // What the rows of a list, a table and a tree share. Not exported.
 
-/// The face of a row: none at rest, the card a little darker under a pointer
-/// or a press, and the main colour when it is the one [selected] of many. Rows
-/// that are ticked are [quiet], so that a table of them stays calm.
+/// The surface of a row: none by default, a little darker while it is used, and
+/// the main colour when [selected]. Rows with a checkbox are [quiet]: they have
+/// only a grey background then.
 NothingFace nothingRowFace(
   NothingPart part, {
   bool selected = false,

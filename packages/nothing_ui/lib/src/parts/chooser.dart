@@ -16,8 +16,7 @@ typedef NothingChooserFieldBuilder = Widget Function(
   required VoidCallback open,
 });
 
-/// What a field gives to choose from: beside the field in a popover, and in a
-/// sheet or a dialog under a finger on a phone. Not exported.
+/// Opens what a field has to choose from: a popover, or a sheet or a dialog on a phone.
 class NothingChooser extends StatefulWidget {
   /// The field of [fieldBuilder], which opens what [builder] builds.
   const NothingChooser({
@@ -30,25 +29,23 @@ class NothingChooser extends StatefulWidget {
     this.calendar = false,
   });
 
-  /// The sheet's heading.
+  /// The title of the sheet.
   final String title;
 
-  /// The popover's name for a screen reader; [title] when null.
+  /// The name of the popover for a screen reader; null reads the [title].
   final String? semanticLabel;
 
-  /// The field.
+  /// Builds the field.
   final NothingChooserFieldBuilder fieldBuilder;
 
-  /// What there is to choose from. It closes what it stands on with its second
-  /// argument.
+  /// Builds what is to be chosen from. Call `close` to close it.
   final Widget Function(BuildContext context, VoidCallback close) builder;
 
-  /// What stands in place of the sheet on a phone: a dialog with its own ground.
-  /// The popover then has no room round what [builder] builds.
+  /// Builds a dialog in place of the sheet on a phone.
   final Widget Function(BuildContext context, VoidCallback close)?
   dialogBuilder;
 
-  /// Whether it is a calendar. In a phone's window it is as wide as its field.
+  /// Whether it is a calendar, which is as wide as its field on a phone.
   final bool calendar;
 
   @override

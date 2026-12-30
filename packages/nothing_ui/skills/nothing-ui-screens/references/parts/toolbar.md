@@ -24,7 +24,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `NothingToolbarDivider(…)`
 
-- `Axis direction = Axis.horizontal`: The way the bar runs.
+- `Axis direction = Axis.horizontal`: The direction of the toolbar.
 
 Used with it: [`NothingButton`](button.md), [`NothingIconButton`](icon-button.md).
 

@@ -12,10 +12,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'progress.dart' show NothingSpinner;
 
-/// A list that is read again when it is pulled down from its top.
-///
-/// The round piece that comes with the pull turns its arrow round once letting
-/// go refreshes the list, and dots run in it until that is done.
+/// Refreshes a list when somebody pulls it down at its top.
 ///
 /// ```dart
 /// NothingRefreshIndicator(
@@ -26,7 +23,7 @@ import 'progress.dart' show NothingSpinner;
 ///
 /// {@category Containers}
 class NothingRefreshIndicator extends StatelessWidget {
-  /// [child] refreshed by [onRefresh].
+  /// Refreshes [child] with [onRefresh].
   const NothingRefreshIndicator({
     super.key,
     required this.onRefresh,
@@ -35,17 +32,18 @@ class NothingRefreshIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// Reads the list again; it is busy until this completes.
+  /// Called to refresh the list. It is shown as loading until the Future
+  /// completes.
   final Future<void> Function() onRefresh;
 
-  /// The scrolling list.
+  /// The scroll view.
   final Widget child;
 
-  /// What a screen reader calls the action that refreshes it.
+  /// The name of the refresh action for a screen reader.
   final String? refreshLabel;
 
-  /// Its look over [NothingThemeData.refreshIndicatorStyle]: the round piece's
-  /// face and its icon.
+  /// Its style, over [NothingThemeData.refreshIndicatorStyle]: the background
+  /// and the icon.
   final NothingStyle? style;
 
   static const double _size = 36;

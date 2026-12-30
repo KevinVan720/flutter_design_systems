@@ -9,7 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One action behind a [NothingSwipeActions]' row.
+/// An action behind the row of a [NothingSwipeActions].
 ///
 /// {@category Containers}
 typedef NothingSwipeAction = RawSwipeAction;
@@ -19,11 +19,8 @@ typedef NothingSwipeAction = RawSwipeAction;
 /// {@category Containers}
 typedef NothingSwipeActionsController = RawSwipeActionsController;
 
-/// A row that slides aside from the actions behind it. The one a long swipe
-/// is about to run is filled.
-///
-/// A screen reader and the keyboard reach the actions from the row's own menu
-/// of actions, without a swipe.
+/// A row that is swiped to show actions behind it. A screen reader and a
+/// keyboard reach them without a swipe.
 ///
 /// ```dart
 /// NothingSwipeActions(
@@ -41,7 +38,7 @@ typedef NothingSwipeActionsController = RawSwipeActionsController;
 ///
 /// {@category Containers}
 class NothingSwipeActions extends StatelessWidget {
-  /// [child] with [startActions] and [endActions] behind it.
+  /// The row [child] with [startActions] and [endActions] behind it.
   const NothingSwipeActions({
     super.key,
     required this.child,
@@ -56,24 +53,23 @@ class NothingSwipeActions extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// The actions a swipe towards the reading end shows, from the row's edge.
+  /// The actions at the start, from the edge of the row.
   final List<NothingSwipeAction> startActions;
 
-  /// The actions a swipe towards the reading start shows, from the row's
-  /// edge.
+  /// The actions at the end, from the edge of the row.
   final List<NothingSwipeAction> endActions;
 
-  /// Whether a long swipe runs the outermost action.
+  /// Whether a long swipe calls the outermost action.
   final bool fullSwipe;
 
   /// Opens and closes it from outside.
   final NothingSwipeActionsController? controller;
 
-  /// Called when it opens or closes.
+  /// Called with whether it is open now.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Its look over [NothingThemeData.swipeActionsStyle]: the actions' face,
-  /// their words and icons, and the corner.
+  /// Its style, over [NothingThemeData.swipeActionsStyle]: the background of
+  /// the actions, their text and icons, and the corners.
   final NothingStyle? style;
 
   @override

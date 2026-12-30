@@ -3,13 +3,13 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// How one piece looks at one moment: a rounded box, the line on its edge and
-/// the ring of keyboard focus round it.
+/// How a [NothingSurface] looks: its background, its outline, its corners and
+/// its focus ring.
 ///
 /// {@category Surfaces}
 @immutable
 class NothingFace with Diagnosticable {
-  /// A box filled with [fill].
+  /// A surface with the background [fill].
   const NothingFace({
     required this.fill,
     this.line,
@@ -25,48 +25,43 @@ class NothingFace with Diagnosticable {
     this.shadows,
   });
 
-  /// The colour. Its opacity is drawn too.
+  /// The background colour.
   final Color fill;
 
-  /// The colour of the line on its edge; no line when null.
+  /// The colour of the outline; null for none.
   final Color? line;
 
-  /// How wide that line is.
+  /// The width of the outline.
   final double lineWidth;
 
-  /// The colour of a line of 2 along its foot; none when null.
+  /// The colour of a line at the bottom, 2 thick; null for none.
   final Color? underline;
 
-  /// The radius of all four corners, half the shorter side at most:
-  /// [double.infinity] for round ends.
+  /// The radius of the corners, at most half of the shorter side.
   final double radius;
 
-  /// Each corner's own radius, in place of [radius]: a row in a group.
+  /// Corners with different radii, in place of [radius].
   final BorderRadius? corners;
 
-  /// The box's opacity, its line's too.
+  /// The opacity of the whole surface.
   final double opacity;
 
-  /// The ring of keyboard focus, 0 to 1.
+  /// How much of the focus ring is shown, from 0 to 1.
   final double focus;
 
-  /// How far outside the box that ring stands; below 0 inside it, for a row
-  /// whose neighbours leave no room.
+  /// The distance from the box to the focus ring; a negative one is inside.
   final double focusGap;
 
-  /// How far it stands over the page (a menu), in logical pixels: the blur of
-  /// its shadow.
+  /// How large its shadow is, for a surface above the page, such as a menu.
   final double lift;
 
-  /// The line a style puts round the box, in place of [line]. It lies over what
-  /// stands on it.
+  /// A border in place of the [line].
   final BorderSide? rim;
 
-  /// The shadows a style gives, in place of the look's own. Round a box that lets
-  /// its ground through they show round it alone.
+  /// The shadows, in place of the one from [lift].
   final List<BoxShadow>? shadows;
 
-  /// This with the values given changed.
+  /// A copy with the given values replaced.
   NothingFace copyWith({
     Color? fill,
     Color? line,
@@ -95,7 +90,7 @@ class NothingFace with Diagnosticable {
     shadows: shadows ?? this.shadows,
   );
 
-  /// The box of this face in [rect].
+  /// The box of this surface in [rect].
   RRect boxIn(Rect rect) {
     final most = rect.shortestSide / 2;
     final own = corners;
@@ -108,7 +103,7 @@ class NothingFace with Diagnosticable {
     return own.toRRect(rect).scaleRadii();
   }
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static NothingFace lerp(NothingFace a, NothingFace b, double t) {
     if (t <= 0) return a;
     if (t >= 1) return b;

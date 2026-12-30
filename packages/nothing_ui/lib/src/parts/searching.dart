@@ -5,8 +5,7 @@ import '../theme/theme.dart';
 import 'dots.dart';
 import 'select.dart' show NothingMenuRow;
 
-/// What a list of options says while its search runs: dots at work and a
-/// word. Not exported.
+/// What a list of options shows while it searches.
 Widget nothingSearching(BuildContext context) {
   final theme = NothingTheme.of(context);
   return Padding(
@@ -32,9 +31,7 @@ Widget nothingSearching(BuildContext context) {
   );
 }
 
-/// What it says when the search failed: what happened, and Try again as an
-/// option's row, a pill while the keys are on it (the focus stays in the field). Not
-/// exported.
+/// What a list of options shows when the search failed, with a row that tries again.
 Widget nothingSearchFailed(BuildContext context, RawSearchError error) {
   final theme = NothingTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);

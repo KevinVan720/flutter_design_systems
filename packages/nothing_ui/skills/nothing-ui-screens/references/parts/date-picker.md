@@ -27,7 +27,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - `bool Function(DateTime)? selectableDayPredicate`: Decides which days can be chosen.
 - `bool clearable = false`: Whether the calendar has a button to clear the day.
 - `FocusNode? focusNode`: The focus node of the field.
-- `NothingStyle? calendarStyle`: The calendar's look over `NothingThemeData.calendarStyle`.
+- `NothingStyle? calendarStyle`: The style of the calendar, over `NothingThemeData.calendarStyle`.
 
 ## Set a due date
 

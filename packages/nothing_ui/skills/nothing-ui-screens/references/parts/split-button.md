@@ -18,9 +18,9 @@ A split button joins an action with a menu of its variants.
 - `required List<RawSplitAction> actions`: The other actions, shown in the menu.
 - `Widget? icon`: An icon before the text.
 - `String? menuLabel`: The name of the menu button, for a screen reader.
-- `NothingStyle? menuStyle`: The menu's look over `NothingThemeData.menuStyle`.
+- `NothingStyle? menuStyle`: The style of the menu, over `NothingThemeData.menuStyle`.
 
-`NothingSplitButton.primary(…)`: The main action, filled.
+`NothingSplitButton.primary(…)`: A main button, which is filled.
 
 ## Choose how to save
 
