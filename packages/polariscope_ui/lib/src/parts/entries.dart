@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
 import '../theme/style.dart';
+import 'common.dart';
 import 'field.dart';
 import 'kit.dart';
 
@@ -409,10 +410,7 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
         onSubmitted: (_) => field.submit(),
         trailing: IconTheme.merge(
           data: IconThemeData(color: enabled ? null : c.annealedInk, size: 20),
-          child: theme.glyphs.build(
-            context,
-            field.isOpen ? RawGlyph.collapse : RawGlyph.expand,
-          ),
+          child: ListArrow(RawGlyph.expand, up: field.isOpen),
         ),
       ),
       optionBuilder: (context, option, states) => PolariscopeMenuItem(
@@ -422,7 +420,8 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
         selected: option == value,
       ),
       surfaceBuilder: (context, list) => Padding(
-        padding: const EdgeInsets.only(top: 6),
+        // On both sides: the list may open upwards.
+        padding: const EdgeInsets.symmetric(vertical: 6),
         child: PolariscopeMenuSurface(
           style: menuStyle,
           child: Padding(padding: const EdgeInsets.all(6), child: list),

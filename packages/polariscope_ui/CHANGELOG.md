@@ -15,6 +15,11 @@
   of a link and a breadcrumb keep their corner in proportion to `PolariscopeShapes.control`. It was the same whatever the
   theme's shapes said.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- In a `PolariscopeTextField` of several lines what stands at the end keeps to the last one, in its middle, and what stands
+  at the start to the first. Both stayed at the top.
+- The list of a `PolariscopeCombobox` and a `PolariscopeTagInput` that opens upwards keeps as far from its field as one that
+  opens downwards. It touched it.
+- The arrow of a `PolariscopeSelect` turns up while its list is open, as a `PolariscopeCombobox`'s does.
 - `PolariscopeDialPicker`: the value stands clear of the figures round it. "20.5 °C" lay against "15 °C" and "25 °C".
 - The row that Enter chooses is marked as soon as a `PolariscopeCommandPalette` opens, and as you type in a
   `PolariscopeCombobox`, a `PolariscopeTagInput` and a `PolariscopeMentions`: in a share of the
