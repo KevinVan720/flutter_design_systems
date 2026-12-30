@@ -85,6 +85,37 @@ class SheetMotion extends ChangeNotifier {
   // whether it has been told since it opened.
   bool _fills = false, _filled = false;
   final _fade = Run();
+
+  // Along the foot of a screen one that all but reaches the full height is as at that: opaque, and out at the sides and the foot, how far of
+  // the way in [_spread]. Apple's on an iPhone Air, with a keyboard or without: 10 points short of it, and 13 short it is glass.
+  static const _near = 12.0;
+  final _spread = Run();
+
+  // The keyboard that raises it: how high it is, how high it will probably be, for how long it has been coming, and how long it had been
+  // under way when it was first seen.
+  double _keysNow = 0, _keysLikely = 0, _raisedFor = 0, _raisedAfter = 0;
+  static const _settles = .5;
+  bool get _rising => _keysNow > 0 && _raisedFor < _settles;
+
+  /// A keyboard [keys] high raises it, or none any more with 0. As it comes it is told how high it is [likely] to be, for the sheet to turn
+  /// from the start, and which [share] of that it has come.
+  void raise(double keys, {double? likely, double share = 0}) {
+    if (likely != null) {
+      _keysLikely = likely;
+      _raisedAfter = _keysAfter(share);
+      // There at once, as in a browser, it is as high as it will be.
+      _raisedFor = share > .6 ? _settles : 0;
+    }
+    _keysNow = keys;
+    if (_rising && _placed) _start();
+  }
+
+  /// Whether it is as at the full height, [whole], where it is [high] without a keyboard, both as laid out as wide as the screen.
+  bool nears(double high, double whole) =>
+      aside > 0 &&
+      _rest == 0 &&
+      high + (_rising ? math.max(_keysNow, _keysLikely) : _keysNow) >=
+          whole - _near;
   double _fadeFrom = 0, _fadeTo = 0, _fadeY = 0, _fadeEnd = 0;
 
   // Under a grouped list, as a Form is on Apple's sheet, the grouped page colour shows at the full height too, on its own time: at once as it
@@ -385,21 +416,32 @@ class SheetMotion extends ChangeNotifier {
   }
 
   /// Whether the highest of its places is the full height of the room. Set before [rest].
+  bool get full => _full;
   set full(bool value) => _full = value;
 
   /// Whether a card of a single height fills its room: then it is opaque, as at the full height. Turning so, it fades on its own spring;
   /// as it opens, or when nothing may move, at once. Told within the layout that finds it out, or before the first one by [fillsAtOnce].
-  void fill(bool fills, {required bool still}) {
-    if (_filled && fills == _fills) return;
-    final first = !_filled;
+  /// One along the foot of the screen that [nears] that comes out to the [sides] with it, in step with the keyboard. On its way out it stays
+  /// as it is.
+  void fill(bool fills, {required bool still, bool sides = false}) {
+    if (_filled && (fills == _fills || sides && !_open)) return;
+    final first = !_filled, wide = fills && sides ? 1.0 : 0.0;
     _filled = true;
     _fills = fills;
+    if (first || still) {
+      _spread.put(wide);
+    } else if (sides) {
+      _spread
+        ..go(wide, _keys, null)
+        ..step(fills ? _raisedAfter : 0);
+    }
     if (fills == _large) return;
     _large = fills;
     _follow = false;
-    _groundTo(fills, still: first || still, inLayout: true);
+    _groundTo(fills, still: first || still, thrown: sides, inLayout: true);
     if (first || still) return _fade.put(fills ? 1 : 0);
-    _fade.go(fills ? 1 : 0, _spring, null);
+    _fade.go(fills ? 1 : 0, sides ? _keys : _spring, null);
+    if (sides && fills) _fade.step(_raisedAfter);
     _start();
   }
 
@@ -419,10 +461,10 @@ class SheetMotion extends ChangeNotifier {
     return _fadeFrom + (_fadeTo - _fadeFrom) * k;
   }
 
-  /// How far it has come from the place below the full height of the room to that, 0 to 1: always all of it when that is its only place,
-  /// and nothing when it has none.
+  /// How far it has come from the place below the full height of the room to that, 0 to 1: always all of it when that is its only place.
+  /// One without that height is as far out where it all but reaches it (see [nears]).
   double get wide => !_full
-      ? 0
+      ? _spread.x.clamp(0.0, 1.0)
       : (_rests.length < 2
             ? 1
             : (1 - (_carried ? _rest : _y.x) / _rests[1]).clamp(0.0, 1.0));
@@ -451,7 +493,7 @@ class SheetMotion extends ChangeNotifier {
     final was = _rests, had = height, further = most - _height;
     _rests = rests;
     _heights = heights;
-    _filled = _fills = false;
+    if (_full || !listEquals(rests, was)) _filled = _fills = false;
     if (_rested) return _resized(was, had, further);
     _rested = true;
     final at = heights.indexOf(start ?? 0);
@@ -882,9 +924,12 @@ class SheetMotion extends ChangeNotifier {
       _push = 0;
     }
     _since += dt;
+    final rising = _rising;
+    if (rising) _raisedFor += dt;
     final moved = _y.step(dt),
         sinking = _sunk.step(dt),
         fading = _fade.step(dt),
+        spreading = _spread.step(dt),
         grounding = _ground.step(dt),
         coming = _fades(dt);
     _noteGround(inLayout: inLayout);
@@ -892,7 +937,14 @@ class SheetMotion extends ChangeNotifier {
       _follow = false;
       _fade.put(_fadeTo);
     }
-    if (!moved && !sinking && !fading && !grounding && !coming && !tugged ||
+    if (!moved &&
+            !sinking &&
+            !fading &&
+            !spreading &&
+            !rising &&
+            !grounding &&
+            !coming &&
+            !tugged ||
         !_open && out) {
       _ticker.stop();
     }
@@ -1022,7 +1074,8 @@ class GlassSheet extends StatefulWidget {
   /// foot of the screen, which lies under them, as with SwiftUI's `.height`. It opens at [height], or at the lowest. A finger lets it go to the nearest, and a list on it takes it up to the highest before it scrolls.
   ///
   /// At the full room, 1, it is opaque and as wide as the screen, and reaches up to where a [GlassNavigationBar]'s buttons start, over the
-  /// page's bar: under the status bar, as Apple's large sheet does, or [GlassNavigationBar.bareTop] down in a window that has none. A card of
+  /// page's bar: under the status bar, as Apple's large sheet does, or [GlassNavigationBar.bareTop] down in a window that has none. One that all
+  /// but reaches that, by itself or raised by a keyboard, is opaque and as wide too; a lower one is raised as it is, in glass. A card of
   /// one height is that share of [cardSize]'s height; one of several, a share of the screen's. When null it is as high as [content] wants to be.
   final List<double>? heights;
 
@@ -1405,6 +1458,7 @@ class _GlassSheetState extends State<GlassSheet>
     _letGoOfSource();
     _keys = _keysMost = 0;
     _raised = _typed = false;
+    _motion.raise(0);
     setState(() => _there = _clear = false);
     SchedulerBinding.instance.addPostFrameCallback(
       (_) => mounted && !widget.open && _menu.isOpen ? shut(_menu) : null,
@@ -1572,25 +1626,30 @@ class _GlassSheetState extends State<GlassSheet>
     widget.onOpenChanged?.call(false);
   }
 
-  // A keyboard takes a sheet of several heights to its highest one as it comes, and back as it goes: from the frame it is lower
+  // A keyboard raises a sheet, and takes one of several heights to its highest as it comes, and back as it goes: from the frame it is lower
   // (Apple's sets off with the keyboard, both ways).
   // One that is [there] already as it becomes the sheet's own finds it where it is.
   void _keyboard(double keys, bool still, {bool there = false}) {
     final was = _keys;
     _keys = keys;
-    if ((_heightsOn(desk: GlassSizes.isDesktopOf(context))?.length ?? 0) < 2) {
-      return;
-    }
+    final several =
+        (_heightsOn(desk: GlassSizes.isDesktopOf(context))?.length ?? 0) > 1;
     if (!_raised && keys > was) {
       _raised = true;
       _keysMost = keys;
       // How high it will be is not told; a phone's is about this much of the screen, and a little more or less is a few milliseconds.
-      final most = MediaQuery.sizeOf(context).height * .4;
-      _motion.keyboard(up: true, share: there ? 0 : keys / most, still: still);
+      final most = MediaQuery.sizeOf(context).height * .38,
+          share = still ? 1.0 : keys / most;
+      _motion.raise(keys, likely: most, share: share);
+      if (several) {
+        _motion.keyboard(up: true, share: there ? 0 : share, still: still);
+      }
     } else if (_raised) {
       _keysMost = math.max(_keysMost, keys);
-      if (keys < _keysMost * .98) {
-        _raised = false;
+      if (keys >= _keysMost * .98) return _motion.raise(keys);
+      _raised = false;
+      _motion.raise(0);
+      if (several) {
         _motion.keyboard(up: false, share: 1 - keys / _keysMost, still: still);
       }
     }
@@ -1879,9 +1938,8 @@ class _GlassSheetState extends State<GlassSheet>
                                     room.maxWidth >
                                         widget.cardSize.width + 2 * margin;
                             // Along the bottom a keyboard is the screen's lower end: the sheet runs on under it and its content ends at the
-                            // keyboard. One of a single height is raised so that it shows as high as it was less 4.4 points; one of several
-                            // goes to its highest instead. A card of several does the same, standing on the safe area; one of a single height
-                            // keeps its room above the keyboard.
+                            // keyboard. It is as much higher as the keyboard is high, one of several heights at its highest. A card of several
+                            // goes to its highest, standing on the safe area; one of a single height keeps its room above the keyboard.
                             final keys = _keysOf(context),
                                 several = (heights?.length ?? 0) > 1;
                             final grabber =
@@ -1896,7 +1954,7 @@ class _GlassSheetState extends State<GlassSheet>
                                 ? keys
                                 : card
                                 ? (several ? math.max(keys - foot, 0.0) : 0.0)
-                                : math.max(keys - margin - _sink, 0.0);
+                                : math.max(keys - margin, 0.0);
                             _motion
                               ..across = room.maxWidth
                               ..aside = card || cover || desk ? 0 : margin
@@ -1936,7 +1994,7 @@ class _GlassSheetState extends State<GlassSheet>
                                 foot: foot,
                                 still: Moves.of(context) == Moves.none,
                                 centred: desk,
-                                lift: several ? 0.0 : lift,
+                                lift: card ? 0.0 : keys,
                                 child: RawGestureDetector(
                                   behavior: HitTestBehavior.opaque,
                                   excludeFromSemantics: true,
@@ -2109,7 +2167,9 @@ class _GlassSheetState extends State<GlassSheet>
                                                                         _motion
                                                                             .low,
                                                                         _motion.most -
-                                                                            lift,
+                                                                            (card || _motion.full
+                                                                                ? lift
+                                                                                : 0),
                                                                       )
                                                                     : 0) /
                                                                 _motion.drawn,
@@ -2571,10 +2631,6 @@ class _Grabber extends StatelessWidget {
   }
 }
 
-// How far into a keyboard a sheet sits that is raised for it: what shows of it is as high as it was at rest, less this (492 of 496.4
-// points).
-const _sink = 4.4;
-
 // How far above its place a card is where it starts to fade in on a desktop, and where it has gone.
 const _comesFrom = 33.0;
 
@@ -2608,8 +2664,8 @@ class _Place extends SingleChildRenderObjectWidget {
   final SheetMotion? under; // of the sheet it was opened from
   final Passage? passage;
   final List<double>? heights;
-  // below: a keyboard a card keeps above; foot: how far above the screen's lower end a card of several heights stands; lift: how much
-  // higher a keyboard makes one along the bottom; reach: how far from the top of the screen one along the bottom is at the full height.
+  // below: a keyboard a card keeps above; foot: how far above the screen's lower end a card of several heights stands; lift: how high
+  // a keyboard under one along the bottom is; reach: how far from the top of the screen one along the bottom is at the full height.
   final double margin, top, reach, below, foot, lift;
   final Size? card; // the room of a card, or null along the bottom
   final bool still; // nothing may move
@@ -2897,21 +2953,18 @@ class _RenderPlace extends RenderShiftedBox {
     final all = size = constraints.biggest;
     final heights = _heights ?? const <double>[], card = _card;
     if (card != null && heights.length > 1) return _layoutCard(card, heights);
-    if (card == null && heights.isNotEmpty) return _layoutAt(heights);
+    if (card == null) {
+      return heights.isEmpty ? _layoutOwn() : _layoutAt(heights);
+    }
     _motion.full = false;
-    final grown = card == null ? _motion.grown : 0.0;
-    var w = math.max(all.width - 2 * _margin, 0.0),
-        below = _margin,
-        room = math.max(all.height - 2 * _margin - _top, 0.0);
-    final open = all.height - _below, centred = card != null && _centred;
-    if (centred) {
-      w = card.width;
+    var below = _margin, room = 0.0;
+    final open = all.height - _below, w = card.width;
+    if (_centred) {
       room = math.min(card.height, _between(open));
-    } else if (card != null) {
+    } else {
       // A card's room is in the middle of the screen, or of what a keyboard leaves above it; no higher than [_roomTop], and then down to
       // the keyboard.
       final top = math.max((open - card.height) / 2, _roomTop);
-      w = card.width;
       room = math.max(
         math.min(card.height, open - (_below > 0 ? 0 : _margin) - top),
         0.0,
@@ -2919,39 +2972,81 @@ class _RenderPlace extends RenderShiftedBox {
       below = all.height - top - room;
     }
     // One of a single height is that share of its room's height, and opaque when it fills the room, as a keyboard can make it.
-    final tall = card != null && heights.length == 1
+    final tall = heights.length == 1
         ? (heights.first <= 1 ? heights.first * card.height : heights.first)
         : null;
     _motion.fill(
       tall != null && room > 0 && tall >= room - .5,
       still: tall == null || _still,
     );
-    final sunk = _motion.sunk, rests = grown == 0 && sunk == 0 || _rest == 0;
+    final sunk = _motion.sunk, rests = sunk == 0 || _rest == 0;
     _lay(
       !rests
-          ? BoxConstraints.tightFor(width: w, height: _rest + grown - sunk)
+          ? BoxConstraints.tightFor(width: w, height: _rest - sunk)
           : tall != null
           ? BoxConstraints.tightFor(width: w, height: math.min(tall, room))
           : BoxConstraints(minWidth: w, maxWidth: w, maxHeight: room),
       (sheet) {
         // On a Mac a card itself is in the middle, not its room, also as it gets higher or lower.
-        if (centred) below = _below + (open - sheet.height) / 2;
+        if (_centred) below = _below + (open - sheet.height) / 2;
         if (rests) {
           _rest = sheet.height;
-          _motion.place(_rest, below, card == null ? _margin : 0);
+          _motion.place(_rest, below, 0);
         }
-        // Pulled up, one along the bottom gets higher, and a card goes up.
+        // Pulled up, a card goes up.
         return Offset(
           (all.width - w) / 2,
           all.height -
               below -
               sheet.height +
               _motion.down -
-              (card == null ? 0 : _motion.grown) -
+              _motion.grown -
               _motion.higher,
         );
       },
     );
+  }
+
+  // Along the bottom as high as what lies on it, which a keyboard pads as high as it is. Pulled up it gets higher.
+  void _layoutOwn() {
+    _motion.full = false;
+    final whole = size.height - _reach, was = _motion.wide;
+    _motion.fill(
+      _motion.nears(_layOwn(whole), whole),
+      still: _still,
+      sides: true,
+    );
+    if (_motion.wide != was) _layOwn(whole);
+  }
+
+  // Lays it out as far out to the sides as it is, and gives how high it is without a keyboard, laid out as wide as the screen.
+  double _layOwn(double whole) {
+    final all = size,
+        wide = _motion.wide,
+        out = _margin * wide,
+        w = math.max(all.width - 2 * (_margin - out), 0.0),
+        inside = all.height - 2 * _margin - _top,
+        room = math.max(inside + (whole - inside) * wide, 0.0),
+        grown = _motion.grown,
+        sunk = _motion.sunk,
+        rests = grown == 0 && sunk == 0 || _rest == 0;
+    _lay(
+      rests
+          ? BoxConstraints(minWidth: w, maxWidth: w, maxHeight: room)
+          : BoxConstraints.tightFor(width: w, height: _rest + grown - sunk),
+      (sheet) {
+        if (rests) {
+          _rest = sheet.height;
+          _motion.place(_rest, _margin - out, _margin);
+        }
+        return Offset(
+          (all.width - w) / 2,
+          all.height - _margin + out - sheet.height + _motion.down,
+        );
+      },
+    );
+    final keys = _lift > _margin ? _lift - _margin + out : 0.0;
+    return (_rest - keys) / _motion.drawn;
   }
 
   // Tells the motion where it can rest, each of [heights] as high as [tall] says, and returns how high the highest is.
@@ -3007,20 +3102,29 @@ class _RenderPlace extends RenderShiftedBox {
         // The strip under the safe area is as much of it as what lies above that.
         : math.min((height + under) * small, room);
     final most = _rests(heights, tall, room);
+    final whole = size.height - _reach;
+    if (!_motion.full) {
+      final nears = _motion.nears(most / small, whole);
+      _motion.fill(nears, still: _still, sides: true);
+    }
     _motion.place(most, _margin, _margin);
-    // A keyboard makes it higher, up to the room there is; at its natural height its content does that, padded as high as the keyboard.
     final lowest = most - heights.map(tall).reduce(math.min),
         down = _motion.down,
         base = most + _motion.grown - math.min(down, lowest) - _motion.sunk;
-    final high = base + math.min(_lift, math.max(room - base, 0.0));
     // On its way to the full height of the room it comes out to the sides and the foot of the screen, and up to the safe area (from 8 points
     // at the place below to none, as far as it has come).
-    final out = _margin * _motion.wide;
+    final out = _margin * _motion.wide,
+        // A keyboard makes one that doesn't reach the full height as much higher as it is high itself, up to that, all of it drawn as large as
+        // what lies on it (Apple's, .3 of the room on an iPhone Air: 266.4 high, and with a keyboard of 347 points 600.2, .962 of that more).
+        high = _motion.full
+            ? base + 2 * out
+            : (math.min(most / small + _lift, whole) + (base - most) / small) *
+                  _motion.drawn;
     _lay(
-      BoxConstraints.tightFor(width: w + 2 * out, height: high + 2 * out),
+      BoxConstraints.tightFor(width: w + 2 * out, height: high),
       (_) => Offset(
         (all.width - w) / 2 - out,
-        all.height - _margin - high + math.max(down - lowest, 0) - out,
+        all.height - _margin + out - high + math.max(down - lowest, 0),
       ),
     );
   }

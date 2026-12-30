@@ -10,8 +10,6 @@ import 'scene.dart';
 void main() {
   SceneBinding.instance;
   const size = Size(402, 874), keyboard = 330.0, line = 544.0;
-  // What lies on a sheet of one height ends 4.4 under the keyboard's edge, as in sheet_keyboard_test.
-  const below = {'a sheet': 4.4, 'a page': 0.0};
   const red = Color(0xFFE00000), blue = Color(0xFF0030E0);
 
   // The keyboard comes to a page that is there.
@@ -99,10 +97,7 @@ void main() {
             ),
           );
           final box = list(t);
-          expect(
-            box.bottom,
-            moreOrLessEquals(line + below[where]!, epsilon: .1),
-          );
+          expect(box.bottom, moreOrLessEquals(line, epsilon: .1));
           for (final y in [
             line - 20,
             line + 20,
@@ -138,7 +133,7 @@ void main() {
       await t.pump();
       expect(
         t.getRect(find.byKey(const Key('last'))).bottom,
-        moreOrLessEquals(line + below[where]!, epsilon: .1),
+        moreOrLessEquals(line, epsilon: .1),
       );
     });
 

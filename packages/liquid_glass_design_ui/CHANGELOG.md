@@ -6,6 +6,11 @@
 - **New: `GlassList.shrinkWrap`**, for a sheet that is no higher than the form on it.
 - **On a sheet a `GlassList` has the sheet's ground.** On a grouped one short of its full height the glass shows between the cards, and in the
   dark the list was black on the sheet's grey.
+- **A `GlassSheet` that all but reaches its full height is as at that**, opaque and as wide as the screen, as an iPhone's, by itself or raised by the
+  keyboard. It stayed glass, set in from the sides.
+- **The keyboard raises a sheet of several heights that has no full one**, at its highest. Its content was squeezed over the keyboard.
+- **The hint of a `GlassComposer` is one line**, cut short where it is too long. At a large size of text it took two, and a short message stood
+  over an empty line.
 - **A row on a colour or a picture of its own is cut to the card's round corners**, first or last in a `GlassListSection`, a
   `GlassSliverListSection` or a `GlassDisclosure`. Its corners stood out of the card. The separator under it lets the colour through; it was
   a light grey line.

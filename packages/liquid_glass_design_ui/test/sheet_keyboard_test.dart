@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 // A sheet and the on-screen keyboard, as Apple's does it (iPhone 17 Pro Max simulator, a keyboard 348 points high,
-// four takes). Along the bottom, a sheet of one height rises with the keyboard and shows as high as it was less 4.4 points, its content
-// ending at the keyboard; one of several heights goes to its highest while the keyboard is there, and back as it goes. Both keep to the
-// keyboard's curve, critically damped at about 24 a second.
+// four takes). Along the bottom, a sheet of one height is as much higher as the keyboard, all of it drawn as large as what lies on it: it
+// shows as high as it was less 4.4 points, and its content ends at the keyboard. One of several heights goes to its highest while the
+// keyboard is there, and back as it goes. Both keep to the keyboard's curve, critically damped at about 24 a second.
 void main() {
   final keys = ValueNotifier<double>(0);
   setUp(() => keys.value = 0);
@@ -93,26 +93,26 @@ void main() {
   testWidgets(
     'one height: it rises with the keyboard and shows as high as it was less 4.4 points; its content ends at the keyboard',
     (t) async {
-      for (final heights in [
-        null,
-        const [.5],
+      for (final (heights, less) in [
+        (null, 0.0),
+        (const [.5], 4.4),
       ]) {
         await show(t, heights);
-        final rest = top(t), shown = screen - margin - rest;
+        final rest = sheet(t).top, shown = screen - margin - rest;
         final seen = await move(t, 0, keyboard);
         expect(
-          screen - keyboard - top(t),
-          closeTo(shown - 4.4, .5),
+          screen - keyboard - sheet(t).top,
+          closeTo(shown - less, .5),
           reason: '$heights: Apple 492 of 496.4 points',
         );
         expect(
           foot(t),
-          closeTo(screen - keyboard + 4.4, .5),
+          closeTo(screen - keyboard, .5),
           reason: '$heights: the content ends at the keyboard',
         );
         expect(
-          sheet(t).bottom,
-          screen - margin,
+          (sheet(t).left, sheet(t).bottom),
+          (margin, screen - margin),
           reason: '$heights: the glass runs on under the keyboard, as Apple\'s',
         );
         for (var i = 1; i < seen.length; i++) {
@@ -124,10 +124,11 @@ void main() {
         }
         await move(t, keyboard, 0);
         expect(
-          top(t),
+          sheet(t).top,
           closeTo(rest, .5),
           reason: '$heights: back where it was',
         );
+        expect(sheet(t).left, margin, reason: '$heights');
       }
     },
   );
@@ -146,7 +147,7 @@ void main() {
       );
       expect(
         foot(t),
-        closeTo(screen - keyboard + 4.4, .5),
+        closeTo(screen - keyboard, .5),
         reason: 'the content ends at the keyboard',
       );
       // Apple's keeps to the keyboard's curve, in the same frame.
