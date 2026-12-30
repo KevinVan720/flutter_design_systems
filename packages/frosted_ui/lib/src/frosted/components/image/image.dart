@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart' show RawCorner, RawClipRRect;
 
 import '../../chrome_metrics.dart';
 import '../../theme.dart';
@@ -81,7 +81,7 @@ class FrostedMedia extends StatelessWidget {
     );
     final duration = FrostedMotion.of(context).base;
     final photo = image;
-    Widget picture = ClipRRect(
+    Widget picture = RawClipRRect(
       borderRadius: corners,
       child: Stack(
         fit: StackFit.expand,

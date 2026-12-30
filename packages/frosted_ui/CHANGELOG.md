@@ -41,6 +41,10 @@
   stood still. The shadow of a pane in a shape of your own, of a tip and of a row that is dragged, and the glow of the
   lights behind a page, of a heatmap's chosen day and of a meter's bar are drawn without a blur now (`paintBoxShadow` of
   ui_core 3.22.0) and look the same.
+- In a browser a page of glass opens with half as many programs of the graphics chip to compile, and the first scroll,
+  the first menu and the first change of page of a visit need almost none. The page stands still while one is compiled. A
+  rim is drawn as a line and the light along an edge without a clip, every pane is cut and blurred in one way wherever it
+  lies, and what was drawn ahead for the other ways is no longer.
 
 ## 5.11.1
 

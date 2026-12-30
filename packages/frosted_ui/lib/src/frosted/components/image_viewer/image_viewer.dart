@@ -117,7 +117,7 @@ class FrostedThumbnail extends StatelessWidget {
                   : FrostedStrokes.regular,
             ),
           ),
-          child: ClipRRect(
+          child: RawClipRRect(
             borderRadius: radius,
             child: ColoredBox(
               color: t.glass.tint,
@@ -548,7 +548,7 @@ class _StripState extends State<_Strip> {
                                 )
                               : null,
                         ),
-                        child: ClipRRect(
+                        child: RawClipRRect(
                           borderRadius: corners,
                           child: details.thumbnail(i),
                         ),

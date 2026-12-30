@@ -675,7 +675,7 @@ class _Trail extends StatelessWidget {
     return AnimatedOpacity(
       opacity: shown ? 1 : 0,
       duration: motion.fast,
-      child: ClipRRect(
+      child: RawClipRRect(
         borderRadius: radius,
         child: OverflowBox(
           alignment: AlignmentDirectional.centerStart,

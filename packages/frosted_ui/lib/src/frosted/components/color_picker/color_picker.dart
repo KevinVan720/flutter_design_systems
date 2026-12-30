@@ -132,7 +132,7 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
       controller: _colour,
       showAlpha: widget.showAlpha,
       areaHeight: 180,
-      areaBuilder: (context, area) => ClipRRect(
+      areaBuilder: (context, area) => RawClipRRect(
         borderRadius: corner,
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -190,7 +190,7 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
               fit: StackFit.expand,
               children: [
                 if (channel == RawColorChannel.alpha)
-                  ClipRRect(
+                  RawClipRRect(
                     borderRadius: BorderRadius.circular(
                       t.corner(RawCorner.extraSmall, 6),
                     ),
