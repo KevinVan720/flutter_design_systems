@@ -1,29 +1,11 @@
 part of '../checks.dart';
 
-/// Whether each control of a page shows that it has the keyboard's focus, with a
-/// mark that is whole.
+/// Finds controls that hardly show that they have the keyboard's focus, or whose focus ring is cut off.
 ///
-/// Whoever has only a keyboard finds their place on a page by that mark alone. Two
-/// faults are easy to miss, as a mark can be right on one colour and wrong on
-/// another:
+/// It presses Tab through the page once, and compares the pixels of each control with and without the focus. The change
+/// must be worth a line [line] thick along the control's shorter side, with at least [contrast].
 ///
-/// - **It can't be seen**: a ring under the picture it goes round, a black ring on
-///   the black plate of a chosen row, a hairline that turns a little darker. The
-///   check asks for a line [line] thick along the control's shorter side (48 long
-///   at most, for a large card), or for as much of another colour, in [contrast]
-///   to 1 against the same place without the focus: `a button "Maya Reed" hardly
-///   shows that it has the focus (a line 0.4 px thick along its shorter side, in
-///   3 to 1; 2 is asked for)`.
-/// - **It is cut**: a ring that stands out alike round a control, and not at one
-///   side, where the list or the page ends or the next row lies over it: `the
-///   focus's mark on a button "Send the list" is cut at its top (0 of 4 px)`. A
-///   mark that differs from side to side by itself, a line under a control or a
-///   shadow, isn't told as one.
-///
-/// It goes through the page with Tab, one round, and reads the pixels round each
-/// control with the focus and without. So a page shows it what is on it: put
-/// chosen, coloured and dark parts there too, and the first and the last row of a
-/// list. A test pumps the page in light mode and in dark mode, and for each:
+/// Put selected, coloured and dark controls on the page too, and check light and dark mode:
 ///
 /// ```dart
 /// expect(
@@ -31,12 +13,9 @@ part of '../checks.dart';
 ///   hasNoDesignProblems,
 /// );
 /// ```
-///
-/// [DesignTabRoundCheck] reads whether Tab comes round and what has the focus is
-/// in view.
 @immutable
 class DesignFocusMarkCheck implements DesignCheck {
-  /// A check of the page on the screen.
+  /// Creates the check.
   const DesignFocusMarkCheck({
     this.label = '',
     this.line = 2,
@@ -44,19 +23,16 @@ class DesignFocusMarkCheck implements DesignCheck {
     this.most = 300,
   });
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// How thick a line along a control's shorter side the mark is worth at least,
-  /// in logical pixels.
+  /// How thick a line the focus must be worth, in logical pixels.
   final double line;
 
-  /// The contrast, to 1, between a pixel of the mark and the same one without the
-  /// focus.
+  /// The smallest contrast of a pixel with the same pixel without the focus.
   final double contrast;
 
-  /// The most controls it reads.
+  /// How many controls it checks at most.
   final int most;
 
   // How far round a control its mark is looked for.

@@ -1,15 +1,13 @@
-/// Whether a custom paint draws anything. Internal to ui_core_test's checks; not
-/// exported.
+/// Whether a custom paint draws anything. For ui_core_test's own checks; not exported.
 library;
 
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 
-/// Whether nothing shows of what [paint]'s own painters draw in its box, its
-/// child left out: a line in a clear colour, or no line at all. Drawn by
-/// itself, through [runAsync] (a tester's) when given, as reading it back takes
-/// real time.
+/// Whether the painters of [paint] draw nothing that can be seen, without its child.
+///
+/// In a widget test, give the tester's `runAsync` as [runAsync].
 Future<bool> drawsNothing(
   RenderCustomPaint paint,
   Future<T?> Function<T>(Future<T> Function() work)? runAsync,

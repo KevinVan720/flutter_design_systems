@@ -1,27 +1,15 @@
 part of '../checks.dart';
 
-/// Whether an app's own font families reach the text of a screen as the app
-/// names them.
+/// Finds text that loses the app's own font, because the design system makes
+/// its [TextStyle]s with `package:`.
 ///
-/// A [TextStyle] made with `package:` keeps that package when another style
-/// is laid over it ([TextStyle.merge], [TextStyle.copyWith], a [Text] under a
-/// [DefaultTextStyle]), and puts it before the new style's family and
-/// fallbacks. Under a design system whose text styles are made so, an app's
-/// `Inter` becomes `packages/my_design/Inter`: no such font is registered, and
-/// the text is drawn in another without a word. A design system's text styles
-/// name their registered family (`packages/my_design/Mine`) and leave
-/// `package` out.
+/// An app's font `Inter` then becomes `packages/my_design/Inter`, which doesn't
+/// exist. The design system should name its font `packages/my_design/Mine` and
+/// leave out `package:`.
 ///
-/// - **Every name as given**: no text on the screen, typed text included, has
-///   one of [families] behind a package it was not given with, as its family
-///   or as a fallback: `the text "Oat loaf" is set in
-///   packages/my_design/Inter, not in Inter`.
-/// - **Every name in use**: each of [families] is named by some text on the
-///   screen, so a style that a part drops is found too.
-///
-/// It reads names, not letters: the families need no font files. A test pumps
-/// a screen that names a family of its own at each place an app may, in a
-/// [Text], in a button's and a field's style and in a part's theme, then:
+/// Each of [families] must also be used by some text on the screen. Only names
+/// are compared, so the fonts needn't be loaded. Use your fonts wherever an app
+/// can set one, then:
 ///
 /// ```dart
 /// final report = await tester.runDesignCheck(
@@ -31,22 +19,21 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignFontFamilyCheck implements DesignCheck {
-  /// A check of [families] whose messages name [label].
+  /// Creates the check.
   const DesignFontFamilyCheck({required this.families, this.label = ''});
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// The families the screen's own text styles name, each as [TextStyle] gives
-  /// it: `Inter`, or `packages/my_fonts/Lora` for one that a package bundles.
+  /// The font families that the screen uses, as given to its [TextStyle]s:
+  /// `Inter`, or `packages/my_fonts/Lora` for one in a package.
   final List<String> families;
 
   @override
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// Checks the text shown under [context].
+  /// Checks the text under [context].
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null) return DesignReport(label, const []);

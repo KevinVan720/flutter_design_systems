@@ -1,9 +1,6 @@
-/// How much of a page goes through a design system's own fragment programs.
-///
-/// Such a program costs far more for a pixel than a colour or a gradient, and
-/// a phone draws three times as many pixels a line as a page has. So what
-/// counts is how often a page is covered by it: once for its cards is little,
-/// once more for every layer of every card is slow on a phone.
+/// Measures how much of a page a design system draws with fragment shaders.
+/// They are slow on a phone, so a page must not be covered by many layers of
+/// them.
 ///
 /// ```dart
 /// testWidgets('a page of cards goes through the program twice at most', (tester) async {
@@ -19,17 +16,16 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// How many times over the window's pixels go through a fragment program when
-/// what [tester] shows is painted once: 1 for a program that covers the window,
-/// 2 where a second layer covers it too.
+/// How often the pixels of the window are drawn with a fragment shader when the
+/// page in [tester] is painted once: 1 if one shader covers the window, 2 if a
+/// second one covers it too.
 ///
-/// It counts the boxes given to the canvas, cut at the clips round them and at
-/// the window. Paint nothing twice for what shows once: leave out what another
-/// layer hides, and the middle of a shape that shows at its edge alone.
+/// Load the design system's shaders first, or nothing is counted. It counts the
+/// bounds of each shape, and only a shader set as `Paint.shader`, not one in an
+/// image filter.
 ///
-/// Give [counts] to count other shaders, such as gradients. The programs of a
-/// design system are often loaded once and not in tests: load them first, or
-/// nothing is counted.
+/// [counts] returns whether a shader is counted, for example to count
+/// gradients.
 double shaderScreens(
   WidgetTester tester, {
   bool Function(ui.Shader shader)? counts,

@@ -1,31 +1,14 @@
 part of '../checks.dart';
 
-/// Whether each list open under a field or a button (a [RawPopover]'s, an
-/// autocomplete's) opens below it when below has room for it.
+/// Finds lists that open above their field or button although there is enough
+/// space below.
 ///
-/// A list opens on the side it asks for, below unless it says otherwise, as
-/// Material's menus and autocomplete do: the side the eye goes to from the
-/// field, and the side the next list on the page opens on. It takes the
-/// other side only when the room below can't hold it, or a sensible least
-/// of a longer list (200 px, which it then fills and scrolls). A list that
-/// opens above with that room below, because above has more, jumps from
-/// side to side as the page scrolls. A popover is held to its own
-/// placement's rule: its [RawPopoverPlacement.preferredExtent] is the
-/// least, and a surface placed with [RawPopoverFit.whole] (a month, a grid)
-/// needs its whole extent below, so one that fits whole only above opens
-/// there.
+/// It checks only the lists of a [RawPopover] or a `RawAutocomplete` that ask
+/// to open below. Of a long list, only [least] must fit there, or the
+/// [RawPopoverPlacement.preferredExtent]. One with [RawPopoverFit.whole] must
+/// fit as a whole.
 ///
-/// - **Below while below holds it**: a list that asks for below (a
-///   popover placed below, an autocomplete that opens down or on the side
-///   with most space) and stands above its anchor has less than its height,
-///   and less than its least (200 px, or its placement's), below the anchor:
-///   `a list over "Assignee" at 16,
-///   246 opens above it with 330 px free below, room for 200 px of its 220
-///   px`.
-///
-/// The room below runs from the anchor to the screen's foot, less the safe
-/// area and the keyboard. It reads layout boxes. A test pumps a screen,
-/// opens a list, then:
+/// Open a list, then:
 ///
 /// ```dart
 /// const DesignListSideCheck(label: 'Mine')
@@ -34,17 +17,16 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignListSideCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignListSideCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -52,13 +34,11 @@ class DesignListSideCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// The least of a longer list that the room below must hold before the
-  /// list may open above: a [RawPopoverPlacement]'s default preferred
-  /// extent, and an autocomplete's. A popover's own placement says its
-  /// least.
+  /// How much of a long list must fit below its field, in logical pixels. A
+  /// [RawPopover] uses its [RawPopoverPlacement.preferredExtent] instead.
   static const double least = 200;
 
-  /// Checks every list open under [context].
+  /// Checks the open lists of the fields and buttons under [context].
   DesignReport check(BuildContext context) {
     final problems = <String>[];
     void find(Element e) {

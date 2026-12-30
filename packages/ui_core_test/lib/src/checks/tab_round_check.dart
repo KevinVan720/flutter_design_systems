@@ -1,23 +1,11 @@
 part of '../checks.dart';
 
-/// Whether Tab goes through all of a page and comes round to where it began,
-/// with whatever has the focus in view.
+/// Finds a page on which Tab doesn't come round to the first control, because
+/// it is caught on the way, or on which Tab focuses a control that is out of
+/// view.
 ///
-/// Who has no mouse is caught where Tab goes on no further: at a control that
-/// takes the focus back, or in a part that sends it round itself. The check
-/// presses Tab until the focus stands on a control it has met before. That has
-/// to be the first one. Where it is a later one it says so: `Tab comes back to a
-/// button "Send the list" and not to a button "Filters", where it began`.
-///
-/// One cause is easy to miss: a part that wraps what is in it in another widget
-/// while it has the focus. What is in it is then built anew as Tab goes on into
-/// it, and the focus falls back to the part.
-///
-/// It also names a control that has the focus out of view, in a list or a page
-/// that didn't scroll to it: `Tab to a button "Row 3" leaves it out of view (0
-/// × 0 of its 200 × 40 px show)`.
-///
-/// It reads layout boxes, and no pixels. A test pumps the page, then:
+/// It presses Tab until a control has the focus for the second time.
+/// [DesignFocusInViewCheck] also scrolls the page away before each press.
 ///
 /// ```dart
 /// expect(
@@ -25,27 +13,22 @@ part of '../checks.dart';
 ///   hasNoDesignProblems,
 /// );
 /// ```
-///
-/// [DesignFocusInViewCheck] scrolls the page away from the focus before each
-/// press, which this one doesn't.
 @immutable
 class DesignTabRoundCheck implements DesignCheck {
-  /// A check of the page on the screen.
+  /// Creates the check.
   const DesignTabRoundCheck({
     this.label = '',
     this.tolerance = 1,
     this.most = 300,
   });
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// How far, in logical pixels, a control that has the focus may be cut.
+  /// How much of a focused control can be out of view, in logical pixels.
   final double tolerance;
 
-  /// The most presses it makes. A page with more controls in one round is told
-  /// as one Tab never comes round.
+  /// How often it presses Tab at most. A page with more controls fails.
   final int most;
 
   @override

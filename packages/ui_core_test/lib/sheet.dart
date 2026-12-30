@@ -1,5 +1,7 @@
-/// Tests a design system runs on its sheets: one rises from the foot of a
-/// phone's screen, and in a wide window stands in the middle as a dialog.
+/// Tests for a design system's sheets: on a phone a sheet must open at the
+/// bottom, and in a wide window in the middle, as a dialog.
+///
+/// `testActionSheetPlace` tests the same for an action sheet.
 ///
 /// ```dart
 /// testSheetPlace(
@@ -19,8 +21,6 @@
 ///       PlannerField(controller: controller, focusNode: focusNode),
 /// );
 /// ```
-///
-/// `testActionSheetPlace` holds the same of a sheet of actions.
 library;
 
 import 'dart:math' as math;
@@ -32,23 +32,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawButton;
 
-/// Tests where the design system's sheet stands, by what it draws, and that it
-/// follows the window.
+/// Tests that a sheet opens in the middle of a window that is 600 or wider, and
+/// at the bottom of a narrower one, also when the window changes.
 ///
-/// [app] makes the design system's app with a home. [open] opens its sheet from
-/// a context in that home, as an app does that says nothing of its place, with
-/// what the builder makes in it. [openAtFoot] opens the same with
-/// `dialogFrom: null`; null where the design has no such choice. [field] is the
-/// design system's text field with a controller and a focus node.
+/// It also tests how the sheet closes and scrolls, and that a text field in it
+/// keeps its text and its focus.
 ///
-/// From 600 wide the sheet stands in the middle of the window, under that at its
-/// foot. It goes with Escape and with a press beside it, and gives the keyboard's
-/// focus back to what opened it. With the reader's wish for less motion it
-/// appears where it stands. More than a phone on its side has room for scrolls,
-/// and a tap on an iPhone's status bar leads it back to its top.
-/// As the window becomes narrower or wider a text field in it keeps its words,
-/// its cursor and the keyboard, and a sheet that a finger has dragged half down
-/// stands open in the middle.
+/// [open] opens the sheet from a context in the page, with what `builder`
+/// builds, and without setting where it opens. [openAtFoot] does the same with
+/// `dialogFrom: null`; null if there is no such option. [field] builds a text
+/// field.
 void testSheetPlace({
   required Widget Function(Widget home) app,
   required void Function(BuildContext context, WidgetBuilder builder) open,
@@ -242,13 +235,13 @@ void testSheetPlace({
   });
 }
 
-/// Tests that the design system's sheet of actions stands where its sheet does:
-/// from 600 wide in the middle of the window, under that at its foot.
+/// Tests that an action sheet opens in the middle of a window that is 600 or
+/// wider, and at the bottom of a narrower one.
 ///
-/// [app] makes the design system's app with a home. [open] opens its action
-/// sheet from a context in that home, as an app does that says nothing of its
-/// place, with a title and an action for each of the rows. [openAtFoot] opens
-/// the same with `dialogFrom: null`.
+/// [app] puts a home page in the design system's app. [open] opens the action
+/// sheet from a context in that page, with a title and an action for each of
+/// `rows`, and without setting where it opens. [openAtFoot] does the same with
+/// `dialogFrom: null`.
 ///
 /// ```dart
 /// testActionSheetPlace(

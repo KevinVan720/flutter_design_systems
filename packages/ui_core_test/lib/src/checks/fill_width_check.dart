@@ -1,30 +1,12 @@
 part of '../checks.dart';
 
-/// Whether a part that fills the width it is given (a placeholder for text
-/// still loading, a progress bar, a divider, a slider) does so wherever an app
-/// puts it.
+/// Finds a widget that should fill the width it gets, such as a divider or a
+/// progress bar, but is too narrow or draws nothing in some layouts.
 ///
-/// A box with a height and no width is as wide as its parent makes it. In a
-/// [ListView], or a [Column] that stretches its children, that is the whole
-/// width; in a [Column] that lines them up at the start it is nothing, and the
-/// part isn't there. The check lays [part] out in each: a [Column] from its
-/// start, one that stretches, a [ListView], and an [Expanded] in a [Row]. For
-/// each it reads whether the part throws, is as wide as the room, and draws
-/// anything:
-///
-/// - `in a Column from its start: 0 wide where there is room for 360`.
-/// - `in a ListView: draws nothing`.
-///
-/// A [Row] tells its children no width. Flutter's own divider draws nothing
-/// there, and its text field throws. A part with a width [ofItsOwn], as a
-/// placeholder has, is read there too: `in a Row: throws "BoxConstraints forces
-/// an infinite width."`.
-///
-/// Where the part stands for several [lines] of text, the last is to be 60 %
-/// as wide as the first, as a paragraph's: `its last line is 65 % as wide as
-/// its first, not 60 %`.
-///
-/// It reads layout boxes and the drawn pixels.
+/// It shows [part] in a [Column], in one that stretches its children, in a
+/// [ListView] and in an [Expanded], and with [ofItsOwn] in a [Row]. If it
+/// stands for several [lines] of text, the last must be 60 % as wide as the
+/// first.
 ///
 /// ```dart
 /// final check = DesignFillWidthCheck(
@@ -37,7 +19,7 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignFillWidthCheck {
-  /// A check of [part] in the app [host] makes.
+  /// Creates the check.
   const DesignFillWidthCheck({
     this.label = '',
     required this.host,
@@ -46,21 +28,20 @@ class DesignFillWidthCheck {
     this.lines = 1,
   }) : assert(lines > 0);
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// Makes the app round the page the check lays out, so that [part] finds the
-  /// design system's theme.
+  /// Builds the app round `child`, with the design system's theme.
   final Widget Function(Widget child) host;
 
-  /// Makes the part, with no width given.
+  /// Builds the widget to check, without a width.
   final Widget Function() part;
 
-  /// Whether the part has a width of its own where its parent gives none.
+  /// Whether the widget has a width of its own in a [Row], as a placeholder for
+  /// text has.
   final bool ofItsOwn;
 
-  /// How many lines of text the part stands for.
+  /// How many lines of text the widget stands for.
   final int lines;
 
   static const _room = 360.0;
@@ -68,7 +49,8 @@ class DesignFillWidthCheck {
   static const _ground = Color(0xFF7F7F7F);
   static const _lastLine = 0.6;
 
-  /// Lays the part out in each place and gives what it found.
+  /// Shows the widget in each layout and checks it. It stops at the first
+  /// layout in which the widget throws.
   Future<DesignReport> check(WidgetTester tester) async {
     final found = <String>[];
     final report = FlutterError.onError;

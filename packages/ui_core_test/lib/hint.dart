@@ -1,5 +1,5 @@
-/// Tests a design system runs on its text fields: a hint too long for an empty
-/// field stays inside it.
+/// A test for a design system's text fields: a hint that is too long must stay
+/// inside the empty field.
 ///
 /// ```dart
 /// testHint(
@@ -16,14 +16,13 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tests that a hint of more words than an empty text field shows ends inside
-/// the field's box, on one line and on several, in fields that grow with their
-/// text too, in text of 100 % and 200 %. The field may be as tall as its hint,
-/// or cut the hint short.
+/// Tests that a long hint stays inside an empty text field, of one line or of
+/// several, also with text of 200 %. The field can grow with the hint or cut it
+/// off.
 ///
-/// [app] makes the design system's app with a home. [field] makes its text
-/// field with a hint and the least and most lines it shows, as `TextField` takes
-/// them; null for a field the design system does not have.
+/// [app] puts a home page in the design system's app. [field] builds the text
+/// field with a hint, the `minLines` and the `maxLines`; return null for a
+/// field that the design system doesn't have.
 void testHint({
   required Widget Function(Widget home) app,
   required Widget? Function(String hint, int? minLines, int? maxLines) field,

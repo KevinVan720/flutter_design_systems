@@ -1,17 +1,8 @@
-/// A test a design system runs on every field that holds one line: a text field,
-/// a search field, a select, a combobox, a tag input, a date field, and each of
-/// them again with what may stand in it.
+/// A test for a design system's fields of one line, such as a text field, a select or a date field: they must all have
+/// the same height, also with a button, an icon or a tag in them.
 ///
-/// Fields stand beside each other in a row and under each other in a form, so they
-/// have one height. A button in a field takes the field's height, however large
-/// its target is elsewhere; so do a tag, a cross that clears the words, the eye of
-/// a password. It holds at the sizes for a finger and for a pointer (where the
-/// theme holds these, make it inside `app`), and at 200 % text size, where every
-/// field of a row grows as the text field does.
-///
-/// What lies in a field leaves its edge free: a button drawn over the edge, or a
-/// pixel from it, reads as a mistake. A field called `text field with a button` is
-/// compared with the one called `text field`, so name both.
+/// What is in a field must not fill its whole height. For this, a field called `text field with a button` is compared
+/// with the one called `text field`, so give both.
 ///
 /// ```dart
 /// testFieldHeight(
@@ -40,21 +31,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RenderTapTargetPadding;
 
-/// Tests that all [fields] are as high as the first of them, with a finger and
-/// with a pointer. Each is one line high, without a label, a help and an error, so
-/// that the widget is the field alone, and stands where it may be as high as it
-/// likes.
+/// Tests that all [fields] are as high as the first one, with a finger and a mouse, and with text of 200 %.
 ///
-/// Fields that a design system draws in a height of their own, as a search bar is
-/// in many, belong in a second call: they are as high as each other, with words
-/// in them and without.
+/// Build each without a label, a help and an error. If the theme has different sizes for a finger and a mouse, make it
+/// inside [app]. Test fields with a height of their own, such as a search bar, in a second call.
 ///
-/// What is drawn in a field stands 4 px or more from its top and its foot; a shadow
-/// may fall there. Name in [onEdge] the fields in which it reaches the edge on
-/// purpose, as an end piece of the field's own height does.
-///
-/// [loadFonts] loads the design system's own fonts first
-/// (`loadFontManifest(package: …)`), whose lines may be higher than the test's.
+/// What is in a field must be 4 pixels or more from the top or from the bottom; one that touches only one of them isn't
+/// found. [onEdge] names the fields in which it can touch both. [loadFonts] loads the design system's fonts.
 void testFieldHeight({
   required Widget Function(Widget child) app,
   required Map<String, Widget Function()> fields,
@@ -251,7 +234,7 @@ class _Picture {
     return false;
   }
 
-  /// From the first row that something is drawn in to the last, in logical pixels.
+  /// The height of what is drawn, in logical pixels.
   double get drawnHeight {
     bool isDrawn(int y) {
       for (var x = 0; x < width; x++) {
@@ -267,9 +250,7 @@ class _Picture {
     return rows.isEmpty ? 0 : (rows.last - rows.first + 1) / _ratio;
   }
 
-  /// How far what is here and not in [plain] stands from the top or from the foot, in
-  /// logical pixels, whichever is further: it stands in the middle, and its shadow
-  /// falls to one side.
+  /// How far what isn't in [plain] is from the top or from the bottom, whichever is more, in logical pixels.
   double roomAgainst(_Picture plain) {
     final wide = math.min(width, plain.width);
     final deep = (_free * _ratio).ceil();

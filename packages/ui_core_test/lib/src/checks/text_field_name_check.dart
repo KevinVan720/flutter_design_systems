@@ -1,21 +1,10 @@
 part of '../checks.dart';
 
-/// Whether each text field on a screen has a name a screen reader says: a
-/// label, else a hint or a tooltip, on the field's own node.
+/// Finds text fields that have no name for a screen reader: neither a label,
+/// nor a hint, nor a tooltip.
 ///
-/// A screen reader announces a field by its name and its role. A field with
-/// none is read as "text field" alone, and a reader cannot tell the amount
-/// from the note. Flutter's `TextField` takes its decoration's `labelText`
-/// (else its `hintText`) as its name. A field loses it when its label is a
-/// node of its own beside it: a `GestureDetector` round the label (to focus
-/// the field on a tap) without `excludeFromSemantics`, or a label outside
-/// the [RawInputDecorator] that would merge it. A hint is a weak name (it goes
-/// once the reader types, as HTML's placeholder does), but it is one, so it
-/// passes.
-///
-/// It reads the semantics tree, which a widget test has unless it turns it
-/// off (`tester.ensureSemantics()` turns it on), and no pixels. A test
-/// pumps a screen, then:
+/// The name must be on the field's own semantics node. A label beside the
+/// field, such as in a `GestureDetector` that focuses it, doesn't count.
 ///
 /// ```dart
 /// const DesignTextFieldNameCheck(label: 'Mine')
@@ -24,17 +13,16 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignTextFieldNameCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignTextFieldNameCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -42,7 +30,8 @@ class DesignTextFieldNameCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// Checks every text field shown under [context].
+  /// Checks the text fields under [context]. Throws a [StateError] if semantics
+  /// are off.
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {

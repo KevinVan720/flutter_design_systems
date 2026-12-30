@@ -1,12 +1,5 @@
-/// A test a design system runs on the parts whose drawing changes as they are
-/// used: a row of a list, a select and its open list, a menu, tabs, chips.
-///
-/// Every word and every sign of a part can be read in each state a hand brings
-/// it to: at rest, with the keyboard's focus on it, chosen, under the pointer and
-/// held. A row in inverse video whose fill goes while its words keep the page's
-/// colour looks right in a picture of the part at rest, and is empty in use.
-///
-/// It goes by what is drawn, so give it the design system's own fonts.
+/// A test for components that change while they are used, such as a select, a menu or tabs: their text and icons must
+/// have enough contrast in each state.
 ///
 /// ```dart
 /// testStatesRead(
@@ -35,15 +28,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'ui_core_test.dart';
 
-/// Tests each of [parts] in each of [apps] (light, dark, high contrast, a theme
-/// with another shape of cursor): every word and sign that can be seen meets
-/// [failUnder], 4.5 to 1 for words and 3 to 1 for signs unless given, in every
-/// state [unreadStates] brings the part to.
+/// Tests that the text and the icons of each of [parts] have enough contrast in each of [apps], in the states that
+/// [unreadStates] goes through.
 ///
-/// [loadFonts] loads the design system's own fonts first
-/// (`loadFontManifest(package: …)`). Without them the words are drawn in the
-/// test's own letters, of which no contrast can be read, and the test fails with
-/// that reason.
+/// [apps] puts a widget in the design system's app, for example once in light, once in dark and once in high contrast.
+/// [failUnder] is the lowest contrast for text and for icons. [loadFonts] loads the design system's fonts.
 void testStatesRead({
   required Map<String, Widget Function(Widget child)> apps,
   required Map<String, Widget Function()> parts,
@@ -73,10 +62,11 @@ void testStatesRead({
 
 const _levels = DesignContrastLevels(words: 4.5, icons: 3);
 
-/// What can't be read in the states of a [part] shown in [app], each once with
-/// the state it was first seen in: at rest; after each Tab, Enter and Arrow Down
-/// (which open a list and go through it); with the pointer on each of its words
-/// and with each held; and the same for the words of what a click on it opens.
+/// Returns the text and the icons of a [part] in [app] that have too little contrast, each with the state in which it
+/// was found first.
+///
+/// It reads the component as it is, at its first four focus stops with Enter and the down arrow, and with its first
+/// eight texts hovered and pressed. Then it clicks the first text and does the same with the texts that this opens.
 Future<List<String>> unreadStates(
   WidgetTester tester, {
   required Widget Function(Widget child) app,
@@ -141,9 +131,7 @@ Future<List<String>> unreadStates(
 
 const _settled = Duration(seconds: 1);
 
-/// To the end of what an input starts. A part may answer it a frame later, as
-/// the chosen row of a list does that lends its fill to another: that answer has
-/// its own time to end.
+/// Waits until what an input starts has ended, also if a component reacts one frame later.
 Future<void> _rest(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(_settled);

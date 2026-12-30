@@ -1,14 +1,8 @@
-/// A test a design system runs on every part that holds words in a field: a text
-/// field, a message field, a search field, a select, a combobox, a tag input.
+/// A test for a design system's fields that hold text, such as a text field, a message field or a select: one line of
+/// text, and what stands beside it, must be in the middle of the field.
 ///
-/// One line of words stands in the middle of its field, by its capitals, and what
-/// stands beside it on that line has the same middle. As more lines come, what
-/// stands at the end keeps to the last one, or to the first where the design
-/// system has it there. All of it at 200 % text size too, and at the sizes for a
-/// finger and for a pointer: where the theme holds these, make it inside `app`.
-///
-/// It goes by what is drawn: the design system's own letters, so give it the
-/// fonts.
+/// In a field with several lines, what stands at the end must be on the last line, or on the first if the design system
+/// does that.
 ///
 /// ```dart
 /// testFieldLine(
@@ -43,28 +37,21 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// A field with the text of `words` in it and no label, no help and no error, so that the
-/// widget is the field alone. `mark` goes where the field takes something beside
-/// its words, inside a button where the design system has one there; a field that
-/// takes nothing leaves it out.
+/// Builds a field with the text of `words`, without a label, a help and an error. `mark` goes beside the text, inside a
+/// button if the field has one there; leave it out if the field takes nothing.
 typedef FieldOfWords = Widget Function(
   TextEditingController words,
   Widget mark,
 );
 
-/// Tests that each of [fields], and each of [messageFields] with one line in it,
-/// has its words and its mark in its middle, [within] that many pixels; and that a
-/// message field's mark stands on its last line, with as much room under that as
-/// over the first. With [endOnFirstLine] the mark stays on the first line, as the
-/// send button does in IBM's Carbon.
+/// Tests that the text and the mark in each of [fields] and [messageFields] are in the middle of the field, to [within]
+/// pixels, with a finger and a mouse, and with text of 200 %.
 ///
-/// Where all that is on a line stands on one grid, as in a terminal, the words
-/// can't leave it: say how far its capitals are from the middle of their cell.
+/// With three lines in a message field, the mark must be on the last one, or with [endOnFirstLine] on the first.
+/// [loadFonts] loads the design system's fonts.
 ///
-/// [loadFonts] loads the design system's own fonts first
-/// (`loadFontManifest(package: …)`). Without them the words are drawn in the
-/// test's own letters, solid boxes that no typeface's capitals are like, and the
-/// test fails with that reason.
+/// If the theme has different sizes for a finger and a mouse, make it inside [app]. If the text stands on a grid, as in
+/// a terminal, set [within] to how far its capital letters are from the middle of a cell.
 void testFieldLine({
   required Widget Function(Widget child) app,
   Map<String, FieldOfWords> fields = const {},
@@ -292,12 +279,12 @@ class _Picture {
         : (first, math.min(first + (24 * _ratio).round(), wide), ink);
   }
 
-  /// The middle of the capitals of every line, in logical pixels.
+  /// The middle of the capital letters in each line, in logical pixels.
   List<double> capitalsAgainst(_Picture blank) => [
     for (final (top, foot) in _rows(blank)) (top + foot) / 2 / _ratio,
   ];
 
-  /// Whether the first letter is a box, inked from edge to edge.
+  /// Whether the first letter is a solid box, as in the font of a widget test.
   bool isSolidAgainst(_Picture blank) {
     final rows = _rows(blank);
     if (rows.isEmpty) return false;

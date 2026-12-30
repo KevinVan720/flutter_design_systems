@@ -1,5 +1,5 @@
-/// The corners a part draws, read from what it paints. Internal to
-/// ui_core_test's checks; not exported.
+/// Reads the corners that a widget draws. For ui_core_test's own checks; not
+/// exported.
 library;
 
 import 'dart:math' as math;
@@ -9,14 +9,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// A shape a part drew or cut its content to: where, the radius of its
-/// roundest corner, at most half its shorter side, and how wide it is when it
-/// is a border (0 for any other shape).
+/// A shape that was drawn or used as a clip: its bounds, the radius of its
+/// roundest corner, and its width if it is a border, or else 0. The radius is
+/// at most half the shorter side.
 typedef DrawnCorner = ({Rect rect, double radius, double border});
 
-/// What [box] and all under it draw with corners, in the order they are
-/// painted. A shape less than 7 wide or high is too small to have a corner
-/// anybody sees, and is left out.
+/// The shapes that [box] and its children draw or clip to, in the order in
+/// which they are painted. Shapes less than 7 pixels wide or high are left out.
 List<DrawnCorner> drawnCorners(RenderObject box) {
   final canvas = _CornerCanvas();
   _CornerContext(canvas).paintChild(box, Offset.zero);
