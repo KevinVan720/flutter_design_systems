@@ -18,6 +18,7 @@ import '../shapes.dart';
 import '../tokens.dart';
 import 'box_step.dart';
 import 'glyph.dart';
+import 'shape_clip.dart';
 import 'words.dart';
 import 'face_bounds.dart';
 
@@ -887,16 +888,13 @@ class _Face extends StatelessWidget {
                 // Content is clipped inside the rim, concentric with the
                 // outline: a fill flush with it (a header, a selected row)
                 // takes the face's inner corners rather than square ones.
-                child: ClipPath(
-                  clipper: ShapeBorderClipper(
-                    shape: RetroDesktopShapes.inset(
-                      outline.copyWith(side: BorderSide.none),
-                      outline.dimensions
-                              .resolve(Directionality.of(context))
-                              .left +
-                          (_bevelWidth(theme)),
-                      textDirection: Directionality.of(context),
-                    ),
+                child: RetroDesktopShapeClip(
+                  shape: RetroDesktopShapes.inset(
+                    outline.copyWith(side: BorderSide.none),
+                    outline.dimensions
+                            .resolve(Directionality.of(context))
+                            .left +
+                        (_bevelWidth(theme)),
                     textDirection: Directionality.of(context),
                   ),
                   child: _behind(

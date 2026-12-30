@@ -31,6 +31,7 @@ import 'host.dart';
 import 'places.dart';
 import 'tokens.dart';
 import 'parts/glyph.dart';
+import 'parts/shape_clip.dart';
 import 'parts/status_bar.dart';
 import 'parts/words.dart';
 
@@ -2064,19 +2065,17 @@ class RetroDesktopMedia extends StatelessWidget {
           decoration: bare
               ? BoxDecoration(border: Border(bottom: border))
               : ShapeDecoration(shape: shape),
-          child: ClipPath(
+          child: RetroDesktopShapeClip(
             // Bare in a card, it meets the card's top corners concentrically.
-            clipper: ShapeBorderClipper(
-              shape: bare
-                  ? retroDesktopEdgeShape(
-                      context,
-                      top: true,
-                      bottom: false,
-                      inset: 1,
-                      kind: RetroDesktopMedia,
-                    )
-                  : shape,
-            ),
+            shape: bare
+                ? retroDesktopEdgeShape(
+                    context,
+                    top: true,
+                    bottom: false,
+                    inset: 1,
+                    kind: RetroDesktopMedia,
+                  )
+                : shape,
             child: switch (image) {
               final picture? => Image(
                 image: picture,
@@ -2205,14 +2204,12 @@ class RetroDesktopPictureCard extends StatelessWidget {
                   foreground: true,
                   // Concentric with the card where it meets its top corners.
                   child: Builder(
-                    builder: (context) => ClipPath(
-                      clipper: ShapeBorderClipper(
-                        shape: retroDesktopEdgeShape(
-                          context,
-                          top: true,
-                          bottom: false,
-                          inset: 1,
-                        ),
+                    builder: (context) => RetroDesktopShapeClip(
+                      shape: retroDesktopEdgeShape(
+                        context,
+                        top: true,
+                        bottom: false,
+                        inset: 1,
                       ),
                       child: ColoredBox(color: t.colors.paper, child: drawn),
                     ),

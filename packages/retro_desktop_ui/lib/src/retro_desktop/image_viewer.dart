@@ -15,6 +15,7 @@ import 'frames.dart';
 import 'glyphs.dart';
 import 'parts/common.dart';
 import 'parts/marks.dart';
+import 'parts/shape_clip.dart';
 import 'pixels.dart';
 import 'press.dart';
 import 'route_theme.dart';
@@ -126,8 +127,8 @@ class RetroDesktopThumbnail extends StatelessWidget {
                 ? c.highlightDark.withValues(alpha: .5)
                 : null,
           ),
-          child: ClipPath(
-            clipper: ShapeBorderClipper(shape: shape),
+          child: RetroDesktopShapeClip(
+            shape: shape,
             child: SizedBox.expand(child: child ?? picture),
           ),
         ),
