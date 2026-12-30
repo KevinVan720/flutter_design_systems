@@ -11,6 +11,7 @@
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - A page scrolls with a growing message until the whole `LedgerComposer` is in view. The assistant's, whose buttons stand
   under the words, had them out of sight near a window's foot.
+- The README gives `LedgerThemeData.from` its `text`, where it said `ink`, and the example of `LedgerMentions` compiles.
 
 ## 5.8.1
 

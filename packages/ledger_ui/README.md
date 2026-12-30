@@ -74,7 +74,7 @@ Every value Ledger draws is open; an app that sets nothing draws Ledger's own bo
   `Brightness.dark` pins it.
 - **Your own settings.** `theme` and `darkTheme` are used as given, Ledger's own book where one is left out, and
   `density` stands over both.
-- **Your own colours.** `LedgerThemeData.from(paper:, ink:, accent:, brightness:)` derives the rest from your paper,
+- **Your own colours.** `LedgerThemeData.from(paper:, text:, accent:, brightness:)` derives the rest from your paper,
   text colour and accent, each drawn as given.
 - **Your own typefaces.** `typeface: LedgerTypeface(sans:, serif:, mono:)`, on `from` or `copyWith`, sets every text
   style again in the app's typefaces.

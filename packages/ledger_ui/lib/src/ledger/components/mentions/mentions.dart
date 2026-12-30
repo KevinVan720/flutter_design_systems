@@ -31,7 +31,7 @@ export 'package:ui_core/ui_core.dart'
 /// with their places in the text.
 ///
 /// ```dart
-/// LedgerMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: LedgerTextArea(semanticLabel: 'Comment', controller: comment))
+/// LedgerMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: LedgerTextArea(labelText: 'Comment', controller: comment))
 /// ```
 class LedgerMentions extends StatelessWidget {
   /// Mentions for the field in [child].
