@@ -23,9 +23,6 @@
 - **A `GlassTagInput` has its ring as Tab comes from a tag to the words**, as it does in a browser with a screen reader on. It had only its caret
   there on a phone and an iPad.
 - **Right to left a field's words and its hint begin at its edge**, in line with what stands over it. Both began 3 px further in.
-
-### Fixed
-
 - The `semanticLabel` of a `GlassSidebarItem`, a `GlassColumnItem` and a `GlassListRow` is said in place of the row's
   words, as documented. The words and the count were said after it once more.
 - **The example of `GlassEditMenu` compiles.**
