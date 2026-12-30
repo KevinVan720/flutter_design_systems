@@ -19,6 +19,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
+import 'parts/on_glass.dart';
 
 bool _still(BuildContext context) => rawReduceMotionOf(context);
 
@@ -659,15 +660,17 @@ class StudioStatusView extends StatelessWidget {
                             data: IconThemeData(
                               size: StudioIconSizes.huge,
                               color: error
-                                  ? (c.litReadout
-                                        ? c.dangerLegend
-                                        : c.brightness == Brightness.dark
-                                        ? c.danger
-                                        : Color.lerp(
-                                            c.danger,
-                                            const Color(0xFFFFFFFF),
-                                            0.3,
-                                          )!)
+                                  ? c.redOnGlass(
+                                      c.litReadout
+                                          ? c.dangerLegend
+                                          : c.brightness == Brightness.dark
+                                          ? c.danger
+                                          : Color.lerp(
+                                              c.danger,
+                                              const Color(0xFFFFFFFF),
+                                              0.3,
+                                            )!,
+                                    )
                                   : c.onReadout.withValues(alpha: 0.8),
                             ),
                             child:

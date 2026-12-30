@@ -21,6 +21,7 @@ import 'glyphs.dart';
 import 'pointer_light.dart';
 import 'state_bleed.dart';
 import 'words.dart';
+import 'parts/on_glass.dart';
 
 /// A row that opens to show more: its title, a wedge at its end that
 /// turns as it opens, and [child] sliding out under it. A press, Space or
@@ -1203,16 +1204,18 @@ class StudioTag extends StatelessWidget {
         layered.foregroundColor ??
         switch (tone) {
           StudioTagTone.plain => c.onDisplay,
-          // The palette's lit legend.
-          StudioTagTone.lit => c.litLegend,
+          // The palette's lit legend, or a display's own dark or bright figures.
+          StudioTagTone.lit => c.litOnGlass,
           // The failure's red: deepened on the lit glass, lifted until it
           // reads on the dark glass.
-          StudioTagTone.danger =>
+          StudioTagTone.danger => c.redOnGlass(
             c.litReadout
                 ? c.dangerLegend
                 : c.brightness == Brightness.dark
                 ? c.danger
                 : Color.lerp(c.danger, const Color(0xFFFFFFFF), 0.35)!,
+            ratio: 4.5,
+          ),
         };
     final glass = tone == StudioTagTone.plain
         ? c.displayDecoration

@@ -592,7 +592,11 @@ class StudioColors with Diagnosticable {
   Color get onReadoutMuted =>
       _onReadoutMuted ??
       (litReadout
-          ? _paneInk(const Color(0xFF5E4C33))
+          ? RawPalette.readableTone(
+              _paneInk(const Color(0xFF5E4C33)),
+              on: [readout, readoutLow],
+              ratio: 4.5,
+            )
           : _nightInk(const Color(0xFFBDB6A8)));
 
   // [ink] as the look prints it on its own lit pane; on a pane lit in

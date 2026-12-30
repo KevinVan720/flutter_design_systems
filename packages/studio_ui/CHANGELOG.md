@@ -17,6 +17,12 @@
 - The lamp of the row the pointer or the keys are on burns in the lists of a `StudioCombobox` and a `StudioTagInput` as
   in a `StudioSelect`'s. It was brighter.
 - The arrow of a `StudioCombobox` is lit while its list is open, as a `StudioSelect`'s is.
+- A `StudioTagInput` is as high as a `StudioTextField`, with a tag as without one: 44 under a finger, 36 under a
+  pointer. It was 8 px higher.
+- What is lit on a display's glass reads there, whatever the display. The words of a lit `StudioTag` on an LCD were
+  green on its pale glass in dark mode, 1.1:1; they are in the LCD's dark ink now. On the dark glass of a fluorescent,
+  an LED or an OLED display they were 2.4:1 in light mode; they are in the display's own light. The red of a failure is
+  deepened or lifted until it reads, and the quieter words on an LCD are darker.
 
 ## 5.8.1
 
