@@ -1,6 +1,8 @@
 /// Colours for things that stand side by side, as in a chart.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -8,15 +10,15 @@ import '../surface.dart';
 import '../theme.dart';
 
 /// Five colours for series: the accent colour, then four turned from it round
-/// the colour circle.
+/// the colour circle. In dark mode the accent colour is as light as they are: it
+/// is made for a button with words on it, too deep for a point or a line.
 List<Color> glossGels(GlossColors c) {
   final jade = HSLColor.fromColor(c.jade);
   // The turned gels as bright as a gel reads on the panel: mid-tone in light
   // mode, lifted in dark mode.
   final light = c.brightness == Brightness.light ? .48 : .62;
   // Each reads 3:1 on the well it stands in, as a chart's marks must.
-  return [
-    c.jade,
+  final turned = [
     for (final turn in const [48.0, -120.0, 120.0, 180.0])
       RawPalette.readableTone(
         jade
@@ -28,6 +30,15 @@ List<Color> glossGels(GlossColors c) {
         ratio: 3,
       ),
   ];
+  return [_seen(c), ...turned];
+}
+
+// The accent colour for a series. In dark mode a deep one is lighter, and a
+// little stronger, as it looks paler when it is light.
+Color _seen(GlossColors c) {
+  final own = RawHct.fromColor(c.jade);
+  if (c.brightness == Brightness.light || own.tone >= 70) return c.jade;
+  return own.withTone(70).withChroma(math.min(own.chroma * 1.2, 56)).toColor();
 }
 
 /// [given], or the colour of the [i]th thing.
