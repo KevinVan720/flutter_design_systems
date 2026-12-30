@@ -685,7 +685,7 @@ class _NeumorphicScrollAreaState extends State<NeumorphicScrollArea> {
                 own.padding(Directionality.of(context)) ??
                 const EdgeInsets.all(3),
             child: DecoratedBox(
-              decoration: ShapeDecoration(
+              decoration: RawShapeDecoration(
                 color:
                     own.backgroundColor ?? (held ? c.textSecondary : c.quiet),
                 shape: neumorphicCut(

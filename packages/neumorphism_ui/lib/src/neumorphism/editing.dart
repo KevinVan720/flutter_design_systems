@@ -204,7 +204,7 @@ class NeumorphicTextContextMenu extends StatelessWidget {
     Color shown(Color color) =>
         color.withValues(alpha: math.min(1.0, color.a * relief.strength));
     Widget frame(Widget child) => DecoratedBox(
-      decoration: ShapeDecoration(
+      decoration: RawShapeDecoration(
         color: look.backgroundColor ?? c.background,
         shape: border,
         shadows:

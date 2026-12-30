@@ -180,16 +180,14 @@ class _RailPainter extends CustomPainter {
             : Rect.fromLTRB(0, 0, s.width + 64, s.height),
       );
       final shade = rtl ? c.highlight : c.shadow;
-      canvas.drawRect(
-        box.shift(Offset((rtl ? -16 : 16) * elevation.depth, 0)),
-        Paint()
-          ..color = shade.withValues(
-            alpha: math.min(1, shade.a * elevation.strength),
-          )
-          ..maskFilter = MaskFilter.blur(
-            BlurStyle.normal,
-            18 * elevation.depth * elevation.blur,
-          ),
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectXY(box, 0, 0),
+        color: shade.withValues(
+          alpha: math.min(1, shade.a * elevation.strength),
+        ),
+        sigma: 18 * elevation.depth * elevation.blur,
+        offset: Offset((rtl ? -16 : 16) * elevation.depth, 0),
       );
       canvas.restore();
     }

@@ -223,6 +223,16 @@ void neumorphicPaintRaised(
   final given = elevation.shadows;
   if (!flat && given != null) {
     for (final s in given) {
+      if (s.spreadRadius == 0 && s.blurStyle == BlurStyle.normal) {
+        neumorphicPaintSoft(
+          canvas,
+          shape,
+          s.offset,
+          s.color,
+          blur: s.blurSigma,
+        );
+        continue;
+      }
       canvas.drawPath(
         _spread(shape, box, s.spreadRadius).shift(s.offset),
         s.toPaint(),
