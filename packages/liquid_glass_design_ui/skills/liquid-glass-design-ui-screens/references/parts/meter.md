@@ -97,13 +97,15 @@ class SplitStorage extends StatelessWidget {
       children: [
         const Wrap(
           alignment: WrapAlignment.spaceBetween,
+          spacing: 16,
           children: [
             Text('Storage'),
-            Opacity(opacity: .6, child: Text('169 of 256 GB used')),
+            Opacity(opacity: 0.6, child: Text('169 of 256 GB used')),
           ],
         ),
-        // Room for the bubble that names a part and its size.
-        SizedBox(height: MediaQuery.textScalerOf(context).scale(30) + 28),
+        // Room for the bubble that names a part and its size: two lines of 16
+        // and 14, its edges and its tail.
+        SizedBox(height: 30 + MediaQuery.textScalerOf(context).scale(30)),
         GlassMeter.parts(
           parts: const [
             RawMeterPart('Photos', 84),
