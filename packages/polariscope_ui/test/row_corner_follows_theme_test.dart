@@ -24,7 +24,7 @@ void main() {
       ),
     );
     await tester.pump(const Duration(seconds: 1));
-    return tester.widget<MouldedItem>(find.byType(MouldedItem)).radius;
+    return tester.widget<MouldedItem>(find.byType(MouldedItem)).radius!;
   }
 
   testWidgets("a row's corner grows and shrinks with a key's", (tester) async {
