@@ -437,7 +437,7 @@ void main() {
     },
   );
 
-  testWidgets('after the pointer opens a select, the first arrow lights the chosen row and the next moves on, and Escape gives '
+  testWidgets('after the pointer opens a select, the first arrow goes on from the chosen row, and Escape gives '
       'the field the focus', (tester) async {
     final select = await _select(tester);
     await tester.tap(find.byType(ComicSelectField));
@@ -449,9 +449,9 @@ void main() {
       reason: 'a list the pointer opened lit a row',
     );
     await _press(tester, LogicalKeyboardKey.arrowDown);
-    expect(_lit(tester), 'Express delivery');
-    await _press(tester, LogicalKeyboardKey.arrowDown);
     expect(_lit(tester), 'Collect in store');
+    await _press(tester, LogicalKeyboardKey.arrowUp);
+    expect(_lit(tester), 'Express delivery');
     await _press(tester, LogicalKeyboardKey.escape);
     expect(find.byType(ComicMenu<String>), findsNothing);
     expect(select.field.hasPrimaryFocus, isTrue);
