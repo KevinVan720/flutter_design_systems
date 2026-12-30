@@ -561,6 +561,7 @@ class _Chart extends StatelessWidget {
             labels: labels,
             scaler: scaler,
             room: room,
+            measure: measure,
             at: _mark == _Mark.line || _mark == _Mark.area ? shown : null,
           ),
         ),
@@ -594,7 +595,7 @@ class _Chart extends StatelessWidget {
             painter: _RingPainter(
               at: _rings(d, shown),
               series: series,
-              ground: part.look.sideColor ?? c.base,
+              fill: part.look.sideColor,
               measure: measure,
             ),
           ),
@@ -683,11 +684,32 @@ class _Chart extends StatelessWidget {
 
   // Where the rings of the picked place stand: one on every line, by its
   // series.
-  List<(int, Offset)> _rings(RawChartDetails d, SpectrumChartPointRef at) => [
-    for (final (i, s) in d.series.indexed)
-      if (at.index < s.points.length && s.points[at.index].y != null)
-        (i, d.positionOf(SpectrumChartPointRef(i, at.index))),
-  ];
+}
+
+// The picked place on each line.
+List<(int, Offset)> _rings(RawChartDetails d, SpectrumChartPointRef at) => [
+  for (final (i, s) in d.series.indexed)
+    if (at.index < s.points.length && s.points[at.index].y != null)
+      (i, d.positionOf(SpectrumChartPointRef(i, at.index))),
+];
+
+// Leaves the rings of the picked place [at] out of what is painted next, so
+// that they show what the chart stands on.
+void _leaveOutRings(
+  Canvas canvas,
+  RawChartDetails d,
+  SpectrumChartPointRef at,
+  _Measure measure,
+) {
+  final all = (Offset.zero & d.size).inflate(24);
+  for (final (_, o) in _rings(d, at)) {
+    canvas.clipPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(all)
+        ..addOval(Rect.fromCircle(center: o, radius: measure.dot / 2)),
+    );
+  }
 }
 
 // How strong the lines and how large the points are: more in a wider chart.
@@ -816,28 +838,31 @@ class _RingPainter extends CustomPainter {
   const _RingPainter({
     required this.at,
     required this.series,
-    required this.ground,
+    required this.fill,
     required this.measure,
   });
 
   final List<(int, Offset)> at;
   final List<Color> series;
-  final Color ground;
+
+  /// The rings' inside; null leaves it open.
+  final Color? fill;
   final _Measure measure;
 
   @override
   void paint(Canvas canvas, Size size) {
     for (final (i, o) in at) {
-      canvas
-        ..drawCircle(o, measure.dot / 2, Paint()..color = ground)
-        ..drawCircle(
-          o,
-          measure.dot / 2,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = measure.line + 0.5
-            ..color = series[i],
-        );
+      if (fill case final fill?) {
+        canvas.drawCircle(o, measure.dot / 2, Paint()..color = fill);
+      }
+      canvas.drawCircle(
+        o,
+        measure.dot / 2,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = measure.line + 0.5
+          ..color = series[i],
+      );
     }
   }
 
@@ -848,7 +873,7 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter old) =>
       !listEquals(old.at, at) ||
       !listEquals(old.series, series) ||
-      old.ground != ground ||
+      old.fill != fill ||
       old.measure != measure;
 }
 
@@ -889,6 +914,9 @@ class _MarksPainter extends CustomPainter {
                 ? Rect.fromLTRB(plot.right - wide, 0, size.width, size.height)
                 : Rect.fromLTRB(0, 0, plot.left + wide, size.height),
           );
+        }
+        if (shown case final picked?) {
+          _leaveOutRings(canvas, details, picked, measure);
         }
         for (var i = details.series.length - 1; i >= 0; i--) {
           _line(canvas, i);
@@ -1025,6 +1053,7 @@ class _ScalePainter extends CustomPainter {
     required this.labels,
     required this.scaler,
     required this.room,
+    required this.measure,
     required this.at,
   });
 
@@ -1033,6 +1062,7 @@ class _ScalePainter extends CustomPainter {
   final TextStyle labels;
   final TextScaler scaler;
   final double room;
+  final _Measure measure;
   final SpectrumChartPointRef? at;
 
   bool get _rows => details.direction == Axis.vertical;
@@ -1041,6 +1071,10 @@ class _ScalePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.save();
+    if (at case final picked?) {
+      _leaveOutRings(canvas, details, picked, measure);
+    }
     _values(canvas);
     _places(canvas);
     if (at case final picked?) {
@@ -1054,6 +1088,7 @@ class _ScalePainter extends CustomPainter {
           ..strokeWidth = 1,
       );
     }
+    canvas.restore();
   }
 
   TextPainter _words(String label, {double maxWidth = double.infinity}) =>
@@ -1155,5 +1190,6 @@ class _ScalePainter extends CustomPainter {
       old.labels != labels ||
       old.scaler != scaler ||
       old.room != room ||
+      old.measure != measure ||
       old.at != at;
 }
