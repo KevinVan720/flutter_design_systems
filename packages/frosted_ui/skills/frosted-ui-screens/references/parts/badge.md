@@ -17,9 +17,9 @@ A count badge shows a small number beside a name or a symbol.
 - `Widget? child`: Supplies the contents of the component.
 - `String? label`: The label exposed to a screen reader.
 - `int max = 99`: The largest count shown before a plus sign is used.
-- `bool isLabelVisible = true`: Whether it shows at all.
+- `bool isLabelVisible = true`: Whether it is shown.
 
-`FrostedBadge.dot(…)`: The dot alone on `child`: something new, uncounted. Without `count`, `max`.
+`FrostedBadge.dot(…)`: A badge with a dot. Without `count`, `max`.
 
 Used with it: [`FrostedButton`](button.md).
 

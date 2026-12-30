@@ -28,16 +28,14 @@ import '../pressable/pressable.dart';
 import '../progress/progress.dart';
 import '../../parts/words.dart';
 
-/// One choice of a [FrostedRadioGroup]: its [value], its [label], a quiet
-/// [note] under it, what follows its text ([suffix]: a palette's
-/// swatches), and whether it can be chosen ([enabled]). Built by the group
-/// it stands in.
+/// An option of a [FrostedRadioGroup], with a [label] and perhaps a [note]
+/// below it. It works only in a group.
 ///
 /// ```dart
 /// FrostedRadioGroup<String>(labelText: 'Plan', value: plan, onChanged: setPlan, options: const [FrostedRadio('free', Text('Free')), FrostedRadio('pro', Text('Pro'), note: Text('Billed yearly'))])
 /// ```
 class FrostedRadio<T> extends StatelessWidget {
-  /// A choice of [value], named [label].
+  /// An option with a [label].
   const FrostedRadio(
     this.value,
     this.label, {
@@ -48,37 +46,34 @@ class FrostedRadio<T> extends StatelessWidget {
     super.key,
   });
 
-  /// What choosing it sets.
+  /// The value that it stands for.
   final T value;
 
-  /// Its text.
+  /// Its label.
   final Widget label;
 
-  /// A line under the text.
+  /// A text below the label.
   final Widget? note;
 
-  /// What follows the text, right beside them at any width, as an input's
-  /// suffix follows its text: a palette's swatches, so they read as that
-  /// palette's colours. It is drawn, not read: the [label] names the choice.
+  /// What is directly after the label, such as the colours of a palette. A
+  /// screen reader doesn't read it.
   final Widget? suffix;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 
-  /// This choice's own style, over `FrostedThemeData.components.radio`:
-  /// the mark's fill (selected when chosen), the dot's colour
-  /// (foreground), the ring's colour or whole side, the mark's shape and
-  /// the text's style and the space round the text (padding; 8 above and
-  /// below by default), each per state, and the mark's size (fixedSize; 22
-  /// square by default, the dot growing with it). The row stays at least
-  /// 40 tall however small the mark.
+  /// Its style, over [FrostedComponentThemes.radio], also in the state
+  /// `selected`.
+  ///
+  /// `foregroundColor` is the dot, and `fixedSize` the size of the button. The
+  /// row stays at least 40 high.
   ///
   /// ```dart
   /// FrostedRadio(
   ///   'card',
   ///   Text('Card'),
   ///   style: const FrostedStyle(
-  ///     edge: WidgetStatePropertyAll(Color(0xFF5B5BD6)),
+  ///     sideColor: WidgetStatePropertyAll(Color(0xFF5B5BD6)),
   ///   ),
   /// )
   /// ```
@@ -287,7 +282,7 @@ class _RadioSlot<T> extends StatefulWidget {
 
   final bool takesChoice;
 
-  /// Whether the group is wrong.
+  /// Whether the group has an error.
   final bool error;
   final Widget child;
 
@@ -336,21 +331,17 @@ class _RadioScope<T> extends InheritedWidget {
       old.node != node || old.takesChoice != takesChoice || old.error != error;
 }
 
-/// One choice of several, all in view: [options] down the column, each a
-/// round bead of glass before its text (the chosen one's a little clearer,
-/// a dot printed at its centre), the whole row its target. The page owns
-/// [value]; a null [onChanged] leaves them inert. A screen reader hears
-/// [labelText] over a group of radio buttons, each checked or not. Flutter's
-/// [RadioGroup] is the behaviour, each option a [RawRadio], with ui_core's
-/// [RawRadioGroupTraversal] inside: one Tab stop, on the chosen option (else
-/// the first that can be chosen), and the four arrows choose as they move,
-/// in reading order, wrapping and passing over a disabled option.
+/// A group of radio buttons, one below the other, for one [value] of several.
+/// Your app keeps the value; with null as [onChanged] the group is disabled.
+///
+/// It is one Tab stop, and the arrow keys move the selection past disabled
+/// options. A screen reader reads [labelText] with the group.
 ///
 /// ```dart
 /// FrostedRadioGroup<String>(labelText: 'Delivery', value: speed, onChanged: (v) => setState(() => speed = v), options: const [FrostedRadio('standard', Text('Standard'), note: Text('3 to 5 days')), FrostedRadio('express', Text('Express'), note: Text('Tomorrow'))])
 /// ```
 class FrostedRadioGroup<T> extends StatelessWidget {
-  /// The [options], [value] chosen.
+  /// A group with [options], of which [value] is selected.
   const FrostedRadioGroup({
     required this.options,
     this.labelText,
@@ -366,33 +357,31 @@ class FrostedRadioGroup<T> extends StatelessWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The choices, in order.
+  /// The options.
   final List<FrostedRadio<T>> options;
 
-  /// The chosen value; null when none is.
+  /// The selected value; null for none.
   final T? value;
 
-  /// Called with the value chosen.
+  /// Called with the selected value; null disables the group.
   final ValueChanged<T>? onChanged;
 
-  /// The group's name, printed over it and spoken.
+  /// The label above the group.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads
+  /// [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// What is wrong with the choice, under it in the over text colour.
+  /// The error message below the group; null for none.
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour; the field is wrong while either is given, and [errorText] (or
-  /// a [Text]'s words) is what a screen reader hears.
+  /// The error message as a widget, instead of [errorText]. A screen reader
+  /// reads [errorText], or the text of a [Text].
   final Widget? error;
 
-  /// This part's style, over the theme's `components.choiceGroup`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.choiceGroup], for the surface
+  /// round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -487,13 +476,12 @@ class FrostedRadioGroup<T> extends StatelessWidget {
   }
 }
 
-/// A chip: a short choice, filter, act or entry on the 32 glass capsule in
-/// its hairline (the filter chips'), its [icon] before its [label]; while
-/// [selected], the ink act with its word in white. With [onDeleted] it
-/// carries a close at its end, its own target, read as [deleteLabel] (the
-/// localized "Remove" and the label by default). Without [onPressed] it
-/// states; with it, it acts (and with [selected], toggles). Its target is
-/// the base, 40.
+/// A chip with a [label] and perhaps an [icon]: a choice, a filter, an action
+/// or an entry.
+///
+/// With [selected] it can be selected, and then shows a check mark. With
+/// [onDeleted] it has a button to remove it. Without [onPressed] it only shows
+/// something.
 ///
 /// ```dart
 /// FrostedChip(Text('Vegetarian'), selected: veg, onPressed: () => setState(() => veg = !veg))
@@ -503,7 +491,7 @@ class FrostedRadioGroup<T> extends StatelessWidget {
 /// FrostedChip(Text('ines@park.studio'), icon: Icon(FrostedGlyphs.email), onDeleted: () => remove(email))
 /// ```
 class FrostedChip extends StatelessWidget {
-  /// A chip saying [label].
+  /// A chip with a [label].
   const FrostedChip(
     this.label, {
     this.onPressed,
@@ -518,10 +506,10 @@ class FrostedChip extends StatelessWidget {
     super.key,
   });
 
-  /// Its text.
+  /// Its label.
   final Widget label;
 
-  /// What a press does; null for a chip that only states.
+  /// Called when it is pressed; null for a chip that only shows something.
   final VoidCallback? onPressed;
 
   /// {@macro frosted.focusNode}
@@ -530,25 +518,24 @@ class FrostedChip extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// Whether it stands chosen; null for a chip that is not a choice.
+  /// Whether it is selected; null for a chip that can't be.
   final bool? selected;
 
-  /// Removes it; null draws no close.
+  /// Called by its remove button; null leaves the button out.
   final VoidCallback? onDeleted;
 
-  /// The close's spoken name.
+  /// What a screen reader reads for the remove button; null reads "Remove" with
+  /// the label.
   final String? deleteLabel;
 
-  /// A glyph before the text.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Whether it takes presses.
+  /// Whether it can be pressed.
   final bool isEnabled;
 
-  /// This chip's own style, over `FrostedThemeData.components.chip`: its
-  /// fill, foreground, edge or side (drawn in place of the hairline ring),
-  /// overlay, shape, padding, minimum size, text style and icon size, each
-  /// per state (selected while [selected] is true).
+  /// Its style, over [FrostedComponentThemes.chip], also in the state
+  /// `selected`.
   ///
   /// ```dart
   /// FrostedChip(
@@ -565,7 +552,7 @@ class FrostedChip extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Doesn't use `iconColor`. Also uses `overlay`.
+  /// Doesn't use `iconColor`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -769,13 +756,11 @@ class FrostedChip extends StatelessWidget {
   }
 }
 
-/// A score out of [max] stars: each star drawn in the signature band when
-/// it is reached (half a star with [allowHalf]), a ring of the strong
-/// hairline when it is not. With [onChanged] a press or a drag along the
-/// row sets it (a pointer resting over it shows what a press would set),
-/// the arrow keys step it, Home or 0 clears it, End fills it and a digit
-/// sets that many; without, it only states. Read aloud as [semanticLabel] and
-/// "3 of 5". ui_core's [RawRating] is the behaviour.
+/// A rating in stars, whole or with [allowHalf] half ones.
+///
+/// With [onChanged] a press or a drag sets it, and the arrow keys, Home, End
+/// and the digits too. Without it the rating only shows a value. A screen
+/// reader reads [semanticLabel] and "3 of 5".
 ///
 /// ```dart
 /// FrostedRating(value: stars, semanticLabel: 'Your rating', onChanged: (v) => setState(() => stars = v))
@@ -785,7 +770,7 @@ class FrostedChip extends StatelessWidget {
 /// FrostedRating(value: 4.5, semanticLabel: 'Average', allowHalf: true, size: 16)
 /// ```
 class FrostedRating extends StatelessWidget {
-  /// [value] stars of [max].
+  /// A rating of [value] out of [max] stars.
   const FrostedRating({
     required this.value,
     required this.semanticLabel,
@@ -799,13 +784,13 @@ class FrostedRating extends StatelessWidget {
     super.key,
   }) : assert(value >= 0 && value <= max);
 
-  /// The score.
+  /// The number of stars.
   final double value;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String semanticLabel;
 
-  /// Called with the score set; null leaves it stating.
+  /// Called with the new rating; null only shows it.
   final ValueChanged<double>? onChanged;
 
   /// {@macro frosted.focusNode}
@@ -814,17 +799,17 @@ class FrostedRating extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// How many stars.
+  /// How many stars there are.
   final int max;
 
-  /// Whether a score may end in half a star.
+  /// Whether half stars are allowed.
   final bool allowHalf;
 
-  /// A star's size.
+  /// The size of a star.
   final double size;
 
-  /// This part's style, over the theme's `components.rating`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.rating], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -915,8 +900,7 @@ class FrostedRating extends StatelessWidget {
   }
 }
 
-/// The focus ring round [builder]'s control while the keyboard, not a
-/// pointer, holds [focusNode] (its own when null).
+/// Draws the ring of the keyboard focus round the control of [builder].
 class _KeyRing extends StatefulWidget {
   const _KeyRing({
     required this.focusNode,
@@ -984,11 +968,11 @@ class _StarPainter extends CustomPainter {
     required this.rtl,
   });
 
-  /// How much of the star is reached, 0 to 1.
+  /// How much of the star is filled, from 0 to 1.
   final double fill;
   final Gradient band;
 
-  /// The empty star's body and its rim.
+  /// The background of an empty star and its border.
   final Color body;
   final Color ring;
   final bool rtl;
@@ -1043,12 +1027,10 @@ class _StarPainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// A file of a [FrostedFileUpload]: its [name], its size in [bytes], how
-/// far its upload has gone ([progress], null once done), and what went
-/// wrong ([error]).
+/// A file of a [FrostedFileUpload].
 @immutable
 class FrostedUploadFile {
-  /// A file named [name].
+  /// A file with a [name].
   const FrostedUploadFile(this.name, {this.bytes, this.progress, this.error});
 
   /// Its name.
@@ -1057,13 +1039,13 @@ class FrostedUploadFile {
   /// Its size.
   final int? bytes;
 
-  /// How far it has gone up, 0 to 1; null when it is up.
+  /// How much of it is uploaded, from 0 to 1; null when it is done.
   final double? progress;
 
-  /// What went wrong with it.
+  /// The error message.
   final Widget? error;
 
-  /// Its size as a person reads it: 820 KB, 2.4 MB.
+  /// Its size as text: 820 KB or 2.4 MB.
   String? get size {
     final b = bytes;
     if (b == null) return null;
@@ -1084,22 +1066,20 @@ class FrostedUploadFile {
   int get hashCode => Object.hash(name, bytes, progress, error);
 }
 
-/// Where files are given: a glass well with the upload glyph, the glass
-/// Choose a file and the invitation to drop one, then the [files] given so
-/// far, each its name and size with its upload's progress and a remove. The
-/// package picks no files itself: [onPressed] opens the app's picker, and an
-/// app that takes drops sets [dragging] while one is over it (the well's
-/// rim brightens and glows in light mode, takes the accent in dark mode, as a field
-/// holding focus does; with an [errorText] it warms to the over hue). An
-/// app that takes no drops there (on a phone, say) sets [acceptsDrops]
-/// false, and the well offers Choose a file alone. Read aloud as
-/// [labelText].
+/// A field for files: a button to choose one, a place to drop one, and the
+/// [files] below it with their progress and a remove button.
+///
+/// It doesn't choose files itself: open your file picker in [onPressed]. When
+/// your app takes dropped files, set [dragging] while one is over the field;
+/// when it doesn't, set [acceptsDrops] to false.
+///
+/// A screen reader reads it as [labelText].
 ///
 /// ```dart
 /// FrostedFileUpload(labelText: 'Attachments', hintText: 'PDF or images, up to 10 MB', onPressed: pick, files: files, onRemoved: (f) => setState(() => files.remove(f)))
 /// ```
 class FrostedFileUpload extends StatelessWidget {
-  /// A place for files, called [labelText].
+  /// A field for files.
   const FrostedFileUpload({
     this.labelText,
     this.label,
@@ -1119,52 +1099,46 @@ class FrostedFileUpload extends StatelessWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// What the files are for, printed over the well and spoken.
+  /// The label above the field.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads
+  /// [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// Opens the app's file picker; null makes it inert.
+  /// Called by the button to choose a file; null disables it.
   final VoidCallback? onPressed;
 
-  /// The files given so far.
+  /// The files so far.
   final List<FrostedUploadFile> files;
 
-  /// Removes a file; null draws no remove.
+  /// Called with a file to remove; null leaves the remove buttons out.
   final ValueChanged<FrostedUploadFile>? onRemoved;
 
-  /// What it takes ("PDF or images, up to 10 MB").
+  /// What it takes, as "PDF or images, up to 10 MB".
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in the empty field in
-  /// its place.
+  /// The hint as a widget, instead of [hintText].
   final Widget? hint;
 
-  /// Whether a dragged file is over it.
+  /// Whether a file is being dragged over it.
   final bool dragging;
 
-  /// Whether the app takes files dropped on it: the well then invites a drop
-  /// beside Choose a file ("or drop it here"). False, where none is taken (a
-  /// phone, a platform with no drops), leaves the invitation out, and
-  /// [hintText] says what the files are for.
+  /// Whether files can be dropped on it. Without it the field shows only the
+  /// button.
   final bool acceptsDrops;
 
-  /// The error text under it.
+  /// The error message below it; null for none.
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour; the field is wrong while either is given, and [errorText] (or
-  /// a [Text]'s words) is what a screen reader hears.
+  /// The error message as a widget, instead of [errorText]. A screen reader
+  /// reads [errorText], or the text of a [Text].
   final Widget? error;
 
-  /// This part's style, over the theme's `components.fileUpload`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.fileUpload], for its surface, its
+  /// size, its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -1396,17 +1370,17 @@ class _FileRow extends StatelessWidget {
 // Check row and choices
 // ---------------------------------------------------------------------------
 
-/// A checkbox with its text as one row (Material's `CheckboxListTile`):
-/// the [label] in the body over a quiet [note], the check at the row's end,
-/// at least 52 tall; a press anywhere on the row turns it. Read aloud as
-/// one checkbox named [label]. [tristate] lets it go round through mixed
-/// (a null [value]); a null [onChanged] leaves it faded and inert.
+/// A row with a [label], perhaps a [note], and a checkbox at the end. A press
+/// anywhere on the row changes it. A screen reader reads one checkbox.
+///
+/// With [tristate] the value can also be null, for partly checked. With null as
+/// [onChanged] it is disabled.
 ///
 /// ```dart
 /// FrostedCheckRow(label: Text('Email me a receipt'), note: Text('Sent to the address on file'), value: receipt, onChanged: (v) => setState(() => receipt = v ?? false))
 /// ```
 class FrostedCheckRow extends StatelessWidget {
-  /// A row named [label], checked by [value].
+  /// A row with a [label] and a checkbox.
   const FrostedCheckRow({
     required this.label,
     required this.value,
@@ -1420,16 +1394,16 @@ class FrostedCheckRow extends StatelessWidget {
     super.key,
   }) : assert(tristate || value != null, 'Only a tristate check is mixed.');
 
-  /// The row's words.
+  /// The label.
   final Widget label;
 
-  /// A quiet line under them.
+  /// The text below the label.
   final Widget? note;
 
-  /// Whether it is checked; null is mixed.
+  /// Whether it is checked; null for partly.
   final bool? value;
 
-  /// Hands over the next state; null leaves the row inert.
+  /// Called with the next value; null disables the row.
   final ValueChanged<bool?>? onChanged;
 
   /// {@macro frosted.focusNode}
@@ -1438,10 +1412,10 @@ class FrostedCheckRow extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// Whether a row that can change may change now: false paints it disabled.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether a press goes round through mixed.
+  /// Whether a press also goes to partly checked.
   final bool tristate;
 
   bool? get _next => switch (value) {
@@ -1450,8 +1424,8 @@ class FrostedCheckRow extends StatelessWidget {
     null => tristate ? false : true,
   };
 
-  /// This part's style, over the theme's `components.row`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.row], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -1540,26 +1514,20 @@ class FrostedCheckRow extends StatelessWidget {
   }
 }
 
-/// Checkboxes for one question, under one label: a [FrostedFormField]'s
-/// [labelText] over a check per one of [options], each before its words
-/// with the whole row one target, and the help or the error under them. The
-/// set's value is one [Set]. [selectAllLabel] adds a check over the
-/// options, mixed (a bar) while only some are checked, the options set in
-/// under it. [direction] [Axis.horizontal] lays them along a row, wrapping.
+/// A group of checkboxes for one question, with a label, a help text and an
+/// error message like a [FrostedFormField]. The value is a [Set].
 ///
-/// Each row is its own Tab stop and Space checks it. The label names the
-/// group to a screen reader and the error (else the help) is its hint; in
-/// error each check prints its mark in the over ink and says it is invalid.
-/// A null [onChanged] disables them.
+/// [selectAllLabel] adds a checkbox above them that selects all, and
+/// [direction] puts them side by side.
 ///
-/// Reads [style] as [FrostedCheckbox] does, over the theme's
-/// `components.checkbox`.
+/// Each row is a Tab stop, and Space checks it. A screen reader reads the label
+/// with the group. With null as [onChanged] all are disabled.
 ///
 /// ```dart
 /// FrostedCheckboxGroup<String>(labelText: 'Notify me about', options: const ['Bills', 'Budgets'], labelOf: (v) => v, value: topics, onChanged: (next) => setState(() => topics = next))
 /// ```
 class FrostedCheckboxGroup<T> extends StatelessWidget {
-  /// A check per one of [options], under one label.
+  /// A checkbox for each of [options].
   const FrostedCheckboxGroup({
     required this.options,
     required this.labelOf,
@@ -1577,46 +1545,45 @@ class FrostedCheckboxGroup<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The options, in order.
+  /// The options.
   final List<T> options;
 
-  /// Each option's words, beside its check, which a screen reader says too.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// The checked options, the caller's; null: its own, from [initialValue].
+  /// The selected options; null leaves them to the widget, which starts with
+  /// [initialValue].
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options selected at first while [value] is null.
   final Set<T> initialValue;
 
-  /// Called with the checked options after a press; null disables the
-  /// group.
+  /// Called with the selected options; null disables the group.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether one option can be changed; all can when null. One that can't
-  /// keeps its state, also under the select-all check's press.
+  /// Whether an option can be changed; null for all. The others keep their
+  /// value, also when all are selected at once.
   final bool Function(T value)? isEnabled;
 
-  /// The question the checks answer, over them.
+  /// The label above the checkboxes.
   final String? labelText;
 
-  /// Help under the checks.
+  /// The help text below them.
   final String? helperText;
 
-  /// What is wrong, under the checks; null while the answer is fine.
+  /// The error message below them; null for none.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether an answer is needed.
   final bool required;
 
-  /// The words of a check over the options that checks or clears them all;
-  /// null: none.
+  /// The label of a checkbox that selects all or none; null for none.
   final String? selectAllLabel;
 
-  /// Down the page (the default) or along a row.
+  /// Whether they are below each other or side by side.
   final Axis direction;
 
-  /// The checks' style, over the theme's `components.checkbox`.
+  /// The style of the checkboxes, over [FrostedComponentThemes.checkbox].
   ///
   /// Doesn't use `iconColor` and `padding`.
   final FrostedStyle? style;
@@ -1793,17 +1760,16 @@ class _GroupCheckRow extends StatelessWidget {
   }
 }
 
-/// One value of a few, as a run of chips (tiles of Material's
-/// `ChoiceChip`): each option a [FrostedChip], the chosen one lit, wrapping
-/// onto a new line when the row runs out, 8 apart. A screen reader hears a
-/// group named [semanticLabel] of radios, the chosen one checked. A null
-/// [onChanged] leaves them inert; a disabled option stands faded.
+/// Chips to select one of several values. They wrap when the line is full. A
+/// screen reader reads a group of radio buttons.
+///
+/// With null as [onChanged] they are disabled.
 ///
 /// ```dart
 /// FrostedChoices<String>(semanticLabel: 'Size', options: const [FrostedSelectOption('s', Text('Small')), FrostedSelectOption('m', Text('Medium')), FrostedSelectOption('l', Text('Large'))], value: size, onChanged: (v) => setState(() => size = v))
 /// ```
 class FrostedChoices<T> extends StatelessWidget {
-  /// Chips over [options], [value] lit.
+  /// Chips for [options], of which [value] is selected.
   const FrostedChoices({
     required this.options,
     this.value,
@@ -1813,20 +1779,20 @@ class FrostedChoices<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The choices, in reading order.
+  /// The options.
   final List<FrostedSelectOption<T>> options;
 
-  /// The chosen value; null lights none.
+  /// The selected value; null for none.
   final T? value;
 
-  /// Hands over the value pressed.
+  /// Called with the value of the pressed chip; null disables them.
   final ValueChanged<T>? onChanged;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's `components.choiceGroup`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.choiceGroup], for the surface
+  /// round it, its text and its icons.
   final FrostedStyle? style;
 
   @override

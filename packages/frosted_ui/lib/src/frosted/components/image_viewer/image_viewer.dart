@@ -23,17 +23,15 @@ const Color _ground = Color(0xFF0C0B13), _glass = Color(0xB83A3846);
 // From this width on there is room for buttons beside a picture.
 const double _wideFrom = 700;
 
-/// A small picture that opens the image viewer at itself: one of [images], in
-/// the box it is given.
-///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// A small picture that opens a larger view of its [images], which grows out of
+/// it. When that closes, it goes back into the small picture of the image shown
+/// last.
 ///
 /// ```dart
 /// AspectRatio(aspectRatio: 3 / 2, child: FrostedThumbnail(images: photos, index: 0))
 /// ```
 class FrostedThumbnail extends StatelessWidget {
-  /// The small picture of `images[index]`.
+  /// The small picture of the image at [index].
   const FrostedThumbnail({
     super.key,
     required this.images,
@@ -46,19 +44,19 @@ class FrostedThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The images of the larger view.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// Which of them it shows.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// A picture of your own instead of the image.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when it is pressed; null opens the larger view.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// What a screen reader reads; null reads the title of the image.
   final String? semanticLabel;
 
   /// {@macro frosted.focusNode}
@@ -67,9 +65,9 @@ class FrostedThumbnail extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// This part's style, over the theme's `components.media`.
+  /// Its style, over [FrostedComponentThemes.media].
   ///
-  /// Uses only `edge`, `borderRadius` and `corners`.
+  /// Uses only `sideColor`, `borderRadius` and `corners`.
   final FrostedStyle? style;
 
   @override
@@ -160,14 +158,14 @@ class FrostedThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Shows [images] over the whole app, one at a time from [initialIndex], and
+/// completes with the index of the one shown last.
 ///
-/// It opens out of the image's [FrostedThumbnail], where one is on the page,
-/// and closes into that of the image shown last. [actionsBuilder] adds buttons
-/// to its bar (share, delete) for the image shown.
+/// A swipe or the arrow keys go to the next one, a pinch, a double tap or the
+/// wheel zooms, and a drag down, Escape, Space or the button closes it. When
+/// the page has a [FrostedThumbnail] of the image, it opens out of that.
+///
+/// [actionsBuilder] adds buttons for the image, such as share.
 ///
 /// ```dart
 /// await showFrostedImageViewer(context, images: photos, actionsBuilder: (context, index) => [FrostedIconButton(const Icon(FrostedGlyphs.share), semanticLabel: 'Share', onPressed: () => share(photos[index]))]);

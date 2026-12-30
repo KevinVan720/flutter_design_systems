@@ -15,14 +15,14 @@ An app bar names the current page and holds its main actions.
 `FrostedAppBar(…)`
 
 - `Widget? title`: Identifies the current screen.
-- `Widget? caption`: The quiet line over a root's title: the month, the day.
-- `Widget? leading`: Replaces the route's own exit; leave null.
-- `String? backLabel`: Where back goes, as the crumb and the back button name it (Home, Spending).
+- `Widget? caption`: The text above the title on a first page, such as the month.
+- `Widget? leading`: Replaces the back or close button of the route.
+- `String? backLabel`: The page to which the back button goes, as "Home".
 - `List<Widget> actions = const []`: Widgets at the action end of the bar.
-- `Key? bellKey`: The walkthrough keys set on the account's bell and avatar where the bar draws them.
-- `Key? avatarKey`: A key for the avatar.
+- `Key? bellKey`: The key of the bell.
+- `Key? avatarKey`: The key of the avatar.
 
-`FrostedAppBar.greeting(…)`: Home's greeting: `title` is the greeting ("Good evening, Maren"), `subtitle` the day over it ("Wednesday, October 28"). Also takes `Widget? subtitle`. Without `caption`, `leading`, `backLabel`.
+`FrostedAppBar.greeting(…)`: A greeting for the start page, with a `subtitle` above it, such as the day. Also takes `Widget? subtitle`. Without `caption`, `leading`, `backLabel`.
 
 Used with it: [`FrostedButton`](button.md).
 

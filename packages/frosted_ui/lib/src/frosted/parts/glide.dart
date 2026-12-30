@@ -3,12 +3,11 @@ import 'package:flutter/widgets.dart';
 
 import 'face.dart';
 
-/// [child] gliding to its place as [presence] runs from 0 to 1, clearing as
-/// it comes: from [travel] further along the line of reading (below 0: from
-/// before it), or from [rise] under it. Glass in it comes as its tint and its
-/// frost forms as it arrives. Plumbing of the components.
+/// Moves a [child] to its place while [presence] goes from 0 to 1, from
+/// [travel] at the side or from [rise] below, and fades it in. For Frosted's
+/// own components.
 class FrostedGlide extends StatelessWidget {
-  /// [child], away from its place while it isn't there.
+  /// Moves [child] to its place.
   const FrostedGlide({
     super.key,
     required this.presence,
@@ -17,16 +16,17 @@ class FrostedGlide extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there.
+  /// How far it has come, from 0 to 1.
   final Animation<double> presence;
 
-  /// How far off it starts, toward the end of the line.
+  /// How far away it starts, towards the end of the line; a negative one is
+  /// before it.
   final double travel;
 
-  /// How far below it starts.
+  /// How far below its place it starts.
   final double rise;
 
-  /// What glides.
+  /// What moves.
   final Widget child;
 
   // Of two pieces passing each other the one going has all but cleared before

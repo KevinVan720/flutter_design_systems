@@ -15,24 +15,24 @@ A combobox is a field that suggests matching items from a list as people type.
 `FrostedCombobox<T>(…)`
 
 - `String? labelText`: Names the field.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
+- `Widget? label`: The label as a widget, instead of `labelText`.
 - `Iterable<T> options = const []`: The three city suggestions.
-- `FutureOr<Iterable<T>> Function(String)? search`: Fetches the matches for a query, in place of filtering `options`.
-- `Duration? debounceDuration`: How long typing rests before `search` runs: a search per pause, not per letter.
-- `T? value`: The chosen option.
+- `FutureOr<Iterable<T>> Function(String)? search`: Finds the options for a query, instead of filtering `options`.
+- `Duration? debounceDuration`: How long to wait after the last key before `search` is called; null calls it at every change.
+- `T? value`: The selected option.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
-- `bool Function(T)? isOptionEnabled`: Whether an option can be taken; null: every one can.
-- `String Function(T) displayStringForOption = _plain`: An option's words.
-- `String? hintText`: Shown while it is empty.
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
-- `String? helperText`: The help text under it.
-- `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
-- `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
-- `bool requireSelection = false`: Whether only an option may stand in the field.
-- `TextEditingController? controller`: The text's controller, when the caller holds it.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `double maxListHeight = 300`: The tallest the list stands before it scrolls.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be selected; null for all.
+- `String Function(T) displayStringForOption = _plain`: The label of an option.
+- `String? hintText`: The hint in the empty field.
+- `Widget? hint`: The hint as a widget, instead of `hintText`.
+- `String? helperText`: The help text below it.
+- `Widget? helper`: The help text as a widget, instead of `helperText`.
+- `String? errorText`: The error message below it, instead of `helperText`.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
+- `bool requireSelection = false`: Whether only an option can stay in the field.
+- `TextEditingController? controller`: The controller of the text; null uses its own.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `double maxListHeight = 300`: The greatest height of the list, before it scrolls.
 - `bool autofocus = false`
 
 ## Find a city

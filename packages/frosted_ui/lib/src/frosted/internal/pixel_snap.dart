@@ -1,17 +1,13 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Paints [child] with its left edge on the device-pixel grid: at most half
-/// a device pixel off where layout put it, and only while nothing above it
-/// scales or turns it (its baseline is already whole: RawCapCenter). A
-/// small label (12 px in DM Sans at 500) laid at a fractional x draws stems
-/// of under two device pixels that cover no pixel whole on a screen without
-/// stem darkening (FreeType on Linux), so its text reads as their edge's
-/// shade, not their text colour; laid on the grid, more of its stems keep pixels of
-/// full text colour. Plumbing of the filter chips' and the segments' words; hit
-/// testing follows the shift.
+/// Draws [child] with its left edge on a whole pixel of the screen, up to half
+/// a pixel from its place, unless something above it scales or turns it.
+///
+/// Small text between two pixels looks paler, above all on Linux. For the
+/// labels of filter chips and segments.
 class FrostedPixelSnap extends SingleChildRenderObjectWidget {
-  /// Snaps [child]'s left edge to the grid.
+  /// Draws [child] on a whole pixel.
   const FrostedPixelSnap({required Widget super.child, super.key});
 
   @override

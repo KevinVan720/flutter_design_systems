@@ -39,17 +39,14 @@ import '../../parts/words.dart';
 // Password field
 // ---------------------------------------------------------------------------
 
-/// A password in a [FrostedTextField]'s well, its eye at the end showing or
-/// hiding it (shadcn's password input): the text hidden at first, the eye
-/// saying what it will do ("Show password"), the caret and focus kept as it
-/// flips. Autofill fills it as a password ([newPassword] for a new one).
-/// ui_core's [RawPasswordReveal] is the behaviour.
+/// A [FrostedTextField] for a password, with a button at the end that shows and hides it. With [newPassword] the
+/// platform can suggest a new one.
 ///
 /// ```dart
 /// FrostedPasswordField(labelText: 'Password', value: password, onChanged: (v) => setState(() => password = v))
 /// ```
 class FrostedPasswordField extends StatelessWidget {
-  /// A password field named [labelText].
+  /// A field for a password.
   const FrostedPasswordField({
     this.labelText,
     this.label,
@@ -74,66 +71,57 @@ class FrostedPasswordField extends StatelessWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// The password, when the page owns it.
+  /// The password, when your app keeps it.
   final String? value;
 
-  /// Called as the password changes.
+  /// Called when the password changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called on Return.
+  /// Called at Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// The text's controller, when the caller holds it.
+  /// The controller of the text; null uses its own.
   final TextEditingController? controller;
 
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   final FocusNode? focusNode;
 
-  /// Shown while it is empty.
+  /// The hint in the empty field.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in the empty field in
-  /// its place.
+  /// The hint as a widget, instead of [hintText].
   final Widget? hint;
 
   /// {@macro frosted.helper}
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
-  /// reader hears.
+  /// The help text as a widget, instead of [helperText]. A screen reader reads [helperText], or the text of a [Text].
   final Widget? helper;
 
   /// {@macro frosted.error}
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour; the field is wrong while either is given, and [errorText] (or
-  /// a [Text]'s words) is what a screen reader hears.
+  /// The error message as a widget, instead of [errorText]. A screen reader reads [errorText], or the text of a [Text].
   final Widget? error;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when it first appears.
+  /// Whether it gets the focus when it first appears.
   final bool autofocus;
 
-  /// Whether it is a new password (autofill offers to make one).
+  /// Whether it is for a new password.
   final bool newPassword;
 
-  /// This field's own style, over `FrostedThemeData.components.textField`: the well's fill, the text's colour and style, the ring's colour or a whole side, an overlay, its shape, padding and least size, each per state.
-  /// `shadows` and `depth` don't apply: the well is recessed glass with no
-  /// lift of its own.
+  /// Its style, over [FrostedComponentThemes.textField].
   ///
-  /// Doesn't use `iconColor`. Also uses `overlay`.
+  /// Doesn't use `iconColor`, `shadows` and `depth`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -225,19 +213,16 @@ class FrostedPasswordField extends StatelessWidget {
 // Input group
 // ---------------------------------------------------------------------------
 
-/// A field and its add-ons in one well (shadcn's InputGroup): [prefix] and
-/// [suffix] (a unit, `https://`, a glyph, a small button) stand in the
-/// well's ends, each on the tint past a hairline, the text between, read
-/// left to right in any language (a value's parts, as an amount's). The
-/// whole well lights as one while anything in it has focus, and a press on
-/// it or on a plain add-on puts the caret in the text. ui_core's
-/// [RawInputGroup] is the behaviour.
+/// A text field with a [prefix] and a [suffix] inside it, as "https://" or a unit. A press on them puts the cursor into
+/// the text.
+///
+/// The field and what is in it are always written from left to right.
 ///
 /// ```dart
 /// FrostedInputGroup(labelText: 'Website', prefix: Text('https://'), suffix: Text('.com'), value: site, onChanged: (v) => setState(() => site = v))
 /// ```
 class FrostedInputGroup extends StatefulWidget {
-  /// A field named [labelText] between [prefix] and [suffix].
+  /// A field with a [prefix] and a [suffix].
   const FrostedInputGroup({
     this.labelText,
     this.label,
@@ -265,75 +250,66 @@ class FrostedInputGroup extends StatefulWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// The add-on at the well's start.
+  /// What is at the start of the field.
   final Widget? prefix;
 
-  /// The add-on at the well's end.
+  /// What is at the end of the field.
   final Widget? suffix;
 
-  /// The text, when the page owns it.
+  /// The text, when your app keeps it.
   final String? value;
 
-  /// Called as the text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// Called on Return.
+  /// Called at Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// The text's controller, when the caller holds it.
+  /// The controller of the text; null uses its own.
   final TextEditingController? controller;
 
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   final FocusNode? focusNode;
 
-  /// Shown while it is empty.
+  /// The hint in the empty field.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in the empty field in
-  /// its place.
+  /// The hint as a widget, instead of [hintText].
   final Widget? hint;
 
   /// {@macro frosted.helper}
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
-  /// reader hears.
+  /// The help text as a widget, instead of [helperText]. A screen reader reads [helperText], or the text of a [Text].
   final Widget? helper;
 
   /// {@macro frosted.error}
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour; the field is wrong while either is given, and [errorText] (or
-  /// a [Text]'s words) is what a screen reader hears.
+  /// The error message as a widget, instead of [errorText]. A screen reader reads [errorText], or the text of a [Text].
   final Widget? error;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The keyboard to raise.
+  /// The type of the on-screen keyboard.
   final TextInputType? keyboardType;
 
-  /// Rules the text is held to.
+  /// Change or refuse what is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// This part's style, over the theme's `components.form`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.form], for its surface, its size, its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -546,19 +522,16 @@ class _FrostedInputGroupState extends State<FrostedInputGroup>
 // One-time code
 // ---------------------------------------------------------------------------
 
-/// A one-time code in a row of boxes (shadcn's InputOTP): [length] wells
-/// 48 wide and 56 tall, 8 apart, each holding one figure; the box the next
-/// figure goes in rings in the accent while the field has focus, every box
-/// takes the over text colour when [errorText] says what is wrong. One real input
-/// stands under the boxes, so a paste, the code from a message and
-/// Backspace all just work. [onCompleted] hears the code once every box
-/// is full. ui_core's [RawOtpField] is the behaviour.
+/// A field for a one-time code, with a box for each of its [length] characters. A paste, the code from a message and
+/// Backspace work as in one field.
+///
+/// [onCompleted] is called when all boxes are full.
 ///
 /// ```dart
 /// FrostedInputOtp(labelText: 'Code from your text', onCompleted: verify)
 /// ```
 class FrostedInputOtp extends StatelessWidget {
-  /// A code of [length] figures.
+  /// A field for a code of [length] characters.
   const FrostedInputOtp({
     this.length = 6,
     this.labelText,
@@ -582,71 +555,61 @@ class FrostedInputOtp extends StatelessWidget {
     super.key,
   }) : assert(length > 0, 'A code has at least one digit.');
 
-  /// How many figures the code has.
+  /// How many characters the code has.
   final int length;
 
-  /// The label over the boxes; a screen reader hears it as the field's
-  /// name (the look's "One-time code" when null).
+  /// The label above the boxes. Without one a screen reader reads "One-time code".
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// Called as the code changes.
+  /// Called when the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the code once every box is full.
+  /// Called with the code when all boxes are full.
   final ValueChanged<String>? onCompleted;
 
-  /// Called with the code when the keyboard's action key sends it.
+  /// Called with the code at the action button of the on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Run over what is typed or pasted, before the code keeps its figures.
+  /// Change or refuse what is typed or pasted, before the code gets it.
   final List<TextInputFormatter> inputFormatters;
 
-  /// What the platform may fill the boxes with (the code from a message).
+  /// What the platform can fill in, as the code from a message.
   final Iterable<String> autofillHints;
 
-  /// The code's controller, when the caller holds it.
+  /// The controller of the code; null uses its own.
   final RawOtpController? controller;
 
-  /// The focus node; null creates one.
+  /// The focus node; null uses its own.
   final FocusNode? focusNode;
 
-  /// The error text under it.
+  /// The error message below it; null for none.
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour; the field is wrong while either is given, and [errorText] (or
-  /// a [Text]'s words) is what a screen reader hears.
+  /// The error message as a widget, instead of [errorText]. A screen reader reads [errorText], or the text of a [Text].
   final Widget? error;
 
-  /// The help text under it.
+  /// The help text below it.
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
-  /// reader hears.
+  /// The help text as a widget, instead of [helperText]. A screen reader reads [helperText], or the text of a [Text].
   final Widget? helper;
 
-  /// Whether each figure shows as a dot.
+  /// Whether the characters are shown as dots.
   final bool obscureText;
 
-  /// Whether it takes the focus when it first appears.
+  /// Whether it gets the focus when it first appears.
   final bool autofocus;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The keyboard to raise: figures, or [TextInputType.text] for letters too.
+  /// The type of the on-screen keyboard: digits, or [TextInputType.text] for letters too.
   final TextInputType keyboardType;
 
-  /// This field's own style: each box's fill, edge or side, shape, size
-  /// (48 wide and at least 56 tall by default), padding, shadows and its
-  /// figure's text colour and type, each per state (focused for the box taking the
-  /// next figure).
+  /// Its style, for the boxes, also in the state `focused` for the next one.
   ///
   /// Doesn't use `iconColor` and `iconSize`.
   final FrostedStyle? style;
@@ -884,22 +847,17 @@ class FrostedInputOtp extends StatelessWidget {
 // Form field
 // ---------------------------------------------------------------------------
 
-/// A control with its label over it and its help or error under it, wired
-/// as one (shadcn's Field, Material's FormField frame): a screen reader
-/// hears the control named by [labelText], "required" when [required], then
-/// the help or the error, and the error is announced as it appears. Use
-/// it round a control that has no label of its own (a slider, a switch, a
-/// set of chips, a segmented button, a switch row's group);
-/// [FrostedTextField] and its kin carry theirs. A single control takes the
-/// field's name as its own; a group keeps each control's node under the
-/// field's name, so a tap reaches the control it lands on.
-/// ui_core's [RawInputDecorator] is the behaviour.
+/// A label, a help text and an error message for a control that has none of its own, such as a slider, a switch or a
+/// row of chips. [FrostedTextField] and the other fields have theirs.
+///
+/// A screen reader reads the control with the label, "required" when it is [required], and the help text or the error
+/// message. An error is read when it appears.
 ///
 /// ```dart
 /// FrostedFormField(labelText: 'Notify me', helperText: 'Pick at least one', child: Row(children: [chipA, chipB]))
 /// ```
 class FrostedFormField extends StatelessWidget {
-  /// [child] labelled [labelText].
+  /// A label and a help text for [child].
   const FrostedFormField({
     required this.child,
     this.labelText,
@@ -919,17 +877,11 @@ class FrostedFormField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// Whether [child] is one control whose node takes the field's name and
-  /// hint (a slider, a switch), or a group of controls (a set of chips, a
-  /// segmented button, radios, a stepper, a switch row's group), each keeping
-  /// its own node with the field's name and hint on the group round them.
-  /// Null decides by [child]: one of the look's groups, or a row, column or
-  /// wrap of controls (through an [Align], [Padding], [SizedBox] or
-  /// [ConstrainedBox]), is a group. Merged into one node, a group's controls
-  /// gave every tap through semantics (a screen reader's, a browser's with
-  /// semantics on) to the first of them. A group that names itself in the
-  /// label's words (a segmented button labelled as its field) is heard once:
-  /// the field adds no name of its own.
+  /// Whether [child] is one control, to which a screen reader gives the name of the field, or a group whose controls
+  /// keep names of their own.
+  ///
+  /// Null decides by [child]: Frosted's groups are a group, and so are several controls in a row, a column or a wrap. A
+  /// group that already has the name of the label is read once.
   final bool? mergeSemantics;
 
   static bool _isGroup(Widget w) => switch (w) {
@@ -974,41 +926,34 @@ class FrostedFormField extends StatelessWidget {
     _ => null,
   };
 
-  /// The label above it.
+  /// The label above the control.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
-  /// screen reader hears.
+  /// The label as a widget, instead of [labelText]. A screen reader reads [labelText], or the text of a [Text].
   final Widget? label;
 
-  /// The help text under it.
+  /// The help text below the control.
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
-  /// reader hears.
+  /// The help text as a widget, instead of [helperText]. A screen reader reads [helperText], or the text of a [Text].
   final Widget? helper;
 
   /// {@macro frosted.error}
   final String? errorText;
 
-  /// [errorText] as a widget of the app's own, drawn in its place in the
-  /// over text colour; the field is wrong while either is given, and [errorText] (or
-  /// a [Text]'s words) is what a screen reader hears.
+  /// The error message as a widget, instead of [errorText]. A screen reader reads [errorText], or the text of a [Text].
   final Widget? error;
 
-  /// Whether the control must be filled: a mark after the label.
+  /// Whether an answer is needed, which adds a mark to the label.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus, so the label can follow it.
+  /// The focus node of the control, so that the label can follow it.
   final FocusNode? focusNode;
 
-  /// This part's style, over the theme's `components.form`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.form], for the surface round it, its text and its icons.
   final FrostedStyle? style;
 
   @override

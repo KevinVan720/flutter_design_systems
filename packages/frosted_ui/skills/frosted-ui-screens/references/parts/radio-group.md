@@ -16,21 +16,21 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 - `required List<FrostedRadio<T>> options`: Pickup and Courier in reading order.
 - `String? labelText`: Names the choice the group represents.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
+- `Widget? label`: The label as a widget, instead of `labelText`.
 - `T? value`: The single chosen delivery method.
 - `ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
-- `String? errorText`: What is wrong with the choice, under it in the over text colour.
-- `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
+- `String? errorText`: The error message below the group; null for none.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
 
 ## Its pieces
 
 `FrostedRadio<T>(value, label, …)`
 
-- `T value`: What choosing it sets.
-- `Widget label`: Its text.
-- `Widget? note`: A line under the text.
-- `Widget? suffix`: What follows the text, right beside them at any width, as an input's suffix follows its text: a palette's swatches, so they read as that palette's colours.
-- `bool enabled = true`: Whether it can be chosen.
+- `T value`: The value that it stands for.
+- `Widget label`: Its label.
+- `Widget? note`: A text below the label.
+- `Widget? suffix`: What is directly after the label, such as the colours of a palette.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Choose a delivery method
 

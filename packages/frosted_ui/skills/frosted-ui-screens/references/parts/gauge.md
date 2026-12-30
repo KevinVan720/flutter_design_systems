@@ -15,15 +15,15 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 `FrostedGauge(…)`
 
 - `required double value`: The reading, held between min and max: 72.
-- `double min = 0`: The scale's least value.
-- `double max = 1`: The scale's greatest value.
-- `double? low`: Where the low zone ends; null: none.
-- `double? high`: Where the high zone starts; null: none.
-- `double? optimum`: The best value, which sets which zone is good; null: the middle.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `double? low`: Where the low zone ends; null for none.
+- `double? high`: Where the high zone begins; null for none.
+- `double? optimum`: The best value, whose zone is the good one; null for the middle.
 - `String? label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
 - `RawChartValueFormat? valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `String? semanticLabel`: The name for a screen reader; null uses `label`.
-- `String? semanticValue`: What a screen reader hears in place of the reading.
+- `String? semanticLabel`: Its name for a screen reader; null uses `label`.
+- `String? semanticValue`: What a screen reader reads instead of the value.
 - `double size = 168`: The gauge's width. A glass tube bent round: its track the glass's well in a hairline ring, round at its ends, filled to the reading with a luminous hue under the tube's sheen.
 
 Used with it: [`FrostedButton`](button.md).

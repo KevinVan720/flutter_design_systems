@@ -5,23 +5,19 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/glide.dart';
 import '../../theme.dart';
 
-/// A column of rows that follows its [items]: give it the new list and what
-/// came, went and moved is worked out from the one before. A new row
-/// clears in its place as its room opens, rising the last few pixels, one
-/// that goes sinks away the same, and rows in a new order pass to their places.
-/// Changed half way, each row goes on from where it is. Under Reduce Motion
-/// every row stands in its place at once.
+/// A column of rows that animates its changes: give it a new list of [items],
+/// and new rows appear, removed ones disappear, and moved ones go to their new
+/// place. Under Reduce Motion everything changes at once.
 ///
-/// A row on its way out takes no taps and isn't read; if it held the focus,
-/// the next row takes it. Every row is built, so it is for some hundred rows;
-/// a longer list is a `ListView`'s.
+/// A row that disappears can't be pressed, and the focus goes to the next one.
+/// All rows are built, so use a `ListView` for more than a few hundred.
 ///
 /// ```dart
 /// FrostedAnimatedRows<String>(items: tasks, itemBuilder: (context, task) =>
 /// Text(task), spacing: 8)
 /// ```
 class FrostedAnimatedRows<T> extends StatelessWidget {
-  /// Rows of [items], first at the top.
+  /// Rows for [items].
   const FrostedAnimatedRows({
     super.key,
     required this.items,
@@ -31,22 +27,22 @@ class FrostedAnimatedRows<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The items, in order.
+  /// The items.
   final List<T> items;
 
-  /// Builds an item's row.
+  /// Builds the row of an item.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// What tells an item from the others, the same from list to list; null:
-  /// the item itself.
+  /// What an item is recognised by when the list changes; null uses the item
+  /// itself.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows.
+  /// The space between two rows.
   final double spacing;
 
-  /// This part's style, over the theme's `components.animatedRows`.
+  /// Its style, over [FrostedComponentThemes.animatedRows].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final FrostedStyle? style;
 
   @override

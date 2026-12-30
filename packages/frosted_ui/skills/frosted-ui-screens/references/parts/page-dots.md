@@ -15,9 +15,9 @@ Page dots show how many pages a short series has, and which is in view.
 
 - `required int pageCount`: Total number of pages.
 - `required int selectedIndex`: Zero-based position of the current page.
-- `required String semanticLabel`: What a screen reader calls the pages.
+- `required String semanticLabel`: Its name for a screen reader.
 - `ValueChanged<int>? onChanged`: Receives the position requested by a dot.
-- `ValueListenable<double>? position`: Where the pages are, in pages, frame by frame (1.5 is half way from the second to the third; past the last it runs on towards the first, as a looping carousel's does).
+- `ValueListenable<double>? position`: Where the pages are at the moment: 1.5 is half way from the second to the third, and after the last comes the first, as in a carousel.
 
 ## Browse three pages
 

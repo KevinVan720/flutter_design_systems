@@ -25,10 +25,9 @@ import '../../theme.dart';
 import '../money/money.dart';
 import '../../parts/words.dart';
 
-/// How large a mark stands: a row's (36), a ticket's or a browse card's
-/// (32), a record's (56).
+/// The sizes of a mark.
 enum FrostedMarkSize {
-  /// 32 across, corners 10, its glyph 16 and its letters 12.
+  /// Small: 32 wide.
   small(
     FrostedChromeMetrics.markSmall,
     FrostedChromeMetrics.markSmallRadius,
@@ -36,7 +35,7 @@ enum FrostedMarkSize {
     FrostedChromeMetrics.markSmallType,
   ),
 
-  /// 36 across, corners 11, its glyph 18 and its letters 13.
+  /// For a row: 36 wide.
   regular(
     FrostedChromeMetrics.mark,
     FrostedChromeMetrics.markRadius,
@@ -44,7 +43,7 @@ enum FrostedMarkSize {
     FrostedChromeMetrics.markType,
   ),
 
-  /// 56 across, corners 17, its glyph 24 and its letters 20.
+  /// For the top of a page: 56 wide.
   large(
     FrostedChromeMetrics.markLarge,
     FrostedChromeMetrics.markLargeRadius,
@@ -54,22 +53,20 @@ enum FrostedMarkSize {
 
   const FrostedMarkSize(this.side, this.radius, this.glyph, this.type);
 
-  /// How wide the mark is.
+  /// The width.
   final double side;
 
-  /// Its corner.
+  /// The corner radius.
   final double radius;
 
-  /// Its glyph's size.
+  /// The size of the icon.
   final double glyph;
 
-  /// Its letters' size.
+  /// The size of the letters.
   final double type;
 }
 
-/// The tinted squircle a monogram or a token sits on: the hue's small
-/// solid with its hairline inside the edge, or the tint with no edge when
-/// there is no hue.
+/// The square with round corners behind letters or an icon: pale in the hue with a thin border, or grey without a hue.
 class _Squircle extends StatelessWidget {
   const _Squircle({
     required this.size,
@@ -104,21 +101,16 @@ class _Squircle extends StatelessWidget {
   }
 }
 
-/// A name's initials on a tinted square, to lead a row or a record (as
-/// Material's `CircleAvatar` with letters).
+/// The first letters of a [name] on a small square in a pale [hue], at the start of a row or a page.
 ///
-/// The first letters of [name] stand on the [hue]'s tint in its text colour, or on
-/// plain glass in the quiet text colour when [hue] is null. It is 36 across in a row
-/// ([FrostedMarkSize.regular]), 32 small and 56 large, and grows with the
-/// reader's text size. Beside the text that name it (a row's title) it is
-/// decoration, which a screen reader passes by; give it a [label] when it
-/// stands alone.
+/// It grows with the text size. A screen reader reads it only with a [label], which it needs when the name isn't beside
+/// it.
 ///
 /// ```dart
 /// FrostedMonogram('Blue Fern Café', hue: context.frostedTheme.hues.coral)
 /// ```
 class FrostedMonogram extends StatelessWidget {
-  /// Creates a [FrostedMonogram].
+  /// The first letters of [name].
   const FrostedMonogram(
     this.name, {
     this.hue,
@@ -128,21 +120,19 @@ class FrostedMonogram extends StatelessWidget {
     super.key,
   });
 
-  /// Whose monogram it is: the merchant's or the payer's name.
+  /// The name.
   final String name;
 
-  /// The hue it is set in; null is the quiet mark on the tint.
+  /// The colour; null is grey.
   final FrostedHue? hue;
 
-  /// How large it stands.
+  /// Its size.
   final FrostedMarkSize size;
 
-  /// What a screen reader says; null leaves it out as decoration.
+  /// What a screen reader reads; null for nothing.
   final String? label;
 
-  /// This part's style, over the theme's `components.mark`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.mark], for its surface, its size, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -206,18 +196,14 @@ class FrostedMonogram extends StatelessWidget {
   }
 }
 
-/// A glyph on a tinted squircle (icon-tile): an account's, a goal's or a
-/// category's mark in its [hue] (the glass of its small solid, its hairline,
-/// the Lucide glyph in its text colour), 36 in a row, 32 on a browse card, 56 on a
-/// record. [quiet] is the plain token: the tint, the tertiary text colour, no hairline,
-/// its glyph 16. Read aloud as [label]; without one it is decoration beside the
-/// words that name it.
+/// An icon on a small square in a pale [hue], as for an account or a category. With [quiet] it is grey. A screen reader
+/// reads it only with a [label].
 ///
 /// ```dart
 /// FrostedIconMark(Icon(FrostedGlyphs.wallet), hue: context.frostedTheme.hues.cyan, label: 'Everyday')
 /// ```
 class FrostedIconMark extends StatelessWidget {
-  /// Creates a [FrostedIconMark].
+  /// A mark with an [icon].
   const FrostedIconMark(
     this.icon, {
     this.hue,
@@ -228,24 +214,22 @@ class FrostedIconMark extends StatelessWidget {
     super.key,
   });
 
-  /// The glyph, from the Lucide set.
+  /// The icon.
   final Widget icon;
 
-  /// The hue it is set in; null is the mark on the tint.
+  /// The colour; null is grey.
   final FrostedHue? hue;
 
-  /// How large it stands.
+  /// Its size.
   final FrostedMarkSize size;
 
-  /// The plain token: the tint, the tertiary text colour, no hairline.
+  /// Whether it is grey, without a border.
   final bool quiet;
 
-  /// What a screen reader says; null leaves it out as decoration.
+  /// What a screen reader reads; null for nothing.
   final String? label;
 
-  /// This part's style, over the theme's `components.mark`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.mark], for its surface, its size, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -301,10 +285,8 @@ class FrostedIconMark extends StatelessWidget {
   }
 }
 
-/// A date as a block (date-block): the month over the day on a 40 by 44 round
-/// of the tint, as a bill's row leads. [soon] with its [hue] is a bill due
-/// within days: the hue's small solid, its hairline, its text colour for both lines
-/// (the month at 0.75). Read aloud as the date.
+/// A date on a small block, with the month above the day, as for a bill. With [soon] it has the colour of [hue]. A
+/// screen reader reads the date.
 ///
 /// ```dart
 /// FrostedDateBlock(DateTime(2026, 11, 1))
@@ -314,7 +296,7 @@ class FrostedIconMark extends StatelessWidget {
 /// FrostedDateBlock(DateTime(2026, 11, 1), soon: true, hue: context.frostedTheme.hues.periwinkle)
 /// ```
 class FrostedDateBlock extends StatelessWidget {
-  /// Creates a [FrostedDateBlock].
+  /// A block with a [date].
   const FrostedDateBlock(
     this.date, {
     this.soon = false,
@@ -323,18 +305,16 @@ class FrostedDateBlock extends StatelessWidget {
     super.key,
   });
 
-  /// The day it shows.
+  /// The date.
   final DateTime date;
 
-  /// Whether the date is close: the block takes its hue.
+  /// Whether the date is near, which gives the block its [hue].
   final bool soon;
 
-  /// The hue of what is due; read only when [soon].
+  /// The colour, used only with [soon].
   final FrostedHue? hue;
 
-  /// This part's style, over the theme's `components.mark`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.mark], for its surface, its size, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -414,25 +394,17 @@ class FrostedDateBlock extends StatelessWidget {
   }
 }
 
-/// What a [FrostedTag] stands on.
+/// The surfaces of a [FrostedTag].
 enum FrostedTagVariant {
-  /// The tint (or its tone's tint) on the page.
+  /// A pale colour: grey, or that of the tone.
   wash,
 
-  /// The card's pill: glass with a light ring inside its hairline
-  /// (the theme's sheens: white glass on light mode's pearl, a dark glass on
-  /// dark mode's smoked one).
+  /// Glass, for a bank card.
   glass,
 }
 
-/// A small statement (tag): a 24 pill of words in the text surface, 10 in,
-/// with an optional glyph before them; the tint in the secondary text colour by
-/// default, or its [tone]'s tint and text colour (money in's green, over budget's
-/// red, the warning's amber, a frozen card's cold). [figure] sets figures
-/// after the text at 14 in the display style ("13 results"), [lead]
-/// figures before them ("+$73.42 interest in October", or with [figure]
-/// round a dot: "$1,259.82 · 0.53%"), 4 apart.
-/// It states; it does not act. Read aloud as its text.
+/// A small label for a status, with perhaps an [icon], in the colour of its [tone]. It can have a number before the
+/// label ([lead]) or after it ([figure]). It can't be pressed.
 ///
 /// ```dart
 /// FrostedTag(Text('On track'), icon: Icon(FrostedGlyphs.check), tone: FrostedTone.success)
@@ -446,7 +418,7 @@ enum FrostedTagVariant {
 /// FrostedTag(Text('Credit'), variant: FrostedTagVariant.glass)
 /// ```
 class FrostedTag extends StatelessWidget {
-  /// Creates a [FrostedTag].
+  /// A tag with a [label].
   const FrostedTag(
     this.label, {
     this.icon,
@@ -458,29 +430,27 @@ class FrostedTag extends StatelessWidget {
     super.key,
   });
 
-  /// The tag's words.
+  /// The label.
   final Widget label;
 
-  /// A glyph before the text; null for none.
+  /// The icon before the label; null for none.
   final Widget? icon;
 
-  /// Its tone (info, success, warning, danger).
+  /// What it means, which gives the colour.
   final FrostedTone tone;
 
   /// Its surface.
   final FrostedTagVariant variant;
 
-  /// Figures after the text, in the display style at 14.
+  /// The number after the label.
   final String? figure;
 
-  /// Figures before the text, in the display style at 14.
+  /// The number before the label.
   final String? lead;
 
-  /// This part's style, over the theme's `components.tag`: its own surface's fill,
-  /// edge or side, outline, shadows, depth and space ([FrostedStyled.isSurface]), its
-  /// size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.tag], for its surface, its size, its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -583,15 +553,13 @@ class FrostedTag extends StatelessWidget {
   }
 }
 
-/// A swatch of a hue: an 8 round of its two stops at 135 degrees, before a
-/// legend's name; [part] is the quiet share of a split: the hue's small solid
-/// in its hairline. Decoration.
+/// A small round swatch of a [hue], as in a legend. With [part] it is pale. A screen reader doesn't read it.
 ///
 /// ```dart
 /// FrostedSwatch(context.frostedTheme.hues.orchid)
 /// ```
 class FrostedSwatch extends StatelessWidget {
-  /// Creates a [FrostedSwatch].
+  /// A swatch of a [hue].
   const FrostedSwatch(
     this.hue, {
     this.size = FrostedChromeMetrics.swatch,
@@ -600,17 +568,16 @@ class FrostedSwatch extends StatelessWidget {
     super.key,
   });
 
-  /// The swatch's hue.
+  /// The colour.
   final FrostedHue hue;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// The quiet share: the small solid in its hairline instead of the stops.
+  /// Whether it is pale, with a thin border.
   final bool part;
 
-  /// This part's style, over the theme's `components.mark`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.mark], for the surface round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -648,19 +615,16 @@ class FrostedSwatch extends StatelessWidget {
   }
 }
 
-/// A completion check: a 24 round opening in the glass, ringed by the
-/// theme's control edge, with a tick printed in the text colour once it
-/// is done (a dash when [value] is null, the mixed state of a check over
-/// several) and a little more frost in the opening. With [onChanged] a
-/// press, Enter or Space flips it; without, it is a mark that only reports.
-/// [semanticLabel] is what a screen reader calls it; [error] prints the mark in the
-/// over text colour (a "!" in an empty check) and says so, the ring kept neutral.
+/// A round checkbox. With null as [value] it has a dash, for partly checked.
+///
+/// A press, Enter or Space changes it; with null as [onChanged] it is disabled. With [error] its mark is red. A screen
+/// reader reads [semanticLabel].
 ///
 /// ```dart
 /// FrostedCheckbox(value: kept, semanticLabel: 'Walk 5,000 steps', onChanged: (v) => setState(() => kept = v!))
 /// ```
 class FrostedCheckbox extends StatelessWidget {
-  /// Creates a [FrostedCheckbox].
+  /// A checkbox with a [value].
   const FrostedCheckbox({
     required this.value,
     required this.semanticLabel,
@@ -673,14 +637,11 @@ class FrostedCheckbox extends StatelessWidget {
     super.key,
   }) : assert(tristate || value != null, 'Only a tristate check is mixed.');
 
-  /// Whether the thing is done; null is the mixed state, for a check that
-  /// stands over several.
+  /// Whether it is checked; null for partly, as for a checkbox that selects several others.
   final bool? value;
 
-  /// What a press does with the new state; null disables the check (drawn
-  /// off and announced disabled), as Flutter's `Checkbox`.
-  /// It reports true from the mixed state, and with [tristate] it goes
-  /// round false, true, null.
+  /// Called with the next value; null disables it. After partly checked comes checked, and with [tristate] the order is
+  /// false, true, null.
   final ValueChanged<bool?>? onChanged;
 
   /// {@macro frosted.focusNode}
@@ -689,24 +650,19 @@ class FrostedCheckbox extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// What the thing is, for a screen reader.
+  /// Its name for a screen reader.
   final String semanticLabel;
 
-  /// Whether what it stands for is wrong as it is (a term not agreed to):
-  /// its mark is printed in the over text colour, and a screen reader hears it.
+  /// Whether it has an error, which makes the mark red and is read by a screen reader.
   final bool error;
 
-  /// Whether a press may leave it mixed, as `Checkbox(tristate:)` does.
+  /// Whether a press also goes to partly checked.
   final bool tristate;
 
-  /// This check's own style, over `FrostedThemeData.components.checkbox`:
-  /// its fill (in place of the ink act; selected while done), the tick's
-  /// colour and size (foreground, icon size), the ring's colour or whole
-  /// side at rest, its shape, each per state, the bead's size (fixedSize,
-  /// else the look's 24 square within minimumSize and maximumSize; the tick
-  /// grows with it) and the "!" of a wrong empty one (textStyle). Its tap
-  /// target stays at least 40 square however small the bead. `padding`
-  /// doesn't apply: the bead holds only its mark, centred.
+  /// Its style, over [FrostedComponentThemes.checkbox], also in the state `selected`.
+  ///
+  /// `foregroundColor` and `iconSize` are those of the check mark, `fixedSize` is the size of the box, and `textStyle`
+  /// that of the "!" of an error. The tap target stays at least 40.
   ///
   /// ```dart
   /// FrostedCheckbox(
@@ -723,7 +679,7 @@ class FrostedCheckbox extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Doesn't use `iconColor`.
+  /// Doesn't use `iconColor` and `padding`.
   final FrostedStyle? style;
 
   bool? get _next => switch (value) {
@@ -732,9 +688,7 @@ class FrostedCheckbox extends StatelessWidget {
     null => tristate ? false : true,
   };
 
-  /// The opening's frost: a little more when checked, none under a finger
-  /// on a checked one, the strong hairline's text colour under a finger on an empty
-  /// one.
+  /// The colour over the glass: a little when it is checked, more while an empty one is pressed.
   static Color? _frost(
     FrostedThemeData t, {
     required bool on,
@@ -961,7 +915,7 @@ class FrostedCheckbox extends StatelessWidget {
   }
 }
 
-/// [hue] (an app's) as a mark straight on the page wears it: the page's
-/// appearance's over a backdrop that takes another text colour (FrostedPageForeground).
+/// The [hue] of your app for something directly on the page, in the version that can be read on the backdrop
+/// ([FrostedPageForeground]).
 FrostedHue? _pageHue(BuildContext context, FrostedHue? hue) =>
     hue == null ? null : FrostedPageForegroundScope.hueOf(context, hue);

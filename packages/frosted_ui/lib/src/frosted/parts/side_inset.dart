@@ -1,24 +1,22 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// How far the desktop sidebar stands over the left of the pages under it:
-/// a page lays its content out to the right of [inset] and its sky on under
-/// the sidebar's glass. The shell publishes it on
-/// the desktop; elsewhere it is none. Plumbing of the shell and the screen;
-/// pages never place one.
+/// How much of a page is below the glass of the sidebar on a desktop. The
+/// content of the page begins after [inset], but its background goes on below
+/// the sidebar. For Frosted's own components.
 class FrostedSideInset extends InheritedWidget {
-  /// Creates a [FrostedSideInset].
+  /// Tells the pages in its child the [inset].
   const FrostedSideInset({
     required this.inset,
     required super.child,
     super.key,
   });
 
-  /// The space at each side.
+  /// The width of the sidebar.
   final double inset;
 
-  /// The sidebar's reach over [context]'s page: 0 off the desktop, in a
-  /// sheet, or outside a shell.
+  /// The width of the sidebar over the page at [context]; 0 without one, as on
+  /// a phone or in a sheet.
   static double of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedSideInset>()?.inset ??
       0;

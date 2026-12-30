@@ -1,25 +1,21 @@
-/// One choice of a set, for the pressables a choice control lays out.
+/// Marks controls of which only one can be selected.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Marks the pressables under it that carry a choice (a
-/// `FrostedPressable.selected` that is not null) as one choice of a mutually
-/// exclusive set, as ui_core's `RawSegmentedButton` announces a segment of a
-/// one-choice set: a radio, checked or not, in a mutually exclusive group,
-/// not a button that is selected. They are one stop of Tab, at the chosen one,
-/// and the arrows go from one to the next and choose it. The segmented pill,
-/// the filter chips, a run of choice chips and the icon picker stand their
-/// choices under it. Plumbing of the components.
+/// Marks the controls in [child] as a group in which only one can be selected,
+/// as segments or filter chips. A screen reader reads them as radio buttons.
+/// They are one Tab stop, and the arrow keys select the next one. For Frosted's
+/// own components.
 class FrostedOneChoice extends StatelessWidget {
-  /// Marks the choices in [child] as one of a set.
+  /// Marks the controls in [child] as one group.
   const FrostedOneChoice({super.key, required this.child});
 
-  /// What holds the choices.
+  /// The controls.
   final Widget child;
 
-  /// Whether [context] stands under a [FrostedOneChoice].
+  /// Whether [context] is in such a group.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_OneChoiceScope>() != null;
 

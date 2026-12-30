@@ -4,15 +4,11 @@ import 'package:flutter/widgets.dart';
 import '../chrome_metrics.dart';
 import '../theme.dart';
 
-/// Lays out [count] cells through [builder], each under the key it is
-/// handed, and stands [pill] under the [selected] one, inset by [inset]:
-/// when the choice changes the pill slides to it (at once under Reduce
-/// Motion). Null [selected] stands no pill. The selection of the navigation
-/// bar and the segmented control, whose choices share one capsule; separate
-/// things (filter chips) each carry their own chosen surface instead. Plumbing
-/// of the components.
+/// The background of the selected item, which slides to another one when
+/// [selected] changes, or is there at once under Reduce Motion. It is for the
+/// navigation bar and the segmented control. For Frosted's own components.
 class FrostedSlidingPill extends StatefulWidget {
-  /// Creates a [FrostedSlidingPill].
+  /// Items from [builder], with [pill] behind the selected one.
   const FrostedSlidingPill({
     required this.count,
     required this.selected,
@@ -22,19 +18,19 @@ class FrostedSlidingPill extends StatefulWidget {
     super.key,
   });
 
-  /// How many cells [builder] lays out.
+  /// How many items there are.
   final int count;
 
-  /// The cell the pill stands under; null for none.
+  /// The index of the selected item; null for none.
   final int? selected;
 
-  /// What slides.
+  /// The background that slides.
   final Widget pill;
 
-  /// Lays out the cells, cell `i` keyed with `keys[i]`.
+  /// Builds the items. Give each the key with its index.
   final Widget Function(BuildContext context, List<Key> keys) builder;
 
-  /// How far inside its cell the pill stands.
+  /// The space between the edges of the item and the background.
   final EdgeInsets inset;
 
   @override
@@ -58,18 +54,18 @@ class FrostedSlidingPill extends StatefulWidget {
 class _FrostedSlidingPillState extends State<FrostedSlidingPill> {
   final _cells = <GlobalKey>[];
 
-  /// Where the pill stands, measured after the cells' layout.
+  /// Where the background is, measured after the layout.
   Rect? _at;
 
-  /// Whether the pill has stood anywhere yet: its first place is taken at
-  /// once, not slid to.
+  /// Whether the background has been anywhere. It doesn't slide to its first
+  /// place.
   bool _placed = false;
 
-  /// Whether a cell is chosen: with none the pill fades out where it last
-  /// stood, and fades in where it next stands, rather than popping.
+  /// Whether an item is selected. Without one the background fades out where it
+  /// was.
   bool _on = false;
 
-  /// Whether the pill has shown yet: its first showing is at once.
+  /// Whether the background has been shown. The first time it doesn't fade in.
   bool _shown = false;
 
   @override

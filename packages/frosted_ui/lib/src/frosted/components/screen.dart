@@ -20,53 +20,22 @@ import 'icon-button/round_button.dart' show FrostedIconButtonSize;
 import 'sheet.dart';
 import 'top_bar.dart';
 
-/// Root of every page: the theme's backdrop, still behind the page as it
-/// scrolls (the glass over it shows it passing), then the page in a column
-/// at the gutter: its top bar and, 10 under it on a phone and 16 on a
-/// desktop, the [body]. On a phone the bar is pinned over the page on its
-/// frost: the page runs up under the status bar and the light with it, and
-/// scrolls under the bar; on a desktop the bar stands in the page and
-/// scrolls away with it.
+/// A page: a [topBar], the [body], and perhaps a [footer], over the theme's
+/// backdrop, which stays in place while the page scrolls.
 ///
-/// Top contract. A [FrostedAppBar] in [topBar] takes the register its route
-/// earns: a tab's title on a root (Home's greeting through
-/// `FrostedAppBar.greeting`), the way back and the title on a pushed page,
-/// the sheet's head on a sheet. Leave [topBar] unset and the route's own bar
-/// is derived: the way back on a pushed page, the close on a sheet, nothing
-/// on a root, so a page authors a bar only to add a title or controls,
-/// never to draw its own back or close. `topBar: FrostedAppBar.none` is the
-/// explicit opt-out.
+/// Without a [topBar] the page gets the bar that its route needs: a back
+/// button, a close button on a sheet, or none on a first page.
+/// `FrostedAppBar.none` leaves it out.
 ///
-/// The column. On a phone the page stands 16 in from either edge and keeps
-/// 20 under its last tile; at desktop width the gutter is 32 with 40 under
-/// the last tile, and the page stands right of the sidebar while its light
-/// runs on under the sidebar's glass. [maxWidth] holds the column to a
-/// measure: the bar's title and actions, the body and the footer's acts all
-/// keep to it, so an act never stands a window's width from what it acts on.
-/// The column stands in the middle of the window, or, beside a sidebar, next to
-/// it, so that titles keep their place from page to page.
-///
-/// Bottom contract. The body keeps clear of what stands over the bottom
-/// edge: the safe-area inset, or a tab bar laid over a root page.
-/// [FrostedAppShell] lays its pages out above its tab bar, so they keep
-/// clear of the inset alone. In scroll mode the space is scroll padding; with
-/// `scroll: false` it is published as MediaQuery bottom padding for the
-/// page's own scrollable. A [footer] on a page that owns the window's foot
-/// (a phone's pushed page, a sheet, a shell-free page) stands on a band of
-/// the bar's glass along it; where the page doesn't, it floats on a slab of
-/// the tab bar's glass: 8 over [FrostedAppShell]'s tab bar on a root page,
-/// and at desktop width the column's width, 12 over the window's foot. While a
-/// phone's keyboard is up the page and its footer stand over it.
-///
-/// On a sheet's card the page is the sheet: no light, the card's space, the
-/// grabber on a phone, its bar as the head, the body 12 under it and the
-/// footer 12 under that.
+/// On a phone the content scrolls below the bar, and on a desktop the bar
+/// scrolls along. The body keeps clear of the bar at the bottom, the safe area
+/// and an on-screen keyboard. In a sheet the page is the content of the sheet.
 ///
 /// ```dart
 /// FrostedScaffold(topBar: const FrostedAppBar(title: Text('Spending'), caption: Text('October 2026')), body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: tiles))
 /// ```
 class FrostedScaffold extends StatefulWidget {
-  /// Creates a [FrostedScaffold].
+  /// A page with a [body].
   const FrostedScaffold({
     this.style,
     super.key,
@@ -79,40 +48,39 @@ class FrostedScaffold extends StatefulWidget {
     this.maxWidth,
   });
 
-  /// The page's content.
+  /// The content.
   final Widget body;
 
-  /// Usually a [FrostedAppBar]; unset derives the route's own (see above).
+  /// The bar at the top, usually a [FrostedAppBar]; null uses the one that the
+  /// route needs.
   final Widget? topBar;
 
-  /// Pinned above the bottom edge: a page's one act. Stands on the footer's
-  /// band of the bar's glass, the safe-area inset in it, with the page
-  /// passing under it; over the app shell's tab bar and at desktop width on
-  /// a slab of the tab bar's glass, the column's width (see above). One
-  /// [FrostedButton] is as wide as the page on a phone; from 600 wide it is as
-  /// wide as its words, at the column's end, where a [FrostedButtonRow]'s acts
-  /// stand too.
+  /// What stays at the bottom, usually the main button of the page.
+  ///
+  /// On a phone it is on a bar of glass, and the page scrolls below it. Over
+  /// the bar at the bottom, and on a desktop, it is on a floating panel. A
+  /// single [FrostedButton] is as wide as the page on a phone, and from 600 on
+  /// as wide as its label.
   final Widget? footer;
 
-  /// Wrap the page in a scroll view.
+  /// Whether the page scrolls.
   final bool scroll;
 
-  /// Override the page's space round its content (scroll mode only).
+  /// The padding of the content, when the page scrolls; null uses the default.
   final EdgeInsetsGeometry? padding;
 
-  /// Whether the theme's backdrop ([FrostedThemeData.backdrop]) stands
-  /// still behind the page for its glass to show; false leaves the plain
+  /// Whether the theme's backdrop is behind the page; false uses its plain
   /// background.
   final bool lights;
 
-  /// The widest the page's column grows, its padding included: the bar, the
-  /// body and the footer hold to it, the rest of a wide window left to the
-  /// backdrop. It stands in the middle of the page's box, or next to
-  /// [FrostedAppShell]'s sidebar where there is one. Null spans the page's box
-  /// (a form reads well at 720).
+  /// The greatest width of the content, with its padding, also for the bar and
+  /// the footer; null uses the whole width.
+  ///
+  /// The content is in the middle of the window, or next to the sidebar of a
+  /// [FrostedAppShell]. A form is easy to read at 720.
   final double? maxWidth;
 
-  /// The band the [footer] stands in, round its content.
+  /// The padding of the bar for the [footer].
   static const EdgeInsets footerInsets = EdgeInsets.fromLTRB(
     FrostedChromeMetrics.gutter,
     FrostedChromeMetrics.actionBarTop,
@@ -120,8 +88,8 @@ class FrostedScaffold extends StatefulWidget {
     FrostedChromeMetrics.tabBarBottom,
   );
 
-  /// This part's style, over the theme's `components.scaffold`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.scaffold], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -148,27 +116,27 @@ class FrostedScaffold extends StatefulWidget {
 }
 
 class _FrostedScaffoldState extends State<FrostedScaffold> {
-  /// The measured height of the pinned bar (the status bar's inset
-  /// included); null until laid out.
+  /// The height of the bar with the status bar, or null before the first
+  /// layout.
   double? _bar;
 
-  /// The bar keeps its state, a switch in it its glide, where the page begins
-  /// to scroll or stops, or gets a footer.
+  /// Keeps the state of the bar when the page starts or stops to scroll or gets
+  /// a footer.
   final _barKey = GlobalKey();
 
   void _measuredBar(double height) {
     if (height != _bar) setState(() => _bar = height);
   }
 
-  /// The footer's band as laid out: the page's reserve under it.
+  /// The height of the footer, for which the page keeps space.
   double? _foot;
 
   void _measuredFoot(double height) {
     if (height != _foot) setState(() => _foot = height);
   }
 
-  /// The bar this screen mounts: the authored one, the route's derived one
-  /// when [FrostedScaffold.topBar] is unset, nothing under [FrostedAppBar.none].
+  /// The bar of this page: its own, that of the route when
+  /// [FrostedScaffold.topBar] is null, or none with [FrostedAppBar.none].
   Widget? _resolveBar(BuildContext context) {
     final authored = widget.topBar;
     if (authored != null) {
@@ -207,7 +175,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
     );
   }
 
-  /// The page, [past] left empty on either side of its column.
+  /// The page, with the space [past] on both sides.
   Widget _page(BuildContext context, EdgeInsetsDirectional past) {
     final t = context.frostedTheme;
     final mq = MediaQuery.of(context);
@@ -532,9 +500,9 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
     );
   }
 
-  /// The page as a sheet: the card's space, the grabber on a phone, the bar
-  /// as the head, the body 12 under it, the footer 12 under that, scrolling
-  /// as one once it outgrows the card.
+  /// The page as the content of a sheet: the handle on a phone, the bar as its
+  /// header, the body and the footer. It scrolls when it is higher than the
+  /// sheet.
   Widget _onCard(BuildContext context, Widget? bar) {
     final wide = FrostedBreakpoints.isWide(context);
     final room = FrostedSheetShell.padding(context);
@@ -572,8 +540,8 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
   }
 }
 
-/// The page's scrolled content. What asks to be seen in it (the line typed on)
-/// comes clear of the bar and the footer the page passes under.
+/// The content that scrolls. What has to be visible, such as the line that is
+/// typed, is moved clear of the bar and the footer.
 class _InSight extends SingleChildRenderObjectWidget {
   const _InSight({
     required this.view,
@@ -582,7 +550,7 @@ class _InSight extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  /// The height the page is seen in, and what covers its head and its foot.
+  /// The height of the page, and how much of it the bar and the footer cover.
   final double view, over, under;
 
   @override
@@ -621,9 +589,8 @@ class _RenderInSight extends RenderProxyBox implements RawPaintsNothing {
   }
 }
 
-/// The glass a phone's bar is pinned on: the status bar's space over the bar,
-/// both on the bar's glass, edged at its foot by a hairline. The page passes
-/// under it, blurred; nothing fades it out. Plumbing of the screen.
+/// The glass behind the bar of a phone and behind the status bar, with a line
+/// at the bottom. The page scrolls below it.
 class _FrostBar extends StatelessWidget {
   const _FrostBar({required this.top, required this.child});
 

@@ -14,40 +14,32 @@ import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../parts/styled.dart';
 
-/// Where one day of a [FrostedWeekStrip] stands: [complete] done and lit,
-/// [missed] gone by undone, [current] the day under way and not yet done,
-/// [upcoming] still to come.
+/// The states of a day in a [FrostedWeekStrip].
 enum FrostedDayStatus {
-  /// Done, and lit.
+  /// Done.
   complete,
 
-  /// Gone by undone.
+  /// Over, and not done.
   missed,
 
-  /// Under way and not yet done.
+  /// Today, and not done yet.
   current,
 
   /// Still to come.
   upcoming,
 }
 
-/// A week as seven days in a row: a bead 36 across with the weekday's
-/// letters under it, so the state never rests on colour alone. A kept day
-/// is a round of the hue's light wearing a check in the hue's deep text colour; a
-/// missed one prints its date on the tint in a hairline; today prints its
-/// date on white in the strip's ring of the hue; a day to come prints its
-/// date on the tint, faint. With [onChanged] the days that have happened are
-/// controls (kept ones toggled); the days to come never are, since a day
-/// that has not happened cannot be kept. [start] is the first day (a
-/// Monday, as a rule), [days] the seven states from it and [hue] the light
-/// the kept days wear. At large text sizes the dates and weekday labels grow
-/// together and the week can span multiple rows.
+/// The seven days of a week, each with what was done, as for a habit. A done
+/// day has a check mark, and the others their date.
+///
+/// With [onChanged] the days up to today can be pressed, but never those still
+/// to come. With large text the week takes several lines.
 ///
 /// ```dart
 /// FrostedWeekStrip(start: DateTime(2026, 10, 26), days: const [FrostedDayStatus.complete, FrostedDayStatus.complete, FrostedDayStatus.missed, FrostedDayStatus.current, FrostedDayStatus.upcoming, FrostedDayStatus.upcoming, FrostedDayStatus.upcoming], onChanged: toggle)
 /// ```
 class FrostedWeekStrip extends StatelessWidget {
-  /// Creates a [FrostedWeekStrip].
+  /// A week from [start].
   const FrostedWeekStrip({
     required this.start,
     required this.days,
@@ -57,22 +49,21 @@ class FrostedWeekStrip extends StatelessWidget {
     super.key,
   }) : assert(days.length == 7, 'A week is seven days.');
 
-  /// The first day of the strip.
+  /// The first day, usually a Monday.
   final DateTime start;
 
-  /// Where each of the seven days stands, from [start].
+  /// The states of the seven days.
   final List<FrostedDayStatus> days;
 
-  /// What a press on a day that has happened does with its date; null makes
-  /// the strip a report.
+  /// Called with the date of the pressed day; null only shows the week.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The light the kept days and today's ring wear; null takes the prism's.
+  /// The colour of the done days and of the ring round today; null uses the
+  /// default.
   final FrostedHue? hue;
 
-  /// This part's style, over the theme's `components.calendar`: a plate round
-  /// the part, its text and glyphs ([FrostedStyled]); the day beads keep their
-  /// own surfaces, which say each day's state.
+  /// Its style, over [FrostedComponentThemes.calendar], for the surface round
+  /// it, its text and its icons. The days keep their own surfaces.
   final FrostedStyle? style;
 
   @override
@@ -226,8 +217,7 @@ class FrostedWeekStrip extends StatelessWidget {
     );
   }
 
-  /// The day number on a bead, at the reader’s text size, in the reader's
-  /// digits.
+  /// The number of a day, in the digits of the reader's language.
   static Widget _date(DateTime date, TextStyle style) => Builder(
     builder: (context) => frostedCapCentred(
       Text(

@@ -18,13 +18,13 @@ A carousel shows a short series of items that people move through sideways.
 - `double height = 200`: The vertical space reserved for the component.
 - `double viewportFraction = 1`: Sets the share of the viewport used by one slide.
 - `bool loop = false`: Allows the sequence to wrap around.
-- `Duration? autoplay`: How often it turns by itself; null never.
+- `Duration? autoplay`: How long each slide shows before the next; null stays.
 - `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
 - `ValueChanged<int>? onPageChanged`: Receives the index of the new slide.
 - `String? semanticLabel`: The label exposed to a screen reader.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `bool stepsBesideDots = false`: Whether previous and next stand either side of the dots under the slides rather than over the slides' sides: for slides that are what is looked at (a picture in a viewer), which a key over them would cover.
+- `bool stepsBesideDots = false`: Whether the buttons for the slide before and the next are beside the dots, and not over the slides, as for pictures that they would cover.
 
 `FrostedCarouselView.builder(…)`: A carousel of `itemCount` slides from `itemBuilder`. Also takes `required int itemCount`, `required IndexedWidgetBuilder itemBuilder`. Without `children`.
 

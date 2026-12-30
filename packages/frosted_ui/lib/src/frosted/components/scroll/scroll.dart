@@ -18,20 +18,17 @@ import '../../parts/styled.dart';
 // Scroll area
 // ---------------------------------------------------------------------------
 
-/// A scrolling region with the look's own scrollbar (shadcn's ScrollArea,
-/// Material's Scrollbar): a slim rounded bar in the quiet text colour at the
-/// [child]'s edge that shows while it scrolls or a pointer is near and
-/// fades after, widening under the pointer to be dragged; a press on the
-/// track pages. The area is a Tab stop of its own when [focusable], ringed
-/// while the keyboard holds it, and the arrows, Page Up and Down, Home and
-/// End scroll it. [child] is a scroll view on [controller]. ui_core's
-/// [RawScrollArea] is the behaviour.
+/// A scroll view with Frosted's scrollbar, which shows while it scrolls or the
+/// pointer is near, and can be dragged.
+///
+/// With [focusable] it is a Tab stop, and the arrow keys, Page Up, Page Down,
+/// Home and End scroll it.
 ///
 /// ```dart
 /// FrostedScrollArea(controller: scroll, child: ListView(controller: scroll, children: rows))
 /// ```
 class FrostedScrollArea extends StatelessWidget {
-  /// [child]'s scrolling, with a scrollbar.
+  /// A scrollbar for [child].
   const FrostedScrollArea({
     required this.controller,
     required this.child,
@@ -51,26 +48,26 @@ class FrostedScrollArea extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// The controller [child] scrolls on.
+  /// The controller of the scroll view.
   final ScrollController controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// The direction in which it scrolls.
   final Axis axis;
 
-  /// Whether the bar stays shown (else it fades when idle).
+  /// Whether the scrollbar always shows.
   final bool alwaysShown;
 
-  /// Whether the area takes the keyboard's focus.
+  /// Whether it can have the keyboard focus.
   final bool focusable;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's `components.scrollArea`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.scrollArea], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -185,18 +182,15 @@ class FrostedScrollArea extends StatelessWidget {
 // Resizable
 // ---------------------------------------------------------------------------
 
-/// Two panes and the hairline between them, dragged to share the space
-/// (shadcn's Resizable): the hairline lights in the accent with its grip
-/// under the pointer or while dragged; the arrows move it from the
-/// keyboard and Return folds the first pane away and back. [minFirst] and
-/// [minSecond] keep each pane at least that wide (tall, with
-/// [Axis.vertical]). ui_core's [RawSplitView] is the behaviour.
+/// Two panels with a divider that can be dragged. The arrow keys move it, and
+/// Enter closes the first panel and opens it again. Both panels keep the size
+/// of [minFirst] and [minSecond].
 ///
 /// ```dart
 /// FrostedResizable(first: list, second: detail, initialFraction: .35, minFirst: 240)
 /// ```
 class FrostedResizable extends StatelessWidget {
-  /// [first] and [second] side by side, the divider at [initialFraction].
+  /// Two panels with a divider at [initialFraction].
   const FrostedResizable({
     required this.first,
     required this.second,
@@ -223,39 +217,38 @@ class FrostedResizable extends StatelessWidget {
          'A pane\'s least extent is not negative.',
        );
 
-  /// The node that holds the divider's keyboard focus; null keeps one of its
-  /// own.
+  /// The focus node of the divider; null uses its own.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first appears.
+  /// Whether the divider gets the focus when it first appears.
   final bool autofocus;
 
-  /// The pane before the divider.
+  /// The panel before the divider.
   final Widget first;
 
-  /// The pane after it.
+  /// The panel after the divider.
   final Widget second;
 
-  /// Side by side ([Axis.horizontal]) or one over the other.
+  /// Whether the panels are side by side or below each other.
   final Axis axis;
 
-  /// The first pane's share, when the page owns it.
+  /// The share of the first panel, when your app keeps it.
   final double? fraction;
 
-  /// The first pane's share to start with.
+  /// The share of the first panel at first.
   final double initialFraction;
 
-  /// Called with the first pane's share as it moves.
+  /// Called with the share of the first panel when it changes.
   final ValueChanged<double>? onChanged;
 
-  /// The first pane's least extent.
+  /// The smallest size of the first panel.
   final double minFirst;
 
-  /// The second pane's least extent.
+  /// The smallest size of the second panel.
   final double minSecond;
 
-  /// This part's style, over the theme's `components.scrollArea`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.scrollArea], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -349,15 +342,13 @@ class FrostedResizable extends StatelessWidget {
 // Carousel
 // ---------------------------------------------------------------------------
 
-/// Slides that turn one at a time (Material's CarouselView, shadcn's
-/// Carousel): each slide, and the frame whole slides turn in, clipped to
-/// the card's corners (a slide keeps them mid-swipe), the glass round
-/// steps back and on over its sides (none at an end unless it [loop]s),
-/// the page dots under it, and a play and pause button when it turns by
-/// itself every [autoplay] (stopping while the pointer or the keyboard is
-/// on it, and under Reduce Motion). A swipe, the arrows from the keyboard
-/// and a screen reader's own swipe all turn it. ui_core's [RawCarousel]
-/// is the behaviour.
+/// A carousel of slides with buttons for the one before and the next, and dots
+/// below.
+///
+/// With [autoplay] it moves on by itself and has a button to stop it. It stops
+/// while the pointer is over it or it has the focus, and under Reduce Motion.
+///
+/// A swipe, the arrow keys and a screen reader move it too.
 ///
 /// ```dart
 /// FrostedCarouselView(height: 200, children: [for (final p in photos) Image.asset(p)])
@@ -399,34 +390,32 @@ class FrostedCarouselView extends StatelessWidget {
     super.key,
   }) : children = null;
 
-  /// The slides, for the default constructor; null for [FrostedCarouselView.builder].
+  /// The slides; null in [FrostedCarouselView.builder].
   final List<Widget>? children;
 
-  /// How many slides.
+  /// How many slides there are.
   final int? itemCount;
 
-  /// Builds the slide at the index it is given.
+  /// Builds the slide at an index.
   final IndexedWidgetBuilder? itemBuilder;
 
-  /// The slides' height.
+  /// The height of the slides.
   final double height;
 
-  /// How much of the width a slide takes (under 1, the next peeks in).
+  /// How much of the width a slide has. With less than 1 a part of the next one
+  /// shows.
   final double viewportFraction;
 
-  /// Whether it turns past the last slide back to the first.
+  /// Whether the first slide follows the last.
   final bool loop;
 
-  /// How often it turns by itself; null never.
+  /// How long each slide shows before the next; null stays.
   final Duration? autoplay;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page. The caller disposes it, as a [PageController].
-  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
-  /// app's own.
+  /// Moves the carousel from outside, as a [PageController] a [PageView], for
+  /// buttons of your own ([RawCarouselController.nextPage],
+  /// [RawCarouselController.animateToPage]). It also says which slide shows
+  /// ([RawCarouselController.page]). Dispose of it yourself.
   ///
   /// ```dart
   /// FrostedCarouselView(
@@ -436,11 +425,11 @@ class FrostedCarouselView extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// Called with the slide turned to.
+  /// Called with the index of the new slide.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader calls it; null says
-  /// `RawWidgetsLocalizations.carouselLabel` ("Carousel" in English).
+  /// Its name for a screen reader; null uses
+  /// `RawWidgetsLocalizations.carouselLabel`, "Carousel".
   final String? semanticLabel;
 
   /// {@macro frosted.focusNode}
@@ -449,19 +438,16 @@ class FrostedCarouselView extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// Whether previous and next stand either side of the dots under the
-  /// slides rather than over the slides' sides: for slides that are what
-  /// is looked at (a picture in a viewer), which a key over them would
-  /// cover. There they stay at the ends, a key with no slide beyond it
-  /// faded, so the dots never move.
+  /// Whether the buttons for the slide before and the next are beside the dots,
+  /// and not over the slides, as for pictures that they would cover.
   ///
   /// ```dart
   /// FrostedCarouselView(stepsBesideDots: true, height: 360, children: [for (final p in photos) Image.asset(p)])
   /// ```
   final bool stepsBesideDots;
 
-  /// This part's style, over the theme's `components.carousel`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.carousel], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -677,18 +663,18 @@ class FrostedCarouselView extends StatelessWidget {
 // Reorderable list
 // ---------------------------------------------------------------------------
 
-/// Rows put in order by dragging (Material's ReorderableListView): each row
-/// on the glass with its grip at the end; while it moves it rises as the
-/// thicker slab glass in the menu's lift (nearer is thicker); a long press anywhere on a row drags it too. From the
-/// keyboard Alt with Up or Down moves the focused row, and a screen reader
-/// has Move up and Move down; each move is announced with the row's new
-/// place. ui_core's [RawReorderableList] is the behaviour.
+/// A list whose rows can be put in another order, by dragging the handle at the
+/// end of a row, or the row itself after a long press.
+///
+/// With the keyboard Alt and the up or down key move the row that has the
+/// focus. A screen reader has the actions Move up and Move down, and reads the
+/// new place.
 ///
 /// ```dart
 /// FrostedReorderableListView<String>(items: tasks, labelOf: (t) => t, onReorder: (from, to) => setState(() => tasks.insert(to, tasks.removeAt(from))), itemBuilder: (context, t) => Text(t))
 /// ```
 class FrostedReorderableListView<T extends Object> extends StatelessWidget {
-  /// A list of [items] in order.
+  /// A list of [items].
   const FrostedReorderableListView({
     required this.items,
     required this.onReorder,
@@ -702,33 +688,33 @@ class FrostedReorderableListView<T extends Object> extends StatelessWidget {
     super.key,
   });
 
-  /// The rows' items, in order.
+  /// The items.
   final List<T> items;
 
-  /// Called to move the item at `from` to `to` (already adjusted for the
-  /// removal).
+  /// Called to move an item from one index to another. The second index already
+  /// counts without the moved item.
   final void Function(int from, int to) onReorder;
 
-  /// Builds a row's content (the grip and the glass are the list's).
+  /// Builds the content of a row, without its handle.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// An item's name, as a screen reader says it moved.
+  /// The name of an item for a screen reader.
   final String Function(T item) labelOf;
 
-  /// An item's identity, when it is not the item itself.
+  /// What an item is recognised by; null uses the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Whether the list takes only the height of its rows.
+  /// Whether the list is only as high as its rows.
   final bool shrinkWrap;
 
-  /// The list's scroll controller.
+  /// The scroll controller.
   final ScrollController? controller;
 
   /// The space round the rows.
   final EdgeInsetsGeometry? padding;
 
-  /// This part's style, over the theme's `components.listSection`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.listSection], for the surface
+  /// round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -863,7 +849,7 @@ class FrostedReorderableListView<T extends Object> extends StatelessWidget {
   }
 }
 
-/// Marks the row being dragged (the reorder list's proxy).
+/// Marks the row that is dragged.
 class _Lifted extends InheritedWidget {
   const _Lifted({required super.child});
 
@@ -874,7 +860,7 @@ class _Lifted extends InheritedWidget {
   bool updateShouldNotify(_Lifted oldWidget) => false;
 }
 
-/// A row's surface whose glass is chosen by whether the row is lifted.
+/// The surface of a row, whose glass changes while it is dragged.
 class _LiftedFace extends StatelessWidget {
   const _LiftedFace({
     required this.material,
@@ -904,17 +890,16 @@ class _LiftedFace extends StatelessWidget {
 // Pull to refresh
 // ---------------------------------------------------------------------------
 
-/// A list refreshed by pulling it down past its top (Material's
-/// RefreshIndicator): a glass disc follows the pull, its ring filling
-/// as the pull nears the mark, turning while [onRefresh] runs; a screen
-/// reader has a Refresh action and hears "Refreshing" and then that it is
-/// done. ui_core's [RawRefreshIndicator] is the behaviour.
+/// A list that is loaded again when it is pulled down at its top. A ring fills
+/// with the pull and turns while [onRefresh] runs.
+///
+/// A screen reader has an action for it and reads when it begins and ends.
 ///
 /// ```dart
 /// FrostedRefreshIndicator(onRefresh: reload, child: ListView(children: rows))
 /// ```
 class FrostedRefreshIndicator extends StatelessWidget {
-  /// [child], refreshed by [onRefresh] when pulled.
+  /// A list that calls [onRefresh] when it is pulled down.
   const FrostedRefreshIndicator({
     required this.onRefresh,
     required this.child,
@@ -922,17 +907,16 @@ class FrostedRefreshIndicator extends StatelessWidget {
     super.key,
   });
 
-  /// Refreshes; the disc turns until it completes.
+  /// Loads the list again. The ring turns until it completes.
   final Future<void> Function() onRefresh;
 
   /// The scroll view.
   final Widget child;
 
-  /// This part's style, over the theme's `components.progress`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.progress], for its surface, its
+  /// size, its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override

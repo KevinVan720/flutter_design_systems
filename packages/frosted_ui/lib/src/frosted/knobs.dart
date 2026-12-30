@@ -6,31 +6,25 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// The widths every rim and rule is drawn at, in logical pixels: [hairline]
-/// for the rules inside a part (a list's dividers, a key's hairlines),
-/// [regular] for a part's glass edge, [heavy] for the focus light. Glass is
-/// edged by a line of light, never a heavy stroke.
+/// The widths of lines.
 abstract final class FrostedStrokes {
-  /// A rule inside a part: 1.
+  /// The line between rows, or inside a control: 1.
   static const double hairline = 1;
 
-  /// A part's glass edge: 1.
+  /// The line round a surface: 1.
   static const double regular = 1;
 
-  /// The focus light's band: 2.
+  /// The ring of the keyboard focus: 2.
   static const double heavy = 2;
 }
 
-/// How compact the controls stand, as Material's `VisualDensity`: each step
-/// of [vertical] takes 4 from a control's height (a key, a chip, a segment,
-/// a toggle) and from a row's (a list's, a setting's, a form's, a menu's
-/// option), and each step of [horizontal] 2 from its padding at either side,
-/// -4 (tightest) to 4 (roomiest) as Flutter's are, or any step past them. A field's well moves with
-/// the controls ([FrostedControlHeights]). As Flutter names them, [comfortable] is one step tighter than
-/// [standard] and [compact] two. `FrostedHost.density` sets it for both
-/// appearances. The touch target does not move: the base (40), whatever
-/// the density, so a compact surface stands in the same target with space
-/// around it.
+/// How close the controls are, like Material's `VisualDensity`. A step of
+/// [vertical] changes the height of controls and rows by 4, and a step of
+/// [horizontal] the padding at each side by 2.
+///
+/// [comfortable] is one step closer than [standard], and [compact] two. Tap
+/// targets for a finger keep their size. `FrostedHost.density` sets it for
+/// light and dark mode.
 ///
 /// ```dart
 /// final theme = FrostedThemeData.opal().copyWith(
@@ -39,28 +33,28 @@ abstract final class FrostedStrokes {
 /// ```
 @immutable
 class FrostedDensity with Diagnosticable {
-  /// Steps from the look's own: -4 to 4 are Flutter's, and a step past them
-  /// is taken as given (a height keeps 16, a padding 4 or less as it was).
+  /// A density in steps from [standard]. As in Flutter they usually go from -4
+  /// to 4.
   const FrostedDensity({this.horizontal = 0, this.vertical = 0});
 
-  /// The look's own.
+  /// The default: no steps.
   static const FrostedDensity standard = FrostedDensity();
 
-  /// One step in: 4 off a control's height.
+  /// One step closer: controls are 4 lower.
   static const FrostedDensity comfortable = FrostedDensity(
     horizontal: -1,
     vertical: -1,
   );
 
-  /// Two steps in: 8 off a control's height, 4 off each side's padding.
+  /// Two steps closer: controls are 8 lower and have 4 less padding at each
+  /// side.
   static const FrostedDensity compact = FrostedDensity(
     horizontal: -2,
     vertical: -2,
   );
 
-  /// The platform's own, as Flutter's `VisualDensity.adaptivePlatformDensity`:
-  /// [compact] on a desktop (macOS, Windows, Linux), [standard] on a phone or
-  /// a tablet.
+  /// [compact] on macOS, Windows and Linux, and [standard] elsewhere, as
+  /// Flutter's `VisualDensity.adaptivePlatformDensity`.
   static FrostedDensity get adaptivePlatformDensity =>
       switch (defaultTargetPlatform) {
         TargetPlatform.macOS ||
@@ -71,23 +65,23 @@ class FrostedDensity with Diagnosticable {
         TargetPlatform.fuchsia => standard,
       };
 
-  /// The horizontal step.
+  /// The steps for the padding at the sides.
   final double horizontal;
 
-  /// The vertical step.
+  /// The steps for the height.
   final double vertical;
 
-  /// What it adds to a control's height: 4 a step.
+  /// What is added to the height of a control.
   double get heightDelta => vertical * 4;
 
-  /// What it adds to a control's padding at either side: 2 a step.
+  /// What is added to the padding at each side.
   double get paddingDelta => horizontal * 2;
 
-  /// [height] at this density, at least [least].
+  /// This [height] at this density, but at least [least].
   double height(double height, {double least = 16}) =>
       math.max(least, height + heightDelta);
 
-  /// [padding] at this density, its sides at least [least].
+  /// This [padding] at this density, but at least [least] at the sides.
   EdgeInsets padding(EdgeInsets padding, {double least = 4}) {
     if (horizontal == 0 && vertical == 0) return padding;
     double h(double v) => math.max(math.min(least, v), v + paddingDelta);
@@ -100,7 +94,7 @@ class FrostedDensity with Diagnosticable {
     );
   }
 
-  /// This with either axis changed.
+  /// A copy with the given values.
   FrostedDensity copyWith({double? horizontal, double? vertical}) =>
       FrostedDensity(
         horizontal: horizontal ?? this.horizontal,
@@ -134,15 +128,11 @@ class FrostedDensity with Diagnosticable {
   }
 }
 
-/// The heights Frosted's controls stand at: one scale every control takes a
-/// step of, so a field, a select and a button in one row stand as tall as
-/// one another. [medium] is a control's own height (a button, an icon
-/// button, a text field, a select, a date or time field, a combobox, the
-/// segmented strip; a menu's or a select list's row, never under the touch
-/// target), [small] a small one's (a small button or icon button, a chip),
-/// [large] a large one's (a wide button, a large icon button). The density
-/// moves every step together, 4 a step ([atDensity]); the touch target
-/// round a control never moves. Every control keeps its capsule.
+/// The three heights of controls. Every control uses one of them, so a field, a
+/// select and a button in a row are equally high.
+///
+/// The density changes all three ([atDensity]). Tap targets for a finger keep
+/// their size.
 ///
 /// ```dart
 /// final theme = FrostedThemeData(
@@ -151,28 +141,28 @@ class FrostedDensity with Diagnosticable {
 /// ```
 @immutable
 class FrostedControlHeights with Diagnosticable {
-  /// The steps at standard density.
+  /// The heights at [FrostedDensity.standard].
   const FrostedControlHeights({
     this.small = 32,
     this.medium = 44,
     this.large = 48,
   });
 
-  /// The look's own: 32, 44 and 48 at standard density.
+  /// The default: 32, 44 and 48.
   static const FrostedControlHeights look = FrostedControlHeights();
 
-  /// A small control's height: a small button or icon button, a chip.
+  /// For a small button, a small icon button and a chip.
   final double small;
 
-  /// A control's height: a button, an icon button, a field, a select, a date
-  /// or time field, the segmented strip, a menu's row.
+  /// For a button, an icon button, a field, a select, a segmented control and
+  /// the row of a menu.
   final double medium;
 
-  /// A large control's height: a wide button, a large icon button.
+  /// For a wide button and a large icon button.
   final double large;
 
-  /// These steps at [density], each at least 16: compact, on a desktop, takes
-  /// 8 off each (24, 36 and 40 for the look's own).
+  /// The heights at this [density], each at least 16. On a desktop the default
+  /// ones are 24, 36 and 40.
   FrostedControlHeights atDensity(FrostedDensity density) =>
       density.vertical == 0
       ? this
@@ -182,7 +172,7 @@ class FrostedControlHeights with Diagnosticable {
           large: density.height(large),
         );
 
-  /// This scale with the named steps changed.
+  /// A copy with the given values.
   FrostedControlHeights copyWith({
     double? small,
     double? medium,

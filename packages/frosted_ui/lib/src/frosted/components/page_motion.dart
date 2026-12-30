@@ -5,13 +5,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// Frosted's push for every platform, as a `PageTransitionsTheme` takes it:
-/// a map of widgets-level builders, so it fits the theme of either Material.
+/// Frosted's page transition for every platform, for the `PageTransitionsTheme`
+/// of a `MaterialApp`, whose own pages then open as Frosted's do.
 ///
-/// A [FrostedPage] and a [FrostedPageRoute] take it themselves. A
-/// `MaterialApp` reads its theme from above Frosted, where Frosted cannot set
-/// it: put the map in that `ThemeData`, and its `MaterialPageRoute`s and
-/// router pages move as Frosted's do.
+/// A [FrostedPage] and a [FrostedPageRoute] have it already.
 ///
 /// ```dart
 /// MaterialApp(
@@ -26,9 +23,7 @@ import '../theme.dart';
 /// )
 /// ```
 ///
-/// On iOS the motion stands inside ui_core's
-/// [SwipeBackPageTransitionsBuilder], so a drag from the leading edge
-/// still takes a page back, as on every iOS screen.
+/// On iOS a page can still be dragged back from the edge.
 const Map<TargetPlatform, PageTransitionsBuilder> frostedPageTransitions =
     <TargetPlatform, PageTransitionsBuilder>{
       TargetPlatform.android: FrostedPageMotion(),
@@ -40,30 +35,23 @@ const Map<TargetPlatform, PageTransitionsBuilder> frostedPageTransitions =
       TargetPlatform.windows: FrostedPageMotion(),
     };
 
-/// Frosted's page motion: the builder [frostedPageTransitions] gives every
-/// platform.
+/// Frosted's page transition: a page fades in while it moves [travel] from the
+/// end to its place, and the page below stays still. A full-screen dialog comes
+/// from below. Going back is the reverse.
 ///
-/// A page pushed over another is a pane laid on it: it clears in from
-/// nothing as it settles [travel] toward the end (the way the text runs),
-/// over [duration], eased out; the page under it stands still and whole, so
-/// nothing flies and no blank field ever shows. A pop is the reverse, the
-/// pane lifting off the way it came. A full-screen dialog settles the same
-/// [travel] up from below. Under Reduce Motion it is a cut. It takes no
-/// drag of its own: on iOS [frostedPageTransitions] stands it inside ui_core's
-/// [SwipeBackPageTransitionsBuilder], whose drag from the leading edge
-/// pulls the page off under the finger, as the platform's own pages do.
+/// Under Reduce Motion pages change at once. On iOS [frostedPageTransitions]
+/// adds the drag back from the edge.
 class FrostedPageMotion extends PageTransitionsBuilder {
-  /// Frosted's page motion.
+  /// Frosted's page transition.
   const FrostedPageMotion();
 
-  /// How far a page travels as it comes and goes: a small settling, never
-  /// a flight across the window.
+  /// How far a page moves.
   static const double travel = 24;
 
-  /// How long a page takes to come.
+  /// How long a page takes to open.
   static const Duration duration = Duration(milliseconds: 300);
 
-  /// How long a page takes to go.
+  /// How long a page takes to close.
   static const Duration reverseDuration = Duration(milliseconds: 250);
 
   @override
@@ -88,9 +76,7 @@ class FrostedPageMotion extends PageTransitionsBuilder {
   }
 }
 
-/// The page settling in (or lifting off): its opacity and its offset from
-/// [animation], eased. (While iOS's edge drag holds the page, ui_core's
-/// swipe hands this a finished animation and moves the page itself.)
+/// Fades a page in or out and moves it, by [animation].
 class _PageSettle extends StatelessWidget {
   const _PageSettle({
     required this.animation,

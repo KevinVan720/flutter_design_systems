@@ -20,11 +20,11 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `FrostedButtonGroupItem(…)`
 
-- `required Widget label`: The act's words.
-- `Widget? icon`: Its glyph, before the text.
-- `VoidCallback? onPressed`: What a press does; null makes this act inert.
-- `bool? selected`: Whether it stands chosen; null for a plain act.
-- `bool showLabel = true`: Whether the text is printed (an icon-only act keeps them spoken).
+- `required Widget label`: Its label, also for a screen reader.
+- `Widget? icon`: The icon before the label.
+- `VoidCallback? onPressed`: Called when it is pressed; null disables it.
+- `bool? selected`: Whether it is selected; null for a button that can't be.
+- `bool showLabel = true`: Whether the label is shown.
 
 ## Format a note
 

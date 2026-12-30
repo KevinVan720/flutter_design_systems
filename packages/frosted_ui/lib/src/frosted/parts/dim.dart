@@ -4,20 +4,17 @@ import 'package:flutter/widgets.dart';
 import '../chrome_metrics.dart';
 import '../theme.dart';
 
-/// [child] at [opacity], easing to a new one over [FrostedMotion.fast] from
-/// wherever it stands when the change comes (a cut under Reduce Motion).
-/// Always in the tree, whatever the opacity, so the part under it keeps its
-/// state (a field keeps its focus). A press's fade, a disabled part's dim, a
-/// focus light coming and going. Plumbing of the components; pages never
-/// place one.
+/// Changes the opacity of its [child] smoothly, or at once under Reduce Motion.
+/// The child always stays in the tree, so that it keeps its state. For
+/// Frosted's own components.
 class FrostedFade extends StatelessWidget {
-  /// Creates a [FrostedFade].
+  /// Shows [child] with [opacity].
   const FrostedFade({required this.opacity, required this.child, super.key});
 
-  /// The opacity to stand at.
+  /// The opacity.
   final double opacity;
 
-  /// What is drawn.
+  /// What is shown.
   final Widget child;
 
   @override
@@ -38,25 +35,20 @@ class FrostedFade extends StatelessWidget {
   }
 }
 
-/// The one way Frosted draws what cannot be used: [child] at
-/// [FrostedChromeMetrics.disabledOpacity], once. A row that is off dims as
-/// one thing, its text and its control together, and a control inside it
-/// is then drawn at full strength, so nothing is dimmed twice (a switch in a
-/// settings row that is off reads as the row does). With [off] false it is
-/// [child] at full strength. Turning off or on eases (a [FrostedFade]), and
-/// the part stays in the tree either way. Plumbing of the components; pages
-/// never place one.
+/// Makes a disabled [child] pale. Inside another one it does nothing, so that a
+/// control in a disabled row isn't made pale twice. For Frosted's own
+/// components.
 class FrostedDim extends StatelessWidget {
-  /// Creates a [FrostedDim].
+  /// Makes [child] pale when it is [off].
   const FrostedDim({required this.child, this.off = true, super.key});
 
-  /// Whether [child] is drawn off.
+  /// Whether it is disabled.
   final bool off;
 
-  /// What is drawn.
+  /// What is shown.
   final Widget child;
 
-  /// Whether a part above [context] already draws it off.
+  /// Whether something above [context] is pale already.
   static bool inDimmed(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_Dimmed>()?.off ?? false;
 
@@ -79,20 +71,18 @@ class FrostedDim extends StatelessWidget {
 class _Dimmed extends InheritedWidget {
   const _Dimmed({required this.off, required super.child});
 
-  /// Whether what is under it is drawn off.
+  /// Whether its child is pale.
   final bool off;
 
   @override
   bool updateShouldNotify(_Dimmed oldWidget) => oldWidget.off != off;
 }
 
-/// Builds with [value], easing to a new one over [FrostedMotion.fast] from
-/// the value shown when the change comes (a cut under Reduce Motion), each
-/// frame through [lerp]: a word's style or a glyph's text colour following its
-/// part's state, as its surface does. Plumbing of the components; pages never
-/// place one.
+/// Builds with a [value] that changes smoothly, or at once under Reduce Motion,
+/// as the colour of a text when its control is pressed. For Frosted's own
+/// components.
 class FrostedEase<T extends Object> extends StatelessWidget {
-  /// Creates a [FrostedEase].
+  /// Changes smoothly to [value].
   const FrostedEase({
     required this.value,
     required this.lerp,
@@ -100,20 +90,20 @@ class FrostedEase<T extends Object> extends StatelessWidget {
     super.key,
   });
 
-  /// The value to arrive at.
+  /// The value to reach.
   final T value;
 
-  /// The value between two, at a fraction.
+  /// Mixes two values.
   final T Function(T a, T b, double t) lerp;
 
-  /// Draws with the value shown.
+  /// Builds with the value at the moment.
   final Widget Function(BuildContext context, T value) builder;
 
-  /// A word's style.
+  /// Mixes two text styles.
   static TextStyle textStyle(TextStyle a, TextStyle b, double t) =>
       TextStyle.lerp(a, b, t)!;
 
-  /// A glyph's text colour and a word's style together.
+  /// Mixes two colours with their text styles.
   static (Color, TextStyle) colorAndTextStyle(
     (Color, TextStyle) a,
     (Color, TextStyle) b,

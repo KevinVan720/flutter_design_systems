@@ -1,4 +1,4 @@
-/// A palette's swatch, for the choice that picks a palette.
+/// A small picture of a palette.
 library;
 
 import 'dart:math' as math;
@@ -8,18 +8,10 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// One of an app's palettes (a [RawNamedPalette]) as a settings choice draws it beside the palette's name: one disc split
-/// between the palette's colours, its act on top, as they show in light mode or in
-/// dark mode.
+/// A small picture of a palette, for a list of palettes to choose from: a disc divided between its colours, with a ring
+/// that can be seen on any background.
 ///
-/// It is ringed in the theme's quieter text colour ([FrostedColorScheme.textSecondary],
-/// the text colour of the text beside it), so it keeps its edge on every background it
-/// stands on (the canvas, a glass tile, a menu's pane), in light and dark mode,
-/// whatever its own colours: a pale canvas on a pale page, a dark act on a
-/// dark one. It takes the size of an icon where it stands (the ambient
-/// [IconTheme], else 24), so it goes where an icon or a radio's
-/// [FrostedRadio.suffix] goes. The name beside it says which palette it is:
-/// the swatch itself is left out of the semantics tree unless given a
+/// Use it as the [FrostedRadio.suffix] or where an icon would be. A screen reader doesn't read it, unless it has a
 /// [semanticLabel].
 ///
 /// ```dart
@@ -38,7 +30,7 @@ import 'theme.dart';
 /// )
 /// ```
 class FrostedPaletteSwatch extends StatelessWidget {
-  /// The swatch of [palette].
+  /// A picture of a [palette].
   const FrostedPaletteSwatch(
     this.palette, {
     this.size,
@@ -47,17 +39,16 @@ class FrostedPaletteSwatch extends StatelessWidget {
     super.key,
   });
 
-  /// The palette it draws.
+  /// The palette.
   final RawNamedPalette palette;
 
-  /// Its side; null takes the ambient [IconTheme]'s size, else 24.
+  /// The width and height; null uses the size of icons there, or 24.
   final double? size;
 
-  /// Which of the palette's colours it shows; null is the theme's brightness.
+  /// Whether it shows the colours for light or for dark mode; null uses the theme's.
   final Brightness? brightness;
 
-  /// What a screen reader hears; null leaves the swatch out of the semantics
-  /// tree, for the name beside it says which palette it is.
+  /// A label for a screen reader. Null hides the picture from it, because the label beside it names the palette.
   final String? semanticLabel;
 
   @override

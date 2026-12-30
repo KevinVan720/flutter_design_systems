@@ -5,10 +5,9 @@ import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 import '../format.dart';
 
-/// An amount in the parts a hung figure prints: `FrostedFormat.moneyParts` in
-/// the reader's digits, with their decimal sign ("." in English, "," in
-/// German). [whole] is rounded to whole dollars with `cents: false`. Plumbing
-/// of the amounts.
+/// The sign, the dollars, the decimal separator and the cents of an amount, in
+/// the digits of the reader's language. Without [cents] it is rounded to
+/// dollars. For Frosted's own components.
 ({String sign, String whole, String decimal, String cents}) frostedAmountParts(
   BuildContext context,
   num amount, {
@@ -29,8 +28,8 @@ import '../format.dart';
   );
 }
 
-/// An amount as a line of text prints it and a screen reader hears it:
-/// `FrostedFormat.money` in the reader's digits. Plumbing of the amounts.
+/// An amount as one text, in the digits of the reader's language. For Frosted's
+/// own components.
 String frostedAmountText(
   BuildContext context,
   num amount, {

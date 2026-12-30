@@ -1,8 +1,6 @@
-/// Frosted's glyphs: every icon its parts draw, named for what it says, in
-/// the one file that imports the icon set (Lucide). The barrel exports this
-/// and never the icon set, so an app's icons are its own choice. The marks
-/// that point along the reading direction (back, forward, a chevron, sign
-/// out) mirror in a right-to-left language.
+/// The icons that Frosted's components use, from Lucide. Your app can use any
+/// other icons. Those with a direction, such as an arrow back, are mirrored in
+/// a right-to-left language.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,25 +10,24 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'theme.dart';
 
-/// One role of the theme's glyphs ([FrostedThemeData.glyphs]), drawn at
-/// [size] in [color] as an [Icon] is: what Frosted's parts draw for a
-/// chevron, the close cross or a check, so a set an app gives the theme
-/// reaches every part. A role the theme's set lacks is Frosted's own.
+/// An icon that the theme has for a [role], such as an arrow or a check mark
+/// ([FrostedThemeData.glyphs]). Use it so that your widget follows an app's own
+/// icons. Without one in the theme it is Frosted's.
 ///
 /// ```dart
 /// FrostedGlyph(RawGlyph.close, size: 18)
 /// ```
 class FrostedGlyph extends StatelessWidget {
-  /// Creates a [FrostedGlyph].
+  /// The icon for a [role].
   const FrostedGlyph(this.role, {super.key, this.size, this.color});
 
-  /// The role drawn.
+  /// What the icon is for.
   final RawGlyph role;
 
-  /// Its size; null takes the [IconTheme]'s.
+  /// The size; null uses that of the [IconTheme].
   final double? size;
 
-  /// Its colour; null takes the [IconTheme]'s.
+  /// The colour; null uses that of the [IconTheme].
   final Color? color;
 
   @override
@@ -70,15 +67,14 @@ class FrostedGlyph extends StatelessWidget {
 const String _family = 'Lucide';
 const String _package = 'lucide_icons_flutter';
 
-/// Every glyph Frosted draws.
+/// The icons that Frosted uses, by their names.
 ///
 /// ```dart
 /// FrostedIconButton(Icon(FrostedGlyphs.back), semanticLabel: 'Back', onPressed: pop)
 /// ```
 abstract final class FrostedGlyphs {
-  /// The glyphs Frosted's parts draw by role ([RawGlyph]), from this set:
-  /// `FrostedThemeData.glyphs` by default. An app swaps a few with
-  /// `FrostedGlyphs.roles.merge(...)`, or gives a set of its own.
+  /// The icon for each [RawGlyph], the default of `FrostedThemeData.glyphs`.
+  /// Replace single ones with `FrostedGlyphs.roles.merge(...)`.
   static const RawGlyphs roles = RawGlyphs.icons({
     RawGlyph.back: chevronLeft,
     RawGlyph.forward: LucideIcons.arrowRight,
@@ -112,7 +108,7 @@ abstract final class FrostedGlyphs {
     RawGlyph.error: danger,
   });
 
-  /// Goes back a page; mirrors in a right-to-left language.
+  /// For going back a page. Mirrored in a right-to-left language.
   static const IconData back = IconData(
     0xE048,
     fontFamily: _family,
@@ -120,10 +116,11 @@ abstract final class FrostedGlyphs {
     matchTextDirection: true,
   );
 
-  /// Closes a raised surface.
+  /// For closing a sheet or a dialog.
   static const IconData close = LucideIcons.x;
 
-  /// Goes into a row or on a step; mirrors in a right-to-left language.
+  /// For the end of a row that opens a page. Mirrored in a right-to-left
+  /// language.
   static const IconData forward = IconData(
     0xE06F,
     fontFamily: _family,
@@ -131,61 +128,61 @@ abstract final class FrostedGlyphs {
     matchTextDirection: true,
   );
 
-  /// Opens more actions.
+  /// For more actions.
   static const IconData more = LucideIcons.ellipsis;
 
-  /// Opens outside the app.
+  /// For a link that leaves the app.
   static const IconData external = LucideIcons.externalLink;
 
-  /// Shows a hidden word (a password).
+  /// For showing a password.
   static const IconData show = LucideIcons.eye;
 
-  /// Hides it again.
+  /// For hiding a password.
   static const IconData hide = LucideIcons.eyeOff;
 
-  /// Searches.
+  /// For searching.
   static const IconData search = LucideIcons.search;
 
-  /// Clears a field.
+  /// For clearing a field.
   static const IconData clear = LucideIcons.circleX;
 
-  /// Marks a note.
+  /// For information.
   static const IconData info = LucideIcons.info;
 
-  /// Marks something done.
+  /// For success.
   static const IconData success = LucideIcons.circleCheck;
 
-  /// Marks a warning.
+  /// For a warning.
   static const IconData warning = LucideIcons.triangleAlert;
 
-  /// Marks an error.
+  /// For an error.
   static const IconData danger = LucideIcons.circleAlert;
 
-  /// A tick: chosen, done.
+  /// A check mark, for what is selected or done.
   static const IconData check = LucideIcons.check;
 
-  /// Marks something waiting.
+  /// For something that is waiting.
   static const IconData pending = LucideIcons.hourglass;
 
-  /// Adds.
+  /// For adding.
   static const IconData add = LucideIcons.plus;
 
-  /// Takes away one.
+  /// For taking one away.
   static const IconData remove = LucideIcons.minus;
 
-  /// Deletes.
+  /// For deleting.
   static const IconData delete = LucideIcons.trash2;
 
-  /// Uploads.
+  /// For uploading.
   static const IconData upload = LucideIcons.upload;
 
-  /// Shares.
+  /// For sharing.
   static const IconData share = LucideIcons.share;
 
-  /// Tries again, loads again.
+  /// For trying or loading again.
   static const IconData refresh = LucideIcons.rotateCcw;
 
-  /// Signs out; mirrors in a right-to-left language.
+  /// For signing out. Mirrored in a right-to-left language.
   static const IconData signOut = IconData(
     0xE10E,
     fontFamily: _family,
@@ -199,52 +196,52 @@ abstract final class FrostedGlyphs {
   /// A phone.
   static const IconData phone = LucideIcons.phone;
 
-  /// Locked, private.
+  /// A lock.
   static const IconData lock = LucideIcons.lock;
 
-  /// A key, a passcode.
+  /// A key, for a passcode.
   static const IconData key = LucideIcons.keyRound;
 
-  /// A person, an account.
+  /// A person, for an account.
   static const IconData person = LucideIcons.user;
 
-  /// Devices.
+  /// A computer and a phone.
   static const IconData devices = LucideIcons.monitorSmartphone;
 
-  /// Verified.
+  /// For something that is verified.
   static const IconData verified = LucideIcons.badgeCheck;
 
-  /// A place.
+  /// A pin, for a place.
   static const IconData location = LucideIcons.mapPin;
 
-  /// Notifications.
+  /// A bell, for notifications.
   static const IconData notifications = LucideIcons.bell;
 
-  /// A time.
+  /// A clock.
   static const IconData time = LucideIcons.clock;
 
   /// A camera.
   static const IconData camera = LucideIcons.camera;
 
-  /// Dictation, a voice.
+  /// A microphone.
   static const IconData microphone = LucideIcons.mic;
 
-  /// Contacts.
+  /// A contact.
   static const IconData contacts = LucideIcons.contact;
 
-  /// A date.
+  /// A calendar.
   static const IconData calendar = LucideIcons.calendar;
 
-  /// Photos.
+  /// Pictures.
   static const IconData photos = LucideIcons.images;
 
-  /// An arrow down: money out, a fall.
+  /// An arrow down.
   static const IconData arrowDown = LucideIcons.arrowDown;
 
-  /// Two arrows: a swap.
+  /// Two arrows, for swapping.
   static const IconData arrowLeftRight = LucideIcons.arrowLeftRight;
 
-  /// An arrow on to; mirrors in a right-to-left language.
+  /// An arrow forward. Mirrored in a right-to-left language.
   static const IconData arrowRight = IconData(
     0xE049,
     fontFamily: _family,
@@ -252,8 +249,7 @@ abstract final class FrostedGlyphs {
     matchTextDirection: true,
   );
 
-  /// Sends (a paper plane, flying toward the line's end); mirrors in a
-  /// right-to-left language.
+  /// A paper plane, for sending. Mirrored in a right-to-left language.
   static const IconData send = IconData(
     0xE152,
     fontFamily: _family,
@@ -261,8 +257,7 @@ abstract final class FrostedGlyphs {
     matchTextDirection: true,
   );
 
-  /// Undoes (an arrow curling back toward the line's start); mirrors in a
-  /// right-to-left language.
+  /// For undoing. Mirrored in a right-to-left language.
   static const IconData undo = IconData(
     0xE2A1,
     fontFamily: _family,
@@ -270,7 +265,7 @@ abstract final class FrostedGlyphs {
     matchTextDirection: true,
   );
 
-  /// Redoes; mirrors in a right-to-left language.
+  /// For redoing. Mirrored in a right-to-left language.
   static const IconData redo = IconData(
     0xE2A0,
     fontFamily: _family,
@@ -278,58 +273,58 @@ abstract final class FrostedGlyphs {
     matchTextDirection: true,
   );
 
-  /// Two arrows: a move between accounts.
+  /// Two arrows, for money moved between accounts.
   static const IconData arrowRightLeft = LucideIcons.arrowRightLeft;
 
-  /// An arrow up: money in, a rise.
+  /// An arrow up.
   static const IconData arrowUp = LucideIcons.arrowUp;
 
-  /// An arrow up and right: a payment out.
+  /// An arrow up and to the right.
   static const IconData arrowUpRight = LucideIcons.arrowUpRight;
 
-  /// A bell: notifications.
+  /// A bell.
   static const IconData bell = LucideIcons.bell;
 
   /// A bicycle.
   static const IconData bike = LucideIcons.bike;
 
-  /// A pie chart: a budget.
+  /// A pie chart.
   static const IconData chartPie = LucideIcons.chartPie;
 
-  /// Opens a list below.
+  /// For opening a list below.
   static const IconData chevronDown = LucideIcons.chevronDown;
 
-  /// Closes a list above; a column sorted ascending.
+  /// For closing a list, and for a column sorted in ascending order.
   static const IconData chevronUp = LucideIcons.chevronUp;
 
-  /// A column that can be sorted, not sorted yet.
+  /// For a column that can be sorted.
   static const IconData sort = LucideIcons.chevronsUpDown;
 
-  /// A handle to drag a row by.
+  /// The handle by which a row is dragged.
   static const IconData grip = LucideIcons.gripVertical;
 
-  /// A handle to drag a divider by, across a vertical split.
+  /// The handle by which a horizontal divider is dragged.
   static const IconData gripHorizontal = LucideIcons.gripHorizontal;
 
-  /// Plays a carousel.
+  /// For playing.
   static const IconData play = LucideIcons.play;
 
-  /// Pauses a carousel.
+  /// For pausing.
   static const IconData pause = LucideIcons.pause;
 
-  /// The command key, in a shortcut (⌘).
+  /// For Command in a shortcut (⌘).
   static const IconData command = LucideIcons.command;
 
-  /// The shift key, in a shortcut (⇧).
+  /// For Shift in a shortcut (⇧).
   static const IconData shift = LucideIcons.arrowBigUp;
 
-  /// The option key, in a shortcut (⌥).
+  /// For Option in a shortcut (⌥).
   static const IconData option = LucideIcons.option;
 
-  /// The control key, in a shortcut (⌃).
+  /// For Control in a shortcut (⌃).
   static const IconData control = LucideIcons.chevronUp;
 
-  /// A step back; mirrors in a right-to-left language.
+  /// An arrow back. Mirrored in a right-to-left language.
   static const IconData chevronLeft = IconData(
     0xE06E,
     fontFamily: _family,
@@ -340,75 +335,75 @@ abstract final class FrostedGlyphs {
   /// A clock.
   static const IconData clock = LucideIcons.clock;
 
-  /// A card.
+  /// A bank card.
   static const IconData creditCard = LucideIcons.creditCard;
 
-  /// Home.
+  /// A house, for the start page.
   static const IconData house = LucideIcons.house;
 
   /// A bank.
   static const IconData landmark = LucideIcons.landmark;
 
-  /// Savings.
+  /// A piggy bank, for savings.
   static const IconData piggyBank = LucideIcons.piggyBank;
 
-  /// A trip.
+  /// A plane.
   static const IconData plane = LucideIcons.plane;
 
-  /// A receipt, a bill.
+  /// A receipt.
   static const IconData receipt = LucideIcons.receipt;
 
-  /// A file, an attachment.
+  /// A file.
   static const IconData file = LucideIcons.file;
 
-  /// Again.
+  /// For repeating.
   static const IconData rotateCw = LucideIcons.rotateCw;
 
-  /// Frozen.
+  /// A snowflake, for a frozen card.
   static const IconData snowflake = LucideIcons.snowflake;
 
-  /// Something new, a suggestion.
+  /// For something new or a suggestion.
   static const IconData sparkles = LucideIcons.sparkles;
 
-  /// A split.
+  /// For splitting.
   static const IconData split = LucideIcons.split;
 
   /// A square.
   static const IconData square = LucideIcons.square;
 
-  /// Growth.
+  /// A rising line.
   static const IconData trendingUp = LucideIcons.trendingUp;
 
   /// A triangle.
   static const IconData triangle = LucideIcons.triangle;
 
-  /// Dining.
+  /// Cutlery.
   static const IconData utensils = LucideIcons.utensils;
 
   /// A wallet.
   static const IconData wallet = LucideIcons.wallet;
 
-  /// Quick, a bolt.
+  /// A flash.
   static const IconData zap = LucideIcons.zap;
 
-  /// A book, a reading list.
+  /// A book.
   static const IconData book = LucideIcons.bookOpen;
 
   /// Settings.
   static const IconData settings = LucideIcons.settings;
 
-  /// A favourite.
+  /// A heart.
   static const IconData heart = LucideIcons.heart;
 
-  /// A rating, a starred item.
+  /// A star.
   static const IconData star = LucideIcons.star;
 
-  /// Edits.
+  /// A pencil, for editing.
   static const IconData edit = LucideIcons.pencil;
 
-  /// Shows a picture larger.
+  /// For showing a picture larger.
   static const IconData zoomIn = LucideIcons.zoomIn;
 
-  /// Shows a picture smaller.
+  /// For showing a picture smaller.
   static const IconData zoomOut = LucideIcons.zoomOut;
 }

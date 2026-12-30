@@ -9,13 +9,13 @@ import 'package:ui_core/ui_core.dart';
 import '../format.dart';
 import '../localizations.dart';
 
-/// The text at a context that Frosted shares with every design system,
-/// each Frosted's own unless it is Frosted's stock English and the reader
-/// reads another language: then `RawWidgetsLocalizations`' word for it.
+/// The texts that all design systems share: those of Frosted in English or when
+/// your app has its own, and else those of `RawWidgetsLocalizations` in the
+/// reader's language.
 class FrostedSharedLocalizations {
   const FrostedSharedLocalizations._(this._own, this._shared, this._english);
 
-  /// The text in force at [context].
+  /// The texts for [context].
   factory FrostedSharedLocalizations.of(BuildContext context) =>
       FrostedSharedLocalizations._(
         FrostedLocalizations.of(context),
@@ -32,29 +32,26 @@ class FrostedSharedLocalizations {
   String _say(String own, String stock, String Function() shared) =>
       _english || own != stock ? own : shared();
 
-  /// What a finished step says.
+  /// The label of a button to finish.
   String get done =>
       _say(_own.done, _stock.done, () => _shared.doneButtonLabel);
 
-  /// The error state's way to try again.
+  /// The label of a button to try again.
   String get tryAgain =>
       _say(_own.tryAgain, _stock.tryAgain, () => _shared.retryButtonLabel);
 
-  /// A day as the calendar says it.
+  /// A date with its weekday and its year.
   String fullDate(DateTime day) => _say(
     _own.fullDate(day),
     _stock.fullDate(day),
     () => _shared.formatFullDate(day),
   );
 
-  /// The time picker card's title: Frosted's "Select a time", the app's own
-  /// words for it, or with none of the app's ui_core's word in another
-  /// language; null where an app's words in another language leave it in
-  /// Frosted's English (the card then shows no title and is named a dialog,
-  /// as Cupertino's time picker has none).
+  /// The title of the dialog with the time picker. It is null in a language in
+  /// which your app gives none, and the dialog has no title then.
   String? get selectTime => _sayOrNone(_own.selectTime, _stock.selectTime);
 
-  /// The date picker card's title, as [selectTime] is.
+  /// The title of the dialog with the date picker, as [selectTime].
   String? get selectDate => _sayOrNone(_own.selectDate, _stock.selectDate);
 
   // A title the app's words left in Frosted's English in another language:
@@ -62,22 +59,19 @@ class FrostedSharedLocalizations {
   String? _sayOrNone(String own, String stock) =>
       _english || own != stock ? own : null;
 
-  /// A weekday's short name, as a week strip prints it: Frosted's own in
-  /// English ("Wed"), else `RawWidgetsLocalizations`' ("Mi." in German).
+  /// The short name of a weekday, as "Wed".
   String shortWeekday(DateTime day) => _english
       ? FrostedFormat.weekday(day)
       : _shared.formatShortWeekday(day.weekday);
 
-  /// A month's short name, as a date block prints it ("Nov"): from Frosted's
-  /// month names, else `RawWidgetsLocalizations`' ("Nov." in German).
+  /// The short name of a month, as "Nov".
   String shortMonth(DateTime day) => _say(
     _short(_own.monthName(day.month)),
     _short(_stock.monthName(day.month)),
     () => _shared.formatShortMonth(day),
   );
 
-  /// A day without its year, as a date block says it ("Nov 9"), else
-  /// `RawWidgetsLocalizations`' ("9. Nov." in German).
+  /// A date without its year, as "Nov 9".
   String shortDate(DateTime day) => _say(
     '${_short(_own.monthName(day.month))} ${day.day}',
     '${_short(_stock.monthName(day.month))} ${day.day}',
@@ -88,14 +82,13 @@ class FrostedSharedLocalizations {
   static String _short(String name) =>
       name.length <= 3 ? name : name.substring(0, 3);
 
-  /// A file's size: Frosted's own in English ("820 KB", "2.4 MB"), else in
-  /// the reader's units, digits and decimal sign ("2,4 MB", "2,4 Mo").
+  /// The size of a file, as "2.4 MB", or in the units and digits of the
+  /// reader's language.
   String fileSize(int bytes, String english) =>
       _english ? english : _shared.formatFileSize(bytes, binary: true);
 
-  /// A month and its year, as a calendar's head says them: in the reader's
-  /// language in its own order ("2026年11月"), with the app's name for the
-  /// month where it gave Frosted one.
+  /// A month with its year, in the order of the reader's language. A name that
+  /// your app gives the month is used.
   String monthYear(DateTime month) {
     final name = _own.monthName(month.month);
     if (_english) return '$name ${_shared.formatYear(month)}';
@@ -105,10 +98,8 @@ class FrostedSharedLocalizations {
         : said.replaceFirst(_shared.formatMonth(month), name);
   }
 
-  /// [hour]:[minute] as a field shows it, on a 24-hour clock when [use24]
-  /// ("9:05 AM", "09:05"; German's "09:05" either way). The figures are
-  /// always the reader's digits (`RawTimeFormatting.formatHour` and
-  /// `formatMinute`), with Frosted's own words for the halves of the day.
+  /// A time, as "9:05 AM", or "09:05" with [use24], in the digits of the
+  /// reader's language.
   String time(int hour, int minute, {required bool use24}) {
     final at = RawTimeOfDay(hour: hour, minute: minute);
     final mm = _shared.formatMinute(at);

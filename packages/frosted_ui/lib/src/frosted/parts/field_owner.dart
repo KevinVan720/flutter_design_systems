@@ -1,32 +1,31 @@
 import 'package:flutter/widgets.dart';
 
-/// The controller and the focus node a text control stands on: the caller's
-/// when given, else its own, kept in step with the `value` the page passes
-/// (a changed value from outside replaces the text; the caret goes to its
-/// end). Plumbing of the text controls; pages never see it.
+/// The controller and the focus node of a text control: those of your app, or
+/// its own. When the `value` changes from outside, the text follows. For
+/// Frosted's own components.
 mixin FrostedFieldOwner<T extends StatefulWidget> on State<T> {
   TextEditingController? _ownController;
   FocusNode? _ownFocus;
 
-  /// The caller's controller, if any.
+  /// The controller from the widget, if there is one.
   TextEditingController? controllerOf(T widget);
 
-  /// The caller's value, when the page owns the text.
+  /// The value from the widget, if your app keeps the text.
   String? valueOf(T widget);
 
-  /// The caller's focus node, if any.
+  /// The focus node from the widget, if there is one.
   FocusNode? focusNodeOf(T widget);
 
-  /// The controller in use.
+  /// The controller that is used.
   TextEditingController get fieldController =>
       controllerOf(widget) ??
       (_ownController ??= TextEditingController(text: valueOf(widget) ?? ''));
 
-  /// The focus node in use.
+  /// The focus node that is used.
   FocusNode get fieldFocus =>
       focusNodeOf(widget) ?? (_ownFocus ??= FocusNode());
 
-  /// Whether focus moved: rebuild so the outline follows it.
+  /// Builds the control again when the focus changes.
   void _onFocus() {
     if (mounted) setState(() {});
   }

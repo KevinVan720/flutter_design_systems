@@ -11,18 +11,15 @@ import '../../theme.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-/// How far something has gone, or that it is going: a glass tube 6 tall in
-/// its hairline (the slider's), filled from its start as far as [value]
-/// with the signature band. With a null [value] it is indeterminate: a
-/// third of the band runs along the tube, and under Reduce Motion stands
-/// still at its start. A change of [value] eases to the new length. Read
-/// aloud as [label] and the share done.
+/// A progress bar, filled up to [value]. Without a value a part of it moves
+/// along the bar, or stays at the start under Reduce Motion. A screen reader
+/// reads the [label] with the percentage.
 ///
 /// ```dart
 /// FrostedLinearProgressIndicator(value: 0.6, label: 'Uploading')
 /// ```
 class FrostedLinearProgressIndicator extends StatefulWidget {
-  /// A tube filled as far as [value]; indeterminate when null.
+  /// A progress bar filled up to [value].
   const FrostedLinearProgressIndicator({
     required this.label,
     this.value,
@@ -32,23 +29,22 @@ class FrostedLinearProgressIndicator extends StatefulWidget {
     super.key,
   }) : assert(value == null || (value >= 0 && value <= 1));
 
-  /// How far it has gone, 0 to 1; null while it cannot say.
+  /// How much is done, from 0 to 1; null when it isn't known.
   final double? value;
 
-  /// What a screen reader calls it: what is under way.
+  /// Its name for a screen reader.
   final String label;
 
-  /// What a screen reader says of its value; null says the share done.
+  /// What a screen reader reads as the value; null reads the percentage.
   final String? valueLabel;
 
-  /// The tube's height.
+  /// The height.
   final double minHeight;
 
-  /// This part's style, over the theme's `components.progress`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.progress], for its surface, its
+  /// size, its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -174,8 +170,8 @@ class _FrostedLinearProgressIndicatorState
   }
 }
 
-/// The indeterminate run: a third of the tube's length, entering at its
-/// start and leaving at its end once a cycle.
+/// What moves along the bar when the progress isn't known. It is a
+/// third of the length.
 class _Running extends StatelessWidget {
   const _Running({required this.phase, required this.child});
 
@@ -204,18 +200,15 @@ class _Running extends StatelessWidget {
   );
 }
 
-/// How far something has gone, or that it is going, as a ring of light: a
-/// thin groove of lit glass with an arc of the signature band shining in
-/// it, as far round from the top as [value] reaches; indeterminate when
-/// null, the arc a quarter turning once a second (still under Reduce
-/// Motion), as the loading state's. Read aloud as [label] (the localized "Loading" by
-/// default) and the share done.
+/// A progress ring, filled up to [value]. Without a value a part of it turns,
+/// or stays still under Reduce Motion. A screen reader reads the [label], or
+/// "Loading", with the percentage.
 ///
 /// ```dart
 /// FrostedCircularProgressIndicator(value: 0.25, label: 'Syncing')
 /// ```
 class FrostedCircularProgressIndicator extends StatefulWidget {
-  /// A ring filled as far round as [value]; indeterminate when null.
+  /// A progress ring filled up to [value].
   const FrostedCircularProgressIndicator({
     this.value,
     this.label,
@@ -226,23 +219,23 @@ class FrostedCircularProgressIndicator extends StatefulWidget {
     super.key,
   }) : assert(value == null || (value >= 0 && value <= 1));
 
-  /// How far it has gone, 0 to 1; null while it cannot say.
+  /// How much is done, from 0 to 1; null when it isn't known.
   final double? value;
 
-  /// What a screen reader calls it.
+  /// Its name for a screen reader; null reads "Loading".
   final String? label;
 
-  /// What a screen reader says of its value; null says the share done.
+  /// What a screen reader reads as the value; null reads the percentage.
   final String? valueLabel;
 
-  /// The ring's diameter.
+  /// The width of the ring.
   final double size;
 
-  /// The ring's line.
+  /// The width of its line.
   final double strokeWidth;
 
-  /// This part's style, over the theme's `components.progress`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.progress], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -352,10 +345,10 @@ class _ArcPainter extends CustomPainter {
 
   final Color track;
 
-  /// The band's colours, swept round the ring from the top.
+  /// The colours of the ring, from the top.
   final List<Color> arc;
 
-  /// The share of the turn the arc covers.
+  /// How much of the ring is filled.
   final double sweep;
   final double width;
 
@@ -411,12 +404,13 @@ class _ArcPainter extends CustomPainter {
       old.width != width;
 }
 
-/// Where content will stand while it loads: a pane of glass in the place
-/// and shape of what is coming, in its lit edge, with a slow light passing
-/// over it (none under Reduce Motion). Every bone on a page shines together.
-/// [FrostedSkeleton.text] stands [lines] lines of body text, the last one
-/// shorter; [FrostedSkeleton.circle] an avatar's round. Silent to a screen
-/// reader: say what is loading on what holds the bones.
+/// A placeholder in the shape of content that still loads, with a light that
+/// moves over it, or none under Reduce Motion. All of them on a page move
+/// together.
+///
+/// [FrostedSkeleton.text] is for lines of text, and [FrostedSkeleton.circle]
+/// for an avatar. A screen reader doesn't read it, so tell it elsewhere that
+/// the page loads.
 ///
 /// ```dart
 /// FrostedSkeleton(width: 120, height: 16)
@@ -430,8 +424,8 @@ class _ArcPainter extends CustomPainter {
 /// FrostedSkeleton.circle(size: 40)
 /// ```
 class FrostedSkeleton extends StatelessWidget {
-  /// A block [width] by [height] (null width takes the space it is given),
-  /// cut to [shape] (the theme's small corner by default).
+  /// A block with a [width] and a [height]. Without a [shape] it has the small
+  /// corners of the theme.
   const FrostedSkeleton({
     this.width,
     this.height = 16,
@@ -440,36 +434,35 @@ class FrostedSkeleton extends StatelessWidget {
     super.key,
   }) : lines = 0;
 
-  /// [lines] lines of text, 8 apart, the last at 60%.
+  /// Several [lines] of text, of which the last is shorter.
   const FrostedSkeleton.text({this.lines = 3, this.style, super.key})
     : width = null,
       height = 12,
       shape = null,
       assert(lines > 0, 'A text skeleton has at least one line.');
 
-  /// An avatar's round, [size] across.
+  /// A circle for an avatar.
   const FrostedSkeleton.circle({double size = 40, this.style, super.key})
     : width = size,
       height = size,
       shape = const CircleBorder(),
       lines = 0;
 
-  /// The block's width; null fills the width it is given (160 in a [Row], which
-  /// gives none).
+  /// The width; null uses the whole width, or 160 in a [Row].
   final double? width;
 
-  /// The block's height.
+  /// The height.
   final double height;
 
-  /// The block's outline; null is the theme's small corner (a line of text
-  /// a capsule).
+  /// The shape; null uses the small corners of the theme, and round ends for
+  /// text.
   final OutlinedBorder? shape;
 
-  /// How many lines of text it stands for, for [FrostedSkeleton.text].
+  /// How many lines of text it is for.
   final int lines;
 
-  /// This part's style, over the theme's `components.skeleton`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.skeleton], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -531,8 +524,7 @@ class FrostedSkeleton extends StatelessWidget {
   }
 }
 
-/// One bone: its block, and the light passing over it on the page's one
-/// clock.
+/// One placeholder with its light.
 class _Bone extends StatefulWidget {
   const _Bone({
     required this.width,
@@ -548,7 +540,7 @@ class _Bone extends StatefulWidget {
   final OutlinedBorder shape;
   final Color color;
 
-  /// The pane's lit edge.
+  /// The colour of its border.
   final Color edge;
   final Color light;
 
@@ -559,10 +551,8 @@ class _Bone extends StatefulWidget {
 class _BoneState extends State<_Bone> with SingleTickerProviderStateMixin {
   static const _period = Duration(milliseconds: 1600);
 
-  /// The frame the first of the bones now shown began on: every bone's
-  /// light takes its phase from it, so the bones on a page shine together.
-  /// Read from the frame clock, not the wall's, and forgotten once no bone
-  /// is shown, so a page's light starts the same way every time.
+  /// When the first placeholder on the page appeared, so that all have their
+  /// light at the same place. It starts anew when none is left.
   static Duration? _epoch;
   static int _shown = 0;
 

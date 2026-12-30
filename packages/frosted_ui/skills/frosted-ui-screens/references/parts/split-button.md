@@ -16,15 +16,15 @@ A split button joins an action with a menu of its variants.
 - `required Widget label`: Name of the primary action.
 - `required VoidCallback? onPressed`: Saves the current draft.
 - `required List<FrostedSplitAction> actions`: Supplies the alternate save action.
-- `String? menuLabel`: What a screen reader calls the chevron and the menu it opens: what the menu offers, as "Save options".
-- `bool glass = false`: Whether both halves stand on the glass (a quieter act) in place of the text colour.
+- `String? menuLabel`: The name of the menu and of the arrow that opens it for a screen reader, as "Save options"; null uses "More options" in the reader's language.
+- `bool glass = false`: Whether it is of glass instead of dark, for an action of lesser importance.
 
 ## Its pieces
 
 `FrostedSplitAction(…)`
 
-- `required Widget label`: The row's words.
-- `required VoidCallback? onPressed`: What it does; null disables the row, as ui_core's `RawSplitAction`.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
 
 ## Choose how to save
 

@@ -14,9 +14,8 @@ import 'face.dart';
 
 // Not exported.
 
-/// Draws each kind of glass once, too faint to be seen, after the first
-/// picture stands: on the web the first swipe, the first sheet and the first
-/// change of page don't wait for it then.
+/// Draws each kind of glass once, almost invisible, after the first frame. On
+/// the web the first scroll and the first sheet are smooth then.
 class FrostedFirstUse extends StatelessWidget {
   /// Draws them over [child].
   const FrostedFirstUse({super.key, required this.child});
@@ -24,7 +23,7 @@ class FrostedFirstUse extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// Whether it does, as [RawDrawAhead.enabled]. A test may say so.
+  /// Whether it does so, as [RawDrawAhead.enabled]. A test can change it.
   static bool isOn = kIsWeb && !kDebugMode;
 
   // One kind in each, so that no frame has many programs. What is on a card may be

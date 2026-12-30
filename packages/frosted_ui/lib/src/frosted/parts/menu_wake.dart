@@ -3,28 +3,20 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Whether the last input was a key or the pointer, and every key pressed
-/// since: what a menu ui_core raises reads as it opens, to tell a menu a key
-/// opened from one a pointer did. A pointer counts as it moves as well as
-/// when it presses: on the web, with semantics on, a click on a control
-/// reaches the app as the control's tap, not a press, and the pointer
-/// moved there first. Listens from [watch] on, once for the app. Plumbing
-/// of the components.
+/// Whether a key or the pointer was used last, so that a menu knows how it was
+/// opened. For Frosted's own components.
 abstract final class FrostedLastInput {
   static bool _keyed = false;
   static bool _watching = false;
 
-  /// Counts the keys pressed since [watch].
+  /// The number of keys pressed since [watch].
   static final ValueListenable<int> keys = _keys;
   static final _KeyCount _keys = _KeyCount();
 
-  /// Whether the last input was a key (else the pointer, or nothing).
+  /// Whether the last input was a key.
   static bool get keyed => _keyed;
 
-  /// Starts listening: a part that opens a menu calls it as it is built,
-  /// before the input that opens the menu comes. The key handler is put
-  /// back each time (a test's binding clears the keyboard's handlers), the
-  /// pointer's route once.
+  /// Begins to listen. Call it when a control with a menu is built.
   static void watch() {
     HardwareKeyboard.instance
       ..removeHandler(_key)
@@ -49,9 +41,8 @@ abstract final class FrostedLastInput {
   }
 }
 
-/// The app's key count: it lives as long as the app, so it is never
-/// disposed, and it is no [ChangeNotifier] (whose creation a leak-tracked
-/// test reports): an app's own tests that open a menu stay leak free.
+/// The number of pressed keys. It isn't a [ChangeNotifier], because it lives as
+/// long as the app and a test for leaks would report it.
 class _KeyCount implements ValueListenable<int> {
   final List<VoidCallback> _listeners = [];
   int _value = 0;
@@ -73,22 +64,18 @@ class _KeyCount implements ValueListenable<int> {
   void removeListener(VoidCallback listener) => _listeners.remove(listener);
 }
 
-/// A menu ui_core raises, which gives its first row the focus however it
-/// opened: its rows stay unlit until a key is pressed or the pointer moves
-/// over the menu, unless a key opened it. So a menu a pointer opened lights
-/// no row until the pointer or the keys move, and one a key opened lights
-/// the first. After a
-/// pointer opened it, the first Down lights the row the menu holds (its
-/// first) rather than passing it. Plumbing of the components.
+/// A menu that shows none of its rows as focused until a key is pressed or the
+/// pointer moves, unless a key opened it. The first press of the down key then
+/// shows the first row. For Frosted's own components.
 class FrostedMenuWake extends StatefulWidget {
-  /// Wakes [child]'s rows.
+  /// A menu with [child].
   const FrostedMenuWake({required this.child, super.key});
 
-  /// The menu's rows.
+  /// The rows.
   final Widget child;
 
-  /// Whether the rows of the menu round [context] may light, or null
-  /// outside such a menu.
+  /// Whether the rows of the menu round [context] may show the focus; null
+  /// outside of one.
   static bool? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_Awake>()?.awake;
 

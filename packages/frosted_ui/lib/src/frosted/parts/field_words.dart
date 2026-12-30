@@ -3,14 +3,12 @@ import 'package:ui_core/ui_core.dart';
 
 import 'words.dart';
 
-/// A field's label, help, error and hint as an app gives them: a widget of
-/// its own ([label], [helper], [error]) drawn in place of the text beside it
-/// ([labelText], [helperText], [errorText]). The text is what a screen
-/// reader hears; with no words beside it, a [Text]'s are. Plumbing of the
-/// components.
+/// The label, the help text and the error message of a field, each as a text or
+/// as a widget of your app instead. A screen reader reads the text, or else
+/// that of a [Text]. For Frosted's own components.
 @immutable
 class FrostedFieldLabels {
-  /// A field's words and widgets.
+  /// The texts and widgets of a field.
   const FrostedFieldLabels({
     this.label,
     this.labelText,
@@ -20,40 +18,39 @@ class FrostedFieldLabels {
     this.errorText,
   });
 
-  /// The label as the app's widget.
+  /// The label as a widget.
   final Widget? label;
 
-  /// The label's words.
+  /// The label.
   final String? labelText;
 
-  /// The help as the app's widget.
+  /// The help text as a widget.
   final Widget? helper;
 
-  /// The help's words.
+  /// The help text.
   final String? helperText;
 
-  /// What is wrong, as the app's widget.
+  /// The error message as a widget.
   final Widget? error;
 
-  /// The error text under it.
+  /// The error message.
   final String? errorText;
 
-  /// The text a screen reader hears for the label.
+  /// The label for a screen reader.
   String? get labelPlainText => labelText ?? frostedPlainText(label);
 
-  /// The text a screen reader hears for the help.
+  /// The help text for a screen reader.
   String? get helperPlainText => helperText ?? frostedPlainText(helper);
 
-  /// The text a screen reader hears for what is wrong.
+  /// The error message for a screen reader.
   String? get errorPlainText => errorText ?? frostedPlainText(error);
 
-  /// Whether the field is wrong: either error is given.
+  /// Whether there is an error message.
   bool get hasError => error != null || errorText != null;
 
-  /// [parts] with the app's widgets drawn where ui_core's decorator drew
-  /// words, in the same wrappers: a tap on the label still focuses the
-  /// control, and an error a platform can't announce is still a live
-  /// region.
+  /// The [parts] with the widgets of your app in place of the texts. A press on
+  /// the label still gives the focus to the control, and an error is still
+  /// announced.
   RawInputDecoratorDetails drawn(RawInputDecoratorDetails parts) {
     if (label == null && helper == null && error == null) return parts;
     return RawInputDecoratorDetails(
@@ -71,7 +68,7 @@ class FrostedFieldLabels {
     );
   }
 
-  /// [frostedFieldColumn]'s builder for these words: as [drawn].
+  /// The builder for [frostedFieldColumn] with these texts, as [drawn].
   RawInputDecoratorBuilder builder(
     Widget Function(BuildContext context, RawInputDecoratorDetails parts)
     column,

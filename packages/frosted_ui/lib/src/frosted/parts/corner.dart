@@ -5,18 +5,17 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// The corners of what Frosted draws round by its height: a button, a chip, a
-/// chosen day, a search field. They reach as far as the full step of the
-/// theme's scale does (`RawCornerScale.fullMaxRadius`). A switch, a slider, a
-/// progress bar, a radio button and a person's picture are round whatever the
-/// scale says and don't read this.
+/// The corners of components with round ends, as buttons, chips and search
+/// fields. A theme can limit them (`RawCornerScale.fullMaxRadius`). A switch, a
+/// slider, a progress bar, a radio button and an avatar are always round.
 extension FrostedRoundEnds on FrostedThemeData {
-  /// The corner of a part whose own is [half] its height.
+  /// The corner radius of a component for which [half] its height would be
+  /// round.
   double roundEnd(double half) =>
       math.min(half, shapeScheme.corners.fullMaxRadius ?? half);
 
-  /// [FrostedCorners.full] with its corners held so, in the scale's style;
-  /// null where nothing holds them.
+  /// The shape of [FrostedCorners.full] when the theme limits it, or null when
+  /// it doesn't.
   OutlinedBorder? get heldRoundEnds {
     final corners = shapeScheme.corners;
     final most = corners.fullMaxRadius;
@@ -28,11 +27,8 @@ extension FrostedRoundEnds on FrostedThemeData {
   }
 }
 
-/// The corner radius [border] rounds to, for what draws a radius rather than
-/// a border (a clip, a shadow, a ring's gap): a rounded or continuous
-/// border's top-left radius, a continuous rectangle's at the radius it reads
-/// as, a bevel's cut, a stadium's or a circle's half its [height]; null when
-/// the border has no single radius.
+/// The corner radius of [border], for what is drawn with a radius; null when it
+/// has no single one. For a stadium or a circle it is half the [height].
 double? frostedCornerOf(OutlinedBorder border, {double height = 0}) =>
     switch (border) {
       RoundedRectangleBorder(:final borderRadius) ||
@@ -46,10 +42,7 @@ double? frostedCornerOf(OutlinedBorder border, {double height = 0}) =>
       _ => null,
     };
 
-/// The step of Frosted's own scale [border] stands at: a stadium or a
-/// circle [RawCorner.full]; a corner of 0 [RawCorner.none]; else the step
-/// whose own radius (6, 10, 12, 18, 22) is nearest its corner, the smaller
-/// on a tie.
+/// The step of Frosted's scale whose radius is nearest to that of [border].
 RawCorner frostedStepOf(OutlinedBorder border) {
   if (border is StadiumBorder || border is CircleBorder) return RawCorner.full;
   final r = frostedCornerOf(border) ?? 0;
@@ -68,7 +61,6 @@ RawCorner frostedStepOf(OutlinedBorder border) {
   return best.$1;
 }
 
-/// The corner [border] rounds to, as a [BorderRadius], for a surface drawn by
-/// radius ([frostedCornerOf]; a stadium or circle at half [height]).
+/// The corners of [border] as a [BorderRadius].
 BorderRadius frostedRadiusOf(OutlinedBorder border, {double height = 0}) =>
     BorderRadius.circular(frostedCornerOf(border, height: height) ?? 0);

@@ -9,17 +9,11 @@ import '../../theme.dart';
 import '../host.dart';
 import '../../parts/styled.dart';
 
-/// A picture: a photo ([image]) fading in over a background of the system's own
-/// making, in a hairline frame of the glass edge with corners of 14. The background
-/// is the dark theme the system keeps over media: the dark canvas under its three
-/// glows of light and a ribbon of the prism's band, each placed from the
-/// [seed] alone (a title, an id), so the same words give the same background and a
-/// list of pictures that have not loaded, or never will, still reads as a set.
-/// Without a photo the background stands as the picture. It takes the width it is
-/// given; with [aspect] (width over height) it sets its own height, else it
-/// fills the height given. [child] is the media slot, laid over the picture in
-/// dark mode's text colour ([FrostedMediaBackground]: a duration, a tag, a play mark). With
-/// [label] it is read as an image; without, as decoration.
+/// A picture ([image]) that fades in over a dark background with soft colours. The background comes from the [seed],
+/// such as a title, so that the same one always looks the same. Without a picture it stays.
+///
+/// With [aspect] the width gives the height. [child] is over the picture in light text, as for a duration. A screen
+/// reader reads the [label], or nothing without one.
 ///
 /// ```dart
 /// FrostedMedia(image: NetworkImage(cover), seed: 'Lisbon in May', aspect: 16 / 9, label: 'Lisbon in May')
@@ -29,7 +23,7 @@ import '../../parts/styled.dart';
 /// FrostedMedia(seed: 'Harbor Transit', aspect: 1, radius: FrostedCorners.r10)
 /// ```
 class FrostedMedia extends StatelessWidget {
-  /// Creates a [FrostedMedia].
+  /// A picture with a background from [seed].
   const FrostedMedia({
     this.image,
     this.seed = '',
@@ -42,29 +36,28 @@ class FrostedMedia extends StatelessWidget {
     super.key,
   });
 
-  /// The photo; null leaves the background.
+  /// The picture; null shows only the background.
   final ImageProvider? image;
 
-  /// What the background is drawn from.
+  /// The text from which the background is made.
   final String seed;
 
-  /// The picture's width over its height; null fills the height given.
+  /// The width divided by the height; null uses the height that there is.
   final double? aspect;
 
-  /// The corners; null takes 14, a tile's inner pane.
+  /// The corner radius; null uses 14.
   final double? radius;
 
-  /// How the photo fills the picture.
+  /// How the picture fills the space.
   final BoxFit fit;
 
-  /// What a screen reader says; null leaves the picture as decoration.
+  /// What a screen reader reads; null for nothing.
   final String? label;
 
-  /// A part laid over the picture, in dark mode's text colour.
+  /// What is over the picture, in light text.
   final Widget? child;
 
-  /// This part's style, over the theme's `components.media`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.media], for the surface round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -154,15 +147,14 @@ class FrostedMedia extends StatelessWidget {
   }
 }
 
-/// A picture's background: the dark canvas, its three glows of light and the
-/// ribbon of the prism's band, each placed from [seed] and nothing else.
+/// Draws the background of a picture from its [seed]: a dark colour with three soft patches and a band of light.
 class _GroundPainter extends CustomPainter {
   _GroundPainter({required this.seed, required this.night});
 
   final String seed;
   final FrostedThemeData night;
 
-  /// The seed as a number, kept within what every platform adds exactly.
+  /// The seed as a number, small enough to be the same on every platform.
   int get _hash {
     var h = 7;
     for (final unit in seed.codeUnits) {
@@ -171,7 +163,7 @@ class _GroundPainter extends CustomPainter {
     return h;
   }
 
-  /// A number in [0, 1) from the seed and a [salt].
+  /// A number from 0 up to 1, made from the seed and a [salt].
   double _unit(int salt) {
     final v = math.sin(_hash * 12.9898 + salt * 78.233) * 43758.5453;
     return v - v.floorToDouble();

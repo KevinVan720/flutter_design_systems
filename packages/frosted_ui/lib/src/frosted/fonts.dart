@@ -1,18 +1,16 @@
-/// Where Frosted's typefaces come from: Bricolage Grotesque and DM Sans, and DM
-/// Mono for code. The `frosted_ui` package bundles them and sets [frostedFontPackage] to its own
-/// name; a host app that bundles the typefaces itself leaves it null.
+/// Frosted's fonts: Bricolage Grotesque and DM Sans, and DM Mono for code. They
+/// come with the package.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Frosted's typefaces, or null when the app does.
-/// Every Frosted text style passes it as `TextStyle.package`.
+/// The package that has the fonts, or null when your app has them itself.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? frostedFontPackage = 'frosted_ui';
 
-/// [family] under the name Flutter registers it by: `DMSans` when the app
-/// bundles it, `packages/frosted_ui/DMSans` from the package. A test that
-/// loads the typefaces itself loads them under this name.
+/// The name under which Flutter knows a [family] from this package, such as
+/// `packages/frosted_ui/DMSans`. A test that loads the fonts itself uses it
+/// too.
 ///
 /// ```dart
 /// final loader = FontLoader(frostedFontFamily('DMSans'))..addFont(bytes);
@@ -22,31 +20,28 @@ String frostedFontFamily(String family) => frostedFontPackage == null
     ? family
     : 'packages/$frostedFontPackage/$family';
 
-/// The typeface of code, monospaced: a browser has none of its own to give. One
-/// weight, Latin only.
+/// The font for code, with letters of equal width. It has one weight, and only
+/// Latin letters.
 const String frostedCodeFamily = 'DMMono';
 
-/// The typefaces Frosted bundles, by family, each file's name under
-/// `assets/fonts/`: the first two are variable typefaces, one file each.
+/// The fonts of the package, and their files in `assets/fonts/`.
 const Map<String, List<String>> _faces = {
   'BricolageGrotesque': ['BricolageGrotesque-Variable'],
   'DMSans': ['DMSans-Variable'],
   frostedCodeFamily: ['DMMono-Regular'],
 };
 
-/// Loads the typefaces Frosted bundles and the Lucide icon font its parts draw
-/// their glyphs from (`FrostedGlyphs`) into a widget test.
+/// Loads Frosted's fonts and icons in a widget test, where text otherwise has
+/// the font of the test.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// An app doesn't need it: Flutter loads the fonts of a package by itself.
 ///
 /// ```dart
 /// setUpAll(frostedLoadFonts);
 /// ```
 ///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
+/// A file that can't be loaded is reported by its name, and the others are
+/// still loaded.
 Future<void> frostedLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
     frostedFontFamily(family): [

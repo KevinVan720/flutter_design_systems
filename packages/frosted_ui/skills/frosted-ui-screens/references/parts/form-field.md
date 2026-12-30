@@ -14,33 +14,33 @@ A form field puts a label, a hint and an error message around one input.
 `FrostedTextField(…)`
 
 - `String? labelText`: Visible name for the entry.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
-- `String? value`: The text, when the page owns it.
+- `Widget? label`: The label as a widget, instead of `labelText`.
+- `String? value`: The text, when your app keeps it.
 - `ValueChanged<String>? onChanged`: Validates the project name as it is edited.
-- `ValueChanged<String>? onSubmitted`: Called with the text when the keyboard's done key is pressed; the field then lets the focus go.
-- `VoidCallback? onEditingComplete`: Takes the keyboard's done key in place of `onSubmitted`, for a field that keeps the focus after Enter (an "add another" field): the focus stays where it is.
-- `TextEditingController? controller`: The text's controller, when the page keeps one.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `String? hintText`: What the empty well says (What are you saving for?).
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
+- `ValueChanged<String>? onSubmitted`: Called with the text at Enter, and then the field loses the focus.
+- `VoidCallback? onEditingComplete`: Called at Enter instead of `onSubmitted`, for a field that keeps the focus, as to add one thing after another.
+- `TextEditingController? controller`: The controller of the text; null uses its own.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `String? hintText`: The hint in the empty field.
+- `Widget? hint`: The hint as a widget, instead of `hintText`.
 - `String? helperText`: Instruction displayed beside the entry.
-- `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
-- `Widget? leading`: A glyph or word before the text, drawn in the tertiary text colour.
+- `Widget? helper`: The help text as a widget, instead of `helperText`.
+- `Widget? leading`: An icon or a word before the text.
 - `Widget? trailing`: A control after the text.
-- `TextInputType? keyboardType`: Which keyboard it raises.
-- `TextInputAction? textInputAction`: The keyboard's done key.
-- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `TextInputType? keyboardType`: The type of the on-screen keyboard.
+- `TextInputAction? textInputAction`: The action button of the on-screen keyboard.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 - `String? errorText`: Validation message for a one-letter project name.
-- `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
-- `bool enabled = true`: Whether the field takes text; a disabled field stands at half strength and takes no focus.
-- `bool obscureText = false`: Whether the text is hidden as it is typed (a passcode).
-- `Iterable<String>? autofillHints`: What the platform's autofill may offer (`AutofillHints.email`,...).
-- `List<TextInputFormatter>? inputFormatters`: What the text is held to as it is typed.
-- `int? maxLength`: The longest the text may grow, in characters.
-- `int? minLines`: The fewest lines the well stands for; null for one.
-- `int? maxLines = 1`: The most lines the well grows to before it scrolls; 1 is a single line, null grows without end (`FrostedTextArea` sets several).
-- `String? suggestion`: How the text could read: the whole of it, with what is typed so far.
-- `TextDirection? textDirection`: The direction the text is typed in; null follows the page.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
+- `bool enabled = true`: Whether it can be used.
+- `bool obscureText = false`: Whether the text is hidden, as for a passcode.
+- `Iterable<String>? autofillHints`: What the platform can fill in, as `AutofillHints.email`.
+- `List<TextInputFormatter>? inputFormatters`: Change or refuse what is typed.
+- `int? maxLength`: The greatest number of characters.
+- `int? minLines`: The smallest number of lines; null for one.
+- `int? maxLines = 1`: The greatest number of lines, before it scrolls; 1 is a single line, and null has no limit.
+- `String? suggestion`: The whole text with a suggestion for how it goes on, which is grey after the cursor; null for none.
+- `TextDirection? textDirection`: The direction of the text; null uses that of the page.
 
 ## Name a project
 

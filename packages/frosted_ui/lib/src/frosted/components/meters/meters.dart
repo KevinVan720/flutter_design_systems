@@ -1,8 +1,5 @@
-/// Frosted's meters: the prism track of bands with its labels, pace tick and
-/// scale and the legend under it, bars and tubes, a pane's meter, the over
-/// bar, compare and merchant bars, in against out, a split's shares, the
-/// statement's timeline, the visit strip, the due line, balance changes,
-/// the route beam and the done mark.
+/// Meters: [FrostedTrack] with its legend, [FrostedBar], [FrostedMeter],
+/// [FrostedDueLine] and [FrostedDoneMark].
 library;
 
 import 'dart:math' as math;
@@ -61,10 +58,10 @@ const double _looseWidth = 320;
 // a three-across legend's entries per row (`.legend--3`).
 const int _legendRows = 4;
 
-/// The space over and under an allocation's legend row on the desktop.
+/// The padding above and below a legend's row on a desktop.
 const double _allocationRowInset = 10;
 
-/// An allocation legend's name size (medium, on a 1.2 line).
+/// The text size of a name in that legend.
 const double _allocationName = 14;
 const int _legendAcross = 3;
 // metric: merchant cards across on the desktop (`.a-tm .merchants`).
@@ -78,7 +75,7 @@ const double _dueBeadRing = 1.5;
 // metric: a frozen card's limit stands at .45 (`.lim--off`).
 const double _limitOffOpacity = 0.45;
 
-/// A top-down sheen: [color] at the top fading to nothing at [stop].
+/// Light at the top in [color], which fades out at [stop].
 LinearGradient _topSheen(Color color, double stop) => LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
@@ -86,9 +83,8 @@ LinearGradient _topSheen(Color color, double stop) => LinearGradient(
   stops: [0, stop],
 );
 
-/// A single line of words that clips instead of wrapping.
-/// [_line] for a slot that takes a widget: a [Text] set as [_line] sets
-/// words, any other widget as given.
+/// A line that is cut off instead of wrapped: a [Text] in [style], or any other
+/// widget as it is.
 Widget _lineOf(
   BuildContext context,
   Widget words,
@@ -119,7 +115,7 @@ Widget _line(
   textDirection: direction,
 );
 
-/// The width [constraints] give, or the loose width when they give none.
+/// The width of [constraints], or a default when they have none.
 double _widthOf(BoxConstraints constraints) =>
     constraints.hasBoundedWidth ? constraints.maxWidth : _looseWidth;
 
@@ -127,19 +123,18 @@ double _widthOf(BoxConstraints constraints) =>
 // The prism track
 // ---------------------------------------------------------------------------
 
-/// How tall a [FrostedTrack] stands.
+/// The heights of a [FrostedTrack].
 enum FrostedTrackSize {
-  /// 40 tall, 56 on the desktop: a page's own track, its bands wide enough for
-  /// a [FrostedSegmentLabel].
+  /// 40 high, or 56 on a desktop, with space for a [FrostedSegmentLabel].
   large,
 
-  /// 16 tall: a tile's track under its figures.
+  /// 16 high, for a card.
   small,
 
-  /// 10 tall: a balance change's.
+  /// 10 high.
   extraSmall;
 
-  /// The track's height at [context].
+  /// The height at [context].
   double heightIn(BuildContext context) => switch (this) {
     FrostedTrackSize.large =>
       FrostedBreakpoints.isWide(context)
@@ -149,53 +144,51 @@ enum FrostedTrackSize {
     FrostedTrackSize.extraSmall => FrostedChromeMetrics.frostedTrackLeast,
   };
 
-  /// How far the pace tick reaches past the track's edges.
+  /// How far the mark for the expected value reaches beyond the bar.
   double get reach => this == FrostedTrackSize.large
       ? FrostedChromeMetrics.paceReach
       : FrostedChromeMetrics.paceReachSmall;
 }
 
-/// What a band of a [FrostedTrack] is made of.
+/// The kinds of segment in a [FrostedTrack].
 enum FrostedBandVariant {
-  /// The hue's own band: its a to b under a top sheen.
+  /// In the colour of its hue.
   hue,
 
-  /// A part of the hue in its tint: the rest of a category beside the record's
-  /// merchant.
+  /// In a pale version of its hue, as for the rest of a category.
   part,
 
-  /// What is left of a whole, in the tint: a goal's space.
+  /// Grey, for what is left of the whole.
   left,
 
-  /// What came in and stayed, in the money-in tint.
+  /// Pale green, for money that came in and stayed.
   kept,
 
-  /// Money leaving an account, white over the hue's edge.
+  /// White with a border in the hue, for money that leaves an account.
   leave,
 
-  /// Money arriving, the hue's b to a under a brighter sheen.
+  /// In the hue with more light, for money that arrives.
   arrive,
 }
 
-/// Where a [FrostedSegmentLabel] sits in its band.
+/// Where a [FrostedSegmentLabel] is in its segment.
 enum FrostedSegmentAlign {
-  /// At the band's start, 10 in (16 in the first band).
+  /// At the start.
   start,
 
-  /// At the band's end, 16 in: a split's second share.
+  /// At the end, as for the second share.
   end,
 }
 
-/// One band of a [FrostedTrack]: its [weight] (the amount it stands for, the
-/// track dividing its width by the weights), its [hue], what it is made of
-/// and the text a screen reader says for it.
+/// A segment of a [FrostedTrack], as wide as its [weight] compared with the
+/// others.
 ///
 /// ```dart
 /// FrostedBand(412.36, hue: t.hues.orchid, name: 'Groceries')
 /// ```
 @immutable
 final class FrostedBand {
-  /// Creates a [FrostedBand].
+  /// A segment with a [weight].
   const FrostedBand(
     this.weight, {
     this.hue,
@@ -205,34 +198,32 @@ final class FrostedBand {
     this.key,
   });
 
-  /// The amount the band stands for; its share of the track's width.
+  /// The amount that it stands for.
   final num weight;
 
-  /// The band's hue; the prism's when none (a left or kept band needs
-  /// none).
+  /// Its colour; null uses the default.
   final FrostedHue? hue;
 
-  /// What the band is made of.
+  /// Its kind.
   final FrostedBandVariant variant;
 
-  /// What the band is called, for the track's semantics.
+  /// Its name, for the legend and a screen reader.
   final String? name;
 
-  /// Words laid inside the band: a [FrostedSegmentLabel].
+  /// What is inside it, usually a [FrostedSegmentLabel].
   final Widget? label;
 
-  /// A key for the band's box, so a test or an animation can find it.
+  /// Its key.
   final Key? key;
 }
 
-/// The text inside a band of a [FrostedTrack]: a name 500 12 over an amount
-/// 600 14 in the display style, in the band's deep text colour.
+/// A name above an amount, inside a segment of a [FrostedTrack].
 ///
 /// ```dart
 /// FrostedSegmentLabel('You', '\$14.00')
 /// ```
 class FrostedSegmentLabel extends StatelessWidget {
-  /// Creates a [FrostedSegmentLabel].
+  /// A name with an [amount].
   const FrostedSegmentLabel(
     this.name,
     this.amount, {
@@ -242,20 +233,20 @@ class FrostedSegmentLabel extends StatelessWidget {
     super.key,
   });
 
-  /// The share's name.
+  /// The name.
   final String name;
 
-  /// The share's amount, already formatted.
+  /// The amount, already as text.
   final String amount;
 
-  /// Which end of the band the text sits at.
+  /// At which end of the segment it is.
   final FrostedSegmentAlign align;
 
-  /// The text colour; the band's deep text colour when null.
+  /// The colour of the text; null uses that of the segment.
   final Color? color;
 
-  /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.meter], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -322,21 +313,21 @@ class FrostedSegmentLabel extends StatelessWidget {
   }
 }
 
-/// The pace tick across a track or a tube: a 1.5 wide line of the pace text colour in a
-/// 1.5 ring of the track's white, reaching past both edges.
+/// The mark for the expected value on a bar: a thin line that reaches beyond
+/// its edges.
 ///
 /// ```dart
 /// FrostedPaceTick(height: 20)
 /// ```
 class FrostedPaceTick extends StatelessWidget {
-  /// Creates a [FrostedPaceTick].
+  /// A mark for the expected value.
   const FrostedPaceTick({this.height, this.style, super.key});
 
-  /// The tick's height; null fills what its parent gives.
+  /// Its height; null uses the whole height.
   final double? height;
 
-  /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.meter], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -375,17 +366,14 @@ class FrostedPaceTick extends StatelessWidget {
   }
 }
 
-/// The captions under a track: one at each end in the caption's type unless
-/// they set their own, each its own width while both fit and both narrowed in
-/// proportion when they do not (the flex row's shrink, so a long start keeps
-/// the line a short end leaves it), 16 tall at least, and the pace's label
-/// anchored 8 before its tick.
+/// The labels below a bar: one at each end, and perhaps one before the mark for
+/// the expected value. When the two don't fit, both become narrower.
 ///
 /// ```dart
 /// FrostedScale(start: Text('\$0'), paceAt: 212, paceLabel: 'Budget \$250')
 /// ```
 class FrostedScale extends StatelessWidget {
-  /// Creates a [FrostedScale].
+  /// The labels below a bar.
   const FrostedScale({
     this.start,
     this.trailing,
@@ -395,20 +383,20 @@ class FrostedScale extends StatelessWidget {
     super.key,
   });
 
-  /// The caption at the start.
+  /// The label at the start.
   final Widget? start;
 
-  /// The caption at the end.
+  /// The label at the end.
   final Widget? trailing;
 
-  /// Where the pace tick stands, in logical px from the start.
+  /// The distance of the mark from the start.
   final double? paceAt;
 
-  /// The pace's words, their end 8 before the tick.
+  /// The label of the mark, which ends before it.
   final String? paceLabel;
 
-  /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.meter], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -465,11 +453,8 @@ class FrostedScale extends StatelessWidget {
   }
 }
 
-/// A scale's two ends across its width: each its own width while
-/// both fit, the first at the start and the last at the end, both at the
-/// top; when they do not fit, both narrowed in proportion to their own
-/// widths. Unbounded, each keeps
-/// its own width.
+/// The layout of the two labels: one at the start and one at the end, both
+/// narrower when they don't fit.
 class _ScaleEnds extends MultiChildRenderObjectWidget {
   const _ScaleEnds({required super.children});
 
@@ -506,8 +491,8 @@ class _RenderScaleEnds extends RenderBox
     }
   }
 
-  /// Each end's width in [width]: its own while all fit, else its share of
-  /// [width] in proportion to its own.
+  /// The width of each label at [width]: its own, or a share of the width when
+  /// they don't all fit.
   List<double> _widths(double width) {
     final own = [
       for (final c in getChildrenAsList())
@@ -598,12 +583,12 @@ class _RenderScaleEnds extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// The prism track: one glass tube of bands joined by white hairlines, each
-/// band's width its weight's share of the whole, a pace tick where a budget
-/// stands and captions under it. Frosted's signature.
+/// A bar in several colours, one for each of its [bands], for how a whole is
+/// divided. [pace] adds a mark for the expected value, and there can be labels
+/// below the bar.
 ///
-/// With [legend] it is a meter with several colours: the bands' names and
-/// values stand under it, and a pointer, a tap or an arrow key picks one.
+/// With [legend] the names and values of the segments are below it, and the
+/// pointer, a press or the arrow keys highlight one.
 ///
 /// ```dart
 /// FrostedTrack(size: FrostedTrackSize.small, legend: true, formatValue: (v) => '$v GB', bands: [FrostedBand(84.2, hue: t.hues.iris, name: 'Photos'), FrostedBand(171.8, variant: FrostedBandVariant.left, name: 'Free')])
@@ -613,7 +598,7 @@ class _RenderScaleEnds extends RenderBox
 /// FrostedTrack(bands: [FrostedBand(20860, hue: t.hues.azure, name: 'Emergency fund'), FrostedBand(5460, variant: FrostedBandVariant.left, name: 'to go')])
 /// ```
 class FrostedTrack extends StatelessWidget {
-  /// Creates a [FrostedTrack].
+  /// A bar with [bands].
   const FrostedTrack({
     required this.bands,
     this.size = FrostedTrackSize.large,
@@ -630,46 +615,44 @@ class FrostedTrack extends StatelessWidget {
     super.key,
   });
 
-  /// The bands, start to end.
+  /// The segments, from the start.
   final List<FrostedBand> bands;
 
-  /// Whether each band's name and value stand under the track. Every band but
-  /// the last needs a name; a last one without is what is left, and no part to
-  /// pick.
+  /// Whether the names and values are below the bar. All segments need a name
+  /// then, except the last, which without one is the rest.
   final bool legend;
 
-  /// A band's weight in words ("84.2 GB"), for the [legend] and a screen
-  /// reader; null: its share of the whole.
+  /// Writes the value of a segment, as "84.2 GB", for the legend and a screen
+  /// reader; null uses its share.
   final String Function(double value)? formatValue;
 
-  /// Called with the band a pointer, a tap or an arrow key picks, by its place
-  /// in [bands]; null: none. For a headline that shows its value.
+  /// Called with the index of the highlighted segment, or null for none, as to
+  /// show its value elsewhere.
   final ValueChanged<int?>? onActiveBandChanged;
 
   // Whether a band can be picked.
   bool get _picks => legend || onActiveBandChanged != null;
 
-  /// How tall the track is.
+  /// Its height.
   final FrostedTrackSize size;
 
-  /// Where the pace tick stands, as a fraction of the bands' whole; null
-  /// draws none.
+  /// Where the mark for the expected value is, as a share of the whole; null
+  /// for none.
   final double? pace;
 
-  /// The pace's caption under the track, its end before the tick.
+  /// The label of that mark.
   final String? paceLabel;
 
-  /// The caption at the scale's start.
+  /// The label at the start, below the bar.
   final Widget? scaleStart;
 
-  /// The caption at the scale's end.
+  /// The label at the end, below the bar.
   final Widget? scaleEnd;
 
-  /// The space between the track and its scale: 10, 8 in Activity's flow.
+  /// The space between the bar and its labels.
   final double scaleGap;
 
-  /// What a screen reader says; the named bands and their shares when
-  /// null.
+  /// What a screen reader reads; null reads the names with their shares.
   final String? label;
 
   double get _total => bands.fold<double>(
@@ -690,8 +673,8 @@ class FrostedTrack extends StatelessWidget {
     return parts.join(', ');
   }
 
-  /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.meter], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -1078,8 +1061,8 @@ class _BandNames extends StatelessWidget {
         );
 }
 
-/// One band's box: its fill by its style, its corners at the track's ends,
-/// its label inset and clipped.
+/// A segment of the bar, with round corners at the ends of the bar and its label
+/// inside.
 class _BandBox extends StatelessWidget {
   const _BandBox({
     required this.band,
@@ -1205,21 +1188,19 @@ class _BandBox extends StatelessWidget {
 // The legend
 // ---------------------------------------------------------------------------
 
-/// How a [FrostedLegend] lays its entries.
+/// The layouts of a [FrostedLegend].
 enum FrostedLegendVariant {
-  /// Two columns filled top to bottom, four rows each: Home's eight categories.
+  /// Two columns with four rows each.
   columns,
 
-  /// Three across, spread between the ends: the goals.
+  /// Three entries side by side.
   threeColumns,
 
-  /// Rows of swatch, name, share and amount: an allocation's kinds, where an
-  /// account's month went.
+  /// A row for each entry, with its name, its share and its amount.
   rows,
 
-  /// Three across on a phone; on the desktop, rows with hairlines between in a
-  /// side column, the name in the page text colour and the amount at the end: where the
-  /// year's saving went.
+  /// Three entries side by side on a phone, and on a desktop a row for each
+  /// with thin lines between them.
   allocation,
 }
 
@@ -1237,17 +1218,17 @@ class _LegendScope extends InheritedWidget {
       variant != oldWidget.variant;
 }
 
-/// `.part`'s line: 14px at 1.3.
+/// The line height of an entry.
 const double _partLine = 18.2;
 
-/// One entry of a [FrostedLegend]: the hue's swatch, the name and, under or
-/// after it, the amount and the share.
+/// An entry of a [FrostedLegend]: a dot in its [hue] with a [name], and perhaps
+/// an [amount] and a [share].
 ///
 /// ```dart
 /// FrostedLegendEntry('Emergency fund', hue: t.hues.azure, amount: 20860)
 /// ```
 class FrostedLegendEntry extends StatelessWidget {
-  /// Creates a [FrostedLegendEntry].
+  /// An entry with a [name].
   const FrostedLegendEntry(
     this.name, {
     required this.hue,
@@ -1259,22 +1240,22 @@ class FrostedLegendEntry extends StatelessWidget {
     super.key,
   });
 
-  /// The entry's name.
+  /// The name.
   final String name;
 
-  /// The entry's hue.
+  /// The colour.
   final FrostedHue hue;
 
-  /// The entry's amount, unsigned.
+  /// The amount.
   final num? amount;
 
-  /// The entry's share of the whole, as a percent.
+  /// The share of the whole, as a percentage.
   final int? share;
 
-  /// Whether the swatch is the part tint.
+  /// Whether the dot is pale.
   final bool part;
 
-  /// Whether the entry is the record's own: its text in the primary text colour.
+  /// Whether it is the entry that the page is about, which has darker text.
   final bool current;
 
   String _words(BuildContext context) => [
@@ -1284,8 +1265,8 @@ class FrostedLegendEntry extends StatelessWidget {
     if (amount != null) frostedAmountText(context, amount!),
   ].join(', ');
 
-  /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.charts], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -1421,14 +1402,14 @@ class FrostedLegendEntry extends StatelessWidget {
   }
 }
 
-/// The legend under a [FrostedTrack]: what each band is, as the track's hues,
-/// names and amounts.
+/// The legend of a [FrostedTrack], with the colour, the name and the amount of
+/// each segment.
 ///
 /// ```dart
 /// FrostedLegend(variant: FrostedLegendVariant.threeColumns, children: [FrostedLegendEntry('Emergency fund', hue: t.hues.azure, amount: 20860)])
 /// ```
 class FrostedLegend extends StatelessWidget {
-  /// Creates a [FrostedLegend].
+  /// A legend with entries.
   const FrostedLegend({
     required this.children,
     this.variant = FrostedLegendVariant.columns,
@@ -1436,14 +1417,14 @@ class FrostedLegend extends StatelessWidget {
     super.key,
   });
 
-  /// The entries, in the bands' order.
+  /// The entries, in the order of the segments.
   final List<FrostedLegendEntry> children;
 
-  /// How the entries lie.
+  /// The layout.
   final FrostedLegendVariant variant;
 
-  /// This part's style, over the theme's `components.charts`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.charts], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -1523,11 +1504,8 @@ class FrostedLegend extends StatelessWidget {
     return _LegendScope(variant: variant, child: body);
   }
 
-  /// Three across, spread between the ends: each entry at its own width
-  /// and the free space shared between them, never under
-  /// [FrostedChromeMetrics.legendColumnGap]. Three that cannot fit in a row
-  /// break onto the next; every
-  /// row of three is 12 under the one before.
+  /// The layout with three entries side by side, each as wide as its text.
+  /// Entries that don't fit go to the next line.
   Widget _three() {
     final rows = <List<Widget>>[];
     for (var i = 0; i < children.length; i += _legendAcross) {
@@ -1572,19 +1550,18 @@ class FrostedLegend extends StatelessWidget {
 // Bars, tubes and meters
 // ---------------------------------------------------------------------------
 
-/// What a [FrostedBar] is drawn as.
+/// The kinds of [FrostedBar].
 enum FrostedBarVariant {
-  /// 6 tall on the tint: a merchant's share.
+  /// 6 high.
   bar,
 
-  /// 4 tall on the tint: a merchant's share in a row.
+  /// 4 high.
   thin,
 
-  /// 8 tall, the track's glass with a highlighted top edge: a goal's, a month's against
-  /// the one before.
+  /// 8 high, on glass.
   tube,
 
-  /// 12 tall: a card's limit.
+  /// 12 high, on glass.
   tubeLarge;
 
   double get _height => switch (this) {
@@ -1598,15 +1575,14 @@ enum FrostedBarVariant {
       this == FrostedBarVariant.tube || this == FrostedBarVariant.tubeLarge;
 }
 
-/// A share of a whole as one bar of the hue: a goal's saved, a card's used
-/// limit, a merchant's share of a category; a tick where a budget stands and a
-/// caption at each end when asked.
+/// A bar for a share of a whole, as for a goal. A [tick] marks a value, and
+/// there can be a label at each end.
 ///
 /// ```dart
 /// FrostedBar(0.71, hue: t.hues.sunset)
 /// ```
 class FrostedBar extends StatelessWidget {
-  /// Creates a [FrostedBar].
+  /// A bar filled to [fraction].
   const FrostedBar(
     this.fraction, {
     required this.hue,
@@ -1620,32 +1596,32 @@ class FrostedBar extends StatelessWidget {
     super.key,
   }) : assert(fraction >= 0, 'A bar\'s fill is not negative.');
 
-  /// The share filled, 0 to 1.
+  /// How much is filled, from 0 to 1.
   final double fraction;
 
-  /// The fill's hue.
+  /// The colour.
   final FrostedHue hue;
 
-  /// What the bar is drawn as.
+  /// The kind of bar.
   final FrostedBarVariant variant;
 
-  /// Where the tick stands, 0 to 1; null draws none.
+  /// Where the mark is, from 0 to 1; null for none.
   final double? tick;
 
-  /// The caption at the scale's start, 8 under the bar.
+  /// The label at the start, below the bar.
   final String? scaleStart;
 
-  /// The caption at the scale's end.
+  /// The label at the end, below the bar.
   final String? scaleEnd;
 
-  /// Whether the whole stands at .45: a frozen card's limit.
+  /// Whether it is pale, as for a frozen card.
   final bool dimmed;
 
-  /// What a screen reader says; the percent when null.
+  /// What a screen reader reads; null reads the percentage.
   final String? label;
 
-  /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.meter], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -1784,24 +1760,23 @@ class FrostedBar extends StatelessWidget {
   }
 }
 
-/// How tall a [FrostedMeter] stands.
+/// The heights of a [FrostedMeter].
 enum FrostedMeterSize {
-  /// 4 tall: a meter under a tile's figures.
+  /// 4 high.
   regular,
 
-  /// 3 tall: a small pane's meter.
+  /// 3 high, for a small panel.
   small,
 }
 
-/// A pane's meter: 4 tall (3 in a small pane) on a white track, the hue's band
-/// filling its share; over its budget, the budget's share in the hue and the
-/// rest in the over red, 1 apart.
+/// A thin bar at the bottom of a panel, for how much of a budget is spent. When
+/// it is [over], what is above the budget is red.
 ///
 /// ```dart
 /// FrostedMeter(0.92, hue: t.hues.orchid)
 /// ```
 class FrostedMeter extends StatelessWidget {
-  /// Creates a [FrostedMeter].
+  /// A meter filled to [fraction].
   const FrostedMeter(
     this.fraction, {
     required this.hue,
@@ -1812,24 +1787,24 @@ class FrostedMeter extends StatelessWidget {
     super.key,
   }) : assert(fraction >= 0, 'A meter\'s fill is not negative.');
 
-  /// The share filled, 0 to 1: spent over budget, or over its budget the
-  /// budget over what was spent.
+  /// How much is filled, from 0 to 1. When it is [over], the budget divided by
+  /// what was spent.
   final double fraction;
 
-  /// The fill's hue.
+  /// The colour.
   final FrostedHue hue;
 
-  /// Whether the pane is over its budget: no track, the rest in the over red.
+  /// Whether more than the budget was spent.
   final bool over;
 
-  /// How tall the meter stands: 4, or a small pane's 3.
+  /// Its height.
   final FrostedMeterSize size;
 
-  /// What a screen reader says; the percent when null.
+  /// What a screen reader reads; null reads the percentage.
   final String? label;
 
-  /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.meter], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -1951,15 +1926,14 @@ class FrostedMeter extends StatelessWidget {
 // The statement timeline, the visit strip, the due line
 // ---------------------------------------------------------------------------
 
-/// The month between two due days on a pane's minimum: a rule in the pane's text colour
-/// from a dot of the hue (paid) to a white dot ringed in it (due next), their
-/// words under each end.
+/// A line from the last due date to the next, with a dot and a text at each
+/// end.
 ///
 /// ```dart
 /// FrostedDueLine(hue: t.hues.periwinkle, start: Text('Paid Oct 1'), end: Text('Next due Nov 1'))
 /// ```
 class FrostedDueLine extends StatelessWidget {
-  /// Creates a [FrostedDueLine].
+  /// A line with two due dates.
   const FrostedDueLine({
     required this.hue,
     required this.start,
@@ -1969,21 +1943,21 @@ class FrostedDueLine extends StatelessWidget {
     super.key,
   });
 
-  /// The pane's hue.
+  /// The colour of the dots.
   final FrostedHue hue;
 
-  /// The text under the first dot.
+  /// The text below the first dot.
   final Widget start;
 
-  /// The text under the second dot.
+  /// The text below the second dot.
   final Widget end;
 
-  /// The rule's and the text colour; the surrounding text's, else the
-  /// hue's text colour, when null.
+  /// The colour of the line and the text; null uses the text colour around it,
+  /// or that of the hue.
   final Color? color;
 
-  /// This part's style, over the theme's `components.meter`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.meter], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -2091,16 +2065,13 @@ class FrostedDueLine extends StatelessWidget {
 // The route beam, the done mark
 // ---------------------------------------------------------------------------
 
-/// The mark at the head of a finished flow's page: four rings of the spectrum
-/// fading outward over a soft glow, the check on the ink act in a white halo in
-/// the middle; 200 across, pulled 12 into the head above and 4 into the text
-/// below.
+/// A check mark with coloured rings, for the end of a task such as a transfer.
 ///
 /// ```dart
 /// FrostedDoneMark()
 /// ```
 class FrostedDoneMark extends StatelessWidget {
-  /// Creates a [FrostedDoneMark].
+  /// A check mark with coloured rings.
   const FrostedDoneMark({
     this.glyph = const FrostedGlyph(RawGlyph.check),
     this.label,
@@ -2108,14 +2079,14 @@ class FrostedDoneMark extends StatelessWidget {
     super.key,
   });
 
-  /// The glyph on the act.
+  /// The icon in the middle.
   final Widget glyph;
 
-  /// What a screen reader says.
+  /// What a screen reader reads; null reads "Done".
   final String? label;
 
-  /// This part's style, over the theme's `components.mark`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.mark], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -2208,7 +2179,7 @@ class FrostedDoneMark extends StatelessWidget {
   }
 }
 
-/// The done mark's rings: a glow and four strokes of the spectrum, drawn at the box's size.
+/// Draws the rings and the soft light behind them.
 class _DoneRings extends CustomPainter {
   const _DoneRings();
 

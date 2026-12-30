@@ -15,11 +15,11 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 - `List<double?> values`: Daily request counts in order.
 - `required String label`: Names the series.
-- `Color? color`: Its text colour; null for the look's spectrum.
-- `bool area = true`: Whether the light under it shows.
+- `Color? color`: Its colour; null uses several.
+- `bool area = true`: Whether there is a soft area below the line.
 - `double height = 32`: Its height.
-- `double? width`: Its width; null fills the width it is given (160 in a `Row`, which gives none).
-- `String Function(double)? format`: How a value is read aloud; null reads 1.2k.
+- `double? width`: Its width; null uses the whole width, or 160 in a `Row`.
+- `String Function(double)? format`: How a value is read; null reads 1.2k.
 
 Used with it: [`FrostedButton`](button.md).
 

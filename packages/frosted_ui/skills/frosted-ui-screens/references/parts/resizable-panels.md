@@ -15,14 +15,14 @@ Resizable panels are two panes with an edge between them that people can move.
 
 - `required Widget first`: The pane on the reading-start side.
 - `required Widget second`: The pane beyond the divider.
-- `Axis axis = Axis.horizontal`: Side by side (`Axis.horizontal`) or one over the other.
+- `Axis axis = Axis.horizontal`: Whether the panels are side by side or below each other.
 - `double? fraction`: Controls the fraction of the extent given to the first pane.
 - `double initialFraction = .5`: Sets the first pane’s starting fraction when uncontrolled.
 - `ValueChanged<double>? onChanged`: Receives the new split fraction.
 - `double minFirst = 0`: The minimum extent of the first pane.
 - `double minSecond = 0`: The minimum extent of the second pane.
-- `FocusNode? focusNode`: The node that holds the divider's keyboard focus; null keeps one of its own.
-- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `FocusNode? focusNode`: The focus node of the divider; null uses its own.
+- `bool autofocus = false`: Whether the divider gets the focus when it first appears.
 
 ## Resize the panes
 

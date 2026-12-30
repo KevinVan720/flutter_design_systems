@@ -2,16 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// Turns a [LinearGradient] drawn left to right (its default `begin` and
-/// `end`) into CSS's `linear-gradient(<deg>)` on any box: the gradient line
-/// through the box's centre at [degrees] clockwise from straight up, as
-/// long as the box needs for its corners to reach the first and last stops.
-/// Plumbing of the components.
+/// Turns a [LinearGradient] as CSS does, by [degrees] clockwise from straight
+/// up. For Frosted's own components.
 class FrostedCssAngle extends GradientTransform {
-  /// Creates a [FrostedCssAngle].
+  /// Turns a gradient by [degrees].
   const FrostedCssAngle(this.degrees);
 
-  /// The angle, as CSS gives it (0 points up, clockwise).
+  /// The angle as in CSS.
   final double degrees;
 
   @override
@@ -31,14 +28,9 @@ class FrostedCssAngle extends GradientTransform {
   }
 }
 
-/// A gradient's [colors] at their [stops] (spread evenly when null) recast
-/// so Flutter's mix between them follows CSS's: CSS mixes two stops with
-/// their alpha premultiplied, Flutter mixes them straight, so between a
-/// faint stop and a bright one of another colour Flutter's mix runs toward
-/// the bright colour too soon (a beam lit from faint violet to a category's
-/// hue turns blue early). Each span whose two ends differ in alpha is cut in
-/// [steps], every cut at CSS's colour; a span of one alpha is left whole.
-/// Plumbing of the components.
+/// The [colors] of a gradient with more [stops], so that Flutter mixes them as
+/// CSS does. The two differ where one colour is paler than the other. For
+/// Frosted's own components.
 ({List<Color> colors, List<double> stops}) frostedCssStops(
   List<Color> colors, {
   List<double>? stops,
@@ -61,7 +53,7 @@ class FrostedCssAngle extends GradientTransform {
   return (colors: mixed, stops: cuts);
 }
 
-/// CSS's mix of [a] and [b] at [f]: each channel weighted by its alpha.
+/// The mix of [a] and [b] at [f] as in CSS.
 Color _premultipliedMix(Color a, Color b, double f) {
   final alpha = a.a + (b.a - a.a) * f;
   if (alpha <= 0) return b.withValues(alpha: 0);

@@ -3,6 +3,7 @@ brutal_ui
 carbon_ui
 civic_ui
 fluent2_design_ui
+frosted_ui
 gloss_ui
 hologram_ui
 ledger_ui

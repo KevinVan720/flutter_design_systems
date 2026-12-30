@@ -14,21 +14,21 @@ A password field hides what is typed into it, and shows it when asked.
 `FrostedPasswordField(…)`
 
 - `String? labelText`: Identifies the password even when the entry is concealed.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
-- `String? value`: The password, when the page owns it.
+- `Widget? label`: The label as a widget, instead of `labelText`.
+- `String? value`: The password, when your app keeps it.
 - `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
-- `ValueChanged<String>? onSubmitted`: Called on Return.
-- `TextEditingController? controller`: The text's controller, when the caller holds it.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `String? hintText`: Shown while it is empty.
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
+- `ValueChanged<String>? onSubmitted`: Called at Enter.
+- `TextEditingController? controller`: The controller of the text; null uses its own.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `String? hintText`: The hint in the empty field.
+- `Widget? hint`: The hint as a widget, instead of `hintText`.
 - `String? helperText`
-- `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
+- `Widget? helper`: The help text as a widget, instead of `helperText`.
 - `String? errorText`
-- `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
 - `bool enabled = true`: Whether it can be used.
-- `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `bool newPassword = false`: Whether it is a new password (autofill offers to make one).
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
+- `bool newPassword = false`: Whether it is for a new password.
 
 ## Check your typing
 

@@ -24,24 +24,21 @@ export 'package:ui_core/ui_core.dart'
 const double _track = 56, _knob = 48, _room = 4;
 const double _holdWidth = 170, _held = .98;
 
-/// Slide to confirm: a knob on a track of recessed glass, for a step that
-/// should never happen by accident, like paying. The knob goes with the finger
-/// or the mouse, a trail of light behind it. At the end it confirms; let go
-/// before, it springs back.
+/// A track with a knob that has to be dragged to its end, for what must not
+/// happen by accident, such as a payment. A knob let go before goes back.
 ///
-/// [onConfirm] may return a Future: the knob shows the work, then a check on a
-/// green track, or goes back when it fails. Done stays done; to start again,
-/// give it a new key.
+/// When [onConfirm] returns a Future, the knob shows that it is running, and
+/// then a check mark, or goes back when it fails. To use it again give it a new
+/// key.
 ///
-/// Without sliding: press the knob, then the place that lights up at the end of
-/// the track. With the keyboard, the arrow keys and End move the knob and Enter
-/// confirms at the end. In a right-to-left page it runs to the left.
+/// Without dragging: press the knob and then the marked place at the end, or
+/// use the arrow keys or End, and then Enter.
 ///
 /// ```dart
 /// FrostedSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: pay)
 /// ```
 class FrostedSlideToConfirm extends StatelessWidget {
-  /// A track that says [label] and calls [onConfirm] at its end.
+  /// A track with a [label], which calls [onConfirm] at its end.
   const FrostedSlideToConfirm({
     super.key,
     required this.label,
@@ -56,26 +53,26 @@ class FrostedSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the track: what sliding does.
+  /// The text on the track.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called at the end; null disables it. While its Future runs the knob can't
+  /// be dragged.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future runs; null uses "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null uses "Done".
   final String? doneLabel;
 
-  /// The glyph on the knob; null: an arrow.
+  /// The icon on the knob; null uses an arrow.
   final Widget? icon;
 
-  /// Whether it deletes something: the trail takes the danger's colour.
+  /// Whether it deletes something, which makes it red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called when [onConfirm] fails; null reports the error to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro frosted.focusNode}
@@ -84,10 +81,10 @@ class FrostedSlideToConfirm extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// This part's style, over the theme's `components.confirm`: `fill` the
-  /// trail, `foreground` the words.
+  /// Its style, over [FrostedComponentThemes.confirm].
   ///
-  /// Uses only `fill`, `foreground` and `textStyle`.
+  /// Uses only `backgroundColor`, for the range up to the knob,
+  /// `foregroundColor` and `textStyle`.
   final FrostedStyle? style;
 
   @override
@@ -312,21 +309,20 @@ class FrostedSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a pill that fills while it is held, for a step that should
-/// never happen by accident, like deleting. Full, it confirms; let go before,
-/// it runs back and says to keep holding.
+/// A button that has to be held until it is full, for what must not happen by
+/// accident, such as deleting. Let go before, it says to keep holding.
 ///
-/// [onConfirm] may return a Future: the pill shows the work, then a check, or
-/// that it failed. Done stays done; to start again, give it a new key.
+/// When [onConfirm] returns a Future, it shows that it is running, and then a
+/// check mark or that it failed. To use it again give it a new key.
 ///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// Enter or Space can be held too. With a screen reader it takes two steps
+/// instead.
 ///
 /// ```dart
 /// FrostedHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, icon: const Icon(FrostedGlyphs.delete), onConfirm: delete)
 /// ```
 class FrostedHoldToConfirm extends StatelessWidget {
-  /// A pill that says [label] and calls [onConfirm] once it is full.
+  /// A button with a [label], which calls [onConfirm] when it is full.
   const FrostedHoldToConfirm({
     super.key,
     required this.label,
@@ -342,29 +338,29 @@ class FrostedHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the pill: what holding does.
+  /// The label.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when it is full; null disables it. While its Future runs it can't
+  /// be held.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future runs; null uses "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null uses "Done".
   final String? doneLabel;
 
-  /// The glyph before the words; null: none.
+  /// The icon before the label; null for none.
   final Widget? icon;
 
-  /// Whether it deletes something: the pill takes the danger's colour.
+  /// Whether it deletes something, which makes it red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called when [onConfirm] fails; null reports the error to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro frosted.focusNode}
@@ -373,10 +369,10 @@ class FrostedHoldToConfirm extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// This part's style, over the theme's `components.confirm`: `fill` what
-  /// fills the pill, `foreground` the glyph and the words.
+  /// Its style, over [FrostedComponentThemes.confirm].
   ///
-  /// Uses only `fill`, `foreground` and `textStyle`.
+  /// Uses only `backgroundColor`, for what fills it, `foregroundColor` and
+  /// `textStyle`.
   final FrostedStyle? style;
 
   @override

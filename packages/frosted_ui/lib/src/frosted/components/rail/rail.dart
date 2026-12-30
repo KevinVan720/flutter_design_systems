@@ -11,20 +11,16 @@ import '../../parts/own_pointer.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
-/// The destinations as a narrow column down the window's start edge, for a
-/// window too wide for the tab bar and too narrow for the sidebar: 80 wide
-/// in the sidebar's translucent white with its hairline at the end, each
-/// destination its glyph in a 56 by 32 pill over its word, the selected
-/// one's pill on the brighter glass with its glyph in the text colour. [leading]
-/// stands over the destinations (the main act), [trailing] at the foot.
-/// Each destination is a link that says whether it is selected; the arrow
-/// keys and Tab move between them.
+/// A narrow column of pages at the start of a window that is too wide for a bar at the bottom and too narrow for a
+/// sidebar. Every page has an icon above its label, and the selected one a lighter background.
+///
+/// [leading] is above the pages, and [trailing] at the bottom. The arrow keys and Tab move between the pages.
 ///
 /// ```dart
 /// FrostedNavigationRail(items: tabs, selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i))
 /// ```
 class FrostedNavigationRail extends StatelessWidget {
-  /// A rail of [items], [selectedIndex] lit.
+  /// A column with [items].
   const FrostedNavigationRail({
     required this.items,
     this.selectedIndex,
@@ -39,26 +35,25 @@ class FrostedNavigationRail extends StatelessWidget {
          'A rail\'s selected index is not negative.',
        );
 
-  /// The destinations, in the tab bar's order.
+  /// The pages, as in the bar at the bottom.
   final List<FrostedNavItem> items;
 
-  /// The selected destination's index; null lights none.
+  /// The index of the selected page; null for none.
   final int? selectedIndex;
 
-  /// Called with the index of the pressed destination.
+  /// Called with the index of the pressed page.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// What stands over the destinations.
+  /// What is above the pages, such as the main button.
   final Widget? leading;
 
-  /// What stands at the rail's foot.
+  /// What is at the bottom.
   final Widget? trailing;
 
-  /// What a screen reader calls the rail.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's `components.navigationRail`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.navigationRail], for the surface round it, its text and its icons.
   final FrostedStyle? style;
 
   @override

@@ -27,22 +27,18 @@ const double _stripReach = FrostedChromeMetrics.stripReach;
 // cut the foot of a name that ends in an ellipsis.
 const double _line = 20;
 
-/// In-page tabs: peer section labels as a row of pills 40 tall (taller with larger text), the current one
-/// on the sidebar's lit pill (white at 80% under the rim and the hairline edge,
-/// its word in the 600 text colour), the rest bare in the quieter text colour. A row too long
-/// for its width scrolls sideways, the chosen tab kept in view; with [expand]
-/// the tabs share the width instead (a few short ones). A null [onChanged] shows the choice inert.
-/// ui_core's [RawTabBar] is the behaviour: the row is one Tab stop, on the
-/// chosen tab; the arrows move along it (mirrored right to left, wrapping),
-/// Home and End to its ends, choosing as they go; a screen reader hears a tab
-/// bar named [semanticLabel], each tab its name and its place ("Income, tab 2 of 3").
-/// The chosen tab wears the sidebar's current row.
+/// Tabs within a page. The selected one has a lighter background.
+///
+/// A row that is too long scrolls, or with [expand] the tabs share the width. With null as [onChanged] it is disabled.
+///
+/// It is one Tab stop. The arrow keys, Home and End move the selection. A screen reader reads [semanticLabel] and the
+/// place of each tab.
 ///
 /// ```dart
 /// FrostedTabBar(tabs: const [Text('Spending'), Text('Income'), Text('Transfers')], selectedIndex: tab, expand: true, onChanged: setTab)
 /// ```
 class FrostedTabBar extends StatefulWidget {
-  /// Creates a [FrostedTabBar].
+  /// A row of [tabs].
   const FrostedTabBar({
     required this.tabs,
     this.selectedIndex = 0,
@@ -57,39 +53,33 @@ class FrostedTabBar extends StatefulWidget {
          'A tab bar\'s selected index is not negative.',
        );
 
-  /// The labels, in order.
+  /// The labels.
   final List<Widget> tabs;
 
-  /// The current tab.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// What choosing a tab does with its index; null makes the row inert.
+  /// Called with the index of the pressed tab; null disables them.
   final ValueChanged<int>? onChanged;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the tabs share the row's width rather than keeping their own:
-  /// evenly, but a longer name takes the room it needs from the others; names
-  /// too long for the row together scroll along it.
+  /// Whether the tabs share the width. A longer label gets more of it, and labels that don't fit together scroll.
   final bool expand;
 
-  /// A badge after a tab's name, beside it, by the tab's index: a
-  /// [FrostedBadge] counting what is new there, say. The tab keeps the
-  /// width it takes chosen with it, so choosing one moves nothing. A screen
-  /// reader hears a [FrostedBadge]'s label (else its count) after the tab's
-  /// name; any other badge is not heard.
+  /// What is after the label of a tab, by its index, usually a [FrostedBadge]. A screen reader reads the label or the
+  /// number of a [FrostedBadge], but no other widget.
   ///
   /// ```dart
   /// FrostedTabBar(tabs: const [Text('Details'), Text('Comments')], badges: {1: FrostedBadge(2, label: '2 unread')}, selectedIndex: tab, onChanged: setTab)
   /// ```
   final Map<int, Widget> badges;
 
-  /// This bar's own style, over `FrostedThemeData.components.tabBar`: each
-  /// tab's fill (selected for the chosen one), words, edge or side, overlay,
-  /// shape, padding, size (fixedSize, else minimumSize sets each tab's
-  /// height, 40 by default; maximumSize caps it) and shadows, each per
-  /// state. A tab's target stays at least 40 tall however short its surface.
+  /// Its style, over [FrostedComponentThemes.tabBar], for the tabs, also in the state `selected`.
+  ///
+  /// The height comes from `fixedSize` or `minimumSize`, and `maximumSize` limits it. The tap target stays at least 40
+  /// high.
   ///
   /// ```dart
   /// FrostedTabBar(
@@ -97,7 +87,7 @@ class FrostedTabBar extends StatefulWidget {
   ///   selectedIndex: tab,
   ///   onChanged: setTab,
   ///   style: FrostedStyle(
-  ///     fill: WidgetStateProperty.resolveWith(
+  ///     backgroundColor: WidgetStateProperty.resolveWith(
   ///       (states) => states.contains(WidgetState.selected)
   ///           ? const Color(0xFFE8E6FF)
   ///           : null,
@@ -106,7 +96,7 @@ class FrostedTabBar extends StatefulWidget {
   /// )
   /// ```
   ///
-  /// Doesn't use `iconColor` and `iconSize`. Also uses `overlay`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override

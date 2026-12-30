@@ -15,24 +15,22 @@ export 'package:ui_core/ui_core.dart'
 // How much larger a card is while it is held.
 const double _grown = .025;
 
-/// A board: columns of cards that move within a column and from one to
-/// another, like the steps of a job.
+/// A board with columns of cards that can be moved, as for the steps of a task.
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
+/// Your app keeps the lists: change [columns] in [onMove], or else the card
+/// goes back. [canMove] forbids places.
 ///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
+/// A mouse drags a card at once, and a finger after a short hold. With the
+/// keyboard the arrow keys move between the cards, Space picks one up and puts
+/// it down, and Escape puts it back.
 ///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// It needs a height, as from an [Expanded].
 ///
 /// ```dart
 /// FrostedBoard<String>(columns: const [RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']), RawBoardColumn(id: 'done', label: 'Done', items: [])], labelOf: (item) => item, itemBuilder: (context, item) => Text(item), onMove: move)
 /// ```
 class FrostedBoard<T extends Object> extends StatelessWidget {
-  /// A board of [columns].
+  /// A board with [columns].
   const FrostedBoard({
     super.key,
     required this.columns,
@@ -49,44 +47,42 @@ class FrostedBoard<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, from the start of the reading direction.
+  /// The columns, from the start.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// The name of a card for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Builds what is in a card.
+  /// Builds the content of a card.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called when a card is moved; null keeps the cards in place.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card can go to a place; null allows all.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// The key of a card, which no other has; null uses the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
-  /// nothing.
+  /// Called when a card is pressed, or with Enter; null for no action.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
-  /// the board's width.
+  /// The width of a column when they don't all fit. Otherwise they share the
+  /// width.
   final double columnWidth;
 
   /// The space round the columns, which scrolls with them.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// Scrolls the board sideways. Dispose of it yourself.
   final ScrollController? controller;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// A card's style, over the theme's `components.board`, at each of its
-  /// states (`dragged` while it is held).
+  /// The style of a card, over [FrostedComponentThemes.board], also in the
+  /// state `dragged`.
   ///
   /// Doesn't use `iconColor`, `side`, `corners`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `iconSize`.

@@ -4,16 +4,14 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import 'press_timing.dart';
 
-/// The surface's opacity under a finger, as `FrostedPressable` draws its own.
+/// The opacity while it is pressed.
 const double _pressedOpacity = 0.7;
 
-/// Where a press on a control with no `FrostedPressable` of its own (a check
-/// or a switch, whose node says more than a button's can) is felt: everything
-/// inside it, as wide as the control's touch target, while its
-/// [FrostedPressedSurface] draws the press on the surface alone. Plumbing of the
-/// components; pages never place one.
+/// The area in which a press on a checkbox or a switch shows, as large as its
+/// tap target. Its [FrostedPressedSurface] becomes paler. For Frosted's own
+/// components.
 class FrostedPressArea extends StatefulWidget {
-  /// Creates a [FrostedPressArea].
+  /// Shows a press on [child].
   const FrostedPressArea({
     required this.enabled,
     required this.child,
@@ -26,8 +24,7 @@ class FrostedPressArea extends StatefulWidget {
   /// The control.
   final Widget child;
 
-  /// Whether a finger is down on the [FrostedPressArea] above [context], for
-  /// a surface that draws its press past the fade (an empty check fills).
+  /// Whether the [FrostedPressArea] round [context] is pressed.
   static bool isDown(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<_PressScope>()
@@ -75,13 +72,13 @@ class _PressScope extends InheritedNotifier<ValueNotifier<bool>> {
   const _PressScope({required super.notifier, required super.child});
 }
 
-/// The surface a [FrostedPressArea] above it presses: it lands on the pressed
-/// opacity almost at once and eases back on release.
+/// The part of a checkbox or a switch that becomes paler while its
+/// [FrostedPressArea] is pressed.
 class FrostedPressedSurface extends StatelessWidget {
-  /// Creates a [FrostedPressedSurface].
+  /// Makes [child] paler while it is pressed.
   const FrostedPressedSurface({required this.child, super.key});
 
-  /// The surface as drawn.
+  /// The surface.
   final Widget child;
 
   @override

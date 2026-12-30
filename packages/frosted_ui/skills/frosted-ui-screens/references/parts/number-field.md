@@ -17,16 +17,16 @@ A number field takes a number, typed or changed in steps.
 - `required int value`: Current number of copies.
 - `required ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
 - `String? labelText`: Identifies the quantity being adjusted.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
-- `int step = 10`: How far one press moves the value.
+- `Widget? label`: The label as a widget, whose text a screen reader reads when there is no `labelText`.
+- `int step = 10`: How much one press changes the number.
 - `int min = 0`: Smallest quantity allowed.
 - `int? max`: Largest quantity allowed.
-- `Widget? note`: The quiet line centred under the stepper (a month).
-- `String Function(int)? unit`: The text after the figure for a value, in the quiet text colour, so a count says what it counts (`(n) => n == 1 ? 'person' : 'people'`); read with the figure.
-- `bool money = false`: Whether the figure is an amount of money: the currency sign before it (a budget's stepper).
+- `Widget? note`: The text below it, as "a month".
+- `String Function(int)? unit`: The text after the number, as "person" or "people"; null for none.
+- `bool money = false`: Whether it is an amount of money, with the currency sign before it.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `String? errorText`: What is wrong with the number, said and drawn under it in the over text colour; null when nothing is.
+- `String? errorText`: The error message below it; null for none.
 
 ## Choose a quantity
 

@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showFrostedSnackBar(context, message, …)` gives `void`: Shows `message` as a `FrostedSnackBar` over the page for a few seconds, replacing one still showing, as `ScaffoldMessenger.showSnackBar` does.
+`showFrostedSnackBar(context, message, …)` gives `void`: Shows a `message` over the page for a few seconds, as `ScaffoldMessenger.showSnackBar` does.
 
 - `BuildContext context`
 - `Widget message`: Text in the confirmation.
