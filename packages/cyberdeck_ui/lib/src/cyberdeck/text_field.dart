@@ -1,7 +1,4 @@
-/// Cyberdeck's text field: a cut well with a 1 px line, its label in small
-/// tracked capitals over it. Focus fills the cut corners with pips and
-/// leaves the line as it is; an error closes the well's end with a solid
-/// block of the danger text colour and turns its label red.
+/// The text field of Cyberpunk, with its label and its message.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,14 +14,13 @@ import 'take_key.dart';
 import 'text_selection.dart';
 import 'theme.dart';
 
-/// The text over a field: small tracked capitals in the muted text colour, red
-/// while the field is wrong.
+/// The label above a field.
 ///
 /// ```dart
 /// const CyberdeckFieldLabel(Text('Title'))
 /// ```
 class CyberdeckFieldLabel extends StatelessWidget {
-  /// A label reading [label].
+  /// A label called [label].
   const CyberdeckFieldLabel(
     this.label, {
     super.key,
@@ -32,14 +28,13 @@ class CyberdeckFieldLabel extends StatelessWidget {
     this.isError = false,
   });
 
-  /// The label's words: a [Text] is set in small tracked capitals; any other
-  /// widget is laid out as given.
+  /// The label. A [Text] is written in capitals.
   final Widget label;
 
-  /// Whether the field it names is on.
+  /// Whether the field can be used.
   final bool enabled;
 
-  /// Whether the field it names is wrong.
+  /// Whether the field has an error.
   final bool isError;
 
   @override
@@ -87,14 +82,13 @@ class CyberdeckFieldLabel extends StatelessWidget {
   }
 }
 
-/// The line under a field: what is wrong ([errorText], announced as it
-/// appears) in the danger text colour, else a [helperText].
+/// The line under a field: an error, or else a help text.
 ///
 /// ```dart
 /// const CyberdeckFieldMessage(errorText: 'Give the book a title.')
 /// ```
 class CyberdeckFieldMessage extends StatelessWidget {
-  /// A message under a field.
+  /// A line with [errorText] or [helperText].
   const CyberdeckFieldMessage({
     super.key,
     this.helperText,
@@ -103,16 +97,16 @@ class CyberdeckFieldMessage extends StatelessWidget {
     this.error,
   });
 
-  /// The help text under it.
+  /// The help text.
   final String? helperText;
 
-  /// What is wrong; an empty string marks the field wrong without words.
+  /// The error text; an empty one marks an error without a text.
   final String? errorText;
 
-  /// Help with the field, any widget, in place of [helperText].
+  /// A widget for help, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, any widget, in place of [errorText].
+  /// A widget for an error, in place of [errorText].
   final Widget? error;
 
   @override
@@ -149,12 +143,8 @@ class CyberdeckFieldMessage extends StatelessWidget {
   }
 }
 
-/// A text field: a cut well as tall as a button, with a [labelText] over it
-/// and a [helperText] or an [errorText] under it. Its text is centred on
-/// their capitals. Focus fills the cut corners with pips; while
-/// [errorText] is set, a solid block of the danger text colour closes the well's
-/// end. With a [validator] it checks itself in a `RawForm`, as
-/// `TextFormField` does.
+/// A text field with a label, a help text and an error. With a [validator] it
+/// checks its text in a `RawForm`.
 ///
 /// ```dart
 /// CyberdeckTextField(labelText: 'Title', controller: title, onChanged: rename)
@@ -213,7 +203,7 @@ class CyberdeckTextField extends StatefulWidget {
          'Give an error or an errorText, not both.',
        );
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -225,108 +215,94 @@ class CyberdeckTextField extends StatefulWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// The whole text it suggests, starting with what was typed. Tab accepts it,
+  /// and Escape hides it; on a phone there is a button. Null suggests nothing.
   final String? suggestion;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The text over the field, any widget, in place of [labelText]: a
-  /// [Text] is set in the label's capitals.
+  /// A widget above it, in place of [labelText].
   final Widget? label;
 
-  /// The text in an empty field, any widget, in place of [hintText].
+  /// A widget that is shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under the field, any widget, in place of [helperText].
+  /// A widget under it for help, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong under the field, any widget, in place of [errorText];
-  /// it marks the field wrong as [errorText] does.
+  /// A widget under it for an error, in place of [errorText].
   final Widget? error;
 
-  /// The field's name for a screen reader, when there is no [labelText]
-  /// (or [label] [Text]).
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// A glyph at the field's start (a search field's).
+  /// What is at the start, such as an icon.
   final Widget? leading;
 
-  /// A glyph or a short word at the field's end.
+  /// What is at the end, such as an icon or a unit.
   final Widget? trailing;
 
-  /// Called as the text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader submits.
+  /// Called on Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when the reader finishes editing.
+  /// Called when somebody has finished typing.
   final VoidCallback? onEditingComplete;
 
-  /// Checks the text in a `RawForm`, as `TextFormField`'s does. Null: no
-  /// check.
+  /// Returns an error for a text in a `RawForm`, or null if it is right.
   final FormFieldValidator<String>? validator;
 
-  /// Called with the text when the form saves.
+  /// Called with the text when the `RawForm` is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When the [validator] runs by itself: on the form's submit only when
-  /// null.
+  /// When the [validator] runs; null runs it only when the form is sent.
   final AutovalidateMode? autovalidateMode;
 
-  /// The keyboard to show.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The keyboard's action button.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalises.
+  /// When the keyboard writes capitals.
   final TextCapitalization textCapitalization;
 
-  /// Whether the text is hidden (a password).
+  /// Whether the text is hidden, as for a password.
   final bool obscureText;
 
-  /// What autofill may offer.
+  /// What the system can fill in.
   final Iterable<String>? autofillHints;
 
-  /// Rules for what may be entered.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the text can be read and selected but not changed.
+  /// Whether it can only be read and selected.
   final bool readOnly;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The most lines the field grows to; null for no limit.
+  /// How many lines it can grow to; null for no limit.
   final int? maxLines;
 
-  /// The fewest lines it shows.
+  /// How many lines it has at least.
   final int? minLines;
 
-  /// Overrides for the well, over [CyberdeckThemeData.textFieldStyle]:
-  /// `fill` its base, `overlay` over it by state, `edge` or `side` its
-  /// line, `foreground` its text, `textStyle` their style, `shape` and
-  /// `corners` its cuts, `minimumSize` its height, `padding` its inner
-  /// margin, `iconSize` its glyphs.
-  ///
-  /// Also uses `overlay`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.textFieldStyle]. `iconSize` is for
+  /// [leading] and [trailing]. Also uses `overlayColor`, `iconSize`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// States to hold on (a hover, a focus), as a state sheet does; the
-  /// field's own focus and hover still show.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   @override

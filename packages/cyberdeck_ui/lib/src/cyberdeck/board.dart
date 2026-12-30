@@ -1,4 +1,4 @@
-/// A board: columns of the app's own cards, moved from one to another.
+/// A board: columns of cards that can be moved.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,20 +14,11 @@ import 'touched.dart';
 export 'package:ui_core/ui_core.dart'
     show RawBoardColumn, RawBoardMove, RawBoardPlace;
 
-/// A board: columns of cards that move within a column and from one to another,
-/// like the steps of a job. Each column is a channel under its name
-/// and count; a card picked up is lit and marked at its corners, and leaves a dashed
-/// outline where it goes.
+/// Columns of cards that can be moved within a column and to another, such as the steps of a job.
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
-///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
-///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// You keep the lists: change them in [onMove], or the card goes back. A mouse drags a card at once, a finger after a
+/// short hold. With a keyboard, Space picks up a card and puts it down, the arrow keys move it, and Escape puts it
+/// back. It needs a height, as from an [Expanded].
 ///
 /// ```dart
 /// SizedBox(height: 400, child: CyberdeckBoard<String>(columns: const [RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']), RawBoardColumn(id: 'done', label: 'Done', items: [])], labelOf: (item) => item, itemBuilder: (context, item) => Text(item), onMove: (move) {}))
@@ -50,45 +41,41 @@ class CyberdeckBoard<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, from the start of the reading direction.
+  /// The columns with their cards.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// The name of a card, for a screen reader.
   final String Function(T item) labelOf;
 
   /// Builds what is on a card.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called with the card, the column and the place it was moved to; null: cards can't be moved.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card may be moved to a place; null allows all.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// What identifies a card; null takes the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
-  /// nothing.
+  /// Called when a card is pressed; null: a press does nothing.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
-  /// the board's width.
+  /// The width of a column where they don't all fit. Where they do, they share the width of the board.
   final double columnWidth;
 
-  /// The space round the columns, which scrolls with them.
+  /// The space around the columns. It scrolls with them.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// Scrolls the board sideways. Dispose it yourself.
   final ScrollController? controller;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// This part's style, over [CyberdeckThemeData.boardStyle]: `fill`, `foreground`, `edge`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding` and `textStyle`, for the cards.
-  /// Under it, [CyberdeckThemeData.cardStyle].
+  /// The style of the cards, over [CyberdeckThemeData.boardStyle] and [CyberdeckThemeData.cardStyle]. Doesn't use
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final CyberdeckStyle? style;
 
   @override

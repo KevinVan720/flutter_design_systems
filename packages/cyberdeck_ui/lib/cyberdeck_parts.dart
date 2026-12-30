@@ -1,6 +1,4 @@
-/// Helpers for customizing components copied from `cyberdeck_ui`.
-///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// The building blocks of Cyberpunk's components, for a component of your own or a changed copy of one.
 ///
 /// ```dart
 /// import 'package:cyberdeck_ui/cyberdeck_parts.dart';

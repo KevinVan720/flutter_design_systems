@@ -1,5 +1,5 @@
-/// [CyberdeckApp], an app on Cyberdeck alone, and [CyberdeckHost], Cyberdeck
-/// installed in one widget under another app, in light or dark mode.
+/// [CyberdeckApp], the app widget, and [CyberdeckHost], for an app with another
+/// one.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,17 +12,15 @@ import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
 
-/// Cyberdeck for [child] in the space's light: [theme] in light mode, [darkTheme]
-/// in dark mode (the platform's, a preview frame's, or [brightness] when
-/// given), each [palette]'s when not given, moving between them in a short
-/// linear blend, with a [CyberdeckToaster] over it. [CyberdeckApp] mounts
-/// it; under another app put it in the app's `builder:`.
+/// The theme of Cyberpunk in light and dark mode, and its toasts, for an app
+/// that needs another app widget. Put it into the `builder` of that widget. A
+/// [CyberdeckApp] has one already.
 ///
 /// ```dart
 /// MaterialApp(builder: (context, child) => CyberdeckHost(child: child!))
 /// ```
 class CyberdeckHost extends StatelessWidget {
-  /// Cyberdeck for [child].
+  /// Cyberpunk for [child].
   const CyberdeckHost({
     super.key,
     required this.child,
@@ -36,22 +34,20 @@ class CyberdeckHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The palette both brightnesses are built from
-  /// ([CyberdeckThemeData.fromPalette]); null: Cyberdeck's own,
+  /// The palette of both themes; null takes
   /// [CyberdeckThemeData.defaultPalette].
   final RawNamedPalette? palette;
 
-  /// The theme in light mode; [palette]'s in light mode when null.
+  /// The light theme; null takes that of the [palette].
   final CyberdeckThemeData? theme;
 
-  /// The theme in dark mode; [palette]'s in dark mode when null.
+  /// The dark theme; null takes that of the [palette].
   final CyberdeckThemeData? darkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Whether it is light or dark; null follows the device.
   final Brightness? brightness;
 
-  /// Which decorative HUD layers are painted when [theme] / [darkTheme] are
-  /// built from [palette]; defaults to [CyberdeckEffects.full].
+  /// The decorations of the themes that are made from the [palette].
   final CyberdeckEffects effects;
 
   @override
@@ -120,41 +116,20 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
   );
 }
 
-/// A Cyberdeck app: Flutter's [WidgetsApp] with Cyberdeck over the whole of
-/// it, as `CupertinoApp` is Cupertino's. It is all an app needs from
-/// Cyberdeck, with no Material in the app's code:
+/// An app in Cyberpunk, with light and dark mode, its pages and its toasts. It
+/// needs no `MaterialApp` and no `CupertinoApp`.
 ///
-/// * [CyberdeckHost] over every page, dialog and menu, with the theme in light mode
-///   ([theme]) and in dark mode ([darkTheme]), or a [palette]'s, in the
-///   [brightness] asked for or the platform's;
-/// * Cyberdeck's page change ([CyberdeckPageRoute]) for [home] and every page
-///   pushed by name;
-/// * the body's type as the default text style;
-/// * a scroll that stretches at its end on Android, as Material's does, with
-///   no glow, and Cyberdeck's bar on a desktop;
-/// * ui_core's words and Flutter's widget words
-///   ([RawWidgetsLocalizations.delegates]), a text field's copy and paste
-///   menu's among them, in ui_core's languages, each read in its own
-///   direction. Material or Cupertino widgets of the app's own read their own
-///   words: the app adds their delegates to [localizationsDelegates].
-///
-/// An app's own [localizationsDelegates] come first and win. List the languages
-/// the app speaks in [supportedLocales]; Flutter resolves the device's language
-/// to one of them.
-///
-/// Load the bundled surfaces with [cyberdeckLoadFonts] after
-/// `WidgetsFlutterBinding.ensureInitialized()` and before `runApp`, so
-/// nothing is measured in a fallback surface.
+/// Its components are in the languages of ui_core. If you use Material or
+/// Cupertino widgets too, add their delegates to [localizationsDelegates].
+/// [CyberdeckApp.router] takes a router in place of [home] and [routes]. Only a
+/// widget test has to load the fonts, with [cyberdeckLoadFonts].
 ///
 /// ```dart
 /// CyberdeckApp(title: 'Shelf', home: const Text('Shelf'))
 /// ```
-///
-/// [CyberdeckApp.router] takes a [Router]'s config instead of [home] and
-/// [routes].
 class CyberdeckApp extends StatefulWidget {
-  /// An app whose [Navigator] shows [home], [routes] by name and what
-  /// [onGenerateRoute] makes.
+  /// An app that starts with [home], and opens the pages of [routes] and
+  /// [onGenerateRoute] by their names.
   const CyberdeckApp({
     super.key,
     this.navigatorKey,
@@ -194,8 +169,8 @@ class CyberdeckApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app whose [Router] shows its pages, from [routerConfig] or from
-  /// [routerDelegate] and its parser and provider.
+  /// An app whose pages come from a router, given as [routerConfig] or as
+  /// [routerDelegate].
   const CyberdeckApp.router({
     super.key,
     this.routeInformationProvider,
@@ -235,90 +210,84 @@ class CyberdeckApp extends StatefulWidget {
        routes = null,
        initialRoute = null;
 
-  /// The key of the app's [Navigator], to push from outside the tree.
+  /// The key of the app's [Navigator], for opening a page from outside.
   final GlobalKey<NavigatorState>? navigatorKey;
 
-  /// The first page, at `/`.
+  /// The first page.
   final Widget? home;
 
-  /// The pages by name; each is pushed with Cyberdeck's page change.
+  /// The pages by their names.
   final Map<String, WidgetBuilder>? routes;
 
-  /// The name of the first page shown.
+  /// The name of the first page.
   final String? initialRoute;
 
-  /// Makes the route for a name [routes] does not hold.
+  /// Builds a page whose name isn't in [routes].
   final RouteFactory? onGenerateRoute;
 
-  /// Makes the first routes from [initialRoute].
+  /// Builds the first pages from [initialRoute].
   final InitialRouteListFactory? onGenerateInitialRoutes;
 
-  /// Makes the route for a name nothing else knows.
+  /// Builds a page for a name that nothing else knows.
   final RouteFactory? onUnknownRoute;
 
-  /// Called when the app's navigator reports a change, before the platform
-  /// is told whether it can pop.
+  /// Called when it changes whether the app can go back.
   final NotificationListenerCallback<NavigationNotification>?
   onNavigationNotification;
 
-  /// Watch the app's navigator.
+  /// Observers of the app's [Navigator].
   final List<NavigatorObserver>? navigatorObservers;
 
-  /// Builds over the app's pages, under Cyberdeck: read [CyberdeckTheme] here.
+  /// Builds what is around every page. [CyberdeckTheme] is available in it.
   final TransitionBuilder? builder;
 
-  /// The app's name for the platform's task switcher.
+  /// The app's name for the system, such as in the list of open apps.
   final String? title;
 
-  /// The app's name in the reader's language, read under the app's
-  /// localizations.
+  /// The app's name in the app's language, in place of [title].
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the platform's task switcher; null is the theme's
-  /// fill text colour.
+  /// The app's colour for the system; null takes [CyberdeckColors.fill].
   final Color? color;
 
-  /// The theme in light mode; null is [palette]'s in light mode.
+  /// The light theme; null takes that of the [palette].
   final CyberdeckThemeData? theme;
 
-  /// The theme in dark mode; null is [palette]'s in dark mode.
+  /// The dark theme; null takes that of the [palette].
   final CyberdeckThemeData? darkTheme;
 
-  /// The palette in light and dark mode where [theme] or [darkTheme] is null
-  /// ([CyberdeckThemeData.fromPalette]); null is Cyberdeck's own,
+  /// The palette of both themes; null takes
   /// [CyberdeckThemeData.defaultPalette].
   final RawNamedPalette? palette;
 
-  /// Light or dark; null follows the platform.
+  /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
 
-  /// Which decorative HUD layers a theme built from [palette] paints.
+  /// The decorations of the themes that are made from the [palette].
   final CyberdeckEffects effects;
 
-  /// The app's language; null is the device's, resolved against
-  /// [supportedLocales].
+  /// The language; null takes the device's, if it is one of [supportedLocales].
   final Locale? locale;
 
-  /// The app's own localizations, before Cyberdeck's: the first delegate of
-  /// a type wins.
+  /// The app's texts. They come before those of Cyberpunk.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
-  /// Chooses the app's language from the device's list.
+  /// Chooses the language from those of the device.
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
-  /// Chooses the app's language from the device's first.
+  /// Chooses the language from the first one of the device.
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The languages the app speaks.
+  /// The languages the app has.
   final Iterable<Locale> supportedLocales;
 
-  /// Shows the performance overlay.
+  /// Whether the performance overlay is shown.
   final bool showPerformanceOverlay;
 
-  /// Shows the semantics tree in place of the app.
+  /// Whether the semantics are shown in place of the app.
   final bool showSemanticsDebugger;
 
-  /// Shows the debug banner in a debug build.
+  /// Whether the debug banner is shown in a debug build.
   final bool debugShowCheckedModeBanner;
 
   /// The app's keyboard shortcuts, in place of [WidgetsApp.defaultShortcuts].
@@ -327,26 +296,26 @@ class CyberdeckApp extends StatefulWidget {
   /// The app's actions, in place of [WidgetsApp.defaultActions].
   final Map<Type, Action<Intent>>? actions;
 
-  /// The id that restores the app's state.
+  /// The id for restoring the state of the app.
   final String? restorationScopeId;
 
-  /// How the app's lists scroll; null stretches at the end on Android, with
-  /// no glow, and gives each scroll view Cyberdeck's bar on a desktop.
+  /// How scroll views scroll; null has a thin scroll bar on a desktop, and
+  /// stretches at the ends on Android.
   final ScrollBehavior? scrollBehavior;
 
-  /// The [Router]'s source of route information.
+  /// As [WidgetsApp.routeInformationProvider].
   final RouteInformationProvider? routeInformationProvider;
 
-  /// Parses route information into the [Router]'s configuration.
+  /// As [WidgetsApp.routeInformationParser].
   final RouteInformationParser<Object>? routeInformationParser;
 
-  /// Builds the [Router]'s pages.
+  /// As [WidgetsApp.routerDelegate].
   final RouterDelegate<Object>? routerDelegate;
 
-  /// Hands the platform's back button to the [Router].
+  /// As [WidgetsApp.backButtonDispatcher].
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// The [Router]'s whole configuration.
+  /// The router with all its settings.
   final RouterConfig<Object>? routerConfig;
 
   @override

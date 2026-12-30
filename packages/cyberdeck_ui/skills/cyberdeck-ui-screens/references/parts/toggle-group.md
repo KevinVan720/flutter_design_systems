@@ -18,7 +18,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required Set<T> selected`: The currently selected values.
 - `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the updated selection; null disables the group.
 - `String Function(T)? labelOf`: Text label for each option; defaults to `value.toString()`.
-- `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds an option's content in its states; a `Text` of `labelOf`'s words when null.
+- `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds what an option shows; null shows the `labelOf` text.
 - `Widget? Function(T)? iconOf`: Optional leading icon for each option.
 - `bool multiSelectionEnabled = true`: Whether multiple options may be selected at once.
 - `bool emptySelectionAllowed = true`: Whether all options may be deselected.

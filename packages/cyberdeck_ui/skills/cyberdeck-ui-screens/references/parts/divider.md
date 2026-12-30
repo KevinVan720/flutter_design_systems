@@ -13,7 +13,7 @@ A divider is a line between two parts of a page.
 
 `CyberdeckDivider(…)`
 
-- `Widget? label`: Optional short label centered on the rule: a `Text` is set in the caption's capitals; any other widget is laid out as given.
+- `Widget? label`: The label.
 
 Used with it: [`CyberdeckButton`](button.md).
 

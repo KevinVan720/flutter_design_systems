@@ -1,8 +1,4 @@
-/// Cyberdeck's buttons: flat cut blocks. [CyberdeckButton.primary] is the
-/// screen's one filled action (in the danger text colour when it confirms a loss),
-/// [CyberdeckButton] an outlined one in the line text colour, [CyberdeckButton.text]
-/// words in the line text colour with no block. [CyberdeckIconButton] is a square
-/// block with a glyph.
+/// Buttons: [CyberdeckButton] and [CyberdeckIconButton].
 library;
 
 import 'dart:math' as math;
@@ -18,32 +14,17 @@ import 'value_error.dart';
 
 enum _Kind { outlined, primary, text }
 
-/// A button: a block 44 high with its corners cut at 45 degrees, its label
-/// in condensed capitals. Hover lifts the block's text colour, a press darkens a
-/// filled one or inverts an outlined one into the focus text colour, and the block
-/// drops a pixel. The keyboard's focus fills its cut corners with pips.
+/// A button. Use [CyberdeckButton.primary] once on a page, for its main action, and [CyberdeckButton.text] for a
+/// quieter one.
 ///
-/// Each kind has its own constructor and component theme on
-/// [CyberdeckThemeData], as Material's buttons do: the default constructor
-/// reads [CyberdeckThemeData.buttonStyle], [CyberdeckButton.primary]
-/// [CyberdeckThemeData.primaryButtonStyle], [CyberdeckButton.text]
-/// [CyberdeckThemeData.textButtonStyle]. The style's `fill`, `foreground`,
-/// `iconColor`, `edge`, `side`, `shape`, `borderRadius` and `corners`
-/// (the cuts, corner by corner), `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-/// `tapTargetSize`, `depth`, `shadows`, `motion`, `overlay` and the
-/// background and foreground builders are read; [styleFrom] builds one from
-/// single values.
-///
-/// [isDestructiveAction] makes it a button that destroys: a primary one is
-/// filled in the danger text colour, the others take the danger text colour for their words
-/// and line.
+/// Each kind has a style in the theme: [CyberdeckThemeData.buttonStyle], [CyberdeckThemeData.primaryButtonStyle] and
+/// [CyberdeckThemeData.textButtonStyle]. [styleFrom] makes a style from single values.
 ///
 /// ```dart
 /// CyberdeckButton.primary(onPressed: save, child: const Text('Save book'))
 /// ```
 class CyberdeckButton extends StatelessWidget {
-  /// An outlined button: a secondary action.
+  /// A button with an outline.
   const CyberdeckButton({
     super.key,
     required this.onPressed,
@@ -58,8 +39,7 @@ class CyberdeckButton extends StatelessWidget {
     this.statesController,
   }) : _kind = _Kind.outlined;
 
-  /// A filled button: the screen's main action. With
-  /// [isDestructiveAction], the danger block that confirms a loss.
+  /// The main button of a page, which is filled.
   const CyberdeckButton.primary({
     super.key,
     required this.onPressed,
@@ -74,7 +54,7 @@ class CyberdeckButton extends StatelessWidget {
     this.statesController,
   }) : _kind = _Kind.primary;
 
-  /// Words in the line text colour with no block: the least of a screen's actions.
+  /// A button without an outline.
   const CyberdeckButton.text({
     super.key,
     required this.onPressed,
@@ -89,14 +69,10 @@ class CyberdeckButton extends StatelessWidget {
     this.statesController,
   }) : _kind = _Kind.text;
 
-  /// A style from single values, as `ButtonStyle.styleFrom` builds one: a
-  /// [fill] that steps as Cyberdeck's blocks do ([CyberdeckStateTones]: a
-  /// hover lifts it toward white, a press sinks it toward black, focus is
-  /// the corner pips and tints nothing), the [foreground] as given, and
-  /// [disabledFill] and [disabledForeground] when disabled (else the
-  /// colours at 38 %). Every other value holds for every state; a value
-  /// left null falls through to the button's theme slot and then to
-  /// Cyberdeck's own.
+  /// A style from single values, which hold for all states.
+  ///
+  /// [fill] gets lighter when it is hovered and darker when it is pressed. Without [disabledFill] and
+  /// [disabledForeground] a disabled button takes the colours at 38 %. A value of null comes from the theme.
   ///
   /// ```dart
   /// CyberdeckButton.primary(style: CyberdeckButton.styleFrom(fill: const Color(0xFF0A7D4F), foreground: const Color(0xFFFFFFFF)), onPressed: save, child: const Text('Save'))
@@ -154,32 +130,27 @@ class CyberdeckButton extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Whether it is drawn round, out to its own edge, where [CyberdeckButton.text]
-  /// keeps clear room round its words.
+  /// Whether it has an outline or a background, which is not so for [CyberdeckButton.text].
   @internal
   bool get isDrawnRound => _kind != _Kind.text;
 
-  /// Called when the button is pressed; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Called when the button is held.
+  /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The label: usually a `Text`, set in capitals. It takes one line, or two
-  /// where the button is narrower than it is (three in large text), and an
-  /// ellipsis past them.
+  /// The label. A [Text] is written in capitals, on one line, or on two if it doesn't fit.
   final Widget child;
 
-  /// A glyph before the label.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Whether the action destroys something.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Overrides for this button, over its component theme.
-  ///
-  /// Also uses `iconColor`, `overlay`, `alignment`, `iconSize`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over that of its kind in the theme. Also uses `iconColor`, `overlayColor`, `alignment`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   /// The focus node; null creates one.
@@ -188,11 +159,10 @@ class CyberdeckButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says, when the label is not enough.
+  /// The name for a screen reader; null reads the label.
   final String? semanticLabel;
 
-  /// The button's states, to read them, or to hold one on (a hover, a
-  /// press, a focus) as a state sheet does.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   CyberdeckStyle? _themed(CyberdeckThemeData theme) => switch (_kind) {
@@ -442,16 +412,13 @@ class CyberdeckButton extends StatelessWidget {
   }
 }
 
-/// A square block with a glyph: a top bar's back and its actions. Quiet at
-/// rest, washed on hover, inverted on a press; with [isSelected] it stays
-/// filled in the fill text colour until pressed again. Reads
-/// [CyberdeckThemeData.iconButtonStyle].
+/// A square button with an icon. With [isSelected] it can be on or off.
 ///
 /// ```dart
 /// CyberdeckIconButton(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: openSearch)
 /// ```
 class CyberdeckIconButton extends StatelessWidget {
-  /// A square block with [icon].
+  /// A button with [icon].
   const CyberdeckIconButton({
     super.key,
     required this.icon,
@@ -465,25 +432,24 @@ class CyberdeckIconButton extends StatelessWidget {
     this.statesController,
   });
 
-  /// The glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What the button does, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called when it is pressed; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is latched on; null for a button that does not latch.
+  /// Whether it is on; null for a button that is never on or off.
   final bool? isSelected;
 
-  /// Whether it is outlined in the line text colour, as [CyberdeckButton] is.
+  /// Whether it has an outline, as a [CyberdeckButton].
   final bool outlined;
 
-  /// Overrides for this button, over [CyberdeckThemeData.iconButtonStyle].
-  ///
-  /// Doesn't use `padding` and `textStyle`. Also uses `iconColor`, `overlay`, `alignment`, `iconSize`, `mouseCursor`,
-  /// `depth`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.iconButtonStyle]. Doesn't use `padding` and `textStyle`. Also uses
+  /// `iconColor`, `overlayColor`, `alignment`, `iconSize`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   /// The focus node; null creates one.
@@ -632,18 +598,14 @@ class CyberdeckIconButton extends StatelessWidget {
   }
 }
 
-/// Cyberdeck's state tones for a style from single values
-/// ([CyberdeckButton.styleFrom], `RawStyle.from`): a block's fill lifts
-/// toward white on a hover and sinks toward black on a press, by more on a
-/// dark fill than a light one, as Cyberdeck's own blocks do; focus is the
-/// corner pips, so it tints nothing; the text colour is as given. Disabled, both
-/// fade to 38 %. No overlay goes over the surface.
+/// How the colours of [CyberdeckButton.styleFrom] change with the states: the background gets lighter when it is
+/// hovered and darker when it is pressed, and disabled colours are at 38 %.
 ///
 /// ```dart
 /// RawStyle.from(backgroundColor: const Color(0xFF00E5FF), tones: const CyberdeckStateTones())
 /// ```
 class CyberdeckStateTones extends RawStateTones {
-  /// Cyberdeck's tones.
+  /// The state colours of Cyberpunk.
   const CyberdeckStateTones();
 
   static Color _faded(Color color, Set<WidgetState> states) =>

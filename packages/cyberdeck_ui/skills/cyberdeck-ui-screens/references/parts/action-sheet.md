@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showCyberdeckActionSheet(…)` gives `Future<void>`: Shows a `CyberdeckActionSheet` standing on the shell's navigation bar only on phones (covering any page footer below it) or as a centered dialog on desks.
+`showCyberdeckActionSheet(…)` gives `Future<void>`: Shows a `CyberdeckActionSheet`: at the bottom on a phone, and as a dialog on a wider window.
 
 - `required BuildContext context`: The context the sheet opens over.
 - `Widget? title`: Names the item or set of actions.
@@ -23,10 +23,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `CyberdeckActionSheetItem(…)`
 
-- `required Widget label`: What it does: a `Text` is set in the button's lettering; any other widget is laid out as given.
-- `required VoidCallback onPressed`: Callback invoked when selected.
-- `Widget? icon`: A leading icon, any widget, sized and coloured by the row's `IconTheme`.
-- `bool isDestructiveAction = false`: Whether the action confirms a destructive change.
+- `required Widget label`: The label.
+- `required VoidCallback onPressed`: Called when it is chosen.
+- `Widget? icon`: The icon before the label.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 
 Used with it: [`CyberdeckButton`](button.md).
 

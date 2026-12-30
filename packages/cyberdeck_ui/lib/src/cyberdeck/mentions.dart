@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a list at the caret's line.
+/// People after `@` and commands after `/` in a text field.
 library;
 
 import 'dart:math' as math;
@@ -17,23 +16,17 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Suggests people after `@`, or commands after `/`, while somebody types in
+/// the text field in [child]. Backspace deletes a chosen one as a whole.
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes
-/// it for this word. What is chosen is one piece of the text, marked as a
-/// target is, in its colour: one Backspace takes it, and it is copied as its
-/// words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces,
-/// with their places in the text.
+/// Give the field a [RawMentionsController]: its `mentions` are what was
+/// chosen, with their places in the text.
 ///
 /// ```dart
 /// CyberdeckMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: const CyberdeckTextField(labelText: 'Comment'))
 /// ```
 class CyberdeckMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Suggestions for the text field in [child].
   const CyberdeckMentions({
     super.key,
     required this.triggers,
@@ -42,18 +35,19 @@ class CyberdeckMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs, and what each suggests.
   final List<RawMentionTrigger> triggers;
 
-  /// A piece's colour, for one kind of mention from another; null: the line's.
+  /// The colour of a mention; null takes [CyberdeckColors.line].
   final Color Function(RawMention mention)? colorOf;
 
-  /// Holds the field.
+  /// The widget with the text field.
   final Widget child;
 
-  /// This part's style, over [CyberdeckThemeData.mentionsStyle]: `fill`, `edge`, `side`, `shape`,
-  /// `borderRadius` and `corners` for the list, `foreground` and `textStyle` for its
-  /// words. Under it, [CyberdeckThemeData.menuStyle].
+  /// The style of the list, over [CyberdeckThemeData.mentionsStyle] and
+  /// [CyberdeckThemeData.menuStyle]. Uses only `backgroundColor`,
+  /// `foregroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners`
+  /// and `textStyle`.
   final CyberdeckStyle? style;
 
   @override

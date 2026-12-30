@@ -23,7 +23,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `bool selected = false`: Whether the row is the chosen one: inverted into the fill colour.
 - `bool showRule = true`: Whether a 1 px rule runs under it.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
-- `Widget? action`: A control after the row's end (its menu key, a `CyberdeckIconButton`).
+- `Widget? action`: A button at the end of the row, such as one for a menu, which is pressed apart from it.
 
 ## Read a message
 

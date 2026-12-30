@@ -23,21 +23,23 @@ A stat tile shows one figure with its name, and often its change.
 - `String? comparison`: The period it is compared with: vs last month.
 - `List<double>? history`: Recent values, drawn small under the figure; the tile says the figure, not the history.
 - `String? historySummary`: The history's gist for a screen reader: Rising over six months.
-- `String? footnote`: A line under it all ("Updated 5 min ago").
+- `String? footnote`: A line at the bottom, such as "Updated 5 min ago".
 - `bool hero = false`: The screen's lead figure: the hero card, its heavier line and hazard strip.
-- `VoidCallback? onPressed`: Opens what it counts; null: it is not a button.
+- `VoidCallback? onPressed`: Called when the card is pressed; null for a card that can't be.
 
 ## Read the week's figures
 
-Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. The figures share one baseline even where a name wraps.
+Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. Side by side the tiles are equally high and their numbers have one size; where there is no room, they go under each other.
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
-  static const _tiles = [
+  static const _stats = [
     CyberdeckStat(
       label: 'Revenue',
       value: r'$12,400',
@@ -73,27 +75,23 @@ class ReadWeeklyFigures extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 720),
       child: LayoutBuilder(
-        // A row of tiles on one baseline where they fit, else one under another.
         builder: (context, box) => box.maxWidth < 520
-            ? Column(
+            ? const Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(height: 12),
-                    tile,
-                  ],
-                ],
+                spacing: 12,
+                children: _stats,
               )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(width: 12),
-                    Expanded(child: tile),
-                  ],
-                ],
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
               ),
       ),
     ),

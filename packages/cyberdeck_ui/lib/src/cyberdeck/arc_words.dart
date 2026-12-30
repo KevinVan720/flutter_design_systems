@@ -1,16 +1,14 @@
-/// The words in the middle of a gauge's and a dial's arc.
+/// The text in the middle of a gauge or a dial.
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// The reading in the middle of an arc over what it measures. The reading
-/// shrinks to stay inside the arc, the label never under its own size: a long
-/// one wraps onto a second line where there is room for it and ends in an
-/// ellipsis.
+/// A value in the middle of an arc, with a label below it. Both get smaller or
+/// wrap to fit.
 class CyberdeckArcWords extends StatelessWidget {
-  /// [reading] over [label].
+  /// The [reading] with [label] below it.
   const CyberdeckArcWords({
     super.key,
     required this.reading,
@@ -19,16 +17,16 @@ class CyberdeckArcWords extends StatelessWidget {
     required this.labelStyle,
   });
 
-  /// The value, written.
+  /// The value as text.
   final String reading;
 
-  /// The reading's style.
+  /// The style of the value.
   final TextStyle readingStyle;
 
-  /// What it measures; null, the reading alone.
+  /// The label; null for none.
   final String? label;
 
-  /// The label's style.
+  /// The style of the label.
   final TextStyle labelStyle;
 
   @override

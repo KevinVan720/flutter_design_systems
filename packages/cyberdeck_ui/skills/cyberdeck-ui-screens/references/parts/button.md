@@ -22,11 +22,11 @@ A button runs an action on the current screen.
 - `FocusNode? focusNode`: The button's focus node.
 - `bool autofocus = false`: Whether the button takes focus when it first appears.
 - `String? semanticLabel`: What a screen reader says, when the label is not enough.
-- `WidgetStatesController? statesController`: The button's states, to read them, or to hold one on (a hover, a press, a focus) as a state sheet does.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
-`CyberdeckButton.primary(…)`: A filled button: the screen's main action.
+`CyberdeckButton.primary(…)`: The main button of a page, which is filled.
 
-`CyberdeckButton.text(…)`: Words in the line text colour with no block: the least of a screen's actions.
+`CyberdeckButton.text(…)`: A button without an outline.
 
 ## Save a draft
 

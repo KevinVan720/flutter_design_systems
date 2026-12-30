@@ -1,4 +1,4 @@
-/// Cyberdeck's scatter: [CyberdeckScatter], points as the line chart's nodes.
+/// [CyberdeckScatter], points by two numbers.
 library;
 
 import 'dart:math' as math;
@@ -20,29 +20,16 @@ export 'package:ui_core/ui_core.dart'
         RawChartSeries,
         RawChartValueFormat;
 
-/// Points on two number scales (weight by height, time by distance) on a
-/// HUD panel: each a node in its series' ink, as the line chart marks its
-/// points, each series also its own shape (a square, a diamond, a hollow
-/// square) so colour is never the only channel, over the HUD's dashed rules
-/// with solid axes and the plot's corners bracketed. The x scale is rounded
-/// out so no node sits on the edge; the y scale fits the data (it need not
-/// reach zero). A legend names the series when there are two or more.
+/// Points by two numbers, such as weight by height.
 ///
-/// A mouse picks the nearest point in both directions, a finger scrubs, a
-/// tap holds; the picked node lights in the focus colour, bracketed, and a block of it
-/// reads the point. The keyboard (one tab stop): Left and Right step along
-/// x, Up and Down to the next series, Home and End, Escape lets go; the
-/// deck's focus brackets close round the node the keys are on (the first,
-/// before an arrow). A screen reader hears [semanticLabel] and the data in
-/// a sentence, or the picked point; "Show data table" calls [onShowTable].
-///
-/// Each series' points go in x order.
+/// Pointing at one, or moving to it with the arrow keys, shows its value; a tap
+/// keeps it. With several series there is a legend.
 ///
 /// ```dart
 /// CyberdeckScatter(semanticLabel: 'Steps by sleep', formatX: (h) => '$h h', series: const [RawChartSeries(label: 'Days', points: [RawChartPoint(6, 4200), RawChartPoint(7.5, 8100), RawChartPoint(8, 9600)])])
 /// ```
 class CyberdeckScatter extends StatelessWidget {
-  /// A scatter of [series].
+  /// A chart of [series].
   const CyberdeckScatter({
     super.key,
     required this.series,
@@ -59,35 +46,37 @@ class CyberdeckScatter extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The data: each series' points in order along x.
+  /// The series, each with its points in the order of x.
   final List<RawChartSeries> series;
 
-  /// Its name, said first ("Steps by sleep").
+  /// The name for a screen reader, which reads a summary of the values after
+  /// it.
   final String semanticLabel;
 
-  /// How an x value is written on the axis and in the readout.
+  /// Writes an x value.
   final String Function(double value)? formatX;
 
-  /// How a y value is written on the axis and in the readout.
+  /// Writes a y value.
   final String Function(double value)? formatY;
 
-  /// How a value is written for a screen reader and the readout, in place
-  /// of [formatY].
+  /// Writes a value for a screen reader and for the chosen point, in place of
+  /// [formatY].
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader.
+  /// The summary for a screen reader; null takes one made from the values.
   final String? semanticSummary;
 
-  /// The plot's height, its axes' words included.
+  /// The height, with the texts of the axes.
   final double height;
 
-  /// Called with the point picked, or null when none is.
+  /// Called with the chosen point, or with null for none.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Which touches and clicks pick a point.
+  /// Which touches and clicks choose a point.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Called to show the values as a table. A screen reader offers it; null: it
+  /// doesn't.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -517,8 +506,7 @@ class _DotPainter extends CustomPainter {
       old.mirrored != mirrored;
 }
 
-/// Places the readout above the point it reads (below when there is no
-/// room), clear of a finger, inside the chart.
+/// Puts the value above its point, or below it if there is no space.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -548,7 +536,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked point in words, on a block of the focus colour.
+/// The value of the chosen point.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.title,

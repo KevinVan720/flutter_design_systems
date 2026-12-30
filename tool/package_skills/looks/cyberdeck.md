@@ -3,9 +3,9 @@ look: cyberdeck
 topic: screens
 description: >-
   Builds, changes and checks Flutter screens with the cyberdeck_ui package, the Cyberpunk design system: flat boxes with
-  cut corners, condensed capitals, one acid yellow and readings in figures of one width. Which part to use for what, its
-  exact names and parameters, how a page is put together on a phone and a desktop, in dark and light, and a checklist to
-  finish with. Use it whenever a Flutter app depends on cyberdeck_ui or imports package:cyberdeck_ui/cyberdeck_ui.dart and
+  cut corners, narrow capitals, one bright yellow, and numbers whose digits are equally wide. Which component to use for
+  what, its exact names and parameters, how a page is made for a phone and a desktop, in light and dark mode, and a
+  checklist to finish with. Use it whenever a Flutter app depends on cyberdeck_ui or imports package:cyberdeck_ui/cyberdeck_ui.dart and
   any screen, form, list, settings page, dashboard, dialog, menu, chart, navigation or theme is to be made, changed or
   reviewed.
 lists:
@@ -14,14 +14,14 @@ lists:
   CyberdeckSpacing: CyberdeckSpacing.large
   CyberdeckTagTone: CyberdeckTagTone.success
 width: >-
-  On a wide window the content is at most 1200 wide and stands in the middle, a form at most 760. The marks of the page
-  fill both sides by themselves.
+  On a wide window the content is at most 1200 wide and in the middle, a form at most 760. The page's grid fills both
+  sides by itself.
 ---
 
 ## Intro
 
-Cyberpunk is the deck of a machine that somebody runs: flat boxes with their corners cut off, thin cyan lines, readings in
-figures, and one block of yellow for what to do. It is dark first; its light side is the same deck on pale paper.
+Cyberpunk makes an app look like the control panel of a machine: flat boxes with cut corners, thin cyan lines, and one
+filled yellow button for what to do. It is made for dark mode first; light mode has the same shapes on a pale background.
 
 ## Set up
 
@@ -42,13 +42,13 @@ void main() => runApp(
 );
 ```
 
-`CyberdeckApp` is the whole app: light and dark after the device, page motion, toasts, the words of every part. Put no
-other app widget around it. An app that is dark only gets `brightness: Brightness.dark`. For a brand give it
+`CyberdeckApp` is the whole app: light and dark mode, page transitions, toasts and the texts of all components. Put no
+other app widget around it. An app that is only dark gets `brightness: Brightness.dark`. For a brand give it
 `CyberdeckThemeData.from(brightness: Brightness.light, fill: …, line: …)` as `theme:` and the same with
-`Brightness.dark` as `darkTheme:`: the fill takes the yellow's place, the line the cyan's.
+`Brightness.dark` as `darkTheme:`: the fill replaces the yellow, the line replaces the cyan.
 
-`CyberdeckEffects` in the theme holds the marks on the page (grid, stripes, rulers): `CyberdeckEffects.full` as Cyberpunk is
-drawn, `CyberdeckEffects.quiet` with fewer, `CyberdeckEffects.plain` with none.
+`CyberdeckEffects` in the theme has the decorations of a page (grid, stripes, rulers): `CyberdeckEffects.full` has all of
+them, `CyberdeckEffects.quiet` fewer, `CyberdeckEffects.plain` none.
 
 Icons are `Icon(LucideIcons.plus)`, from the import above.
 
@@ -197,61 +197,62 @@ class _FleetPageState extends State<FleetPage> {
 }
 ```
 
-- `CyberdeckScaffold` is the app's frame: its places stand in a bar at a phone's foot, in a rail from 600 wide and in a side
-  column from 1024. `CyberdeckScaffold.branches` keeps each place's own pages. One act that belongs to every place is the
-  `action:` of `CyberdeckScaffold`.
-- `CyberdeckScreen` is every page. Its body scrolls by itself, in the page's margins: put no `ListView` and no
-  `Expanded` round it. Panels side by side take `maxWidth: 1200` on the `CyberdeckScreen`, a page that is one form 760.
+- `CyberdeckScaffold` has the app's navigation: a bar at the bottom of a phone, a narrow column from 600 wide and a wide one
+  from 1024. With `CyberdeckScaffold.branches` each destination keeps its own pages. A button that belongs to all of them is
+  the `action:` of `CyberdeckScaffold`.
+- `CyberdeckScreen` is every page. Its body scrolls by itself and has the page's margins: put no `ListView` and no
+  `Expanded` around it. For cards beside each other set `maxWidth: 1200` on the `CyberdeckScreen`, for a form 760.
   For a long list set `scroll: false` on it and give it a `ListView.builder`.
-- A page with an act of its own (Save) has it as `footer:` of its `CyberdeckScreen`. By itself it is as wide
-  as the page on a phone and as wide as its words from 600 wide: put no `SizedBox` round it.
+- A page with a button of its own (Save) has it as `footer:` of its `CyberdeckScreen`. It is as wide as the page on a phone
+  and as wide as its label from 600 wide: put no `SizedBox` around it.
 - Another page: `Navigator.of(context).push(CyberdeckPageRoute<void>(builder: (context) => const FleetPage()))`. Its
-  `CyberdeckAppBar` takes `onBack: () => Navigator.of(context).pop()`.
+  `CyberdeckAppBar` gets `onBack: () => Navigator.of(context).pop()`.
 
 ## Choices
 
-| Items of one kind, one under the other | `CyberdeckListTile` in a `CyberdeckDataFrame`; `index:` of the `CyberdeckListTile` where the order counts | a `CyberdeckCard` for each item |
-| The one subject of the page | `CyberdeckCard(hero: true)`, one to a page | several of them |
-| A reading that is watched | `CyberdeckGauge` in the `CyberdeckCard` it belongs to; `CyberdeckMeter` in a row or a small space | large text in a `CyberdeckCard` |
+| Items of one kind, below each other | `CyberdeckListTile` in a `CyberdeckDataFrame`; `index:` of the `CyberdeckListTile` where the order matters | a `CyberdeckCard` for each item |
+| The main thing of a page | `CyberdeckCard(hero: true)`, one to a page | several of them |
+| A value that somebody watches | `CyberdeckGauge` in the `CyberdeckCard` it belongs to; `CyberdeckMeter` in a row or a small space | large text in a `CyberdeckCard` |
 | A few facts about the whole page (ready, last seen) | up to three `CyberdeckReadout`s in `readouts:` of the `CyberdeckAppBar` | a row of `CyberdeckTag`s |
-| How something stands (paid, late) | `CyberdeckTag` with a `tone:`; each tone has its own sign | coloured text |
-| A setting with its switch | `CyberdeckSwitchListTile` in a `CyberdeckDataFrame` | `CyberdeckSwitch` set beside a text by hand |
-| Fields of a form | Flutter's `Form` round a `Column` with `CyberdeckSpacing.regular` between them; `CyberdeckFormField` round a control without a name | labels written by hand |
-| An answer that is needed before going on (delete, discard) | `showCyberdeckDialog` with a `CyberdeckDialog`, `isDestructiveAction: true` on it where something is lost | `showCyberdeckBottomSheet`, `showCyberdeckToast` |
+| A state (paid, late) | `CyberdeckTag` with a `tone:`; each tone has its own mark | coloured text |
+| A setting with a switch | `CyberdeckSwitchListTile` in a `CyberdeckDataFrame` | a `CyberdeckSwitch` beside a text |
+| Fields of a form | Flutter's `Form` around a `Column` with `CyberdeckSpacing.regular` between them; `CyberdeckFormField` around a control without a label | labels of your own |
+| A question that must be answered first (delete, discard) | `showCyberdeckDialog` with a `CyberdeckDialog`, `isDestructiveAction: true` on it where something is deleted | `showCyberdeckBottomSheet`, `showCyberdeckToast` |
 
 ## Rules
 
 Each rule has a way to check it.
 
-1. **One yellow button.** `CyberdeckButton.primary` is the one thing to press. Other acts are the plain
-   `CyberdeckButton`, the least of them `CyberdeckButton.text`. An open dialog counts as a page.
+1. **One yellow button.** `CyberdeckButton.primary` is for the main action. Others use a plain `CyberdeckButton`, and the
+   least important ones `CyberdeckButton.text`. An open dialog counts as a page.
    *Check: at most one `CyberdeckButton.primary` can be seen at a time.*
-2. **Chosen is turned over.** A chosen tab, row or place becomes a block of yellow with dark words, by the part itself.
-   *Check: nothing else is a block of yellow but the main button, and nothing chosen is only tinted.*
-3. **Each colour has one meaning.** Yellow: do this, or this is chosen. Cyan: edges and links. Magenta: counts and charts.
-   Green, amber and red come only through `CyberdeckTagTone` or a part's own marks. *Check: nothing is coloured for its looks.*
-4. **Capitals are for names.** Titles, buttons and labels are drawn in condensed capitals by the parts: write them as normal
-   words. What is read as a sentence stays `theme.textTheme.body`. *Check: no text in the code is typed in capitals.*
-5. **Figures in one width.** Times, counts and measures are `theme.textTheme.mono`, with their unit, at the end of a row.
-   *Check: the figures of a list stand exactly under each other.*
-6. **The cut comes from the part.** Corners are cut at 45°, small on small parts and deep on cards. A box of your own takes
+2. **What is chosen is filled.** A chosen tab, row or destination turns yellow with dark text by itself.
+   *Check: nothing else is filled with yellow but the main button, and nothing chosen has only a slightly different colour.*
+3. **Each colour has one meaning.** Yellow: the main button, and what is chosen. Cyan: outlines and links. Magenta: charts.
+   Green, amber and red come only from `CyberdeckTagTone` or from a component itself. *Check: nothing has a colour only as
+   decoration.*
+4. **Capitals are for titles and labels.** The components write titles, buttons and labels in narrow capitals themselves:
+   give them normal text. A sentence uses `theme.textTheme.body`. *Check: no text in the code is typed in capitals.*
+5. **Digits of one width.** Times, counts and measures use `theme.textTheme.mono`, with their unit, at the end of a row.
+   *Check: the numbers of a list are exactly below each other.*
+6. **Cut corners.** Corners are cut at 45°, a little on small components and more on cards. A box of your own uses
    `CyberdeckCutBorder`. *Check: no `BorderRadius` in the code.*
-7. **Marks say something true.** Numbers in front of rows where the order counts, stripes on the first card and on a dialog
-   that deletes, readouts for values the app has. *Check: say of each mark what it means.*
-8. **Controls side by side are alike.** One height, one line of words, one weight of edge: only the yellow says which is the
-   main one. *Check at 360: no button of a pair breaks into two lines.*
-9. **Its own distances.** `CyberdeckSpacing.large` between boxes, `CyberdeckSpacing.regular` inside a card,
-   `CyberdeckSpacing.small` between an icon and its word. *Check: no other number in a `SizedBox`, a `Padding` or the
+7. **Decorations mean something.** Numbers before rows are for rows whose order matters, stripes for the main card and for a
+   dialog that deletes something, readouts for values the app really has. *Check: you can say what each of them means.*
+8. **Controls beside each other look the same.** They have the same height, one line of text and the same outline: only the
+   yellow shows which one is the main one. *Check at 360: no button of a pair has two lines.*
+9. **The same spaces everywhere.** `CyberdeckSpacing.large` between boxes, `CyberdeckSpacing.regular` inside a card,
+   `CyberdeckSpacing.small` between an icon and its label. *Check: no other number in a `SizedBox`, a `Padding` or the
    `spacing:` of a `Row` or `Column`.*
 
 ## Never
 
-- No round corner, no soft shadow, no gradient: the boxes are flat.
-- No made up machine talk ("SYS.OK // 0x3F"): every word and figure on the page is true and of use.
+- No round corners, no soft shadows, no gradients: the boxes are flat.
+- No invented machine text ("SYS.OK // 0x3F"): every word and number on the page is true and useful.
 
 ## Check
 
-- [ ] The nine rules above, each by its own check.
+- [ ] The nine rules above, each with its check.
 
 ## Theme
 
@@ -262,16 +263,16 @@ CyberdeckTheme.of(context)
 ## More parts
 
 ### Page
-- CyberdeckApp: The app itself: theme, dark theme, toasts, page motion.
-- CyberdeckScreen: Every page: its bar, its scrolling body, its footer.
-- CyberdeckPageRoute: Pushes a page.
-- CyberdeckReadout: One value with its name, in a CyberdeckAppBar.
-- CyberdeckHazard: A band of stripes over something that destroys.
+- CyberdeckApp: The whole app, with light and dark mode and toasts.
+- CyberdeckScreen: A page with its bar, its scrolling content and its footer.
+- CyberdeckPageRoute: Opens a page with the `Navigator`.
+- CyberdeckReadout: A value with its label, in a CyberdeckAppBar.
+- CyberdeckHazard: Warning stripes above something dangerous.
 
 ### Forms
-- CyberdeckSwitchListTile: A setting in one row with its switch.
-- CyberdeckCheckboxListTile: A yes or no in one row with its box.
-- CyberdeckHoldToConfirm: A button that has to be held, for a step that should never happen by accident.
+- CyberdeckSwitchListTile: A switch with its label.
+- CyberdeckCheckboxListTile: A checkbox with its label.
+- CyberdeckHoldToConfirm: A button that is held, for a step that must not happen by accident.
 
 ### Over the page
-- showCyberdeckDialog: Shows a dialog and gives back its answer.
+- showCyberdeckDialog: Opens a dialog and returns what it was closed with.

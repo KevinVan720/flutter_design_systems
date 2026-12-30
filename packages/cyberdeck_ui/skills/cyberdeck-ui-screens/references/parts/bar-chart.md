@@ -18,9 +18,9 @@ A bar chart compares amounts by the length of their bars.
 - `required String semanticLabel`: Screen-reader summary label.
 - `double height = 180`: Chart canvas height in logical pixels.
 - `List<String>? categories`: Optional category labels along the x-axis.
-- `String Function(double)? formatY`: How a value is written on the axis, in the readout, in the table and for a screen reader: "$1,200" where the chart would write 1200.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `String Function(double)? formatY`: Writes a value, for the axis, the table and a screen reader, such as "$1,200".
+- `bool showTableToggle = false`: Whether a button below opens the values as a table.
+- `String? labelHeader`: The title of the table's first column, such as "Month"; null for none.
 
 Used with it: [`CyberdeckButton`](button.md).
 

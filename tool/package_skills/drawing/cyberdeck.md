@@ -1,30 +1,30 @@
 ## What it stands on
 
-A strip and a ring stand on the bare page, or in the `CyberdeckCard` they belong to. A drawing with axes or of cells has
-a `panel`, its words inside too.
+A strip and a ring are directly on the page, or in the `CyberdeckCard` they belong to. A drawing with axes or cells has a
+`panel` with its texts inside.
 
 ## Colours
 
-- Main shape: `theme.colors.fill`, its edge `theme.colors.fillEdge`. A curve and `bars` are `theme.colors.fillEdge`
-  alone: yellow in dark, near black in light.
-- A second kind: `theme.colors.lineText`. A third: `theme.colors.mark`. No edges.
-- How much, place by place: `Color.lerp(theme.colors.well, theme.colors.fillEdge, …)` from .23 to 1, its edge
-  `theme.colors.fillEdge`.
-- Empty part: low bars in `theme.colors.rule`. An empty cell or piece of a ring: `theme.colors.well`, its edge
+- Main shape: `theme.colors.fill`, its outline `theme.colors.fillEdge`. A curve and `bars` are only
+  `theme.colors.fillEdge`: yellow in dark mode, almost black in light mode.
+- A second kind: `theme.colors.lineText`. A third: `theme.colors.mark`. No outlines.
+- A value for each cell: `Color.lerp(theme.colors.well, theme.colors.fillEdge, …)` from .23 to 1, its
+  outline `theme.colors.fillEdge`.
+- What is empty: low bars in `theme.colors.rule`. An empty cell or piece of a ring: `theme.colors.well`, its outline
   `theme.colors.rule`.
 - Chosen: a `block` in the main colours, the others `theme.colors.textFaint`. Touched, where all are yellow:
   `theme.colors.focus`.
-- Now: a needle in `theme.colors.mark`.
+- Now: a line in `theme.colors.mark`.
 - Good: `theme.colors.success`. Late or low: `theme.colors.warning`. Bad: `theme.colors.danger`.
 - Grid: `theme.colors.rule`. Axes: `theme.colors.edge`.
-- Words: `theme.colors.text` for figures, `theme.colors.textMuted` for the rest.
+- Text: `theme.colors.text` for numbers, `theme.colors.textMuted` for the rest.
 
 ## Line, ends, corners, fill
 
-All is flat and cut straight. One thing is a `block`, an amount or a stretch of time a row of `bars`:
+Everything is flat with straight cuts. A single thing is a `block`, an amount or a length of time is a row of `bars`:
 
 ```dart
-/// Round a chart with axes, its words inside too.
+/// The panel around a chart with axes and its texts.
 Widget panel(CyberdeckThemeData theme, Widget chart) => Container(
   padding: const EdgeInsets.all(CyberdeckSpacing.regular),
   decoration: ShapeDecoration(
@@ -36,7 +36,7 @@ Widget panel(CyberdeckThemeData theme, Widget chart) => Container(
   child: chart,
 );
 
-/// A flat area in any closed [shape], its [edge] [width] wide inside it.
+/// A flat area in any closed [shape], with an [edge] that is [width] wide inside it.
 void block(
   Canvas canvas,
   Path shape,
@@ -65,7 +65,7 @@ void bars(Canvas canvas, Path shape, Color color) {
   canvas.restore();
 }
 
-/// A curve; 1.5 wide an axis; [dashed] and 1 wide a grid.
+/// A curve; an axis is 1.5 wide; a grid is [dashed] and 1 wide.
 void line(
   Canvas canvas,
   Path path,
@@ -85,7 +85,7 @@ void line(
   }
 }
 
-/// An empty strip: low bars between two ends, a ruler in [parts] below.
+/// An empty strip: low bars between two ends, with a ruler of [parts] steps below.
 void track(Canvas canvas, CyberdeckThemeData theme, Size strip, int parts) {
   final c = theme.colors, wide = strip.width, foot = strip.height;
   final low = Rect.fromLTRB(4, foot * .65, wide - 4, foot);
@@ -102,30 +102,30 @@ void track(Canvas canvas, CyberdeckThemeData theme, Size strip, int parts) {
 }
 ```
 
-- A curve is straight between its points. Below it is a `block` in its colour at alpha .22, no edge. A point is a
-  `paintCyberdeckDiamond` of 3.2, the one touched of 5.
-- Axes: the foot and the start. Their free ends and the far corner turn in by 8.
-- Columns are .62 of their step wide, 40 at most, 2 apart in a group; nought is 2 high. Cells are 3 apart.
-- The needle is `theme.stroke * 1.5` wide, the diamond at its head 4.
-- A ring is 24 `block`s 12 thick, .035 rad apart, lit as far as reached. Their edges, and a cell's, are 1 wide.
-- A thin ring is 2 wide in `theme.colors.edge`, 4 in `theme.colors.fillEdge` as far as reached, and now is a hollow
-  diamond of 11 there.
-- Shares of a whole are flat pieces 2 apart, the hole .56 of the radius.
+- A curve is straight between its points. Below it is a `block` in its colour at alpha .22 without an outline. A point is a
+  `paintCyberdeckDiamond` of 3.2, the touched one of 5.
+- Axes: at the bottom and at the start. Their free ends and the far corner turn in by 8.
+- Columns are .62 of their step wide, 40 at most, 2 apart in a group; zero is 2 high. Cells are 3 apart.
+- The line for now is `theme.stroke * 1.5` wide, the diamond at its top 4.
+- A ring is 24 `block`s 12 thick, .035 rad apart, coloured up to the value. Their outlines, and that of a cell, are 1 wide.
+- A thin ring is 2 wide in `theme.colors.edge`, 4 in `theme.colors.fillEdge` up to the value, and now is a hollow diamond
+  of 11 there.
+- Shares of a whole are flat pieces 2 apart, with a hole of .56 of the radius.
 
 ## Words
 
-- Large figure: `theme.textTheme.figure`, its unit too, also in a ring.
-- Label, 8 above it: `theme.textTheme.caption`; in a ring, below it: `theme.textTheme.label`. `cyberdeckText` sets both
+- Large number: `theme.textTheme.figure`, with its unit, also in a ring.
+- Label, 8 above it: `theme.textTheme.caption`; in a ring, below it: `theme.textTheme.label`. `cyberdeckText` writes both
   in capitals.
-- A scale: `theme.textTheme.mono` at 11, 8 below a ruler, 6 off a plot.
+- A scale: `theme.textTheme.mono` at 11, 8 below a ruler, 6 from a chart.
 
 ## Foreign here
 
-- Round dots, ends, corners; smoothed curves.
+- Round dots, ends or corners, and smooth curves.
 - Gradients, shadows, glows.
-- An unbroken grid, one axis alone.
-- Chosen things only tinted.
-- Slanted stripes, scan lines, codes.
+- A grid of solid lines, or only one axis.
+- Something chosen that has only a slightly different colour.
+- Diagonal stripes, lines as on an old screen, codes.
 
 ## One, whole
 
