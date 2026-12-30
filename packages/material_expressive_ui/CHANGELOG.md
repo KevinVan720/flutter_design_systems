@@ -11,6 +11,8 @@
   property that does not exist.
 - The content of an `ExpressiveScaffold` may get short while the page still runs from a fling, under a large bar that
   stays. In a debug build that was the error "Build scheduled during frame."
+- The gap round a picked point or cell in an area chart, a scatter chart and a heatmap shows the card or the colour
+  the chart stands on, where it had the page's colour.
 
 ## 5.6.3
 
