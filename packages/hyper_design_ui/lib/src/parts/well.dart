@@ -191,7 +191,8 @@ class _HyperWellState extends State<HyperWell> {
     final Widget box = ConstrainedBox(
       constraints: BoxConstraints(
         minWidth: part.look.minimumSize?.width ?? 0,
-        minHeight: part.look.minimumSize?.height ?? part.height(54),
+        minHeight:
+            part.look.minimumSize?.height ?? hyperFieldHeight(context, part),
       ),
       child: Padding(
         padding: part.padding(widget.padding),
