@@ -175,15 +175,6 @@ void _packageChecks() {
     final analysis = await Process.run('dart', ['analyze', dir.path]);
     check.analysis('${analysis.stdout}').verify();
   });
-  test('the README follows the template', () {
-    const DesignReadmeCheck(look: 'Mine')
-        .template(
-          File('README.md').readAsStringSync(),
-          pubspec: File('pubspec.yaml').readAsStringSync(),
-          paletteIds: ['ink', 'sea', 'moss', 'rust', 'plum', 'sand'],
-        )
-        .verify();
-  });
   test('the example resolves from pub.dev alone', () {
     const DesignExampleDepsCheck(look: 'Mine')
         .check(

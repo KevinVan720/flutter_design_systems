@@ -9,11 +9,12 @@
 // out, and for a design system:
 //
 //   - the opening: the pubspec's description, then the first paragraph of the design system's page;
+//   - the first app: "Books", with one row, and the package's own library alone;
 //   - the table of components: those of the documentation site, by its groups and its names;
 //   - the description in the repository's own README.
 //
-// With --write the last three are written. The row of Stint's pages is written with its pictures, by
-// site/tool/package_pictures.mjs. Run it from the repository's root. It exits 1 and lists what is wrong.
+// With --write the opening, the table and the description are written. The row of Stint's pages is written with its
+// pictures, by site/tool/package_pictures.mjs. Run it from the repository's root. It exits 1 and lists what is wrong.
 import 'dart:convert';
 import 'dart:io';
 
@@ -188,6 +189,29 @@ void main(List<String> args) {
       say('README.md describes it in other words than its pubspec');
     }
     _form(text, _sections).forEach(say);
+    final app =
+        RegExp(
+          r'^`{3}dart\n(.*?)^`{3}',
+          multiLine: true,
+          dotAll: true,
+        ).firstMatch(text)?[1] ??
+        '';
+    final imports = [
+      for (final m in RegExp(
+        r"^import '(.*)';$",
+        multiLine: true,
+      ).allMatches(app))
+        m[1],
+    ];
+    if (imports.length != 1 ||
+        imports.single != 'package:$package/$package.dart') {
+      say('its first app imports more than the package, or not the package');
+    }
+    if (!app.contains('runApp(') ||
+        !app.contains('Books') ||
+        !app.contains('Middlemarch')) {
+      say('its first app is not the one of the other READMEs');
+    }
   }
   for (final MapEntry(key: package, value: sections) in _others.entries) {
     if (given.isNotEmpty && !given.contains(package)) continue;
