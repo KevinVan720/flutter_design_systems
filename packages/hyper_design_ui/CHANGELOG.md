@@ -4,6 +4,8 @@
 
 - `HyperStatGroup` round `HyperStat`s that stand beside each other draws their figures in one size. Each shrank to its
   own tile, so the longer figure was the smaller one.
+- `HyperSurface.builder` builds what stands on the surface with the foreground of the moment, for words on a surface
+  that goes from light to dark: they change on the way, when both colours can be read.
 
 ### Fixed
 
@@ -15,6 +17,9 @@
 - The strokes of a date are as close to a day or a month of one figure as to one of two. A press beside the figures goes
   to the nearest.
 - Under a pointer a `HyperTimeField` and a `HyperDateField` are as high as a `HyperTextField`. They were 2 px higher.
+- The words on a piece that turns blue as it is chosen can be read all the way: a day of a `HyperCalendar`, a
+  `HyperChip` and the number of a step in a `HyperStepProgress`. In light mode they turned white before the blue came,
+  and were gone for some 140 ms.
 
 ## 1.0.2
 
