@@ -2,9 +2,9 @@
 
 ## `showAuroraDialog`
 
-Opens a dialog and waits for its answer.
+Opens a dialog and returns what it was closed with.
 
-`showAuroraDialog<T>(…)` gives `Future<T?>`: Opens the `AuroraDialog` that `builder` builds over a dimmed page, and gives what it is closed with.
+`showAuroraDialog<T>(…)` gives `Future<T?>`: Opens the dialog of `builder`, and returns what it was closed with.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`
@@ -14,7 +14,7 @@ Opens a dialog and waits for its answer.
 
 ## `AuroraSheet`
 
-The panel of a bottom sheet: a title, its content, its buttons.
+A sheet at the bottom, with a title and buttons.
 
 `AuroraSheet(…)`
 
@@ -26,7 +26,7 @@ The panel of a bottom sheet: a title, its content, its buttons.
 
 ## `AuroraSideSheet`
 
-The panel of a side sheet.
+A sheet at the side.
 
 `AuroraSideSheet(…)`
 
@@ -38,10 +38,10 @@ The panel of a side sheet.
 
 ## `AuroraContextMenu`
 
-Commands on a right click or a long press.
+A menu that opens with a right click or a long press.
 
 `AuroraContextMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The menu's rows.
+- `required List<RawMenuEntry> entries`: The entries of the menu.
 - `String? semanticLabel`: The name for a screen reader.
-- `required Widget child`: What it is for.
+- `required Widget child`: What the menu is for.

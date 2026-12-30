@@ -10,14 +10,11 @@ import 'opening.dart';
 import 'route_theme.dart';
 import 'select.dart';
 
-/// A question or a small form over the page: a grey panel with no light of its
-/// own, so that its main action is the one thing lit.
-///
-/// Open it with [showAuroraDialog].
+/// A dialog, for a question or a short form. Open it with [showAuroraDialog].
 ///
 /// {@category Overlays}
 class AuroraDialog extends StatelessWidget {
-  /// A dialog named [title].
+  /// A dialog with the title [title].
   const AuroraDialog({
     super.key,
     required this.title,
@@ -26,17 +23,17 @@ class AuroraDialog extends StatelessWidget {
     this.style,
   });
 
-  /// What it asks.
+  /// The title.
   final Widget title;
 
-  /// What it says about it, or the form.
+  /// The text or the form below the title.
   final Widget? content;
 
-  /// Its buttons, the main one last.
+  /// The buttons, the main one last.
   final List<Widget> actions;
 
-  /// Its look over [AuroraThemeData.dialogStyle]: the light, the panel, the
-  /// title's words, the corner, the padding and the largest size.
+  /// Its style, over [AuroraThemeData.dialogStyle]: the light, the panel, the
+  /// text of the title, the corners, the space inside and the greatest size.
   final AuroraStyle? style;
 
   @override
@@ -110,11 +107,10 @@ class _DialogScope extends InheritedWidget {
   bool updateShouldNotify(_DialogScope old) => animation != old.animation;
 }
 
-/// Opens the [AuroraDialog] that [builder] builds over a dimmed page, and
-/// gives what it is closed with.
+/// Opens the dialog of [builder], and returns what it was closed with.
 ///
-/// An [isAlert] dialog asks for an answer: a tap beside it does not close it
-/// unless [barrierDismissible] says so.
+/// With [isAlert] a press beside it doesn't close it, unless you set
+/// [barrierDismissible].
 ///
 /// ```dart
 /// final sure = await showAuroraDialog<bool>(

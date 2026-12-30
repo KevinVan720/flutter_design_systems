@@ -15,10 +15,8 @@ import 'option_views.dart';
 import 'select.dart';
 import 'well.dart';
 
-/// A field that holds several choices as tags, found by typing.
-///
-/// Backspace in the empty field takes the last tag away; the arrow keys go
-/// back into the tags.
+/// A field for several values, which are shown as tags in it. Typing finds the
+/// [options]. Backspace in the empty field removes the last tag.
 ///
 /// ```dart
 /// AuroraTagInput<String>(
@@ -32,7 +30,7 @@ import 'well.dart';
 ///
 /// {@category Inputs}
 class AuroraTagInput<T extends Object> extends StatefulWidget {
-  /// A field that holds [values].
+  /// A field with [values].
   const AuroraTagInput({
     super.key,
     required this.values,
@@ -57,37 +55,37 @@ class AuroraTagInput<T extends Object> extends StatefulWidget {
     this.menuStyle,
   });
 
-  /// What it holds.
+  /// The values.
   final List<T> values;
 
-  /// Called with what it holds as a tag comes or goes.
+  /// Called with the new values when a tag is added or removed.
   final ValueChanged<List<T>> onChanged;
 
-  /// What typing suggests.
+  /// The options that typing finds.
   final Iterable<T> options;
 
-  /// Finds the suggestions for what is typed, in place of matching [options]. The
-  /// list says that they are on their way, or that they did not come.
+  /// Finds the options for what is typed, such as on a server, in place of
+  /// [options]. The list says when it is loading and when it has failed.
   final FutureOr<Iterable<T>> Function(String query)? search;
 
-  /// How long typing has to rest before [search] runs; at every letter when
-  /// null.
+  /// How long to wait after the last letter before [search] is called; null
+  /// calls it at every letter.
   final Duration? debounceDuration;
 
-  /// The words of a choice; typing is matched with them.
+  /// The text of a value. What is typed is compared with it.
   final String Function(T value) displayStringForOption;
 
-  /// Makes a choice of what was typed, or null to refuse it; without it only
-  /// [options] can be taken.
+  /// Makes a value from what was typed, or returns null if it can't be one.
+  /// Without it only [options] can be chosen.
   final T? Function(String text)? onCreate;
 
-  /// The most tags it takes; null: any number.
+  /// The greatest number of tags; null for no limit.
   final int? maxTags;
 
-  /// The letters that end a tag, besides Enter.
+  /// The characters that end a tag, besides Enter.
   final List<String> separators;
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -102,7 +100,7 @@ class AuroraTagInput<T extends Object> extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -111,14 +109,16 @@ class AuroraTagInput<T extends Object> extends StatefulWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Its look over [AuroraThemeData.textFieldStyle]: the light under the
-  /// caret, the face, the words, the corner and the padding.
+  /// Its style, over [AuroraThemeData.textFieldStyle]: the light below the
+  /// caret, the background, the text, the corners, the space inside and the
+  /// smallest size.
   final AuroraStyle? style;
 
-  /// The tags' look over [AuroraThemeData.chipStyle]: the faces and the words.
+  /// The style of the tags, over [AuroraThemeData.chipStyle]: the background
+  /// and the text.
   final AuroraStyle? tagStyle;
 
-  /// The list's look over [AuroraThemeData.menuStyle].
+  /// The style of the list, over [AuroraThemeData.menuStyle].
   final AuroraStyle? menuStyle;
 
   static String _words(Object value) => value.toString();

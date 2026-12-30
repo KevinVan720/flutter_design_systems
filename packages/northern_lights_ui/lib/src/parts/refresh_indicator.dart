@@ -11,10 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A list that is read again when it is pulled down from its top.
-///
-/// The round piece that comes with the pull is lit once letting go refreshes
-/// the list, and the light runs round it until that is done.
+/// Refreshes a list when somebody pulls it down at its top.
 ///
 /// ```dart
 /// AuroraRefreshIndicator(
@@ -25,7 +22,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class AuroraRefreshIndicator extends StatelessWidget {
-  /// [child] refreshed by [onRefresh].
+  /// Refreshes [child] with [onRefresh].
   const AuroraRefreshIndicator({
     super.key,
     required this.onRefresh,
@@ -34,17 +31,18 @@ class AuroraRefreshIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// Reads the list again; it is busy until this completes.
+  /// Called to refresh the list. It is shown as loading until the Future
+  /// completes.
   final Future<void> Function() onRefresh;
 
-  /// The scrolling list.
+  /// The scroll view.
   final Widget child;
 
-  /// What a screen reader calls the action that refreshes it.
+  /// The name of the refresh action for a screen reader.
   final String? refreshLabel;
 
-  /// Its look over [AuroraThemeData.refreshIndicatorStyle]: the round piece's
-  /// face, its light and its icon.
+  /// Its style, over [AuroraThemeData.refreshIndicatorStyle]: the background,
+  /// the light and the icon.
   final AuroraStyle? style;
 
   static const double _size = 36;

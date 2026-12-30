@@ -17,14 +17,14 @@ An icon button is a button with a symbol in place of words.
 - `required String semanticLabel`: What the button does, for a screen reader.
 - `required VoidCallback? onPressed`: Called when the button is pressed. Null disables it.
 - `bool? isSelected`: Whether a toggle is on. A toggle that is on lights up. Null makes it a plain button.
-- `bool loading = false`: Whether its work goes on.
+- `bool loading = false`: Whether it is working.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
-`AuroraIconButton.primary(…)`: The main action, lit from below. Without `isSelected`.
+`AuroraIconButton.primary(…)`: A main button, with light at its lower edge. Without `isSelected`.
 
-`AuroraIconButton.plain(…)`: The icon alone, with a face under a pointer, a press or the keyboard.
+`AuroraIconButton.plain(…)`: A button without a background until it is used.
 
 Used with it: [`AuroraIcon`](light.md).
 

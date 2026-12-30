@@ -10,21 +10,13 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'rise.dart';
 
-/// Where a piece of work stands: what an [AuroraWorkMark] shows.
+/// The state of some work, shown by an [AuroraWorkMark].
 ///
 /// {@category Feedback}
 typedef AuroraWorkState = RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. An empty ring waits; at work it has a dot, and the light runs
-/// round its edge; two bars in it are a pause, a check is done, a cross in a
-/// red ring is failed, and a full disc with a question mark needs its reader.
-///
-/// When [state] changes one sign is drawn as the other goes. Under Reduce
-/// Motion nothing turns and the states fade into each other.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// An icon for the state of some work, such as an upload or a step of a plan.
+/// If the state is written beside it, give it an empty [semanticLabel].
 ///
 /// ```dart
 /// const AuroraWorkMark(state: AuroraWorkState.working)
@@ -32,7 +24,7 @@ typedef AuroraWorkState = RawWorkState;
 ///
 /// {@category Feedback}
 class AuroraWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// The icon for [state].
   const AuroraWorkMark({
     super.key,
     required this.state,
@@ -41,19 +33,19 @@ class AuroraWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state.
   final AuroraWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// Its size with the normal text size. It grows with the text.
   final double size;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// The name for a screen reader; null reads the state, and an empty text
+  /// reads nothing.
   final String? semanticLabel;
 
-  /// Its look over [AuroraThemeData.workMarkStyle]:
-  /// [RawStyle.backgroundColor] the round piece,
-  /// [RawStyle.foregroundColor] the sign on it, and its light
-  /// ([RawStyle.slots]).
+  /// Its style, over [AuroraThemeData.workMarkStyle]: the circle
+  /// ([RawStyle.backgroundColor]), the sign in it ([RawStyle.foregroundColor])
+  /// and the light ([RawStyle.slots]).
   final AuroraStyle? style;
 
   @override

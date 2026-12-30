@@ -21,7 +21,7 @@ A number field takes a number, typed or changed in steps.
 - `double step = 1`: How far an arrow key or a button moves the number.
 - `double? pageStep`: How far Page Up and Page Down move the number. By default ten steps.
 - `int? fractionDigits`: The number of decimal places.
-- `String? suffixText`: What it counts, after the number: km, hours.
+- `String? suffixText`: What is after the number, such as "km".
 - `TextEditingController? controller`: The controller of the text. By default the field has its own.
 - `FocusNode? focusNode`: The focus node of the field.
 - `bool autofocus = false`: Whether it takes the focus when it appears.

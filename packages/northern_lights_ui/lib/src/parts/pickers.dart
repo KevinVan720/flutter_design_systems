@@ -53,8 +53,7 @@ class _Faded extends StatelessWidget {
   );
 }
 
-/// A number set by drawing a ruler under a line, for a value that is felt more
-/// than typed: a weight, a height. The ruler is lit where it is held.
+/// A ruler that is dragged to choose a number, such as a weight or a height.
 ///
 /// ```dart
 /// AuroraRulerPicker(
@@ -69,7 +68,7 @@ class _Faded extends StatelessWidget {
 ///
 /// {@category Inputs}
 class AuroraRulerPicker extends StatelessWidget {
-  /// A ruler from [min] to [max] with [value] under the line.
+  /// A ruler from [min] to [max] with [value] in the middle.
   const AuroraRulerPicker({
     super.key,
     required this.value,
@@ -87,35 +86,35 @@ class AuroraRulerPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number under the line.
+  /// The number.
   final double value;
 
-  /// Called with each number the line passes; null turns it off.
+  /// Called with the new number while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest number.
   final double min;
 
-  /// The greatest number.
+  /// The highest number.
   final double max;
 
-  /// The number from one mark to the next.
+  /// The distance between two marks.
   final double step;
 
-  /// Every how many marks one is long and has its number.
+  /// After how many marks there is a long one with its number.
   final int majorEvery;
 
-  /// The words of a number, such as "62.5 kg".
+  /// Writes a number, such as "62.5 kg".
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -124,8 +123,8 @@ class AuroraRulerPicker extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AuroraThemeData.pickerStyle]: the light while it is held,
-  /// the face, the figures and the corner.
+  /// Its style, over [AuroraThemeData.pickerStyle]: the light while it is
+  /// dragged, the background, the numbers and the corners.
   final AuroraStyle? style;
 
   @override
@@ -271,7 +270,7 @@ class AuroraRulerPicker extends StatelessWidget {
   }
 }
 
-/// A number set by turning a knob; the knob is lit while it is held.
+/// A dial that is turned to choose a number.
 ///
 /// ```dart
 /// AuroraDialPicker(
@@ -287,7 +286,7 @@ class AuroraRulerPicker extends StatelessWidget {
 ///
 /// {@category Inputs}
 class AuroraDialPicker extends StatelessWidget {
-  /// A knob from [min] to [max] turned to [value].
+  /// A dial from [min] to [max], turned to [value].
   const AuroraDialPicker({
     super.key,
     required this.value,
@@ -306,38 +305,38 @@ class AuroraDialPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number it is turned to.
+  /// The number.
   final double value;
 
-  /// Called with each number it is turned to; null turns it off.
+  /// Called with the new number while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest number.
   final double min;
 
-  /// The greatest number.
+  /// The highest number.
   final double max;
 
-  /// The number from one stop to the next.
+  /// The distance between two values.
   final double step;
 
-  /// How many numbers stand round it; a dial under 150 across has none.
+  /// How many numbers are around it. A dial smaller than 150 has none.
   final int tickCount;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// The words of a number, such as "21.5°".
+  /// Writes a number, such as "21.5°".
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -346,8 +345,8 @@ class AuroraDialPicker extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AuroraThemeData.pickerStyle]: the light while it is held,
-  /// the face and the figures.
+  /// Its style, over [AuroraThemeData.pickerStyle]: the light while it is
+  /// dragged, the background and the numbers.
   final AuroraStyle? style;
 
   @override
@@ -594,12 +593,14 @@ class _DialPainter extends CustomPainter {
       old.knob != knob;
 }
 
-/// One wheel of an [AuroraWheelPicker]: how many rows it has and their words.
+/// A wheel of an [AuroraWheelPicker]: how many rows it has and the text of
+/// each.
 ///
 /// {@category Inputs}
 typedef AuroraWheelColumn = RawPickerColumn;
 
-/// Wheels to turn to a choice, side by side: hours and minutes, a height.
+/// Wheels beside each other that are turned to choose a value, such as hours
+/// and minutes.
 ///
 /// ```dart
 /// AuroraWheelPicker(
@@ -615,7 +616,7 @@ typedef AuroraWheelColumn = RawPickerColumn;
 ///
 /// {@category Inputs}
 class AuroraWheelPicker extends StatelessWidget {
-  /// [columns] turned to [selection].
+  /// The wheels [columns], turned to [selection].
   const AuroraWheelPicker({
     super.key,
     required this.columns,
@@ -630,23 +631,23 @@ class AuroraWheelPicker extends StatelessWidget {
   /// The wheels.
   final List<AuroraWheelColumn> columns;
 
-  /// The row each wheel is turned to.
+  /// The number of the chosen row of each wheel.
   final List<int> selection;
 
-  /// Called with the rows as a wheel comes to rest; null turns them off.
+  /// Called with the chosen rows when a wheel stops; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many rows a wheel shows.
+  /// How many rows of a wheel are visible.
   final int visibleItemCount;
 
-  /// Whether the first wheel takes the focus when it opens.
+  /// Whether the first wheel takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AuroraThemeData.pickerStyle]: the light of the wheel that
-  /// is held, the face of the row chosen and the words.
+  /// Its style, over [AuroraThemeData.pickerStyle]: the light of the wheel that
+  /// is turned, the background of the chosen row and the text.
   final AuroraStyle? style;
 
   @override

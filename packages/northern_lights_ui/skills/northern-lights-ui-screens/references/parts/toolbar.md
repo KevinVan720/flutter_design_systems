@@ -24,7 +24,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `AuroraToolbarDivider(…)`
 
-- `Axis direction = Axis.horizontal`: The way the bar runs.
+- `Axis direction = Axis.horizontal`: The direction of the toolbar.
 
 Used with it: [`AuroraButton`](button.md), [`AuroraIconButton`](icon-button.md).
 

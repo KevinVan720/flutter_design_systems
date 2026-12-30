@@ -18,7 +18,7 @@ Arriving text shows words as they come in, without moving what is already there.
 - `bool isNew = false`: Whether the words it starts with come in as well.
 - `TextStyle? textStyle`: The style of the text. By default the body text.
 
-`AuroraArrivingText.rich(…)`: `span`, all of it so far: words in several styles, links, small widgets in the line. Also takes `InlineSpan span`. Without `text`.
+`AuroraArrivingText.rich(…)`: The text `span` so far, with styles, links or widgets in it. Also takes `InlineSpan span`. Without `text`.
 
 Used with it: [`AuroraButton`](button.md).
 

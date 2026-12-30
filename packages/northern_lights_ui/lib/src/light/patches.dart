@@ -11,7 +11,7 @@ double _hash(double n) {
   return x - x.floorToDouble();
 }
 
-/// Writes the colour between [i] and the next one, [t] radians along.
+/// Writes the colour between the one numbered [i] and the next.
 void _tint(Float32List out, int at, Float64List set, int i, double t) {
   final a = (i % 8) * 3;
   final b = ((i + 1) % 8) * 3;
@@ -24,9 +24,7 @@ void _tint(Float32List out, int at, Float64List set, int i, double t) {
 // The colours round an edge, in an order that keeps neighbours apart.
 const List<int> _round = [5, 1, 0, 2, 3, 4, 6, 7];
 
-/// Sets [n]'s patches for a box [w] by [h] with corners of [r]: five to
-/// fourteen, unevenly placed and unequally strong, so that dark stands
-/// between them.
+/// Places the patches of colour along the edge of a box.
 void auroraPatches(
   AuroraNumbers n,
   double w,
@@ -69,9 +67,7 @@ void auroraPatches(
   n.edges = count;
 }
 
-/// Writes the point [s] along the edge, clockwise from the start of the top
-/// side, from the middle of the box; 1 on a side that runs across, -1 on one
-/// that runs up and down.
+/// Writes the point at [s] along the edge.
 double _place(Float32List out, int at, double s, double w, double h, double r) {
   final cx = w / 2 - r;
   final cy = h / 2 - r;
@@ -128,8 +124,7 @@ const List<_Ray> _tall = [
   (0.46, 0.085, 1.95, 0.30, 2),
 ];
 
-/// Sets [n]'s rays for a flare [half] wide to each side of [cx] and [height]
-/// high, [fold] of which moves with [phase].
+/// Places the rays of the light at an edge.
 void auroraRays(
   AuroraNumbers n,
   double cx,
@@ -209,8 +204,7 @@ const List<(double, double, double, int)> _tail = [
   (150, 24, 0.22, 7),
 ];
 
-/// Sets [n]'s rays for a bar [w] long whose colours follow its end: the end
-/// is on the right, or on the left when [reversed].
+/// Places the rays of the light that follows the end of a bar.
 void auroraTail(
   AuroraNumbers n,
   double w,

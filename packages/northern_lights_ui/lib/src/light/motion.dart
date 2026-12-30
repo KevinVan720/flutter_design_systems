@@ -9,9 +9,9 @@ import 'face.dart';
 // quickly, stays a moment and goes slowly, each number closing on its goal by
 // the same share in the same time. Not exported.
 
-/// What a piece's light moves toward.
+/// What the light of a surface moves to.
 class AuroraGoal {
-  /// A goal of [face] in the states given.
+  /// A surface in the given states.
   const AuroraGoal({
     required this.face,
     required this.effects,
@@ -22,19 +22,19 @@ class AuroraGoal {
     this.still = false,
   });
 
-  /// The face at rest in its states.
+  /// How the surface looks.
   final AuroraFace face;
 
-  /// How much of the light shows.
+  /// The settings of the light.
   final AuroraEffects effects;
 
-  /// Whether a pointer is over it, a press on it, work going on in it.
+  /// Whether it is hovered, pressed or working.
   final bool hovered, pressed, busy;
 
-  /// Whether it stands for something that goes on: its colours drift.
+  /// Whether it stands for something that is running: its colours move slowly.
   final bool running;
 
-  /// Reduce Motion: nothing travels.
+  /// Whether nothing moves, as with reduced motion.
   final bool still;
 
   @override
@@ -53,59 +53,59 @@ class AuroraGoal {
       Object.hash(face, effects, hovered, pressed, busy, running, still);
 }
 
-/// The numbers of one piece's light, and how they close on their [goal].
+/// The numbers of a surface's light, and how they change toward the [goal].
 class AuroraMotion {
-  /// Stands at [goal].
+  /// The numbers of [goal].
   AuroraMotion(this.goal) {
     land();
   }
 
-  /// What the numbers move toward.
+  /// What the numbers change to.
   AuroraGoal goal;
 
-  /// The piece's size, for places given as shares of it.
+  /// The size of the surface.
   Size size = Size.zero;
 
-  /// The pointer, from the piece's top left; null until one has been over it.
+  /// Where the pointer is on the surface; null until there was one.
   Offset? pointer;
 
-  /// Where the caret stands, from the piece's left; null when there is none.
+  /// Where the text caret is, from the left; null without one.
   double? caret;
 
-  /// The face's grey.
+  /// The background colour.
   double red = 0, green = 0, blue = 0, alpha = 1;
 
-  /// The hairline, the focus line and the opacity.
+  /// The outline, the focus line and the opacity.
   double hairline = 0, line = 0, opacity = 1;
 
-  /// The amount of light, of the flare, of the whole edge, under the pointer,
-  /// and round a busy piece.
+  /// How strong the light is: in all, at one edge, around the whole edge, under
+  /// the pointer, and while it is working.
   double light = 0, flare = 0, open = 0, touch = 0, busy = 0;
 
-  /// The ring a press sends out: its strength, its radius and its middle.
+  /// The strength and the radius of the light that a press starts.
   double ring = 0, reach = 0;
 
-  /// The ring's middle, from the piece's top left.
+  /// Where that press was.
   Offset middle = Offset.zero;
 
-  /// How much the flare has grown under a pointer, and its middle from the
-  /// piece's.
+  /// How much the light at the edge has grown under the pointer, and where its
+  /// middle is.
   double grown = 1, at = 0;
 
-  /// The pointer's place as the light follows it.
+  /// Where the light is that follows the pointer.
   Offset follow = Offset.zero;
   bool _placed = false;
 
-  /// How far round the edge a busy piece's light is, 0 to 1.
+  /// How far around the edge the light of a working surface is, from 0 to 1.
   double head = 0.62;
 
-  /// The drift's own time, in seconds.
+  /// The time of the slow movement, in seconds.
   double phase = 0;
 
-  /// The last flare, drawn on while it goes.
+  /// The last light at the edge, while it goes out.
   AuroraFlare? shape;
 
-  /// Whether the program has anything to draw.
+  /// Whether there is any light to draw.
   bool get lit => light > 0.003 && flare + open + touch + ring + busy > 0.003;
 
   double get _goalAt {
@@ -126,11 +126,11 @@ class AuroraMotion {
     return 0;
   }
 
-  /// Puts every number at its goal.
+  /// Sets all numbers to those of the goal.
   void land() => step(double.infinity);
 
-  /// Takes the face's grey at once, for a theme that changed: the words on it
-  /// have changed already.
+  /// Takes the background colour of the goal at once, as when the theme
+  /// changes.
   void recolor() {
     final fill = goal.face.fill;
     red = fill.r;
@@ -139,12 +139,11 @@ class AuroraMotion {
     alpha = fill.a;
   }
 
-  /// Whether light runs round the edge, which goes on for as long as the piece
-  /// works.
+  /// Whether light runs around the edge because the surface is working.
   bool get runs => busy > 0.003 && !goal.still;
 
-  /// Moves every number on by [ms]; whether any still has a way to go. The
-  /// light that [runs] has none.
+  /// Changes all numbers for [ms] milliseconds, and returns whether any of them
+  /// isn't at its goal yet.
   bool step(double ms) {
     final g = goal;
     // Under Reduce Motion only colour passes, and it has in a sixth of a second.
@@ -245,12 +244,12 @@ class AuroraMotion {
     return live;
   }
 
-  /// Moves only the slow drift of a running piece on by [ms].
+  /// Changes only the slow movement, for [ms] milliseconds.
   void drift(double ms) {
     if (!goal.still) phase += ms / 1000 * (goal.effects.drift ?? 1);
   }
 
-  /// Sends an opening out along the edge from [from], or from the middle.
+  /// Starts the light of a press at [from], or in the middle.
   void spread([Offset? from]) {
     if (goal.still || goal.face.reach == 0) return;
     middle = from ?? size.center(Offset.zero);

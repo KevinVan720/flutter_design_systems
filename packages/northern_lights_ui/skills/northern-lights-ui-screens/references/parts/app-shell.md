@@ -19,11 +19,11 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen page.
 - `required Widget body`: The content of the chosen page.
 - `Widget? header`: The app's name, above the rail or the sidebar.
-- `Widget? footer`: What stands at the foot of the wide column, such as who is signed in.
-- `bool showNavigation = true`: Whether the bar shows on a phone; it slides away where a page is open over the place.
+- `Widget? footer`: What is at the bottom of the sidebar, such as the account.
+- `bool showNavigation = true`: Whether the bar of a phone is shown.
 - `RawNavigationModeForWidth modeForWidth = modeFor`: Which navigation shows at a given width: a bar on a phone, then a rail, then a sidebar.
 
-`AuroraScaffold.branches(…)`: The `destinations` round a navigator for each of them, which begins on its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `AuroraBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`AuroraScaffold.branches(…)`: The `destinations`, each with a `Navigator` that starts with its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `AuroraBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 Used with it: [`AuroraDestination`](page.md), [`AuroraIcon`](light.md).
 

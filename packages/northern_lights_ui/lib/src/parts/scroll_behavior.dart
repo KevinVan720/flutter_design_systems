@@ -2,13 +2,12 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
 
-/// How the scroll views of an [AuroraApp] scroll: with a thin grey bar on a
-/// desktop, which shows while the page moves, and with Android's stretch at
-/// its ends.
+/// How the scroll views of an [AuroraApp] scroll, with a thin scroll bar on a
+/// desktop.
 ///
 /// {@category App}
 class AuroraScrollBehavior extends ScrollBehavior {
-  /// The look's own way to scroll.
+  /// The scrolling of Northern Lights.
   const AuroraScrollBehavior();
 
   @override

@@ -2,7 +2,7 @@
 look: northern_lights
 topic: screens
 description: >-
-  Builds, changes and checks Flutter screens with the northern_lights_ui package, the Northern Lights design system: which part to
+  Builds, changes and checks Flutter screens with the northern_lights_ui package, the Northern Lights design system: which component to
   use for what, its exact names and parameters, how a page is put together on a phone and a desktop, in light and dark, and a
   checklist to finish with. Use it whenever a Flutter app depends on northern_lights_ui or imports
   package:northern_lights_ui/northern_lights_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard,
@@ -17,8 +17,8 @@ lists:
 
 ## Intro
 
-Northern Lights is neutral grey pieces whose edges hold coloured light: it follows the pointer, spreads under a press, and
-rises from the lower edge of what is chosen, running or in use. The rest of the page stays grey.
+Northern Lights is neutral grey with coloured light at the edges: under the mouse, where something is pressed, and at the
+lower edge of what is chosen, running or in use. The rest of the page is grey.
 
 ## Set up
 
@@ -42,10 +42,11 @@ void main() => runApp(
 );
 ```
 
-`AuroraApp` is the whole app: light and dark after the device, page motion, toasts, the words of every part. Put no
-other app widget around it. The light's colours are `lights:` on `AuroraThemeData.light` and `AuroraThemeData.dark`:
-`AuroraLights.boreal` by itself, `AuroraLights.dusk`, `AuroraLights.fjord` and three more, or an `AuroraLights` of your
-own. How much light there is, is `effects:` on both: `AuroraEffects.full` by itself, `AuroraEffects.quiet` for less.
+`AuroraApp` is the whole app: light and dark mode, page transitions, toasts and the texts of all components. Put no
+other app widget around it. The colours of the light are `lights:` on `AuroraThemeData.light` and
+`AuroraThemeData.dark`: `AuroraLights.boreal` by default, `AuroraLights.dusk`, `AuroraLights.fjord` and three more, or
+an `AuroraLights` of your own. How much light there is, is `effects:` on both: `AuroraEffects.full` by default,
+`AuroraEffects.quiet` for less.
 
 Icons are `AuroraIcon(AuroraIcons.play)`.
 
@@ -262,65 +263,64 @@ class _RendersPageState extends State<RendersPage> {
 }
 ```
 
-- Keep `AppPage` for every page of the app: the bar and the body stand on one margin at every width, and the bar keeps
-  clear of the clock. A page without `AuroraScaffold` round it ends in a `SafeArea` with `top: false`, clear of the
-  home bar.
-- Because the body scrolls, its height has no end: a `Row` in it keeps `crossAxisAlignment: CrossAxisAlignment.start`.
-- The act stands by what it acts on, as in the card above, or at the end of `AuroraAppBar`, in `actions:`. A form has
-  its Save under the last field.
-- Two to five main places: `AuroraScaffold.branches` with a page for each. It is a floating bar on a phone, a rail on a
-  tablet and a column with names on a computer.
-- Another page: `Navigator.of(context).push(AuroraPageRoute<void>(builder: (context) => const RendersPage()))`. The bar
-  shows its way back by itself.
-- A form is checked when it is sent: `AuroraTextField` takes a `validator:`, the fields stand in Flutter's `Form` with
-  a `GlobalKey<FormState>` as its key, and the button calls `form.currentState!.validate()`. What is wrong then stands
-  at its field.
+- Use `AppPage` for every page of the app: the bar and the body have the same margin at every width, and the bar is below
+  the clock. A page without an `AuroraScaffold` around it ends in a `SafeArea` with `top: false`, above the home bar.
+- The body scrolls, so it has no fixed height: a `Row` in it keeps `crossAxisAlignment: CrossAxisAlignment.start`.
+- A button is beside what it is for, as in the card above, or at the end of `AuroraAppBar`, in `actions:`. A form has
+  its Save button below the last field.
+- Two to five main pages: `AuroraScaffold.branches` with a page for each. It is a bar on a phone, a rail on a tablet and
+  a sidebar on a desktop.
+- Another page: `Navigator.of(context).push(AuroraPageRoute<void>(builder: (context) => const RendersPage()))`. The back
+  button comes by itself.
+- A form is checked when it is sent: `AuroraTextField` takes a `validator:`, the fields are in Flutter's `Form` with a
+  `GlobalKey<FormState>` as its key, and the button calls `form.currentState!.validate()`. Each error is then shown at
+  its field.
 
 ## Choices
 
-| What runs now (a timer, a render, a call) | `AuroraCard(running: true)`, one on a page, with words that say so | a coloured card, a glow of your own |
+| What runs now (a timer, a render, a call) | `AuroraCard(running: true)`, one on a page, with a text that says so | a coloured card, a glow of your own |
 | Rows | `AuroraListGroup` with `AuroraListTile` | an `AuroraCard` with a `Column` of texts |
 | A page of settings | `AuroraListGroup` for each subject, an `AuroraListTile` for each setting with an `AuroraSwitch` as `trailing:` | an `AuroraCard` for each setting |
-| Fields of a form | `AuroraTextField` with its `labelText:`; any other control under a name in an `AuroraField` | a `Text` over a control |
+| Fields of a form | `AuroraTextField` with its `labelText:`; any other control with a label in an `AuroraField` | a `Text` over a control |
 | A state | `AuroraTag` with a word; `active: true` on `AuroraTag` for what goes on now | a coloured word |
-| Other colours of light | `lights:` on `AuroraThemeData.light` and `AuroraThemeData.dark` | a colour on each part |
+| Other colours of light | `lights:` on `AuroraThemeData.light` and `AuroraThemeData.dark` | a colour on each component |
 
 ## Rules
 
 Each rule has a way to check it.
 
-1. **Light means something happens.** Colour is at the edge of what is chosen, running, in use or under a hand; the
-   parts put it there. *Check: take away what is chosen and what runs; the page is grey but for its one main button.*
-2. **Greys without a tint.** The page, the panels and the pieces take their greys from the theme. *Check: no
+1. **Light means that something is happening.** Colour is at the edge of what is chosen, running or in use, and the
+   components put it there. *Check: without what is chosen and what is running, the page is grey but for its main button.*
+2. **Greys without a tint.** The page, the panels and the controls take their greys from the theme. *Check: no
    `Color(0x`, no `Gradient`, no coloured icon.*
-3. **One lit button.** `AuroraButton.primary` or `AuroraIconButton.primary` is the page's one act. Every other is an
-   `AuroraButton`, or an `AuroraButton.text` for the least. Buttons side by side have one height and their words on one
-   line. *Check: at most one can be seen; an open dialog counts as a page of its own.*
-4. **One thing runs.** `running: true` belongs to one `AuroraCard`, and only while something runs in it; its colours
-   drift. *Check: stop it; the card is as grey as the others.*
-5. **Words beside the light.** What is lit says in words what it is, for people who see no light or have it off.
-   *Check: read the page with `AuroraEffects.plain` in the theme; every state is still clear.*
-6. **One panel, not two.** No `AuroraCard` stands in an `AuroraCard`, and an `AuroraListGroup` is a panel already.
-   *Check: follow each panel down.*
-7. **Text styles by role.** `theme.textTheme.headline` for the name of the one thing a page is about,
-   `theme.textTheme.heading` for a panel's name, `theme.textTheme.body` to read, `theme.textTheme.secondary` for a
-   note, `theme.textTheme.display` for a large figure. Second words take `theme.colors.inkMuted`. *Check: no
-   `TextStyle(`. *
-8. **Its own distances.** 20 between panels and round the page, 24 between two columns, 16 in a panel, 12 between
-   buttons side by side. *Check: no other number in a `SizedBox`, a `Padding` or the `spacing:` of a `Row` or `Column`.
+3. **One main button.** `AuroraButton.primary` or `AuroraIconButton.primary` is for the main action of the page. All
+   others are an `AuroraButton`, or an `AuroraButton.text` for the least important. Buttons beside each other have the
+   same height and their labels on one line. *Check: at most one can be seen; an open dialog counts as a page of its own.*
+4. **One running card.** `running: true` is for one `AuroraCard`, and only while something is running in it. *Check:
+   stop it; the card is as grey as the others.*
+5. **Text beside the light.** What is lit also says in a text what it is, for people who can't see the light or have it
+   off. *Check: read the page with `AuroraEffects.plain` in the theme; every state is still clear.*
+6. **One panel, not two.** No `AuroraCard` is in an `AuroraCard`, and an `AuroraListGroup` is a panel already.
+   *Check: look into each panel for another one.*
+7. **Text styles for their purpose.** `theme.textTheme.headline` for the title of a page, `theme.textTheme.heading` for
+   that of a panel, `theme.textTheme.body` for text, `theme.textTheme.secondary` for a note, `theme.textTheme.display`
+   for a large number. Text that is less important has `theme.colors.inkMuted`. *Check: no `TextStyle(`. *
+8. **The same spaces everywhere.** 20 between panels and around the page, 24 between two columns, 16 in a panel, 12
+   between buttons beside each other. *Check: no other number in a `SizedBox`, a `Padding` or the `spacing:` of a `Row` or `Column`.
    *
-9. **A width for reading.** `AppPage` holds a page of several parts to 1200, and with 760 a form, settings or one list.
-   *Check at 1440: no field is wider than 760, and no page of several parts is one narrow column beside an empty half.*
+9. **A width for reading.** `AppPage` is at most 1200 wide for a page of several panels, and 760 for a form, settings or
+   one list. *Check at 1440: no field is wider than 760, and no page of several panels is one narrow column beside an
+   empty half.*
 
 ## Never
 
-- No glow, no coloured shadow and no gradient of your own: light is in the edges of the parts.
-- No picture of a sky behind the page: the ground is grey.
-- No capitals for a heading: the type is large and quiet, and the light is what stands out.
+- No glow, no coloured shadow and no gradient of your own: the components have the light.
+- No picture of a sky behind the page: the background is grey.
+- No title in capitals.
 
 ## Check
 
-- [ ] The nine rules above, each by its own check.
+- [ ] The nine rules above, each with its check.
 
 ## Theme
 
@@ -333,23 +333,23 @@ AuroraTheme.of(context)
 ## More parts
 
 ### Page
-- AuroraApp: The app itself: the look in light and dark mode, page motion, toasts.
-- AuroraPageRoute: Pushes a page.
-- AuroraDestination: One place of the app shell.
+- AuroraApp: The whole app, with light and dark mode, page transitions and toasts.
+- AuroraPageRoute: Opens a page with the `Navigator`.
+- AuroraDestination: A page of the app's navigation.
 
 ### Light
-- AuroraEffects: What the light does: how much of it, how deep, how high.
-- AuroraLights: The colours of the light; six sets come with the package.
-- AuroraSurface: Something of your own with light at its edge.
-- AuroraIcon: An icon in thin round lines.
+- AuroraEffects: The settings of the light: how bright it is, how far it reaches, how it moves.
+- AuroraLights: The colours of the light. Six sets come with the package.
+- AuroraSurface: A box with light at its edge, for a component of your own.
+- AuroraIcon: An icon.
 
 ### Rows and forms
-- AuroraField: Any control with its name over it and its help or error under it.
-- AuroraDateField: A day typed in a form.
-- AuroraHoldToConfirm: A button that fills with light while it is held, for what can't be undone.
+- AuroraField: A label, a help text and an error text for a control of your own.
+- AuroraDateField: A field for typing a date.
+- AuroraHoldToConfirm: A button that is held, for what can't be undone.
 
 ### Over the page
-- showAuroraDialog: Opens a dialog and waits for its answer.
-- AuroraSheet: The panel of a bottom sheet: a title, its content, its buttons.
-- AuroraSideSheet: The panel of a side sheet.
-- AuroraContextMenu: Commands on a right click or a long press.
+- showAuroraDialog: Opens a dialog and returns what it was closed with.
+- AuroraSheet: A sheet at the bottom, with a title and buttons.
+- AuroraSideSheet: A sheet at the side.
+- AuroraContextMenu: A menu that opens with a right click or a long press.

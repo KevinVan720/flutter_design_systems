@@ -61,9 +61,8 @@ Widget _field(
   );
 }
 
-/// A field that opens a calendar for one day.
-///
-/// To type a date take an [AuroraDateField].
+/// A field that opens a calendar for choosing a day. For typing a date, use an
+/// [AuroraDateField].
 ///
 /// ```dart
 /// AuroraDatePicker(
@@ -77,7 +76,7 @@ Widget _field(
 ///
 /// {@category Inputs}
 class AuroraDatePicker extends StatelessWidget {
-  /// A field for the day [value].
+  /// A field with the day [value].
   const AuroraDatePicker({
     super.key,
     required this.value,
@@ -97,11 +96,11 @@ class AuroraDatePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// The day; null while there is none.
+  /// The chosen day; null for none.
   final DateTime? value;
 
-  /// Called with the day chosen, or null when it is cleared; null turns the
-  /// field off.
+  /// Called with the new day, or with null when it is cleared; null disables
+  /// it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -119,28 +118,28 @@ class AuroraDatePicker extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
   final bool required;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null takes that of the device.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether the calendar has a button that takes the day away.
+  /// Whether the calendar has a button that clears the day.
   final bool clearable;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [AuroraThemeData.selectStyle].
+  /// Its style, over [AuroraThemeData.selectStyle].
   final AuroraStyle? style;
 
-  /// The calendar's look over [AuroraThemeData.calendarStyle].
+  /// The style of the calendar, over [AuroraThemeData.calendarStyle].
   final AuroraStyle? calendarStyle;
 
   @override
@@ -215,11 +214,11 @@ class AuroraDatePicker extends StatelessWidget {
   }
 }
 
-/// A field that opens a calendar for a span of days.
+/// A field that opens a calendar for choosing a range of days.
 ///
 /// {@category Inputs}
 class AuroraDateRangePicker extends StatelessWidget {
-  /// A field for the days of [value].
+  /// A field with the days of [value].
   const AuroraDateRangePicker({
     super.key,
     required this.value,
@@ -239,10 +238,10 @@ class AuroraDateRangePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// The days; null while there are none.
+  /// The chosen days; null for none.
   final AuroraDateRange? value;
 
-  /// Called with the days once both ends are chosen; null turns the field off.
+  /// Called with the new range when both ends are chosen; null disables it.
   final ValueChanged<AuroraDateRange>? onChanged;
 
   /// The first day that can be chosen.
@@ -260,30 +259,29 @@ class AuroraDateRangePicker extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
   final bool required;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null takes that of the device.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges that can be chosen by a name, such as "Last 7 days". None by
+  /// default.
   final List<RawNamedDateRange> namedRanges;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [AuroraThemeData.selectStyle].
+  /// Its style, over [AuroraThemeData.selectStyle].
   final AuroraStyle? style;
 
-  /// The calendar's look over [AuroraThemeData.calendarStyle].
+  /// The style of the calendar, over [AuroraThemeData.calendarStyle].
   final AuroraStyle? calendarStyle;
 
   @override
@@ -363,11 +361,11 @@ class AuroraDateRangePicker extends StatelessWidget {
   }
 }
 
-/// A field that opens a calendar with a time under it.
+/// A field that opens a calendar with a time below it.
 ///
 /// {@category Inputs}
 class AuroraDateTimePicker extends StatelessWidget {
-  /// A field for the day and the time of [value].
+  /// A field with the day and the time of [value].
   const AuroraDateTimePicker({
     super.key,
     required this.value,
@@ -388,11 +386,11 @@ class AuroraDateTimePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// The day and the time; null while there is none.
+  /// The chosen day and time; null for none.
   final DateTime? value;
 
-  /// Called with both when they are taken, or null when they are cleared; null
-  /// turns the field off.
+  /// Called with the new day and time, or with null when they are cleared; null
+  /// disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -410,31 +408,31 @@ class AuroraDateTimePicker extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
   final bool required;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null takes that of the device.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether the hours go to 24; as the device has it when null.
+  /// Whether it has 24 hours; null follows the device.
   final bool? alwaysUse24HourFormat;
 
-  /// Whether the calendar has a button that takes the day and the time away.
+  /// Whether the calendar has a button that clears the day and the time.
   final bool clearable;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [AuroraThemeData.selectStyle].
+  /// Its style, over [AuroraThemeData.selectStyle].
   final AuroraStyle? style;
 
-  /// The calendar's look over [AuroraThemeData.calendarStyle].
+  /// The style of the calendar, over [AuroraThemeData.calendarStyle].
   final AuroraStyle? calendarStyle;
 
   @override

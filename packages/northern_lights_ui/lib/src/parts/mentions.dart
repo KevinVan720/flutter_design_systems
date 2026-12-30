@@ -20,18 +20,11 @@ import 'select.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// A list that opens when somebody types a sign in the text field in [child], such as people after `@` or commands
+/// after `/`.
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes it
-/// for this word. What is chosen is one piece of the text, a small one lit
-/// from below: one Backspace takes it, and it is copied as its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
-///
-/// Without light ([AuroraEffects.light] 0) a piece is a brighter grey.
+/// What is chosen is one piece of the text, and one Backspace removes it. Give the field a [RawMentionsController],
+/// whose `mentions` are these pieces.
 ///
 /// ```dart
 /// AuroraMentions(
@@ -48,7 +41,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// {@category Inputs}
 class AuroraMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Mentions for the text field in [child].
   const AuroraMentions({
     super.key,
     required this.triggers,
@@ -57,19 +50,17 @@ class AuroraMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs, and what is offered after each.
   final List<RawMentionTrigger> triggers;
 
-  /// The colours of a piece, to tell people from commands; null: the theme's.
+  /// The colours of a mention, such as others for people than for commands; null takes the theme's.
   final AuroraLights Function(RawMention mention)? lightsOf;
 
-  /// The look of the list and of the pieces' light over
-  /// [AuroraThemeData.mentionsStyle], and that over
-  /// [AuroraThemeData.menuStyle]: the light, the face, the words and the
-  /// icons.
+  /// The style of the list and of the light, over [AuroraThemeData.mentionsStyle] and [AuroraThemeData.menuStyle]: the
+  /// light, the background, the text and the icons.
   final AuroraStyle? style;
 
-  /// Holds the field.
+  /// What has the text field in it.
   final Widget child;
 
   // The list's width at the reader's normal text size.
