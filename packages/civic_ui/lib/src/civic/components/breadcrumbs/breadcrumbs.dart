@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 import '../../parts/glyph_slot.dart';
+import '../../parts/paint.dart';
 
 /// One place in a [CivicBreadcrumbs] trail.
 @immutable
@@ -92,12 +93,14 @@ class CivicBreadcrumbs extends StatelessWidget {
           children: [
             for (final (i, item) in items.indexed) ...[
               if (i > 0)
-                ExcludeSemantics(
-                  child: CivicGlyph(
-                    RawGlyph.chevronEnd,
-                    size: _chevron,
-                    applyTextScaling: true,
-                    color: so.iconColor ?? t.textSecondary,
+                _onLine(
+                  ExcludeSemantics(
+                    child: CivicGlyph(
+                      RawGlyph.chevronEnd,
+                      size: _chevron,
+                      applyTextScaling: true,
+                      color: so.iconColor ?? t.textSecondary,
+                    ),
                   ),
                 ),
               if (item.onPressed case final go?)
@@ -105,13 +108,21 @@ class CivicBreadcrumbs extends StatelessWidget {
                   onPressed: go,
                   url: item.url,
                   textStyle: ink == null ? small : small.copyWith(color: ink),
-                  child: item.labelWidget ?? Text(item.label),
+                  child: RawCapCenter(
+                    capHeightFactor: context.civicText.capHeight,
+                    child: item.labelWidget ?? Text(item.label),
+                  ),
                 )
               else
-                civicText(
-                  item.labelWidget ?? Text(item.label),
-                  small.copyWith(
-                    color: ink ?? so.textStyle?.color ?? t.textPrimary,
+                _onLine(
+                  RawCapCenter(
+                    capHeightFactor: context.civicText.capHeight,
+                    child: civicText(
+                      item.labelWidget ?? Text(item.label),
+                      small.copyWith(
+                        color: ink ?? so.textStyle?.color ?? t.textPrimary,
+                      ),
+                    ),
                   ),
                 ),
             ],
@@ -122,6 +133,13 @@ class CivicBreadcrumbs extends StatelessWidget {
   }
 
   static const double _chevron = 16;
+
+  // [child] level with the links, which keep the room of the bar their focus
+  // draws under their words.
+  static Widget _onLine(Widget child) => Padding(
+    padding: const EdgeInsets.only(bottom: CivicMetrics.bar),
+    child: child,
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
