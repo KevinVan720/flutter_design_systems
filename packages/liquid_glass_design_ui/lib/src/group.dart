@@ -1203,7 +1203,7 @@ class GlassGroupLayer extends PaneLayer {
     final piece = _pieces[layer];
     if (piece == null) return;
     final turned = _turned;
-    if (turned != null) builder.pushTransform(turned.storage);
+    if (turned != null) builder.pushTransform(turned.storage).forOneFrame();
     _drawDrop(builder, piece.drop, piece.toGroup);
     if (turned != null) builder.pop();
   }
@@ -1215,8 +1215,10 @@ class GlassGroupLayer extends PaneLayer {
     final alpha = (255 * drop.fade).round();
     if (alpha == 0) return;
     final moved = !toGroup.isIdentity();
-    if (moved) builder.pushTransform(Matrix4.inverted(toGroup).storage);
-    if (alpha < 255) builder.pushOpacity(alpha);
+    if (moved) {
+      builder.pushTransform(Matrix4.inverted(toGroup).storage).forOneFrame();
+    }
+    if (alpha < 255) builder.pushOpacity(alpha).forOneFrame();
     drop.slab.draw(builder);
     if (alpha < 255) builder.pop();
     if (moved) builder.pop();
@@ -1247,20 +1249,24 @@ class GlassGroupLayer extends PaneLayer {
           box = MatrixUtils.transformRect(m, cut.now),
           corner = Radius.circular(cut.radius / piece.scale);
       if (Squircle.round || cut.radius >= cut.now.shortestSide / 2 - .01) {
-        builder.pushClipRRect(
-          Squircle.edge(RRect.fromRectAndRadius(box, corner)),
-          clipBehavior: Clip.antiAlias,
-        );
+        builder
+            .pushClipRRect(
+              Squircle.edge(RRect.fromRectAndRadius(box, corner)),
+              clipBehavior: Clip.antiAlias,
+            )
+            .forOneFrame();
       } else {
-        builder.pushClipRSuperellipse(
-          RSuperellipse.fromRectAndRadius(box, corner),
-          clipBehavior: Clip.antiAlias,
-        );
+        builder
+            .pushClipRSuperellipse(
+              RSuperellipse.fromRectAndRadius(box, corner),
+              clipBehavior: Clip.antiAlias,
+            )
+            .forOneFrame();
       }
       pushed++;
     }
     final faded = alpha < 255;
-    if (faded) builder.pushOpacity(alpha);
+    if (faded) builder.pushOpacity(alpha).forOneFrame();
     final m = piece.toGroup,
         to = (a != b || k != 1) && !piece.handed && !piece.stays
             ? (Matrix4.inverted(m)
@@ -1275,7 +1281,7 @@ class GlassGroupLayer extends PaneLayer {
             : null;
     void moved(VoidCallback add) {
       if (to == null) return add();
-      builder.pushTransform(to.storage);
+      builder.pushTransform(to.storage).forOneFrame();
       _turned = Matrix4.tryInvert(to);
       add();
       _turned = null;
@@ -1284,7 +1290,7 @@ class GlassGroupLayer extends PaneLayer {
 
     final blurred = blur > .05, apart = toned && (faded || blurred);
     if (blurred) {
-      builder.pushImageFilter(Soft.filter(blur));
+      builder.pushImageFilter(Soft.filter(blur)).forOneFrame();
     }
     moved(() => piece.layer.addContent(builder, withToned: !apart));
     if (blurred) builder.pop();

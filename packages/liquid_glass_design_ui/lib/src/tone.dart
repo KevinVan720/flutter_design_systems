@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import 'glass.dart';
+import 'page.dart' show OneFrame;
 import 'tones.dart';
 
 /// How words on glass stand against it.
@@ -762,7 +763,7 @@ class GlassToneLayer extends ContainerLayer {
   void addToScene(ui.SceneBuilder builder) {
     if (hidden) return;
     final faded = strength < 1;
-    if (faded) builder.pushOpacity((255 * strength).round());
+    if (faded) builder.pushOpacity((255 * strength).round()).forOneFrame();
     addChildrenToScene(builder);
     if (faded) builder.pop();
   }

@@ -1492,7 +1492,7 @@ class GlassLayer extends PaneLayer {
     if (whole == 0 && content == 0) return;
     void part(int share, VoidCallback draw) {
       if (share == 0) return;
-      if (share < 255) builder.pushOpacity(share);
+      if (share < 255) builder.pushOpacity(share).forOneFrame();
       draw();
       if (share < 255) builder.pop();
     }
@@ -1554,16 +1554,18 @@ class GlassLayer extends PaneLayer {
         255,
         1 - (1 - pose.lift) * (1 - pose.light * math.exp(-r * r / 2)),
       );
-      builder.pushShaderMask(
-        Ramp.radial(
-          at,
-          3 * pose.spread * pose.scale,
-          [for (var i = 0; i <= 12; i++) white(i / 4)],
-          [for (var i = 0; i <= 12; i++) i / 12],
-        ),
-        _rect,
-        BlendMode.srcATop,
-      );
+      builder
+          .pushShaderMask(
+            Ramp.radial(
+              at,
+              3 * pose.spread * pose.scale,
+              [for (var i = 0; i <= 12; i++) white(i / 4)],
+              [for (var i = 0; i <= 12; i++) i / 12],
+            ),
+            _rect,
+            BlendMode.srcATop,
+          )
+          .forOneFrame();
     }
     // Toned words are a step from the glass under them, and the light's layer would part them from it: they are left out of it and added
     // after it, where they take the light that is on the glass.
@@ -1588,42 +1590,41 @@ class GlassLayer extends PaneLayer {
       if (child is GlassToneLayer) {
         child.addToScene(builder);
       } else if (child is ContainerLayer && _holdsToned(child)) {
-        var pushed = true;
-        switch (child) {
-          case TransformLayer(:final transform?, :final offset):
+        final ui.EngineLayer? begun = switch (child) {
+          TransformLayer(:final transform?, :final offset) =>
             builder.pushTransform(
               (Matrix4.translationValues(
                 offset.dx,
                 offset.dy,
                 0,
               )..multiply(transform)).storage,
-            );
+            ),
           // One that is whole is left out, as Flutter does: in a browser it would still part the words from the glass.
-          case OpacityLayer(:final alpha?, :final offset) when alpha < 255:
-            builder.pushOpacity(alpha, offset: offset);
-          case OffsetLayer(:final offset) || LeaderLayer(:final offset):
-            builder.pushOffset(offset.dx, offset.dy);
-          case ClipRectLayer(:final clipRect?, :final clipBehavior):
-            builder.pushClipRect(clipRect, clipBehavior: clipBehavior);
-          case ClipRRectLayer(:final clipRRect?, :final clipBehavior):
-            builder.pushClipRRect(clipRRect, clipBehavior: clipBehavior);
-          case ClipRSuperellipseLayer(
+          OpacityLayer(:final alpha?, :final offset) when alpha < 255 =>
+            builder.pushOpacity(alpha, offset: offset),
+          OffsetLayer(:final offset) || LeaderLayer(:final offset) =>
+            builder.pushOffset(offset.dx, offset.dy),
+          ClipRectLayer(:final clipRect?, :final clipBehavior) =>
+            builder.pushClipRect(clipRect, clipBehavior: clipBehavior),
+          ClipRRectLayer(:final clipRRect?, :final clipBehavior) =>
+            builder.pushClipRRect(clipRRect, clipBehavior: clipBehavior),
+          ClipRSuperellipseLayer(
             :final clipRSuperellipse?,
             :final clipBehavior,
-          ):
+          ) =>
             builder.pushClipRSuperellipse(
               clipRSuperellipse,
               clipBehavior: clipBehavior,
-            );
-          case ClipPathLayer(:final clipPath?, :final clipBehavior):
-            builder.pushClipPath(clipPath, clipBehavior: clipBehavior);
-          case FollowerLayer() when child.getLastTransform() != null:
-            builder.pushTransform(child.getLastTransform()!.storage);
-          default:
-            pushed = false;
-        }
+            ),
+          ClipPathLayer(:final clipPath?, :final clipBehavior) =>
+            builder.pushClipPath(clipPath, clipBehavior: clipBehavior),
+          FollowerLayer() when child.getLastTransform() != null =>
+            builder.pushTransform(child.getLastTransform()!.storage),
+          _ => null,
+        };
+        begun?.forOneFrame();
         _addToned(child, builder);
-        if (pushed) builder.pop();
+        if (begun != null) builder.pop();
       }
     }
   }

@@ -2103,17 +2103,17 @@ class _WordsLayer extends OwnWordsLayer {
   void _addPlain(ui.SceneBuilder builder) {
     final to = rect.center, from = whole.center - look.shift / look.scale;
     builder
-      ..pushOpacity((255 * look.share).round())
+      ..pushOpacity((255 * look.share).round()).forOneFrame()
       ..pushClipRRect(
         Squircle.edge(RRect.fromRectAndRadius(rect, Radius.circular(radius))),
         clipBehavior: Clip.antiAlias,
-      )
+      ).forOneFrame()
       ..pushTransform(
         (Matrix4.translationValues(to.dx, to.dy, 0)
               ..scaleByDouble(look.scale, look.scale, 1, 1)
               ..translateByDouble(-from.dx, -from.dy, 0, 1))
             .storage,
-      );
+      ).forOneFrame();
     addChildrenToScene(builder);
     builder
       ..pop()

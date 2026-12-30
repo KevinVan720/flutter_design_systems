@@ -9,6 +9,8 @@
   what a context menu lifts were, in every frame. What lies in a card or a sheet is cut with plain round corners there, less than half a point
   off on a card.
 - **A page with much on it no longer ends in "Maximum call stack size exceeded"** as it first appears on an iPhone. It is built in two steps.
+- **Memory no longer grows while a page scrolls or animates in a browser.** In an app built with Flutter 3.50 it did, by some 3 MB a second, and
+  none of it came back.
 - **Glass paints only as far as its shadow can be seen**, on every platform: about half the pixels of a button.
 - **A form in a `GlassList` goes on under an iPhone's keyboard**, in a `GlassSheet` and on a page that ends at the keyboard: its rows shine through
   the keyboard's glass and between its round corners. They stopped there in a line. The field one types in and the last row come over the

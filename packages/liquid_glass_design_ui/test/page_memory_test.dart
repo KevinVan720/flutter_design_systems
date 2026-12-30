@@ -1,8 +1,8 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -118,6 +118,106 @@ void main() {
       final first = await sway(20, .31);
       expect(first, greaterThan(0));
       expect(await sway(60, .37), lessThanOrEqualTo(first + 2));
+    },
+  );
+
+  // On the web an engine layer keeps the pictures in it until it is freed. Flutter's layers free theirs as they begin the next one.
+  testWidgets(
+    'the layers that glass begins in the scene of one frame are freed after the next',
+    (t) async {
+      await ready(t);
+      final shown = ValueNotifier(true), begun = <ui.EngineLayer>[];
+      addTearDown(shown.dispose);
+      await t.pumpWidget(
+        GlassApp(
+          home: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              const SizedBox(
+                width: double.infinity,
+                height: 80,
+                child: MediaQuery(
+                  data: MediaQueryData(padding: EdgeInsets.only(left: 60)),
+                  child: GlassBackgroundExtension(
+                    child: ColoredBox(color: Color(0xFF2E7D32)),
+                  ),
+                ),
+              ),
+              // Glass that comes and goes, alone and with other glass, and words that take their tone from it.
+              ValueListenableBuilder(
+                valueListenable: shown,
+                builder: (context, shown, _) => Column(
+                  children: [
+                    Glass(shown: shown, child: const Text('Alone')),
+                    Transform.rotate(
+                      angle: .1,
+                      child: GlassGroup(
+                        spacing: 12,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Glass(child: Text('Beside')),
+                            Glass(shown: shown, child: const Text('Together')),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              GlassButton(onPressed: () {}, child: const Text('Held')),
+              GlassMenu(
+                semanticLabel: 'Sort by',
+                items: [
+                  for (final name in ['Name', 'Date'])
+                    GlassMenuItem(label: name, onPressed: () {}),
+                ],
+                child: const Text('Sort by'),
+              ),
+            ],
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      SceneBinding.instance.begun = begun;
+      addTearDown(() => SceneBinding.instance.begun = null);
+      final finger = await t.startGesture(t.getCenter(find.text('Held')));
+      for (final on in [false, true]) {
+        shown.value = on;
+        await t.pumpAndSettle(const Duration(milliseconds: 16));
+      }
+      await finger.up();
+      for (final menu in [true, false]) {
+        menu
+            ? await t.tap(find.text('Sort by'))
+            : await t.sendKeyEvent(LogicalKeyboardKey.escape);
+        await t.pumpAndSettle(const Duration(milliseconds: 16));
+      }
+      // All but those of the last frame, which is on the screen.
+      final before = [...begun];
+      await pass(t);
+      final view = t.binding.renderViews.single.debugLayer!;
+      final still = {
+        for (final layer in [view, ...t.layers])
+          // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+          layer.engineLayer,
+      };
+      bool freed(ui.EngineLayer layer) {
+        try {
+          layer.dispose();
+          return false;
+        } on AssertionError {
+          return true; // nobody frees one twice
+        }
+      }
+
+      final left = <Type, int>{};
+      for (final layer in before) {
+        if (still.contains(layer) || freed(layer)) continue;
+        left.update(layer.runtimeType, (n) => n + 1, ifAbsent: () => 1);
+      }
+      expect(before.length, greaterThan(100));
+      expect(left, isEmpty, reason: 'of ${before.length}');
     },
   );
 }

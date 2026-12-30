@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'glass.dart';
+import 'page.dart' show OneFrame;
 import 'run.dart';
 import 'tone.dart';
 import 'soft.dart';
@@ -224,9 +225,9 @@ class _CarriedLayer extends OwnWordsLayer {
   void _draw(ui.SceneBuilder builder) {
     final alpha = _alpha;
     if (alpha == 0) return;
-    if (alpha < 255) builder.pushOpacity(alpha);
+    if (alpha < 255) builder.pushOpacity(alpha).forOneFrame();
     if (blur > 0) {
-      builder.pushImageFilter(Soft.filter(blur));
+      builder.pushImageFilter(Soft.filter(blur)).forOneFrame();
     }
     GlassLayer.under(this)?.addGlass(builder);
     addChildrenToScene(builder);

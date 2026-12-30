@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 
 import 'programs.dart';
 import 'soft.dart';
@@ -343,6 +344,20 @@ ui.Image _sceneImage(ui.Scene scene, int w, int h) {
     for (final p in made) {
       p.dispose();
     }
+  }
+}
+
+/// An engine layer that one of the package's layers begins for a single frame, and doesn't keep as Flutter's layers keep theirs.
+extension OneFrame on ui.EngineLayer {
+  /// Frees it once the next frame is drawn: until then this one can still be on its way to the screen.
+  ///
+  /// On the web a layer keeps the pictures in it until it is freed. Where nobody frees it the browser does, whenever it comes to it, and with
+  /// Flutter 3.50 never: each frame of a page that scrolls would stay in memory.
+  void forOneFrame() {
+    final frames = SchedulerBinding.instance;
+    frames.addPostFrameCallback(
+      (_) => frames.addPostFrameCallback((_) => dispose()),
+    );
   }
 }
 
