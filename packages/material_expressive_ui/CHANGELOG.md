@@ -11,6 +11,8 @@
   property that does not exist.
 - The content of an `ExpressiveScaffold` may get short while the page still runs from a fling, under a large bar that
   stays. In a debug build that was the error "Build scheduled during frame."
+- An `ExpressiveMultiSelect` is as high as an `ExpressiveTextField` with one line of chips: 56, or 48 with compact
+  density. It was 8 px higher.
 
 ## 5.6.3
 
