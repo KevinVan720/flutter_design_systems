@@ -241,6 +241,33 @@ void main() {
       expect(value, 26);
     });
 
+    testWidgets('it has any number of steps', (tester) async {
+      // 60 steps have a mark each; with more only the numbers have one.
+      for (final max in [60.0, 100.0, 1000.0]) {
+        var value = 40.0;
+        await tester.pumpWidget(
+          host(
+            StatefulBuilder(
+              builder: (context, set) => StreamlineDialPicker(
+                key: ValueKey(max),
+                value: value,
+                max: max,
+                autofocus: true,
+                onChanged: (v) => set(() => value = v),
+                semanticLabel: 'Heat',
+              ),
+            ),
+          ),
+        );
+        await _settled(tester);
+        expect(tester.takeException(), isNull, reason: '0 to $max');
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await _settled(tester);
+        expect(tester.takeException(), isNull, reason: '0 to $max');
+        expect(value, 41);
+      }
+    });
+
     testWidgets('right to left, it still turns clockwise', (tester) async {
       var value = 22.0;
       await tester.pumpWidget(

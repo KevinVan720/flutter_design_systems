@@ -464,9 +464,12 @@ class _ScalePainter extends CustomPainter {
     }
 
     final majors = {for (final t in d.ticks) d.angleOf(t.value)};
-    for (var i = 0; i <= scale.steps; i++) {
-      final a = d.startAngle + d.sweepAngle * i / scale.steps;
-      if (!majors.any((m) => (m - a).abs() < 1e-3)) mark(a, 4, 1);
+    // Too many steps to see have no marks of their own.
+    if (scale.steps > 0) {
+      for (var i = 0; i <= scale.steps; i++) {
+        final a = d.startAngle + d.sweepAngle * i / scale.steps;
+        if (!majors.any((m) => (m - a).abs() < 1e-3)) mark(a, 4, 1);
+      }
     }
     for (final t in d.ticks) {
       final a = d.angleOf(t.value);
