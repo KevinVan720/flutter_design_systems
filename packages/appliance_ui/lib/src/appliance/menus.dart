@@ -1,6 +1,4 @@
-/// Appliance's menu rows: [ApplianceMenuRow], the row every open list of
-/// actions paints (a split key's menu, a context menu, a menu bar's menus,
-/// the command palette).
+/// [ApplianceMenuRow], the row of all menus.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -13,21 +11,14 @@ import 'material.dart';
 import 'shared/slot.dart';
 import 'theme.dart';
 
-/// One row of an open menu, painted for its [states]. A command is a key:
-/// under the pointer its row has a quiet fill, under the keys its legend lights
-/// and its row is backlit, and it sinks into the plate only while held. A choice (a [selected] row) the pointer or the keys
-/// are on sits down as a pressed key, as a select's highlighted row does, so every
-/// list of options in a form marks its highlighted row one way.
-/// [selected] lights its lamp at the row's end. A row that does nothing stands
-/// greyed.
-///
-/// It paints; the menu that holds it presses, focuses and closes.
+/// A row of an open menu, for a menu of your own. It only draws the row for its [states]; the menu handles presses and
+/// the focus.
 ///
 /// ```dart
 /// ApplianceMenuRow(label: const Text('Rename'), states: const {WidgetState.hovered})
 /// ```
 class ApplianceMenuRow extends StatelessWidget {
-  /// A row reading [label] in [states].
+  /// A row with [label] in [states].
   const ApplianceMenuRow({
     super.key,
     required this.label,
@@ -40,30 +31,28 @@ class ApplianceMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// The text: a [Text] in the row's print, cap-centred on one line, or any
-  /// widget as given.
+  /// The label: a [Text] or any widget.
   final Widget label;
 
-  /// Its states (hovered, focused, pressed, disabled).
+  /// Its states, as hovered or pressed.
   final Set<WidgetState> states;
 
-  /// Whether it does anything.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// For a choice: whether it is the one chosen (its lamp lit); null for an
-  /// action, which has no lamp.
+  /// Whether it is the chosen option, with a light at the end; null for an action, which has no light.
   final bool? selected;
 
-  /// Whether the action destroys something: printed in the danger colour.
+  /// Whether the action destroys something; the row is then in the danger colour.
   final bool isDestructiveAction;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? leading;
 
-  /// What stands at the row's end (a shortcut's key caps).
+  /// A widget at the end, as a shortcut.
   final Widget? trailing;
 
-  /// Its style, over [ApplianceThemeData.menuStyle]: fill, foreground, textStyle.
+  /// Its style, over [ApplianceThemeData.menuStyle].
   ///
   /// Also uses `iconSize`.
   final ApplianceStyle? style;

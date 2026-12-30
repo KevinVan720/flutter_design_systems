@@ -5,15 +5,12 @@ import 'package:ui_core/ui_core.dart';
 import 'shared/flap.dart';
 import 'theme.dart';
 
-/// A small piece that changes where it stands: a word, an icon, a line of text.
-/// When [value] changes, the legend moves on by one place as the strip behind a
-/// selector's window does; the width follows. Changed back half way, it goes
-/// back the way it came. Under Reduce Motion the size changes at once and the
-/// pieces fade for a moment.
+/// A small widget that changes with [value], as a label or an icon: the new one
+/// slides in as the old one slides out, and the width follows. With Reduce
+/// Motion they only fade.
 ///
-/// The old piece takes no taps and no focus and isn't read; a control that held
-/// the focus hands it to the new one. The change isn't announced: put a
-/// `Semantics(liveRegion: true)` round one a reader must hear at once.
+/// A screen reader doesn't announce the change; put it in
+/// `Semantics(liveRegion: true)` when it should.
 ///
 /// ```dart
 /// ApplianceSwap<bool>(
@@ -22,7 +19,7 @@ import 'theme.dart';
 /// )
 /// ```
 class ApplianceSwap<T> extends StatelessWidget {
-  /// Shows [builder]'s piece for [value].
+  /// The widget of [builder] for [value].
   const ApplianceSwap({
     super.key,
     required this.value,
@@ -31,19 +28,19 @@ class ApplianceSwap<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What is shown; another value is a change.
+  /// The value; another one starts the change.
   final T value;
 
-  /// Builds the piece for a value.
+  /// Builds the widget for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves; null: where the old one
-  /// stood, so in a button with room to spare the word keeps its place.
+  /// Where the widgets stand while the size changes; null keeps the place of
+  /// the old one.
   final AlignmentGeometry? alignment;
 
-  /// This part's style, over [ApplianceThemeData.swapStyle].
+  /// Its style, over [ApplianceThemeData.swapStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final ApplianceStyle? style;
 
   @override

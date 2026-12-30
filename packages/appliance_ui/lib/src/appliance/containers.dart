@@ -1,11 +1,8 @@
-/// Appliance's containers: [ApplianceDisclosure] (a hinged lid over more)
-/// and [ApplianceAccordion] (lids on one plate),
-/// [ApplianceTable] and [ApplianceDataTable] (rows ruled on the panel, a
-/// data table's sorting keys and its highlighted rows), [ApplianceScrollArea] (a
-/// slot and its slider), [ApplianceSplitView] (two panes and the grip
-/// between), [ApplianceCarousel] (slides in a window, their lamps under
-/// it), [ApplianceReorderableList], [ApplianceSwipeActions],
-/// [ApplianceRefresh], [ApplianceTree] and [ApplianceTimeline].
+/// Components that hold or arrange others: [ApplianceDisclosure] and
+/// [ApplianceAccordion], [ApplianceTable] and [ApplianceDataTable],
+/// [ApplianceScrollArea], [ApplianceSplitView], [ApplianceCarousel],
+/// [ApplianceReorderableList], [ApplianceSwipeActions], [ApplianceRefresh],
+/// [ApplianceTree] and [ApplianceTimeline].
 library;
 
 import 'dart:math' as math;
@@ -41,8 +38,8 @@ export 'package:ui_core/ui_core.dart'
 export 'package:ui_core/ui_core.dart' show RawSwipeAction;
 export 'package:ui_core/ui_core.dart' show RawTreeController;
 
-/// A chevron that turns from pointing to the end ([turn] 0) to pointing
-/// down ([turn] 1), mirrored for right-to-left text.
+/// An arrow that turns from pointing to the end ([turn] 0) to pointing down
+/// ([turn] 1).
 class _Hinge extends StatelessWidget {
   const _Hinge({required this.turn, required this.color});
 
@@ -64,23 +61,17 @@ class _Hinge extends StatelessWidget {
   }
 }
 
-/// A disclosure: a row with a chevron that lifts a hinged lid on more. The
-/// lid opens and shuts on the lid's spring; the chevron turns with it.
+/// A row that opens to show more below it. Give [open] and [onChanged], or let
+/// it keep its state by itself, from [initiallyOpen].
 ///
-/// Give [open] and [onChanged] to hold it yourself; otherwise it holds its
-/// own, starting at [initiallyOpen]. In an [ApplianceAccordion] it is one of
-/// its sections, named by its [value]: the accordion holds which are open,
-/// and the arrows move between the rows.
-///
-/// A screen reader hears the row as a button that says whether it is
-/// expanded, a heading too in an accordion or at a [headingLevel]; the open
-/// lid is a region named by the row's words.
+/// In an [ApplianceAccordion] it needs a [value], and the accordion holds which
+/// ones are open.
 ///
 /// ```dart
 /// ApplianceDisclosure(title: const Text('Care and cleaning'), child: const Text('Descale monthly.'))
 /// ```
 class ApplianceDisclosure extends StatefulWidget {
-  /// A disclosure headed [title] over [child].
+  /// A row with [title] that opens to show [child].
   const ApplianceDisclosure({
     super.key,
     required this.title,
@@ -97,33 +88,33 @@ class ApplianceDisclosure extends StatefulWidget {
          'a heading level is 1 to 6',
        );
 
-  /// The row's words.
+  /// The title of the row.
   final Widget title;
 
-  /// A second line under them.
+  /// A second line under the title.
   final Widget? subtitle;
 
-  /// What the lid covers.
+  /// What shows when it is open.
   final Widget child;
 
-  /// Whether it is open, when you hold it.
+  /// Whether it is open; null keeps the state inside.
   final bool? open;
 
-  /// Called with its new state.
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onChanged;
 
-  /// Whether it starts open, when it holds its own.
+  /// Whether it is open at first, when [open] is null.
   final bool initiallyOpen;
 
-  /// The section's name in an [ApplianceAccordion]'s open set; null alone.
+  /// What stands for it in an [ApplianceAccordion]; null for one on its own.
   final Object? value;
 
-  /// The row's level as a heading to a screen reader, 1 to 6, where the
-  /// page's outline places it. Null: a heading with no level in an
-  /// [ApplianceAccordion], none alone.
+  /// The level of its title as a heading for a screen reader, from 1 to 6. With
+  /// null it is a heading without a level in an [ApplianceAccordion], and none
+  /// on its own.
   final int? headingLevel;
 
-  /// The row's style, over [ApplianceThemeData.listTileStyle].
+  /// The style of the row, over [ApplianceThemeData.listTileStyle].
   final ApplianceStyle? style;
 
   @override
@@ -267,22 +258,18 @@ class _ApplianceDisclosureState extends State<ApplianceDisclosure> {
   }
 }
 
-/// An accordion: [children] ([ApplianceDisclosure]s, each with its own
-/// [ApplianceDisclosure.value]) as the rows of one faceplate split by
-/// hairline seams, as [ApplianceListGroup] sets rows. One or several lids
-/// open at once ([multiple]); the open one shuts again when [collapsible].
-/// Which are open is the caller's ([expanded], told through
-/// [onExpansionChanged]) or the accordion's own from [initiallyExpanded].
+/// Several [ApplianceDisclosure]s on one panel, each with a
+/// [ApplianceDisclosure.value]. One or, with [multiple], several can be open.
+/// Give [expanded], or let it keep them by itself, from [initiallyExpanded].
 ///
-/// Each row is a Tab stop; while one has the focus, Down and Up move to the
-/// next and the previous row, round the ends, and Home and End to the first
-/// and the last. Each row is a heading to a screen reader.
+/// While a row has the focus, the up and down arrow keys, Home and End move
+/// between the rows.
 ///
 /// ```dart
 /// ApplianceAccordion<String>(multiple: false, initiallyExpanded: const {'care'}, children: const [ApplianceDisclosure(value: 'care', title: Text('Care and cleaning'), child: Text('Descale monthly.')), ApplianceDisclosure(value: 'parts', title: Text('Spare parts'), child: Text('Order filters online.'))])
 /// ```
 class ApplianceAccordion<T> extends StatelessWidget {
-  /// An accordion of [children].
+  /// An accordion with [children].
   const ApplianceAccordion({
     super.key,
     required this.children,
@@ -297,27 +284,25 @@ class ApplianceAccordion<T> extends StatelessWidget {
          'every lid of a multiple accordion can shut',
        );
 
-  /// The sections, [ApplianceDisclosure]s with values, in order.
+  /// The [ApplianceDisclosure]s, in order, each with a value.
   final List<Widget> children;
 
-  /// The open sections' values, the caller's; null: its own, from
-  /// [initiallyExpanded].
+  /// The values of the open ones; null keeps them inside.
   final Set<T>? expanded;
 
-  /// The sections open at first, by value.
+  /// The values of those open at first, when [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Called with the open sections' values after a press.
+  /// Called with the values of the open ones after a press.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether more than one section may stand open.
+  /// Whether several can be open at once.
   final bool multiple;
 
-  /// Whether the open section may be shut again (with none open after).
+  /// Whether the open one can be closed, so that none is open.
   final bool collapsible;
 
-  /// The plate's style, over [ApplianceThemeData.panelStyle], as
-  /// [ApplianceListGroup] reads it.
+  /// The style of the panel, over [ApplianceThemeData.panelStyle].
   ///
   /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ApplianceStyle? style;
@@ -378,21 +363,20 @@ class _InAccordion extends InheritedWidget {
 /// A column of an [ApplianceTable].
 @immutable
 class ApplianceTableColumn {
-  /// A column headed [label].
+  /// A column with the heading [label].
   const ApplianceTableColumn(this.label, {this.numeric = false, this.flex = 1});
 
-  /// Its heading: a [Text] printed as a legend, in capitals, or any widget as
-  /// given.
+  /// The heading: a [Text], shown in capitals, or any widget.
   final Widget label;
 
-  /// Whether it holds figures: set to the end, in even widths.
+  /// Whether it holds numbers, which stand at the end and line up.
   final bool numeric;
 
   /// Its share of the width.
   final int flex;
 }
 
-/// The header row's legend.
+/// The heading of a column.
 Widget _heading(BuildContext context, Widget label, {bool numeric = false}) {
   final theme = ApplianceTheme.of(context);
   return applianceSlot(
@@ -411,7 +395,7 @@ Widget _heading(BuildContext context, Widget label, {bool numeric = false}) {
   );
 }
 
-/// A cell's words.
+/// The text of a cell.
 Widget _cell(BuildContext context, String text, {bool numeric = false}) {
   final theme = ApplianceTheme.of(context);
   return Text(
@@ -424,14 +408,14 @@ Widget _cell(BuildContext context, String text, {bool numeric = false}) {
   );
 }
 
-/// A table: rows ruled on the panel, the columns' legends printed in small
-/// capitals over a seam, figures set to the end in even widths.
+/// A table with a line between the rows. For sorting and selection, use
+/// [ApplianceDataTable].
 ///
 /// ```dart
 /// ApplianceTable(columns: const [ApplianceTableColumn(Text('Item')), ApplianceTableColumn(Text('Price'), numeric: true)], rows: const [['Kettle', '£48.00'], ['Toaster', '£36.00']])
 /// ```
 class ApplianceTable extends StatelessWidget {
-  /// A table of [rows] in [columns].
+  /// A table with [rows] in [columns].
   const ApplianceTable({
     super.key,
     required this.columns,
@@ -440,22 +424,16 @@ class ApplianceTable extends StatelessWidget {
     this.style,
   });
 
-  /// The columns.
+  /// The columns, in order.
   final List<ApplianceTableColumn> columns;
 
-  /// The rows, a text for each column: drawn in Appliance's print unless
-  /// [cellBuilder] draws the cell.
+  /// The rows, each with a text for every column.
   final List<List<String>> rows;
 
-  /// What the cell at [rows]' `row` and [columns]' `column` holds (a badge,
-  /// a lamp, words in two weights), laid out as given in the cell's padding
-  /// and print; null: the row's text.
+  /// Builds the content of a cell in place of its text; null shows the text.
   final Widget Function(BuildContext context, int row, int column)? cellBuilder;
 
   /// Its style, over [ApplianceThemeData.tableStyle].
-  ///
-  /// `shape`, `borderRadius` and `corners` don't apply: a table has no surface,
-  /// only rules between its rows.
   ///
   /// Uses only `side`, `padding` and `textStyle`.
   final ApplianceStyle? style;
@@ -536,8 +514,8 @@ class ApplianceTable extends StatelessWidget {
   }
 }
 
-/// A sort's arrows: up lit when ascending, down when descending, both
-/// faint when unsorted.
+/// The arrows of a column that can be sorted: the one for its order is lit, and
+/// both are faint when it isn't sorted.
 class _SortPainter extends CustomPainter {
   _SortPainter({required this.up, required this.down});
 
@@ -571,17 +549,18 @@ class _SortPainter extends CustomPainter {
   bool shouldRepaint(_SortPainter old) => old.up != up || old.down != down;
 }
 
-/// A data table: [ApplianceTable]'s ruled rows over a
-/// [RawDataTableController]. A sortable column's legend is a key that
-/// sorts it, its arrow lit; a selected row is highlighted as a key pressed into
-/// the panel, its box checked. One tab stop for the rows: the arrows walk
-/// them, Space selects, Enter opens.
+/// A table whose rows can be sorted by a press on a heading, selected and
+/// opened. A [RawDataTableController] holds the rows, the columns, the order
+/// and the selection.
+///
+/// The rows are one Tab stop: the arrow keys move between them, Space selects
+/// one and Enter opens one.
 ///
 /// ```dart
 /// ApplianceDataTable<String>(controller: RawDataTableController<String>(rows: const ['Kettle'], columns: [RawDataColumn<String>(id: 'name', label: 'Name', sortKey: (row) => row)]), cellText: (row, column) => row)
 /// ```
 class ApplianceDataTable<R> extends StatelessWidget {
-  /// The table of [controller], each cell's words from [cellText].
+  /// A table for [controller], with the text of each cell from [cellText].
   const ApplianceDataTable({
     super.key,
     required this.controller,
@@ -594,36 +573,36 @@ class ApplianceDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, columns, sort, selection and page; yours to dispose.
+  /// The rows, columns, order, selection and page. You create it and dispose
+  /// it.
   final RawDataTableController<R> controller;
 
-  /// A cell's words: drawn in Appliance's print unless [cellBuilder] draws
-  /// the cell, and read by a screen reader either way.
+  /// The text of a cell, which a screen reader reads also when [cellBuilder]
+  /// draws the cell.
   final String Function(R row, RawDataColumn<R> column) cellText;
 
-  /// What a cell holds (a badge, a lamp, words in two weights), laid out as
-  /// given in the cell's padding; null: [cellText]'s words.
+  /// Builds the content of a cell in place of its text; null shows [cellText].
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)?
   cellBuilder;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. Sorting and turning the page keep what is open.
+  /// Builds what shows below a row when it is opened, by the arrow at its start
+  /// or the arrow keys; null for a row without more. Rows stay open when the
+  /// table is sorted or shows another page.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Whether rows are selected (a box at each row's start).
+  /// Whether rows can be selected, with a checkbox in each.
   final bool selectable;
 
-  /// Opens a row (Enter, or a press when it does not select).
+  /// Called when the user opens a row: with Enter, or with a press when rows
+  /// can't be selected.
   final ValueChanged<R>? onActivate;
 
-  /// A row's name for its box, for a screen reader.
+  /// The name of a row for a screen reader, read at its checkbox.
   final String Function(R row)? rowLabel;
 
   /// Its style, over [ApplianceThemeData.tableStyle].
   ///
-  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: its rows take
-  /// their cells' height and its columns share its width.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ApplianceStyle? style;
 
   static const double _box = 48;
@@ -859,19 +838,18 @@ class ApplianceDataTable<R> extends StatelessWidget {
   }
 }
 
-/// A scroll area: its contents with a slot at the side and a small slider
-/// in it showing where you are; drag the slider, or press the slot to jump.
-/// It focuses, and the arrows and Page keys scroll it.
+/// A scroll view with a scroll bar beside it that can be dragged. It can have
+/// the focus, and the arrow and Page keys scroll it.
 ///
-/// With no [controller] it makes its own and hands it to [child] as its
-/// [PrimaryScrollController]: a scroll view along [axis] with no controller
-/// of its own (and `primary` left null) takes it.
+/// Without a [controller] it makes one and gives it to [child] as its
+/// [PrimaryScrollController]; a scroll view there without a controller of its
+/// own uses it.
 ///
 /// ```dart
 /// ApplianceScrollArea(child: ListView(children: const [Text('Flour')]))
 /// ```
 class ApplianceScrollArea extends StatefulWidget {
-  /// A scroll area round [child], scrolled by [controller].
+  /// A scroll bar beside [child].
   const ApplianceScrollArea({
     super.key,
     this.controller,
@@ -881,27 +859,24 @@ class ApplianceScrollArea extends StatefulWidget {
     this.style,
   });
 
-  /// [child]'s scroll controller, which [child] must scroll on too; yours
-  /// to dispose. Null: the area makes one, gives it to [child] as its
-  /// [PrimaryScrollController], and disposes it.
+  /// The controller, which the scroll view in [child] must use too; you create
+  /// it and dispose it. Null creates one.
   final ScrollController? controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// The direction in which it scrolls.
   final Axis axis;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style, over [ApplianceThemeData.scrollAreaStyle]: the thumb's
-  /// `fill`, `edge` and corners, by its states.
+  /// The style of the scroll bar's thumb, over
+  /// [ApplianceThemeData.scrollAreaStyle].
   ///
-  /// `padding`, `textStyle` and `iconSize` don't apply: it draws only its bar
-  /// beside what it scrolls.
-  ///
-  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `padding`, `textStyle`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1011,14 +986,15 @@ class _ApplianceScrollAreaState extends State<ApplianceScrollArea> {
   }
 }
 
-/// A split view: two panes and, on the seam between them, a moulded grip
-/// that drags to share the space. It focuses; the arrows move the seam.
+/// Two panes with a handle between them that sets how they share the space. The
+/// arrow keys move it too.
 ///
 /// ```dart
 /// ApplianceSplitView(first: const Text('Orders'), second: const Text('Order 1042'))
 /// ```
 class ApplianceSplitView extends StatelessWidget {
-  /// [first] and [second], side by side (or stacked along [axis]).
+  /// [first] and [second] side by side, or one above the other with a vertical
+  /// [axis].
   const ApplianceSplitView({
     super.key,
     required this.first,
@@ -1033,42 +1009,38 @@ class ApplianceSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// The first pane.
+  /// The pane at the start or the top.
   final Widget first;
 
-  /// The second pane.
+  /// The pane at the end or the bottom.
   final Widget second;
 
-  /// Side by side ([Axis.horizontal]) or stacked.
+  /// Whether the panes stand side by side or one above the other.
   final Axis axis;
 
-  /// The first pane's share, when you hold it.
+  /// The share of the first pane, from 0 to 1; null keeps it inside.
   final double? fraction;
 
-  /// The first pane's share to start with.
+  /// The share of the first pane at first, when [fraction] is null.
   final double initialFraction;
 
-  /// Called with the first pane's new share.
+  /// Called with the new share of the first pane.
   final ValueChanged<double>? onChanged;
 
-  /// The first pane's least extent.
+  /// The least width or height of the first pane.
   final double minFirst;
 
-  /// The second pane's least extent.
+  /// The least width or height of the second pane.
   final double minSecond;
 
-  /// The grip's name for a screen reader; null reads the reader's word
-  /// ("Resize").
+  /// The name of the handle for a screen reader; null says "Resize" in the
+  /// user's language.
   final String? semanticLabel;
 
-  /// Its style, over [ApplianceThemeData.splitViewStyle]: the grip's
-  /// `fill` and corners, the seam's and the ridges' `edge`, by the grip's
-  /// states.
+  /// The style of the handle, over [ApplianceThemeData.splitViewStyle].
   ///
-  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: its panes share
-  /// the space it is given.
-  ///
-  /// Doesn't use `padding` and `textStyle`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ApplianceStyle? style;
 
   @override
@@ -1147,15 +1119,14 @@ class ApplianceSplitView extends StatelessWidget {
   }
 }
 
-/// A carousel: slides in a window sunk in the panel, under it a key back,
-/// a lamp for each slide (the one shown lit) and a key on. A swipe, the
-/// keys and the arrows turn it.
+/// A carousel: one slide at a time, with buttons and a light for each slide
+/// below. A swipe and the arrow keys change the slide too.
 ///
 /// ```dart
 /// ApplianceCarousel(itemCount: 3, height: 180, itemBuilder: (context, i) => Text('Slide $i'))
 /// ```
 class ApplianceCarousel extends StatelessWidget {
-  /// A carousel of [itemCount] slides.
+  /// A carousel with [itemCount] slides.
   const ApplianceCarousel({
     super.key,
     required this.itemCount,
@@ -1168,25 +1139,23 @@ class ApplianceCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// How many slides.
+  /// The number of slides.
   final int itemCount;
 
   /// Builds a slide.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// The window's height.
+  /// The height of the slides.
   final double height;
 
-  /// Whether the last slide turns to the first.
+  /// Whether the first slide follows the last.
   final bool loop;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page. The caller disposes it, as a [PageController].
-  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
-  /// app's own.
+  /// Controls the carousel from outside, as a [PageController] does a
+  /// [PageView]: [RawCarouselController.nextPage] and
+  /// [RawCarouselController.animateToPage] change the slide, and
+  /// [RawCarouselController.page] is the current one. You create it and dispose
+  /// it.
   ///
   /// ```dart
   /// ApplianceCarousel(
@@ -1197,19 +1166,16 @@ class ApplianceCarousel extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// Called with the slide turned to.
+  /// Called with the index of the new slide.
   final ValueChanged<int>? onPageChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style, over [ApplianceThemeData.displayStyle]: fill (the window),
-  /// and corners or shape (the window's; the slides follow them, a
-  /// window's inset in).
+  /// Its style, over [ApplianceThemeData.displayStyle]; the slides follow its
+  /// corners.
   ///
-  /// `textStyle` and `iconSize` don't apply: its slides are the app's own.
-  ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor` and `textStyle`.
   final ApplianceStyle? style;
 
   @override
@@ -1317,7 +1283,7 @@ class ApplianceCarousel extends StatelessWidget {
   }
 }
 
-/// A chevron in the ambient icon colour, pointing back or on.
+/// An arrow that points back or forward.
 class _Arrow extends StatelessWidget {
   const _Arrow({this.back = false});
 
@@ -1330,12 +1296,11 @@ class _Arrow extends StatelessWidget {
   }
 }
 
-/// A grip: three ridges moulded in, where a row is held to move it, a
-/// finger's minimum square on every input.
+/// The handle of a row that can be moved.
 class _Grip extends StatelessWidget {
   const _Grip({this.lit = false});
 
-  /// Whether the keyboard holds it: its ridges light.
+  /// Whether the keyboard holds it.
   final bool lit;
 
   @override
@@ -1371,15 +1336,15 @@ class _Grip extends StatelessWidget {
   }
 }
 
-/// A reorderable list: rows with a grip at their end; drag a row by its
-/// grip (or, on a phone, by a long press) and it lifts off the panel as a
-/// key would. A screen reader's actions move a row up and down.
+/// A list whose rows can be moved: by the handle at their end, by a long press
+/// on a phone, or with the keyboard. A screen reader has actions to move a row
+/// up and down.
 ///
 /// ```dart
 /// ApplianceReorderableList<String>(items: const ['Milk', 'Eggs'], labelOf: (item) => item, onReorder: (from, to) {}, title: (item) => item)
 /// ```
 class ApplianceReorderableList<T extends Object> extends StatelessWidget {
-  /// A list of [items], each row reading [title].
+  /// A list of [items].
   const ApplianceReorderableList({
     super.key,
     required this.items,
@@ -1398,28 +1363,25 @@ class ApplianceReorderableList<T extends Object> extends StatelessWidget {
   /// The items, in order.
   final List<T> items;
 
-  /// Moves the item at the first index to the second.
+  /// Called with the index a row had and its new one.
   final void Function(int from, int to) onReorder;
 
-  /// An item's name for a screen reader.
+  /// The name of an item for a screen reader.
   final String Function(T item) labelOf;
 
-  /// A row's words, in Appliance's print; [itemBuilder] wins when given.
+  /// The title of a row; [itemBuilder] comes before it.
   final String Function(T item)? title;
 
-  /// A row's second line.
+  /// A second line under the title; null for none.
   final String? Function(T item)? subtitle;
 
-  /// What a row holds before its grip, laid out as given; null: [title] and
-  /// [subtitle].
+  /// Builds the content of a row; null shows [title] and [subtitle].
   final Widget Function(BuildContext context, T item)? itemBuilder;
 
-  /// Whether it is as tall as its rows (inside another scroll view).
+  /// Whether it is as high as its rows, as in another scroll view.
   final bool shrinkWrap;
 
-  /// Its style, over [ApplianceThemeData.reorderableListStyle]: a row's
-  /// `fill`, `foreground` (its title), `edge` (the rule between rows),
-  /// `padding` and `textStyle`.
+  /// The style of a row, over [ApplianceThemeData.reorderableListStyle].
   final ApplianceStyle? style;
 
   @override
@@ -1511,41 +1473,38 @@ class ApplianceReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
-/// One key behind an [ApplianceSwipeActions] row.
+/// An action of [ApplianceSwipeActions].
 ///
 /// ```dart
 /// ApplianceSwipeAction(label: const Text('Remove'), isDestructiveAction: true, onPressed: () {})
 /// ```
 @immutable
 class ApplianceSwipeAction {
-  /// A key reading [label] that does [onPressed].
+  /// An action with [label].
   const ApplianceSwipeAction({
     required this.label,
     required this.onPressed,
     this.isDestructiveAction = false,
   });
 
-  /// Its text: a [Text] in the key's lettering (said to a screen reader as
-  /// the row's action), or any widget as given.
+  /// The label: a [Text] or any widget.
   final Widget label;
 
-  /// What it does.
+  /// Called when it is pressed, or when the row was swiped all the way.
   final VoidCallback onPressed;
 
-  /// Whether it destroys something: a red key, as Appliance's dialogs mark
-  /// one.
+  /// Whether the action destroys something; it is then in the danger colour.
   final bool isDestructiveAction;
 }
 
-/// Swipe actions: a row slid aside to show the keys behind it, a
-/// destructive one red. Slid far enough, the nearest one runs. A screen
-/// reader finds them among the row's actions.
+/// A row that shows actions when it is swiped. A swipe all the way runs the
+/// action nearest to the edge. A screen reader has the actions too.
 ///
 /// ```dart
 /// ApplianceSwipeActions(endActions: [ApplianceSwipeAction(label: const Text('Remove'), isDestructiveAction: true, onPressed: () {})], child: const ApplianceListTile(title: Text('Kettle')))
 /// ```
 class ApplianceSwipeActions extends StatelessWidget {
-  /// [child], with [startActions] and [endActions] behind it.
+  /// [child] with [startActions] and [endActions] behind it.
   const ApplianceSwipeActions({
     super.key,
     required this.child,
@@ -1554,18 +1513,17 @@ class ApplianceSwipeActions extends StatelessWidget {
     this.style,
   });
 
-  /// The row.
+  /// The row, as an [ApplianceListTile].
   final Widget child;
 
-  /// The keys a swipe toward the end shows.
+  /// The actions that a swipe towards the end shows.
   final List<ApplianceSwipeAction> startActions;
 
-  /// The keys a swipe toward the start shows.
+  /// The actions that a swipe towards the start shows.
   final List<ApplianceSwipeAction> endActions;
 
-  /// Its style, over [ApplianceThemeData.swipeActionsStyle]: a key's
-  /// `fill`, `foreground` and `textStyle`, by its states (a destructive
-  /// key keeps its danger plastic).
+  /// The style of the actions, over [ApplianceThemeData.swipeActionsStyle]. One
+  /// that destroys something keeps the danger colour.
   ///
   /// Doesn't use `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final ApplianceStyle? style;
@@ -1635,9 +1593,8 @@ class ApplianceSwipeActions extends StatelessWidget {
   }
 }
 
-/// Pull to refresh: pull the list down and a dial's ring fills as you
-/// pull; far enough, its lamp lights, and letting go turns it while the
-/// list refreshes.
+/// Refreshes a list when it is pulled down. A ring shows how far, and turns
+/// while [onRefresh] runs.
 ///
 /// ```dart
 /// ApplianceRefresh(onRefresh: () async {}, child: ListView(children: const [Text('Orders')]))
@@ -1651,19 +1608,17 @@ class ApplianceRefresh extends StatelessWidget {
     this.style,
   });
 
-  /// Refreshes; the ring turns until it completes.
+  /// Refreshes the content; the ring turns until the Future completes.
   final Future<void> Function() onRefresh;
 
   /// The scroll view.
   final Widget child;
 
-  /// Its style, over [ApplianceThemeData.refreshStyle]: the dial's `fill`
-  /// and `edge`, its lamp's `foreground`.
+  /// The style of the ring, over [ApplianceThemeData.refreshStyle];
+  /// `foregroundColor` is for its light.
   ///
-  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: it takes the
-  /// size of the list it holds.
-  ///
-  /// Doesn't use `padding` and `textStyle`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ApplianceStyle? style;
 
   @override
@@ -1720,15 +1675,14 @@ class ApplianceRefresh extends StatelessWidget {
   }
 }
 
-/// A tree: rows indented by their depth, a chevron turning on those that
-/// open, the one chosen lit as a key pressed into the panel. One tab stop:
-/// the arrows walk and open it.
+/// A tree: rows that open to show others below them, as folders. It is one Tab
+/// stop; the arrow keys move between the rows and open and close them.
 ///
 /// ```dart
 /// ApplianceTree<String>(controller: RawTreeController<String>(roots: const ['Kitchen'], childrenOf: (node) => const []), labelOf: (node) => node)
 /// ```
 class ApplianceTree<T extends Object> extends StatelessWidget {
-  /// A tree view of [controller].
+  /// A tree for [controller].
   const ApplianceTree({
     super.key,
     required this.controller,
@@ -1739,28 +1693,30 @@ class ApplianceTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes, and which are open and chosen; yours to dispose.
+  /// The nodes, with which ones are open and selected. You create it and
+  /// dispose it.
   final RawTreeController<T> controller;
 
-  /// A node's words: drawn in Appliance's print unless [itemBuilder] draws
-  /// the row, and read by a screen reader and the type-ahead either way.
+  /// The text of a node, which a screen reader reads also when [itemBuilder]
+  /// draws the row. Typing it jumps to the node.
   final String Function(T node) labelOf;
 
-  /// What a node's row holds after its hinge, in its `states` (selected when
-  /// chosen), laid out as given; null: [labelOf]'s words.
+  /// Builds the content of a row after its arrow, for its states; null shows
+  /// [labelOf].
   final Widget Function(BuildContext context, T node, Set<WidgetState> states)?
   itemBuilder;
 
-  /// Opens a node (Enter, a press).
+  /// Called when the user opens a node: with Enter, or with a press on one
+  /// without children.
   final ValueChanged<T>? onActivate;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style, over [ApplianceThemeData.treeStyle] and then
-  /// [ApplianceThemeData.tableStyle]: foreground.
+  /// Its style, over [ApplianceThemeData.treeStyle] and
+  /// [ApplianceThemeData.tableStyle].
   ///
-  /// Doesn't use `fill`.
+  /// Doesn't use `backgroundColor`.
   final ApplianceStyle? style;
 
   @override
@@ -1882,22 +1838,22 @@ class ApplianceTree<T extends Object> extends StatelessWidget {
   }
 }
 
-/// Where an [ApplianceTimelineEntry] stands.
+/// The state of an [ApplianceTimelineEntry].
 enum ApplianceTimelineState {
-  /// Done: its lamp lit.
+  /// Done, with its light on.
   done,
 
-  /// Under way: its lamp lit in a ring, its text in the print.
+  /// The current one, with its light on in a ring.
   current,
 
-  /// To come: its lamp out.
+  /// Still to come, with its light off.
   upcoming,
 }
 
-/// One entry of an [ApplianceTimeline].
+/// An entry of an [ApplianceTimeline].
 @immutable
 class ApplianceTimelineEntry {
-  /// An entry headed [title].
+  /// An entry with [title].
   const ApplianceTimelineEntry({
     required this.title,
     this.detail,
@@ -1906,26 +1862,25 @@ class ApplianceTimelineEntry {
     this.mark,
   });
 
-  /// Its heading: a [Text] in Appliance's print, or any widget as given.
+  /// The title: a [Text] or any widget.
   final Widget title;
 
-  /// A line under it.
+  /// A line under the title.
   final Widget? detail;
 
-  /// When ("Mon 16 Nov, 09:40"), set at the heading's end.
+  /// When it happened, as "Mon 16 Nov, 09:40", after the title.
   final Widget? time;
 
-  /// Where it stands.
+  /// Whether it is done, current or still to come.
   final ApplianceTimelineState state;
 
-  /// A small mark on the rail in the ring's place, 20 across at the reader's normal text size: an `ApplianceWorkMark`.
-  /// Its words say how far it is then, in place of [state]'s; [state] still colours the rail.
+  /// A small widget in place of the light, 20 wide, as an `ApplianceWorkMark`.
+  /// A screen reader then reads its text in place of [state].
   final Widget? mark;
 }
 
-/// A timeline: lamps down one seam, an entry beside each: the entries done
-/// lit, the one under way lit in a ring, those to come out. An order's
-/// tracking reads as one.
+/// A timeline: entries below each other, each with a light that shows whether
+/// it is done, as for the delivery of an order.
 ///
 /// ```dart
 /// ApplianceTimeline(entries: const [ApplianceTimelineEntry(title: Text('Ordered'), time: Text('Mon 09:40')), ApplianceTimelineEntry(title: Text('Out for delivery'), state: ApplianceTimelineState.current)])
@@ -1934,16 +1889,15 @@ class ApplianceTimeline extends StatelessWidget {
   /// A timeline of [entries], the first at the top.
   const ApplianceTimeline({super.key, required this.entries, this.style});
 
-  /// The entries.
+  /// The entries, in order.
   final List<ApplianceTimelineEntry> entries;
 
   static const double _rail = 28;
 
-  /// Its style, over [ApplianceThemeData.listTileStyle]: textStyle (titles).
+  /// Its style, over [ApplianceThemeData.listTileStyle].
   ///
-  /// `depth` and `shadows` don't apply: its rings are printed on the panel.
-  ///
-  /// Doesn't use `fill`, `foreground` and `edge`.
+  /// Doesn't use `backgroundColor`, `foregroundColor`, `sideColor`, `depth` and
+  /// `shadows`.
   final ApplianceStyle? style;
 
   @override

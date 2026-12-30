@@ -17,31 +17,31 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<ApplianceDestination> destinations`: The destinations, each an icon and a label, in reading order.
 - `required int selectedIndex`: The place on screen.
 - `required ValueChanged<int> onSelected`: Receives the place the reader chooses.
-- `required Widget body`: The current place's page; null with `branches`.
+- `required Widget body`: The page of the selected destination; null with `branches`.
 - `Widget? header`: Names the app beside its navigation on wider windows.
-- `Widget? railLeading`: The rail's top (a brand mark).
-- `Widget? sideFooter`: The side panel's foot.
-- `String? sideLegend`: The side panel's caps legend over its places.
-- `ApplianceShellAction? action`: The app's one act (add, write, capture): a square key at the strip's end on a phone, at the rail's top on a tablet, a wide key under the side panel's `header` on a desk.
-- `bool showNavigation = true`: Whether a phone's key strip stands: a router's shell lowers it while a page is pushed on the place.
+- `Widget? railLeading`: A widget at the top of the rail, as a logo.
+- `Widget? sideFooter`: A widget at the bottom of the side navigation.
+- `String? sideLegend`: A small heading in capitals above the destinations in the side navigation.
+- `ApplianceShellAction? action`: The main action of the app; null for none.
+- `bool showNavigation = true`: Whether the bar of a phone shows; hide it when a page covers the destination.
 
-`ApplianceScaffold.branches(…)`: A frame whose places each keep a navigator of their own, starting on its `branches` page: a page pushed on a place keeps the rail or the side panel, a phone's key strip steps away for it, and back pops it, then goes where `backBehavior` says. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `body`, `showNavigation`.
+`ApplianceScaffold.branches(…)`: Navigation in which each destination has a navigator of its own, which begins with its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `body`, `showNavigation`.
 
 ## Its pieces
 
 `ApplianceDestination(…)`
 
-- `required Widget icon`: Its glyph: an `Icon`, an SVG or a mark of the app's own, which the key sizes and colours through `IconTheme`.
-- `Widget? selectedIcon`: Its glyph while it is the current place; null: `icon`.
-- `required Widget label`: Its name: a `Text` in the key's print (said to a screen reader, and measured for the keys' width), or any widget as given.
-- `String? badge`: A short figure beside it (a basket's count), in a small display window; null: none.
+- `required Widget icon`: The icon.
+- `Widget? selectedIcon`: The icon when it is selected; null uses `icon`.
+- `required Widget label`: The label: a `Text` or any widget.
+- `String? badge`: A small text beside it, as a number of new things; null for none.
 
 `ApplianceShellAction(…)`
 
-- `required Widget icon`: The glyph it wears: an `Icon`, an SVG or a mark of the app's own, sized and coloured through `IconTheme`.
-- `required void Function(BuildContext) onPressed`: What it does, run with a context under the app's navigator.
-- `Widget? label`: Its name: the side panel's key prints it (a `Text` in the key's lettering, or any widget as given), and a screen reader says a `Text`'s words.
-- `bool accent = false`: Whether it is the app's standing invitation: the signal key.
+- `required Widget icon`: The icon.
+- `required void Function(BuildContext) onPressed`: Called when it is pressed, with a context below the app's navigator.
+- `Widget? label`: The label: a `Text` or any widget.
+- `bool accent = false`: Whether the button has the accent colour.
 
 Used with it: [`ApplianceAppBar`](app-bar.md), [`ApplianceScreen`](page.md).
 

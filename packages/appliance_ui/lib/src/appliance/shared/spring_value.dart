@@ -1,14 +1,12 @@
-/// A number that moves to each new value on one of Appliance's springs,
-/// from wherever it stands (a switch's cap, a selector's block). Under
-/// Reduce Motion the spring is critically damped.
+/// A number that moves to a new value with a spring.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Builds [builder] with a value springing toward [value].
+/// Builds [builder] with a number that moves to [value].
 class ApplianceSpringValue extends StatefulWidget {
-  /// A value springing toward [value] on [spring].
+  /// A number that moves to [value] with [spring].
   const ApplianceSpringValue({
     super.key,
     required this.value,
@@ -18,21 +16,21 @@ class ApplianceSpringValue extends StatefulWidget {
     this.child,
   });
 
-  /// Where it goes.
+  /// The value to move to.
   final double value;
 
-  /// The spring it goes on.
+  /// The spring.
   final ({double dampingRatio, double stiffness}) spring;
 
-  /// Whether the spring moves something (critically damped under Reduce
-  /// Motion) or only changes a colour (an effect).
+  /// Whether it moves something, which doesn't bounce with Reduce Motion, or
+  /// only changes a colour.
   final bool spatial;
 
-  /// Builds with the value now.
+  /// Builds the widget for the current number.
   final Widget Function(BuildContext context, double value, Widget? child)
   builder;
 
-  /// Passed through to [builder].
+  /// Given to [builder].
   final Widget? child;
 
   @override

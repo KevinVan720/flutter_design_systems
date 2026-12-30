@@ -15,10 +15,10 @@ An app bar names the current page and holds its main actions.
 `ApplianceAppBar(…)`
 
 - `Widget? title`: Identifies the current screen.
-- `VoidCallback? onBack`: Goes back; null: no way back.
-- `Widget? leading`: What stands at its start in place of the way back (a brand).
+- `VoidCallback? onBack`: Called by the back button; null shows no back button.
+- `Widget? leading`: A widget at the start in place of the back button.
 - `List<Widget> actions = const []`: Widgets at the action end of the bar.
-- `Widget? bottom`: What stands under the title row, on the same housing (a search field, a selector).
+- `Widget? bottom`: A widget below the title, as a search field or a segmented button.
 
 Used with it: [`ApplianceButton`](button.md).
 

@@ -15,12 +15,12 @@ A meter shows how much of a limited amount is in use.
 
 - `required double value`: Occupied fraction between zero and one.
 - `required Widget label`: Names the measured quantity.
-- `String? valueText`: The reading in words ("6.2 of 10 GB"); the percentage otherwise.
+- `String? valueText`: The value as text, as "6.2 of 10 GB"; null writes it in percent.
 - `double high = 0.85`: Sets the threshold for a high reading.
-- `double width = 160`: The window's width.
-- `Axis direction = Axis.vertical`: How the window and its words stand: `Axis.vertical`, the legend and the figure centred under the window, as a gauge on a panel is printed; `Axis.horizontal`, the two beside the window at its reading end, from its start.
+- `double width = 160`: The width of the gauge.
+- `Axis direction = Axis.vertical`: Whether the label and the value stand below the gauge or beside it.
 
-`ApplianceMeter.parts(…)`: A meter of several `parts`: a display with a bar for each, as long as its share, and under it each one's name and amount. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `high`, `width`, `direction`.
+`ApplianceMeter.parts(…)`: A meter for several `parts` of a whole: a display with a bar for each, and their names and values below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `high`, `width`, `direction`.
 
 Used with it: [`ApplianceButton`](button.md).
 

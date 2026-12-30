@@ -4,71 +4,71 @@
 
 ## `ApplianceTextTheme`: `theme.textTheme.secondary`
 
-- `display`: The one figure or name a screen leads with: 30 px.
-- `title`: A page's title: 22 px.
-- `heading`: A top bar's title, a faceplate's heading: 17 px.
-- `body`: What people read: 16 px.
-- `secondary`: A supporting line: 14 px, muted.
-- `label`: A key's legend: 16 px medium.
-- `legend`: The caps legend printed over a group: 12 px, tracked; set it in capitals.
-- `figure`: Figures that line up (a price, a count): tabular, 16 px medium.
+- `display`: The largest number or name on a page: 30.
+- `title`: The title of a page: 22.
+- `heading`: The title in an app bar or on a panel: 17.
+- `body`: Text to read: 16.
+- `secondary`: Secondary text: 14.
+- `label`: The label of a button: 16.
+- `legend`: The small heading over a group: 12.
+- `figure`: Numbers that line up, all of equal width: 16.
 
 ## `ApplianceColors`: `theme.colors.textMuted`
 
 - `brightness`: Light or dark.
-- `housingTop`: The housing's grained plastic at the top of a bar or a page.
-- `housingBottom`: The housing's grained plastic at the bottom.
-- `surface`: A faceplate: the smooth plastic every reading surface is.
-- `well`: A field's sunken well.
-- `trough`: A selector's or a switch's sunken trough.
-- `slot`: A slider's dark slot.
-- `keyTop`: A key's plastic at its top.
-- `keyBottom`: A key's plastic at its bottom.
-- `keyDownTop`: A latched key's plastic at its top (it sits low, in shade).
-- `keyDownBottom`: A latched key's plastic at its bottom.
-- `text`: The printed legends: titles, words, glyphs.
-- `textMuted`: Secondary legends: a row's supporting line, a caption, a field's hint.
-- `textDisabled`: A disabled part's legend.
-- `hairline`: A hairline seam between rows of one faceplate.
-- `seamShade`: The parting line's shaded side.
-- `seamLight`: The parting line's lit side, just below it.
-- `shade`: The colour every shade is cast in, at its own strength.
-- `highlight`: The highlight the light leaves on a raised part's top edge.
-- `signal`: The signal: the main key's plastic, a lamp's light.
-- `signalTop`: The signal key's plastic at its top.
-- `signalBottom`: The signal key's plastic at its bottom.
-- `onSignal`: Legends on the signal key.
-- `signalText`: The signal as words (a link, a price you can act on), on the housing, a faceplate, a well and a key.
-- `focus`: The focus backlight round a focused key's foot, on the housing and on a faceplate.
-- `lampOff`: A lamp that is out.
-- `danger`: A destructive action's legend, and an error's.
-- `onDanger`: Legends on a danger key.
-- `display`: A display window's glass (a chart's, a readout's, a toast's): in light mode a pale LCD, in dark mode smoked glass.
-- `onDisplay`: A display's figures: dark segments on light mode's LCD, a highlighted legend on dark mode's glass.
-- `metalLight`: Brushed aluminium in the light.
-- `metalDark`: Brushed aluminium in shade.
-- `scrim`: What dims the housing under a lid.
-- `ready`: The ready lamp: a job done, a success.
-- `textQuiet`: Quiet legends that still read apart from a disabled one (`textDisabled`): a day outside the month.
-- `displaySignal`: The signal on a display's glass: a chart's first trace.
+- `housingTop`: The page's background at the top.
+- `housingBottom`: The page's background at the bottom.
+- `surface`: Panels, dialogs and lists.
+- `well`: The background of a text field.
+- `trough`: The background of a segmented button and a switch.
+- `slot`: The dark slot of a slider.
+- `keyTop`: A button at the top.
+- `keyBottom`: A button at the bottom.
+- `keyDownTop`: A button that stays down, at the top.
+- `keyDownBottom`: A button that stays down, at the bottom.
+- `text`: Text and icons.
+- `textMuted`: Secondary text, as a caption or a hint.
+- `textDisabled`: The text of a disabled component.
+- `hairline`: The line between the rows of a list.
+- `seamShade`: The dark half of the line between two surfaces.
+- `seamLight`: The light half of the line between two surfaces.
+- `shade`: The colour of all shadows.
+- `highlight`: The light at the top edge of a button.
+- `signal`: The accent colour: the main button and the lights.
+- `signalTop`: The main button at the top.
+- `signalBottom`: The main button at the bottom.
+- `onSignal`: Text and icons on the accent colour.
+- `signalText`: Text in the accent colour, as a link.
+- `focus`: The light round what has the keyboard focus.
+- `lampOff`: A light that is off.
+- `danger`: Text for errors and for actions that destroy something.
+- `onDanger`: Text and icons on the danger colour.
+- `display`: The background of a display, as of a chart or a toast.
+- `onDisplay`: Text and numbers on a display.
+- `metalLight`: Metal, where light falls on it.
+- `metalDark`: Metal in the shade.
+- `scrim`: What darkens the page behind a dialog or a sheet.
+- `ready`: A light for something that is done.
+- `textQuiet`: Fainter text that isn't disabled, as a day of another month; `textMuted` by default.
+- `displaySignal`: The accent colour on a display, as the first line of a chart; `signal` by default.
 
 ## `ApplianceSpacing`: `ApplianceSpacing.regular`
 
-- `grid`: The grid every gap, inset and offset stands on.
-- `tight`: Inside a control: a lamp and its text.
-- `hair`: A hairline, under the grid: a tree's rows apart, a scroll thumb in its track, a small picture in its ring, a tag's key off its neighbours.
-- `nudge`: Two hairlines, under the grid: the caps of one shortcut, a picture in its ring, a term over its value on a phone.
-- `small`: Between a label and its field, between lines of one item.
-- `medium`: Between keys in a row, a short gap.
-- `regular`: A faceplate's inset, and the page margin on a phone.
-- `large`: Between groups, and the page margin on a tablet.
-- `extraLarge`: Between sections, and the page margin on a desktop.
-- `huge`: Above a page's first heading on a wide screen.
-- `pageMargin(width)`: The page margin for a window `width` wide: 16 on a phone, 24 on a tablet, 32 on a desktop.
+- `grid`: The step that all distances are made of.
+- `tight`: Inside a control, as between a light and its label.
+- `hair`: The smallest distance, as between the rows of a tree.
+- `nudge`: A very small distance, as between the keys of a shortcut.
+- `small`: Between a label and its field, or the lines of one item.
+- `medium`: Between buttons side by side.
+- `regular`: Inside a panel, and at the sides of a page on a phone.
+- `large`: Between groups, and at the sides of a page on a tablet.
+- `extraLarge`: Between sections, and at the sides of a page on a desktop.
+- `huge`: Above the first heading of a page in a wide window.
+- `pageMargin(width)`: The space at the sides of a page in a window of `width`: 16 on a phone, 24 on a tablet and 32 on a desktop.
 
 ## `ApplianceTagTone`: `ApplianceTagTone.ready`
 
-- `neutral`: Plain: printed on the plate.
-- `signal`: Worth noticing: the signal's text colour, its lamp lit.
-- `ready`: All well: the ready lamp lit.
-- `danger`: Wrong or gone: the danger colour, its lamp in red.
+- `neutral`: Without a light.
+- `signal`: In the accent colour, for something to notice.
+- `ready`: With a green light, for something good.
+- `danger`: In the danger colour, for something wrong.

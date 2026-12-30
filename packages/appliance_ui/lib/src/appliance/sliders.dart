@@ -1,7 +1,5 @@
-/// Appliance's mechanical selectors for an amount: [ApplianceSlider] (a fader
-/// cap riding in a slot), [ApplianceRangeSlider] (two caps), [ApplianceKnob]
-/// (a knurled knob turning through detents) and [ApplianceRating] (five
-/// stars, lit).
+/// Controls to set an amount: [ApplianceSlider], [ApplianceRangeSlider],
+/// [ApplianceKnob] and [ApplianceRating].
 library;
 
 import 'dart:math' as math;
@@ -22,16 +20,14 @@ import 'theme.dart';
 // The ui_core types this part's API takes, through the look's barrel.
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 
-/// The width a fader cap's touch takes: the minimum touch target on every input
-/// (40, or the app's [RawTapTargetScope]), so a finger finds it on a
-/// pointer device too.
+/// The width that a finger can press at the knob of a slider.
 double _capReachOf(BuildContext context) =>
     RawTapTargets.of(context).touch.width;
 
-/// A fader cap's size.
+/// The size of the knob of a slider.
 const Size _capSize = Size(20, 30);
 
-/// The slot a fader rides in: a dark groove with the travelled part lit.
+/// Draws the slot of a slider, with a light up to the value.
 class _SlotPainter extends CustomPainter {
   _SlotPainter({
     required this.colors,
@@ -101,7 +97,7 @@ class _SlotPainter extends CustomPainter {
       old.ticks != ticks;
 }
 
-/// A fader's cap: a key standing on the slot, its index line across it.
+/// The knob of a slider.
 class _Cap extends StatelessWidget {
   const _Cap({
     required this.enabled,
@@ -162,32 +158,25 @@ class _Cap extends StatelessWidget {
   }
 }
 
-/// A value as a screen reader hears it, in the reader's digits.
+/// A value for a screen reader, in the user's digits.
 String Function(double value) _plain(BuildContext context) {
   final words = RawWidgetsLocalizations.of(context);
   return (v) =>
       words.formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 1);
 }
 
-/// A slider: a fader. A key-like cap rides in a dark slot, the travelled
-/// part of the slot lit in the signal colour; with [divisions] the cap snaps
-/// to them and ticks are printed under the slot.
+/// A slider. With [divisions] it has steps, with lines below. The arrow keys
+/// move it by a step or a hundredth of the way, and Home and End to its ends.
 ///
-/// Drag the cap or press anywhere on the slot; the arrows step it (a
-/// division, or a hundredth of the way), Home and End go to its ends. A null
-/// [onChanged] disables it.
-///
-/// It prints no figure of its own. To show the value, stand it in an
-/// [ApplianceField] whose `helperText` follows it ("120%"), and have
-/// [semanticFormatterCallback] say the same words to a screen reader.
-///
-/// Reads [style] in the cap's states, then [ApplianceThemeData.sliderStyle].
+/// It doesn't show its value: for that, put it in an [ApplianceField] with the
+/// value as its `helperText`, and give a screen reader the same with
+/// [semanticFormatterCallback].
 ///
 /// ```dart
 /// ApplianceSlider(value: 0.4, onChanged: (v) {}, semanticLabel: 'Volume')
 /// ```
 class ApplianceSlider extends StatefulWidget {
-  /// A fader at [value] between [min] and [max].
+  /// A slider from [min] to [max], at [value].
   const ApplianceSlider({
     super.key,
     required this.value,
@@ -205,31 +194,31 @@ class ApplianceSlider extends StatefulWidget {
     this.mouseCursor,
   }) : assert(min < max, 'min is less than max');
 
-  /// Where the cap stands.
+  /// The value.
   final double value;
 
-  /// Called with each new value; null disables the fader.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
   /// The least value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// How many steps the slot is cut into; null: smooth.
+  /// The number of steps; null has none.
   final int? divisions;
 
-  /// The fader's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How a value is said to a screen reader ("40%"); its number otherwise.
+  /// Writes the value for a screen reader, as "40%"; null reads the number.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called as a drag starts.
+  /// Called when the user begins to drag.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when the user ends to drag.
   final ValueChanged<double>? onChangeEnd;
 
   /// {@macro design.focusNode}
@@ -238,17 +227,14 @@ class ApplianceSlider extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The cap's style, over [ApplianceThemeData.sliderStyle]. Its sizes and
-  /// corners are the cap's.
+  /// The style of the knob, over [ApplianceThemeData.sliderStyle].
   ///
   /// Doesn't use `padding` and `textStyle`.
   final ApplianceStyle? style;
 
-  /// The cursor over the slot and the cap; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the slot, a grab over the
-  /// cap, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor, which can differ by state with a
+  /// [WidgetStateMouseCursor]. Null uses a hand that grabs over the knob, and a
+  /// pointing hand over the slot.
   final MouseCursor? mouseCursor;
 
   @override
@@ -437,14 +423,14 @@ class _ApplianceSliderState extends State<ApplianceSlider> {
   }
 }
 
-/// A range: two fader caps in one slot, the slot filled between them. Each cap
-/// is its own stop for the keys and the screen reader; they never pass.
+/// A slider with two knobs, for a range, as from one price to another. Each has
+/// the keyboard focus on its own, and they can't pass each other.
 ///
 /// ```dart
 /// ApplianceRangeSlider(values: const RawRangeValues(20, 60), max: 100, onChanged: (range) {})
 /// ```
 class ApplianceRangeSlider extends StatelessWidget {
-  /// A range of [values] between [min] and [max].
+  /// A slider from [min] to [max] with the range [values].
   const ApplianceRangeSlider({
     super.key,
     required this.values,
@@ -464,39 +450,38 @@ class ApplianceRangeSlider extends StatelessWidget {
   /// The range.
   final RawRangeValues values;
 
-  /// Called with each new range; null disables it.
+  /// Called with the new range; null disables it.
   final ValueChanged<RawRangeValues>? onChanged;
 
   /// The least value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// How many steps the slot is cut into; null: smooth.
+  /// The number of steps; null has none.
   final int? divisions;
 
-  /// The least the two may stand apart.
+  /// The least distance between the two values.
   final double minGap;
 
-  /// The lower cap's name for a screen reader.
+  /// The name of the lower knob for a screen reader.
   final String? startLabel;
 
-  /// The upper cap's name for a screen reader.
+  /// The name of the upper knob for a screen reader.
   final String? endLabel;
 
-  /// Formats the value of each thumb for assistive technologies.
-  /// For a price, include the currency in the returned string.
+  /// Writes a value for a screen reader, as with its currency; null reads the
+  /// number.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called as a drag starts.
+  /// Called when the user begins to drag.
   final ValueChanged<RawRangeValues>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when the user ends to drag.
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
-  /// The caps' style, over [ApplianceThemeData.sliderStyle]. Its sizes and
-  /// corners are each cap's.
+  /// The style of the knobs, over [ApplianceThemeData.sliderStyle].
   ///
   /// Doesn't use `padding` and `textStyle`.
   final ApplianceStyle? style;
@@ -560,25 +545,23 @@ class ApplianceRangeSlider extends StatelessWidget {
   }
 }
 
-/// One detent of an [ApplianceKnob].
+/// An option of an [ApplianceKnob].
 @immutable
 class ApplianceKnobOption<T> {
-  /// The detent for [value], printed [label] round the knob.
+  /// An option for [value] with [label].
   const ApplianceKnobOption({required this.value, required this.label});
 
-  /// What it means.
+  /// The value it stands for.
   final T value;
 
-  /// Its name, printed round the knob: a [Text] in the dial's print (said
-  /// to a screen reader as the knob's value), or any widget as given.
+  /// The label beside the knob: a [Text] or any widget.
   final Widget label;
 }
 
-/// The arc a knob's detents spread over, in radians.
+/// The part of the circle that the options take.
 const double _sweep = math.pi * 1.5;
 
-/// A knob's body: a knurled metal ring under a moulded cap, its pointer in
-/// the signal colour.
+/// Draws the knob, with its mark in the accent colour.
 class _KnobPainter extends CustomPainter {
   _KnobPainter({
     required this.colors,
@@ -697,20 +680,17 @@ class _KnobPainter extends CustomPainter {
       old.knob != knob;
 }
 
-/// A knob: a knurled metal ring under a moulded cap (the theme's
-/// [ApplianceThemeData.knob] sets its grip and pointer), turned through detents
-/// whose names are printed round it (an oven's Bake, Grill, Fan). The
-/// pointer snaps to the nearest detent.
+/// A knob that turns to one of several options, whose labels stand round it, as
+/// for the modes of an oven. [ApplianceThemeData.knob] sets how it looks.
 ///
-/// Turn it by dragging round it, press a name to go to it, or use the
-/// arrows; a screen reader adjusts it and hears the detent's name. A null
-/// [onChanged] disables it.
+/// Drag round it, press a label or use the arrow keys. A screen reader reads it
+/// as a slider with the labels as its values.
 ///
 /// ```dart
 /// ApplianceKnob<String>(options: const [ApplianceKnobOption(value: 'bake', label: Text('Bake')), ApplianceKnobOption(value: 'grill', label: Text('Grill'))], value: 'bake', onChanged: (mode) {}, semanticLabel: 'Mode')
 /// ```
 class ApplianceKnob<T> extends StatefulWidget {
-  /// A knob over [options], at [value].
+  /// A knob with [options], of which the one for [value] is chosen.
   const ApplianceKnob({
     super.key,
     required this.options,
@@ -722,27 +702,28 @@ class ApplianceKnob<T> extends StatefulWidget {
     this.style,
   }) : assert(options.length > 1, 'a knob has two detents or more');
 
-  /// The detents, in turning order.
+  /// The options, in the order of the clock.
   final List<ApplianceKnobOption<T>> options;
 
-  /// The detent the pointer stands at.
+  /// The value of the chosen option.
   final T value;
 
-  /// Called with the detent turned to; null disables the knob.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// The knob's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The knob's size; its names stand round it.
+  /// The diameter of the knob, without the labels.
   final double diameter;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Its style, over [ApplianceThemeData.sliderStyle]: foreground (the chosen mark), textStyle.
+  /// Its style, over [ApplianceThemeData.sliderStyle]; `foregroundColor` is for
+  /// the chosen label.
   ///
-  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// Uses only `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `textStyle`.
   final ApplianceStyle? style;
 
@@ -941,7 +922,7 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
   }
 }
 
-/// A star, five points.
+/// A star.
 Path _star(Offset c, double r) {
   final path = Path();
   for (var i = 0; i < 10; i++) {
@@ -965,8 +946,7 @@ class _StarPainter extends CustomPainter {
   final ApplianceColors colors;
   final Color ink;
 
-  /// Whether the stars read right to left: a part-lit star lights from its
-  /// right.
+  /// Whether a star that is lit in part is lit from the right.
   final bool rtl;
 
   @override
@@ -992,20 +972,17 @@ class _StarPainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// A rating: five stars, lit in the signal colour up to [value], on
-/// ui_core's [RawRating]. Under the pointer the stars light to the one
-/// it is over, a preview of the press.
+/// A rating with stars. The arrow keys change it, Home sets none, End sets all
+/// and a digit sets that number.
 ///
-/// A press or a drag across sets it; with the keys (one tab stop) the
-/// arrows step it, Home clears it, End fills it and a digit sets that many.
-/// A null [onChanged] shows it only (a product's average, lit in part),
-/// read as a value with no tab stop.
+/// With a null [onChanged] it only shows the rating, also with a part of a
+/// star, as for an average.
 ///
 /// ```dart
 /// ApplianceRating(value: 4, onChanged: (stars) {})
 /// ```
 class ApplianceRating extends StatefulWidget {
-  /// A rating of [value] out of [count].
+  /// A rating of [value] of [count] stars.
   const ApplianceRating({
     super.key,
     required this.value,
@@ -1016,28 +993,26 @@ class ApplianceRating extends StatefulWidget {
     this.style,
   });
 
-  /// How many stars are highlighted (in part, for a shown average).
+  /// The number of stars; one that only shows can have a part of a star.
   final double value;
 
-  /// Called with the stars chosen, a whole number of them, as the [value]
-  /// it shows is a number of stars; null shows the rating only.
+  /// Called with the number of stars the user chose; null only shows the
+  /// rating.
   final ValueChanged<double>? onChanged;
 
-  /// How many stars.
+  /// The number of all stars.
   final int count;
 
-  /// Its name for a screen reader; null reads the reader's word ("Rating").
+  /// The name for a screen reader; null says "Rating" in the user's language.
   final String? semanticLabel;
 
-  /// A star's size.
+  /// The size of a star.
   final double size;
 
-  /// Its style, over [ApplianceThemeData.sliderStyle]: foreground (the stars).
+  /// Its style, over [ApplianceThemeData.sliderStyle]; `foregroundColor` is for
+  /// the stars.
   ///
-  /// `side`, `shape`, `borderRadius` and `corners` don't apply: the stars are
-  /// printed, a lamp lit beside them while focused.
-  ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize` and
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final ApplianceStyle? style;
 

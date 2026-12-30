@@ -15,9 +15,9 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 - `required double value`: Score currently shown by the marks.
 - `ValueChanged<double>? onChanged`: Receives the new score.
-- `int count = 5`: How many stars.
+- `int count = 5`: The number of all stars.
 - `String? semanticLabel`: Names what the reader is rating.
-- `double size = 24`: A star's size.
+- `double size = 24`: The size of a star.
 
 ## Rate a guide
 

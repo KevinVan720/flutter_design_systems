@@ -16,7 +16,7 @@ An icon button is a button with a symbol in place of words.
 - `required Widget icon`: Plus symbol for extending the loan.
 - `required String semanticLabel`: Accessible name for the icon-only action.
 - `required VoidCallback? onPressed`: Adds one day to the current loan period.
-- `bool? selected`: Whether a toggle key is latched down; null for an ordinary key.
+- `bool? selected`: Whether it stays down; null for a button that can't.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

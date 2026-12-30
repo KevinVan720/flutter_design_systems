@@ -1,22 +1,19 @@
-/// Where an Appliance part puts an app's words: a [Text] keeps Appliance's
-/// lettering, any other widget is laid out as given.
+/// How components show the widgets of an app: a [Text] in Appliance's text
+/// style, and any other widget as it is.
 library;
 
 import 'package:flutter/widgets.dart';
 
-/// The text a [slot] says, when it is a [Text]: what a screen reader, a
-/// type-ahead or a part's own semantics read. Null for any other widget.
+/// The text of [slot] when it is a [Text], for a screen reader; null for any
+/// other widget.
 String? applianceTextOf(Widget? slot) => switch (slot) {
   Text(:final String data) => data,
   Text(:final InlineSpan textSpan) => textSpan.toPlainText(),
   _ => null,
 };
 
-/// [slot] in a part's words: a [Text] of plain words is drawn by [words] in
-/// [style] (its own style merged over it, and its own lines, overflow and
-/// alignment), so it takes Appliance's lettering (cap-centred, printed in
-/// capitals where the part prints a legend); any other widget is laid out as
-/// given, in [style] and in an icon theme of [style]'s colour.
+/// [slot] in a component: a [Text] is drawn by [words] in [style], with its own
+/// style over it, and any other widget as it is.
 Widget applianceSlot(
   Widget slot,
   TextStyle style,
@@ -51,10 +48,8 @@ Widget applianceSlot(
   );
 }
 
-/// What a field draws for one of its text: [part], the text a decorator
-/// made from the slot's text (a screen reader hears them), when [slot] is a
-/// [Text] (its own style merged over); any other [slot] as given; [part]
-/// when there is no slot.
+/// The label, help or error text of a field: [part], in the style of [slot]
+/// when that is a [Text], or [slot] itself when it is another widget.
 Widget? applianceFieldText(Widget? slot, Widget? part) => switch (slot) {
   null => part,
   Text(:final style?) when part != null => DefaultTextStyle.merge(
@@ -65,8 +60,8 @@ Widget? applianceFieldText(Widget? slot, Widget? part) => switch (slot) {
   _ => slot,
 };
 
-/// A field's hint: [hint] (a [Text] one line in [style], ellipsed; any other
-/// widget as given) or [hintText] in [style]; null with neither.
+/// The hint of a field: [hint], or [hintText] in [style]; null when there is
+/// neither.
 Widget? applianceHint(Widget? hint, String? hintText, TextStyle style) {
   final slot = hint ?? (hintText == null ? null : Text(hintText));
   if (slot == null) return null;

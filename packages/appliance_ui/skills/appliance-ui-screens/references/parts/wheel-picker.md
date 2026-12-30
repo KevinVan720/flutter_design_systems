@@ -17,16 +17,16 @@ A wheel picker turns through a list of values, one step at a time.
 - `required List<ApplianceKnobOption<T>> options`: Days available in order.
 - `required T value`: Currently selected day.
 - `required ValueChanged<T>? onChanged`: Receives the day at the selected stop.
-- `String? semanticLabel`: The knob's name for a screen reader.
-- `double diameter = 72`: The knob's size; its names stand round it.
+- `String? semanticLabel`: The name for a screen reader.
+- `double diameter = 72`: The diameter of the knob, without the labels.
 - `FocusNode? focusNode`
 
 ## Its pieces
 
 `ApplianceKnobOption<T>(…)`
 
-- `required T value`: What it means.
-- `required Widget label`: Its name, printed round the knob: a `Text` in the dial's print (said to a screen reader as the knob's value), or any widget as given.
+- `required T value`: The value it stands for.
+- `required Widget label`: The label beside the knob: a `Text` or any widget.
 
 ## Choose a day with a wheel
 

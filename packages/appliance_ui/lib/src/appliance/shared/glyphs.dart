@@ -1,5 +1,4 @@
-/// Text measurements, Appliance's own line glyphs and the theme's glyph set
-/// at a part's size.
+/// Appliance's icons, and the size of a text.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -9,12 +8,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../lists.dart' show ApplianceChevronPainter;
 import '../theme.dart';
 
-/// A lens drawn with the stroke the look's glyphs use.
+/// Draws a magnifying glass.
 class ApplianceLensPainter extends CustomPainter {
-  /// A lens in [color].
+  /// A magnifying glass in [color].
   ApplianceLensPainter(this.color);
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
   @override
@@ -34,12 +33,12 @@ class ApplianceLensPainter extends CustomPainter {
   bool shouldRepaint(ApplianceLensPainter old) => old.color != color;
 }
 
-/// A cross drawn with the stroke the look's glyphs use.
+/// Draws a cross.
 class ApplianceCrossPainter extends CustomPainter {
   /// A cross in [color].
   ApplianceCrossPainter(this.color);
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
   @override
@@ -59,16 +58,15 @@ class ApplianceCrossPainter extends CustomPainter {
   bool shouldRepaint(ApplianceCrossPainter old) => old.color != color;
 }
 
-/// The legend at the end of a field that opens a list (a select's key, a
-/// combobox's well): a small chevron up over one down.
+/// Draws the two arrows at the end of a field that opens a list.
 class ApplianceUpDownPainter extends CustomPainter {
-  /// The legend in [color].
+  /// The arrows in [color].
   ApplianceUpDownPainter(this.color);
 
-  /// The legend's box.
+  /// The size.
   static const Size size = Size(10, 16);
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
   @override
@@ -102,7 +100,7 @@ class ApplianceUpDownPainter extends CustomPainter {
   bool shouldRepaint(ApplianceUpDownPainter old) => old.color != color;
 }
 
-/// An eye, open or struck through.
+/// An eye, or one with a line through it.
 class _EyePainter extends CustomPainter {
   _EyePainter(this.color, {required this.struck});
 
@@ -140,9 +138,8 @@ class _EyePainter extends CustomPainter {
       old.color != color || old.struck != struck;
 }
 
-/// [glyph] from the theme's set ([ApplianceThemeData.glyphs]) at [size], in
-/// [color] (the ambient icon colour when null): what a part draws for a
-/// close, a chevron, search.
+/// The icon for [glyph] in the theme, in [size] and [color]; a null colour
+/// keeps that of the icons there.
 Widget applianceGlyph(
   BuildContext context,
   RawGlyph glyph, {
@@ -153,7 +150,7 @@ Widget applianceGlyph(
   child: ApplianceTheme.of(context).glyphs.build(context, glyph),
 );
 
-/// The size of a single unwrapped label at the current text scale.
+/// The size of a text on one line, at the user's text size.
 Size applianceLabelSize(BuildContext context, String value, TextStyle style) {
   final painter = TextPainter(
     text: TextSpan(text: value, style: style),
@@ -178,17 +175,15 @@ Widget _painted(BuildContext context, CustomPainter Function(Color) painter) {
   );
 }
 
-/// Appliance's painted cross: a field's clear, a chip's remove, a
-/// popover's dismiss.
+/// A cross, as to clear a field.
 Widget applianceCrossGlyph(BuildContext context) =>
     _painted(context, ApplianceCrossPainter.new);
 
-/// A lens: search.
+/// A magnifying glass, to search.
 Widget applianceLensGlyph(BuildContext context) =>
     _painted(context, ApplianceLensPainter.new);
 
-/// An up-and-down mark: a select's legend, a sortable column; as high as
-/// the icon size and ten sixteenths as wide.
+/// Two arrows, for a field that opens a list.
 Widget applianceUpDownGlyph(BuildContext context) {
   final icons = IconTheme.of(context);
   final size = icons.size ?? 24;
@@ -201,49 +196,49 @@ Widget applianceUpDownGlyph(BuildContext context) {
   );
 }
 
-/// A chevron to the end side (mirrored right to left by its glyph set).
+/// An arrow to the end.
 Widget applianceChevronGlyph(BuildContext context) =>
     _painted(context, ApplianceChevronPainter.new);
 
-/// A chevron to the start side.
+/// An arrow to the start.
 Widget applianceChevronStartGlyph(BuildContext context) =>
     Transform.flip(flipX: true, child: applianceChevronGlyph(context));
 
-/// Show a password: an eye.
+/// An eye, to show a password.
 Widget applianceEyeGlyph(BuildContext context) =>
     _painted(context, (color) => _EyePainter(color, struck: false));
 
-/// Hide a password: the eye struck through.
+/// An eye with a line through it, to hide a password.
 Widget applianceStruckEyeGlyph(BuildContext context) =>
     _painted(context, (color) => _EyePainter(color, struck: true));
 
-/// Back: Lucide's arrow.
+/// An arrow, to go back.
 Widget applianceBackGlyph(BuildContext context) =>
     const Icon(LucideIcons.arrowLeft);
 
 /// A menu.
 Widget applianceMenuGlyph(BuildContext context) => const Icon(LucideIcons.menu);
 
-/// More.
+/// Three dots, for more.
 Widget applianceMoreGlyph(BuildContext context) =>
     const Icon(LucideIcons.ellipsis);
 
-/// Open a group, a menu key's mark: the chevron turned down.
+/// An arrow down, to open.
 Widget applianceExpandGlyph(BuildContext context) =>
     RotatedBox(quarterTurns: 1, child: applianceChevronGlyph(context));
 
-/// Close a group, a step up: the chevron turned up.
+/// An arrow up, to close.
 Widget applianceCollapseGlyph(BuildContext context) =>
     RotatedBox(quarterTurns: 3, child: applianceChevronGlyph(context));
 
-/// A close key's cross: Lucide's.
+/// A cross, to close.
 Widget applianceCloseGlyph(BuildContext context) => const Icon(LucideIcons.x);
 
-/// A tick.
+/// A check mark.
 Widget applianceCheckGlyph(BuildContext context) =>
     const Icon(LucideIcons.check);
 
-/// A dash: neither, remove.
+/// A dash.
 Widget applianceMinusGlyph(BuildContext context) =>
     const Icon(LucideIcons.minus);
 
@@ -255,33 +250,33 @@ Widget applianceCalendarGlyph(BuildContext context) =>
 Widget applianceClockGlyph(BuildContext context) =>
     const Icon(LucideIcons.clock);
 
-/// Sorted up.
+/// Sorted upwards.
 Widget applianceSortUpGlyph(BuildContext context) =>
     const Icon(LucideIcons.arrowUp);
 
-/// Sorted down.
+/// Sorted downwards.
 Widget applianceSortDownGlyph(BuildContext context) =>
     const Icon(LucideIcons.arrowDown);
 
-/// A grip.
+/// A handle, to move a row.
 Widget applianceGripGlyph(BuildContext context) =>
     const Icon(LucideIcons.gripVertical);
 
-/// Add.
+/// A plus, to add.
 Widget appliancePlusGlyph(BuildContext context) => const Icon(LucideIcons.plus);
 
-/// Upload.
+/// An arrow, to upload.
 Widget applianceUploadGlyph(BuildContext context) =>
     const Icon(LucideIcons.upload);
 
-/// Busy.
+/// A ring, for something that is loading.
 Widget applianceBusyGlyph(BuildContext context) =>
     const Icon(LucideIcons.loader);
 
 /// Information.
 Widget applianceInfoGlyph(BuildContext context) => const Icon(LucideIcons.info);
 
-/// Done.
+/// Something that is done.
 Widget applianceSuccessGlyph(BuildContext context) =>
     const Icon(LucideIcons.circleCheck);
 

@@ -23,9 +23,9 @@ A stat tile shows one figure with its name, and often its change.
 - `String? comparison`: The period it is compared with: vs last month.
 - `List<double>? history`: Recent values, drawn small under the figure; the tile says the figure, not the history.
 - `String? historySummary`: The history's gist for a screen reader: Rising over six months.
-- `String? footnote`: A line under it all ("Updated 5 min ago").
-- `Widget? icon`: A glyph before the label.
-- `VoidCallback? onPressed`: Opens what it counts; null: it is not a button.
+- `String? footnote`: A line below, as "Updated 5 min ago".
+- `Widget? icon`: An icon before the label.
+- `VoidCallback? onPressed`: Called when the panel is pressed; null for one that can't be pressed.
 
 ## Read the week's figures
 

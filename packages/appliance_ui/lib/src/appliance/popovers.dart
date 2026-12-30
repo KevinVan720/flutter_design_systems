@@ -1,7 +1,5 @@
-/// Appliance's anchored surfaces: [AppliancePopover] and [ApplianceHoverCard]
-/// (a small plate lifted beside what opened it), [ApplianceTooltip] (a
-/// word lit in a smoked window), [ApplianceMenu] and [ApplianceContextMenu]
-/// (a plate of rows), and [ApplianceBanner] (a highlighted strip across a page).
+/// What opens beside a component: [AppliancePopover], [ApplianceHoverCard], [ApplianceTooltip], [ApplianceMenu],
+/// [ApplianceContextMenu] and [ApplianceTour]; and [ApplianceBanner].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -24,7 +22,7 @@ import 'button.dart';
 // The ui_core types this part's API takes, through the look's barrel.
 export 'package:ui_core/ui_core.dart' show RawOverlayAnchor;
 
-/// A plate lifted off the panel, holding [child] with space round it.
+/// A raised panel with [child], for popovers.
 class _Plate extends StatelessWidget {
   const _Plate({
     required this.child,
@@ -37,8 +35,7 @@ class _Plate extends StatelessWidget {
   final ApplianceStyle? style;
   final double? maxHeight;
 
-  /// Whether the plate scrolls [child] as a whole; false where [child]
-  /// scrolls a part of itself.
+  /// Whether the panel scrolls all of [child]; false when a part of [child] scrolls itself.
   final bool scrolls;
 
   @override
@@ -78,15 +75,13 @@ class _Plate extends StatelessWidget {
   }
 }
 
-/// A popover: a small plate lifted beside what opened it, holding more
-/// (a note, a short form). [builder] makes the opener from the anchor
-/// (press it to toggle); Escape or a press outside closes it.
+/// A panel that opens beside a button, for a note or a short form. Escape or a press outside closes it.
 ///
 /// ```dart
 /// AppliancePopover(semanticLabel: 'Delivery note', builder: (context, anchor) => ApplianceButton(onPressed: anchor.toggle, child: const Text('Note')), content: (context, close) => const Text('Leave by the back door.'))
 /// ```
 class AppliancePopover extends StatelessWidget {
-  /// A popover opened from [builder]'s widget.
+  /// A popover for the widget of [builder].
   const AppliancePopover({
     super.key,
     required this.builder,
@@ -97,23 +92,22 @@ class AppliancePopover extends StatelessWidget {
     this.style,
   });
 
-  /// Builds the opener; `anchor.toggle` opens and closes it.
+  /// Builds the button; `anchor.toggle` opens and closes the popover.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// Builds what it holds; `close` shuts it.
+  /// Builds the content; `close` closes the popover.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The plate's width.
+  /// The width.
   final double width;
 
-  /// Whether it lines up with the key's end rather than its start: for a key at
-  /// the end of a page.
+  /// Whether it lines up with the end of the button instead of its start, as for a button at the end of a page.
   final bool alignEnd;
 
-  /// The plate's style, over [ApplianceThemeData.popoverStyle].
+  /// Its style, over [ApplianceThemeData.popoverStyle].
   final ApplianceStyle? style;
 
   @override
@@ -157,14 +151,14 @@ class AppliancePopover extends StatelessWidget {
   }
 }
 
-/// A hover card: the popover's plate, opened by resting the pointer on
-/// [child] (or the keyboard's focus, or a long press), with more about it.
+/// A panel with more about [child]. It opens when the pointer stays on [child], when [child] has the keyboard focus and
+/// after a long press.
 ///
 /// ```dart
 /// ApplianceHoverCard(card: (context) => const Text('Ships in two days'), child: const Text('Kettle'))
 /// ```
 class ApplianceHoverCard extends StatelessWidget {
-  /// A hover card over [child].
+  /// A card for [child].
   const ApplianceHoverCard({
     super.key,
     required this.child,
@@ -174,20 +168,19 @@ class ApplianceHoverCard extends StatelessWidget {
     this.controller,
   });
 
-  /// What it is about.
+  /// The widget that it is about.
   final Widget child;
 
-  /// Builds what it says.
+  /// Builds the content of the card.
   final WidgetBuilder card;
 
-  /// The plate's width.
+  /// The width of the card.
   final double width;
 
-  /// The plate's style, over [ApplianceThemeData.popoverStyle].
+  /// Its style, over [ApplianceThemeData.popoverStyle].
   final ApplianceStyle? style;
 
-  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
-  /// one of its own.
+  /// Opens and closes the card, as with a tap on a phone; null creates one.
   final MenuController? controller;
 
   @override
@@ -222,15 +215,8 @@ class ApplianceHoverCard extends StatelessWidget {
   );
 }
 
-/// A tooltip: [message] lit in a small smoked window over [child] while
-/// the pointer rests on it, while the keyboard is on it, or after a long
-/// press. The pointer may move onto it; Escape hides it; one shows at a
-/// time. A screen reader hears [message] as [child]'s tooltip.
-///
-/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
-/// shows on the keyboard's focus) and RawTooltipPlacement (above [child],
-/// below where there is no space); Appliance paints the window, fading it
-/// in and out with the tooltip.
+/// A short text over [child], shown when the pointer stays on it, when it has the keyboard focus and after a long
+/// press. Escape hides it. A screen reader reads it as the tooltip of [child].
 ///
 /// ```dart
 /// const ApplianceTooltip(message: 'Keeps warm for 30 minutes', child: Text('Keep warm'))
@@ -244,17 +230,15 @@ class ApplianceTooltip extends StatelessWidget {
     this.style,
   });
 
-  /// What it says.
+  /// The text.
   final String message;
 
-  /// What it is about.
+  /// The widget that it is about.
   final Widget child;
 
   /// Its style, over [ApplianceThemeData.tooltipStyle].
   ///
-  /// `depth` doesn't apply: a tooltip's glass is flat.
-  ///
-  /// Doesn't use `edge`.
+  /// Doesn't use `sideColor` and `depth`.
   final ApplianceStyle? style;
 
   @override
@@ -374,7 +358,7 @@ Decoration _tooltipGlass(
   );
 }
 
-/// A menu's rows on a plate, each closing it and running its entry.
+/// The rows of a menu, each of which closes it and runs its action.
 class _MenuRows extends StatelessWidget {
   const _MenuRows({required this.entries, required this.info, this.style});
 
@@ -442,16 +426,14 @@ class _MenuRows extends StatelessWidget {
   }
 }
 
-/// A menu: a plate of rows opened from [builder]'s key (press it, or Down
-/// on it); the arrows walk the rows, Enter runs one, Escape closes it.
-/// Entries are [RawMenuEntry]s: a command, a check (its lamp), or a
-/// divider.
+/// A button with a menu of [entries]: actions, options with a light and lines between them. The arrow keys move between
+/// the rows, Enter runs one, and Escape closes the menu.
 ///
 /// ```dart
 /// ApplianceMenu(entries: [RawMenuEntry(label: 'Rename', onPressed: () {})], builder: (context, anchor) => ApplianceIconButton(icon: const Icon(IconData(0x2026)), semanticLabel: 'More', onPressed: anchor.toggle))
 /// ```
 class ApplianceMenu extends StatelessWidget {
-  /// A menu of [entries] opened from [builder]'s key.
+  /// A menu with [entries] for the button of [builder].
   const ApplianceMenu({
     super.key,
     required this.entries,
@@ -460,16 +442,16 @@ class ApplianceMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The rows.
+  /// The rows, in order.
   final List<RawMenuEntry> entries;
 
-  /// Builds the key that opens it; `anchor.toggle` opens and closes it.
+  /// Builds the button; `anchor.toggle` opens and closes the menu.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style, over [ApplianceThemeData.menuStyle]: fill, foreground, textStyle (the rows).
+  /// Its style, over [ApplianceThemeData.menuStyle].
   ///
   /// Also uses `iconSize`.
   final ApplianceStyle? style;
@@ -502,18 +484,14 @@ class ApplianceMenu extends StatelessWidget {
   }
 }
 
-/// A context menu: [child], whose menu of [entries] opens at the pointer on
-/// a secondary click or a long press (with its haptic), and at the focused
-/// widget on Shift+F10 or the menu key. The rows are a menu bar's (a
-/// submenu's chevron, a shortcut's key caps, a check's lamp); a screen
-/// reader finds "Show menu" among [child]'s actions. On the web the
-/// browser's own menu stays shut over [child].
+/// A menu for [child] that opens with a right click, a long press, the menu key or Shift+F10. A screen reader has a
+/// "Show menu" action for it. On the web the browser's own menu doesn't open there.
 ///
 /// ```dart
 /// ApplianceContextMenu(entries: [RawMenuEntry(label: 'Remove', onPressed: () {})], child: const Text('Kettle'))
 /// ```
 class ApplianceContextMenu extends StatelessWidget {
-  /// [child] with a context menu of [entries].
+  /// [child] with a menu of [entries].
   const ApplianceContextMenu({
     super.key,
     required this.entries,
@@ -522,16 +500,16 @@ class ApplianceContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The rows.
+  /// The rows, in order.
   final List<RawMenuEntry> entries;
 
-  /// What it is the menu of.
+  /// The widget that the menu is for.
   final Widget child;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style, over [ApplianceThemeData.menuStyle]: fill, foreground, textStyle (the rows).
+  /// Its style, over [ApplianceThemeData.menuStyle].
   ///
   /// Also uses `iconSize`.
   final ApplianceStyle? style;
@@ -567,26 +545,25 @@ class ApplianceContextMenu extends StatelessWidget {
   }
 }
 
-/// What an [ApplianceBanner] reports.
+/// What an [ApplianceBanner] says, which sets its light.
 enum ApplianceBannerTone {
-  /// Something to know: the signal's lamp.
+  /// Something to know, with a light in the accent colour.
   info,
 
-  /// All done: the ready lamp.
+  /// Something good, with a green light.
   ready,
 
-  /// Something wrong: the danger lamp, its strip edged red.
+  /// Something wrong, with a red light.
   danger,
 }
 
-/// A banner: a strip sunk across the page with its lamp lit, a heading,
-/// what it is about, a key to act on it and a key to close it.
+/// A message across a page, with a light, a title, a text, and a button to act on it or to close it.
 ///
 /// ```dart
 /// ApplianceBanner(title: const Text('Card expiring'), message: const Text('Your card on file runs out this month.'), action: ApplianceButton.text(onPressed: () {}, child: const Text('Update')))
 /// ```
 class ApplianceBanner extends StatelessWidget {
-  /// A banner headed [title].
+  /// A banner with [title].
   const ApplianceBanner({
     super.key,
     required this.title,
@@ -598,23 +575,22 @@ class ApplianceBanner extends StatelessWidget {
     this.style,
   });
 
-  /// The heading: a [Text] in the banner's print, or any widget as given.
+  /// The title: a [Text] or any widget.
   final Widget title;
 
-  /// What it is about.
+  /// A text below the title.
   final Widget? message;
 
-  /// What it reports.
+  /// What it says, which sets its light.
   final ApplianceBannerTone tone;
 
-  /// A key to act on it.
+  /// A button to act on it.
   final Widget? action;
 
-  /// Closes it; null: no close key.
+  /// Called by the close button; null shows no close button.
   final VoidCallback? onClose;
 
-  /// The close key's name for a screen reader; null reads the reader's word
-  /// ("Close").
+  /// The name of the close button for a screen reader; null says "Close" in the user's language.
   final String? closeLabel;
 
   /// Its style, over [ApplianceThemeData.bannerStyle].
@@ -766,11 +742,10 @@ class ApplianceBanner extends StatelessWidget {
 // Tour
 // ---------------------------------------------------------------------------
 
-/// One step of a [ApplianceTour]: the part it points at and what its card says.
+/// A step of an [ApplianceTour].
 @immutable
 class ApplianceTourStep {
-  /// A step pointing at [target]; with none its card stands in the middle of
-  /// the screen (a welcome, a last word).
+  /// A step for [target], or in the middle of the screen without one, as to welcome the user.
   const ApplianceTourStep({
     this.target,
     required this.title,
@@ -780,48 +755,36 @@ class ApplianceTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the part the step points at; null: no part.
+  /// The key of the widget that the step is about; null for none.
   final GlobalKey? target;
 
-  /// What the step is about: its card's title, and the name a screen reader
-  /// hears with the step's place ("Search, Step 1 of 3").
+  /// The title, which a screen reader reads with the place of the step.
   final String title;
 
-  /// What the card says.
+  /// The text below the title.
   final String body;
 
-  /// A picture over the title; null: none.
+  /// A picture above the title; null for none.
   final Widget? media;
 
-  /// The side of the target the card stands on; it flips to the other side
-  /// when that one lacks room.
+  /// The side of the widget where the step stands; it takes the other side when there is no room.
   final RawPopoverSide side;
 
-  /// Whether the target takes pointers through the spotlight.
+  /// Whether the widget can be used during the step.
   final bool targetInteractive;
 }
 
-/// A tour: walks a person through a screen a step at a time, each part it points at lifted out of the dim
-/// in a spotlight with a trough's corners and the popover's plate beside it,
-/// with the step's place, its title and words, and Skip, Back and Next as
-/// Appliance's text key, key and signal key.
+/// Shows a new user a page in [steps]: the page is darker except for one widget at a time, with a title, a text and
+/// buttons to skip, go back and go on beside it.
 ///
-/// [step] is the step shown, null for none: the page holds it, as a tab
-/// bar's index. Next moves on and finishes on the last step ([onFinish]),
-/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
-/// calls [onStepChanged] with the step to show, null when it ends. The
-/// target is scrolled into view and followed through scrolls and resizes;
-/// the card stands beside it on [ApplianceTourStep.side], flipping when that
-/// side lacks room, mirrored right to left. Focus moves into the card on
-/// Next, Tab stays inside it, and returns to where it was when the tour
-/// ends; each step is announced with its title and its place, and the
-/// screen behind is hidden from a screen reader.
+/// Your page keeps the [step], and [onStepChanged] tells the next one, or null when the tour ends. The widget is
+/// scrolled into view. The focus stays in the step until the tour ends, and Escape skips it.
 ///
 /// ```dart
 /// ApplianceTour(steps: [ApplianceTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
 /// ```
 class ApplianceTour extends StatelessWidget {
-  /// A tour of [child] through [steps], at [step].
+  /// A tour of [child] with [steps], which shows [step].
   const ApplianceTour({
     super.key,
     required this.steps,
@@ -835,19 +798,19 @@ class ApplianceTour extends StatelessWidget {
   /// The steps, in order.
   final List<ApplianceTourStep> steps;
 
-  /// The step shown; null: no tour.
+  /// The index of the current step; null shows no tour.
   final int? step;
 
-  /// Called with the step to show next; null when the tour ends.
+  /// Called with the index of the step to show, or null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done ends the tour on its last step.
+  /// Called when the user ends the tour at its last step.
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour early.
+  /// Called when the user ends the tour early.
   final VoidCallback? onSkip;
 
-  /// The screen the tour walks.
+  /// The page.
   final Widget child;
 
   @override

@@ -1,7 +1,5 @@
-/// Appliance's panels and lists: [AppliancePanel] (a faceplate seated in the
-/// housing, the look's card), [ApplianceSectionHeader] (a caps legend
-/// printed over a group), [ApplianceListGroup] (rows on one faceplate,
-/// split by hairline seams), [ApplianceListTile] and [ApplianceDivider].
+/// Panels and lists: [AppliancePanel], [ApplianceSectionHeader],
+/// [ApplianceListGroup], [ApplianceListTile] and [ApplianceDivider].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -18,24 +16,14 @@ import 'theme.dart';
 
 Color _none(Color c) => c.withValues(alpha: 0);
 
-/// A card: the panel that rows and controls stand on.
-///
-/// A faceplate: a smooth plastic panel seated flush in the grained housing
-/// at a parting line, its top edge catching the light. The look's card:
-/// content always stands on one, never on the housing.
-///
-/// With [onTap] the whole plate is pressable (a product, an order): a press
-/// sinks it a touch into its seat, and the keyboard's bezel runs round it.
-/// [clip] clips [child] to the plate's corners (a picture at its top).
-///
-/// Reads [style]'s `fill`, `edge` and `padding` in its states, then
-/// [ApplianceThemeData.panelStyle]'s.
+/// A panel, as a card in other design systems: content stands on it, not on the
+/// page's background. With [onTap] the whole panel can be pressed.
 ///
 /// ```dart
 /// AppliancePanel(child: Text('Free delivery over £40', style: context.applianceTheme.textTheme.body))
 /// ```
 class AppliancePanel extends StatelessWidget {
-  /// A faceplate holding [child].
+  /// A panel with [child].
   const AppliancePanel({
     super.key,
     required this.child,
@@ -46,19 +34,19 @@ class AppliancePanel extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// The space round [child]; 16 on every side when null.
+  /// The space round [child]; null uses 16 on all sides.
   final EdgeInsetsGeometry? padding;
 
-  /// What a press does; null: a plate that only holds.
+  /// Called when the panel is pressed; null for a panel that can't be pressed.
   final VoidCallback? onTap;
 
-  /// What a screen reader calls a pressable plate.
+  /// The name for a screen reader, when the panel can be pressed.
   final String? semanticLabel;
 
-  /// Whether [child] is clipped to the plate's corners.
+  /// Whether [child] is cut off at the round corners, as for a picture.
   final bool clip;
 
   /// Its style, over [ApplianceThemeData.panelStyle].
@@ -66,7 +54,7 @@ class AppliancePanel extends StatelessWidget {
   /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ApplianceStyle? style;
 
-  /// The space a plate leaves round its content.
+  /// The space round the content by default.
   static const EdgeInsets defaultPadding = EdgeInsets.all(
     ApplianceSpacing.regular,
   );
@@ -139,18 +127,14 @@ class AppliancePanel extends StatelessWidget {
   }
 }
 
-/// A section heading over a group of rows or controls.
-///
-/// A caps legend printed on the housing over a group, as a panel's
-/// function is printed over its keys: 12 px, tracked, muted, its start on
-/// the rows' words. [trailing] stands at its end (a text button: "See
-/// all"). A screen reader hears it as a heading.
+/// A small heading in capitals over a group of rows or controls. A screen
+/// reader reads it as a heading.
 ///
 /// ```dart
 /// const ApplianceSectionHeader(Text('Delivery'))
 /// ```
 class ApplianceSectionHeader extends StatelessWidget {
-  /// A legend reading [text], a [Text] set in capitals.
+  /// A heading with [text].
   const ApplianceSectionHeader(
     this.text, {
     super.key,
@@ -158,17 +142,15 @@ class ApplianceSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// The text: a [Text] set in capitals as printed (a screen reader hears
-  /// them as written), or any widget as given.
+  /// The heading: a [Text], shown in capitals, or any widget.
   final Widget text;
 
-  /// What stands at its end.
+  /// A widget at the end, as a "See all" button.
   final Widget? trailing;
 
-  /// Its style, over [ApplianceThemeData.sectionHeaderStyle]:
-  /// `foreground`, `padding` and `textStyle`.
+  /// Its style, over [ApplianceThemeData.sectionHeaderStyle].
   ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final ApplianceStyle? style;
 
@@ -226,12 +208,8 @@ class ApplianceSectionHeader extends StatelessWidget {
   }
 }
 
-/// A grouped list: rows on one card, with dividers between them.
-///
-/// Rows on one faceplate, split by hairline seams, with a caps [header]
-/// printed over the plate and a [footer] note under it. The plate clips its
-/// rows to its corners, so a row a swipe slides aside
-/// ([ApplianceSwipeActions]) stays inside it.
+/// Rows on one panel, with a line between them, a [header] above and a [footer]
+/// below.
 ///
 /// ```dart
 /// ApplianceListGroup(header: const Text('Account'), children: [ApplianceListTile(title: const Text('Name'), trailing: const Text('Rosa Lind'), onTap: () {})])
@@ -247,22 +225,19 @@ class ApplianceListGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The rows.
+  /// The rows, as [ApplianceListTile]s.
   final List<Widget> children;
 
-  /// The caps legend over the plate (an [ApplianceSectionHeader]'s words).
+  /// The heading above the panel, as in an [ApplianceSectionHeader].
   final Widget? header;
 
-  /// What stands at the legend's end.
+  /// A widget at the end of the heading.
   final Widget? headerTrailing;
 
-  /// A note under the plate: a [Text] in Appliance's secondary print, or any
-  /// widget as given.
+  /// A note below the panel: a [Text] or any widget.
   final Widget? footer;
 
-  /// The plate's style, over [ApplianceThemeData.panelStyle].
-  ///
-  /// `iconSize` doesn't apply: its rows set their own glyphs.
+  /// The style of the panel, over [ApplianceThemeData.panelStyle].
   ///
   /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ApplianceStyle? style;
@@ -335,16 +310,13 @@ class ApplianceListGroup extends StatelessWidget {
   }
 }
 
-/// A divider between rows.
-///
-/// A hairline seam between rows of one faceplate: a shaded line with a lit
-/// one under it, as a moulded groove catches the light.
+/// A thin line between rows.
 ///
 /// ```dart
 /// const ApplianceDivider(indent: 16)
 /// ```
 class ApplianceDivider extends StatelessWidget {
-  /// A seam.
+  /// A line.
   const ApplianceDivider({
     super.key,
     this.indent = 0,
@@ -353,21 +325,18 @@ class ApplianceDivider extends StatelessWidget {
     this.style,
   });
 
-  /// The space before it.
+  /// The space before the line.
   final double indent;
 
-  /// The space after it.
+  /// The space after the line.
   final double endIndent;
 
-  /// Whether it runs down instead of across.
+  /// Whether the line is vertical.
   final bool vertical;
 
-  /// Its style, over [ApplianceThemeData.listTileStyle]: foreground (the seam).
+  /// Its style, over [ApplianceThemeData.listTileStyle].
   ///
-  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: a seam is two
-  /// hairlines across what holds it.
-  ///
-  /// Reads only `foreground` and `padding`.
+  /// Uses only `foregroundColor`, for the line, and `padding`.
   final ApplianceStyle? style;
 
   @override
@@ -423,8 +392,7 @@ class ApplianceDivider extends StatelessWidget {
   }
 }
 
-/// [child] (a row's words and controls) over [under] (the row's key),
-/// which fills it; with no [under], [child] alone.
+/// [child], the content of a row, over [under], the button that fills the row.
 class _UnderWords extends StatelessWidget {
   const _UnderWords({required this.under, required this.child});
 
@@ -442,8 +410,8 @@ class _UnderWords extends StatelessWidget {
         );
 }
 
-/// Holds the states of a row's key that lies under its text, so the surface
-/// round both follows them.
+/// Holds the states of the button under a row's content, so that the row can
+/// show them.
 class _KeyedRow extends StatefulWidget {
   const _KeyedRow({required this.builder});
 
@@ -470,28 +438,18 @@ class _KeyedRowState extends State<_KeyedRow> {
   );
 }
 
-/// One row of an [ApplianceListGroup]: an optional [leading] glyph, a
-/// [title] and a [subtitle], and at the end a [trailing] value (a [Text],
-/// printed muted as a value) or control or, when it opens something, a
-/// chevron.
+/// A row of an [ApplianceListGroup]: a [title] with a [subtitle], a [leading]
+/// widget and a value or a control at the end ([trailing]).
 ///
-/// With [onTap] it is a key the width of the plate: a press sinks it, inset
-/// from the plate's edges with its own corners, and its keyboard bezel runs
-/// round that key inside the row (rows share their seams, so a bezel outside
-/// would sit on a neighbour). [selected] latches it down, as the current
-/// choice in a list. A [trailing] control on a key row stands inside the
-/// key, latched with it, yet stays a key of its own: a press on it, and a
-/// screen reader's, reaches it rather than the row.
-///
-/// Reads [style]'s `fill` (in its states: pressed, selected), `foreground`,
-/// `padding`, `minimumSize` (its least height), `textStyle` (the title) and
-/// `iconSize`, then [ApplianceThemeData.listTileStyle]'s.
+/// With [onTap] the whole row can be pressed, and an arrow shows at its end
+/// when there is no [trailing]. With [selected] it stays down, as the current
+/// one in a list. A control in [trailing] can be pressed on its own.
 ///
 /// ```dart
 /// ApplianceListTile(leading: const Icon(LucideIcons.bell), title: const Text('Order updates'), subtitle: const Text('When an order ships and arrives'), trailing: ApplianceSwitch(value: on, onChanged: (v) => setState(() => on = v), semanticLabel: 'Order updates'))
 /// ```
 class ApplianceListTile extends StatelessWidget {
-  /// A row.
+  /// A row with [title].
   const ApplianceListTile({
     super.key,
     required this.title,
@@ -507,39 +465,38 @@ class ApplianceListTile extends StatelessWidget {
     this.style,
   });
 
-  /// The row's words: a [Text] in the row's print, cap-centred, or any
-  /// widget as given (then give [semanticLabel] for a pressable row).
+  /// The title: a [Text] or any widget. With another widget, give a row that
+  /// can be pressed a [semanticLabel].
   final Widget title;
 
-  /// A supporting line under the title.
+  /// A second line under the title.
   final Widget? subtitle;
 
-  /// A glyph at the start, 20 px, or an [ApplianceAvatar] (40, its default,
-  /// at most).
+  /// A widget at the start: an icon or an [ApplianceAvatar].
   final Widget? leading;
 
-  /// What stands at the end: a [Text] is a value, printed muted on one line
-  /// and read with the row; an [ApplianceTag] is read with the row too; any
-  /// other widget is a control (a switch, a checkbox) with its own press.
+  /// A widget at the end: a [Text] for a value, an [ApplianceTag], or a
+  /// control, as an [ApplianceSwitch].
   final Widget? trailing;
 
-  /// What a press does; null: a row that only shows.
+  /// Called when the row is pressed; null for a row that can't be pressed.
   final VoidCallback? onTap;
 
-  /// Whether the row is latched down as the current choice.
+  /// Whether the row is the current one, which stays down.
   final bool selected;
 
-  /// Whether a chevron says it opens something; null: when it has [onTap]
-  /// and no [trailing].
+  /// Whether an arrow shows at the end; null shows it when the row has an
+  /// [onTap] and no [trailing].
   final bool? showChevron;
 
-  /// Whether its action destroys something: printed in the danger colour.
+  /// Whether the action destroys something; the row is then in the danger
+  /// colour.
   final bool isDestructiveAction;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The row's name for a screen reader, in place of its text.
+  /// The name for a screen reader, in place of the text.
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.listTileStyle].
@@ -547,7 +504,7 @@ class ApplianceListTile extends StatelessWidget {
   /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
-  /// How far a pressed row's key stands in from the plate's edges.
+  /// The space between a pressed row and the edges of the panel.
   static const double keyInset = 4;
 
   // The room [leading] takes: 24 for a glyph up to 40 for an avatar, both
@@ -855,13 +812,13 @@ class ApplianceListTile extends StatelessWidget {
   }
 }
 
-/// A chevron pointing to the end side, drawn with round caps: a row opens
-/// something. Flip it for right-to-left text.
+/// Draws the arrow at the end of a row. In a right-to-left language, turn it
+/// round.
 class ApplianceChevronPainter extends CustomPainter {
-  /// A chevron in [color].
+  /// An arrow in [color].
   const ApplianceChevronPainter(this.color);
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
   @override

@@ -17,15 +17,15 @@ A checkbox group is one question with several answers, any number of which can b
 - `required List<T> options`: Orders, Messages and Offers, in reading order.
 - `required String Function(T) labelOf`: Each option's words.
 - `Set<T>? value`: The checked options.
-- `Set<T> initialValue = const {}`: The options checked at first while `value` is null.
+- `Set<T> initialValue = const {}`: The options checked at first, when `value` is null.
 - `ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press.
-- `bool Function(T)? isEnabled`: Whether one option can be changed; all can when null.
+- `bool Function(T)? isEnabled`: Whether an option can be changed; null allows all.
 - `String? labelText`: The question, over the boxes.
 - `String? helperText`: Says how to answer.
 - `String? errorText`: Says what to fix, beside the fault lamp; each key's rim turns the danger red.
-- `bool required = false`: Whether an answer is required: said to a screen reader, and marked.
+- `bool required = false`: Whether an answer is needed, which a screen reader says.
 - `String? selectAllLabel`: Adds a box over the options that checks or clears them all.
-- `Axis direction = Axis.vertical`: Down the panel (the default) or along a row.
+- `Axis direction = Axis.vertical`: Whether the options stand in a column or in a row that wraps.
 
 ## Choose alerts
 

@@ -13,29 +13,29 @@ A text area takes an answer of several lines.
 
 `ApplianceTextField(…)`
 
-- `TextEditingController? controller`: The text's controller; without one the field keeps its own.
+- `TextEditingController? controller`: The controller for the text; null creates one.
 - `FocusNode? focusNode`
 - `String? labelText`: Name that stays with the note.
-- `String? hintText`: What the well says while it is empty: a format, never the label.
-- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
+- `String? hintText`: Shown while it is empty, as an example of the format.
+- `String? suggestion`: The whole text that the user may want to type, which stands fainter after the cursor.
 - `String? helperText`: The help text under it.
-- `String? errorText`: What is wrong, under the well beside a red lamp.
-- `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
-- `Widget? hint`: The hint as a widget, drawn over `hintText` while the field is empty: a `Text` in the hint's print, any other widget as given.
-- `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
-- `Widget? error`: The error as a widget, drawn over `errorText` beside the fault lamp; given, the field is in error.
-- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
-- `Widget? leading`: A glyph at the well's start (a search's lens).
-- `Widget? trailing`: What stands at the well's end (a unit, a clear key).
+- `String? errorText`: The error text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`; with one the field has an error.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `Widget? leading`: A widget at the start, as an icon.
+- `Widget? trailing`: A widget at the end, as a unit or a button.
 - `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
-- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action key submits the text.
-- `VoidCallback? onEditingComplete`: Called when editing completes.
-- `TextInputType? keyboardType`: The keyboard to show.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: Whether the keyboard starts words or sentences in capitals.
-- `bool obscureText = false`: Whether the text is hidden (a password).
-- `Iterable<String>? autofillHints`: What the platform may fill in.
-- `List<TextInputFormatter>? inputFormatters`: Formatters run on every change.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
+- `VoidCallback? onEditingComplete`: Called when the user presses Enter, before `onSubmitted`; with one the field keeps the focus.
+- `TextInputType? keyboardType`: The kind of keyboard.
+- `TextInputAction? textInputAction`: What the Enter key of the keyboard does.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: Whether the keyboard begins words or sentences with a capital.
+- `bool obscureText = false`: Whether the text is hidden, as a password.
+- `Iterable<String>? autofillHints`: What the platform can fill in.
+- `List<TextInputFormatter>? inputFormatters`: Formatters for the text, as in `TextField`.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
 - `bool autofocus = false`
