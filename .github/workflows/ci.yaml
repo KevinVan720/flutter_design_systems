@@ -275,12 +275,12 @@ jobs:
     # before the site is deployed. On the same build, no page and no preview in it logs an error
     # (site/tool/preview_errors_test.mjs), and nothing in a page's header or rows of tools wraps or is cut, from a
     # small phone's width to a large screen's (site/tool/page_layout_test.mjs). Stint, scrolled and typed in on a phone,
-    # takes a browser few passes and few pixels a frame, and next to no pictures drawn on the processor
-    # (site/tool/drawing_cost_test.mjs): each look as it comes, and once a week in every preset. Previews come from a
-    # slow server too, and one whose files fail offers to try again (site/tool/slow_server_test.mjs). The site is built
-    # on the packages in this commit while any of them has a version pub.dev doesn't (a release on its way), and
-    # otherwise on the released ones, as it is deployed. Each part builds the site: five check every fifth look each,
-    # and one what is no look's own.
+    # takes a browser few passes and few pixels a frame, next to no pictures drawn on the processor, and no more shader
+    # programs than it did (site/tool/drawing_cost_test.mjs): each look as it comes, and once a week in every preset.
+    # Previews come from a slow server too, and one whose files fail offers to try again
+    # (site/tool/slow_server_test.mjs). The site is built on the packages in this commit while any of them has a version
+    # pub.dev doesn't (a release on its way), and otherwise on the released ones, as it is deployed. Each part builds the
+    # site: five check every fifth look each, and one what is no look's own.
     name: Docs ${{ matrix.name }}
     needs: changes
     if: needs.changes.outputs.site == 'true'
