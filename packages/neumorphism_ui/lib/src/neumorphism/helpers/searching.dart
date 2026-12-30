@@ -9,24 +9,25 @@ import '../theme.dart';
 import 'panel.dart';
 
 /// A search on its way, in the list's panel: the look's turning ring and its word. ui_core announces it as it
-/// appears.
-Widget neumorphicSearching(BuildContext context) => Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-  child: Row(
-    children: [
-      const ExcludeSemantics(
-        child: NeumorphicCircularProgressIndicator(size: 18),
+/// appears. It stands [inset] in, as the list's rows do.
+Widget neumorphicSearching(BuildContext context, {double inset = 12}) =>
+    Padding(
+      padding: EdgeInsets.symmetric(horizontal: inset, vertical: 10),
+      child: Row(
+        children: [
+          const ExcludeSemantics(
+            child: NeumorphicCircularProgressIndicator(size: 18),
+          ),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Text(
+              NeumorphicLocalizations.of(context).loading,
+              style: NeumorphicTheme.of(context).textTheme.caption,
+            ),
+          ),
+        ],
       ),
-      const SizedBox(width: 10),
-      Flexible(
-        child: Text(
-          NeumorphicLocalizations.of(context).loading,
-          style: NeumorphicTheme.of(context).textTheme.caption,
-        ),
-      ),
-    ],
-  ),
-);
+    );
 
 /// A search that failed, in the list's panel, its row in at [list]'s insets.
 Widget neumorphicSearchFailed(
@@ -72,7 +73,10 @@ class _SearchFailedState extends State<_SearchFailed> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: EdgeInsets.symmetric(
+            horizontal: widget.list.row,
+            vertical: 10,
+          ),
           child: Text(
             RawWidgetsLocalizations.of(context).searchFailedMessage,
             style: t.textTheme.caption,
