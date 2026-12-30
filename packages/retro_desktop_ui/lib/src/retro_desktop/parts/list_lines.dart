@@ -6,18 +6,13 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
-import '../tokens.dart';
 import 'caps.dart';
 import 'common.dart';
 
-/// An option's space in a field's list: its text on the field's.
+/// An option's space in a field's list, a select's and a combobox's: its text on
+/// the field's, 8 px in at its density.
 EdgeInsetsGeometry retroDesktopOptionPadding(RetroDesktopThemeData t) =>
-    EdgeInsetsDirectional.fromSTEB(
-      8 * t.density.horizontal,
-      RetroDesktopSpacing.s8,
-      RetroDesktopSpacing.s8,
-      RetroDesktopSpacing.s8,
-    );
+    EdgeInsetsDirectional.fromSTEB(8 * t.density.horizontal, 10, 12, 10);
 
 /// Says in the list that no option fits, on the line an option's text takes.
 Widget retroDesktopNoMatches(BuildContext context) {

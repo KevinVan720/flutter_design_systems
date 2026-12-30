@@ -17,6 +17,7 @@ import 'component_themes.dart';
 import 'acts.dart';
 import 'localizations.dart';
 import 'parts/layout.dart';
+import 'parts/list_lines.dart' show retroDesktopOptionPadding;
 import 'press.dart';
 import 'route_theme.dart';
 import 'theme.dart';
@@ -1625,14 +1626,8 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
                                                 : t.colors.text,
                                           ),
                                   child: Padding(
-                                    // A field's words start 8 px in at its density.
                                     padding: field
-                                        ? EdgeInsetsDirectional.fromSTEB(
-                                            8 * t.density.horizontal,
-                                            10,
-                                            12,
-                                            10,
-                                          )
+                                        ? retroDesktopOptionPadding(t)
                                         : const EdgeInsets.symmetric(
                                             horizontal: 16,
                                             vertical: 10,
