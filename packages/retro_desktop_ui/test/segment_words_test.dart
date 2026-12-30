@@ -259,4 +259,77 @@ void main() {
       }
     }
   });
+
+  // Beside other controls in a row the segments have the width an app reserves, or what their words need; in a room of
+  // their own what it leaves them. A deeper bevel takes more of it, and so does a style's padding.
+  final themes =
+      <String, RetroDesktopThemeData Function(RetroDesktopThemeData)>{
+        'the default': (t) => t,
+        'a bevel of two': (t) =>
+            t.copyWith(bevel: const RetroDesktopBevel(depth: 2)),
+        'a hard bevel of two': (t) =>
+            t.copyWith(bevel: const RetroDesktopBevel(depth: 2, hard: true)),
+        'chiselled': (t) => t.copyWith(
+          shapes: RetroDesktopShapes.chisel,
+          bevel: const RetroDesktopBevel(
+            depth: 2,
+            hard: true,
+            insetOnPress: true,
+          ),
+        ),
+        'a padding of twenty': (t) => t.copyWith(
+          segmentedButtonTheme: RetroDesktopStyle.from(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+          ),
+        ),
+      };
+  for (final MapEntry(key: name, value: change) in themes.entries) {
+    for (final density in const [
+      RetroDesktopDensity.standard,
+      RetroDesktopDensity.comfortable,
+    ]) {
+      testWidgets('every word whole with $name at ${density.share}', (
+        tester,
+      ) async {
+        _view(tester, 1440);
+        Future<void> put(Widget Function(Widget segments) place) =>
+            tester.pumpWidget(
+              retroDesktopApp(
+                Builder(
+                  builder: (context) => RetroDesktopTheme(
+                    data: change(RetroDesktopTheme.of(context))
+                        .copyWith(density: density),
+                    child: Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: place(
+                        RetroDesktopSegmentedButton<String>(
+                          label: const Text('Priority'),
+                          showLabel: false,
+                          rowSegmentWidth: 40,
+                          value: _english.first,
+                          onChanged: (_) {},
+                          segments: [
+                            for (final w in _english)
+                              RetroDesktopButtonSegment(w, w),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+        await put((segments) => Row(children: [segments]));
+        for (final w in _english) {
+          _expectWhole(tester, w, row: true);
+        }
+        for (var width = 150.0; width <= 330; width += 4) {
+          await put((segments) => SizedBox(width: width, child: segments));
+          for (final w in _english) {
+            _expectWhole(tester, w, row: true);
+          }
+        }
+      });
+    }
+  }
 }

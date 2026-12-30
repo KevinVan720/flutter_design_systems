@@ -23,6 +23,7 @@ A text field takes an answer of a few words on one line.
 - `Widget? leading`: A widget at the box's start, usually an `Icon`, which takes the field's icon size and colour.
 - `Widget? trailing`: Optional content after the main content in reading order.
 - `int lines = 1`: The number of visible text or placeholder lines.
+- `int? maxLines`: The most lines the box grows to: it is as high as its words from `lines` up to here, and scrolls from there on.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
 - `TextInputType? keyboardType`: The platform keyboard requested for this input.
 - `String? labelText`: Visible name of the editable field.

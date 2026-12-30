@@ -25,6 +25,7 @@ A text area takes an answer of several lines.
 - `String? errorText`: The error under the box, in place of `helperText`.
 - `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
 - `int lines = 4`: Height of the editing area in lines.
+- `int? maxLines`: The most lines it grows to: it is as high as its words from `lines` up to here, and scrolls from there on.
 - `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
 - `bool enabled = true`: Whether the box takes input.
 - `FocusNode? focusNode`

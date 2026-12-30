@@ -2364,7 +2364,7 @@ class RetroDesktopRadioGroup<T> extends StatelessWidget {
   /// Whether the label stands visibly with it; without, the label is its name for a screen reader alone.
   final bool showLabel;
 
-  /// Width reserved for each segment in a horizontal arrangement.
+  /// The width reserved for each segment beside other controls in a row; words that need more have it.
   final double rowSegmentWidth;
 
   /// The visible or accessible name of this part.
@@ -2508,7 +2508,7 @@ class RetroDesktopSegmentedButton<T> extends StatelessWidget {
   /// Whether the label stands visibly with it; without, the label is its name for a screen reader alone.
   final bool showLabel;
 
-  /// Width reserved for each segment in a horizontal arrangement.
+  /// The width reserved for each segment beside other controls in a row; words that need more have it.
   final double rowSegmentWidth;
 
   /// The visible or accessible name of this part.
@@ -3008,16 +3008,40 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>> {
     bool fits(double room) =>
         needs.fold<double>(0, (sum, need) => sum + need + room) <=
         constraints.maxWidth - (count + 1) * rim;
-    // What a cell keeps clear at its words' sides, [side] at each, and a pixel
-    // for each edge. A looser density takes more.
+    // What a cell keeps clear at its words' sides: a style's padding, or [side]
+    // at each, more at a looser density, and round it the bevel, and the edge a
+    // cell has where the row has no frame.
+    final styles = [widget.style, t.segmentedButtonTheme];
+    final padding = RetroDesktopStyle.first<EdgeInsetsGeometry>(
+      styles,
+      (s) => s.padding,
+      const {},
+    );
+    final depth = RetroDesktopStyle.first<double>(
+      styles,
+      (s) => s.depth,
+      const {},
+    );
+    final edge =
+        RetroDesktopStyle.first<BorderSide>(
+          styles,
+          (s) => s.side,
+          const {},
+        )?.strokeInset ??
+        (rim == 0 ? t.strokes.regular : 0);
+    final bevel = retroDesktopBevelWidth(t) * (depth ?? 1);
     double clear(double side) =>
-        2 +
-        math.max(
-          2 * side,
-          t.density
-              .apply(EdgeInsets.symmetric(horizontal: side), TextDirection.ltr)
-              .horizontal,
-        );
+        2 * (edge + bevel.ceilToDouble()) +
+        (padding?.horizontal ??
+            math.max(
+              2 * side,
+              t.density
+                  .apply(
+                    EdgeInsets.symmetric(horizontal: side),
+                    TextDirection.ltr,
+                  )
+                  .horizontal,
+            ));
     final wide = clear(RetroDesktopSpacing.s12);
     final narrow = clear(RetroDesktopSpacing.s6);
     final even =
@@ -3236,7 +3260,15 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>> {
             ],
           );
     if (!constraints.hasBoundedWidth) {
-      return SizedBox(width: widget.rowSegmentWidth * count, child: cells);
+      // The width an app reserves, unless the words need more.
+      final own = needs.fold<double>(0, math.max) + wide;
+      return SizedBox(
+        width: math.max(
+          widget.rowSegmentWidth * count,
+          own * count + (count + 1) * rim,
+        ),
+        child: cells,
+      );
     }
     return vertical ? cells : _hugged(context, cells);
   }

@@ -342,7 +342,12 @@ final RetroDesktopPreset paper = (
         mono: RetroDesktopTypeface.atkinsonNext,
       ),
       textStyles: const RetroDesktopTextStyles(
-        chrome: TextStyle(fontWeight: FontWeight.w600),
+        chrome: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        small: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+        sub: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+        head: TextStyle(fontSize: 26, fontWeight: FontWeight.w600),
+        big: TextStyle(fontSize: 26, fontWeight: FontWeight.w600),
+        title: TextStyle(fontSize: 36, fontWeight: FontWeight.w600),
       ),
       density: RetroDesktopDensity.comfortable,
       checkboxTheme: box,

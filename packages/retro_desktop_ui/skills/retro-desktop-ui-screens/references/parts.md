@@ -71,8 +71,8 @@ All in [over-the-page.md](parts/over-the-page.md).
 
 ## Inputs
 
-- [Text field](parts/text-field.md), `RetroDesktopTextField`: A text field takes an answer of a few words on one line. Use it for a name, a title or another short answer in people’s own words. Takes `controller`, `initialValue`, `hintText`, `hint`, `onChanged`, `onSubmitted`, `leading`, `trailing` and 18 more.
-- [Text area](parts/text-area.md), `RetroDesktopTextArea`: A text area takes an answer of several lines. Use it for a note, a message or a description. Takes `controller`, `initialValue`, `hintText`, `hint`, `labelText`, `label`, `helperText`, `helper` and 6 more.
+- [Text field](parts/text-field.md), `RetroDesktopTextField`: A text field takes an answer of a few words on one line. Use it for a name, a title or another short answer in people’s own words. Takes `controller`, `initialValue`, `hintText`, `hint`, `onChanged`, `onSubmitted`, `leading`, `trailing` and 19 more.
+- [Text area](parts/text-area.md), `RetroDesktopTextArea`: A text area takes an answer of several lines. Use it for a note, a message or a description. Takes `controller`, `initialValue`, `hintText`, `hint`, `labelText`, `label`, `helperText`, `helper` and 7 more.
 - [Mentions](parts/mentions.md), `RetroDesktopMentions`: Mentions let people name someone, or run a command, by typing a sign such as @ or / in a text field. Use them in comments, messages and notes that should link to people, dates or files. Needs `triggers`, `child`. Takes `colorOf`.
 - [Search field](parts/search-field.md), `RetroDesktopSearchField`: A search field narrows a list to what matches the words typed into it. Use it for a list too long to look through. Needs `hintText`. Takes `hint`, `controller`, `onChanged`, `onSubmitted`, `clearLabel`, `name`, `onEditingComplete`, `errorText` and 7 more.
 - [Password field](parts/password-field.md), `RetroDesktopPasswordField`: A password field hides what is typed into it, and shows it when asked. Use it for a password or another secret people keep. Takes `controller`, `labelText`, `label`, `hintText`, `hint`, `helperText`, `helper`, `errorText` and 5 more.

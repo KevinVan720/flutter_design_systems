@@ -9,7 +9,9 @@
 ### Fixed
 
 - `RetroDesktopSegmentedButton` keeps every word whole at the comfortable density. Its cells take more room at their
-  words' sides there, which the row didn't count, and a word such as "Normal" was broken in two.
+  words' sides there, which the row didn't count, and a word such as "Normal" was broken in two. The same held for a
+  deeper bevel, for the chiselled cells and for a style's own padding. In a row its segments are never narrower than
+  their words need, whatever `rowSegmentWidth` says.
 - The ring of the keyboard's focus has the corners of what it is drawn on where a style or the theme gives that a shape
   of its own: an input group, a combobox, a `RetroDesktopInputOtp`, a number field, a tab. It was square there, and
   round a cut corner it came too near the cut. The place that opens for a card in a `RetroDesktopBoard` has the card's
