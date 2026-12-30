@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawWorkState;
+import 'package:ui_core/ui_core.dart' show RawPalette, RawWorkState;
 
 import '../../stint_core.dart';
 import '../ends_in_action.dart';
@@ -29,6 +29,13 @@ String initialsOf(String name) => name
     .take(2)
     .map((part) => String.fromCharCode(part.runes.first).toUpperCase())
     .join();
+
+/// The colour for a person's initials on [ground]: white, or [dark] where white
+/// can't be read on it.
+Color lettersOn(Color ground, {required Color dark}) {
+  const white = Color(0xFFFFFFFF);
+  return RawPalette.contrastRatio(white, ground) < 3 ? dark : white;
+}
 
 /// A talk's picture: its project's sign, the face it is with, or two faces.
 class TalkFace extends StatelessWidget {

@@ -335,6 +335,46 @@ void checkCrew({
     expect(same, isEmpty, reason: 'One sign for $same');
   });
 
+  testWidgets("the letters of a person's picture can be read", (tester) async {
+    final pale = <String>[];
+    var seen = 0;
+    for (final theme in ['day', 'night']) {
+      await studio.open(
+        tester,
+        'page=team&theme=$theme',
+        width: phone,
+        height: 1700,
+      );
+      final picture = await pictured(tester);
+      for (final person in team) {
+        final letters = initialsOf(
+          w.avatarName(person.name.inLanguage(w.language)),
+        );
+        for (final face in drawn(letters).evaluate().take(1)) {
+          seen++;
+          final box = tester.getRect(find.byElementPredicate((e) => e == face));
+          final colors = colorsIn(picture, box), often = <Color, int>{};
+          for (final color in colors) {
+            often[color] = (often[color] ?? 0) + 1;
+          }
+          final ground = often.entries
+              .reduce((a, b) => b.value > a.value ? b : a)
+              .key;
+          double reads(Color ink) {
+            final (a, b) = (ink.computeLuminance(), ground.computeLuminance());
+            return a > b ? (a + .05) / (b + .05) : (b + .05) / (a + .05);
+          }
+
+          final best = colors.map(reads).fold(0.0, (a, b) => a > b ? a : b);
+          if (best < 3) {
+            pale.add('$letters, $theme: ${best.toStringAsFixed(1)}:1');
+          }
+        }
+      }
+    }
+    expect(pale, isEmpty, reason: '$pale of $seen');
+  });
+
   for (final language in ['ar', 'zh', 'es']) {
     testWidgets('nothing is said in English in $language', (tester) async {
       final own = StintWords(
