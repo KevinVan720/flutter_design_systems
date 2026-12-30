@@ -17,8 +17,9 @@
 - `paintSoftShadow`, `paintInnerShadow` and `paintSoftBorder`: the shadow round a rounded box, the shade inside one
   and a glow along its edge, as `MaskFilter.blur` draws them, without a blur. In a browser the engine blurs the shadow
   of a pill, a key or any small box in passes of its own, and again in every frame, also while a page only scrolls.
-  These are worked out at the points of a fine net, drawn like any other shape. With `outside: true` a shadow leaves out
-  what is under the box, for a pane of glass: that needs no layer.
+  These are worked out at the points of a fine net, drawn like any other shape. With `shape` the box has any other
+  outline: continuous corners, cut ones, an app's own border. With `outside: true` a shadow leaves out what is under the
+  box, for a pane of glass: that needs no layer.
 - `RawBoxDecoration`: a `BoxDecoration` that draws its `boxShadow` so.
 - `RawCornerBorder.maybeRRect`: any border that is a rounded rectangle, a pill or a circle, as an `RRect`.
 - `RawBackdropScope`, `RawBackdropSurface` and `RawBackdropBlur`: panes of glass that cost a browser little. Flutter's

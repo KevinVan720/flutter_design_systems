@@ -30,7 +30,10 @@ Future<Float32List> _drawn(void Function(Canvas canvas) paint) async {
 }
 
 /// [box] in black, blurred by a normal curve, worked out pixel by pixel.
-Future<Float32List> _blurred(RRect box, double sigma) async {
+Float32List _blurred(RRect box, double sigma) => _soft(box.contains, sigma);
+
+/// The same of whatever holds the points [within] says.
+Float32List _soft(bool Function(Offset at) within, double sigma) {
   // The engine's own drawing of a round corner is up to a quarter of a pixel
   // small, which a shadow as sharp as this would show.
   const parts = 4;
@@ -38,7 +41,7 @@ Future<Float32List> _blurred(RRect box, double sigma) async {
   for (var y = 0; y < _side * parts; y++) {
     for (var x = 0; x < _side * parts; x++) {
       final at = Offset(x + 0.5, y + 0.5) / (parts * _ratio);
-      if (box.contains(at)) {
+      if (within(at)) {
         from[y ~/ parts * _side + x ~/ parts] += 255 / (parts * parts);
       }
     }
@@ -102,13 +105,35 @@ final _boxes = {
     topRight: const Radius.circular(14),
     bottomLeft: const Radius.circular(3),
   ),
+  'a leaf': RRect.fromRectAndCorners(
+    const Rect.fromLTWH(20, 40, 80, 30),
+    topLeft: const Radius.circular(24),
+    bottomRight: const Radius.circular(24),
+  ),
+};
+
+const _round = BorderRadius.all(Radius.circular(16));
+
+const _shapes = <String, ShapeBorder>{
+  'continuous corners': RawCornerBorder(
+    style: RawCornerStyle.continuous,
+    borderRadius: _round,
+  ),
+  'cut corners': RawCornerBorder(
+    style: RawCornerStyle.bevel,
+    borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(20)),
+  ),
+  'notches': RawCornerBorder(style: RawCornerStyle.notch, borderRadius: _round),
+  'steps': RawCornerBorder(style: RawCornerStyle.step, borderRadius: _round),
+  "Flutter's superellipse": RoundedSuperellipseBorder(borderRadius: _round),
+  'a star': StarBorder(points: 6, innerRadiusRatio: 0.5),
 };
 
 void main() {
   for (final MapEntry(key: name, value: box) in _boxes.entries) {
     for (final sigma in [0.8, 2.2, 6.0]) {
       test('$name has the shadow a blur of $sigma gives it', () async {
-        final right = await _blurred(box, sigma);
+        final right = _blurred(box, sigma);
         final round = await _drawn(
           (canvas) => paintSoftShadow(canvas, box, color: _black, sigma: sigma),
         );
@@ -142,7 +167,7 @@ void main() {
 
   test('a wide shadow has no steps', () async {
     final box = _box(60, 60, const Radius.circular(16));
-    final right = await _blurred(box, 14);
+    final right = _blurred(box, 14);
     final soft = await _drawn(
       (canvas) => paintSoftShadow(
         canvas,
@@ -186,7 +211,7 @@ void main() {
         (const Offset(2, 5), 0.0, 6.0),
         (const Offset(0, 4), -3.0, 5.0),
       ]) {
-        final right = await _blurred(box.inflate(spread).shift(by), sigma);
+        final right = _blurred(box.inflate(spread).shift(by), sigma);
         final round = await _drawn(
           (canvas) => paintSoftShadow(
             canvas,
@@ -225,10 +250,10 @@ void main() {
     test('a line along $name, soft', () async {
       for (final (width, sigma) in [(4.0, 2.0), (1.0, 3.0), (16.0, 2.5)]) {
         final (all, less) = (
-          await _blurred(box.inflate(width / 2), sigma),
+          _blurred(box.inflate(width / 2), sigma),
           box.outerRect.shortestSide <= width
               ? Float32List(_side * _side)
-              : await _blurred(box.deflate(width / 2), sigma),
+              : _blurred(box.deflate(width / 2), sigma),
         );
         final line = await _drawn(
           (canvas) => paintSoftBorder(
@@ -343,9 +368,145 @@ void main() {
       paintInnerShadow(canvas, box, color: _black, sigma: 3);
       paintSoftBorder(canvas, box, color: _black, width: 2, sigma: 3);
     }
+    for (final shape in _shapes.values) {
+      final box = _box(70, 50, Radius.zero);
+      const read = TextDirection.ltr;
+      paintSoftShadow(
+        canvas,
+        box,
+        shape: shape,
+        textDirection: read,
+        color: _black,
+        sigma: 3,
+      );
+      paintInnerShadow(
+        canvas,
+        box,
+        shape: shape,
+        textDirection: read,
+        color: _black,
+        sigma: 3,
+      );
+      paintSoftBorder(
+        canvas,
+        box,
+        shape: shape,
+        textDirection: read,
+        color: _black,
+        width: 2,
+        sigma: 3,
+      );
+    }
     expect(
       {for (final call in canvas.invocations) call.invocation.memberName},
       {#drawVertices},
+    );
+  });
+
+  for (final MapEntry(key: name, value: shape) in _shapes.entries) {
+    test('$name have a soft shadow, a shade inside and a soft line', () async {
+      final box = _box(70, 50, Radius.zero);
+      Path outline(ShapeBorder shape, Rect rect) =>
+          shape.getOuterPath(rect, textDirection: TextDirection.rtl);
+      const by = Offset(2, 3);
+      for (final sigma in [1.2, 5.0]) {
+        final cast = outline(shape, box.outerRect.shift(by));
+        final right = _soft(cast.contains, sigma);
+        expect(
+          _apart(
+            await _drawn(
+              (canvas) => paintSoftShadow(
+                canvas,
+                box,
+                shape: shape,
+                textDirection: TextDirection.rtl,
+                color: _black,
+                sigma: sigma,
+                offset: by,
+              ),
+            ),
+            right,
+          ),
+          lessThan(8),
+        );
+        bool within(int i) => box.outerRect
+            .deflate(1 / _ratio)
+            .contains(Offset(i % _side + 0.5, i ~/ _side + 0.5) / _ratio);
+        expect(
+          _apart(
+            await _drawn(
+              (canvas) => paintInnerShadow(
+                canvas,
+                box,
+                shape: shape,
+                textDirection: TextDirection.rtl,
+                color: _black,
+                sigma: sigma,
+                offset: by,
+              ),
+            ),
+            Float32List.fromList([for (final share in right) 255 - share]),
+            within,
+          ),
+          lessThan(8),
+        );
+      }
+      final corners = RawCornerBorder.maybeFrom(shape);
+      if (corners == null) return;
+      const width = 4.0;
+      final outer = outline(
+        corners.outset(const EdgeInsets.all(width / 2)),
+        box.outerRect.inflate(width / 2),
+      );
+      final inner = outline(
+        corners.inset(const EdgeInsets.all(width / 2)),
+        box.outerRect.deflate(width / 2),
+      );
+      expect(
+        _apart(
+          await _drawn(
+            (canvas) => paintSoftBorder(
+              canvas,
+              box,
+              shape: shape,
+              textDirection: TextDirection.rtl,
+              color: _black,
+              width: width,
+              sigma: 2,
+            ),
+          ),
+          _soft((at) => outer.contains(at) && !inner.contains(at), 2),
+        ),
+        lessThan(8),
+      );
+    });
+  }
+
+  test('a shape that is a rounded box is drawn as one', () async {
+    final box = _box(70, 40, Radius.zero);
+    expect(
+      _apart(
+        await _drawn(
+          (canvas) => paintSoftShadow(
+            canvas,
+            box,
+            shape: const StadiumBorder(),
+            color: _black,
+            sigma: 3,
+            outside: true,
+          ),
+        ),
+        await _drawn(
+          (canvas) => paintSoftShadow(
+            canvas,
+            _box(70, 40, const Radius.circular(20)),
+            color: _black,
+            sigma: 3,
+            outside: true,
+          ),
+        ),
+      ),
+      0,
     );
   });
 
