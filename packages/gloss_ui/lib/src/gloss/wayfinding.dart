@@ -148,22 +148,25 @@ class GlossBreadcrumb extends StatelessWidget {
             padding: const EdgeInsets.symmetric(
               horizontal: GlossMetrics.borderPadding,
             ),
-            child: glossContent(
-              crumb.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.secondary
-                  .copyWith(
-                    color: theme.colors.text,
-                    fontWeight: FontWeight.w600,
-                    fontVariations: glossWeightAxis(FontWeight.w600),
-                  )
-                  .merge(
-                    RawStyleOf([
-                      style,
-                      theme.breadcrumbStyle,
-                    ], const {}).textStyle,
-                  ),
+            child: RawCapCenter(
+              capHeightFactor: glossCapHeightFactor,
+              child: glossContent(
+                crumb.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.secondary
+                    .copyWith(
+                      color: theme.colors.text,
+                      fontWeight: FontWeight.w600,
+                      fontVariations: glossWeightAxis(FontWeight.w600),
+                    )
+                    .merge(
+                      RawStyleOf([
+                        style,
+                        theme.breadcrumbStyle,
+                      ], const {}).textStyle,
+                    ),
+              ),
             ),
           ),
         ),
@@ -219,17 +222,20 @@ class _CrumbLink extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                 horizontal: GlossMetrics.borderPadding,
               ),
-              child: glossContent(
-                crumb.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.secondary
-                    .copyWith(
-                      color: ink,
-                      decoration: pressed ? TextDecoration.underline : null,
-                      decorationColor: ink,
-                    )
-                    .merge(layered.textStyle),
+              child: RawCapCenter(
+                capHeightFactor: glossCapHeightFactor,
+                child: glossContent(
+                  crumb.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.secondary
+                      .copyWith(
+                        color: ink,
+                        decoration: pressed ? TextDecoration.underline : null,
+                        decorationColor: ink,
+                      )
+                      .merge(layered.textStyle),
+                ),
               ),
             ),
           ),

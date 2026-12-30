@@ -9,6 +9,7 @@
 
 - The arrows of a `StreamlineBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as high to press as before.
+- The arrows of a `StreamlineBreadcrumb` stand in the middle of the words. They were 1 px under it.
 
 ## 5.8.0
 

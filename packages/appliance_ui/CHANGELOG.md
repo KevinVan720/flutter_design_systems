@@ -9,6 +9,7 @@
 
 - The arrows of an `ApplianceBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as high to press as before.
+- The arrows of an `ApplianceBreadcrumb` stand in the middle of the words. They were 1 px over it.
 - The last step of an `ApplianceBreadcrumb` is as far from its arrow as the others. It was 2 px nearer.
 
 ## 5.9.2

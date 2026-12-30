@@ -796,13 +796,15 @@ class StreamlineBreadcrumb extends StatelessWidget {
                   selected: i == crumbs.length - 1,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: Text(
-                      crumb.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.body.copyWith(
-                        color: c.ink,
-                        fontWeight: FontWeight.w600,
+                    child: RawCapCenter(
+                      child: Text(
+                        crumb.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.body.copyWith(
+                          color: c.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -810,7 +812,7 @@ class StreamlineBreadcrumb extends StatelessWidget {
               else
                 StreamlineLink(
                   onPressed: crumb.onPressed,
-                  child: Text(crumb.label, maxLines: 1),
+                  child: RawCapCenter(child: Text(crumb.label, maxLines: 1)),
                 ),
             ],
           ],

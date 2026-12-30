@@ -142,7 +142,10 @@ class ApplianceBreadcrumb extends StatelessWidget {
                           color: c.text,
                           fontWeight: FontWeight.w600,
                         ),
-                        (words, style) => Text(words, style: style),
+                        (words, style) => RawCapCenter(
+                          capHeightFactor: theme.capHeightFactor,
+                          child: Text(words, style: style),
+                        ),
                       ),
                     ),
                   ),
@@ -194,7 +197,10 @@ class ApplianceBreadcrumb extends StatelessWidget {
                                 decorationColor: c.hairline,
                               ),
                             ),
-                            (words, style) => Text(words, style: style),
+                            (words, style) => RawCapCenter(
+                              capHeightFactor: theme.capHeightFactor,
+                              child: Text(words, style: style),
+                            ),
                           ),
                         ),
                       ),

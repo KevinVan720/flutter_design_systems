@@ -104,18 +104,21 @@ class StudioBreadcrumb extends StatelessWidget {
                         const EdgeInsets.symmetric(
                           horizontal: StudioSpacing.hair,
                         ),
-                    child: StudioSlotText(
-                      crumb.label,
-                      style:
-                          RawStyleOf(
-                            [style, theme.components.breadcrumb],
-                            const {WidgetState.selected},
-                          ).text(
-                            theme.textTheme.secondary.copyWith(
-                              color: c.legend,
-                              fontWeight: FontWeight.w600,
+                    child: RawCapCenter(
+                      capHeightFactor: theme.capHeightFactor,
+                      child: StudioSlotText(
+                        crumb.label,
+                        style:
+                            RawStyleOf(
+                              [style, theme.components.breadcrumb],
+                              const {WidgetState.selected},
+                            ).text(
+                              theme.textTheme.secondary.copyWith(
+                                color: c.legend,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
+                      ),
                     ),
                   ),
                 )
@@ -155,11 +158,15 @@ class StudioBreadcrumb extends StatelessWidget {
                               const EdgeInsets.symmetric(
                                 horizontal: StudioSpacing.hair,
                               ),
-                          child: StudioSlotText(
-                            crumb.label,
-                            style: layered.text(
-                              theme.textTheme.secondary.copyWith(
-                                color: layered.foregroundColor ?? c.legendMuted,
+                          child: RawCapCenter(
+                            capHeightFactor: theme.capHeightFactor,
+                            child: StudioSlotText(
+                              crumb.label,
+                              style: layered.text(
+                                theme.textTheme.secondary.copyWith(
+                                  color:
+                                      layered.foregroundColor ?? c.legendMuted,
+                                ),
                               ),
                             ),
                           ),
