@@ -93,6 +93,8 @@ class HyperTooltip extends StatelessWidget {
         least: 0.9,
         face: HyperFace(
           fill: c.menu,
+          edge: part.floatEdge,
+          edgeWidth: part.floatEdge == null ? 0 : 1,
           material: HyperMaterial.glass,
           radius: 12,
           smooth: HyperFace.soft,

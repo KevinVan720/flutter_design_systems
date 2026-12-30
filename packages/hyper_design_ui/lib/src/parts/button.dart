@@ -445,6 +445,8 @@ class HyperIconButton extends StatelessWidget {
               ? HyperFace(fill: c.raised.withValues(alpha: 0), radius: 100)
               : HyperFace(
                   fill: c.raised,
+                  edge: part.flatEdge,
+                  edgeWidth: part.flatEdge == null ? 0 : 1,
                   material: HyperMaterial.glass,
                   radius: 100,
                   opacity: bar ? 1 : 0,

@@ -59,11 +59,19 @@ class HyperPart {
   /// Its accent: the feel's, or the theme's.
   Color get accent => feel.accent ?? colors.accent;
 
-  /// The line round what opens over a page in the dark, where no shadow shows
-  /// and a card under it can have its colour.
+  /// The line round what opens over a page: in the dark, where no shadow shows
+  /// and a card under it can have its colour, and in a theme without shadows.
   Color? get floatEdge => colors.isDark && !colors.isScene && !isStrong
       ? const Color(0x1FFFFFFF)
-      : null;
+      : flatEdge;
+
+  /// The line round a bar or a round button over a page, in a theme without
+  /// shadows.
+  Color? get flatEdge => feel.lift != 0
+      ? null
+      : colors.isDark
+      ? const Color(0x1FFFFFFF)
+      : colors.rule;
 
   /// The line of the keyboard, and the frame of a field with the caret: the
   /// accent, strong enough for every ground.
