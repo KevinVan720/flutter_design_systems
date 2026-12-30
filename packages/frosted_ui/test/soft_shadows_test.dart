@@ -136,4 +136,27 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(await tester.runDesignCheck(_check), hasNoDesignProblems);
   });
+
+  testWidgets('a picture that has none yet', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1206, 2532)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const FrostedApp(
+        home: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(width: 48, height: 36, child: FrostedMedia(seed: 'a')),
+              SizedBox(width: 240, height: 90, child: FrostedMedia(seed: 'b')),
+              SizedBox(width: 90, height: 240, child: FrostedMedia(seed: 'c')),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(await tester.runDesignCheck(_check), hasNoDesignProblems);
+  });
 }
