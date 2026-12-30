@@ -15,23 +15,23 @@ A text area takes an answer of several lines.
 `FrostedTextArea(…)`
 
 - `String? labelText`: Name that stays with the note.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
-- `String? value`: The text, when the page owns it.
+- `Widget? label`: The label as a widget, instead of `labelText`.
+- `String? value`: The text, when your app keeps it.
 - `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
-- `TextEditingController? controller`: The text's controller, when the page keeps one.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `String? hintText`: Shown while it is empty.
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
-- `String? helperText`: One line of help under the well.
-- `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
-- `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
+- `TextEditingController? controller`: The controller of the text; null uses its own.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `String? hintText`: The hint in the empty field.
+- `Widget? hint`: The hint as a widget, instead of `hintText`.
+- `String? helperText`: The help text below the field.
+- `Widget? helper`: The help text as a widget, instead of `helperText`.
+- `String? errorText`: The error message below the field, instead of `helperText`.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
 - `bool enabled = true`: Whether it can be used.
-- `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `int? maxLength`: The longest the text may grow, in characters.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
+- `int? maxLength`: The greatest number of characters.
 - `int minLines = 3`: Height of the empty editing area, in lines.
 - `int maxLines = 8`: Maximum visible lines before the text scrolls.
-- `String? suggestion`: How the text could read: the whole of it, with what is typed so far.
+- `String? suggestion`: The whole text with a suggestion for how it goes on, which is grey after the cursor; null for none.
 
 ## Write a note
 

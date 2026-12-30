@@ -12,16 +12,11 @@ import 'common.dart';
 import 'text_field.dart' show OneTextField;
 import 'toolbar.dart' show OneToolbar;
 
-/// A page of an app: its bar, what is on it, and what floats at its foot.
+/// A page of an app: its bar, its content, and what is above its bottom. On a
+/// wide window the content is in the middle, [maxWidth] wide: [cards] for a
+/// page of cards and charts, and [forms] for text, settings and forms.
 ///
-/// In a wide window the content doesn't run over the whole width: it stays
-/// [maxWidth] wide in the middle of the room there is, and the buttons of the
-/// bar keep to its sides. [cards] is as wide as a page of cards and charts gets,
-/// [forms] is for what is read or filled in line by line. The whole window still
-/// scrolls.
-///
-/// The foot fades into the page. The content ends clear of [foot], and both
-/// stand over a phone's keyboard.
+/// The content ends above [foot], and both stay above the keyboard of a phone.
 ///
 /// ```dart
 /// OneScreen(
@@ -40,7 +35,7 @@ import 'toolbar.dart' show OneToolbar;
 ///
 /// {@category App}
 class OneScreen extends StatefulWidget {
-  /// A page that scrolls [slivers] under [appBar].
+  /// A page that scrolls [slivers] below [appBar].
   const OneScreen({
     super.key,
     this.appBar,
@@ -52,8 +47,8 @@ class OneScreen extends StatefulWidget {
     this.controller,
   }) : child = null;
 
-  /// A page round a scroll view of your own. It sees to its content's width by
-  /// itself; the bar on it knows [maxWidth].
+  /// A page around a scroll view of your own, which has to set the width of its
+  /// content by itself. [maxWidth] is for its bar.
   const OneScreen.custom({
     super.key,
     required Widget this.child,
@@ -65,42 +60,43 @@ class OneScreen extends StatefulWidget {
        padding = null,
        controller = null;
 
-  /// How wide a page of cards and charts gets.
+  /// The width for a page of cards and charts.
   static const double cards = 1200;
 
-  /// How wide a form, a list of settings or a text gets.
+  /// The width for a form, a list of settings or a text.
   static const double forms = 760;
 
-  /// The page's bar: a [OneSliverAppBar].
+  /// The bar of the page, a [OneSliverAppBar].
   final Widget? appBar;
 
-  /// What is on the page, from the top.
+  /// The content of the page, from the top.
   final List<Widget>? slivers;
 
   /// The scroll view of [OneScreen.custom].
   final Widget? child;
 
-  /// What floats in the middle of the page's foot: a search field, a field to
-  /// write in ([OneTextField.isFloating]), a floating [OneToolbar] or
-  /// [OneFootButtons]. One of them at a time, and none over a phone's bar of
-  /// places: there a search field belongs on a page of its own.
+  /// What is above the bottom of the page, in the middle: a search field, a
+  /// field for a message ([OneTextField.isFloating]), a [OneToolbar] or
+  /// [OneFootButtons]. Use only one of them, and none on a page with the
+  /// navigation bar of a phone.
   final Widget? foot;
 
-  /// The soft colour behind the page; null for a plain one.
+  /// The soft colour behind the page; null for none.
   final OneGlow? glow;
 
-  /// How wide the content gets, without the room beside it;
+  /// The largest width of the content, without the space beside it;
   /// [double.infinity] for the whole width.
   final double maxWidth;
 
-  /// The room round the content; when null 10 at a phone's sides, 20 in a wide
-  /// window, and 24 under it.
+  /// The space around the content. Null is 10 at the sides on a phone, 20 on a
+  /// wide window, and 24 at the bottom.
   final EdgeInsetsGeometry? padding;
 
-  /// Its scrolling; its own when null.
+  /// The scroll controller; null creates one.
   final ScrollController? controller;
 
-  /// How wide the content of the page at [context] gets; [cards] on none.
+  /// The largest width of the content of the page at [context]; [cards] outside
+  /// of a page.
   static double maxWidthOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_PageWidth>()?.width ?? cards;
 

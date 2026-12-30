@@ -1,6 +1,7 @@
 /// Helpers for customizing components copied from `lacquer_ui`.
 ///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// Import this library in the copied widget to use its theme and component
+/// helpers.
 ///
 /// ```dart
 /// import 'package:lacquer_ui/lacquer_parts.dart';

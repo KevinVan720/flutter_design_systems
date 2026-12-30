@@ -9,14 +9,11 @@ import 'button.dart' show HyperTurning;
 import 'common.dart';
 import 'slider.dart';
 
-/// How far some work has come: a thin grey bar filled with the accent.
-///
-/// With a null [value] a piece of the accent runs along it; under Reduce Motion
-/// it stands still.
+/// A progress bar. Without a [value] it shows only that something is going on.
 ///
 /// {@category Feedback}
 class HyperProgressBar extends StatefulWidget {
-  /// A bar at [value], 0 to 1.
+  /// A bar with [value], from 0 to 1.
   const HyperProgressBar({
     super.key,
     required this.value,
@@ -24,15 +21,15 @@ class HyperProgressBar extends StatefulWidget {
     this.style,
   });
 
-  /// How far it has come, 0 to 1; null when nobody knows.
+  /// How much is done, from 0 to 1; null if it isn't known.
   final double? value;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.progressStyle]: the feel, the value's bar
-  /// ([HyperStyle.backgroundColor]) and the least size, whose height is the
-  /// bar's.
+  /// Its style, over [HyperThemeData.progressStyle]: the bar
+  /// ([HyperStyle.backgroundColor]), and the height of the bar as the smallest
+  /// size.
   final HyperStyle? style;
 
   @override
@@ -133,11 +130,11 @@ class _HyperProgressBarState extends State<HyperProgressBar>
   }
 }
 
-/// Work whose end nobody knows: a fine ring with a dot running round in it.
+/// A ring that shows that something is loading.
 ///
 /// {@category Feedback}
 class HyperSpinner extends StatelessWidget {
-  /// A ring [size] across.
+  /// A ring [size] wide.
   const HyperSpinner({
     super.key,
     this.size = 20,
@@ -145,14 +142,14 @@ class HyperSpinner extends StatelessWidget {
     this.style,
   });
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// What a screen reader says; the localized "Loading" when null.
+  /// The name for a screen reader; null is "Loading" in the app's language.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.progressStyle]: the feel;
-  /// [HyperStyle.foregroundColor] is the ring's colour.
+  /// Its style, over [HyperThemeData.progressStyle]: the colour of the ring
+  /// ([HyperStyle.foregroundColor]).
   final HyperStyle? style;
 
   @override

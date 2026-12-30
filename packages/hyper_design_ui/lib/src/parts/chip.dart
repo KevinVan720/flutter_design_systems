@@ -9,8 +9,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// A small choice or a filter: a white pill while it is off, in the accent
-/// while it is on.
+/// A small choice or filter that can be on or off.
 ///
 /// ```dart
 /// HyperChip(
@@ -35,17 +34,16 @@ class HyperChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
   /// Whether it is on.
   final bool selected;
 
-  /// Called with the value a press asks for; null for a chip that only says
-  /// something.
+  /// Called with the new value. Without it the chip is only a label.
   final ValueChanged<bool>? onSelected;
 
-  /// An icon before the words.
+  /// The icon before the label.
   final Widget? icon;
 
   /// Whether it can be used.
@@ -57,8 +55,9 @@ class HyperChip extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.chipStyle]: the feel, the face, the
-  /// words, the icon, the corner, the padding, the least size and the cursor.
+  /// Its style, over [HyperThemeData.chipStyle]: the background, the outline,
+  /// the text, the icon, the corners, the space inside, the smallest size and
+  /// the mouse cursor.
   final HyperStyle? style;
 
   @override

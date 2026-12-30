@@ -16,19 +16,19 @@ A slider sets a value by moving a handle along a track.
 
 - `required double value`: Current volume on the track.
 - `required ValueChanged<double>? onChanged`: Receives the new volume.
-- `ValueChanged<double>? onChangeStart`: Called with the value when a drag or tap begins.
-- `ValueChanged<double>? onChangeEnd`: Called with the settled value when a drag, tap or key press ends.
-- `double min = 0`: The value at the track's start.
+- `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.
+- `double min = 0`: The value at the start.
 - `double max = 1`: Highest volume the thumb can reach.
 - `int steps = 0`: Number of intermediate stops between the endpoints.
-- `ExpressiveSliderSize size = ExpressiveSliderSize.extraSmall`: The track size.
-- `bool centered = false`: Whether the active track grows from the middle.
-- `Widget? icon`: An icon inside the track's start (sizes M, L and XL; not centred).
+- `ExpressiveSliderSize size = ExpressiveSliderSize.extraSmall`: How thick it is.
+- `bool centered = false`: Whether the track is filled from the middle.
+- `Widget? icon`: An icon in the track, from `ExpressiveSliderSize.medium` on.
 - `String Function(double)? valueLabel`: The value as the indicator and a screen reader show it; no indicator when null.
 - `String? semanticLabel`: Names the volume control.
-- `FocusNode? focusNode`: The slider's focus node.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `MouseCursor? mouseCursor`: The cursor over the track and the handle; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
+- `MouseCursor? mouseCursor`: The mouse cursor.
 
 ## Its pieces
 

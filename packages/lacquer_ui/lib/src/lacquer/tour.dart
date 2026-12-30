@@ -1,6 +1,4 @@
-/// A tour, [LacquerTour]: one step at a time, a lacquer panel beside a part
-/// of the screen, the rest dimmed, saying what the part does. On ui_core's
-/// [RawTour].
+/// A tour of a page, one step after another.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,16 +12,14 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverSide;
 
-/// One step of a [LacquerTour]: the part it points at and the words on its
-/// card.
+/// A step of a [LacquerTour]: the widget it is about, and the text on its card.
 ///
 /// ```dart
 /// LacquerTourStep(target: searchKey, title: 'Search', description: const Text('Find any note by its words.'))
 /// ```
 @immutable
 class LacquerTourStep {
-  /// A step pointing at [target]'s widget; with no [target], a card in the
-  /// middle of the screen (a welcome, a last word).
+  /// A step that points at [target].
   const LacquerTourStep({
     this.target,
     required this.title,
@@ -33,45 +29,34 @@ class LacquerTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the widget the step points at.
+  /// The key of the widget that the step is about; when null, the card is in
+  /// the middle.
   final GlobalKey? target;
 
-  /// What the step is about, in a few words; a screen reader hears it with
-  /// the step's place ("Search, Step 1 of 3").
+  /// The title.
   final String title;
 
-  /// What to know about it.
+  /// A text or any other widget below the title.
   final Widget? description;
 
-  /// A picture over the words.
+  /// A picture above the title.
   final Widget? media;
 
-  /// The side of the target the card takes where there is room; it takes
-  /// the other where there is not.
+  /// The side of the widget that the card is on, where it has room.
   final RawPopoverSide side;
 
-  /// Whether the target takes presses through the dim, to be tried while
-  /// the step shows.
+  /// Whether the widget can be used during the step.
   final bool targetInteractive;
 }
 
-/// A tour of a screen: the page dims round one part at a time and a
-/// lacquer panel beside it says what it does, with buttons to go on (the
-/// primary), back and to skip the tour (a text button). The spotlight is
-/// square-cornered, as the look's Deco steps are.
-///
-/// [step] says which step shows (null: no tour); the card's buttons and
-/// Escape move it through [onStepChanged], which gets null as the tour ends,
-/// after [onFinish] (Done on the last step) or [onSkip] (Skip or Escape).
-/// Focus goes to the card's Next and stays in the card until the tour ends,
-/// then returns to where it was; each step is announced by its title and
-/// place. The part a step points at is scrolled into view and followed.
+/// Shows the user around a page: one widget after another is highlighted, with
+/// a card that explains it.
 ///
 /// ```dart
 /// LacquerTour(steps: [LacquerTourStep(target: searchKey, title: 'Search', description: const Text('Find any note.'))], step: step, onStepChanged: (s) => setState(() => step = s), child: screen)
 /// ```
 class LacquerTour extends StatelessWidget {
-  /// A tour of [steps] over [child].
+  /// A tour with [steps] over [child].
   const LacquerTour({
     super.key,
     required this.steps,
@@ -86,22 +71,22 @@ class LacquerTour extends StatelessWidget {
   /// The steps, in order.
   final List<LacquerTourStep> steps;
 
-  /// The step showing; null when no tour shows.
+  /// The current step; null shows no tour.
   final int? step;
 
-  /// Called with the step to show next, or null as the tour ends.
+  /// Called with the index of the next step, and with null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done on the last step ends the tour.
+  /// Called when the user finishes the last step.
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour.
+  /// Called when the user skips the rest, also with Escape.
   final VoidCallback? onSkip;
 
-  /// The card's widest; it narrows on a narrow screen.
+  /// The largest width of a step.
   final double width;
 
-  /// The screen the tour is of.
+  /// The page.
   final Widget child;
 
   @override

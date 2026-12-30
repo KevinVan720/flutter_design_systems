@@ -17,19 +17,19 @@ An area chart is a line chart with the space below the line filled.
 - `required List<FrostedChartSeries> series`: The series name and ordered measurements.
 - `List<String> labels = const <String>[]`: A label for each position along the horizontal axis.
 - `String Function(double)? format`: Formats numeric readings.
-- `int? current`: The index of the point that is now; null marks none.
-- `bool curved = true`: Whether the edges bend smoothly through their points.
+- `int? current`: The index of the current point; null for none.
+- `bool curved = true`: Whether the lines are curved; false makes them straight.
 - `double height = 200`: Sets the plot height.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the `labels` are: "Month"); none when null.
+- `bool showTableToggle = false`: Whether there is a button below the chart that shows its values as a table.
+- `String? labelHeader`: The header of the table's first column, as "Month"; null for none.
 
 ## Its pieces
 
 `FrostedChartSeries(label, values, …)`
 
 - `String label`: Its name.
-- `List<double?> values`: Its values, first to last; null is a gap.
-- `Color? color`: Its text colour; null for the chart's own.
+- `List<double?> values`: Its values.
+- `Color? color`: Its colour; null uses one of the chart's.
 
 Used with it: [`FrostedButton`](button.md).
 

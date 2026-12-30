@@ -16,11 +16,11 @@ A range slider sets a lowest and a highest value on one track.
 - `required RawRangeValues values`: Lower and upper prices on the track.
 - `required ValueChanged<RawRangeValues>? onChanged`: Receives the updated bounds.
 - `Widget? label`: Names the price range.
-- `String? labelText`: The text above it; a screen reader names the two ends by them (or by `label`'s text when it is a `Text`).
-- `double min = 0`: The scale's ends.
+- `String? labelText`: The label above it, with the two values beside it.
+- `double min = 0`: The smallest and the largest value.
 - `double max = 1`: Largest allowed price.
-- `int? divisions`: The steps the handles stop on.
-- `double minGap = 0`: The least the two ends may part by.
+- `int? divisions`: How many steps it has; null moves freely.
+- `double minGap = 0`: The smallest distance between the two values.
 - `String Function(double)? valueLabel`: Formats the selected price in dollars.
 
 ## Choose a price range

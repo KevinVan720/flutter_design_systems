@@ -6,24 +6,23 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// A page's ground as one picture, for the pieces whose edge bends it. It is
-/// taken once, when the ground has painted, and again when that changes: not
-/// while the page scrolls. Not exported.
+/// What is behind a page, as one image, for the glass whose edge bends it. It
+/// is taken again when that changes, but not while the page scrolls.
 class HyperPicture extends ChangeNotifier {
   _RenderKept? _from;
   ui.Image? _image;
 
-  /// Whether a piece shows it.
+  /// Whether something shows it.
   bool get isWanted => hasListeners;
 
-  /// What was taken; null before the first frame, and while the ground moves
-  /// by itself, as a film does.
+  /// The image; null before the first frame, and while what is behind the page
+  /// moves by itself.
   ui.Image? get image => _image;
 
-  /// How far the ground has come in, from 0 to 1.
+  /// How far it has faded in, from 0 to 1.
   double get strength => _from?._fade?.value ?? 1;
 
-  /// The colour it comes in over; null where that was another picture.
+  /// The colour it fades in over; null if that was another image.
   Color? before;
 
   void _fades() => notifyListeners();
@@ -54,15 +53,15 @@ class HyperPicture extends ChangeNotifier {
   }
 }
 
-/// Keeps [child] as a picture in [picture]. Not exported.
+/// Keeps [child] as an image in [picture].
 class HyperKept extends SingleChildRenderObjectWidget {
   /// Keeps [child].
   const HyperKept({super.key, required this.picture, this.fade, super.child});
 
-  /// Where it is kept.
+  /// Where the image is kept.
   final HyperPicture picture;
 
-  /// How it comes in; null when it is simply there.
+  /// How it fades in; null if it doesn't.
   final Animation<double>? fade;
 
   @override
@@ -165,15 +164,15 @@ class _RenderKept extends RenderRepaintBoundary {
   }
 }
 
-/// The program that bends the edge. Not exported.
+/// The shader that bends the edge of the glass.
 abstract final class HyperBend {
   static ui.FragmentProgram? _program;
   static Future<void>? _loading;
 
-  /// Tells when it is there.
+  /// Tells when it is loaded.
   static final HyperReady isReady = HyperReady();
 
-  /// A shader of it; null until it is loaded, and where it can't be.
+  /// A new shader; null until it is loaded, and where it can't be.
   static ui.FragmentShader? shader() {
     final program = _program;
     if (program != null) return program.fragmentShader();
@@ -201,12 +200,12 @@ abstract final class HyperBend {
   }
 }
 
-/// Says once that something is there. It lives as long as the app, and has
-/// nothing to be disposed of. Not exported.
+/// Tells its listeners once that something is ready. It lives as long as the
+/// app, so nothing has to dispose of it.
 class HyperReady implements Listenable {
   final Set<VoidCallback> _waiting = {};
 
-  /// Whether it is there.
+  /// Whether it is ready.
   bool get value => _value;
   bool _value = false;
 

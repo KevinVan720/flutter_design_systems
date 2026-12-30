@@ -55,21 +55,21 @@ class ExpressiveRoundedPolygon {
   /// [centerY] is the Y coordinate of the center of the polygon, around which
   /// all vertices will be placed. The default center is at (0,0).
   ///
-  /// [rounding] is the [ExpressiveCornerRounding] properties of all vertices. If some
-  /// vertices should have different rounding properties, then use
+  /// [rounding] is the [ExpressiveCornerRounding] properties of all vertices.
+  /// If some vertices should have different rounding properties, then use
   /// [perVertexRounding] instead. The default rounding value is
-  /// [ExpressiveCornerRounding.unrounded], meaning that the polygon will use the
-  /// vertices themselves in the final shape and not curves rounded around the
-  /// vertices.
+  /// [ExpressiveCornerRounding.unrounded], meaning that the polygon will use
+  /// the vertices themselves in the final shape and not curves rounded around
+  /// the vertices.
   ///
-  /// [perVertexRounding] is the [ExpressiveCornerRounding] properties of every vertex.
-  /// If this parameter is not null, then it must have [numVertices] elements.
-  /// If this parameter is null, then the polygon will use the [rounding]
-  /// parameter for every vertex instead. The default value is null.
+  /// [perVertexRounding] is the [ExpressiveCornerRounding] properties of every
+  /// vertex. If this parameter is not null, then it must have [numVertices]
+  /// elements. If this parameter is null, then the polygon will use the
+  /// [rounding] parameter for every vertex instead. The default value is null.
   ///
-  /// Throws [ArgumentError] if [perVertexRounding] is not null and its size
-  /// is not equal to [numVertices].
-  /// Throws [ArgumentError] when [numVertices] is less than 3.
+  /// Throws [ArgumentError] if [perVertexRounding] is not null and its size is
+  /// not equal to [numVertices]. Throws [ArgumentError] when [numVertices] is
+  /// less than 3.
   factory ExpressiveRoundedPolygon.fromVerticesNum(
     int numVertices, {
     double radius = 1,
@@ -95,27 +95,28 @@ class ExpressiveRoundedPolygon {
   ExpressiveRoundedPolygon.from(ExpressiveRoundedPolygon roundedPolygon)
     : this._(roundedPolygon.features, roundedPolygon.center);
 
-  /// This function takes the vertices (either supplied or calculated,
-  /// depending on the constructor called), plus [ExpressiveCornerRounding] parameters,
-  /// and creates the actual [ExpressiveRoundedPolygon] shape, rounding around the
-  /// vertices (or not) as specified. The result is a list of [ExpressiveShapeCubic] curves
-  /// which represent the geometry of the final shape.
+  /// This function takes the vertices (either supplied or calculated, depending
+  /// on the constructor called), plus [ExpressiveCornerRounding] parameters,
+  /// and creates the actual [ExpressiveRoundedPolygon] shape, rounding around
+  /// the vertices (or not) as specified. The result is a list of
+  /// [ExpressiveShapeCubic] curves which represent the geometry of the final
+  /// shape.
   ///
   /// [vertices] is the list of vertices in this polygon specified as pairs of
   /// x/y coordinates in this `List<double>`. This should be an ordered list
-  /// (with the outline of the shape going from each vertex to the next in
-  /// order of this list), otherwise the results will be undefined.
+  /// (with the outline of the shape going from each vertex to the next in order
+  /// of this list), otherwise the results will be undefined.
   ///
-  /// [rounding] is the [ExpressiveCornerRounding] properties of all vertices. If some
-  /// vertices should have different rounding properties, then use
+  /// [rounding] is the [ExpressiveCornerRounding] properties of all vertices.
+  /// If some vertices should have different rounding properties, then use
   /// [perVertexRounding] instead. The default rounding value is
-  /// [ExpressiveCornerRounding.unrounded], meaning that the polygon will use the
-  /// vertices themselves in the final shape and not curves rounded around the
-  /// vertices.
+  /// [ExpressiveCornerRounding.unrounded], meaning that the polygon will use
+  /// the vertices themselves in the final shape and not curves rounded around
+  /// the vertices.
   ///
-  /// [perVertexRounding] is the [ExpressiveCornerRounding] properties of all vertices.
-  /// If this parameter is not null, then it must have the same size as
-  /// [vertices]. If this parameter is null, then the polygon will use the
+  /// [perVertexRounding] is the [ExpressiveCornerRounding] properties of all
+  /// vertices. If this parameter is not null, then it must have the same size
+  /// as [vertices]. If this parameter is null, then the polygon will use the
   /// [rounding] parameter for every vertex instead. The default value is null.
   ///
   /// [centerX] is the X coordinate of the center of the polygon, around which
@@ -273,20 +274,19 @@ class ExpressiveRoundedPolygon {
     );
   }
 
-  /// Takes a list of [ExpressiveFeature] objects that define the polygon's shape and
-  /// curves. By specifying the features directly, the summarization of [ExpressiveShapeCubic]
-  /// objects to curves can be precisely controlled. This affects [ExpressivePolygonMorph]'s
-  /// default mapping, as curves with the same type (convex or concave) are
-  /// mapped with each other. For example, if you have a convex curve in your
-  /// start polygon, [ExpressivePolygonMorph] will map it to another convex curve in the end
-  /// polygon.
+  /// Takes a list of [ExpressiveFeature] objects that define the polygon's
+  /// shape and curves. By specifying the features directly, the summarization
+  /// of [ExpressiveShapeCubic] objects to curves can be precisely controlled.
+  /// This affects [ExpressivePolygonMorph]'s default mapping, as curves with
+  /// the same type (convex or concave) are mapped with each other. For example,
+  /// if you have a convex curve in your start polygon, [ExpressivePolygonMorph]
+  /// will map it to another convex curve in the end polygon.
   ///
-  /// The [centerX] and [centerY] parameters are optional. If not supplied,
-  /// they will be estimated by calculating the average of all cubic anchor
-  /// points.
+  /// The [centerX] and [centerY] parameters are optional. If not supplied, they
+  /// will be estimated by calculating the average of all cubic anchor points.
   ///
-  /// [features] are the [ExpressiveFeature]s that describe the characteristics of each
-  /// outline segment of the polygon.
+  /// [features] are the [ExpressiveFeature]s that describe the characteristics
+  /// of each outline segment of the polygon.
   ///
   /// [centerX] is the X coordinate of the center of the polygon, around which
   /// all vertices will be placed. If none provided, the center will be
@@ -376,34 +376,34 @@ class ExpressiveRoundedPolygon {
   /// center. Optional rounding parameters can be used to create a rounded
   /// rectangle instead.
   ///
-  /// As with all [ExpressiveRoundedPolygon] objects, if this shape is created with
-  /// default dimensions and center, it is sized to fit within the 2x2
+  /// As with all [ExpressiveRoundedPolygon] objects, if this shape is created
+  /// with default dimensions and center, it is sized to fit within the 2x2
   /// bounding box around a center of (0, 0) and will need to be scaled and
-  /// moved using [ExpressiveRoundedPolygon.transformed] to fit the intended area in a UI.
+  /// moved using [ExpressiveRoundedPolygon.transformed] to fit the intended
+  /// area in a UI.
   ///
   /// [width] is the width of the rectangle, default value is 2.
   ///
   /// [height] is the height of the rectangle, default value is 2.
   ///
-  /// [rounding] is the [ExpressiveCornerRounding] properties of every vertex. If some
-  /// vertices should have different rounding properties, then use
+  /// [rounding] is the [ExpressiveCornerRounding] properties of every vertex.
+  /// If some vertices should have different rounding properties, then use
   /// [perVertexRounding] instead. The default rounding value is
-  /// [ExpressiveCornerRounding.unrounded], meaning that the polygon will use the
-  /// vertices themselves in the final shape and not curves rounded around the
-  /// vertices.
+  /// [ExpressiveCornerRounding.unrounded], meaning that the polygon will use
+  /// the vertices themselves in the final shape and not curves rounded around
+  /// the vertices.
   ///
-  /// [perVertexRounding] is the [ExpressiveCornerRounding] properties of every vertex.
-  /// If this parameter is not null, then it must be of size 4 for the four
-  /// corners of the shape. If this parameter is null, then the polygon will
-  /// use the [rounding] parameter for every vertex instead. The default value
-  /// is null.
+  /// [perVertexRounding] is the [ExpressiveCornerRounding] properties of every
+  /// vertex. If this parameter is not null, then it must be of size 4 for the
+  /// four corners of the shape. If this parameter is null, then the polygon
+  /// will use the [rounding] parameter for every vertex instead. The default
+  /// value is null.
   ///
   /// [centerX] is the X coordinate of the center of the rectangle, around which
   /// all vertices will be placed equidistantly. The default center is at (0,0).
   ///
-  /// [centerY] is the Y coordinate of the center of the rectangle, around
-  /// which all vertices will be placed equidistantly. The default center is
-  /// at (0,0).
+  /// [centerY] is the Y coordinate of the center of the rectangle, around which
+  /// all vertices will be placed equidistantly. The default center is at (0,0).
   factory ExpressiveRoundedPolygon.rectangle({
     double width = 2,
     double height = 2,
@@ -426,11 +426,11 @@ class ExpressiveRoundedPolygon {
     );
   }
 
-  /// Creates a star polygon, which is like a regular polygon except every
-  /// other vertex is on either an inner or outer radius. The two radii
-  /// specified in the constructor must both both nonzero. If the radii are
-  /// equal, the result will be a regular (not star) polygon with twice the
-  /// number of vertices specified in [numVerticesPerRadius].
+  /// Creates a star polygon, which is like a regular polygon except every other
+  /// vertex is on either an inner or outer radius. The two radii specified in
+  /// the constructor must both both nonzero. If the radii are equal, the result
+  /// will be a regular (not star) polygon with twice the number of vertices
+  /// specified in [numVerticesPerRadius].
   ///
   /// [numVerticesPerRadius] is the number of vertices along each of the two
   /// radii.
@@ -439,26 +439,26 @@ class ExpressiveRoundedPolygon {
   /// Default value is 1.
   ///
   /// [innerRadius] is the inner radius for this star shape, must be greater
-  /// than 0 and less than or equal to [radius]. Note that equal radii would
-  /// be the same as creating a [ExpressiveRoundedPolygon] directly, but with
-  /// 2 * [numVerticesPerRadius] vertices. Default value is 0.5.
+  /// than 0 and less than or equal to [radius]. Note that equal radii would be
+  /// the same as creating a [ExpressiveRoundedPolygon] directly, but with 2 *
+  /// [numVerticesPerRadius] vertices. Default value is 0.5.
   ///
-  /// [rounding] is the [ExpressiveCornerRounding] properties of every vertex. If some
-  /// vertices should have different rounding properties, then use
+  /// [rounding] is the [ExpressiveCornerRounding] properties of every vertex.
+  /// If some vertices should have different rounding properties, then use
   /// [perVertexRounding] instead. The default rounding value is
-  /// [ExpressiveCornerRounding.unrounded], meaning that the polygon will use the
-  /// vertices themselves in the final shape and not curves rounded around the
-  /// vertices.
+  /// [ExpressiveCornerRounding.unrounded], meaning that the polygon will use
+  /// the vertices themselves in the final shape and not curves rounded around
+  /// the vertices.
   ///
   /// [innerRounding] is the optional rounding parameters for the vertices on
   /// the [innerRadius]. If null (the default value), inner vertices will use
   /// the [rounding] or [perVertexRounding] parameters instead.
   ///
-  /// [perVertexRounding] is the the [ExpressiveCornerRounding] properties of every
-  /// vertex. If this parameter is not null, then it must have the same size as
-  /// 2 * [numVerticesPerRadius]. If this parameter is null, then the polygon
-  /// will use the [rounding] parameter for every vertex instead. The default
-  /// value is null.
+  /// [perVertexRounding] is the the [ExpressiveCornerRounding] properties of
+  /// every vertex. If this parameter is not null, then it must have the same
+  /// size as 2 * [numVerticesPerRadius]. If this parameter is null, then the
+  /// polygon will use the [rounding] parameter for every vertex instead. The
+  /// default value is null.
   ///
   /// [centerX] is the X coordinate of the center of the polygon, around which
   /// all vertices will be placed. The default center is at (0,0).
@@ -568,30 +568,30 @@ class ExpressiveRoundedPolygon {
     );
   }
 
-  /// A pillStar shape is like a [ExpressiveRoundedPolygon.pill] except it has inner and
-  /// outer radii along its pill-shaped outline, just like a
-  /// [ExpressiveRoundedPolygon.star] has inner and outer radii along its circular
-  /// outline. The parameters for a [ExpressiveRoundedPolygon.pillStar] are similar to
-  /// those of a [ExpressiveRoundedPolygon.star] except, like [ExpressiveRoundedPolygon.pill], it
-  /// has a [width] and [height] to determine the general shape of the
-  /// underlying pill. Also, there is a subtle complication with the way that
-  /// inner and outer vertices proceed along the circular ends of the
-  /// shape, depending on the magnitudes of the [rounding], [innerRounding],
-  /// and [innerRadiusRatio] parameters. For example, a shape with outer
-  /// vertices that lie along the curved end outline will necessarily have
-  /// inner vertices that are closer to each other, because of the curvature of
-  /// that part of the shape. Conversely, if the inner vertices are lined up
-  /// along the pill outline at the ends, then the outer vertices will be much
-  /// further apart from each other.
+  /// A pillStar shape is like a [ExpressiveRoundedPolygon.pill] except it has
+  /// inner and outer radii along its pill-shaped outline, just like a
+  /// [ExpressiveRoundedPolygon.star] has inner and outer radii along its
+  /// circular outline. The parameters for a [ExpressiveRoundedPolygon.pillStar]
+  /// are similar to those of a [ExpressiveRoundedPolygon.star] except, like
+  /// [ExpressiveRoundedPolygon.pill], it has a [width] and [height] to
+  /// determine the general shape of the underlying pill. Also, there is a
+  /// subtle complication with the way that inner and outer vertices proceed
+  /// along the circular ends of the shape, depending on the magnitudes of the
+  /// [rounding], [innerRounding], and [innerRadiusRatio] parameters. For
+  /// example, a shape with outer vertices that lie along the curved end outline
+  /// will necessarily have inner vertices that are closer to each other,
+  /// because of the curvature of that part of the shape. Conversely, if the
+  /// inner vertices are lined up along the pill outline at the ends, then the
+  /// outer vertices will be much further apart from each other.
   ///
   /// The default approach, reflected by the default value of [vertexSpacing],
   /// is to use the average of the outer and inner radii, such that each set of
-  /// vertices falls equally to the other side of the pill outline on the
-  /// curved ends. Depending on the values used for the various rounding
-  /// and radius parameters, you may want to change that value to suit the
-  /// look you want. A value of 0 for [vertexSpacing] is equivalent to aligning
-  /// the inner vertices along the circular curve, and a value of 1 is
-  /// equivalent to aligning the outer vertices along that curve.
+  /// vertices falls equally to the other side of the pill outline on the curved
+  /// ends. Depending on the values used for the various rounding and radius
+  /// parameters, you may want to change that value to suit the look you want. A
+  /// value of 0 for [vertexSpacing] is equivalent to aligning the inner
+  /// vertices along the circular curve, and a value of 1 is equivalent to
+  /// aligning the outer vertices along that curve.
   ///
   /// [width] is the width of the resulting shape.
   ///
@@ -602,21 +602,21 @@ class ExpressiveRoundedPolygon {
   ///
   /// [innerRadiusRatio] is the Inner radius ratio for this star shape, must be
   /// greater than 0 and less than or equal to 1. Note that a value of 1 would
-  /// be similar to creating a [ExpressiveRoundedPolygon.pill], but with more vertices.
-  /// The default value is 0.5.
+  /// be similar to creating a [ExpressiveRoundedPolygon.pill], but with more
+  /// vertices. The default value is 0.5.
   ///
-  /// [rounding] is the [ExpressiveCornerRounding] properties of every vertex. If some
-  /// vertices should have different rounding properties, then use
+  /// [rounding] is the [ExpressiveCornerRounding] properties of every vertex.
+  /// If some vertices should have different rounding properties, then use
   /// [perVertexRounding] instead. The default rounding value is
-  /// [ExpressiveCornerRounding.unrounded], meaning that the polygon will use the
-  /// vertices themselves in the final shape and not curves rounded around the
-  /// vertices.
+  /// [ExpressiveCornerRounding.unrounded], meaning that the polygon will use
+  /// the vertices themselves in the final shape and not curves rounded around
+  /// the vertices.
   ///
   /// [innerRounding] is the optional rounding parameters for the vertices on
   /// the [innerRadiusRatio]. If null (the default value), inner vertices will
   /// use the [rounding] or [perVertexRounding] parameters instead.
-  /// [perVertexRounding] is the [ExpressiveCornerRounding] properties of every vertex.
-  /// If this parameter is not null, then it must have the same size as
+  /// [perVertexRounding] is the [ExpressiveCornerRounding] properties of every
+  /// vertex. If this parameter is not null, then it must have the same size as
   /// 2 * [numVerticesPerRadius]. If this parameter is null, then the polygon
   /// will use the [rounding] parameter for every vertex instead. The default
   /// value is null.
@@ -629,12 +629,12 @@ class ExpressiveRoundedPolygon {
   /// straight edges. The default value is .5, which takes the average of these
   /// two extremes.
   ///
-  /// [startLocation] is a value from 0 to 1 which determines how far along
-  /// the perimeter of this shape to start the underlying curves of which it is
+  /// [startLocation] is a value from 0 to 1 which determines how far along the
+  /// perimeter of this shape to start the underlying curves of which it is
   /// comprised. This is not usually needed or noticed by the user. But if the
-  /// caller wants to manually and gradually stroke the path when drawing it,
-  /// it might matter where that path outline begins and ends. The default
-  /// value is 0.
+  /// caller wants to manually and gradually stroke the path when drawing it, it
+  /// might matter where that path outline begins and ends. The default value is
+  /// 0.
   ///
   /// [centerX] is the X coordinate of the center of the polygon, around which
   /// all vertices will be placed. The default center is at (0,0).
@@ -642,8 +642,8 @@ class ExpressiveRoundedPolygon {
   /// [centerY] is the Y coordinate of the center of the polygon, around which
   /// all vertices will be placed. The default center is at (0,0).
   ///
-  /// Throws [ArgumentError] if either [width] or [height] are <= 0 or
-  ///  if [innerRadiusRatio] is outside the range of (0, 1].
+  /// Throws [ArgumentError] if either [width] or [height] are <= 0 or if
+  /// [innerRadiusRatio] is outside the range of (0, 1].
   factory ExpressiveRoundedPolygon.pillStar({
     double width = 2,
     double height = 1,
@@ -804,12 +804,14 @@ class ExpressiveRoundedPolygon {
     }
   }
 
-  /// Transforms (scales/translates/etc.) this [ExpressiveRoundedPolygon] with the given
-  /// [ExpressivePointTransformer] and returns a new [ExpressiveRoundedPolygon]. This is a low
-  /// level API and there should be more platform idiomatic ways to transform
-  /// a [ExpressiveRoundedPolygon] provided by the platform specific wrapper.
+  /// Transforms (scales/translates/etc.) this [ExpressiveRoundedPolygon] with
+  /// the given [ExpressivePointTransformer] and returns a new
+  /// [ExpressiveRoundedPolygon]. This is a low level API and there should be
+  /// more platform idiomatic ways to transform a [ExpressiveRoundedPolygon]
+  /// provided by the platform specific wrapper.
   ///
-  /// [f] is the [ExpressivePointTransformer] used to transform this [ExpressiveRoundedPolygon].
+  /// [f] is the [ExpressivePointTransformer] used to transform this
+  /// [ExpressiveRoundedPolygon].
   ExpressiveRoundedPolygon transformed(ExpressivePointTransformer f) {
     final center = this.center.transformed(f);
     return ExpressiveRoundedPolygon._([
@@ -990,8 +992,8 @@ ExpressivePoint _calculateCenter(List<double> vertices) {
 /// parameter.
 ///
 /// If rounding is null, there is no rounding; the corner will simply be a
-/// single point at [p1]. This point will be represented by a [ExpressiveShapeCubic] of length
-/// 0 at that point.
+/// single point at [p1]. This point will be represented by a
+/// [ExpressiveShapeCubic] of length 0 at that point.
 ///
 /// If rounding is not null, the corner will be rounded either with a curve
 /// approximating a circular arc of the radius specified in [rounding], or with

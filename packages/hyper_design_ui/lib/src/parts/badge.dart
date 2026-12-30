@@ -7,10 +7,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A small count or a dot, alone or on the corner of [child].
-///
-/// On a button it stands on the icon, and the button's own words say the
-/// count:
+/// A number or a dot, alone or at the corner of [child].
 ///
 /// ```dart
 /// HyperIconButton(
@@ -32,22 +29,22 @@ class HyperBadge extends StatelessWidget {
     this.style,
   });
 
-  /// The count, in the reader's digits; null for a dot.
+  /// The number, as text; null shows a dot.
   final String? label;
 
-  /// What it stands on the corner of.
+  /// What it is at the corner of; null shows the badge alone.
   final Widget? child;
 
-  /// What it says about the count: a neutral one is red, for something that
-  /// waits; [HyperTone.accent] is for something new.
+  /// What it means; it decides the colour. A neutral one is red, for something
+  /// that waits; use [HyperTone.accent] for something new.
   final HyperTone tone;
 
-  /// What a screen reader hears in place of [label]. A dot says nothing
-  /// without it.
+  /// The name for a screen reader; null reads the [label]. A dot needs one to
+  /// be read.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.badgeStyle]: the feel, the
-  /// face and the words.
+  /// Its style, over [HyperThemeData.badgeStyle]: the background, the text and
+  /// the space inside.
   final HyperStyle? style;
 
   @override

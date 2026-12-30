@@ -15,33 +15,32 @@ import 'kit.dart';
 import 'opening.dart';
 import 'text_field.dart' show OneFieldLine;
 
-/// How a menu, a popover and a note at the foot of a page open. Not exported.
+/// How a menu, a popover and a toast open.
 const RawMotion oneOpeningMotion = OneMotion.pop;
 
-/// One choice of a [OneSelect].
+/// An option of a [OneSelect].
 ///
 /// {@category Inputs}
 @immutable
 class OneSelectItem<T> {
-  /// The choice [value], shown as [label].
+  /// An option for [value], called [label].
   const OneSelectItem({
     required this.value,
     required this.label,
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words.
+  /// Its label.
   final String label;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A field that opens a menu of choices and holds one: its name, what is chosen
-/// and a line under it.
+/// A field that opens a menu for choosing one option.
 ///
 /// ```dart
 /// OneSelect<Role>(
@@ -57,7 +56,7 @@ class OneSelectItem<T> {
 ///
 /// {@category Inputs}
 class OneSelect<T extends Object> extends StatelessWidget {
-  /// The choices [items], at [value].
+  /// A field with [items], of which that of [value] is chosen.
   const OneSelect({
     super.key,
     required this.items,
@@ -74,13 +73,13 @@ class OneSelect<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// The choices, in order.
+  /// The options in their order.
   final List<OneSelectItem<T>> items;
 
-  /// The one chosen; null for none yet.
+  /// The chosen value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
   /// The label above it.
@@ -92,7 +91,7 @@ class OneSelect<T extends Object> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -104,11 +103,12 @@ class OneSelect<T extends Object> extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// The field's look over [OneThemeData.selectStyle]: the feel, the
-  /// box, the words, the arrows, the corner, the padding and the cursor.
+  /// The style of the field, over [OneThemeData.selectStyle]: the background,
+  /// the outline, the text, the arrow, the corners, the space inside, the
+  /// smallest size and the mouse cursor.
   final OneStyle? style;
 
-  /// The menu's look over [OneThemeData.menuStyle].
+  /// The style of the menu, over [OneThemeData.menuStyle].
   final OneStyle? menuStyle;
 
   String _label(T option) {
@@ -197,10 +197,10 @@ class OneSelect<T extends Object> extends StatelessWidget {
   }
 }
 
-/// The piece a menu's rows stand on. Not exported.
+/// The panel of a menu.
 class OneMenuPanel extends StatelessWidget {
-  /// A piece that grows as [info] or [animation] says; it is simply there when
-  /// both are null.
+  /// A panel that opens with [info] or [animation]; without both it is always
+  /// open.
   const OneMenuPanel({
     super.key,
     this.info,
@@ -209,13 +209,13 @@ class OneMenuPanel extends StatelessWidget {
     required this.child,
   });
 
-  /// How open it is, and where it opened from.
+  /// How far it is open, and what opened it.
   final RawPopoverInfo? info;
 
-  /// How open a list at a line of text is.
+  /// How far it is open, for a list at a line of text.
   final Animation<double>? animation;
 
-  /// Its look over [OneThemeData.menuStyle].
+  /// Its style, over [OneThemeData.menuStyle].
   final OneStyle? style;
 
   /// The rows.
@@ -247,10 +247,7 @@ class OneMenuPanel extends StatelessWidget {
   }
 }
 
-/// A row of a menu and of every list that a field opens: in the accent with a
-/// tick when it is the one chosen. The one that a press or Enter would take is
-/// darker from side to side, and has the outline of focus in place of that once
-/// the arrow keys have moved to it. Not exported.
+/// A row of a menu, and of every list that a field opens.
 class OneMenuRow extends StatelessWidget {
   /// A row in [states].
   const OneMenuRow({
@@ -265,29 +262,29 @@ class OneMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
   /// Its states.
   final Set<WidgetState> states;
 
-  /// Whether it is the one chosen.
+  /// Whether it is the chosen one, which has a check mark.
   final bool chosen;
 
-  /// An icon before the words.
+  /// The icon before the label.
   final Widget? leading;
 
-  /// A key or an icon after them.
+  /// What is after the label, such as a shortcut.
   final Widget? trailing;
 
-  /// Whether it destroys something.
+  /// Whether it deletes something: its label is red.
   final bool isDestructiveAction;
 
-  /// Whether it stands free in a list on a page or a panel, not from side to side
-  /// of a menu: its corners are round.
+  /// Whether it is in a list on a page or a panel, where it has round corners,
+  /// and not in a menu.
   final bool isFree;
 
-  /// Its look over [OneThemeData.menuStyle].
+  /// Its style, over [OneThemeData.menuStyle].
   final OneStyle? style;
 
   @override
@@ -371,12 +368,12 @@ class OneMenuRow extends StatelessWidget {
   }
 }
 
-/// One row of a [OneMenu]: an action, or a line between actions.
+/// An entry of a menu: an action, a menu of its own, or a line between entries.
 ///
 /// {@category Actions}
 typedef OneMenuEntry = RawMenuEntry;
 
-/// A menu of actions that opens from what [builder] draws.
+/// A menu that a button opens.
 ///
 /// ```dart
 /// OneMenu(
@@ -399,7 +396,7 @@ typedef OneMenuEntry = RawMenuEntry;
 ///
 /// {@category Actions}
 class OneMenu extends StatelessWidget {
-  /// A menu of [entries].
+  /// A menu with [entries].
   const OneMenu({
     super.key,
     required this.entries,
@@ -409,21 +406,21 @@ class OneMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, in order.
+  /// The entries in their order.
   final List<OneMenuEntry> entries;
 
-  /// The edge of what opens it that it lines up with: its end, where a page's
-  /// menu button stands, or its start, under a row's words.
+  /// Whether it lines up with the start, the middle or the end of what opened
+  /// it.
   final RawPopoverAlign align;
 
-  /// Draws what opens it.
+  /// Builds the button. Open the menu with `anchor.toggle`.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.menuStyle]: the feel, the piece, the
-  /// words and the icons.
+  /// Its style, over [OneThemeData.menuStyle]: the panel, the text, the icons
+  /// and the space inside.
   final OneStyle? style;
 
   @override
@@ -495,9 +492,8 @@ class OneMenu extends StatelessWidget {
   }
 }
 
-/// The row of [entry] in a menu; one with a menu of its own ends in an arrow.
-/// With [icons] a row without an icon keeps its room, so that the words line
-/// up. Not exported.
+/// The row of [entry] in a menu. With [icons], a row without an icon leaves
+/// space for one, so that the labels line up.
 Widget oneMenuEntryRow(
   OneMenuEntry entry,
   Set<WidgetState> states, {
@@ -517,7 +513,7 @@ Widget oneMenuEntryRow(
   style: style,
 );
 
-/// The piece the rows of a menu stand on. Not exported.
+/// The rows of a menu.
 Widget oneMenuList(RawPopoverInfo info, List<Widget> rows, {OneStyle? style}) =>
     OneMenuPanel(
       info: info,
@@ -541,9 +537,9 @@ Widget oneMenuList(RawPopoverInfo info, List<Widget> rows, {OneStyle? style}) =>
       ),
     );
 
-/// A line between two groups of a menu's rows. Not exported.
+/// The line between two groups of entries.
 class OneMenuLine extends StatelessWidget {
-  /// The line.
+  /// A line.
   const OneMenuLine({super.key});
 
   @override
@@ -553,10 +549,7 @@ class OneMenuLine extends StatelessWidget {
   );
 }
 
-/// The closed field of a select or a date: what is chosen, and [icon]. Its line
-/// says what a pointer and the keyboard do to it, as any field's does, and that it
-/// [isOpen]. While it [isCovered] by its list nothing of its words looks out at
-/// the list's corners. Not exported.
+/// The closed field of a select or a date, with what is chosen and [icon].
 Widget oneChoiceField(
   BuildContext context,
   List<OneStyle?> layers,

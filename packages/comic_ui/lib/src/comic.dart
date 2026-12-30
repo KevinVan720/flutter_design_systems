@@ -8,7 +8,7 @@ export 'comic/nav.dart';
 export 'comic/app.dart';
 export 'comic/app_host.dart';
 export 'comic/host.dart';
-export 'comic/controls.dart';
+export 'comic/controls.dart' hide comicFaceEnd;
 export 'comic/frames.dart'
     hide
         ComicCompactScope,

@@ -15,8 +15,7 @@ import 'outline.dart';
 void _draw(Canvas canvas, ui.Vertices points) =>
     canvas.drawVertices(points, BlendMode.dst, Paint());
 
-/// Fills [box] with [rows] from its top to its foot: at which share of its height
-/// each colour lies.
+/// Fills [box] with [rows]: each colour at its share of the height.
 void onePaintRows(Canvas canvas, Rect box, List<(double, Color)> rows) =>
     _drawKept(canvas, box, Object.hashAll(rows), (size) {
       return _grid(Offset.zero & size, 2, [for (final (at, _) in rows) at], (
@@ -27,7 +26,7 @@ void onePaintRows(Canvas canvas, Rect box, List<(double, Color)> rows) =>
       });
     });
 
-/// Fills [box] with [colorAt], which is asked at the corners of a fine net.
+/// Fills [box] with the colours that [colorAt] gives for the points of a fine grid.
 void onePaintNet(
   Canvas canvas,
   Rect box, {
@@ -97,11 +96,10 @@ Uint16List _net(int columns, int rows, {bool ring = false}) {
   return all;
 }
 
-/// One shadow: how dark, how far down, how soft.
+/// A shadow: how dark it is, how far down it is, and how soft.
 typedef OneShade = ({double dark, double down, double soft});
 
-/// Draws [shades] round [outline] and nothing within it: some pieces let the page
-/// through.
+/// Draws [shades] around [outline], and nothing inside it.
 void onePaintShades(Canvas canvas, OneOutline outline, List<OneShade> shades) {
   final box = outline.rect;
   if (box.isEmpty) return;

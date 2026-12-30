@@ -17,8 +17,8 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `required List<ExpressiveNavItem> destinations`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? header`: What stands above the destinations, 40dp over the first (Compose's `HeaderSpaceMinimum`): the shell's floating action button.
-- `bool expanded = false`: Whether the rail stands expanded: labels beside the icons, 220 to 360dp wide (Compose's `WideNavigationRailValue.Expanded`).
+- `Widget? header`: Something above the destinations, usually an `ExpressiveFloatingActionButton`.
+- `bool expanded = false`: Whether the labels are beside the icons and not below them.
 
 Used with it: [`ExpressiveNavItem`](page.md).
 

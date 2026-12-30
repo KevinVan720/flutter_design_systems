@@ -1,11 +1,4 @@
-/// Keycap's charts: figures to read, so each sits sunk in a well (the
-/// sunk-is-read rule), its marks printed in the case's colours, the scale
-/// printed faint behind them. A point picked by pointer or arrow keys gets a
-/// small readout laid over the well as a flat panel.
-///
-/// [KeycapLineChart], [KeycapAreaChart], [KeycapBarChart] over
-/// [KeycapChartSeries]; [KeycapDonutChart] over labelled shares;
-/// [KeycapSparkline] for a figure's trend in a row.
+/// Keycap's line, area, bar and donut charts, and its sparkline.
 library;
 
 import 'dart:math' as math;
@@ -22,19 +15,19 @@ import 'parts/backlight.dart';
 import 'parts/series_caps.dart';
 import 'theme.dart';
 
-/// One series of a chart: its [label] and a value per label of the chart.
+/// A series of a chart: a name and its values.
 @immutable
 class KeycapChartSeries {
-  /// A series reading [label].
+  /// A series called [label] with [values].
   const KeycapChartSeries(this.label, this.values, {this.color});
 
-  /// Its name, for the legend and a screen reader.
+  /// Its name.
   final String label;
 
-  /// Its values, one per label of the chart.
+  /// The values, one for each label of the chart.
   final List<double> values;
 
-  /// Its colour; the case's next series colour when null.
+  /// The colour; null uses the theme's, by the place in the list.
   final Color? color;
 
   @override
@@ -48,21 +41,18 @@ class KeycapChartSeries {
   int get hashCode => Object.hash(label, Object.hashAll(values), color);
 }
 
-/// The walls of a key standing in [rect]: a key's at the size of its
-/// shorter side, no taller than a control's.
+/// How much shows of the sides of a bar as large as [rect].
 KeycapWalls _wallsFor(KeycapThemeData theme, Rect rect) =>
     keycapWalls(theme, math.min(36, rect.shortestSide));
 
-/// How a chart writes its figures when the app gives no text for them: in
-/// the reader's digits (Arabic's Arabic-Indic, German's decimal comma), a
-/// scale's ticks at its decimals.
+/// How the charts write a value: with the digits of the user's language.
 const _figures = RawChartValueFormat();
 
-/// [v] as [_figures] writes it.
+/// [v] as a text.
 String _plain(BuildContext context, double v) =>
     _figures.format(v, RawWidgetsLocalizations.of(context));
 
-/// The size [s] takes in [style] at the reader's text size.
+/// The size of [s] in [style] and in the user's text size.
 Size _measure(BuildContext context, String s, TextStyle style) {
   final tp = TextPainter(
     text: TextSpan(text: s, style: style),
@@ -75,17 +65,15 @@ Size _measure(BuildContext context, String s, TextStyle style) {
   return size;
 }
 
-/// The scale's small figures.
+/// The style of the numbers on the scale.
 TextStyle _scaleStyle(KeycapThemeData theme) => theme.textTheme.figure.copyWith(
   fontSize: 12,
   height: 16 / 12,
   color: theme.colors.textMuted,
 );
 
-/// The well a chart sits in. While the keys are on the chart, light spills
-/// from under the well's foot (Keycap's backlight), deepest along the front,
-/// and the key read out is latched and lit from under: no line round the
-/// well or the key.
+/// The recessed area round a chart, with a light below it while the chart has
+/// the keyboard focus.
 class _Well extends StatefulWidget {
   const _Well({
     required this.height,
@@ -98,7 +86,7 @@ class _Well extends StatefulWidget {
   final Widget child;
   final KeycapStyle? style;
 
-  /// The chart's focus: the light under the well shows while it does.
+  /// The focus node of the chart.
   final FocusNode? focusNode;
 
   @override
@@ -176,12 +164,11 @@ class _WellState extends State<_Well> {
   }
 }
 
-/// Keyboard focus on a chart: Keycap's backlight under the well's foot, in
-/// the colourway's focus colour.
+/// The colour of the light for the keyboard focus.
 Color _focusLight(KeycapColors c) =>
     keycapFocusLight(c).withValues(alpha: 0.75);
 
-/// The well's outline as [KeycapWell] draws it with [style].
+/// The outline of a [KeycapWell] with [style].
 OutlinedBorder _wellOutline(
   KeycapThemeData theme,
   KeycapStyle? style,
@@ -203,7 +190,7 @@ OutlinedBorder _wellOutline(
       RoundedRectangleBorder(borderRadius: radii);
 }
 
-/// What a well says while its chart loads or has nothing to show.
+/// What a chart shows while it loads or when it is empty.
 class _Idle extends StatelessWidget {
   const _Idle({required this.loading, required this.empty});
 
@@ -227,7 +214,7 @@ class _Idle extends StatelessWidget {
   }
 }
 
-/// A square of each series' colour and its name.
+/// The names of the series below a chart, each with a square in its colour.
 class _Legend extends StatelessWidget {
   const _Legend({required this.entries});
 
@@ -540,8 +527,7 @@ class _SeriesChartState extends State<_SeriesChart> {
   }
 }
 
-/// [child] at the plot's top, on the far side from point [at], so the
-/// point and its neighbours stay in view.
+/// [child] at the top of [chart], on the side away from the picked point [at].
 Widget _farFrom(RawChartDetails chart, int at, Widget child) {
   final plot = chart.plotArea;
   final left = chart.x.map(at.toDouble()) > plot.center.dx;
@@ -553,8 +539,8 @@ Widget _farFrom(RawChartDetails chart, int at, Widget child) {
   );
 }
 
-/// The picked point's label and each series' value, on a flat panel laid
-/// over the well.
+/// Shows the picked values above the chart. A screen reader gets them from the
+/// chart itself.
 class _Readout extends StatelessWidget {
   const _Readout({required this.title, required this.lines});
 
@@ -610,9 +596,7 @@ class _Readout extends StatelessWidget {
   }
 }
 
-/// Where each bar's key stands, series by series in each slot (from the
-/// right when the page reads so), as wide as a key at most; a zero is an
-/// empty slot at the foot.
+/// Where the bars of each series are. A value of 0 has an empty place.
 List<({int series, int index, Rect rect, bool zero})> _barRects(
   RawChartDetails chart,
   int count,
@@ -893,16 +877,15 @@ class _SeriesPainter extends CustomPainter {
   bool shouldRepaint(_SeriesPainter old) => true;
 }
 
-/// A line chart: each series a line printed across the well, the scale
-/// faint behind it, a legend under the well when there is more than one.
-/// Arrow keys walk the points; the picked point's values show on a small
-/// panel.
+/// A line chart. The pointer, a finger or the arrow keys pick a point and show
+/// the values there. If there are several series, their names are below the
+/// chart.
 ///
 /// ```dart
 /// KeycapLineChart(semanticLabel: 'Words written by week', labels: const ['W1', 'W2', 'W3'], series: const [KeycapChartSeries('Words', [1200, 1800, 1500])])
 /// ```
 class KeycapLineChart extends StatelessWidget {
-  /// A line chart of [series] over [labels].
+  /// A line chart of [series].
   const KeycapLineChart({
     super.key,
     required this.labels,
@@ -917,42 +900,41 @@ class KeycapLineChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The labels along the foot, one per value.
+  /// The labels of the horizontal axis, one for each value.
   final List<String> labels;
 
-  /// The series.
+  /// The series, drawn on the same scale.
   final List<KeycapChartSeries> series;
 
-  /// What it shows, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its height, the labels included.
+  /// The height, with the labels.
   final double height;
 
-  /// How a value reads, with its unit ("4 h", "€12"); plain figures in the
-  /// reader's digits when null.
+  /// Writes a value with its unit; null writes the number in the user's
+  /// language.
   final String Function(double value)? valueText;
 
-  /// Whether its values are on their way (a spinner in the well).
+  /// Whether the values are still loading. A spinner then shows.
   final bool loading;
 
-  /// What the well says with nothing to show; Keycap's "No results" when
-  /// null.
+  /// Shown if there are no values; null says "No results" in the user's
+  /// language.
   final Widget? empty;
 
-  /// Overrides, over [KeycapThemeData.chartStyle]: fill (the well's background)
-  /// and padding.
+  /// The style; it overrides [KeycapThemeData.chartStyle]. It is for the
+  /// recessed area round the chart.
   ///
-  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of the table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -988,14 +970,14 @@ class KeycapLineChart extends StatelessWidget {
   }
 }
 
-/// An area chart: a [KeycapLineChart] with each series' area shaded
-/// under its line, for a total over time.
+/// An area chart: a line chart with the area below each line filled. The y
+/// scale starts at zero.
 ///
 /// ```dart
 /// KeycapAreaChart(semanticLabel: 'Notes by month', labels: const ['Jan', 'Feb', 'Mar'], series: const [KeycapChartSeries('Notes', [12, 19, 24])])
 /// ```
 class KeycapAreaChart extends StatelessWidget {
-  /// An area chart of [series] over [labels].
+  /// An area chart of [series].
   const KeycapAreaChart({
     super.key,
     required this.labels,
@@ -1010,40 +992,41 @@ class KeycapAreaChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The labels along the foot, one per value.
+  /// The labels of the horizontal axis, one for each value.
   final List<String> labels;
 
-  /// The series.
+  /// The series, drawn on the same scale.
   final List<KeycapChartSeries> series;
 
-  /// What it shows, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its height, the labels included.
+  /// The height, with the labels.
   final double height;
 
-  /// How a value reads, with its unit ("4 h", "€12"); plain figures in the
-  /// reader's digits when null.
+  /// Writes a value with its unit; null writes the number in the user's
+  /// language.
   final String Function(double value)? valueText;
 
-  /// Whether its values are on their way.
+  /// Whether the values are still loading. A spinner then shows.
   final bool loading;
 
-  /// What the well says with nothing to show.
+  /// Shown if there are no values; null says "No results" in the user's
+  /// language.
   final Widget? empty;
 
-  /// Overrides, over [KeycapThemeData.chartStyle].
+  /// The style; it overrides [KeycapThemeData.chartStyle]. It is for the
+  /// recessed area round the chart.
   ///
-  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of the table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1078,15 +1061,14 @@ class KeycapAreaChart extends StatelessWidget {
   }
 }
 
-/// A bar chart: a bar per label for each series, printed flat in the
-/// well (they are read, not pressed); the picked label's bars stay full
-/// colour, the rest fade.
+/// A bar chart, with the bars of all series side by side in each category. The
+/// pointer, a finger or the arrow keys pick a category and show its values.
 ///
 /// ```dart
 /// KeycapBarChart(semanticLabel: 'Notes by folder', labels: const ['Work', 'Home', 'Ideas'], series: const [KeycapChartSeries('Notes', [14, 9, 21])])
 /// ```
 class KeycapBarChart extends StatelessWidget {
-  /// A bar chart of [series] over [labels].
+  /// A bar chart of [series].
   const KeycapBarChart({
     super.key,
     required this.labels,
@@ -1101,40 +1083,41 @@ class KeycapBarChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The labels along the foot, one per bar group.
+  /// The labels of the horizontal axis, one for each value.
   final List<String> labels;
 
-  /// The series.
+  /// The series, drawn on the same scale.
   final List<KeycapChartSeries> series;
 
-  /// What it shows, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its height, the labels included.
+  /// The height, with the labels.
   final double height;
 
-  /// How a value reads, with its unit ("4 h", "€12"); plain figures in the
-  /// reader's digits when null.
+  /// Writes a value with its unit; null writes the number in the user's
+  /// language.
   final String Function(double value)? valueText;
 
-  /// Whether its values are on their way.
+  /// Whether the values are still loading. A spinner then shows.
   final bool loading;
 
-  /// What the well says with nothing to show.
+  /// Shown if there are no values; null says "No results" in the user's
+  /// language.
   final Widget? empty;
 
-  /// Overrides, over [KeycapThemeData.chartStyle].
+  /// The style; it overrides [KeycapThemeData.chartStyle]. It is for the
+  /// recessed area round the chart.
   ///
-  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of the table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1169,15 +1152,14 @@ class KeycapBarChart extends StatelessWidget {
   }
 }
 
-/// A donut chart: each share an arc printed on a ring sunk in the well,
-/// the total (or the picked share) in its middle, the shares listed beside
-/// it.
+/// A pie chart as a ring, with the total or the picked slice in the middle and
+/// the share of each slice beside it.
 ///
 /// ```dart
 /// KeycapDonutChart(semanticLabel: 'Notes by folder', slices: const [('Work', 14), ('Home', 9), ('Ideas', 21)])
 /// ```
 class KeycapDonutChart extends StatefulWidget {
-  /// A donut of [slices].
+  /// A pie chart of [slices].
   const KeycapDonutChart({
     super.key,
     required this.slices,
@@ -1192,40 +1174,41 @@ class KeycapDonutChart extends StatefulWidget {
     this.labelHeader,
   });
 
-  /// The shares: a label and a value each.
+  /// The name and the value of each slice.
   final List<(String label, double value)> slices;
 
-  /// What it shows, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The well's side.
+  /// The width and height.
   final double size;
 
-  /// The text under the total in its middle ("Notes", "Total").
+  /// A text below the number in the middle, such as "Total".
   final String? centerLabel;
 
-  /// How a value reads, with its unit ("4 h", "€12"); plain figures in the
-  /// reader's digits when null.
+  /// Writes a value with its unit; null writes the number in the user's
+  /// language.
   final String Function(double value)? valueText;
 
-  /// Whether its values are on their way.
+  /// Whether the values are still loading. A spinner then shows.
   final bool loading;
 
-  /// What the well says with nothing to show.
+  /// Shown if there are no values; null says "No results" in the user's
+  /// language.
   final Widget? empty;
 
-  /// Overrides, over [KeycapThemeData.chartStyle].
+  /// The style; it overrides [KeycapThemeData.chartStyle]. It is for the
+  /// recessed area round the chart.
   ///
-  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of the table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1467,8 +1450,7 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
   }
 }
 
-/// The words in a ring's hole: drawn smaller, whole, where the text size or
-/// a small chart would carry them onto the ring.
+/// The text in the hole of a pie chart, smaller when it wouldn't fit.
 class _InHole extends StatelessWidget {
   const _InHole({required this.radius, required this.child});
 
@@ -1492,10 +1474,7 @@ class _InHole extends StatelessWidget {
   }
 }
 
-/// A chart and, on request, its values as a table under it: a screen
-/// reader's "Show data table" opens it, and with [toggle] a disclosure under
-/// the chart opens and closes it for anyone. Once open, the disclosure stays
-/// to close it.
+/// A chart that can show its values as a table below it.
 class _WithTable extends StatefulWidget {
   const _WithTable({
     required this.chart,
@@ -1545,9 +1524,7 @@ class _WithTableState extends State<_WithTable> {
   );
 }
 
-/// A cell of a chart's table, as [KeycapTable] sets one: the headings in the
-/// legend's small capitals, the rows on hairlines, figures at the end in
-/// tabular widths.
+/// A cell of a chart's table.
 Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   final theme = KeycapTheme.of(context);
   final c = theme.colors;
@@ -1663,15 +1640,14 @@ class _DonutPainter extends CustomPainter {
   bool shouldRepaint(_DonutPainter old) => true;
 }
 
-/// A sparkline: a small line printed in muted colour, its last value an
-/// accent dot; for a figure's trend in a row. Not a well of its own: it
-/// sits beside the figure it explains.
+/// A small line without labels, to show a trend beside a text or a number. A
+/// dot marks the last value.
 ///
 /// ```dart
 /// const KeycapSparkline(values: [3, 5, 4, 7, 6, 9], semanticLabel: 'Notes this week, rising')
 /// ```
 class KeycapSparkline extends StatelessWidget {
-  /// A line of [values].
+  /// A sparkline of [values].
   const KeycapSparkline({
     super.key,
     required this.values,
@@ -1681,21 +1657,21 @@ class KeycapSparkline extends StatelessWidget {
     this.style,
   });
 
-  /// The values, oldest first.
+  /// The values, the oldest first.
   final List<double> values;
 
-  /// What it shows and which way it goes, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its width.
+  /// The width.
   final double width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// Overrides, over [KeycapThemeData.chartStyle]: foreground (the line).
-  ///
-  /// Uses only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// The style; it overrides [KeycapThemeData.chartStyle]. `foregroundColor` is
+  /// for the line. Uses only `foregroundColor`, `minimumSize`, `maximumSize`
+  /// and `fixedSize`.
   final KeycapStyle? style;
 
   @override

@@ -8,20 +8,19 @@ import '../../theme.dart';
 import '../../parts/styled.dart';
 import '../button/button.dart';
 
-/// A panel of the look's glass that a control opens beside itself
-/// (`showPopover`, shadcn's Popover): [builder] paints the control and
-/// calls the [MenuController]'s `open`, `close` or `toggle`; [content] is
-/// what the panel holds (a short form, a filter, details). The panel takes
-/// the side with space ([placement], below by default), grows in on a
-/// spring, holds Tab inside it, and closes on Escape or a tap outside,
-/// focus going back to the control. ui_core's [RawPopover] is
-/// the behaviour; this paints it.
+/// A panel that opens beside a control, for a short form, a filter or details.
+/// [builder] builds the control, which calls `open` or `close` of the
+/// [MenuController].
+///
+/// The panel is on the side of [placement], or on the other where there is more
+/// space. Tab stays inside it. Escape or a press outside closes it, and the
+/// focus goes back to the control.
 ///
 /// ```dart
 /// FrostedPopover(semanticLabel: 'Filter', builder: (context, controller, _) => FrostedButton.glass(onPressed: () => controller.isOpen ? controller.close() : controller.open(), child: Text('Filter')), content: Column(mainAxisSize: MainAxisSize.min, children: [FrostedSwitchRow(label: Text('Only unread'), value: unread, onChanged: setUnread)]))
 /// ```
 class FrostedPopover extends StatelessWidget {
-  /// A popover opened by [builder]'s control, holding [content].
+  /// A panel with [content] for the control of [builder].
   const FrostedPopover({
     required this.builder,
     required this.content,
@@ -36,7 +35,7 @@ class FrostedPopover extends StatelessWidget {
     super.key,
   });
 
-  /// Paints the control that opens the popover.
+  /// Builds the control.
   final Widget Function(
     BuildContext context,
     MenuController controller,
@@ -44,29 +43,29 @@ class FrostedPopover extends StatelessWidget {
   )
   builder;
 
-  /// Handed to [builder] as it is, so it is not rebuilt with the control.
+  /// A widget for [builder] that isn't built again with the control.
   final Widget? child;
 
-  /// What the panel holds.
+  /// What is in the panel.
   final Widget content;
 
-  /// The panel's width.
+  /// The width of the panel.
   final double width;
 
-  /// Which side of the control the panel prefers, and how far off.
+  /// The side of the control and the distance from it.
   final RawPopoverPlacement placement;
 
-  /// What a screen reader calls the panel.
+  /// The name of the panel for a screen reader.
   final String? semanticLabel;
 
-  /// Opens and closes it from outside; null makes its own.
+  /// Opens and closes the panel from outside; null uses its own.
   final MenuController? controller;
 
-  /// Called as the panel opens (true) and closes (false).
+  /// Called with whether the panel is open.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// This part's style, over the theme's `components.popover`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.popover], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -135,19 +134,18 @@ class FrostedPopover extends StatelessWidget {
   }
 }
 
-/// A card of details that stands beside [child] while a pointer rests on
-/// it (shadcn's HoverCard): a person's name, a link's page. It opens after
-/// the pointer has rested 0.7 s and closes 0.3 s after it leaves both the
-/// child and the card, so a pointer can travel onto the card; a keyboard
-/// reaches it the same way. On a phone a long press opens it, and a tap does
-/// when [child]'s press opens the [controller]. ui_core's
-/// [RawPopover] (`trigger: hover`) is the behaviour.
+/// A card with details that opens while the pointer is over [child], as on a
+/// name. It opens after 0.7 seconds and closes 0.3 seconds after the pointer
+/// has left both.
+///
+/// It also opens when the [child] has the keyboard focus. On a phone a long
+/// press opens it, or a press that opens the [controller].
 ///
 /// ```dart
 /// FrostedHoverCard(content: Text('Maya Chen · Design lead'), child: FrostedLink('@maya', link: '@maya', onPressed: openProfile))
 /// ```
 class FrostedHoverCard extends StatelessWidget {
-  /// A hover card over [child], holding [content].
+  /// A card with [content] for [child].
   const FrostedHoverCard({
     required this.child,
     required this.content,
@@ -160,27 +158,27 @@ class FrostedHoverCard extends StatelessWidget {
     super.key,
   });
 
-  /// What the pointer rests on.
+  /// What the pointer has to be over.
   final Widget child;
 
-  /// What the card holds.
+  /// What is in the card.
   final Widget content;
 
-  /// The card's width.
+  /// The width of the card.
   final double width;
 
-  /// Which side of [child] the card prefers, and how far off.
+  /// The side of the [child] and the distance from it.
   final RawPopoverPlacement placement;
 
-  /// What a screen reader calls the card.
+  /// The name of the card for a screen reader.
   final String? semanticLabel;
 
-  /// Opens and closes the card from outside: a tap on [child] opens it on a
-  /// phone, where no pointer rests; null keeps one of its own.
+  /// Opens and closes the card from outside, as by a press on a phone; null
+  /// uses its own.
   final MenuController? controller;
 
-  /// This part's style, over the theme's `components.hoverCard`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.hoverCard], for the surface round
+  /// it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -247,11 +245,11 @@ class FrostedHoverCard extends StatelessWidget {
 // Tour
 // ---------------------------------------------------------------------------
 
-/// One step of a [FrostedTour]: the part it points at and what its card says.
+/// A step of a [FrostedTour].
 @immutable
 class FrostedTourStep {
-  /// A step pointing at [target]; with none its card stands in the middle of
-  /// the screen (a welcome, a last word).
+  /// A step for a [target], or without one in the middle of the window, as for
+  /// a welcome.
   const FrostedTourStep({
     this.target,
     required this.title,
@@ -261,48 +259,42 @@ class FrostedTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the part the step points at; null: no part.
+  /// The key of the widget that the step explains; null for none.
   final GlobalKey? target;
 
-  /// What the step is about: its card's title, and the name a screen reader
-  /// hears with the step's place ("Search, Step 1 of 3").
+  /// The title, which a screen reader reads with the number of the step.
   final String title;
 
-  /// What the card says.
+  /// The text.
   final String body;
 
-  /// A picture over the title; null: none.
+  /// The picture above the title; null for none.
   final Widget? media;
 
-  /// The side of the target the card stands on; it flips to the other side
-  /// when that one lacks room.
+  /// The side of the target on which the card is, or the other where there is
+  /// more space.
   final RawPopoverSide side;
 
-  /// Whether the target takes pointers through the spotlight.
+  /// Whether the target can be pressed during the step.
   final bool targetInteractive;
 }
 
-/// A tour: walks a person through a screen a step at a time, each part it points at lit in a hole in the
-/// dialog's scrim, and the look's floating glass panel beside it with the
-/// step's place, its title and words, and Skip, Back and Next as the quiet,
-/// glass and ink acts.
+/// A tour of a page in steps: the page is dark except for the target of the
+/// step, with a card beside it that has the title, the text, and the buttons
+/// Skip, Back and Next.
 ///
-/// [step] is the step shown, null for none: the page holds it, as a tab
-/// bar's index. Next moves on and finishes on the last step ([onFinish]),
-/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
-/// calls [onStepChanged] with the step to show, null when it ends. The
-/// target is scrolled into view and followed through scrolls and resizes;
-/// the card stands beside it on [FrostedTourStep.side], flipping when that
-/// side lacks room, mirrored right to left. Focus moves into the card on
-/// Next, Tab stays inside it, and returns to where it was when the tour
-/// ends; each step is announced with its title and its place, and the
-/// screen behind is hidden from a screen reader.
+/// Your app keeps the [step] and changes it in [onStepChanged]; null is no
+/// tour.
+///
+/// The page scrolls to the target. The focus stays in the card and goes back at
+/// the end, and Escape ends the tour. A screen reader reads every step and not
+/// the page behind it.
 ///
 /// ```dart
 /// FrostedTour(steps: [FrostedTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
 /// ```
 class FrostedTour extends StatelessWidget {
-  /// A tour of [child] through [steps], at [step].
+  /// A tour of [child] with [steps].
   const FrostedTour({
     super.key,
     required this.steps,
@@ -313,22 +305,22 @@ class FrostedTour extends StatelessWidget {
     this.onSkip,
   });
 
-  /// The steps, in order.
+  /// The steps.
   final List<FrostedTourStep> steps;
 
-  /// The step shown; null: no tour.
+  /// The index of the current step; null for no tour.
   final int? step;
 
-  /// Called with the step to show next; null when the tour ends.
+  /// Called with the index of the next step, or null at the end.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done ends the tour on its last step.
+  /// Called when the last step is finished.
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour early.
+  /// Called when the tour is ended early by Skip or Escape.
   final VoidCallback? onSkip;
 
-  /// The screen the tour walks.
+  /// The page.
   final Widget child;
 
   @override

@@ -15,19 +15,19 @@ A toolbar gathers the tools that work on one thing in a single strip.
 `ExpressiveFloatingToolbar(…)`
 
 - `required List<Widget> children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `bool expanded = true`: Whether the toolbar is expanded: `leading` and `trailing` shown, or, with a FAB, the toolbar shown beside it.
-- `Axis axis = Axis.horizontal`: Horizontal (a row, usually at the bottom) or vertical (a column at the side).
-- `ExpressiveToolbarKind kind = ExpressiveToolbarKind.standard`: Standard or vibrant colours.
-- `List<Widget> leading = const <Widget>[]`: Actions before `children`, shown only while `expanded` (no FAB).
-- `List<Widget> trailing = const <Widget>[]`: Actions after `children`, shown only while `expanded` (no FAB).
-- `Widget? floatingActionButton`: The FAB beside the toolbar: an `ExpressiveToolbarFab`.
-- `ExpressiveToolbarFabPosition fabPosition = ExpressiveToolbarFabPosition.end`: Which end the FAB sits at.
-- `ExpressiveToolbarScrollBehavior? scrollBehavior`: Moves the toolbar off the screen while content scrolls; see `ExpressiveToolbarScrollBehavior`.
-- `ExpressiveElevationLevel? expandedElevation`: The shadow while expanded: level 0, or level 1 beside a FAB (`FloatingToolbarDefaults.ContainerExpandedElevation`WithFab``).
-- `ExpressiveElevationLevel? collapsedElevation`: The shadow while collapsed: level 0 (`ContainerCollapsedElevation`WithFab``).
+- `bool expanded = true`: Whether all of it is shown.
+- `Axis axis = Axis.horizontal`: Whether it goes across or down.
+- `ExpressiveToolbarKind kind = ExpressiveToolbarKind.standard`: The colours.
+- `List<Widget> leading = const <Widget>[]`: More buttons before `children`, only shown while `expanded`.
+- `List<Widget> trailing = const <Widget>[]`: More buttons after `children`, only shown while `expanded`.
+- `Widget? floatingActionButton`: The button beside it, an `ExpressiveToolbarFab`.
+- `ExpressiveToolbarFabPosition fabPosition = ExpressiveToolbarFabPosition.end`: At which end the button is.
+- `ExpressiveToolbarScrollBehavior? scrollBehavior`: Moves it off the screen while the page scrolls down.
+- `ExpressiveElevationLevel? expandedElevation`: The shadow while `expanded`.
+- `ExpressiveElevationLevel? collapsedElevation`: The shadow while not `expanded`.
 - `String? semanticLabel`: Names the toolbar for assistive technology.
-- `String? expandActionLabel`: The custom accessibility action that expands a collapsed toolbar (Compose's `Strings.FloatingToolbarExpand`).
-- `String? collapseActionLabel`: The custom accessibility action that collapses it.
+- `String? expandActionLabel`: The name of the action that opens it, for a screen reader.
+- `String? collapseActionLabel`: The name of the action that closes it, for a screen reader.
 
 ## Its pieces
 
@@ -35,23 +35,23 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `ExpressiveIconToggleButton(icon, …)`
 
-- `Widget icon`: The glyph: one of `ExpressiveSymbols`; drawn filled when `value`.
-- `required bool value`: Whether the button is on.
-- `required ValueChanged<bool>? onChanged`: Told the new value on a tap; null disables the button.
-- `ExpressiveIconButtonSize size = ExpressiveIconButtonSize.small`: The size: XS–XL.
-- `ExpressiveIconButtonWidth width = ExpressiveIconButtonWidth.uniform`: Narrow, uniform or wide.
-- `ExpressiveIconButtonShape shape = ExpressiveIconButtonShape.round`: Round or square corners at rest; each checks to the size's selected shape for it.
-- `bool vibrant = true`: Standard and outlined only: the tokens' colours (Compose's `iconToggleButtonVibrantColors`, which its toggles' `shapes` overloads default to) or, false, the ambient icon colour.
-- `String? semanticLabel`: What a screen reader says.
-- `String? tooltip`: A tooltip message: what a screen reader calls the button when it has no `semanticLabel` (a `semanticLabel` names it alone, the tooltip not said after it).
+- `Widget icon`: The icon, such as an `Icon` with one of `ExpressiveSymbols`.
+- `required bool value`: Whether it is on.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `ExpressiveIconButtonSize size = ExpressiveIconButtonSize.small`: The size.
+- `ExpressiveIconButtonWidth width = ExpressiveIconButtonWidth.uniform`: How wide it is for its height.
+- `ExpressiveIconButtonShape shape = ExpressiveIconButtonShape.round`: The corners while off.
+- `bool vibrant = true`: Whether the icon has the theme's colour for icons, and not the colour around it.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? tooltip`: The text of its tooltip.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`ExpressiveIconToggleButton.filled(…)`: A filled icon toggle button (`FilledIconToggleButton`).
+`ExpressiveIconToggleButton.filled(…)`: A toggle button in the main colour while on.
 
-`ExpressiveIconToggleButton.filledTonal(…)`: A tonal icon toggle button (`FilledTonalIconToggleButton`).
+`ExpressiveIconToggleButton.filledTonal(…)`: A toggle button in the secondary colour while on.
 
-`ExpressiveIconToggleButton.outlined(…)`: An outlined icon toggle button (`OutlinedIconToggleButton`).
+`ExpressiveIconToggleButton.outlined(…)`: A toggle button with a border.
 
 `ExpressiveToolbarFabPosition`: `start`, `end`
 
@@ -59,7 +59,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `ExpressiveToolbarScrollBehavior(…)`
 
-- `AxisDirection exitDirection = AxisDirection.down`: Which edge a floating toolbar leaves by (Compose's `FloatingToolbarExitDirection`); a docked toolbar always leaves by the bottom.
+- `AxisDirection exitDirection = AxisDirection.down`: The direction in which a floating toolbar goes.
 
 Used with it: [`ExpressiveTextButton`](buttons.md).
 

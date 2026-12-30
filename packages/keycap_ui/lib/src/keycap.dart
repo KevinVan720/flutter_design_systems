@@ -1,4 +1,4 @@
-/// Keycap: an app's controls as keycaps on a mechanical keyboard.
+/// Keycap, a design system with buttons like the keys of a mechanical keyboard.
 library;
 
 // ui_core's types a page gives the parts, so that it needs no other import.
@@ -30,7 +30,7 @@ export 'keycap/animated_rows.dart';
 export 'keycap/app.dart';
 export 'keycap/arriving_text.dart';
 export 'keycap/board.dart';
-export 'keycap/button.dart';
+export 'keycap/button.dart' hide keycapHasFace;
 export 'keycap/cap.dart'
     hide
         keycapCaps,

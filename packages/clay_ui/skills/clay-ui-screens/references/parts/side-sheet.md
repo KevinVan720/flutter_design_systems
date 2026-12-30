@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showClaySideSheet<T>(…)` gives `Future<T?>`: Shows a Clay side sheet: a tall slab of clay floating in from the window's `edge` (its end by default), its `title` and a close ball at its top, `builder`'s content under them and `footerBuilder`'s keys at its foot.
+`showClaySideSheet<T>(…)` gives `Future<T?>`: Shows a sheet at the side of the window, the `edge`, with a `title`, a close button, the content from `builder` and buttons from `footerBuilder`.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

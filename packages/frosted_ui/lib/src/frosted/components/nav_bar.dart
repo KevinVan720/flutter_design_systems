@@ -19,27 +19,22 @@ import '../parts/styled.dart';
 import '../theme.dart';
 import '../parts/words.dart';
 
-/// One destination of the tab bar and the sidebar, as generated apps
-/// declare a tab: its [icon], the [label] printed under it (and spoken) and
-/// the walkthrough [key] set on its hit target, positionally. While selected
-/// it wears its [selectedIcon] (null wears [icon] in the text colour). Its glyphs are
-/// widgets (an [Icon], an SVG, a painted mark), sized and coloured through
-/// [IconTheme]. As the app's main act (the text colour pill in the tab
-/// bar's middle), the sidebar's text colour button prints its [actionLabel]
-/// ([FrostedNavItem.action]).
+/// A page of the navigation, for the bar at the bottom and for the sidebar: an [icon], a [label], and perhaps a
+/// [selectedIcon]. An icon can be any widget; it gets its size and colour from the [IconTheme].
+///
+/// [FrostedNavItem.action] is the main button of the app instead of a page.
 ///
 /// ```dart
 /// FrostedNavItem(Icon(FrostedGlyphs.chartPie), Text('Spending'), key: ValueKey('open-spending'))
 /// ```
 @immutable
 class FrostedNavItem {
-  /// Creates a [FrostedNavItem].
+  /// A page with an [icon] and a [label].
   const FrostedNavItem(this.icon, this.label, {this.key, this.selectedIcon})
     : actionLabel = null;
 
-  /// The app's main act as a tab (the text colour pill on a phone), whose text colour
-  /// button in the sidebar says [actionLabel]: "Move money" where the pill is
-  /// "Move".
+  /// The main button of the app: a dark button with [label] in the bar at the bottom, as "Move", and with [actionLabel]
+  /// in the sidebar, as "Move money".
   ///
   /// ```dart
   /// FrostedNavItem.action(Icon(FrostedGlyphs.arrowRightLeft), Text('Move'), actionLabel: Text('Move money'))
@@ -51,48 +46,34 @@ class FrostedNavItem {
     this.key,
   }) : selectedIcon = null;
 
-  /// The destination's glyph.
+  /// Its icon.
   final Widget icon;
 
-  /// The destination's name.
+  /// Its name.
   final Widget label;
 
-  /// The glyph while it is the current destination; null keeps [icon].
+  /// The icon while it is selected; null keeps [icon].
   final Widget? selectedIcon;
 
-  /// A key for its tab.
+  /// The key of its tab.
   final Key? key;
 
-  /// The text the sidebar's text colour button prints when this tab is the app's
-  /// main act: "Move money" where the pill is called "Move". Null prints
-  /// [label].
+  /// The label of the main button in the sidebar; null uses [label].
   final Widget? actionLabel;
 }
 
-/// The phone tab bar: a frosted slab of glass 64 tall with its corners at 22, a
-/// rim of light along its top, its hairline edge and a soft shadow under it,
-/// standing on the page's gutter (16 in from the screen's sides) over a fade
-/// into the canvas (12 under it, or the system's inset where that is more). The
-/// chosen tab's plate stands 4 inside the slab on every side, its corners
-/// concentric with the slab's. The tabs share its width evenly, each its glyph
-/// 4 over its word in the faint text colour, the selected one in the text colour with its word
-/// semibold. The middle of five tabs, or the shell's [action], is the text colour pill:
-/// the app's main act printing its glyph and its word on the text colour, ringed while
-/// its page is shown. An [accessory] stands 8 over the slab. On the media
-/// background ([solid]) the band is the solid background and nothing blurs. From a
-/// tablet's width ([FrostedBreakpoints.medium]) the slab hugs its tabs
-/// ([FrostedChromeMetrics.tabBarTabMedium] each) in the middle of the foot
-/// rather than spanning the window, as wide as an [accessory] needs at least.
+/// The bar at the bottom of a phone, on glass, with three to five [items]. The selected tab has a lighter background.
 ///
-/// For an app that builds a frame of its own: mount the one bar at the foot
-/// of every root, outside the pages. `FrostedAppShell` draws its own tab
-/// bar.
+/// With five tabs the middle one is a dark button, for the main action of the app. An [accessory] is above the bar.
+/// From [FrostedBreakpoints.medium] on the bar is only as wide as its tabs.
+///
+/// [FrostedAppShell] has its own bar. Use this one for a layout of your own, once, outside the pages.
 ///
 /// ```dart
 /// FrostedNavigationBar(items: tabs, selectedIndex: 0, onDestinationSelected: select)
 /// ```
 class FrostedNavigationBar extends StatelessWidget {
-  /// Creates a [FrostedNavigationBar].
+  /// A bar with [items].
   const FrostedNavigationBar({
     required this.items,
     this.selectedIndex = 0,
@@ -106,54 +87,48 @@ class FrostedNavigationBar extends StatelessWidget {
          'A navigation bar\'s selected index is not negative.',
        );
 
-  /// The destinations, three to five.
+  /// The pages: three to five.
   final List<FrostedNavItem> items;
 
-  /// The selected destination's index.
+  /// The index of the selected page.
   final int selectedIndex;
 
   /// Called with the index of the pressed tab.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// What rides over the slab (a now-playing strip).
+  /// What is above the bar, such as a player.
   final Widget? accessory;
 
-  /// Paint the solid background and blur nothing (the media background).
+  /// Whether the background is a plain colour without blur, as over a video.
   final bool solid;
 
-  /// This bar's own style, over `FrostedThemeData.components.navigationBar`:
-  /// the slab's fill, edge colour or a whole side, shape and padding.
+  /// Its style, over [FrostedComponentThemes.navigationBar].
   ///
   /// ```dart
   /// FrostedNavigationBar(
   ///   items: tabs,
   ///   style: const FrostedStyle(
-  ///     fill: WidgetStatePropertyAll(Color(0xF2FFFFFF)),
+  ///     backgroundColor: WidgetStatePropertyAll(Color(0xF2FFFFFF)),
   ///   ),
   /// )
   /// ```
   ///
-  /// Doesn't use `foreground` and `iconColor`.
+  /// Doesn't use `foregroundColor` and `iconColor`.
   final FrostedStyle? style;
 
-  /// Where the text colour pill stands among [count] tabs: the middle one of five
-  /// (Frosted's Move) when the shell has no act of its own; none otherwise.
+  /// The index of the tab that is the dark button: the middle one of five when the app has no [action], or else null.
   static int? actTab(int count, {required bool action}) =>
       !action && count == 5 ? 2 : null;
 
-  /// Where the shell's act stands as the pill among [count] tabs: in the
-  /// slab's middle, before the tab at the returned index.
+  /// The index of the tab before which the main button of the app is, among [count] tabs.
   static int actIndex(int count) => count ~/ 2;
 
-  /// The bar's height over a bottom [inset]: the slab and the space under
-  /// it.
+  /// The height of the bar with the space below it, for a safe area of [inset].
   static double heightIn(double inset) =>
       FrostedChromeMetrics.slabHeight +
       math.max(FrostedChromeMetrics.tabBarBottom, inset);
 
-  /// The fade the bar stands on, 104 up from the screen's foot
-  /// ([FrostedChromeMetrics.tabBarFade]) across the window: nothing at its
-  /// top, most of the canvas at 48%, the canvas from 80%.
+  /// The page's colour that fades in behind the bar, over [FrostedChromeMetrics.tabBarFade] from the bottom.
   static LinearGradient fade(FrostedThemeData t) => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
@@ -324,10 +299,8 @@ class FrostedNavigationBar extends StatelessWidget {
   }
 }
 
-/// The tabs' row with the selection under them: a brighter pill of glass
-/// that slides from the tab left to the tab chosen (at once under Reduce
-/// Motion). The act's cell ([act]) never takes the pill: the text colour pill is
-/// its own.
+/// The tabs, with the background of the selected one, which moves to another at a press, or changes at once under
+/// Reduce Motion. The main button ([act]) has none.
 class _SlidingSelection extends StatelessWidget {
   const _SlidingSelection({
     required this.selected,
@@ -339,20 +312,19 @@ class _SlidingSelection extends StatelessWidget {
     required this.children,
   });
 
-  /// On the media background: the pill is painted, blurring nothing, as the
-  /// band under it is.
+  /// Whether the background is a plain colour without blur.
   final bool solid;
 
-  /// The plate's corner: the slab's, less the plate's inset.
+  /// The corner radius of the background: that of the bar, less the space round it.
   final double radius;
 
-  /// The plate's outline when a style cuts the slab to one.
+  /// The shape of the background when a style gives the bar one.
   final OutlinedBorder? shape;
 
   final int selected;
   final int? act;
 
-  /// Each cell's tab, null for the shell's act.
+  /// The index of the tab for each child; null for the main button.
   final List<int?> tabs;
   final List<Widget> children;
 
@@ -385,7 +357,7 @@ class _SlidingSelection extends StatelessWidget {
   }
 }
 
-/// The slab's middle column: as wide as the pill, 6 of space either side.
+/// The place of the main button in the middle of the bar, with space on both sides.
 class _ActCell extends StatelessWidget {
   const _ActCell({required this.child});
 
@@ -413,7 +385,7 @@ class _Tab extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
 
-  /// The bar's style's words and glyph size, over the tab's own.
+  /// The text style and the icon size of the bar's style.
   final TextStyle? textStyle;
   final double? iconSize;
 
@@ -533,17 +505,16 @@ class _Tab extends StatelessWidget {
   }
 }
 
-/// The text colour pill in the tab bar's middle: the app's main act, 40 tall, its glyph
-/// 5 before its word on the text colour with a light along its top and its own lift;
-/// ringed in white and text colour while [selected]. Unlit ([lit] false) it is a pill of
-/// the brighter glass with its glyph and word in the text colour. Read as a button
-/// named [label]. The tab bar stands its middle tab or the shell's act as one.
+/// The dark button in the middle of the bar at the bottom, for the main action of the app. While its page is open it
+/// has a ring ([selected]). With [lit] false it is of light glass.
+///
+/// [FrostedNavigationBar] has it by itself.
 ///
 /// ```dart
 /// FrostedNavAction(icon: Icon(FrostedGlyphs.arrowRightLeft), label: Text('Move'), selected: true, onPressed: openMove)
 /// ```
 class FrostedNavAction extends StatelessWidget {
-  /// Creates a [FrostedNavAction].
+  /// A button with an [icon] and a [label].
   const FrostedNavAction({
     required this.icon,
     required this.label,
@@ -556,13 +527,13 @@ class FrostedNavAction extends StatelessWidget {
     super.key,
   });
 
-  /// The act's glyph.
+  /// Its icon.
   final Widget icon;
 
-  /// The word on the pill, and what a screen reader says.
+  /// Its label, also for a screen reader.
   final Widget label;
 
-  /// What a press does.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// {@macro frosted.focusNode}
@@ -571,15 +542,13 @@ class FrostedNavAction extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// Whether the pill's page is the one shown.
+  /// Whether its page is open.
   final bool selected;
 
-  /// The text colour pill, or the glass one of a quieter act.
+  /// Whether it is dark; false makes it of light glass.
   final bool lit;
 
-  /// This part's style, over the theme's `components.appBar`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
+  /// Its style, over [FrostedComponentThemes.appBar], for its surface, its size, its text and its icons.
   final FrostedStyle? style;
 
   @override

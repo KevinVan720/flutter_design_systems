@@ -26,56 +26,56 @@ import 'helpers/relief.dart';
 import 'merge.dart';
 import 'shapes.dart' show NeumorphicShapes;
 
-/// The levels of the material, named for what they are.
+/// How far a surface is raised or pressed in.
 enum NeumorphicSurfaceLevel {
-  /// Buttons, knobs, chips, tiles: raised a little.
+  /// Raised a little, such as a button, a knob or a chip.
   part,
 
-  /// A card: raised out of the wall.
+  /// Raised as a card.
   slab,
 
-  /// A hero object: raised furthest. Only on the wall.
+  /// Raised the most, for one important thing. Use it only directly on the page.
   casting,
 
-  /// A switch's slot, a slider's track, a latched control: pressed a little.
+  /// Pressed in a little, such as the track of a switch or a slider.
   groove,
 
-  /// A chart's or a list's bed, a bank of buttons, a tray: pressed in.
+  /// Pressed in, such as the area round a chart or a list.
   well,
 }
 
-/// What a surface really draws, once it knows what it stands on.
+/// What a surface draws, once it knows on which surface it is.
 enum NeumorphicDraw {
-  /// A shallow raised surface.
+  /// Raised a little.
   part,
 
-  /// A raised card surface.
+  /// Raised as a card.
   slab,
 
-  /// A deeply raised object surface.
+  /// Raised the most.
   casting,
 
-  /// Raised nothing: a surface with a catch-light. A part on a part.
+  /// Only a light edge, for a raised surface on another raised one.
   step,
 
-  /// A shallow pressed surface.
+  /// Pressed in a little.
   groove,
 
-  /// A deeply pressed surface.
+  /// Pressed in.
   well,
 
-  /// Pressed nothing: a well's floor with one engraved edge. A well in a well.
+  /// Only a line at the edge, for a recessed surface in another recessed one.
   floor,
 }
 
-/// Paints no cast shadow, catch-light or inset under it, leaving only surfaces and marks: what a tinted-out screen leaves.
-/// For checks: a state must still read here.
+/// Draws the widgets inside it without shadows and light. Use it in a test, to see that each state can still be
+/// recognised.
 ///
 /// ```dart
 /// NeumorphicFlatScope(child: NeumorphicButton(onPressed: () {}, child: Text('Save')))
 /// ```
 class NeumorphicFlatScope extends InheritedWidget {
-  /// Creates a [NeumorphicFlatScope].
+  /// A scope for [child].
   const NeumorphicFlatScope({
     super.key,
     this.flat = true,
@@ -83,20 +83,18 @@ class NeumorphicFlatScope extends InheritedWidget {
     required super.child,
   });
 
-  /// Whether the parts under it are flat. False gives them their relief back, so a part can keep its scope in the tree
-  /// while it turns flat and back without being rebuilt from scratch.
+  /// Whether the widgets inside it are flat. False gives them their relief back.
   final bool flat;
 
-  /// How much of their relief the parts under it keep, 1 to 0: a part on its way to flat and back eases its light and
-  /// shadow instead of losing them at once.
+  /// How much of their relief the widgets inside it keep, from 0 to 1, for a change that animates.
   final double relief;
 
-  /// Whether shadows and catch-lights are disabled by the nearest enclosing scope.
+  /// Whether widgets at [context] are flat.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NeumorphicFlatScope>()?.flat ??
       false;
 
-  /// The share of their relief parts keep under the nearest enclosing scope: 1 outside any.
+  /// How much of their relief widgets at [context] keep; 1 without a scope.
   static double reliefOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<NeumorphicFlatScope>()
@@ -127,10 +125,7 @@ Paint _facePaint(Color ground, Shader? face) {
   return paint;
 }
 
-/// [face] as the relief's form gives it: the part's own when [elevation] has no form; else the form in [base]'s tones,
-/// or in the background's for a plain surface (no [face] of its own). A surface that carries colours of its own and names no
-/// [base] (a switch's lit track, a slider's span, a star) keeps them: a form shades a colour only where the part names
-/// it.
+/// The gradient of a surface for the form of [elevation]; without a form it is [face].
 Shader? _formed(
   Rect box,
   NeumorphicColors c,
@@ -143,8 +138,7 @@ Shader? _formed(
   return neumorphicFormSurface(box, c, form, base);
 }
 
-/// A surface of [box] in [form], in [base]'s own tones (the background's when null): null where the surface is the background's one
-/// tone.
+/// The gradient of a surface in [form], from [base] or else the background colour; null for one flat colour.
 Shader? neumorphicFormSurface(
   Rect box,
   NeumorphicColors c,
@@ -182,7 +176,7 @@ Color _shade(Color base, double by) {
       .withValues(alpha: base.a);
 }
 
-/// [shape] grown by [spread] on each side of [box] (shrunk when negative), as a box shadow's spread grows its box.
+/// The [shape], larger by [spread] on each side.
 Path _spread(Path shape, Rect box, double spread) {
   if (spread == 0 || box.isEmpty) return shape;
   final sx = (box.width + 2 * spread) / box.width;
@@ -198,11 +192,10 @@ Path _spread(Path shape, Rect box, double spread) {
   );
 }
 
-/// A cast shadow's reach: an offset, drawn for the light at the top left and painted toward where the light stands
-/// ([NeumorphicLightPlacement.lit]), and a CSS blur.
+/// The offset and the blur of a shadow, for light from the top left.
 typedef NeumorphicThrow = (Offset, double);
 
-/// Raises [shape]: a dark shadow, a light shadow, the surface, a catch-light and a crease.
+/// Draws [shape] as a raised surface.
 void neumorphicPaintRaised(
   Canvas canvas,
   Path shape,
@@ -261,8 +254,7 @@ void neumorphicPaintRaised(
   if (!flat) _paintOutline(canvas, shape, c, elevation, base);
 }
 
-/// The fine line round a surface whose relief is turned low ([NeumorphicReliefDepth.outline]), in the quiet ink a flat
-/// control's outline has. A surface of a colour of its own ([own]) shows without it.
+/// Draws a thin line round a surface with little relief, unless it has a colour of its own, [own].
 void _paintOutline(
   Canvas canvas,
   Path shape,
@@ -312,7 +304,7 @@ Path _outside(Path shape, Rect box, Offset by, double pad) => Path()
   ..addRect(box.inflate(pad))
   ..addPath(shape, by);
 
-/// Paints the pressed surface and its two inset shadows. Each shadow fades across the surface beneath its content.
+/// Draws [shape] as a recessed surface.
 void neumorphicPaintPressed(
   Canvas canvas,
   Path shape,
@@ -394,8 +386,7 @@ void neumorphicPaintPressed(
   _paintOutline(canvas, shape, c, elevation, tone ?? base);
 }
 
-/// A coloured surface's own lighter and darker tones, for the light and shade inside it: the pigment's own when the surface
-/// is the pigment, else the colour moved toward white and black.
+/// A lighter and a darker tone of [surface], for the light and the shadow in it.
 (Color, Color) neumorphicTones(Color surface, NeumorphicColors c) {
   final opaque = surface.withValues(alpha: 1);
   if (opaque == c.pigment.withValues(alpha: 1)) {
@@ -417,7 +408,7 @@ void neumorphicPaintPressed(
   );
 }
 
-/// Whether [fill] is a colour of its own (a pigment surface), not the background or a tint of it.
+/// Whether [fill] is a colour of its own, and not the background or a tint of it.
 bool neumorphicIsColourSurface(Color? fill, NeumorphicColors c) {
   if (fill == null || fill.a < .5) return false;
   final g = c.background;
@@ -425,10 +416,8 @@ bool neumorphicIsColourSurface(Color? fill, NeumorphicColors c) {
   return d > .3 && HSLColor.fromColor(fill).saturation > .2;
 }
 
-/// The text and glyph on an action's surface of [fill], when the part's style names no foreground: the accent's colour on the
-/// accent (and with no fill, whose surface is the accent), the wall's colour on the wall, and on any other colour whichever
-/// of the two reads better on it. A translucent fill is read as laid over the wall. A foreground the style gives wins
-/// over it, as given.
+/// The colour of text and icons on [fill], unless a style sets one. On another colour than the accent and the
+/// background, it is the one that can be read better.
 Color neumorphicForegroundOn(Color? fill, NeumorphicColors c) {
   if (fill == null) return c.onPigment;
   final face = fill.a == 1 ? fill : Color.alphaBlend(fill, c.background);
@@ -437,9 +426,7 @@ Color neumorphicForegroundOn(Color? fill, NeumorphicColors c) {
   return RawPalette.mostReadable([c.onPigment, c.text], on: [face]);
 }
 
-/// One level on [shape], by name: each [NeumorphicDraw] is its own pair of shadows, the light one thrown up toward the
-/// light at the top start and the dark one down away from it; a raised level casts them round the shape, a pressed one
-/// inside it.
+/// Draws [shape] raised or pressed in, as [draw] says.
 void neumorphicPaintCast(
   Canvas canvas,
   Path shape,
@@ -547,13 +534,10 @@ void neumorphicPaintCast(
   }
 }
 
-/// Keyboard focus on a moulded part, said in the material: the part rises. Its two shadows go deeper and crisper, a
-/// wide pair (the part stands further off the wall) and a near pair close under its edge: the lit side brighter, the
-/// shaded side darker, in the wall's own light and shade, never the pigment and never a line. The near pair carries
-/// the focus clearly, its shade on a light background and its light in dark mode. Painted round [shape] and never over it, so
-/// the surface and its text stays as they are. Never a press: pressed in means on. [amount] eases it in and out; [reach]
-/// scales the wide pair to a small part (a cell in its bank, a slider's thumb), the near pair keeping its width.
-/// [NeumorphicReliefDepth.focusLift] of [elevation] scales the whole lift, its least throw too; 0 draws none.
+/// Draws the keyboard focus of a raised surface: it is raised further. [amount] is from 0 to 1, and [reach] makes the
+/// shadows smaller for a small surface.
+///
+/// [NeumorphicReliefDepth.focusLift] of [elevation] scales it; 0 draws nothing.
 void neumorphicPaintFocusLift(
   Canvas canvas,
   Path shape,
@@ -615,23 +599,16 @@ void neumorphicPaintFocusLift(
   ]);
 }
 
-/// How far toward the wall's light a socket's lip lifts at rest in dark mode (1 is the light as given): a box or a
-/// radio found by its edge reads in dark mode as in light mode.
+/// How much lighter the edge of a checkbox or a radio button is in dark mode, so that it can be seen.
 const double _darkSocketLip = 2.4;
 
-/// The lit lip of a well that deepens for focus, by [focus]. In light mode the light is already strong and the deeper shade
-/// carries the depth. In dark mode that shade is lost on the dark background, so the lip along the bottom and end lifts from
-/// the faint edge toward twice its reach: still a edge, never a glow. Null in light mode: the wall's own light.
+/// The light edge of a recessed surface with the focus, in dark mode; null in light mode.
 Color? _deeperLip(NeumorphicColors c, double focus) => c.dark && focus > 0
     ? Color.lerp(c.background, c.highlight, 1 + focus)
     : null;
 
-/// Keyboard focus on a hollow that has no deeper inset of its own (a switch's slot, a slider's groove): it stays a
-/// hollow and goes a little deeper, one more long, soft shade inside its edge, as a field's well deepens. No light pair
-/// and no line, and nothing outside the edge, so a focused hollow never reads as a slab. [amount] eases it in and out.
-///
-/// [alone]: the hollow is all that shows the focus, with no knob that rises in it. In dark mode, where a shade is lost, its
-/// far edge then takes the light, as a focused field's does.
+/// Draws the keyboard focus of a recessed surface, such as the track of a switch: it is pressed in further. With
+/// [alone] nothing else shows the focus, so in dark mode its edge is lighter too.
 void neumorphicPaintHollowFocus(
   Canvas canvas,
   Path shape,
@@ -702,7 +679,7 @@ void _paintPigmentDeeper(
   canvas.restore();
 }
 
-/// Eases a surface's focus, depth, tint and the keyboard's own share of the focus together.
+/// Animates the focus, the depth and the tint of a surface.
 class _FaceTween extends Tween<(double, double, double, double)> {
   _FaceTween({super.end});
 
@@ -736,12 +713,13 @@ class _CastPainter extends CustomPainter {
     this.elevation = const NeumorphicReliefDepth(),
     this.focus = 0,
     this.keyed = 0,
+    this.extendBelow = 0,
   });
   final NeumorphicDraw draw;
   final double radius;
   final bool round, flat, outlined, boundary;
 
-  /// How much of the pigment's tint lies on the surface: 0 off, 1 on.
+  /// How much of the accent's tint it has, from 0 to 1.
   final double live;
   final NeumorphicColors c;
   final double depression;
@@ -751,13 +729,17 @@ class _CastPainter extends CustomPainter {
   final BorderSide? side;
   final NeumorphicReliefDepth elevation;
 
-  /// How far a focused groove or well has deepened, 0 to 1; a pointer over or on it deepens it the same way.
+  /// How far the focus or a mouse presses it in further, from 0 to 1.
   final double focus;
 
-  /// How much of that the keyboard's focus asked for, 0 to 1.
+  /// How much of that is from the keyboard focus, from 0 to 1.
   final double keyed;
+
+  /// How far it draws on below its box.
+  final double extendBelow;
   @override
   void paint(Canvas canvas, Size size) {
+    size = Size(size.width, size.height + extendBelow);
     final box = Offset.zero & size;
     final shape =
         border?.neumorphicPath(box) ??
@@ -942,20 +924,19 @@ class _CastPainter extends CustomPainter {
       o.border != border ||
       o.fill != fill ||
       o.side != side ||
-      o.elevation != elevation;
+      o.elevation != elevation ||
+      o.extendBelow != extendBelow;
 }
 
-/// What [child]'s surfaces stand on, with no surface of its own drawn. A carousel's frame seats its slides as on a
-/// surface: a card in it casts as a part does, so its whole cast stays inside the frame, where a slab's cast (50 px) would
-/// be cut by the frame into a tray under the slide.
+/// Tells the widgets in [child] that they are on a surface like [on], without drawing one.
 class NeumorphicSeat extends StatelessWidget {
-  /// Seats [child]'s surfaces on [on].
+  /// Puts [child] on a surface like [on].
   const NeumorphicSeat({super.key, required this.on, required this.child});
 
-  /// What the surfaces inside stand on.
+  /// The surface that they are on.
   final NeumorphicDraw on;
 
-  /// The content seated.
+  /// The content.
   final Widget child;
 
   @override
@@ -969,14 +950,9 @@ class NeumorphicSeat extends StatelessWidget {
   }
 }
 
-/// The surface a part stands in, as it makes itself known to the parts inside it: what it draws ([drawn]: raised,
-/// sunken or flush, and how deep), its outline ([shape]), how far inside it its content starts ([padding]) and how wide
-/// its printed edge is ([rim]). Every Neumorphism surface is one for what it holds: a slab, a well, a button's face, a
-/// field's groove. [maybeOf] finds the nearest.
-///
-/// An app's own container publishes itself with one, so the look's parts inside it stand in it as they do in the
-/// look's own: a part on a published part is a step, a well in a published well its floor. What a part does with it is
-/// its own choice ([NeumorphicMerge]).
+/// Tells the widgets inside a surface whether it is raised or pressed in, its [shape], its [padding] and the width of
+/// its outline. Neumorphism's own surfaces have one. Put one round the content of a surface of your own, so that
+/// components inside it fit in. [maybeOf] finds the nearest one.
 ///
 /// ```dart
 /// Builder(
@@ -987,8 +963,7 @@ class NeumorphicSeat extends StatelessWidget {
 /// )
 /// ```
 class NeumorphicHolder extends InheritedWidget {
-  /// Publishes a surface that draws [drawn] to [child], with its outline [shape], its content [padding] inside it and
-  /// its printed edge's width [rim].
+  /// A surface that draws [drawn], with [child] inside.
   ///
   /// ```dart
   /// NeumorphicHolder(
@@ -1007,20 +982,19 @@ class NeumorphicHolder extends InheritedWidget {
     required super.child,
   }) : assert(rim >= 0);
 
-  /// What the surface draws, once it knows what it stands on: a part, a slab or a casting is raised (each deeper than
-  /// the last), a groove or a well is sunken (the well deeper), a step or a floor is flush with what holds it.
+  /// What the surface draws: raised, pressed in, or level with the surface round it.
   final NeumorphicDraw drawn;
 
-  /// The surface's outline, or null where it has none to line up with (a seat with no face of its own).
+  /// The outline of the surface; null if it has none.
   final OutlinedBorder? shape;
 
-  /// How far inside the surface's outline its content starts.
+  /// The space between the outline and the content.
   final EdgeInsets padding;
 
-  /// The width of the surface's printed edge: 0 where it has none.
+  /// The width of the outline's line; 0 if it has none.
   final double rim;
 
-  /// Whether the surface stands out of what holds it: a part, a slab or a casting.
+  /// Whether it is raised.
   bool get raised => switch (drawn) {
     NeumorphicDraw.part ||
     NeumorphicDraw.slab ||
@@ -1028,18 +1002,15 @@ class NeumorphicHolder extends InheritedWidget {
     _ => false,
   };
 
-  /// Whether the surface is pressed into what holds it: a groove or a well.
+  /// Whether it is pressed in.
   bool get sunken =>
       drawn == NeumorphicDraw.groove || drawn == NeumorphicDraw.well;
 
-  /// Whether the surface is flush with what holds it, neither raised nor sunken: a step (a part on a part) or a floor (a
-  /// well in a well).
+  /// Whether it is level with the surface round it.
   bool get flush =>
       drawn == NeumorphicDraw.step || drawn == NeumorphicDraw.floor;
 
-  /// The surface [context] stands in, or null on the wall.
-  ///
-  /// [context] depends on it, so it builds again when the surface changes.
+  /// The nearest surface round [context], or null on the page.
   static NeumorphicHolder? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NeumorphicHolder>();
 
@@ -1069,9 +1040,7 @@ class NeumorphicHolder extends InheritedWidget {
   }
 }
 
-/// The outline of the surface holding [context], how far inside it its content starts, and how wide its edge is: what
-/// a part needs to line its own outline up with its holder's, as a grouped list's rows do. Null outside a surface.
-/// Hidden from the barrel: [NeumorphicHolder.maybeOf] is the public reading.
+/// The outline, the padding and the width of the line of the nearest surface; null on the page. Not exported.
 ({OutlinedBorder border, EdgeInsets padding, double rim})? neumorphicHolder(
   BuildContext context,
 ) {
@@ -1082,9 +1051,7 @@ class NeumorphicHolder extends InheritedWidget {
       : (border: border, padding: holder!.padding, rim: holder.rim);
 }
 
-/// What a surface of [cast] in [context] stands on, as its choice ([merge], else the nearest [NeumorphicMergeScope],
-/// else the theme's [NeumorphicThemeData.merges]) has it: the holder's [NeumorphicHolder.drawn] where it merges, null
-/// (the wall) where it stands separate. Hidden from the barrel.
+/// The surface that one of [cast] at [context] merges with; null if it is drawn as on the page. Not exported.
 NeumorphicDraw? neumorphicStandingOn(
   BuildContext context,
   NeumorphicSurfaceLevel cast, {
@@ -1095,14 +1062,13 @@ NeumorphicDraw? neumorphicStandingOn(
     ? null
     : NeumorphicSurface.on(context);
 
-/// A surface of the material. Hidden from the barrel: pages use `NeumorphicSlab` and `NeumorphicWell`, and a part uses this.
-/// [round] is for an object: a dial's body, a knob, a push button. Anything holding text stays on [NeumorphicRadii].
+/// A surface, raised or pressed in. A [NeumorphicSlab] and a [NeumorphicWell] are simpler.
 ///
 /// ```dart
 /// NeumorphicSurface(cast: NeumorphicSurfaceLevel.part, padding: EdgeInsets.all(16), child: Text('Raised content'))
 /// ```
 class NeumorphicSurface extends StatelessWidget {
-  /// Creates a [NeumorphicSurface].
+  /// A surface round [child].
   const NeumorphicSurface({
     super.key,
     required this.cast,
@@ -1118,57 +1084,60 @@ class NeumorphicSurface extends StatelessWidget {
     this.shape,
     this.states = const {},
     this.merge,
+    this.extendBelow = 0,
     this.child,
   }) : assert((radius ?? 0) >= 0),
+       assert(extendBelow >= 0),
        assert(depression >= 0 && depression <= 1);
 
-  /// The intended relief level, resolved against the surrounding surface.
+  /// How far it is raised or pressed in. On another surface it can be less.
   final NeumorphicSurfaceLevel cast;
 
-  /// The fallback corner radius when no shape overrides it.
+  /// The corner radius, if there is no shape.
   final double? radius;
 
-  /// Whether the fallback surface is circular.
+  /// Whether it is a circle, if there is no shape.
   final bool round;
 
-  /// Space between the surface and its content, before any shape inset.
+  /// The space round [child].
   final EdgeInsetsGeometry padding;
 
-  /// A tint of the pigment: this surface is on.
+  /// Whether it has a tint of the accent colour, as something that is on.
   final bool live;
 
-  /// Adds a printed boundary when the theme's high-contrast setting is enabled.
+  /// Whether it has an outline in high contrast.
   final bool outlined;
 
-  /// A control a person finds by its edge (a checkbox, a radio, a field): with no line drawn round it, its groove sits
-  /// deeper, a tighter and darker inset, so the relief alone shows where it is.
+  /// Whether its edge has to be clear, as for a checkbox or a field. Its shadow is then stronger.
   final bool boundary;
 
-  /// A moulded part's progress into a groove, from zero to one.
+  /// How far a raised surface is pressed in, from 0 to 1.
   final double depression;
 
-  /// The widget override, read before [themeStyle].
+  /// The style, used before [themeStyle].
   final NeumorphicStyle? style;
 
-  /// The owning component's theme.
+  /// The style from the theme.
   final NeumorphicStyle? themeStyle;
 
-  /// The role's shape knob, after style overrides; null keeps the drawn shape.
+  /// The shape, if no style sets one.
   final OutlinedBorder? shape;
 
-  /// Additional states such as selection or an editing error.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// Whether the surface, standing in another ([NeumorphicHolder]), is moulded from it as the look draws it
-  /// ([NeumorphicMerge.merge]: a well in a well is its floor) or moulded on its own as on the wall
-  /// ([NeumorphicMerge.separate]: a second well); null leaves it to the nearest [NeumorphicMergeScope] and the theme's
-  /// [NeumorphicThemeData.merges].
+  /// How it is drawn on another surface: as one piece with it, or as on the page. Null uses the nearest
+  /// [NeumorphicMergeScope], then [NeumorphicThemeData.merges].
   final NeumorphicMerge? merge;
+
+  /// How far it is drawn on below its box. A panel at the bottom of the screen
+  /// runs off it, and shows no edge there. Defaults to 0.
+  final double extendBelow;
 
   /// The content placed inside this component.
   final Widget? child;
 
-  /// What [cast] draws standing on [on]; null is the wall. The whole of the nesting rule.
+  /// What [cast] draws on [on], or on the page if that is null.
   static NeumorphicDraw resolve(
     NeumorphicSurfaceLevel cast,
     NeumorphicDraw? on,
@@ -1214,7 +1183,7 @@ class NeumorphicSurface extends StatelessWidget {
     NeumorphicSurfaceLevel.part || NeumorphicSurfaceLevel.groove => s.control,
   };
 
-  /// What this context's next surface stands on: null on the wall.
+  /// The surface round [context]; null on the page.
   static NeumorphicDraw? on(BuildContext context) =>
       NeumorphicHolder.maybeOf(context)?.drawn;
 
@@ -1344,6 +1313,7 @@ class NeumorphicSurface extends StatelessWidget {
                 elevation: elevation,
                 focus: focus.clamp(0.0, 1.0),
                 keyed: keyed.clamp(0.0, 1.0),
+                extendBelow: extendBelow,
               ),
               child: child,
             );
@@ -1391,6 +1361,7 @@ class NeumorphicSurface extends StatelessWidget {
         DiagnosticsProperty<bool>('boundary', boundary, defaultValue: false),
       )
       ..add(DoubleProperty('depression', depression, defaultValue: 0))
+      ..add(DoubleProperty('extendBelow', extendBelow, defaultValue: 0))
       ..add(
         DiagnosticsProperty<NeumorphicStyle>(
           'style',
@@ -1419,14 +1390,14 @@ class NeumorphicSurface extends StatelessWidget {
   }
 }
 
-/// A slab raised out of the wall, holding whatever you give it. For a card with a head use `NeumorphicCard`. It takes no radius
-/// and no colour: its shape is the look's. A slab inside a slab comes out a small part, never a second big shadow.
+/// A raised surface for any content. For a card with a title, use a `NeumorphicCard`. On another surface it is raised
+/// only a little.
 ///
 /// ```dart
 /// NeumorphicSlab(child: NeumorphicKvRow(label: Text('A label'), value: Text('A value'), isFirst: true))
 /// ```
 class NeumorphicSlab extends StatelessWidget {
-  /// Creates a [NeumorphicSlab].
+  /// A raised surface round [child].
   const NeumorphicSlab({
     super.key,
     required this.child,
@@ -1435,22 +1406,20 @@ class NeumorphicSlab extends StatelessWidget {
     this.merge,
   });
 
-  /// The content placed inside this component.
+  /// The content.
   final Widget child;
 
-  /// Surface, outline, padding, minimum size and inherited content styling,
-  /// before the card component theme. Explicit child styles keep precedence.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle].
   final NeumorphicStyle? style;
 
-  /// The space inside the card: null is [inset], 20 on a phone and 24 on a desktop.
+  /// The space round [child]; null uses [inset].
   final EdgeInsetsGeometry? padding;
 
-  /// Whether the slab, standing in another surface, is moulded from it as the look draws it ([NeumorphicMerge.merge]: a
-  /// slab in a slab is a part, with no second big shadow) or moulded on its own ([NeumorphicMerge.separate]: a second
-  /// slab); null leaves it to the nearest [NeumorphicMergeScope] and the theme's [NeumorphicThemeData.merges].
+  /// How it is drawn on another surface: as one piece with it, or as on the page. Null uses the nearest
+  /// [NeumorphicMergeScope], then [NeumorphicThemeData.merges].
   final NeumorphicMerge? merge;
 
-  /// The default inset, for a child that bleeds to the edge by hand.
+  /// The default space round the content: 20, or 24 in a window of 1024 or wider.
   static EdgeInsets inset(NeumorphicThemeData t) =>
       EdgeInsets.all(t.desk ? 24 : 20);
   @override
@@ -1486,14 +1455,14 @@ class NeumorphicSlab extends StatelessWidget {
   }
 }
 
-/// A well pressed in: a chart's bed, a list of times, a stat. Words and marks stand in it, on the same text colours as anywhere. It
-/// takes no radius and no colour. A well inside a well comes out a plain minimum, never a second inset.
+/// A recessed surface, such as for a chart, a list or a number. Inside another recessed one it only has a line at its
+/// edge.
 ///
 /// ```dart
 /// NeumorphicWell(padding: const EdgeInsets.all(14), child: NeumorphicStepRow(time: Text('09:00'), title: Text('A step')))
 /// ```
 class NeumorphicWell extends StatelessWidget {
-  /// Creates a [NeumorphicWell].
+  /// A recessed surface round [child].
   const NeumorphicWell({
     super.key,
     required this.child,
@@ -1503,23 +1472,20 @@ class NeumorphicWell extends StatelessWidget {
     this.merge,
   });
 
-  /// The content placed inside this component.
+  /// The content.
   final Widget child;
 
-  /// Space between the surface and its content, before any shape inset.
+  /// The space round [child].
   final EdgeInsetsGeometry padding;
 
-  /// Surface, outline, padding, minimum size and inherited content styling.
-  /// Explicit child styles keep precedence.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle].
   final NeumorphicStyle? style;
 
-  /// A small well: a stat, a note, one line.
+  /// Whether it has smaller corners, for a small one, such as for a single number.
   final bool small;
 
-  /// Whether the well, standing in another surface, is moulded from it as the look draws it ([NeumorphicMerge.merge]: a
-  /// well in a well is its floor, one engraved edge; a well on a part a groove) or moulded on its own
-  /// ([NeumorphicMerge.separate]: a second, full inset); null leaves it to the nearest [NeumorphicMergeScope] and the
-  /// theme's [NeumorphicThemeData.merges].
+  /// How it is drawn on another surface: as one piece with it, or as on the page. Null uses the nearest
+  /// [NeumorphicMergeScope], then [NeumorphicThemeData.merges].
   final NeumorphicMerge? merge;
   @override
   Widget build(BuildContext context) => NeumorphicSurface(

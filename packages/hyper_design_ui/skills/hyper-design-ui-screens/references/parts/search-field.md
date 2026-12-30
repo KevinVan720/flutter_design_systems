@@ -23,7 +23,7 @@ A search field narrows a list to what matches the words typed into it.
 - `ValueChanged<String>? onSubmitted`: Called when the search key on the keyboard is pressed.
 - `bool enabled = true`: Whether the field can be used.
 - `bool autofocus = false`: Whether it takes the focus when it appears.
-- `bool showCancel = false`: Whether a button that ends the search stands beside it while it is used.
+- `bool showCancel = false`: Whether there is a button beside it that ends the search, while it is used.
 
 ## Find a title
 

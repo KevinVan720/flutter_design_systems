@@ -17,7 +17,7 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `required RawConfirmCallback? onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
 - `String? workingLabel`: The words while the action runs.
 - `String? doneLabel`: The words once it is done.
-- `Widget? icon`: The glyph on the knob; null: an arrow.
+- `Widget? icon`: The icon on the knob; null uses an arrow.
 - `bool isDestructiveAction = false`: Draws it in the colour of danger.
 - `RawConfirmErrorCallback? onError`: Hears what the action failed with.
 - `FocusNode? focusNode`
@@ -27,14 +27,14 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 
 `FrostedHoldToConfirm(…)`
 
-- `required String label`: The words on the pill: what holding does.
-- `required RawConfirmCallback? onConfirm`: Called once it is full; null turns it off.
-- `Duration duration = const Duration(milliseconds: 1100)`: How long it is held.
-- `String? workingLabel`: The words while `onConfirm`'s Future runs; null: "Working".
-- `String? doneLabel`: The words once it is done; null: "Done".
-- `Widget? icon`: The glyph before the words; null: none.
-- `bool isDestructiveAction = false`: Whether it deletes something: the pill takes the danger's colour.
-- `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
+- `required String label`: The label.
+- `required RawConfirmCallback? onConfirm`: Called when it is full; null disables it.
+- `Duration duration = const Duration(milliseconds: 1100)`: How long it has to be held.
+- `String? workingLabel`: The text while the Future runs; null uses "Working".
+- `String? doneLabel`: The text when it is done; null uses "Done".
+- `Widget? icon`: The icon before the label; null for none.
+- `bool isDestructiveAction = false`: Whether it deletes something, which makes it red.
+- `RawConfirmErrorCallback? onError`: Called when `onConfirm` fails; null reports the error to Flutter.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

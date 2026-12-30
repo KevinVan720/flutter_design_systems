@@ -4,18 +4,16 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The line under a field (its help, or what is wrong) as it comes, changes and goes: the space it takes eases open or
-/// shut as its text fades, so what stands below the field slides rather than jumps. [gap] stands over the text and
-/// comes and goes with them. A line of another key or type (help to error) crosses; the same line with new text
-/// changes in place. Under Reduce Motion it cuts.
+/// The help or error text below a field. When it appears, changes or goes, its space opens and closes slowly, so that
+/// what is below moves and doesn't jump. With Reduce Motion it changes at once.
 class NeumorphicHintSlot extends StatelessWidget {
-  /// The line [child] (null for none) under a gap of [gap].
+  /// The text [child] with [gap] above it.
   const NeumorphicHintSlot({super.key, required this.child, this.gap = 8});
 
-  /// The line, or null for none.
+  /// The text; null for none.
   final Widget? child;
 
-  /// The space over the line, which goes with it.
+  /// The space above the text.
   final double gap;
 
   @override
@@ -47,18 +45,16 @@ class NeumorphicHintSlot extends StatelessWidget {
   }
 }
 
-/// The place of a field's error mark at its end: while [shown] the mark ([child], with the space before it) fades in
-/// there, the entry giving it its width as it comes, and out as the field is put right; nothing stands there while it
-/// is right. Under Reduce Motion it cuts.
+/// The error mark at the end of a field, which fades in and out. With Reduce Motion it changes at once.
 class NeumorphicMarkSlot extends StatelessWidget {
-  /// [child] at a field's end while [shown].
+  /// The mark [child], visible when [shown].
   const NeumorphicMarkSlot({
     super.key,
     required this.shown,
     required this.child,
   });
 
-  /// Whether the field is wrong.
+  /// Whether the field has an error.
   final bool shown;
 
   /// The mark, with the space before it.
@@ -88,10 +84,9 @@ class NeumorphicMarkSlot extends StatelessWidget {
   }
 }
 
-/// A field's label in [style], naming itself in the pigment's colour while [focused] (its field has the focus), easing across
-/// as the focus comes and goes. Under Reduce Motion it cuts.
+/// The label of a field, in the accent colour while the field has the focus.
 class NeumorphicFieldLabel extends StatelessWidget {
-  /// [child] in [style], in the pigment's colour while [focused].
+  /// The label [child] in [style].
   const NeumorphicFieldLabel({
     super.key,
     required this.focused,
@@ -102,7 +97,7 @@ class NeumorphicFieldLabel extends StatelessWidget {
   /// Whether the field has the focus.
   final bool focused;
 
-  /// The label's style; its colour is the text colour at rest (else the one in scope).
+  /// The style of the label, with its colour without the focus.
   final TextStyle style;
 
   /// The label.

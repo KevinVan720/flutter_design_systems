@@ -9,6 +9,11 @@
 - The skill `clay-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar.
+
 ### Fixed
 
 - The arrows of a `ClayBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
@@ -29,9 +34,11 @@
 - A `ClayTagInput` stays as high as a `ClayTextField` under a pointer when it has a tag. It grew by 2 px.
 - A `ClayIconButton` or a `ClayButton` in a `ClayTextField` or a `ClayInputGroup` leaves the field's edge free, 4 px
   over and under it. It was 2 px from it, or on it.
+- The space after such a button in a `ClayTextField` is the same as above it, 4 px, for a finger and for a mouse, right
+  to left too. It was 16.
 - At 200 % text size a `ClayTagInput` grows as a `ClayTextField` does, 72 high under a finger. It stayed 48.
 - A `ClayDatePicker` and a `ClayDateRangePicker` show a `hint` given as a widget. They left it out.
-- An `IntrinsicHeight` round a row of `ClayStat`s with a `history` makes them equally high. It was an error in Flutter.
+- An `IntrinsicHeight` round a row of `ClayStat`s with a `history` makes them equally high. It threw an error.
 
 ## 5.9.1
 

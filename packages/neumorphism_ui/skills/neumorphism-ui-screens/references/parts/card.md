@@ -19,7 +19,7 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `Widget? trailing`: Optional content at the end of the card heading.
 - `double gap = 18`: Space between adjacent children, in logical pixels.
 - `List<Widget> children = const []`: The content widgets, in reading order.
-- `NeumorphicMerge? merge`: Whether the card, standing in another surface, is moulded from it as the look draws it (`NeumorphicMerge.merge`: a card on a card is a part, with no second big shadow) or moulded on its own (`NeumorphicMerge.separate`: a second slab); null leaves it to the nearest `NeumorphicMergeScope` and the theme's `NeumorphicThemeData.merges`.
+- `NeumorphicMerge? merge`: How it is drawn on another surface: as one piece with it, or as on the page.
 
 ## Its pieces
 

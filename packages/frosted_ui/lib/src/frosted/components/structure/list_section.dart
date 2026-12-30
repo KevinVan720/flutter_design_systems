@@ -10,19 +10,14 @@ import 'structure.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
-/// A section of rows of one kind on the glass: a tile in its list surface (space
-/// for rows at its top and foot) holding a [FrostedRowGroup] of the [rows],
-/// under a [FrostedCardHeader] saying the [title] when it has one (its
-/// [aside] or [trailing] at the head's end); or,
-/// when [tile] is false, a [FrostedSectionHeader] on the canvas over the rows'
-/// tile (the desktop, whose tiles carry their own heads, draws the first
-/// form either way). [timeline] and [hairlines] are the group's.
+/// A card with rows of one kind, below a header with a [title] and an [aside] or a [trailing] button. With [tile] false
+/// the header is on the page, above the card.
 ///
 /// ```dart
 /// FrostedListSection(title: Text('Members'), aside: Text('3 people'), rows: [row, row])
 /// ```
 class FrostedListSection extends StatelessWidget {
-  /// Creates a [FrostedListSection].
+  /// A card with [rows].
   const FrostedListSection({
     required this.rows,
     this.title,
@@ -36,36 +31,33 @@ class FrostedListSection extends StatelessWidget {
     super.key,
   });
 
-  /// What the section is of (Transactions); null for rows with no head.
+  /// The title; null for a card without a header.
   final Widget? title;
 
-  /// The rows, a day's head or a row each.
+  /// The rows.
   final List<Widget> rows;
 
-  /// Words at the head's end (32 in October).
+  /// The text at the end of the header, as "3 people".
   final Widget? aside;
 
-  /// An act at the head's end (See all).
+  /// The button at the end of the header, as "See all".
   final Widget? trailing;
 
-  /// Whether the head stands in the tile (true) or on the canvas above it.
+  /// Whether the header is in the card; false puts it above the card.
   final bool tile;
 
-  /// Whether the group runs a timeline's thread down its rows.
+  /// Whether a line connects the rows, as in a timeline.
   final bool timeline;
 
-  /// Whether the group rules hairlines between its rows.
+  /// Whether there are thin lines between the rows.
   final bool hairlines;
 
-  /// What a screen reader calls the section; null for no name of its own.
+  /// Its name for a screen reader; null for none.
   final String? label;
 
-  /// This part's style, over the theme's `components.listSection`: its
-  /// tile's fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), and its text and glyphs; a chosen row's plate
-  /// runs concentric inside the outline.
+  /// Its style, over [FrostedComponentThemes.listSection], for its card, its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override

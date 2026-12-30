@@ -17,7 +17,7 @@ A popover is a small panel beside the thing that opened it.
 - `required Widget Function(BuildContext, void Function(), bool) builder`: The key that opens it: given the toggle and whether it is open.
 - `required Widget Function(BuildContext, void Function()) content`: What it holds, given a way to close it.
 - `RawPopoverSide side = RawPopoverSide.below`: Which side of the key it floats on.
-- `bool alignEnd = false`: Whether its end lines up with the button's end (a button at a page's end) instead of its start with the start.
+- `bool alignEnd = false`: Whether the panel is at the end of the button instead of its start.
 - `double width = 280`: Its width.
 - `String? semanticLabel`: What a screen reader calls it.
 

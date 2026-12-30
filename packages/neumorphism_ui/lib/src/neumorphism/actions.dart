@@ -31,10 +31,10 @@ import 'helpers/slot.dart';
 import 'helpers/text_entry.dart';
 import 'helpers/inner_shade.dart' show NeumorphicOutline;
 
-/// One button of a [NeumorphicButtonGroup].
+/// One button in a [NeumorphicButtonGroup].
 @immutable
 class NeumorphicButtonGroupItem {
-  /// A button saying [label] that runs [onPressed]; null draws it out of use.
+  /// A button with [label] that calls [onPressed].
   const NeumorphicButtonGroupItem({
     required this.label,
     this.icon,
@@ -42,27 +42,27 @@ class NeumorphicButtonGroupItem {
     this.semanticLabel,
   });
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// A glyph before its text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What it runs; null: out of use.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a screen reader hears, when not [label].
+  /// The name for a screen reader, where the label isn't text.
   final String? semanticLabel;
 }
 
-/// Related actions joined in one raised bank, with engraved seams between them (previous, today, next): a toolbar.
-/// Each acts on its own and goes in when pressed; none stays in. Narrow, the bank wraps to a second row.
+/// Related buttons side by side in one frame, such as a toolbar. If there are too many for the width, they go on in a
+/// second row.
 ///
 /// ```dart
 /// NeumorphicButtonGroup(semanticLabel: 'Week', items: [NeumorphicButtonGroupItem(label: Text('Previous'), onPressed: back), NeumorphicButtonGroupItem(label: Text('Next'), onPressed: on)])
 /// ```
 class NeumorphicButtonGroup extends StatelessWidget {
-  /// A group named [semanticLabel] of [items].
+  /// A group of [items].
   const NeumorphicButtonGroup({
     super.key,
     required this.semanticLabel,
@@ -73,12 +73,12 @@ class NeumorphicButtonGroup extends StatelessWidget {
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The buttons, in reading order.
+  /// The buttons, in order.
   final List<NeumorphicButtonGroupItem> items;
 
-  /// Cell surfaces and text before the segmented-button theme.
+  /// The style; it overrides [NeumorphicThemeData.segmentedButtonStyle]. It is for the buttons.
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   @override
@@ -154,23 +154,23 @@ class NeumorphicButtonGroup extends StatelessWidget {
   }
 }
 
-/// A keyboard key, or keys pressed together, as small raised keycaps joined by a +: what a shortcut is. It shows a
-/// key; it does not press anything. A screen reader hears the keys joined by plus.
+/// The keys of a keyboard shortcut, such as ⌘ and K, to show in a menu or a help text. A screen reader reads them with
+/// "plus" between them.
 ///
 /// ```dart
 /// NeumorphicKbd(['Ctrl', 'K'])
 /// ```
 class NeumorphicKbd extends StatelessWidget {
-  /// The keycaps for [keys], in the order they are held.
+  /// The keys in [keys].
   const NeumorphicKbd(this.keys, {super.key, this.semanticLabel, this.style});
 
-  /// The keys' names or signs ('Ctrl', '⌘', 'K').
+  /// The keys, as text, such as "Ctrl" or "⌘".
   final List<String> keys;
 
-  /// What a screen reader hears; null: the keys joined by plus.
+  /// The name for a screen reader; null reads the keys.
   final String? semanticLabel;
 
-  /// The caps' surface and text before the chip theme.
+  /// The style; it overrides [NeumorphicThemeData.chipStyle].
   final NeumorphicStyle? style;
 
   @override
@@ -256,15 +256,14 @@ class NeumorphicKbd extends StatelessWidget {
   }
 }
 
-/// Toggles in one raised bank: each one pressed in while it is on, with the pigment's tint, several at once
-/// ([multiple]), or one with [multiple] false (and [allowEmpty] false keeps one in). One tab stop; the arrows move
-/// along it. Narrow, the bank wraps to a second row.
+/// Options in one frame, of which several can be on or, with [multiple] false, only one. If there are too many for the
+/// width, they go on in a second row.
 ///
 /// ```dart
 /// NeumorphicToggleGroup<String>(semanticLabel: 'Text', items: const [NeumorphicButtonSegment('b', label: Text('Bold')), NeumorphicButtonSegment('i', label: Text('Italic'))], selected: const {'b'}, onChanged: (next) {})
 /// ```
 class NeumorphicToggleGroup<T> extends StatelessWidget {
-  /// A group named [semanticLabel] of [items], [selected] on.
+  /// A group with [items], of which [selected] are on.
   const NeumorphicToggleGroup({
     super.key,
     required this.semanticLabel,
@@ -279,24 +278,24 @@ class NeumorphicToggleGroup<T> extends StatelessWidget {
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The toggles, in reading order.
+  /// The options, in order.
   final List<NeumorphicButtonSegment<T>> items;
 
   /// The values that are on.
   final Set<T> selected;
 
-  /// Reports the values on after a press; null draws the group out of use.
+  /// Called with the values that are now on; null disables all.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether any number may be on.
+  /// Whether several can be on.
   final bool multiple;
 
-  /// Whether a one-choice group may be left with none on.
+  /// Whether the last one that is on can be turned off, with [multiple] false.
   final bool allowEmpty;
 
-  /// Cell surfaces and text before the segmented-button theme.
+  /// The style; it overrides [NeumorphicThemeData.segmentedButtonStyle]. It is for the options.
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   @override
@@ -388,35 +387,34 @@ class NeumorphicToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// One action in a [NeumorphicSplitButton]'s menu.
+/// An action in the menu of a [NeumorphicSplitButton].
 @immutable
 class NeumorphicSplitAction {
-  /// An action saying [label] that [onPressed] runs, after the menu closes. With no [onPressed] it is out of use.
+  /// An action with [label] that calls [onPressed].
   const NeumorphicSplitAction({
     required this.label,
     required this.onPressed,
     this.icon,
   });
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// What it runs; null puts it out of use.
+  /// Called when it is picked, after the menu has closed; null disables it.
   final VoidCallback? onPressed;
 
-  /// A glyph before its text.
+  /// An icon before the label.
   final Widget? icon;
 }
 
-/// The action with its alternatives: the pigment action button, and joined to it a narrow key with a chevron that raises a
-/// menu of the [actions]. Both halves are tab stops; Down opens the menu at its first action, Escape closes it and the
-/// focus goes back.
+/// A button filled with the accent colour, for the main action of a screen, and a narrow one beside it that opens a
+/// menu with related [actions].
 ///
 /// ```dart
 /// NeumorphicSplitButton(label: Text('Save'), onPressed: save, actions: [NeumorphicSplitAction(label: Text('Save as copy'), onPressed: copy)])
 /// ```
 class NeumorphicSplitButton extends StatelessWidget {
-  /// The action [label] that [onPressed] runs, with [actions] beside it.
+  /// A button with [label] and a menu with [actions].
   const NeumorphicSplitButton({
     required this.label,
     super.key,
@@ -426,22 +424,22 @@ class NeumorphicSplitButton extends StatelessWidget {
     this.style,
   });
 
-  /// The main action's text.
+  /// The label of the first button.
   final Widget label;
 
-  /// The main action; null draws that half out of use.
+  /// Called when the first button is pressed; null disables it, but not the menu.
   final VoidCallback? onPressed;
 
   /// The menu's actions.
   final List<NeumorphicSplitAction> actions;
 
-  /// What a screen reader calls the menu's key; null says the localized 'More options'.
+  /// The name of the menu's button for a screen reader; null says "More options" in the user's language.
   final String? menuLabel;
 
-  /// State-resolved visual overrides before the action button theme.
+  /// The style; it overrides [NeumorphicThemeData.filledButtonStyle] and [NeumorphicThemeData.buttonStyle].
   ///
-  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlayColor`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final NeumorphicStyle? style;
 
   @override
@@ -650,9 +648,7 @@ class NeumorphicSplitButton extends StatelessWidget {
   }
 }
 
-/// A split button's half: the action's pigment surface in its share of the whole outline, with a seam of the surface's own
-/// dark at the join.
-/// The split button's one body: the whole capsule's light and shadow, under both halves' surfaces.
+/// Draws the shadow of a split button, below both halves.
 class _SplitBody extends CustomPainter {
   const _SplitBody(this.c, this.whole, this.elevation, this.flat);
   final NeumorphicColors c;
@@ -687,8 +683,7 @@ class _SplitBody extends CustomPainter {
       o.flat != flat;
 }
 
-/// One half's surface of the split button: the body's colour, sunk by [down] when it is pressed, and its side of the thin
-/// pressed groove between the halves (shade on the wall nearer the light, the colour's own light on the far one).
+/// Draws one half of a split button, with its side of the line between the halves.
 class _SplitHalf extends CustomPainter {
   const _SplitHalf(
     this.c,
@@ -760,7 +755,7 @@ class _SplitHalf extends CustomPainter {
       o.down != down;
 }
 
-/// The least cell width and a cell's content height for a bank of labelled cells.
+/// The smallest width and the height of the buttons in a group.
 class _BankMetrics {
   _BankMetrics(this.look, this.padding, this.least, this.contentHeight);
 
@@ -818,13 +813,13 @@ class _BankMetrics {
   final double Function(double cellWidth) contentHeight;
 }
 
-/// A bank cell's text: one weight in and out, so a label never reflows when its cell goes in.
+/// The text style of a button in a group. It is the same whether the button is on or off, so that the width doesn't
+/// change.
 TextStyle _words(NeumorphicThemeData t, RawStyleOf look) => t.textTheme.body
     .copyWith(fontWeight: FontWeight.w600)
     .merge(look.textStyle);
 
-/// A bank cell's content: its glyph and text, in the pigment's colour while it is in, flat with the relief while it is
-/// out of use; a style's own fill for the state in the cell's exact outline.
+/// The icon and the label of a button in a group, in the colours of its state.
 Widget _cellContent(
   BuildContext context,
   NeumorphicStyle? style, {

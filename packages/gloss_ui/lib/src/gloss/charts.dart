@@ -798,7 +798,7 @@ class _LinePainter extends _AxesPainter {
         canvas.drawPath(
           fill,
           Paint()
-            ..shader = LinearGradient(
+            ..shader = RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
@@ -1644,7 +1644,7 @@ class _DonutPainter extends CustomPainter {
               ..style = PaintingStyle.stroke
               ..strokeWidth = width
               ..shader =
-                  RadialGradient(
+                  RawRadialGradient(
                     colors: [deep, color, deep],
                     stops: const [0.72, 0.86, 1],
                   ).createShader(

@@ -12,15 +12,13 @@ import 'common.dart';
 import 'scroll_area.dart' show HyperFocusFrame;
 import 'select.dart';
 
-/// One action behind the arrow of a [HyperSplitButton].
+/// An action in the menu of a [HyperSplitButton].
 ///
 /// {@category Actions}
 typedef HyperSplitAction = RawSplitAction;
 
-/// A button with an arrow beside it: the button does the usual thing, the
-/// arrow opens the others.
-///
-/// [HyperSplitButton.primary] is the page's main action, in the accent.
+/// A button with an arrow beside it that opens a menu with more actions.
+/// [HyperSplitButton.primary] is for the main action of a page.
 ///
 /// ```dart
 /// HyperSplitButton(
@@ -34,7 +32,7 @@ typedef HyperSplitAction = RawSplitAction;
 ///
 /// {@category Actions}
 class HyperSplitButton extends StatefulWidget {
-  /// A grey one.
+  /// A grey button.
   const HyperSplitButton({
     super.key,
     required this.label,
@@ -47,7 +45,7 @@ class HyperSplitButton extends StatefulWidget {
     this.menuStyle,
   }) : _primary = false;
 
-  /// The main action, in the accent.
+  /// A main button, in the accent colour.
   const HyperSplitButton.primary({
     super.key,
     required this.label,
@@ -62,29 +60,29 @@ class HyperSplitButton extends StatefulWidget {
 
   final bool _primary;
 
-  /// The words.
+  /// The label.
   final String label;
 
-  /// Called on a press on the words; null turns them off.
+  /// Called when the label is pressed; null disables that side.
   final VoidCallback? onPressed;
 
-  /// What the arrow opens.
+  /// The actions in the menu.
   final List<HyperSplitAction> actions;
 
-  /// An icon before the words.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// What a screen reader says for the arrow.
+  /// The name of the arrow for a screen reader.
   final String? menuLabel;
 
-  /// How high it is.
+  /// Its size.
   final HyperButtonSize size;
 
-  /// Its look over [HyperThemeData.buttonStyle]: the feel, the face, the
-  /// words, the icon, the corner and the padding.
+  /// Its style, over [HyperThemeData.buttonStyle]: the background, the text,
+  /// the icon, the corners and the space inside.
   final HyperStyle? style;
 
-  /// The menu's look over [HyperThemeData.menuStyle].
+  /// The style of the menu, over [HyperThemeData.menuStyle].
   final HyperStyle? menuStyle;
 
   @override

@@ -3,11 +3,10 @@ import 'package:flutter/widgets.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// A part of a date or a time, on the clay of [decoration] while it takes the
-/// typing. The clay is narrow beside the figures, so that they stand together,
-/// "8:30", and no colon is under it. Not exported.
+/// A piece of a date or a time in a field, such as the hour, with a surface
+/// behind it while it has the focus. Not exported.
 class ClayDateFigure extends StatelessWidget {
-  /// The part [child].
+  /// A piece with [child].
   const ClayDateFigure({
     super.key,
     required this.enabled,
@@ -17,26 +16,26 @@ class ClayDateFigure extends StatelessWidget {
     required this.child,
   });
 
-  /// Whether a press goes to it.
+  /// Whether it can be pressed.
   final bool enabled;
 
-  /// How high it is to press.
+  /// The height of the area that can be pressed.
   final double height;
 
-  /// How high its clay is.
+  /// The height of its surface.
   final double pill;
 
-  /// Its clay.
+  /// How its surface is drawn.
   final ClaySurfaceDecoration decoration;
 
-  /// Its figures.
+  /// The digits.
   final Widget child;
 
-  /// The clay beside the figures.
+  /// The space beside the digits.
   static const double room = ClaySpacing.tight;
 
-  /// Where a well's parts begin, so that the first figure stands where a text
-  /// field's words do.
+  /// Where the pieces of a field begin, so that the digits are in line with the
+  /// text of other fields.
   static const double start = ClaySpacing.regular - room;
 
   @override

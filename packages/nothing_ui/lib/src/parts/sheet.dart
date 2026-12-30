@@ -233,6 +233,8 @@ Future<T?> showNothingBottomSheet<T>({
   final dressed = nothingRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Over the navigation bar, as on every phone.
+      coversNavigationBar: true,
       motion: nothingSheetMotion,
       closeMotion: nothingSheetMotion,
       snapSizes: snapSizes,

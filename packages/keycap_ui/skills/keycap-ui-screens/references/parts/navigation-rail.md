@@ -17,16 +17,16 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `required List<KeycapDestination> destinations`: The destinations.
 - `required int selectedIndex`: The current place.
 - `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `Widget? action`: A key over the places (a screen's main action).
-- `double? maxTextScale = 1.3`: The most the reader's text size grows the places' names: past it a name prints smaller inside its key.
+- `Widget? action`: A button above the destinations, for the app's main action.
+- `double? maxTextScale = 1.3`: The most the labels grow with the user's text size, as a multiple; null has no limit.
 
 ## Its pieces
 
 `KeycapDestination(…)`
 
-- `required Widget icon`: Its glyph: an `Icon` (sized and coloured by the bar, the rail or the side column), an SVG, a painted mark.
-- `required Widget label`: Its name: a `Text`, or any widget laid out as given.
-- `String? semanticLabel`: What a screen reader calls it: `label`'s text when it is a `Text`.
+- `required Widget icon`: The icon.
+- `required Widget label`: The label, usually a `Text`.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
 ## Navigate along a rail
 

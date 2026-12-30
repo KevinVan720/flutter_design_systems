@@ -11,42 +11,38 @@ import 'package:flutter/widgets.dart';
 import '../chrome_metrics.dart';
 import '../theme.dart';
 
-/// [style] as a field's text and hint both take it: even leading, so a line's box is centred on its glyphs.
+/// The [style] for the text and the hint of a field, with both in the middle of the line.
 TextStyle neumorphicEntryStyle(TextStyle style) =>
     style.copyWith(leadingDistribution: TextLeadingDistribution.even);
 
-/// The height one line of [style] takes at the text scale in [context]: the look's styles set a line height, so a
-/// line's box is its scaled size times its height.
+/// The height of a line in [style], in the user's text size.
 double neumorphicLineHeight(BuildContext context, TextStyle style) =>
     MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
     (style.height ?? 1);
 
-/// How high a field of one line is: the medium line, and more where the reader's letters are larger.
+/// The height of a field with one line; it is higher for a large text size.
 double neumorphicFieldHeight(BuildContext context) => math.max(
   NeumorphicChromeMetrics.lineOf(context),
   neumorphicLineHeight(context, NeumorphicTheme.of(context).textTheme.body) +
       16,
 );
 
-/// A control's [height] at the reader's text size, taller by as much as a field beside it (its line with 8 px of well
-/// above and below): so a field, a button and a split button in one row stay one height.
+/// The [height] of a control in the user's text size. It grows as much as a field does, so that both stay as high as
+/// each other in a row.
 double neumorphicGrownHeight(BuildContext context, double height) {
   final t = NeumorphicTheme.of(context);
   final field = neumorphicLineHeight(context, t.textTheme.body) + 16;
   return height + math.max(0.0, field - t.density.height(48));
 }
 
-/// A glyph of [size] that stands beside text grows with them, up to half again: at twice the text a button's 18 px
-/// glyph would stand small and lost beside its text.
+/// The [size] of an icon beside text. It grows with the user's text size, up to one and a half times.
 double neumorphicGlyphBeside(BuildContext context, double size) =>
     size * (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1.0, 1.5);
 
-/// Where a bare editable [child] sits in the look's box: a band [height] tall (the box's control height) with one
-/// line centred in it by alignment, or, for [lines] > 1, the first line standing where one line does, (height -
-/// [line]) / 2 from the top. A press anywhere in the band off the text focuses [focusNode], so the target is the
-/// band, not the line; the band is also the field's one semantics node, named [label].
+/// Puts a text field without a decoration into its place in a box, with one line in the middle of [height], or with the
+/// first of several [lines] in the same place. A press beside the text gives the field the focus.
 class NeumorphicEntrySeat extends StatelessWidget {
-  /// Seats [child], which is lines tall, in a band [height] tall.
+  /// A place for [child].
   const NeumorphicEntrySeat({
     super.key,
     required this.height,
@@ -61,35 +57,35 @@ class NeumorphicEntrySeat extends StatelessWidget {
     this.expanded,
   });
 
-  /// Whether the band is the field's semantics node. A one-line field whose node is its reach round the whole box
-  /// (NeumorphicReach) says false.
+  /// Whether this is the element for a screen reader. Set it to false where a [NeumorphicReach] round the box is that
+  /// element.
   final bool node;
 
-  /// Whether the list the field opens is showing, said on its node; null for a field that opens none.
+  /// Whether the list of the field is open; null for a field without one.
   final bool? expanded;
 
-  /// The box's control height.
+  /// The height.
   final double height;
 
-  /// The height of one line of the field's text, for [lines] > 1.
+  /// The height of one line, for more than one of the [lines].
   final double line;
 
-  /// How many lines the editable shows.
+  /// The number of lines.
   final int lines;
 
-  /// The editable's focus, given on a press off the text.
+  /// The focus node of the field, which gets the focus.
   final FocusNode focusNode;
 
-  /// Whether a press focuses it.
+  /// Whether a press gives the field the focus.
   final bool enabled;
 
-  /// The field's spoken name.
+  /// The name for a screen reader.
   final String? label;
 
-  /// The most characters it takes, told to a screen reader.
+  /// The largest number of characters, for a screen reader.
   final int? maxLength;
 
-  /// The bare editable.
+  /// The text field.
   final Widget child;
 
   @override
@@ -139,13 +135,10 @@ class NeumorphicEntrySeat extends StatelessWidget {
   }
 }
 
-/// A field's box whose every press reaches its text, as Material's TextField takes one anywhere in its decoration. A
-/// press that lands on nothing that answers it (the box's side space, a glyph beside the text, the gap before a key)
-/// goes to the nearest point of the seat inside ([NeumorphicEntrySeat]) at the press's own height, or for one line at
-/// its middle: it focuses the field and the caret lands at the nearest character. A key in the box keeps its own
-/// presses.
+/// Makes a press anywhere in the box of a field count: it gives the field the focus and moves the cursor to the nearest
+/// character. A button in the box still gets its own presses.
 class NeumorphicEntryReach extends SingleChildRenderObjectWidget {
-  /// Takes every press in [child], a field's box, to its seat.
+  /// The box [child] of a field.
   const NeumorphicEntryReach({super.key, super.child});
 
   @override
@@ -198,11 +191,11 @@ class _RenderEntryReach extends RenderProxyBox {
   }
 }
 
-/// Marks a seat's band for the box's reach round it.
+/// Marks the place of the text, for a press elsewhere in the box.
 class _SeatMark extends SingleChildRenderObjectWidget {
   const _SeatMark({required this.middle, super.child});
 
-  /// Whether a press is taken to the band's middle (one line) rather than its own height.
+  /// Whether a press counts as one on the middle of the text, because it has only one line.
   final bool middle;
 
   @override
@@ -219,7 +212,7 @@ class _RenderSeatMark extends RenderProxyBox {
   bool middle;
 }
 
-/// The seat's background: a press on it, off the text, focuses the field. The box's reach looks past it to the text.
+/// The background of the text's place. A press on it gives the field the focus.
 class _SeatFill extends SingleChildRenderObjectWidget {
   const _SeatFill({super.child});
 

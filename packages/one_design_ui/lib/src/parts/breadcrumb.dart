@@ -9,22 +9,22 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'link.dart' show oneLinkFace;
 
-/// One step of a [OneBreadcrumb].
+/// A step of a [OneBreadcrumb].
 ///
 /// {@category Navigation}
 @immutable
 class OneCrumb {
-  /// A step that reads [label].
+  /// A step called [label].
   const OneCrumb({required this.label, this.onPressed});
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// Goes there; null for the page that is open.
+  /// Called when pressed; null for the current page.
   final VoidCallback? onPressed;
 }
 
-/// The way from an app's first page to the one that is open.
+/// Where a page is in an app, as links to the pages above it.
 ///
 /// ```dart
 /// OneBreadcrumb(
@@ -37,7 +37,7 @@ class OneCrumb {
 ///
 /// {@category Navigation}
 class OneBreadcrumb extends StatelessWidget {
-  /// The way along [crumbs]; the last is the page that is open.
+  /// The steps of [crumbs].
   const OneBreadcrumb({
     super.key,
     required this.crumbs,
@@ -45,14 +45,14 @@ class OneBreadcrumb extends StatelessWidget {
     this.style,
   });
 
-  /// The steps, the first page first.
+  /// The steps, the current page last.
   final List<OneCrumb> crumbs;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.linkStyle]: the feel, the words and the
-  /// padding.
+  /// Its style, over [OneThemeData.linkStyle]: the text, the space around it
+  /// and the mouse cursor.
   final OneStyle? style;
 
   @override

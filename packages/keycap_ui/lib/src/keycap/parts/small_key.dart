@@ -1,5 +1,4 @@
-/// A small key set inside a field's well (a clear key, a reveal key): an
-/// alpha cap a little shorter than the field, with a glyph for a legend.
+/// The small button inside a field, such as one to clear it.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -8,9 +7,9 @@ import 'package:ui_core/ui_core.dart';
 import '../cap.dart';
 import '../theme.dart';
 
-/// A small key with [icon], [semanticLabel] its name; [side] its height.
+/// A small button with [icon], for the inside of a field.
 class KeycapSmallKey extends StatelessWidget {
-  /// A small key.
+  /// A button with [icon].
   const KeycapSmallKey({
     super.key,
     required this.icon,
@@ -22,22 +21,23 @@ class KeycapSmallKey extends StatelessWidget {
     this.focusNode,
   });
 
-  /// The glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What the key does.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called when pressed; null turns it off.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its height.
+  /// The height.
   final double side;
 
-  /// Its width; [side] when null.
+  /// The width; null uses [side].
   final double? width;
 
-  /// Whether it is a toggle that is on (null: not a toggle).
+  /// Whether it is switched on; null for a button that isn't switched on and
+  /// off.
   final bool? toggled;
 
   /// The focus node; null creates one.

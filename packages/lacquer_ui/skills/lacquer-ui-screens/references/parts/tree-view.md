@@ -16,7 +16,7 @@ A tree view shows items within items, which open and close in place.
 
 - `required LacquerTreeController<T> controller`: The nodes and their state.
 - `required String Function(T) labelOf`: A node's label.
-- `Widget Function(BuildContext, T)? labelBuilder`: A node's own widget in its row, in the row's text; null: `labelOf`'s text.
+- `Widget Function(BuildContext, T)? labelBuilder`: Builds an item's label, in place of the text of `labelOf`.
 - `Widget? Function(T)? iconOf`: A node's icon.
 - `ValueChanged<T>? onActivate`: A node opened (Enter, or a tap on a leaf).
 - `String? semanticLabel`: What a screen reader calls it.

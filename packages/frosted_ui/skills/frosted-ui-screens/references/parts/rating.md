@@ -16,9 +16,9 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `required double value`: Score currently shown by the marks.
 - `required String semanticLabel`: Names what the reader is rating.
 - `ValueChanged<double>? onChanged`: Receives the new score.
-- `int max = 5`: How many stars.
-- `bool allowHalf = false`: Whether a score may end in half a star.
-- `double size = 28`: A star's size.
+- `int max = 5`: How many stars there are.
+- `bool allowHalf = false`: Whether half stars are allowed.
+- `double size = 28`: The size of a star.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

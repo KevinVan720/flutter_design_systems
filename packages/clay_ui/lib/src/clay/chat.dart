@@ -1,5 +1,4 @@
-/// Clay's chat bubble: [ClayMessageBubble], one message on a raised slab
-/// of clay.
+/// A message in a chat.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,27 +14,19 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChatMessage, RawChatRunPosition, RawChatSide, RawChatStatus;
 
-/// One chat message on a raised slab of clay: white clay for an incoming
-/// message at the reading start, the accent's clay for the app user's own
-/// at the end, at most four fifths of the width.
+/// A message in a chat, at most four fifths of the width wide. A message that
+/// couldn't be sent has a button to try again, if you give [onRetry].
 ///
-/// A run of one sender's messages ([position]; work it out from a list with
-/// [RawChatMessage.runPositionsOf]) stands close together: the [sender]'s
-/// name over the first incoming one, the time and the [status] (its glyph
-/// and words) under the last, and a step of space after it. A message that
-/// could not be sent is tinted toward the danger colour and says "Not sent" in
-/// it, with a Try again button when [onRetry] is given.
-///
-/// A screen reader hears one node: "Ana, On my way, 9:41 AM" or "You, See
-/// you at six, 9:41 AM, Read"; a failed message with [onRetry] has a Try
-/// again action. Wrap it in a [ClayContextMenu] for Copy, Reply and Delete
-/// on a long press, a right click or the menu key.
+/// [position] says where it is in a run of messages from one sender: the name
+/// is above the first, and the time and the status are below the last. For a
+/// list of messages, get it from [RawChatMessage.runPositionsOf]. For a menu
+/// with Copy and Reply, put the message into a [ClayContextMenu].
 ///
 /// ```dart
 /// ClayMessageBubble(side: RawChatSide.outgoing, text: 'See you at six', time: sentAt, status: RawChatStatus.read)
 /// ```
 class ClayMessageBubble extends StatelessWidget {
-  /// A message reading [text], sent from [side].
+  /// A message from [side] with [text].
   const ClayMessageBubble({
     super.key,
     required this.side,
@@ -49,36 +40,34 @@ class ClayMessageBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Who sent it: [RawChatSide.outgoing] is the app user's.
+  /// Who sent it: [RawChatSide.outgoing] is the user.
   final RawChatSide side;
 
-  /// The message's words: drawn, and read.
+  /// The message.
   final String text;
 
-  /// What the message holds, in [text]'s place (a photo); [text] still
-  /// names it for a screen reader.
+  /// A widget in place of the text, such as a photo. A screen reader still
+  /// reads [text].
   final Widget? child;
 
-  /// Where it sits in its sender's run.
+  /// Its place in a run of messages from one sender.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, over the first of a run; an outgoing
-  /// one is the user's ("You").
+  /// Who sent it, shown above the first message of a run from someone else.
   final String? sender;
 
-  /// When it was sent, under the last of a run on the reader's clock.
+  /// When it was sent, shown below the last message of a run.
   final DateTime? time;
 
-  /// What became of an outgoing message.
+  /// Whether a sent message is on its way, delivered, read or failed. It shows
+  /// below the last message of a run.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again button under it.
+  /// Called by the button to send a failed message again; null shows no button.
   final VoidCallback? onRetry;
 
-  /// The slab's style.
-  ///
-  /// Uses only `fill`, `foreground`, `side`, `shape`, `borderRadius`, `corners`
-  /// and `padding`.
+  /// The style. Uses only `backgroundColor`, `foregroundColor`, `side`,
+  /// `shape`, `borderRadius`, `corners` and `padding`.
   final ClayStyle? style;
 
   @override

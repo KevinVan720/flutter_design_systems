@@ -17,11 +17,11 @@ An avatar stands for a person, with a photo or initials.
 - `ImageProvider<Object>? image`: The image to show when available.
 - `FrostedAvatarSize size = FrostedAvatarSize.regular`: Sets the avatar’s size.
 - `String? name`: The person identified by this avatar.
-- `VoidCallback? onPressed`: Makes the avatar a link.
-- `bool selected = false`: A ring of white and text colour round it: the person chosen.
-- `bool dimmed = false`: Drawn at the quieter share: a person not chosen.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `VoidCallback? onPressed`: Called when it is pressed; null for no action.
+- `bool selected = false`: Whether it is selected, which adds a ring.
+- `bool dimmed = false`: Whether it is pale, as a person who isn't selected.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## Its pieces
 

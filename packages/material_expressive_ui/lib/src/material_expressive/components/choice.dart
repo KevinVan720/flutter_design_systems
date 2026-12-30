@@ -1,4 +1,4 @@
-/// Choice controls for a group of options.
+/// Large choices, alone or in a group.
 library;
 
 import 'dart:math' as math;
@@ -21,16 +21,15 @@ import '../parts/child_widgets.dart';
 TextStyle _lerpStyle(TextStyle a, TextStyle b, double t) =>
     TextStyle.lerp(a, b, t)!;
 
-/// One large tonal choice: [icon], [title] and an optional
-/// [supportingText] line, selected or not. Tap it to choose; in a group
-/// ([ExpressiveChoiceGroup]) the group decides what a tap does.
+/// A large choice with a [title], and an optional [icon] and [supportingText].
+///
+/// For several of them use an [ExpressiveChoiceGroup].
 ///
 /// ```dart
 /// ExpressiveChoiceTile(icon: const Icon(ExpressiveSymbols.sync), title: const Text('Bluetooth arm cuff'), supportingText: const Text('Readings arrive on their own'), selected: source == 'cuff', onPressed: () => setState(() => source = 'cuff'))
 /// ```
 class ExpressiveChoiceTile extends StatelessWidget {
-  /// A choice tile titled [title], [selected] or not: one of a set,
-  /// announced as a radio button.
+  /// A choice of which only one can be selected, as a radio button.
   const ExpressiveChoiceTile({
     required this.title,
     this.icon,
@@ -43,8 +42,7 @@ class ExpressiveChoiceTile extends StatelessWidget {
     this.autofocus = false,
   }) : _multi = false;
 
-  /// A choice tile of a set that takes any number: announced as a
-  /// checkbox.
+  /// A choice of which several can be selected, as a checkbox.
   const ExpressiveChoiceTile.multi({
     required this.title,
     this.icon,
@@ -68,24 +66,24 @@ class ExpressiveChoiceTile extends StatelessWidget {
   }) : focusNode = null,
        autofocus = false;
 
-  /// Stateful visual overrides before the option theme.
+  /// Its style, over [ExpressiveThemeData.optionTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The choice, in `titleMedium` (emphasized when selected).
+  /// The title.
   final Widget title;
 
-  /// A leading glyph: one of [ExpressiveSymbols], filled when selected.
+  /// An icon before the title.
   final Widget? icon;
 
-  /// A second line under the title.
+  /// A text below the title.
   final Widget? supportingText;
 
-  /// Whether the choice is made.
+  /// Whether it is selected.
   final bool selected;
 
-  /// What a tap does; null disables the tile.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   // Checkbox (any number) rather than radio (one of a set) semantics.
@@ -255,8 +253,7 @@ class ExpressiveChoiceTile extends StatelessWidget {
 
 class _ChoiceParentData extends ContainerBoxParentData<RenderBox> {}
 
-/// The narrow tile moves its glyphs above its text. Keep that layout in a
-/// render object so intrinsic-height parents can measure either arrangement.
+/// Places the icons beside the text, or above it when there is little room.
 class _ChoiceLayout extends MultiChildRenderObjectWidget {
   const _ChoiceLayout({
     required this.hasLeading,
@@ -473,7 +470,7 @@ class _RenderChoiceLayout extends RenderBox
 /// One option of an [ExpressiveChoiceGroup].
 @immutable
 class ExpressiveChoiceOption<T> {
-  /// An option standing for [value], titled [title].
+  /// An option with [title] for [value].
   const ExpressiveChoiceOption({
     required this.value,
     required this.title,
@@ -482,33 +479,33 @@ class ExpressiveChoiceOption<T> {
     this.enabled = true,
   });
 
-  /// What choosing this option reports.
+  /// The value it stands for.
   final T value;
 
-  /// The tile's title.
+  /// The title.
   final Widget title;
 
-  /// The tile's leading glyph.
+  /// An icon before the title.
   final Widget? icon;
 
-  /// The tile's second line.
+  /// A text below the title.
   final Widget? supportingText;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// Choice tiles as a group, [ExpressiveSpacing.s8] apart: `.single` chooses
-/// one ([value], radio semantics) and reports it on the tap itself, so a
-/// first-run step can advance on it; `.multi` chooses any number
-/// ([values], checkbox semantics), a tap toggling one. [semanticLabel]
-/// names the group (the question it answers).
+/// Large choices below each other, for a question with a few answers.
+///
+/// Use [ExpressiveChoiceGroup.single] for one answer and
+/// [ExpressiveChoiceGroup.multi] for several.
 ///
 /// ```dart
 /// ExpressiveChoiceGroup<String>.single(value: source, onChanged: (v) => setState(() => source = v), semanticLabel: 'How readings arrive', options: const [ExpressiveChoiceOption(value: 'cuff', title: Text('Bluetooth arm cuff'), icon: Icon(ExpressiveSymbols.sync)), ExpressiveChoiceOption(value: 'hand', title: Text('Enter by hand'), icon: Icon(ExpressiveSymbols.edit))])
 /// ```
 class ExpressiveChoiceGroup<T> extends StatelessWidget {
-  /// One of [options]: [_onChanged] reports the tapped option's value.
+  /// A group in which one option can be selected. It calls `onChanged` on every
+  /// tap, also on the selected option.
   const ExpressiveChoiceGroup.single({
     required this.options,
     required this._value,
@@ -520,7 +517,8 @@ class ExpressiveChoiceGroup<T> extends StatelessWidget {
        _values = null,
        _onChangedAll = null;
 
-  /// Any of [options]: [onChanged] reports the new set.
+  /// A group in which several options can be selected. [onChanged] gets all of
+  /// them.
   const ExpressiveChoiceGroup.multi({
     required this.options,
     required Set<T> this._values,
@@ -533,7 +531,7 @@ class ExpressiveChoiceGroup<T> extends StatelessWidget {
        _onChanged = null,
        _onChangedAll = onChanged;
 
-  /// Stateful visual overrides for each option tile.
+  /// The style of each option, over [ExpressiveThemeData.optionTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;

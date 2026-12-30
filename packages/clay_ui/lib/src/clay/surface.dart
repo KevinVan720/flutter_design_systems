@@ -1,8 +1,4 @@
-/// Clay's material: a volume of matte clay ([ClaySurfaceDecoration]) painted by
-/// [ClaySurface], puffed by a soft light inside its top-leading edge and a
-/// soft shade inside its bottom-trailing edge, floating over the background on a
-/// shadow in its own hue; or a well pressed into the background. Every part of
-/// the look is drawn with it.
+/// Claymorphism's surfaces, raised or pressed in.
 library;
 
 import 'dart:math' as math;
@@ -20,21 +16,19 @@ import 'shared/soft_shapes.dart';
 import 'shared/sprites.dart';
 import 'theme.dart';
 
-/// One piece of clay: its [color], its corner [radius], how far it stands
-/// from the background ([elevation]) and the moment's state ([press], [lift],
-/// [focus]). Its light, its shade and its shadow come from its colour.
+/// How a [ClaySurface] is drawn: its [color], its corners, how high it is
+/// ([elevation]), and how far it is pressed or has the focus.
 ///
-/// [elevation] is 1 for a raised part (a key, a group of rows, a card), 2
-/// for one floating over the page (a dialog, a menu), 0 for one resting
-/// flat on the background (a part turned off), and -1 for a well pressed into
-/// the background (a field, a groove).
+/// For most surfaces, use one of its factories: [ClaySurfaceDecoration.raised],
+/// [ClaySurfaceDecoration.floating], [ClaySurfaceDecoration.well] or
+/// [ClaySurfaceDecoration.flat].
 ///
 /// ```dart
 /// ClaySurfaceDecoration.raised(ClayTheme.of(context).colors, radius: ClayTheme.of(context).shapeScheme.corners.large)
 /// ```
 @immutable
 class ClaySurfaceDecoration with Diagnosticable {
-  /// A surface given value by value.
+  /// A decoration from single values.
   const ClaySurfaceDecoration({
     required this.color,
     required this.shade,
@@ -58,7 +52,8 @@ class ClaySurfaceDecoration with Diagnosticable {
     this.shadows,
   });
 
-  /// A raised volume of [color] (neutral clay when null).
+  /// A raised surface, such as a button or a card; [color] is the theme's by
+  /// default.
   factory ClaySurfaceDecoration.raised(
     ClayColors colors, {
     Color? color,
@@ -78,7 +73,7 @@ class ClaySurfaceDecoration with Diagnosticable {
     );
   }
 
-  /// A volume floating over the page: a dialog, a sheet, a menu.
+  /// A surface over the page, such as a dialog, a sheet or a menu.
   factory ClaySurfaceDecoration.floating(
     ClayColors colors, {
     Color? color,
@@ -89,7 +84,7 @@ class ClaySurfaceDecoration with Diagnosticable {
     radius: radius,
   ).copyWith(elevation: 2);
 
-  /// A well pressed into the background: a field, a groove, a track.
+  /// A recessed surface, such as a field or the track of a slider.
   factory ClaySurfaceDecoration.well(
     ClayColors colors, {
     Color? color,
@@ -110,7 +105,7 @@ class ClaySurfaceDecoration with Diagnosticable {
     );
   }
 
-  /// Clay resting flat on the background: a raised part turned off.
+  /// A flat surface, such as a disabled button.
   factory ClaySurfaceDecoration.flat(
     ClayColors colors, {
     Color? color,
@@ -121,86 +116,76 @@ class ClaySurfaceDecoration with Diagnosticable {
     radius: radius,
   ).copyWith(elevation: 0.25);
 
-  /// The clay's colour.
+  /// The colour of the surface.
   final Color color;
 
-  /// Its shade: the inner shade and the drop shadow, in its own hue.
+  /// The colour of the shadows, inside and below.
   final Color shade;
 
-  /// The light it catches.
+  /// The colour of the light at the edge.
   final Color light;
 
-  /// Its corner radius; half its shorter side or more makes a stadium or a
-  /// circle. A part passes its step of [ClayThemeData.shapeScheme]; 16 (the
-  /// control step's own) by default.
+  /// The corner radius. Half of the shorter side or more makes round ends or a
+  /// circle.
   final double radius;
 
-  /// How far it stands from the background: -1 a well, 0 flat, 1 raised, 2
-  /// floating; any value between.
+  /// How high the surface is: -1 is recessed, 0 is flat, 1 is raised and 2 is
+  /// over the page. Values between them are allowed.
   final double elevation;
 
-  /// How far a press has squashed it into the background, 0 to 1.
+  /// How far it is pressed, from 0 to 1.
   final double press;
 
-  /// How far it has risen toward the pointer, 0 to 1.
+  /// How far it is raised by a mouse over it, from 0 to 1.
   final double lift;
 
-  /// How far keyboard focus has come on, 0 to 1. A raised part swells: it
-  /// rises a little, its shadow deepens toward [focusColor] and its rim
-  /// catches a soft glow of it. A well glows from inside its recess. Clay
-  /// draws no line round a focused part.
+  /// How much of the keyboard focus it shows, from 0 to 1, as a light in
+  /// [focusColor].
   final double focus;
 
-  /// The glow a focused part catches: round a raised part it lies on the
-  /// ground beside it; in a well it rises from inside the recess.
+  /// The colour of the light for the keyboard focus.
   final Color focusColor;
 
-  /// No longer used: focus is a glow, with nothing drawn inside the edge.
+  /// Has no effect.
   @Deprecated(
     'Focus is a soft glow round the part now, not a border inside its edge. '
     'This has no effect.',
   )
   final double focusInset;
 
-  /// How strong its inner light is, 0 to 1.
+  /// How strong the light inside its edge is, from 0 to 1.
   final double lightOpacity;
 
-  /// How strong its inner shade is, 0 to 1.
+  /// How strong the shadow inside its edge is, from 0 to 1.
   final double shadeOpacity;
 
-  /// How strong its drop shadow is, 0 to 1.
+  /// How strong the shadow below it is, from 0 to 1.
   final double shadowOpacity;
 
-  /// Its outline, when not Clay's own corner of [radius]: any
-  /// [OutlinedBorder], its light, shade and shadow following it. Corners
-  /// that differ one to another take a [RoundedSuperellipseBorder], the
-  /// continuous corner Clay's own is drawn with. Null, the default: Clay's
-  /// own corner.
+  /// A shape of your own, in place of the corners with [radius]; null uses
+  /// those.
   ///
   /// ```dart
   /// decoration.copyWith(shape: const RoundedSuperellipseBorder(borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(24), bottomEnd: Radius.circular(24))))
   /// ```
   final OutlinedBorder? shape;
 
-  /// The line round it, inside its edge; null, the theme's
-  /// ([ClayThemeData.edge], none by Clay's design).
+  /// The outline, inside the edge; null uses [ClayThemeData.edge].
   final BorderSide? side;
 
-  /// Shadows of an app's own, cast along the outline in place of the clay's
-  /// drop shadow (its light and shade inside stay); null, the default: the
-  /// clay's own, in its shade.
+  /// Shadows of your own in place of the one below the surface; null keeps that
+  /// one. The light and the shadow inside the edge stay.
   ///
   /// ```dart
   /// decoration.copyWith(shadows: const [BoxShadow(color: Color(0x33000000), offset: Offset(0, 6), blurRadius: 12)])
   /// ```
   final List<BoxShadow>? shadows;
 
-  /// How far, in logical pixels, a press or a lift moves the surface: a press
-  /// sinks it 1.5 into the background, whatever lifted it first.
+  /// How far a press or a mouse over it moves the surface.
   double get travel =>
       elevation > 0 ? 1.5 * press - 1.0 * (lift + focus) * (1 - press) : 0;
 
-  /// A copy with the given values changed.
+  /// A copy with the given values replaced.
   ClaySurfaceDecoration copyWith({
     Color? color,
     Color? shade,
@@ -241,12 +226,11 @@ class ClaySurfaceDecoration with Diagnosticable {
     shadows: shadows ?? this.shadows,
   );
 
-  /// This surface moulded in [color] instead, its shade following ([colors]
-  /// derive it).
+  /// This decoration in [color], with the shadows of that colour from [colors].
   ClaySurfaceDecoration tinted(ClayColors colors, Color color) =>
       copyWith(color: color, shade: colors.shadeOf(color));
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static ClaySurfaceDecoration lerp(
     ClaySurfaceDecoration a,
     ClaySurfaceDecoration b,
@@ -364,10 +348,8 @@ class ClaySurfaceDecoration with Diagnosticable {
   }
 }
 
-/// The corner radius a part takes from a style's `shape` slot: a rounded
-/// superellipse's, a rounded rectangle's or a continuous rectangle's top
-/// corner, a pill for a stadium or a circle, else [fallback]. Clay's own
-/// outline is always a rounded superellipse; a shape gives it its radius.
+/// The corner radius of a [shape] from a style, or [fallback] for a shape
+/// without one.
 ///
 /// ```dart
 /// clayRadiusOf(const StadiumBorder(), 16)
@@ -392,11 +374,8 @@ double clayRadiusOf(OutlinedBorder? shape, double fallback) {
   return corners.resolve(TextDirection.ltr).topLeft.x;
 }
 
-/// The clay a chosen part is moulded in when it is not the screen's one
-/// action (a chip turned on, a toggle held on): in light mode the clay warmed toward
-/// the accent; in dark mode the clay lifted toward the light, barely warm (a
-/// dark accent mixed in turns maroon, which reads as an error), apart from
-/// the clay beside it, with the text colour reading on it, in light and dark mode.
+/// The colour of something chosen that isn't the main action, such as a chip
+/// that is on.
 ///
 /// ```dart
 /// clayChosenFill(ClayTheme.of(context).colors)
@@ -409,15 +388,14 @@ Color clayChosenFill(ClayColors colors) => colors.brightness == Brightness.dark
       )!
     : Color.lerp(colors.clay, colors.accent, 0.24)!;
 
-/// A volume of clay drawn as [decoration], holding [child] on its surface. Its shadow
-/// and light are painted from cached masks, so a scroll or a press never
-/// blurs anything anew. The child moves with the surface when it is pressed.
+/// A surface, raised or pressed in, as its [decoration] says, with [child] on
+/// it. For a simple recessed one, use a [ClayWell].
 ///
 /// ```dart
 /// ClaySurface(decoration: ClaySurfaceDecoration.raised(ClayTheme.of(context).colors), child: const SizedBox(width: 120, height: 48))
 /// ```
 class ClaySurface extends StatelessWidget {
-  /// [child] on a volume of [decoration].
+  /// A surface with [child].
   const ClaySurface({
     super.key,
     required this.decoration,
@@ -425,13 +403,14 @@ class ClaySurface extends StatelessWidget {
     this.clipBehavior = Clip.none,
   });
 
-  /// The clay.
+  /// How it is drawn.
   final ClaySurfaceDecoration decoration;
 
-  /// What sits on it.
+  /// The content.
   final Widget? child;
 
-  /// Whether [child] is cut to the clay's outline (a picture on a card).
+  /// Whether [child] is clipped at the corners, such as for a picture on a
+  /// card.
   final Clip clipBehavior;
 
   @override
@@ -514,8 +493,8 @@ class ClaySurface extends StatelessWidget {
   }
 }
 
-/// A [CustomPaint] whose render object holds the masks while it is in the
-/// tree: when the last volume of clay leaves, the masks are let go.
+/// The paint of a surface. When the last one is gone, the kept shadows are
+/// removed from memory.
 class _ClayPaint extends CustomPaint {
   const _ClayPaint({required super.painter, super.child});
 
@@ -567,10 +546,8 @@ class _ShapeClip extends CustomClipper<Path> {
       old.corners != corners;
 }
 
-/// The outline the theme's corner [style] cuts a surface with corners of
-/// [radius] to, on a box of [size]: null for Clay's own continuous corner,
-/// and for a surface round end to end (its radius half its shorter side or
-/// more), which stays a stadium or a circle whatever the style.
+/// The outline for corners of [radius] in [style], on a surface of [size]; null
+/// for the default corners and for round ends.
 ///
 /// ```dart
 /// clayStyleOutline(RawCornerStyle.bevel, 12, const Size(120, 40))
@@ -588,16 +565,13 @@ OutlinedBorder? clayStyleOutline(
   );
 }
 
-/// [child] cut to the outline of a surface with corners of [radius] (or to
-/// [shape], when a style gives the surface one), in the theme's corner style
-/// as [ClaySurface] draws it: rows that stand to a slab's edge, or what
-/// sits in a well, keep to its corners however an app cuts them.
+/// Clips [child] at the corners of a surface, such as the rows on a card.
 ///
 /// ```dart
 /// ClayCornerClip(radius: 20, child: Image.asset('cover.png'))
 /// ```
 class ClayCornerClip extends StatelessWidget {
-  /// [child] cut to corners of [radius], or to [shape].
+  /// Clips [child] at corners of [radius], or at [shape].
   const ClayCornerClip({
     super.key,
     required this.radius,
@@ -605,14 +579,13 @@ class ClayCornerClip extends StatelessWidget {
     required this.child,
   });
 
-  /// The corner radius of the outline.
+  /// The corner radius.
   final double radius;
 
-  /// The outline a style gives the surface, when it isn't a corner of
-  /// [radius].
+  /// An outline from a style, in place of the [radius].
   final OutlinedBorder? shape;
 
-  /// What is cut.
+  /// The content.
   final Widget child;
 
   @override
@@ -648,11 +621,9 @@ class ClayCornerClip extends StatelessWidget {
   }
 }
 
-/// How far up a slab of clay the band along its lower edge reaches where the
-/// theme keeps it crisp ([ClayRelief.edgeSoftness], a cushion's seam): it reads
-/// as the slab's foot, so what stands in the slab keeps its room above it. None
-/// where the shade falls softly, as Clay's own does, or where the slab's own
-/// style has a [depth] of 0.
+/// The height of the darker line at the bottom of a surface, which content has
+/// to stay above; 0 without one. Only a theme with a small
+/// [ClayRelief.edgeSoftness] has it.
 double claySeamUnder(BuildContext context, {double? depth}) {
   final theme = ClayTheme.of(context);
   final softness = theme.relief.edgeSoftness;
@@ -675,13 +646,8 @@ double claySeamUnder(BuildContext context, {double? depth}) {
 const double _mostInner = 8;
 const double _shadeReach = 1.1;
 
-/// Light from [light], seen from the start side in [direction]: whether the
-/// masks mirror (light from the end side) and which way the inner bands and
-/// the glaze are cast (`lean`, a share of their offset on each axis).
-///
-/// The angle is taken in whole degrees, so a light swinging across reuses
-/// its masks. The bands are cast about 1.4 offsets: one on each axis from a
-/// corner, 1.4 straight down from the top.
+/// How the light from [light] falls: whether it comes from the end, and which
+/// way the light and the shadow at the edges move.
 ({bool mirrored, Offset lean}) _litFrom(
   ClayLight light,
   TextDirection direction,
@@ -703,8 +669,8 @@ const double _shadeReach = 1.1;
   );
 }
 
-/// The size scale of a part's shading: a small part casts a smaller, tighter
-/// shadow than a big one.
+/// How large the shadows of a surface of [size] are; a small one has smaller
+/// shadows.
 double _scaleFor(Size size) =>
     ((math.min(size.width, size.height) / 48).clamp(0.5, 1.5) * 4)
         .roundToDouble() /
@@ -1102,15 +1068,14 @@ class _ClayPainter extends CustomPainter {
       old.pixelRatio != pixelRatio;
 }
 
-/// A [ClaySurface] that moves to each new [decoration] on Clay's press spring: a
-/// press squashes it in, a release lets it back, focus swells it and lights its rim,
-/// a new colour flows in. Under Reduce Motion it changes in a short fade.
+/// A [ClaySurface] that moves slowly to each new [decoration], such as when it
+/// is pressed. With Reduce Motion it fades instead.
 ///
 /// ```dart
 /// AnimatedClaySurface(decoration: ClaySurfaceDecoration.raised(ClayTheme.of(context).colors), child: const SizedBox(width: 48, height: 48))
 /// ```
 class AnimatedClaySurface extends StatefulWidget {
-  /// [child] on a volume moving to [decoration].
+  /// A surface with [child] or [builder].
   const AnimatedClaySurface({
     super.key,
     required this.decoration,
@@ -1125,25 +1090,24 @@ class AnimatedClaySurface extends StatefulWidget {
          'builder is given the foreground',
        );
 
-  /// The clay to arrive at.
+  /// How it is drawn; a new one starts a change.
   final ClaySurfaceDecoration decoration;
 
-  /// What sits on it.
+  /// The content.
   final Widget? child;
 
-  /// The colour of the words that [builder] builds.
+  /// The colour of the text that [builder] builds.
   final Color? foreground;
 
-  /// Builds what sits on it, in place of [child], with the [foreground] of the
-  /// moment: where the clay goes from light to dark it changes on the way, when
-  /// both colours can be read, not before.
+  /// Builds the content in place of [child]. It gets the colour of the text,
+  /// which changes together with the surface.
   final Widget Function(BuildContext context, Color foreground)? builder;
 
-  /// Whether [child] is cut to the clay's outline.
+  /// Whether [child] is clipped at the corners.
   final Clip clipBehavior;
 
-  /// The spring's stiffness (critically damped: it arrives and stops);
-  /// null: the theme's press ([ClayMotion.press]).
+  /// The stiffness of the spring that moves it; null uses [ClayMotion.press] of
+  /// the theme.
   final double? stiffness;
 
   @override
@@ -1222,21 +1186,19 @@ class _AnimatedClaySurfaceState extends State<AnimatedClaySurface>
   );
 }
 
-/// A well pressed into the background holding [child]: what a field, a search, a
-/// groove and a track are made of.
+/// A recessed surface with [child] in it, such as for a chart or a number.
 ///
 /// ```dart
 /// const ClayWell(child: SizedBox(height: 48))
 /// ```
 class ClayWell extends StatelessWidget {
-  /// [child] in a well with corners of [radius].
+  /// A recessed surface with corners of [radius].
   const ClayWell({super.key, this.radius, this.child});
 
-  /// The well's corner radius; null, the theme's control step
-  /// ([RawCorner.medium] of [ClayThemeData.shapeScheme]).
+  /// The corner radius; null uses [RawCorner.medium] of the theme.
   final double? radius;
 
-  /// What sits in it.
+  /// The content.
   final Widget? child;
 
   @override

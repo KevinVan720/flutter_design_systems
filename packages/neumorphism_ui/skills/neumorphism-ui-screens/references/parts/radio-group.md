@@ -18,18 +18,18 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required List<NeumorphicRadio<T>> options`: Pickup and Courier in reading order.
 - `T? value`: The single chosen delivery method.
 - `ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
-- `String? errorText`: What is wrong, said under the options as a field says it: the look's error mark leads the words, each option's socket takes the look's ink on its rim, and a screen reader hears each as invalid.
+- `String? errorText`: The error text under it.
 
 ## Its pieces
 
 `NeumorphicRadio<T>(value, …)`
 
-- `T value`: The stable value represented by this option.
-- `required Widget label`: The text identifying this item or control.
-- `Widget? note`: Supporting text displayed with the primary content.
-- `Widget? trailingText`: A figure at the end of the label's line, on its baseline: a price.
-- `Widget? suffix`: What follows the text, right beside them at any width, as an input's suffix follows its text: a palette's swatches, so they read as that palette's colours.
-- `bool enabled = true`: Whether it can be used.
+- `T value`: Its value.
+- `required Widget label`: Its label.
+- `Widget? note`: A second text below the label.
+- `Widget? trailingText`: A text at the end of the label's line, such as a price.
+- `Widget? suffix`: A widget right after the label, such as the colours of a palette.
+- `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a delivery method
 

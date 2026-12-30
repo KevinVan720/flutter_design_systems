@@ -13,11 +13,11 @@ A colour picker takes a colour and shows its hex code.
 `NeumorphicColorPicker(…)`
 
 - `RawColorController? controller`: Owns the selected colour and notifies listeners when it changes.
-- `Color initialColor = const Color(0xFF000000)`: The colour the picker's own controller starts on, without a `controller`; later changes are not read.
-- `ValueChanged<Color>? onChanged`: Called with the colour each time it changes.
+- `Color initialColor = const Color(0xFF000000)`: The colour at first, without a `controller`.
+- `ValueChanged<Color>? onChanged`: Called with the new colour.
 - `bool showAlpha = false`: Includes a control for opacity.
-- `Widget? label`: The picker's heading, drawn in place of `labelText`'s text.
-- `String? labelText`: The picker's heading text.
+- `Widget? label`: A widget in place of `labelText`.
+- `String? labelText`: The label above it.
 
 ## Choose a colour
 

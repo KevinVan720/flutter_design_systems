@@ -10,10 +10,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// A list that is read again when it is pulled down from its top.
-///
-/// A ring comes with the pull. It is whole once letting go refreshes the list,
-/// and turns until that is done.
+/// Refreshes a list when somebody pulls it down at its top.
 ///
 /// ```dart
 /// HyperRefreshIndicator(
@@ -24,7 +21,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class HyperRefreshIndicator extends StatelessWidget {
-  /// [child] refreshed by [onRefresh].
+  /// Refreshes [child] with [onRefresh].
   const HyperRefreshIndicator({
     super.key,
     required this.onRefresh,
@@ -33,17 +30,18 @@ class HyperRefreshIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// Reads the list again; it is busy until this completes.
+  /// Called to refresh the list. It is shown as loading until the Future
+  /// completes.
   final Future<void> Function() onRefresh;
 
-  /// The scrolling list.
+  /// The scroll view.
   final Widget child;
 
-  /// What a screen reader calls the action that refreshes it.
+  /// The name of the refresh action for a screen reader.
   final String? refreshLabel;
 
-  /// Its look over [HyperThemeData.refreshIndicatorStyle]: the ring's
-  /// colour and size, as [HyperStyle.iconColor] and [HyperStyle.iconSize].
+  /// Its style, over [HyperThemeData.refreshIndicatorStyle]: the colour of the
+  /// ring ([HyperStyle.iconColor]) and its size ([HyperStyle.iconSize]).
   final HyperStyle? style;
 
   static const double _size = 36;

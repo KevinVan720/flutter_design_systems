@@ -9,19 +9,17 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// How far a pushed page travels as it fades in, in logical pixels: a step, the same on a phone and a desktop.
+/// How far a new page moves while it fades in.
 const double neumorphicPageTravel = 16;
 
-/// The page change for [animation] (a route's own, 0 to 1 as it is pushed, 1 to 0 as it is popped) over [child], as
-/// the theme's motion at [context] has it: still under Reduce Motion.
+/// The transition of a page, [child], as far as [animation] is. With Reduce Motion the page doesn't move.
 Widget neumorphicPageTransition(
   BuildContext context,
   Animation<double> animation,
   Widget child,
 ) => _PageStep(animation: animation, child: child);
 
-/// The step and the fade, eased on the theme's curves: in on its enter curve, back on its exit. One widget whatever the
-/// motion, so a page never remounts when Reduce Motion is turned on under it.
+/// Moves and fades a page.
 class _PageStep extends StatefulWidget {
   const _PageStep({required this.animation, required this.child});
 
@@ -94,13 +92,12 @@ class _PageStepState extends State<_PageStep> {
   }
 }
 
-/// [neumorphicPageTransition] for a [PageRoute] the app pushes (a `MaterialPageRoute`), at the theme's [motion]: a
-/// push takes its travel, a pop its leave.
+/// Neumorphism's page transition for a [PageRoute] of the app, with the times of [motion].
 class NeumorphicPageMotion extends PageTransitionsBuilder {
-  /// The page change at [motion]'s timing.
+  /// The transition with [motion].
   const NeumorphicPageMotion([this.motion = NeumorphicMotion.look]);
 
-  /// The timing the change takes.
+  /// How long the transition takes.
   final NeumorphicMotion motion;
 
   @override
@@ -119,10 +116,8 @@ class NeumorphicPageMotion extends PageTransitionsBuilder {
   ) => neumorphicPageTransition(context, animation, child);
 }
 
-/// The look's page change for every platform Flutter runs on, for a `PageTransitionsTheme` of either Material, a
-/// push taking [travel] and a pop [leave] (the change's curves are the theme's at the page). On iOS it keeps the swipe
-/// back from the screen's leading edge (ui_core's `rawSwipeBack`). It takes the two durations rather than a
-/// [NeumorphicMotion], so an app's own copy of the theme, with a timing type of its own, still reaches it.
+/// Neumorphism's page transition for every platform, for a `PageTransitionsTheme`. A new page takes [travel], and going
+/// back takes [leave]. On iOS a swipe from the edge goes back.
 Map<TargetPlatform, PageTransitionsBuilder> neumorphicPageTransitionBuilders({
   required Duration travel,
   required Duration leave,
@@ -134,15 +129,13 @@ Map<TargetPlatform, PageTransitionsBuilder> neumorphicPageTransitionBuilders({
   });
 }
 
-/// The look's page change for a route of its own on this device's platform: on iOS with the swipe back round it.
+/// Neumorphism's page transition for the platform of this device.
 PageTransitionsBuilder neumorphicPageMotionHere(NeumorphicMotion motion) =>
     defaultTargetPlatform == TargetPlatform.iOS
     ? SwipeBackPageTransitionsBuilder(NeumorphicPageMotion(motion))
     : NeumorphicPageMotion(motion);
 
-/// The stiffness (k) of a critically damped spring that comes within 2% of rest in [settle], as the look's timed move
-/// of that length did (ω = 6 / [settle], k = ω²): ui_core's routes move on springs, the look's motion keeps durations,
-/// so a theme that slows its moves slows its routes too. Under Reduce Motion ui_core's routes fade on their own.
+/// The stiffness of a spring that comes to a stop in [settle], for the routes of ui_core.
 double neumorphicRouteStiffness(Duration settle) {
   final seconds = settle.inMicroseconds / Duration.microsecondsPerSecond;
   final omega = 6 / (seconds < .001 ? .001 : seconds);

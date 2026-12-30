@@ -6,11 +6,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The name of a section over its card, with something at its end: a count, a
-/// button.
-///
-/// What stands at the end goes under the name where the two have no room side
-/// by side. A screen reader hears the name as a heading.
+/// The title of a section, with something at its end, such as a button. For a screen reader it is a heading.
 ///
 /// ```dart
 /// HyperSectionHeader(
@@ -21,7 +17,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class HyperSectionHeader extends StatelessWidget {
-  /// A header that says [title].
+  /// A header with [title].
   const HyperSectionHeader({
     super.key,
     required this.title,
@@ -30,16 +26,16 @@ class HyperSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// The section's name.
+  /// The title.
   final Widget title;
 
-  /// What stands at its end.
+  /// What is at the end. It is below the title where the two don't fit beside each other.
   final Widget? trailing;
 
-  /// Whether its words are set in capitals, in scripts that have them.
+  /// Whether its text is in capitals, in scripts that have them.
   final bool capitals;
 
-  /// Its look over [HyperThemeData.sectionHeaderStyle]: the words and the padding.
+  /// Its style, over [HyperThemeData.sectionHeaderStyle]: the text and the space around it.
   final HyperStyle? style;
 
   @override

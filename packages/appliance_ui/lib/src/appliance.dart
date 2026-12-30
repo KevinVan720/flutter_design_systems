@@ -33,7 +33,7 @@ export 'appliance/animated_rows.dart';
 export 'appliance/app.dart';
 export 'appliance/arriving_text.dart';
 export 'appliance/board.dart';
-export 'appliance/button.dart';
+export 'appliance/button.dart' hide applianceHasFace;
 export 'appliance/charts.dart';
 export 'appliance/chat.dart';
 export 'appliance/choices.dart';

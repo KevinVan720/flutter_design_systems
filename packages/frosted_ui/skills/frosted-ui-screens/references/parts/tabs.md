@@ -19,7 +19,7 @@ Tabs switch between the sections of one page.
 - `ValueChanged<int>? onChanged`: Receives the chosen index.
 - `String? semanticLabel`: Accessible name for the group.
 - `bool expand = false`: Gives the tabs an equal share of the available width.
-- `Map<int, Widget> badges = const {}`: A badge after a tab's name, beside it, by the tab's index: a `FrostedBadge` counting what is new there, say.
+- `Map<int, Widget> badges = const {}`: What is after the label of a tab, by its index, usually a `FrostedBadge`.
 
 ## Switch sections
 

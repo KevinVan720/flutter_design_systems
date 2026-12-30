@@ -5,23 +5,20 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/glide.dart';
 import '../../theme.dart';
 
-/// A small piece that changes where it stands: a word, an icon, a line of
-/// text. When [value] changes, the old piece glides off toward
-/// the start of the line as the new one glides in from its end and clears,
-/// and the width follows.
-/// Changed back half way, it goes back the way it came. Under Reduce Motion
-/// the new piece stands there at once.
+/// A small widget that is replaced when its [value] changes, as the label of a
+/// button from "Copy" to "Copied". The old one fades out while the new one
+/// fades in, and the width follows. Under Reduce Motion it changes at once.
 ///
-/// The old piece takes no taps and no focus and isn't read; a control that
-/// held the focus hands it to the new one. The change isn't announced: put a
-/// `Semantics(liveRegion: true)` round one a reader must hear at once.
+/// The old one can't be pressed, and the focus goes to the new one. A screen
+/// reader isn't told of the change; for that put `Semantics(liveRegion: true)`
+/// round it.
 ///
 /// ```dart
 /// FrostedSwap<bool>(value: copied, builder: (context, copied) => Text(copied ?
 /// 'Copied' : 'Copy'))
 /// ```
 class FrostedSwap<T> extends StatelessWidget {
-  /// Shows [builder]'s piece for [value].
+  /// Shows what [builder] makes of [value].
   const FrostedSwap({
     super.key,
     required this.value,
@@ -30,19 +27,19 @@ class FrostedSwap<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What is shown; another value is a change.
+  /// The value. Another one is a change.
   final T value;
 
-  /// Builds the piece for a value.
+  /// Builds the widget for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves; null: where the old one
-  /// stood, so in a button with room to spare the word keeps its place.
+  /// Where the widgets are while the width changes; null keeps them where the
+  /// old one was.
   final AlignmentGeometry? alignment;
 
-  /// This part's style, over the theme's `components.swap`.
+  /// Its style, over [FrostedComponentThemes.swap].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final FrostedStyle? style;
 
   @override

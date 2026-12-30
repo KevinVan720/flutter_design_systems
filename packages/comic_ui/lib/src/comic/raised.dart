@@ -491,10 +491,9 @@ class _ModalPanel extends StatelessWidget {
 ///
 /// In a window [dialogFrom] wide it stands in the middle, as a dialog; null keeps it at the foot there too.
 ///
-/// It opens on the root navigator unless [useRootNavigator] is false. Under `ComicHost`, whose toaster knows the shell's
-/// bar, a sheet over `ComicAppShell` stands on the tab bar and covers a page's footer (ui_core's rule). An app that
-/// mounts `ComicTheme` alone has no such toaster: its sheets stand on the screen's foot, over the bar, so mount
-/// `ComicHost`. A sheet on a place's own navigator (`useRootNavigator: false`) stands above the bar either way.
+/// It opens on the root navigator unless [useRootNavigator] is false, at the bottom of the screen, over the tab bar
+/// of a `ComicAppShell` and a page's footer. A sheet on a place's own navigator (`useRootNavigator: false`) stands above
+/// the bar.
 ///
 /// ```dart
 /// showComicBottomSheet<void>(context, builder: (_) => ComicBottomSheet(title: Text('Details'), child: Text('Issue 12')))
@@ -610,6 +609,8 @@ class ComicBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
     super.settings,
     super.dialogFrom = 600,
   }) : super(
+         // Over the navigation bar, as on every phone.
+         coversNavigationBar: true,
          useSafeArea: true,
          motion: const RawMotion.spring(dampingRatio: .75, stiffness: 600),
          barrierBuilder: (context, animation) =>
@@ -639,6 +640,46 @@ class ComicBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) => child;
+}
+
+ShapeDecoration _sheetPaint(
+  Color color,
+  ShapeBorder shape, {
+  required bool atBottom,
+}) => atBottom
+    ? _AtBottom(color: color, shape: shape)
+    : ShapeDecoration(color: color, shape: shape);
+
+// A panel on the screen's bottom, painted on past it: its line and its corners
+// there are out of sight.
+class _AtBottom extends ShapeDecoration {
+  const _AtBottom({super.color, required super.shape});
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _AtBottomPainter(super.createBoxPainter(onChanged));
+}
+
+class _AtBottomPainter extends BoxPainter {
+  _AtBottomPainter(this._panel);
+
+  final BoxPainter _panel;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final box = configuration.size!;
+    _panel.paint(
+      canvas,
+      offset,
+      configuration.copyWith(size: Size(box.width, box.height + 48)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _panel.dispose();
+    super.dispose();
+  }
 }
 
 /// A scrollable drawn sheet, with a close control and optional actions.
@@ -709,11 +750,12 @@ class ComicBottomSheet extends StatelessWidget {
         AnimatedComicShape(
           shape: comicPartShape(t, look, RawCorner.large),
           builder: (context, shape) => DecoratedBox(
-            decoration: ShapeDecoration(
-              color: look.backgroundColor ?? t.colors.card,
-              shape: (shape ?? const RoundedRectangleBorder()).copyWith(
-                side: rim,
-              ),
+            decoration: _sheetPaint(
+              look.backgroundColor ?? t.colors.card,
+              (shape ?? const RoundedRectangleBorder()).copyWith(side: rim),
+              atBottom:
+                  _SheetScope.scrollOf(context) != null &&
+                  !RawBottomSheetRoute.isDialogOf(context),
             ),
             child: Padding(
               padding: (shape?.dimensions ?? EdgeInsets.zero).add(

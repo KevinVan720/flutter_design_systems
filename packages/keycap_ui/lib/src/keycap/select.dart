@@ -1,6 +1,4 @@
-/// Keycap's select: an alpha key that shows its value and, pressed, lays a
-/// panel of the choices over the keyboard. Its list is every open list's:
-/// the one highlighted row a plate inset in the panel, the chosen row ticked.
+/// A button that opens a list to choose one option from.
 library;
 
 import 'dart:async' show scheduleMicrotask;
@@ -19,14 +17,14 @@ import 'parts/type_ahead.dart';
 import 'fields.dart' show KeycapField;
 import 'theme.dart';
 
-/// One choice in a [KeycapSelect].
+/// An option of a [KeycapSelect].
 ///
 /// ```dart
 /// const KeycapSelectItem(value: 'md', label: Text('Markdown'))
 /// ```
 @immutable
 class KeycapSelectItem<T> {
-  /// A choice.
+  /// An option for [value] with [label].
   const KeycapSelectItem({
     required this.value,
     required this.label,
@@ -34,35 +32,33 @@ class KeycapSelectItem<T> {
     this.semanticLabel,
   });
 
-  /// What choosing it gives.
+  /// The value that choosing it gives.
   final T value;
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// What a screen reader and typing ahead read it as: [label]'s text when
-  /// it is a [Text].
+  /// The name for a screen reader, which is also what typing in the open list
+  /// looks for; null uses the text of [label].
   final String? semanticLabel;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// What a screen reader and typing ahead read it as.
+  /// The name for a screen reader, which is also what typing in the open list
+  /// looks for.
   String get labelText => semanticLabel ?? keycapTextOf(label) ?? '';
 }
 
-/// A select: an alpha key showing the chosen [value]'s text, a chevron at
-/// its end. Pressed (or Down, Up, Space or Enter on it) it lays the
-/// [items] over the keyboard, opened on the chosen one; from the keyboard
-/// that row is highlighted, from a pointer none is until the pointer goes over one.
-/// It takes its column's width at every width, as a text field does, so
-/// the fields of a form stand on one edge.
+/// A button that shows the chosen option and opens a list to choose another
+/// one. The arrow keys move through the list, Enter chooses and Escape closes
+/// it. In a form with text fields, set [well].
 ///
 /// ```dart
 /// KeycapSelect<String>(labelText: 'Format', value: format, items: formats, onChanged: setFormat)
 /// ```
 class KeycapSelect<T> extends StatefulWidget {
-  /// A select over [items].
+  /// A select with [items], of which [value] is chosen.
   const KeycapSelect({
     super.key,
     required this.items,
@@ -82,50 +78,51 @@ class KeycapSelect<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The options, in order.
   final List<KeycapSelectItem<T>> items;
 
   /// The chosen value; null shows [hintText].
   final T? value;
 
-  /// Called with a new choice; null turns the select off.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// The text over the select.
+  /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Help as a widget, in place of [helperText]'s.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in place of [errorText]'s.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// The select's name for a screen reader, when there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
   /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// The hint as a widget, in place of [hintText]'s text.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// Help under the select.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the select.
+  /// The error text under it.
   final String? errorText;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it lies in a well, as a form's text fields do, not on a key: for a
-  /// form in which people type as well as choose.
+  /// Whether it looks like a text field and not like a button, for a form with
+  /// text fields.
   final bool well;
 
-  /// Overrides, over [KeycapThemeData.selectStyle].
+  /// The style; it overrides [KeycapThemeData.selectStyle]. It is for the
+  /// button.
   ///
   /// Also uses `iconSize`, `mouseCursor`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
@@ -396,11 +393,10 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
   }
 }
 
-/// A form's field that holds a value picked from a list, a month or a clock: a
-/// text field's well with the value at its start and the sign of what it opens
-/// at its end; focused or open, it has the field's light.
+/// The recessed surface of a field that opens a list, a calendar or a time,
+/// with its value and an icon at the end.
 class KeycapChoiceWell extends StatelessWidget {
-  /// A well round [child].
+  /// A surface with [child].
   const KeycapChoiceWell({
     super.key,
     required this.states,
@@ -414,7 +410,7 @@ class KeycapChoiceWell extends StatelessWidget {
     required this.child,
   });
 
-  /// The field's states.
+  /// Its states, such as hovered or focused.
   final Set<WidgetState> states;
 
   /// Whether what it opens is open.
@@ -423,22 +419,22 @@ class KeycapChoiceWell extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its value is wrong.
+  /// Whether it shows an error.
   final bool wrong;
 
-  /// Whether [child] is the hint, not a value.
+  /// Whether [child] is a hint and not a value.
   final bool empty;
 
-  /// Overrides, over [KeycapThemeData.selectStyle].
+  /// The style; it overrides [KeycapThemeData.selectStyle].
   final KeycapStyle? style;
 
-  /// The sign of what it opens.
+  /// The icon at the end.
   final RawGlyph icon;
 
-  /// The sign's size.
+  /// The size of the icon.
   final double iconSize;
 
-  /// The value.
+  /// The value, or the hint.
   final Widget child;
 
   @override
@@ -518,15 +514,15 @@ class KeycapChoiceWell extends StatelessWidget {
   }
 }
 
-/// The arrow of a field that opens a list, turned up while the list is [open].
+/// The arrow of a field that opens a list. It points up while the list is open.
 class KeycapListArrow extends StatelessWidget {
-  /// An arrow, [child] while the list is shut.
+  /// An arrow made from [child].
   const KeycapListArrow({super.key, required this.open, required this.child});
 
-  /// Whether the list shows.
+  /// Whether the list is open.
   final bool open;
 
-  /// The arrow, pointing down.
+  /// The arrow for a closed list, which points down.
   final Widget child;
 
   @override
@@ -543,16 +539,14 @@ class KeycapListArrow extends StatelessWidget {
   }
 }
 
-/// How an open list arrives over the keyboard: it settles the last few
-/// pixels toward its key, opaque from its first frame, as plastic is: the
-/// keys under it never show through its rows while it moves. It leaves the
-/// same way.
+/// Shows the open list of a menu: it moves a little from its button. For a menu
+/// of your own.
 ///
 /// ```dart
 /// KeycapMenuReveal(animation: info.animation, child: list)
 /// ```
 class KeycapMenuReveal extends StatelessWidget {
-  /// Reveals [child] as [animation] runs.
+  /// Shows [child] as [animation] says.
   const KeycapMenuReveal({
     super.key,
     required this.animation,
@@ -560,10 +554,10 @@ class KeycapMenuReveal extends StatelessWidget {
     this.below = true,
   });
 
-  /// From 0 (gone) to 1 (laid down).
+  /// From 0, closed, to 1, open.
   final Animation<double> animation;
 
-  /// Whether the list opens below its key (it settles upward to it).
+  /// Whether the list opens below its button.
   final bool below;
 
   /// The list.
@@ -583,15 +577,14 @@ class KeycapMenuReveal extends StatelessWidget {
   );
 }
 
-/// The panel every open list stands on (a select's, a menu's): keycap
-/// plastic over the keyboard, its rows inset by [KeycapSpacing.tight] so
-/// the highlighted row's plate sits concentric with its corners.
+/// The panel of an open list, such as that of a select or a menu. For a list of
+/// your own.
 ///
 /// ```dart
 /// KeycapMenuPanel(child: Column(children: rows))
 /// ```
 class KeycapMenuPanel extends StatelessWidget {
-  /// A panel round [child].
+  /// A panel with [child].
   const KeycapMenuPanel({
     super.key,
     required this.child,
@@ -602,25 +595,25 @@ class KeycapMenuPanel extends StatelessWidget {
   /// The rows.
   final Widget child;
 
-  /// The tallest the panel stands before its rows scroll.
+  /// The largest height; more rows than fit scroll.
   final double? maxHeight;
 
-  /// Whether the rows scroll inside it.
+  /// Whether the rows scroll.
   final bool scroll;
 
-  /// The panel's corner before it was the theme's.
+  /// No component uses it; use [radiusOf].
   @Deprecated('Use radiusOf, the corner of the theme\'s cards.')
   static const double radius = 12;
 
-  /// A row's plate's corner before it was the theme's.
+  /// No component uses it; use [rowRadiusOf].
   @Deprecated('Use rowRadiusOf.')
   static const double rowRadius = 8;
 
-  /// The panel's corner: the theme's cards'.
+  /// The corner radius of the panel in [theme].
   static double radiusOf(KeycapThemeData theme) =>
       theme.radius(RawCorner.medium);
 
-  /// A row's plate's corner: concentric with the panel's.
+  /// The corner radius of a row in [theme], which fits that of the panel.
   static double rowRadiusOf(KeycapThemeData theme) =>
       math.max(0, radiusOf(theme) - KeycapSpacing.tight);
 
@@ -650,21 +643,18 @@ class KeycapMenuPanel extends StatelessWidget {
   }
 }
 
-/// The inset of a row in a list that a well opens: its words stand on the well's,
-/// the well's inset less the panel's own.
+/// The space at the sides of a row in the list of a field. The text of the row
+/// is then in line with that of the field.
 double keycapListInset(KeycapThemeData theme) =>
     KeycapSpacing.medium + theme.density.paddingDelta / 2 - KeycapSpacing.tight;
 
-/// One row of an open list: its text on the panel, the [highlighted] row on a
-/// plate inset in it (modifier plastic in light mode; in dark mode, when the
-/// panel is as dark as a modifier key, alpha plastic, a step lighter than the
-/// panel), the [chosen] row in medium weight with a tick at its end.
+/// A row of an open list. It only draws the row; your list handles the presses.
 ///
 /// ```dart
 /// KeycapMenuRow(label: const Text('Markdown'), height: 40, chosen: true)
 /// ```
 class KeycapMenuRow extends StatelessWidget {
-  /// A row reading [label].
+  /// A row with [label].
   const KeycapMenuRow({
     super.key,
     required this.label,
@@ -679,38 +669,34 @@ class KeycapMenuRow extends StatelessWidget {
     this.inset = KeycapSpacing.medium,
   });
 
-  /// The row's text.
+  /// The label.
   final Widget label;
 
-  /// Quieter words on a line of their own under [label].
+  /// A less important text below the [label].
   final Widget? note;
 
-  /// The space at each end of the row, inside the panel's own inset: text
-  /// in a list a field opens stand on the field's text, so a well's list
-  /// (its text 12 in) takes less than a key's (whose text stands inside
-  /// its walls).
+  /// The space at the sides.
   final double inset;
 
-  /// The row's height.
+  /// The height.
   final double height;
 
-  /// Whether it is the chosen one.
+  /// Whether it is the chosen row.
   final bool chosen;
 
-  /// Whether it is the one highlighted row.
+  /// Whether the pointer or the keyboard is on it.
   final bool highlighted;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? leading;
 
-  /// Something at the row's end, before the tick: a shortcut, a chevron to
-  /// a submenu.
+  /// A widget at the end, such as a shortcut.
   final Widget? trailing;
 
-  /// Whether choosing it destroys something.
+  /// Whether it destroys something. Its label is then red.
   final bool isDestructiveAction;
 
   @override
@@ -875,9 +861,7 @@ class KeycapMenuRow extends StatelessWidget {
   }
 }
 
-/// The plate under an open list's highlighted row: modifier plastic in light
-/// mode (darker than the panel); in dark mode alpha plastic, a step lighter
-/// than the panel, since there the panel is already as light as a modifier key.
+/// The colour of the highlighted row in a list.
 Color _menuPlate(KeycapColors c) => c.brightness == Brightness.light
     ? Color.lerp(c.panel, c.modifier.top, 0.42)!
     : Color.lerp(c.panel, c.alpha.top, 0.9)!;
@@ -1005,19 +989,17 @@ class _SelectListState<T> extends State<_SelectList<T>> {
   }
 }
 
-/// A menu's own style, laid over [KeycapThemeData.menuStyle] for the panel
-/// and the rows under it: a menu's `style` reaches the rows its panel holds
-/// through this.
+/// Gives the panel and the rows of a menu the [style] of that menu.
 class KeycapMenuLayer extends InheritedWidget {
-  /// [style] for the menu under it.
+  /// Gives [style] to the menu in it.
   const KeycapMenuLayer({super.key, required this.style, required super.child});
 
-  /// The menu's style; null leaves the theme's.
-  ///
-  /// Uses only `fill`, `foreground`, `overlay`, `padding` and `textStyle`.
+  /// The style; it overrides [KeycapThemeData.menuStyle]. Uses only
+  /// `backgroundColor`, `foregroundColor`, `overlayColor`, `padding` and
+  /// `textStyle`.
   final KeycapStyle? style;
 
-  /// The nearest menu's style.
+  /// The style of the menu round [context], or null.
   static KeycapStyle? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<KeycapMenuLayer>()?.style;
 

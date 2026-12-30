@@ -233,14 +233,20 @@ String ofLook(String name) =>
     RegExp(r'[^sS]s$').hasMatch(name) ? '$name’' : '$name’s';
 
 String escape(String value) => const HtmlEscape().convert(value);
-String inlineCode(String value) => escape(
-  value,
-).replaceAllMapped(RegExp(r'`([^`]+)`'), (match) => '<code>${match[1]}</code>');
-String html(String source) => markdown.markdownToHtml(
-  source,
-  inlineSyntaxes: [],
-  extensionSet: markdown.ExtensionSet.gitHubFlavored,
-);
+String inlineCode(String value) =>
+    escape(value).replaceAllMapped(RegExp(r'`([^`]+)`'), _codeInLine);
+String html(String source) => markdown
+    .markdownToHtml(
+      source,
+      inlineSyntaxes: [],
+      extensionSet: markdown.ExtensionSet.gitHubFlavored,
+    )
+    .replaceAllMapped(RegExp(r'(?<!<pre>)<code>([^<]*)</code>'), _codeInLine);
+
+/// Code in a line of text, which a phone breaks after a slash and before the
+/// dot of a member: RawWidgetsLocalizations, .supportedLocales.
+String _codeInLine(Match code) =>
+    '<code>${code[1]!.replaceAllMapped(RegExp(r'(?<=\w)(?:/|&#47;)(?=\w)|(?<=\w)(?=\.[a-z]\w{3})'), (at) => '${at[0]}<wbr>')}</code>';
 
 /// What a look's page says of the look itself, where it has something to
 /// explain (`look_pages/<look>.md`): Markdown whose links lead from that page.

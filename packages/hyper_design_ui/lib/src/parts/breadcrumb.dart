@@ -8,22 +8,22 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'link.dart' show hyperLinkFace;
 
-/// One step of a [HyperBreadcrumb].
+/// A step of a [HyperBreadcrumb].
 ///
 /// {@category Navigation}
 @immutable
 class HyperCrumb {
-  /// A step that reads [label].
+  /// A step called [label].
   const HyperCrumb({required this.label, this.onPressed});
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// Goes there; null for the page that is open.
+  /// Called when pressed; null for the current page.
   final VoidCallback? onPressed;
 }
 
-/// The way from an app's first page to the one that is open.
+/// Where a page is in an app, as links to the pages above it.
 ///
 /// ```dart
 /// HyperBreadcrumb(
@@ -36,7 +36,7 @@ class HyperCrumb {
 ///
 /// {@category Navigation}
 class HyperBreadcrumb extends StatelessWidget {
-  /// The way along [crumbs]; the last is the page that is open.
+  /// The steps of [crumbs].
   const HyperBreadcrumb({
     super.key,
     required this.crumbs,
@@ -44,14 +44,14 @@ class HyperBreadcrumb extends StatelessWidget {
     this.style,
   });
 
-  /// The steps, the first page first.
+  /// The steps, the current page last.
   final List<HyperCrumb> crumbs;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.linkStyle]: the feel, the words and the
-  /// padding.
+  /// Its style, over [HyperThemeData.linkStyle]: the text, the space around it
+  /// and the mouse cursor.
   final HyperStyle? style;
 
   @override

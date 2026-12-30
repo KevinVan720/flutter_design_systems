@@ -20,48 +20,49 @@ import 'helpers/page_motion.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
 
-/// The meaning of a notice, distinguished by a glyph and its text.
+/// What a message is about. Each value has its own icon.
 enum NeumorphicTone {
-  /// Neutral information or guidance.
+  /// Something to know.
   info,
 
-  /// An operation completed successfully.
+  /// Done or in order.
   success,
 
-  /// Something needs attention before proceeding.
+  /// Needs attention.
   warning,
 
-  /// An error or destructive consequence.
+  /// Failed, or about to destroy something.
   danger,
 }
 
-/// The width where the phone layout becomes the 12-column desktop layout.
+/// The width of a window from which pages use their layout for a desktop.
 const double neumorphicDesktopBreakpoint = 1024;
 
-/// How wide a page grows by default, its margins included: [NeumorphicScaffold.maxWidth].
+/// The default of [NeumorphicScaffold.maxWidth]: the largest width of a page, with its margins.
 const double neumorphicPageMaxWidth = 1264;
 
-/// An engraved rule's width, between rows and inside a part.
+/// The width of a line between rows.
 const double neumorphicRuleWidth = 1;
 
-/// The fine outline high contrast prints, and the width of an edge a part's style asks for.
+/// The width of an outline, such as with high contrast.
 const double neumorphicEdgeWidth = 1.5;
 
-/// Window size classes, independent of the look's desktop navigation breakpoint.
+/// The size of a window, by its width. The desktop layout of a page begins at another width,
+/// [neumorphicDesktopBreakpoint].
 enum NeumorphicWindow {
-  /// Less than 600 logical pixels.
+  /// Below 600, such as a phone.
   compact,
 
-  /// From 600 to 839 logical pixels.
+  /// From 600, such as a small tablet.
   medium,
 
-  /// From 840 to 1199 logical pixels.
+  /// From 840, such as a large tablet.
   expanded,
 
-  /// At least 1200 logical pixels.
+  /// From 1200, such as a desktop.
   large;
 
-  /// Classifies a window's width.
+  /// The size for a window that is [width] wide.
   static NeumorphicWindow forWidth(double width) => width < 600
       ? compact
       : width < 840
@@ -71,37 +72,31 @@ enum NeumorphicWindow {
       : large;
 }
 
-/// The look's own radii, those of [NeumorphicThemeData.defaultShapeScheme]. A box holding text or controls stays on
-/// this scale, however soft the look wants to be: softness here is the shadow's job. Only objects keep their own shape:
-/// a dial, a knob, a switch's slot, a round push button, a monogram, a check, an LED, an arched window with nothing
-/// written in it. A theme's [NeumorphicThemeData.shapeScheme] moves them within the look's bands; a part reads its
-/// theme's through [NeumorphicThemeData.shapes].
+/// Neumorphism's default corner radii. In a widget, take the radii of the theme from [NeumorphicThemeData.shapes].
 abstract final class NeumorphicRadii {
-  /// A slab: a card on the wall, a tab bar's shoulders. 20, the largest radius on the scale.
+  /// A card, a menu or a sheet.
   static const double slab = 20;
 
-  /// A well holding text or a chart, a bank of buttons, the day's tray: 14.
+  /// A recessed surface with text or a chart in it, or a group of buttons.
   static const double well = 14;
 
-  /// A control you press or type in, a stat's well, a small well, a picture: 12.
+  /// A button, a field or a picture.
   static const double control = 12;
 
-  /// A chip, an event's tile.
+  /// A chip, or an event in a day's plan.
   static const double chip = 10;
 
-  /// A latch's cap inside its bank, a small mark holding a figure.
+  /// A segment in its group, or a small mark with a number.
   static const double cap = 8;
 
-  /// The smallest corner the look cuts. A moulded surface has no sharp corner: a surface moved in from its holder keeps at
-  /// least this much round, and a pressed row or cell rounds by it where it meets its neighbour.
+  /// The smallest radius.
   static const double least = 6;
 }
 
-/// The illustration's colours: what the look's relief (a lit building in dark mode) and its sky draw with. They change with
-/// the palette and dark mode like the rest of the wall, and no part of a page reads them.
+/// The colours of the lights and the sky in Neumorphism's pictures.
 @immutable
 class NeumorphicArtColors {
-  /// The relief's colours, each set by the palette.
+  /// The colours for the pictures of a palette.
   const NeumorphicArtColors({
     required this.lamp,
     required this.moon,
@@ -109,19 +104,19 @@ class NeumorphicArtColors {
     required this.star,
   });
 
-  /// Lamplight in a lit window: the one warm thing, secondary to the pigment.
+  /// The light in a window.
   final Color lamp;
 
-  /// The moon's lit side.
+  /// The light side of the moon.
   final Color moon;
 
-  /// The moon's shaded side, the far stop of its gradient.
+  /// The dark side of the moon.
   final Color moonShade;
 
-  /// The pinprick stars.
+  /// The stars.
   final Color star;
 
-  /// The colours [t] of the way from [a] to [b].
+  /// Between [a] and [b] at [t].
   static NeumorphicArtColors lerp(
     NeumorphicArtColors a,
     NeumorphicArtColors b,
@@ -148,8 +143,10 @@ class NeumorphicArtColors {
   int get hashCode => Object.hash(lamp, moon, moonShade, star);
 }
 
-/// The look's colours: what a page may read. Porcelain designs them for light and dark; [NeumorphicThemeData.from]
-/// works them out from a background and a pigment, and [copyWith] sets them one by one.
+/// Neumorphism's colours. [accent] is for the main button and for what is chosen, and [background] for the page and all
+/// surfaces on it.
+///
+/// [NeumorphicThemeData.from] makes a whole palette from two colours. To change single ones, use [copyWith].
 @immutable
 class NeumorphicColors {
   const NeumorphicColors._({
@@ -194,53 +191,50 @@ class NeumorphicColors {
     this._light = Alignment.topLeft,
   });
 
-  /// Whether these colours were designed for a dark appearance.
+  /// Whether they are for dark mode.
   final bool dark;
 
-  /// The wall: the page's background, every surface's base.
+  /// The background of a page, which is also the colour of its surfaces.
   final Color background;
 
-  /// A raised surface's two ends, on a 145 degree gradient from the light at the top start (the light's side lit), convex.
+  /// The two ends of the gradient on a raised surface.
   final Color surfaceStart, surfaceEnd;
 
-  /// A pressed surface's two ends, the same gradient reversed: concave.
+  /// The two ends of the gradient on a recessed or pressed surface.
   final Color wellStart, wellEnd;
 
-  /// The light shadow, thrown toward the light, its softer form, and the dark shadow, thrown away from it: cards, cast
-  /// objects, insets.
+  /// The light and the dark shadows that make the relief, in several strengths. [shadowInset] is the one inside a
+  /// recessed surface.
   final Color highlight, highlightSoft, shadow, shadowDeep, shadowInset;
 
-  /// The 1 px inner catch-light and inner crease: in dark mode these do most of the edge's work.
+  /// The thin light line and the thin dark line at an edge.
   final Color innerHighlight, crease;
 
-  /// Words: titles, secondary, captions. All three read on every surface and well.
+  /// Text: normal, less important, and least important, such as a caption.
   final Color text, textSecondary, textTertiary;
 
-  /// A mark with no text: a scale's small ticks, an empty slot. Seen on every surface and well, and never text.
+  /// Marks without text, such as the small lines of a scale. Don't use it for text.
   final Color quiet;
 
-  /// An optional high-contrast outline, clear on every surface and well.
-  /// Ordinary controls use relief; this text colour is reserved for explicit boundaries.
+  /// The outline of a component that has one, such as with high contrast.
   final Color edge;
 
-  /// A failure's text and its glyph, and a destructive action's: a red that reads on the wall and on every surface
-  /// and well, in light and dark mode. Never on the material: a failure or a destructive action is said as text and a
-  /// glyph, so it never rests on colour alone.
+  /// The text and the icon of an error, and of an action that destroys something.
   final Color danger;
 
-  /// A chart's data bars, top to foot.
+  /// The bars of a chart, from top to bottom.
   final Color barStart, barEnd;
 
-  /// A glossy dome's three stops: dial, knobs, beads.
+  /// The gradient on a round surface, such as a dial or a knob.
   final Color domeLight, domeMid, domeDark;
 
-  /// A flute's two strokes, on the collar.
+  /// The light and the dark lines round a dial.
   final Color fluteHighlight, fluteShadow;
 
-  /// The illustration's own colours: the relief's lamplight, moon and stars. A page never reads them.
+  /// The colours of Neumorphism's own pictures.
   final NeumorphicArtColors art;
 
-  /// The wall's own greys, for a drawing with no picture: light to dark, then the darkest detail.
+  /// Greys from light to dark, for a drawing of your own.
   final Color toneLight, toneMid, toneDark, toneDetail;
 
   final Color _pigment,
@@ -250,13 +244,13 @@ class NeumorphicColors {
       _pigmentInkLit,
       _onPigment;
 
-  /// The colour given for the marks ([accentMark]), or null.
+  /// The [accentMark] that was set; null if there is none.
   final Color? _pigmentMark;
 
-  /// Where the light stands ([NeumorphicLightPlacement.light]).
+  /// Where the light comes from.
   final Alignment _light;
 
-  /// These colours lit from [light]: the same colours, with the light stood where the reading direction puts it.
+  /// These colours with the light from [light].
   NeumorphicColors _towards(Alignment light) => light == _light
       ? this
       : NeumorphicColors._(
@@ -301,11 +295,12 @@ class NeumorphicColors {
           light: light,
         );
 
-  /// A copy with the given colours replaced. The pigment's six colours go by the names [NeumorphicThemeData.from]
-  /// takes its pigment by. [pigment] is the [accent]. [onPigment] is the [onAccent]. [pigmentText] is the [accentText].
-  /// [pigmentHi] is the lit end of the pigment's gradient. [pigmentDk] is its deep end. [pigmentTextOnTint] is the
-  /// pigment's text over a tint. Replace them together, so the pigment's text keeps its contrast. [pigmentMark] is the
-  /// [accentMark]; a new [pigment] without one draws its marks in itself.
+  /// A copy with the given colours replaced. Those of the accent have other names here: [pigment] sets the [accent],
+  /// [onPigment] the [onAccent], [pigmentText] the [accentText] and [pigmentMark] the [accentMark]. [pigmentHi] and
+  /// [pigmentDk] are the light and the dark end of its gradient, and [pigmentTextOnTint] is accent text on a tint of
+  /// the accent.
+  ///
+  /// Replace them together, so that text in and on the accent colour stays easy to read.
   NeumorphicColors copyWith({
     bool? dark,
     Color? background,
@@ -387,7 +382,7 @@ class NeumorphicColors {
     light: _light,
   );
 
-  /// The colours [t] of the way from [a] to [b]. Whether it is a dark palette snaps at the middle.
+  /// The colours at [t] between [a] and [b]. [dark] changes in the middle.
   static NeumorphicColors lerp(
     NeumorphicColors a,
     NeumorphicColors b,
@@ -526,97 +521,88 @@ class NeumorphicColors {
     _light,
   ]);
 
-  /// The accent fill for primary actions and app-defined controls.
+  /// The accent colour: the main button and what is chosen.
   Color get accent => _pigment;
 
-  /// Words and glyphs on [accent].
+  /// Text and icons on [accent].
   Color get onAccent => _onPigment;
 
-  /// Accent text on the material's unfilled surfaces.
+  /// Text in the accent colour on the [background].
   Color get accentText => _pigmentInk;
 
-  /// The accent where it is a mark of its own on the material, with no words on it: a chosen icon, a switch's slot, a
-  /// slider's fill, a radio's dot, a dial's scale and point, a rating, a progress bar, a chart's series. It is [accent]
-  /// unless [copyWith] sets it as `pigmentMark`, for an accent that sinks into the wall there.
+  /// The accent colour for marks without text on them, such as a chosen icon, a slider, a progress bar or a line in a
+  /// chart. It is [accent] unless you set `pigmentMark` in [copyWith], such as for an accent that is hard to see on the
+  /// [background].
   Color get accentMark => _pigmentMark ?? _pigment;
 
-  /// A light tint on a line chart's area.
+  /// The surface below the line of a chart.
   Color get area => textSecondary.withValues(alpha: dark ? .14 : .18);
 }
 
-/// The pigment. Hidden from the barrel on purpose: a page that wants it asks a part, so it can't spread by accident.
+/// The accent's colours, for the components. Not exported; use [NeumorphicColors.accent].
 extension NeumorphicPigment on NeumorphicColors {
-  /// The fill: a switch's slot, a dial's arc, the action, a live series.
+  /// The accent colour.
   Color get pigment => _pigment;
 
-  /// The lit and deep ends of its gradients.
+  /// The light end of the accent's gradient.
   Color get pigmentHi => _pigmentHi;
 
-  /// The deep end of a pigment gradient.
+  /// The dark end of the accent's gradient.
   Color get pigmentDk => _pigmentDk;
 
-  /// Text in the pigment.
+  /// Text in the accent colour.
   Color get pigmentText => _pigmentInk;
 
-  /// Text in the pigment over a tint.
+  /// Text in the accent colour on a tint of it.
   Color get pigmentTextOnTint => _pigmentInkLit;
 
-  /// Letters on a filled pigment.
+  /// Text on the accent colour.
   Color get onPigment => _onPigment;
 
-  /// The pigment as a mark of its own, with no fill round it: a chosen icon, a slider's fill, a dial's lit scale.
+  /// The accent colour for a mark without text on it.
   Color get mark => accentMark;
 
-  /// The lit end of a [mark]'s gradient.
+  /// The light end of the gradient of a [mark].
   Color get markHi => _pigmentMark == null
       ? _pigmentHi
       : Color.lerp(_pigmentMark, const Color(0xFFFFFFFF), .2)!;
 
-  /// The deep end of a [mark]'s gradient.
+  /// The dark end of the gradient of a [mark].
   Color get markDk => _pigmentMark == null
       ? _pigmentDk
       : Color.lerp(_pigmentMark, const Color(0xFF000000), .12)!;
 
-  /// The pigment tinted into a pressed surface: one even tint over the whole shape. In dark mode .10, so the pigment's own
-  /// text and glyphs keep reading on it everywhere (a radial tint at .16 faded before the glyph; an even one does not).
+  /// The tint of the accent colour on a pressed surface.
   Color get wash => _pigment.withValues(alpha: dark ? .10 : .13);
 
-  /// The ring around an LED.
+  /// The light round an LED.
   Color get ledGlow => _pigment.withValues(alpha: dark ? .25 : .18);
 }
 
-/// Where the light stands, for the parts' own drawing. Hidden from the barrel: a page never places the light. The
-/// look's light stands at the top start of the reading direction: [NeumorphicTheme.of] stands it there for the
-/// direction where it is read, so a raised or pressed part in a right-to-left app is lit from its top right.
+/// Where the light comes from, for the components. Not exported; set it in [NeumorphicReliefStyle.light].
 extension NeumorphicLightPlacement on NeumorphicColors {
-  /// Where the light stands: [Alignment.topLeft] from [NeumorphicTheme.of] in a left-to-right app, [Alignment.topRight]
-  /// in a right-to-left one.
+  /// The direction of the light: from the top left, or from the top right in a right-to-left language.
   Alignment get light => _light;
 
-  /// [offset], drawn for the light at the top left, turned to where the light stands: a throw toward the light or away
-  /// from it, a catch-light or a crease on its side of an edge. Each axis scales by how far the light stands along it,
-  /// so a light at the top centre throws straight down and one at the bottom left throws up.
+  /// The [offset], given for light from the top left, turned to the direction of the light.
   Offset lit(Offset offset) =>
       Offset(offset.dx * -_light.x, offset.dy * -_light.y);
 
-  /// A CSS gradient angle, clockwise from 12 o'clock, drawn for the light at the top left, turned to where the light
-  /// stands: 145 is 215 under a light at the top right, and 180 (straight down) under one at the top centre.
+  /// The angle of a gradient, given for light from the top left, turned to the direction of the light.
   double litAngle(double degrees) {
     final r = degrees * math.pi / 180;
     final turned = math.atan2(-_light.x * math.sin(r), -_light.y * math.cos(r));
     return (turned * 180 / math.pi) % 360;
   }
 
-  /// A point across a box, as a share of its width from its left, drawn for the light at the top left, turned to where
-  /// the light stands: a dome's lit spot.
+  /// A place across a box, from 0 to 1, given for light from the top left, turned to the direction of the light.
   double litAcross(double share) => .5 + (share - .5) * -_light.x;
 
-  /// A point down a box, as a share of its height from its top, drawn for the light at the top left, turned to where
-  /// the light stands: a dome's lit spot.
+  /// A place down a box, from 0 to 1, given for light from the top left, turned to the direction of the light.
   double litDown(double share) => .5 + (share - .5) * -_light.y;
 }
 
-/// One appearance of a preset, by what a designer picks. Everything else is worked out in [_Seed.colors].
+/// The few colours that a palette is made from.
 class _Seed {
   const _Seed({
     required this.dark,
@@ -682,8 +668,7 @@ class _Seed {
       pigmentInkLit,
       onPigment;
 
-  /// The red a failure and a destructive action are said in: Material's error red, or a crimson where the pigment is
-  /// that red, so the action and the danger never share one red.
+  /// The colour of errors. It differs from an accent colour that is red.
   final Color danger;
 
   NeumorphicColors get colors => NeumorphicColors._(
@@ -747,7 +732,7 @@ class _Seed {
   );
 }
 
-/// One preset, designed in both modes.
+/// A palette in light and dark.
 class _Palette {
   const _Palette(this.day, this.night);
   final _Seed day, night;
@@ -814,8 +799,7 @@ _Seed _brandSeed(Color ground, Color pigment, Brightness brightness) {
   );
 }
 
-/// A porcelain wall and ultramarine, the default preset: the fresco blue on a cool grey-blue lime, lit to a clear
-/// cobalt on a moonlit blue-slate in dark mode.
+/// Neumorphism's default colours.
 const _plaster = _Palette(
   _Seed(
     dark: false,
@@ -885,49 +869,48 @@ const _plaster = _Palette(
   ),
 );
 
-/// Line height in whole pixels. Flutter rounds a paragraph's height up, Blink keeps the fraction; asking for a hair
-/// under the nearest whole pixel keeps a stack of text from drifting and keeps rules on whole pixels.
+/// The line height for [px] at a font size of [size], a little smaller so that Flutter doesn't round it up.
 double _lh(double size, double px) => (px - .01) / size;
 
-/// The type scale, Manrope alone. Every style is already right for the current width: `page` is 30 on a phone, 48 at 300
-/// on a desktop. Sentence case everywhere; no tracked caps.
+/// Neumorphism's text styles, all in one font, Manrope. In a theme they fit the width of the window: [page] is larger
+/// on a desktop.
 @immutable
 class NeumorphicTextTheme {
   const NeumorphicTextTheme._(this.colors, this.desk, this.typeface);
 
-  /// The text colours used by the scale.
+  /// The colours of the text.
   final NeumorphicColors colors;
 
-  /// Whether the display scale uses its desktop sizes.
+  /// Whether they are for a window of 1024 or wider.
   final bool desk;
 
-  /// Families and scale shared by every text style.
+  /// The font, and how large the text is.
   final NeumorphicTypeface typeface;
 
-  /// Labels and axes, 12/16 at the default scale.
+  /// The smallest text, such as the labels of a chart.
   TextStyle get micro => _t(12, 16, FontWeight.w600, colors.textTertiary);
 
-  /// Supporting text, 14/20.
+  /// A caption, or a text that explains something.
   TextStyle get caption => _t(14, 20, FontWeight.w500, colors.textTertiary);
 
-  /// Component headings, 16/22 bold.
+  /// The title of a card or a dialog.
   TextStyle get title => _t(16, 22, FontWeight.w700, colors.text);
 
-  /// Reading text, 16/22.
+  /// Text to read.
   TextStyle get body => _t(16, 22, FontWeight.w500, colors.text);
 
-  /// A number in a card, 20/26.
+  /// A number in a card.
   TextStyle get value => _t(20, 26, FontWeight.w600, colors.text, -.01, true);
 
-  /// The responsive page heading.
+  /// The title of a page.
   TextStyle get page => desk
       ? _t(48, 52, FontWeight.w300, colors.text, -.03, true)
       : _t(30, 36, FontWeight.w600, colors.text, -.02, true);
 
-  /// A prominent number, 48/52.
+  /// A very large number.
   TextStyle get figure => _t(48, 52, FontWeight.w300, colors.text, -.03, true);
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   NeumorphicTextTheme copyWith({
     NeumorphicColors? colors,
     bool? desk,
@@ -938,8 +921,7 @@ class NeumorphicTextTheme {
     typeface ?? this.typeface,
   );
 
-  /// The text theme [t] of the way from [a] to [b]: the text colours and the typeface blend, and the desktop sizes snap at
-  /// the middle.
+  /// The text styles at [t] between [a] and [b]. The sizes for a desktop change in the middle.
   static NeumorphicTextTheme lerp(
     NeumorphicTextTheme a,
     NeumorphicTextTheme b,
@@ -964,7 +946,7 @@ class NeumorphicTextTheme {
   @override
   int get hashCode => Object.hash(colors, desk, typeface);
 
-  /// Text at a component's own size, using the same family and scale.
+  /// A style with a size and a weight of your own, in the same font.
   TextStyle text(
     double size,
     double lineHeight, {
@@ -1002,28 +984,27 @@ class NeumorphicTextTheme {
   );
 }
 
-/// [family] as a text style names it: under `packages/[package]/` when a package bundles it.
+/// The name of the font [family] in a text style; it has the [package] in front if a package brings the font.
 String _family(String family, String? package) =>
     package == null ? family : 'packages/$package/$family';
 
-/// Number-setting helpers shared by the design system's text styles.
+/// Short ways to change a text style.
 extension NeumorphicTextStyle on TextStyle {
-  /// Tabular figures: every number that aligns in a column. A figure standing alone stays proportional: Manrope's tabular
-  /// 1 opens a gap.
+  /// With digits that all have the same width, so that numbers line up in a column.
   TextStyle get tabular =>
       copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 }
 
-/// The look's timing: how long each kind of change takes, and the curves it eases on. A theme carries one
-/// ([NeumorphicThemeData.motion], set with `copyWith(motion:)`); read it through [NeumorphicMotion.of], which gives
-/// every duration as zero when the platform asks for reduced motion.
+/// How long the changes of Neumorphism's components take, and their curves, for [NeumorphicThemeData.motion].
+///
+/// Read it with [NeumorphicMotion.of]: if the user asks for less motion, every duration there is zero.
 ///
 /// ```dart
 /// theme.copyWith(motion: const NeumorphicMotion(raise: Duration(milliseconds: 260)))
 /// ```
 @immutable
 class NeumorphicMotion {
-  /// Creates a [NeumorphicMotion].
+  /// Neumorphism's motion, unless you give another.
   const NeumorphicMotion({
     this.press = const Duration(milliseconds: 150),
     this.state = const Duration(milliseconds: 140),
@@ -1036,31 +1017,31 @@ class NeumorphicMotion {
     this.standard = Curves.easeInOutCubic,
   });
 
-  /// A press going in or out.
+  /// A press on a button.
   final Duration press;
 
-  /// A state change: a switch's thumb, a check, a selected latch.
+  /// A change of state, such as of a switch or a checkbox.
   final Duration state;
 
-  /// Something moving within its part: a selection, a tab's crown.
+  /// Something that moves within a component, such as the mark of a tab bar.
   final Duration move;
 
-  /// A surface rising: a sheet, a menu, a dialog.
+  /// A sheet, a menu or a dialog that opens.
   final Duration raise;
 
-  /// A route's travel.
+  /// A page that opens.
   final Duration travel;
 
-  /// A surface leaving.
+  /// Something that closes.
   final Duration leave;
 
-  /// The curve of something arriving, leaving and moving.
+  /// The curves for what appears, what goes and what moves.
   final Curve enter, exit, standard;
 
-  /// Neumorphism's own timing.
+  /// Neumorphism's default motion.
   static const NeumorphicMotion look = NeumorphicMotion();
 
-  /// No motion: every duration zero, so each part lands at once.
+  /// No motion: every change happens at once.
   static const NeumorphicMotion off = NeumorphicMotion(
     press: Duration.zero,
     state: Duration.zero,
@@ -1070,11 +1051,10 @@ class NeumorphicMotion {
     leave: Duration.zero,
   );
 
-  /// Every duration zero: what Reduce Motion gets.
+  /// This motion if the user asks for less: none.
   NeumorphicMotion get still => off;
 
-  /// The motion in scope at [context]: all cuts under Reduce Motion ([rawReduceMotionOf]: Android's Remove
-  /// animations, the web's prefers-reduced-motion, or iOS's Reduce Motion).
+  /// The motion of the theme at [context], or none if the user asks for less motion.
   static NeumorphicMotion of(BuildContext context) {
     final motion = NeumorphicTheme.of(context).motion;
     return rawReduceMotionOf(context) ? motion.still : motion;
@@ -1107,37 +1087,32 @@ class NeumorphicMotion {
   );
 }
 
-/// The form of a surface: how its surface takes the light. Every form keeps the material's soft extrusion (round, cast by
-/// the one light); the form changes only the surface itself, in its own colour's tones (the background's on a plain surface, a
-/// fill's on a coloured one).
+/// How a surface is curved, shown by the light and the dark on it. Set it in a [NeumorphicReliefStyle].
 enum NeumorphicForm {
-  /// One tone: the surface its colour alone, its shadows alone raising it.
+  /// Not curved, in one colour.
   flat,
 
-  /// Dished: darker toward the light and lighter away from it, as a bowl pressed into the surface.
+  /// Curved inwards, like a bowl.
   concave,
 
-  /// Bulged: lighter toward the light and darker away from it.
+  /// Curved outwards.
   convex,
 
-  /// A dome: a lit spot toward the light on a round falloff, as a dial's knob.
+  /// Round, like the top of a knob.
   dome,
 }
 
-/// Neumorphism's signature: how a raised or pressed surface stands off the wall. Its [form], how far its light and shadow
-/// throw ([distance]), how strong they are ([intensity]) and how wide they blur ([blur]), and where the one light
-/// stands ([light]).
+/// The light and the shadow that make Neumorphism's surfaces look raised or pressed in. Set it for the whole app in
+/// [NeumorphicThemeData.relief], or for one component with [asStyle].
 ///
-/// A theme holds one ([NeumorphicThemeData.relief]); a part's `style` or part style gives its own in [slot]
-/// (`asStyle` builds one), over the theme's: a value left null is the next layer's, then the theme's, then the look's
-/// own. Every value is drawn as given.
+/// A value that is null comes from the theme, and then from Neumorphism's default.
 ///
 /// ```dart
 /// NeumorphicThemeData.porcelain().copyWith(relief: const NeumorphicReliefStyle(form: NeumorphicForm.convex, intensity: 1.2, light: AlignmentDirectional.topEnd))
 /// ```
 @immutable
 class NeumorphicReliefStyle with Diagnosticable {
-  /// A relief; a value left null is the next layer's.
+  /// A relief with the given values.
   const NeumorphicReliefStyle({
     this.form,
     this.distance,
@@ -1147,17 +1122,15 @@ class NeumorphicReliefStyle with Diagnosticable {
     this.focusLift,
   });
 
-  /// Neumorphism's own: each part's own surface, at the theme's depth ([RawShapeScheme.depth]), full strength and blur,
-  /// lit from the top start (the top left, the top right in a right-to-left app).
+  /// Neumorphism's default relief.
   static const NeumorphicReliefStyle standard = NeumorphicReliefStyle(
     intensity: 1,
     blur: 1,
     light: AlignmentDirectional.topStart,
   );
 
-  /// The key a [NeumorphicStyle] gives a part's own relief under ([RawStyle.slots]), per state, so a press can change
-  /// the form. A part's own relief takes [form], [distance], [intensity], [blur] and [focusLift]; [light] is the theme's alone, one
-  /// light for the whole screen as Neumorphism's material has.
+  /// The key for a relief in the `slots` of a [NeumorphicStyle]. Use it for a relief that differs by state; for one
+  /// that doesn't, [asStyle] is shorter. The [light] doesn't count here, only in the theme.
   ///
   /// ```dart
   /// NeumorphicStyle(slots: {NeumorphicReliefStyle.slot: WidgetStatePropertyAll(NeumorphicReliefStyle(form: NeumorphicForm.dome))})
@@ -1165,29 +1138,28 @@ class NeumorphicReliefStyle with Diagnosticable {
   static const RawStyleSlot<NeumorphicReliefStyle> slot =
       RawStyleSlot<NeumorphicReliefStyle>('neumorphism.relief', lerp: lerp);
 
-  /// How the surface takes the light; null: each part's own (most faces one tone, a filled key's lit toward the light, a
-  /// knob domed).
+  /// How the surface is curved; null uses that of the component.
   final NeumorphicForm? form;
 
-  /// How far the light and the shadow stand off the surface, 1 as the look was designed, 0 flat; null: the theme's
-  /// [RawShapeScheme.depth].
+  /// How far the light and the shadow reach: 1 is the default, and 0 is flat. Null uses `depth` of
+  /// [NeumorphicThemeData.shapeScheme].
   final double? distance;
 
-  /// How strong the light and the shadow are, 1 as the look was designed, 0 none; null: 1.
+  /// How strong the light and the shadow are: 1 is the default, and 0 shows none.
   final double? intensity;
 
-  /// How wide the light and the shadow blur, as a multiple of the look's own at this [distance]; null: 1.
+  /// How soft the light and the shadow are; 1 is the default.
   final double? blur;
 
-  /// Where the light stands, resolved by the reading direction; null: the top start. Read from the theme's relief only:
-  /// one light falls on every part.
+  /// Where the light comes from, for the whole app; it counts only in the theme. Null is the top at the start, so the
+  /// top left, or the top right in a right-to-left language.
   final AlignmentGeometry? light;
 
-  /// How far a part rises for keyboard focus, as a multiple of the look's own lift, 0 none; null: 1. The look's lift
-  /// keeps a least throw of its own under a low [distance], so focus still shows; this scales that least throw too.
+  /// How far a component is raised while it has the keyboard focus: 1 is the default. With 0 the focus can't be seen,
+  /// so don't use it without another mark.
   final double? focusLift;
 
-  /// This as a part's style: [slot] set to this in every state.
+  /// This relief as a style, for the `style` of a component or for one of the styles in the theme.
   ///
   /// ```dart
   /// NeumorphicButton(style: const NeumorphicReliefStyle(form: NeumorphicForm.convex).asStyle(), onPressed: () {}, child: Text('Play'))
@@ -1196,7 +1168,7 @@ class NeumorphicReliefStyle with Diagnosticable {
     slots: {slot: WidgetStatePropertyAll<NeumorphicReliefStyle>(this)},
   );
 
-  /// This with [other]'s values over it where [other] gives them.
+  /// This relief with the values that [other] sets.
   NeumorphicReliefStyle merge(NeumorphicReliefStyle? other) => other == null
       ? this
       : NeumorphicReliefStyle(
@@ -1208,7 +1180,7 @@ class NeumorphicReliefStyle with Diagnosticable {
           focusLift: other.focusLift ?? focusLift,
         );
 
-  /// This with the given values changed.
+  /// A copy with the given values replaced.
   NeumorphicReliefStyle copyWith({
     NeumorphicForm? form,
     double? distance,
@@ -1225,7 +1197,7 @@ class NeumorphicReliefStyle with Diagnosticable {
     focusLift: focusLift ?? this.focusLift,
   );
 
-  /// Between [a] and [b]: the numbers and the light blend; the form changes at the middle.
+  /// The relief at [t] between [a] and [b]. The [form] changes in the middle.
   static NeumorphicReliefStyle lerp(
     NeumorphicReliefStyle a,
     NeumorphicReliefStyle b,
@@ -1276,10 +1248,9 @@ class NeumorphicReliefStyle with Diagnosticable {
   }
 }
 
-/// A part's relief from its style layers: each layer's [NeumorphicReliefStyle.slot] at the part's states, the higher
-/// over the lower, a value left null falling through.
+/// The relief in the styles of a component.
 extension NeumorphicStyleOfRelief on RawStyleOf {
-  /// The layers' relief merged, or null when none gives one.
+  /// The relief in all these styles together; null if none has one.
   NeumorphicReliefStyle? get relief {
     NeumorphicReliefStyle? out;
     for (final layer in layers.reversed) {
@@ -1290,12 +1261,8 @@ extension NeumorphicStyleOfRelief on RawStyleOf {
   }
 }
 
-/// The look's page change for every platform, for the `ThemeData` of an app on Flutter's own `MaterialApp`: a page
-/// pushed over another fades up with a 16 px step from the reading end while the page under it holds still, a pop runs
-/// it back, and Reduce Motion keeps it still. Flutter's `MaterialPageRoute` reads only the app's own theme, so without
-/// this a Mac plays the Cupertino slide. iOS keeps its swipe back from the screen's leading edge, round the look's
-/// change (ui_core's `SwipeBackPageTransitionsBuilder`). Widgets-level builders, so the one map serves either
-/// Material.
+/// Neumorphism's page transition for each platform, for the `ThemeData` of a `MaterialApp`. Without it, a
+/// `MaterialPageRoute` uses Material's transitions. On iOS a swipe from the edge still goes back.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: neumorphicPageTransitions)), home: home)
@@ -1310,15 +1277,15 @@ const Map<TargetPlatform, PageTransitionsBuilder> neumorphicPageTransitions = {
   TargetPlatform.windows: NeumorphicPageMotion(),
 };
 
-/// What `NeumorphicTheme.of(context)` returns: a palette in one appearance, its type set for a width, and its motion.
-/// Immutable, with [copyWith], [lerp], `==` and `debugFillProperties`, as Flutter's own theme data.
+/// Neumorphism's theme: the colours, the text styles, the relief, the corners, the density, and a style for each
+/// component.
+///
+/// [NeumorphicThemeData.light] and [NeumorphicThemeData.dark] are Neumorphism's own. [NeumorphicThemeData.from] uses
+/// your own background and accent colours.
 @immutable
 class NeumorphicThemeData with Diagnosticable {
-  /// A theme of [colors] (Neumorphism's own: [NeumorphicThemeData.porcelain]'s, or [NeumorphicThemeData.from]'s for a
-  /// brand), every other value Neumorphism's own unless given: [relief] (the surface's form, the shadows' distance, intensity
-  /// and blur, and where the light stands), [shapeScheme], [typeface], [motion], [glyphs], [density] (the platform's when
-  /// null) and [highContrast] (the platform's when null), an app's own [extensions], and one part style per part, each
-  /// read under that part's own `style:`. Every value is drawn as given.
+  /// A theme with the given [colors]. What isn't given is Neumorphism's own; without [density] and [highContrast], the
+  /// platform decides them.
   ///
   /// ```dart
   /// NeumorphicThemeData(colors: NeumorphicThemeData.porcelain().colors, relief: const NeumorphicReliefStyle(form: NeumorphicForm.convex))
@@ -1487,53 +1454,47 @@ class NeumorphicThemeData with Diagnosticable {
     required this.swatchStyle,
   });
 
-  /// Its palette's name: `porcelain` for Neumorphism's own, `custom` for one
-  /// [NeumorphicThemeData.from] draws, or what an app's [copyWith] calls it.
+  /// The name of the palette: `porcelain` for Neumorphism's own, and `custom` for one of your own.
   final String id;
 
-  /// The colours a page may read.
+  /// The colours.
   final NeumorphicColors colors;
 
-  /// The text styles, set for [width] in [typeface] and [colors].
+  /// The text styles, which follow the [colors], the [typeface] and the [width].
   NeumorphicTextTheme get textTheme =>
       _textThemes[this] ??= NeumorphicTextTheme._(colors, desk, typeface);
   static final Expando<NeumorphicTextTheme> _textThemes = Expando();
 
-  /// The window width the type is set for: 0 before a window says. [NeumorphicTheme] sets it from the window and tells
-  /// the parts under it when the window class changes, not at every pixel of a resize; a part that follows the window's
-  /// every pixel reads `MediaQuery.widthOf`.
+  /// The width of the window that the text sizes are for. [NeumorphicTheme] sets it, but not at each pixel of a resize:
+  /// for the exact width, use `MediaQuery.widthOf`.
   final double width;
 
-  /// Whether parts print a fine outline for people who need explicit boundaries: the app's setting when it gives one,
-  /// otherwise the platform's (`MediaQuery.highContrastOf`). Without it the relief alone draws every edge.
+  /// Whether components have a thin outline, for users who can't see the relief well. Without a value in the theme, the
+  /// platform decides it.
   bool get highContrast => _highContrast ?? _platformHighContrast;
   final bool? _highContrast;
   final bool _platformHighContrast;
 
-  /// The look's timing: how long a press, a state change, a rising surface and a page's travel take, and their curves.
-  /// [NeumorphicMotion.of] gives it with the platform's reduced motion applied; [copyWith] sets another.
+  /// How long the changes of the components take. Read it with [NeumorphicMotion.of], which also follows the user's
+  /// setting for less motion.
   final NeumorphicMotion motion;
 
-  /// The look's corners in this theme's [shapeScheme]: what every part is cut from.
+  /// The shapes of the components, with the corners of the [shapeScheme].
   NeumorphicShapes get shapes => NeumorphicShapes(shapeScheme.corners);
 
-  /// The corners and the relief an app can change, drawn as given ([shapeRanges] names the look's own). Each of Neumorphism's radii follows its
-  /// step: the least corner (6) [RawCorner.extraSmall]; a latch's cap and a small mark holding a figure (8)
-  /// [RawCorner.small]; a control you press or type in (12) [RawCorner.medium], a chip (2 less) and a well (2 more)
-  /// moving with it, so a control stays concentric in its well; a slab, a card on the wall, the menu and a sheet (20)
-  /// [RawCorner.large]. A one-line capsule (a chip, a badge) stays a capsule, its end capped at 24 for enlarged text; under
-  /// 24 [RawCornerScale.fullMaxRadius] holds a round key too, which is a circle until then. A switch's track, a radio's, a
-  /// dome's and a dial's round is the part's geometry. [RawShapeScheme.depth] is the
-  /// relief's: how far the light and the shadow stand off every cast and pressed surface and how wide they blur, 1 as
-  /// the look was designed. Neumorphism draws no stroke: its edge is the relief.
+  /// The corner radii of all components, and how far the relief reaches (`depth`); [defaultShapeScheme] by default.
+  /// Each step is for a group of components:
+  ///
+  /// - `small`: segments in a group
+  /// - `medium`: buttons, fields, chips and recessed surfaces
+  /// - `large`: cards, menus and sheets
   ///
   /// ```dart
   /// NeumorphicThemeData.porcelain().copyWith(shapeScheme: NeumorphicThemeData.defaultShapeScheme.copyWith(corners: NeumorphicThemeData.defaultShapeScheme.corners.copyWith(medium: 16), depth: .75))
   /// ```
   final RawShapeScheme shapeScheme;
 
-  /// Neumorphism's own corners and relief: round, of 6, 8, 12 and 20 ([NeumorphicRadii]; extra large as large), a
-  /// capsule's end capped at 24, the relief at depth 1.
+  /// Neumorphism's default corners, with radii of 6, 8, 12 and 20, and the default depth of the relief, 1.
   static const RawShapeScheme defaultShapeScheme = RawShapeScheme(
     corners: RawCornerScale(
       extraSmall: NeumorphicRadii.least,
@@ -1546,14 +1507,8 @@ class NeumorphicThemeData with Diagnosticable {
     depth: 1,
   );
 
-  /// The ranges Neumorphism's own corners and relief are designed in, for docs, presets and an editor's reset: nothing
-  /// applies them, and a theme draws any [shapeScheme] as given. Round corners (a soft extrusion has a smooth tangent;
-  /// a bevel casts a hard facet in the light); the least corner at 6, the minimum its concentric insets stop at; a cap
-  /// from 6 to 10; a control from 8 to 16 (past 16 a field turns pill-like); a slab from 14 to 28, and
-  /// [RawCorner.extraLarge] with it; a capsule's end at 24; the relief's depth from 0.5 (shallower reads as flat
-  /// print) to 1.5 (deeper reads as a skeuomorphic object). Its corners are symmetric by design: the presets keep one
-  /// step on every corner ([RawCorners.all]), as the one light reads a slab whose corners differ as tilted. An app's
-  /// own corners, square or each its own, are drawn as given.
+  /// The values that suit Neumorphism, as a help for tests and editors. A [shapeScheme] outside of them is still drawn
+  /// as given.
   ///
   /// ```dart
   /// NeumorphicThemeData.shapeRanges.contains(NeumorphicThemeData.defaultShapeScheme)
@@ -1568,36 +1523,30 @@ class NeumorphicThemeData with Diagnosticable {
     depth: RawBand(.5, 1.5),
   );
 
-  /// How compact the controls stand: the app's density when it gives one, otherwise [NeumorphicDensity.adaptivePlatformDensity]:
-  /// compact where a pointer drives the app, standard on touch. The touch target never shrinks.
+  /// How much space the controls take. By default they are smaller on a desktop than on a phone.
   NeumorphicDensity get density =>
       _density ?? NeumorphicDensity.adaptivePlatformDensity;
   final NeumorphicDensity? _density;
 
-  /// The theme-wide typeface settings.
+  /// The font, and how large the text is.
   final NeumorphicTypeface typeface;
 
-  /// Neumorphism's signature: the surfaces' form, how far and how strong their light and shadow throw, how wide they
-  /// blur, and where the light stands ([NeumorphicReliefStyle]). A part's own (its `style`'s or part style's
-  /// [NeumorphicReliefStyle.slot]) stands over it.
+  /// The light and the shadow on all surfaces. A component can have its own; see [NeumorphicReliefStyle.asStyle].
   final NeumorphicReliefStyle relief;
 
-  /// The glyphs the parts draw by role: a back arrow, a close cross, a chevron, a check ([RawGlyph]); [lucide] by
-  /// default. Swap the set, or merge a few roles over it, to change every part's glyphs at once.
+  /// The icons in the components, such as the close button or a check; [lucide] by default. Use `glyphs.merge` to
+  /// replace some of them.
   ///
   /// ```dart
   /// NeumorphicThemeData.porcelain().copyWith(glyphs: NeumorphicThemeData.lucide.merge(const RawGlyphs.icons({RawGlyph.more: NeumorphicGlyphs.ellipsisVertical})))
   /// ```
   final RawGlyphs glyphs;
 
-  /// An app's own values on the theme, found by type ([extension]) and lerped with it.
+  /// Values of your own in the theme; read them with [extension].
   final RawThemeExtensions extensions;
 
-  /// Whether a surface standing in another (a button on a card, a well in a well, a card on a card) is moulded from
-  /// it as the look draws it ([NeumorphicMerge.merge]: a part on a part is a step, a well in a well its floor) or
-  /// moulded on its own as on the wall ([NeumorphicMerge.separate]), by the surface's level. Every surface merges by
-  /// default. A surface's own `merge` comes first, then the nearest [NeumorphicMergeScope]. Changes at the middle of a
-  /// [lerp].
+  /// How a surface on another one is drawn, such as a button on a card: by default as one piece with it. A
+  /// [NeumorphicMergeScope] changes it for some of them.
   ///
   /// ```dart
   /// NeumorphicThemeData.porcelain().copyWith(
@@ -1608,10 +1557,10 @@ class NeumorphicThemeData with Diagnosticable {
   /// ```
   final NeumorphicMerges merges;
 
-  /// The app's extension of type [T] on this theme, or null.
+  /// The extension of type [T], or null.
   T? extension<T>() => extensions.get<T>();
 
-  /// Neumorphism's glyphs: Lucide's, by role.
+  /// Neumorphism's default icons, from Lucide.
   static const RawGlyphs lucide = RawGlyphs.icons({
     RawGlyph.back: LucideIcons.chevronLeft,
     RawGlyph.forward: LucideIcons.chevronRight,
@@ -1645,94 +1594,95 @@ class NeumorphicThemeData with Diagnosticable {
     RawGlyph.error: LucideIcons.circleAlert,
   });
 
-  /// State-resolved styling for every button, and the ordinary [NeumorphicButton]'s own.
+  /// The style of every [NeumorphicButton]. [NeumorphicSplitButton] and [NeumorphicLink] use it too.
   ///
-  /// A `fill` given here fills the action too, its text and glyph in the text colour that reads on that surface; give
-  /// [filledButtonStyle] a fill of its own to keep the action's accent.
+  /// Its `backgroundColor` also replaces the accent colour of [NeumorphicButton.filled], unless [filledButtonStyle]
+  /// sets one.
   final NeumorphicStyle? buttonStyle;
 
-  /// State-resolved styling for [NeumorphicButton.filled] and the round action, over [buttonStyle].
-  ///
-  /// A `fill` with no `foreground` keeps the action readable: its text and glyph take the accent's colour on the accent,
-  /// the wall's colour on the wall, and on any other colour whichever of the two reads better.
+  /// The style of [NeumorphicButton.filled] and of a filled [NeumorphicSplitButton]; it overrides [buttonStyle]. With a
+  /// `backgroundColor` but no `foregroundColor`, the text gets a colour that can be read on it.
   final NeumorphicStyle? filledButtonStyle;
 
-  /// State-resolved styling for [NeumorphicButton.text] and [NeumorphicLink], over [buttonStyle].
+  /// The style of [NeumorphicButton.text] and [NeumorphicLink]; it overrides [buttonStyle].
   final NeumorphicStyle? textButtonStyle;
 
-  /// The part style every iconButton part reads under its own `style`.
+  /// The style of every [NeumorphicIconButton], [NeumorphicRoundButton], [NeumorphicSendButton] and
+  /// [NeumorphicBackButton].
   final NeumorphicStyle? iconButtonStyle;
 
-  /// The part style every textField part reads under its own `style`.
+  /// The style of every [NeumorphicTextField], and of all other components with a field, such as [NeumorphicSelect] or
+  /// [NeumorphicDateField].
   final NeumorphicStyle? textFieldStyle;
 
-  /// The part style every chip part reads under its own `style`.
+  /// The style of every [NeumorphicChip], [NeumorphicTag] and [NeumorphicKbd].
   final NeumorphicStyle? chipStyle;
 
-  /// The part style every segmentedButton part reads under its own `style`.
+  /// The style of every [NeumorphicSegmentedButton], of button groups and tabs, and of the entries in a
+  /// [NeumorphicNavigationRail], a [NeumorphicNavigationBar] and a [NeumorphicNavigationDrawer].
   final NeumorphicStyle? segmentedButtonStyle;
 
-  /// The part style every checkbox part reads under its own `style`.
+  /// The style of every [NeumorphicCheckbox] and [NeumorphicCheckRow].
   final NeumorphicStyle? checkboxStyle;
 
-  /// The part style every radio part reads under its own `style`.
+  /// The style of the radio buttons in every [NeumorphicRadioGroup].
   final NeumorphicStyle? radioStyle;
 
-  /// The part style every switch part reads under its own `style`.
+  /// The style of every [NeumorphicSwitch] and [NeumorphicSwitchRow].
   final NeumorphicStyle? switchStyle;
 
-  /// The part style every slider part reads under its own `style`.
+  /// The style of every [NeumorphicSlider] and [NeumorphicRangeSlider].
   final NeumorphicStyle? sliderStyle;
 
-  /// The part style every card part reads under its own `style`.
+  /// The style of every [NeumorphicCard], [NeumorphicSlab] and [NeumorphicWell], and of what has such a surface, such
+  /// as a [NeumorphicTable], a [NeumorphicBanner] or a chart.
   final NeumorphicStyle? cardStyle;
 
-  /// The part style every dialog part reads under its own `style`.
+  /// The style of every [NeumorphicDialog].
   final NeumorphicStyle? dialogStyle;
 
-  /// The part style every sheet part reads under its own `style`.
+  /// The style of every [NeumorphicSheet] and [NeumorphicBottomSheet].
   final NeumorphicStyle? sheetStyle;
 
-  /// The part style every menu part reads under its own `style`.
+  /// The style of every menu and of other panels that open, such as [NeumorphicMenu], [NeumorphicContextMenu],
+  /// [NeumorphicPopover] or the list of a [NeumorphicSelect].
   final NeumorphicStyle? menuStyle;
 
-  /// The part style every snackBar part reads under its own `style`.
+  /// The style of every [NeumorphicSnackBar].
   final NeumorphicStyle? snackBarStyle;
 
-  /// The part style every tooltip part reads under its own `style`.
+  /// The style of every [NeumorphicTooltip], and of the values that a chart shows for a picked point.
   final NeumorphicStyle? tooltipStyle;
 
-  /// The part style every badge part reads under its own `style`.
+  /// The style of every [NeumorphicBadge].
   final NeumorphicStyle? badgeStyle;
 
-  /// The part style every avatar part reads under its own `style`.
+  /// The style of every [NeumorphicAvatar], [NeumorphicAvatarGroup] and [NeumorphicMonogram].
   final NeumorphicStyle? avatarStyle;
 
-  /// The part style every option part reads under its own `style`.
+  /// The style of the options in every [NeumorphicChoices], and of every [NeumorphicChoiceBox].
   final NeumorphicStyle? optionStyle;
 
-  /// The part style every stepper part reads under its own `style`.
+  /// The style of every [NeumorphicNumberField].
   final NeumorphicStyle? stepperStyle;
 
-  /// The part style every datePicker part reads under its own `style`.
+  /// The style of every calendar, also in a [NeumorphicDatePicker] or a [NeumorphicDateRangePicker].
   final NeumorphicStyle? datePickerStyle;
 
-  /// The part style every timePicker part reads under its own `style`.
+  /// The style of every [NeumorphicTimePicker].
   final NeumorphicStyle? timePickerStyle;
 
-  /// The page head's style ([NeumorphicAppBar]): its title's type and text colour, its space and height.
+  /// The style of every [NeumorphicAppBar].
   final NeumorphicStyle? appBarStyle;
 
-  /// The page's style ([NeumorphicScaffold]): the wall's fill and the page's
-  /// margins.
+  /// The style of every [NeumorphicScaffold].
   final NeumorphicStyle? scaffoldStyle;
 
-  /// The sidebar's sections and brand ([NeumorphicRailSet], [NeumorphicBrandRow]): their text and space.
+  /// The style of every [NeumorphicRailSet] and [NeumorphicBrandRow].
   final NeumorphicStyle? railStyle;
 
-  /// The rows' style ([NeumorphicListTile], [NeumorphicKvRow], [NeumorphicTotalRow], [NeumorphicStepRow],
-  /// [NeumorphicWhoRow], [NeumorphicTodoRow], [NeumorphicLevelRow], [NeumorphicDescriptionList], [NeumorphicTimeline],
-  /// [NeumorphicReorderableListView]): their text, space and height.
+  /// The style of every [NeumorphicListTile] and of the other rows, such as [NeumorphicKvRow], [NeumorphicTodoRow],
+  /// [NeumorphicTimeline] or [NeumorphicDescriptionList].
   final NeumorphicStyle? listTileStyle;
 
   /// The style of every [NeumorphicSwap].
@@ -1759,121 +1709,113 @@ class NeumorphicThemeData with Diagnosticable {
   /// The style of every [NeumorphicSoundBars].
   final NeumorphicStyle? soundBarsStyle;
 
-  /// [NeumorphicSlideToConfirm] and [NeumorphicHoldToConfirm].
+  /// The style of every [NeumorphicSlideToConfirm] and [NeumorphicHoldToConfirm].
   final NeumorphicStyle? confirmStyle;
 
-  /// [NeumorphicMentions]' list, over [menuStyle].
+  /// The style of the list in every [NeumorphicMentions]; it overrides [menuStyle].
   final NeumorphicStyle? mentionsStyle;
 
-  /// The image viewer's background and its title ([showNeumorphicImageViewer]).
+  /// The style of the image viewer that [showNeumorphicImageViewer] opens.
   final NeumorphicStyle? imageViewerStyle;
 
-  /// [NeumorphicBoard]'s cards.
+  /// The style of the cards in every [NeumorphicBoard].
   final NeumorphicStyle? boardStyle;
 
-  /// The engraved line's style ([NeumorphicDivider], [NeumorphicEngraved], [NeumorphicRuled]): its crease's colour and
-  /// width, and the space round it.
+  /// The style of every [NeumorphicDivider] and [NeumorphicRuled].
   final NeumorphicStyle? dividerStyle;
 
-  /// The progress parts' style ([NeumorphicLinearProgressIndicator], [NeumorphicCircularProgressIndicator],
-  /// [NeumorphicProgress], [NeumorphicStepProgress], [NeumorphicMeter]): the fill, the groove, its size and text.
+  /// The style of every progress bar, such as [NeumorphicLinearProgressIndicator],
+  /// [NeumorphicCircularProgressIndicator] or [NeumorphicStepProgress], and of every [NeumorphicMeter].
   final NeumorphicStyle? progressIndicatorStyle;
 
-  /// The loading wells' style ([NeumorphicSkeleton]): their floor, corners and relief.
+  /// The style of every [NeumorphicSkeleton].
   final NeumorphicStyle? skeletonStyle;
 
-  /// The data table's style ([NeumorphicDataTable]): its cells' text, space and height.
+  /// The style of every [NeumorphicDataTable].
   final NeumorphicStyle? dataTableStyle;
 
-  /// The tree's style ([NeumorphicTreeView]): its rows' text, space and height.
+  /// The style of every [NeumorphicTreeView].
   final NeumorphicStyle? treeViewStyle;
 
-  /// The scroll bar's style ([NeumorphicScrollArea]): its thumb's fill, width and shape.
+  /// The style of the scroll bar in every [NeumorphicScrollArea].
   final NeumorphicStyle? scrollbarStyle;
 
-  /// The split's style ([NeumorphicResizable]): its groove and its knob.
+  /// The style of the divider in every [NeumorphicResizable].
   final NeumorphicStyle? resizableStyle;
 
-  /// The swipe actions' style ([NeumorphicSwipeActions]): the actions' surfaces, text and space.
+  /// The style of the actions in every [NeumorphicSwipeActions].
   final NeumorphicStyle? swipeActionsStyle;
 
-  /// The disclosure's style ([NeumorphicDisclosure]): its heading's text, space and chevron.
+  /// The style of every [NeumorphicDisclosure].
   final NeumorphicStyle? disclosureStyle;
 
-  /// The page marks' style ([NeumorphicPagination], [NeumorphicPageDots]): the cells' and dots' surfaces, size and text.
+  /// The style of every [NeumorphicPagination] and [NeumorphicPageDots].
   final NeumorphicStyle? paginationStyle;
 
-  /// The carousel's style ([NeumorphicCarouselView]): its frame's space and its steps.
+  /// The style of every [NeumorphicCarouselView].
   final NeumorphicStyle? carouselStyle;
 
-  /// The trail's style ([NeumorphicBreadcrumb]): its links' text and space.
+  /// The style of every [NeumorphicBreadcrumb].
   final NeumorphicStyle? breadcrumbStyle;
 
-  /// The rating's style ([NeumorphicRating]): its stars' fill, size and space.
+  /// The style of every [NeumorphicRating].
   final NeumorphicStyle? ratingStyle;
 
-  /// The drop well's style ([NeumorphicFileUpload]): its well, text and space.
+  /// The style of every [NeumorphicFileUpload].
   final NeumorphicStyle? fileUploadStyle;
 
-  /// The colour picker's style ([NeumorphicColorPicker]): its field's and strips' corners and space.
+  /// The style of every [NeumorphicColorPicker].
   final NeumorphicStyle? colorPickerStyle;
 
-  /// A form row's style ([NeumorphicFormField], [NeumorphicFormGroup]): its label's and help's text and the space
-  /// between.
+  /// The style of every [NeumorphicFormField] and [NeumorphicFormGroup].
   final NeumorphicStyle? formFieldStyle;
 
-  /// The command palette's style ([NeumorphicCommand]): its panel and its rows.
+  /// The style of every [NeumorphicCommand].
   final NeumorphicStyle? commandStyle;
 
-  /// The menu bar's style ([NeumorphicMenuBar]): its titles' surfaces, text and space.
+  /// The style of every [NeumorphicMenuBar].
   final NeumorphicStyle? menuBarStyle;
 
-  /// The heads' style ([NeumorphicPageHead], [NeumorphicSubHead], [NeumorphicWallSet]): their text and space.
+  /// The style of every title: [NeumorphicPageHead], [NeumorphicSectionHeader], [NeumorphicSubHead] and
+  /// [NeumorphicWallSet].
   final NeumorphicStyle? headingStyle;
 
-  /// The small text's style ([NeumorphicLabel], [NeumorphicEyebrow], [NeumorphicStatus], [NeumorphicLiveText]): their
-  /// type and text colour.
+  /// The style of every small text: [NeumorphicLabel], [NeumorphicEyebrow], [NeumorphicStatus] and
+  /// [NeumorphicLiveText].
   final NeumorphicStyle? labelStyle;
 
-  /// The charts' style ([NeumorphicSparkline], [NeumorphicLegend], [NeumorphicTwoWayBars], [NeumorphicColumnBars],
-  /// [NeumorphicStepLine], [NeumorphicShareBars], [NeumorphicFigure]): their text colour, text and space.
+  /// The style of the charts with values that Neumorphism draws in relief, such as [NeumorphicTwoWayBars] or
+  /// [NeumorphicStepLine], and of every [NeumorphicSparkline], [NeumorphicLegend] and [NeumorphicFigure].
+  /// [NeumorphicLineChart], [NeumorphicBarChart] and the like use [cardStyle].
   final NeumorphicStyle? chartStyle;
 
-  /// The dials' style ([NeumorphicDial], [NeumorphicSpanDial], [NeumorphicMiniDial], [NeumorphicGauge],
-  /// [NeumorphicKnob], [NeumorphicKnobRow]): the arc's fill, the dial's size and its text.
+  /// The style of every dial and knob, such as [NeumorphicDial], [NeumorphicGauge] or [NeumorphicKnob].
   final NeumorphicStyle? dialStyle;
 
-  /// The heroes' style ([NeumorphicRelief], [NeumorphicHeroBand]): their casting's relief, text and space.
+  /// The style of every [NeumorphicRelief] and [NeumorphicHeroBand].
   final NeumorphicStyle? heroStyle;
 
-  /// The page states' style ([NeumorphicStatusView], [NeumorphicLoadingState], [NeumorphicErrorState],
-  /// [NeumorphicSuccessState]): their mark, text and space.
+  /// The style of every [NeumorphicStatusView], [NeumorphicLoadingState], [NeumorphicErrorState] and
+  /// [NeumorphicSuccessState].
   final NeumorphicStyle? stateViewStyle;
 
-  /// The marks' style ([NeumorphicMark], [NeumorphicBrandMark], [NeumorphicShapeMark], [NeumorphicLed]): their fill,
-  /// size and relief.
+  /// The style of every [NeumorphicLed], [NeumorphicShapeMark] and [NeumorphicBrandMark].
   final NeumorphicStyle? markStyle;
 
-  /// The pictures' style ([NeumorphicMedia] and the art an app sets on its wall): their corners, size and the wall they
-  /// wait on.
+  /// The style of every [NeumorphicMedia] and [NeumorphicThumbnail].
   final NeumorphicStyle? mediaStyle;
 
-  /// The palette swatch's style ([NeumorphicPaletteSwatch]): its well, its size and its corners.
+  /// The style of every [NeumorphicPaletteSwatch].
   final NeumorphicStyle? swatchStyle;
 
-  /// What's in scope at [context]; `context.neumorphicTheme` is the same.
+  /// The theme at [context], as [NeumorphicTheme.of]. `context.neumorphicTheme` is the same.
   static NeumorphicThemeData of(BuildContext context) =>
       NeumorphicTheme.of(context);
 
   static final Map<(String, Brightness), NeumorphicThemeData> _cache = {};
 
-  /// Neumorphism's own palette, in light or dark mode: ultramarine on a cool
-  /// porcelain wall, lit to a clear cobalt on a moonlit blue-slate in dark mode.
-  /// It is the theme an app gets when it names none, and the same brightness
-  /// always returns the same instance, so a rebuild that asks again notifies
-  /// nothing. An app's own colours: [NeumorphicThemeData.from] draws every
-  /// role from a wall colour and an accent, and [NeumorphicColors.copyWith]
-  /// sets them one by one.
+  /// Neumorphism's default theme in light or dark mode, also called [NeumorphicThemeData.light] and
+  /// [NeumorphicThemeData.dark]. For your own colours, use [NeumorphicThemeData.from].
   factory NeumorphicThemeData.porcelain([
     Brightness brightness = Brightness.light,
   ]) => _cache[('porcelain', brightness)] ??= NeumorphicThemeData(
@@ -1882,19 +1824,15 @@ class NeumorphicThemeData with Diagnosticable {
         (brightness == Brightness.dark ? _plaster.night : _plaster.day).colors,
   );
 
-  /// Neumorphism in light mode: [NeumorphicThemeData.porcelain] in its light appearance.
+  /// Neumorphism's theme for light mode.
   factory NeumorphicThemeData.light() => NeumorphicThemeData.porcelain();
 
-  /// Neumorphism in dark mode: [NeumorphicThemeData.porcelain] in its dark appearance.
+  /// Neumorphism's theme for dark mode.
   factory NeumorphicThemeData.dark() =>
       NeumorphicThemeData.porcelain(Brightness.dark);
 
-  /// Derives the material from an app's background and pigment. The wall keeps the
-  /// background's hue in a soft material's band, pale in light mode and deep in dark mode,
-  /// whatever its lightness, and its text is that hue at the look's tones. The
-  /// pigment is the fill as given; its text is white or the wall's near-black,
-  /// whichever reads better on it, and its accent text is its own hue at the
-  /// look's tone. Porcelain is designed, not derived.
+  /// Neumorphism with your own [background] and accent colour, [pigment]. All other colours come from these two. The
+  /// background keeps its hue, but not its lightness: it is always pale in light mode and dark in dark mode.
   ///
   /// ```dart
   /// final theme = NeumorphicThemeData.from(
@@ -1911,7 +1849,8 @@ class NeumorphicThemeData with Diagnosticable {
     colors: _brandSeed(background, pigment, brightness).colors,
   );
 
-  /// A copy with the given values replaced. [highContrast] and [density] set here win over the platform's.
+  /// A copy with the given values replaced. A [highContrast] or a [density] set here counts before that of the
+  /// platform.
   NeumorphicThemeData copyWith({
     String? id,
     NeumorphicColors? colors,
@@ -2233,8 +2172,7 @@ class NeumorphicThemeData with Diagnosticable {
     platformHighContrast: platformHighContrast ?? _platformHighContrast,
   );
 
-  /// Between [a] and [b]: colours, corners, relief, type and every part style blend; the id, the motion and the glyphs
-  /// change at the middle.
+  /// The theme at [t] between [a] and [b]. The motion and the icons change in the middle.
   static NeumorphicThemeData lerp(
     NeumorphicThemeData a,
     NeumorphicThemeData b,
@@ -2433,7 +2371,7 @@ class NeumorphicThemeData with Diagnosticable {
   static final Expando<Map<(double, bool, Alignment), NeumorphicThemeData>>
   _windowCache = Expando();
 
-  /// The same theme, including component overrides, set for [width].
+  /// This theme for a window [width] wide.
   NeumorphicThemeData atWidth(double width) =>
       _atWindow(width, _platformHighContrast, colors._light);
 
@@ -2456,20 +2394,17 @@ class NeumorphicThemeData with Diagnosticable {
     );
   }
 
-  /// A page's title: the same as [NeumorphicTextTheme.page].
+  /// The style of a page's title.
   TextStyle get h1 => textTheme.page;
 
-  /// The default body text for content under this theme.
+  /// The style of text.
   TextStyle get body => textTheme.body;
 
-  /// True from 1024 wide up: the 12-column layout.
+  /// Whether the window is 1024 or wider, so that pages use their layout for a desktop.
   bool get desk => width >= neumorphicDesktopBreakpoint;
 
-  /// The look's page change for each platform, at this theme's [motion]: a page pushed over another fades up with a
-  /// 16 px step from the reading end, the page under it still; a pop runs it back; nothing moves under Reduce Motion.
-  /// On iOS a page keeps the swipe back from the screen's leading edge. The look's own routes (a router's
-  /// [NeumorphicPage], a sheet) change this way already; an app's own routes take
-  /// [neumorphicPageTransitions] in its `ThemeData`, or these where the theme's [motion] is not the default.
+  /// Neumorphism's page transition for each platform with this theme's [motion], for a `PageTransitionsTheme`. With the
+  /// default motion, [neumorphicPageTransitions] is enough. Neumorphism's own pages have it already.
   ///
   /// ```dart
   /// MaterialApp(theme: ThemeData(pageTransitionsTheme: PageTransitionsTheme(builders: NeumorphicThemeData.porcelain().pageTransitionBuilders)), home: home)
@@ -2480,10 +2415,10 @@ class NeumorphicThemeData with Diagnosticable {
         leave: motion.leave,
       );
 
-  /// The responsive size class at this width.
+  /// The size of the window, from compact to large.
   NeumorphicWindow get window => NeumorphicWindow.forWidth(width);
 
-  /// Whether the current palette uses the dark appearance.
+  /// Whether it is a theme for dark mode.
   bool get dark => colors.dark;
 
   @override
@@ -3186,27 +3121,23 @@ class NeumorphicThemeData with Diagnosticable {
   }
 }
 
-/// Puts Neumorphism in scope: the one root widget, set in any app's `builder:`, under `MaterialApp`, `CupertinoApp` or
-/// `WidgetsApp`. A nested one restyles a subtree. Everything below reads [of]; what the look builds on from Flutter's
-/// widgets (a text field, a scroll bar) is dressed here and none of it shows.
+/// Gives Neumorphism's theme to [child], with its text, icons and selection colours. Put it once in the `builder` of
+/// the app.
 ///
 /// ```dart
 /// NeumorphicTheme(data: NeumorphicThemeData.porcelain(), child: home)
 /// ```
 class NeumorphicTheme extends StatelessWidget {
-  /// Creates a [NeumorphicTheme].
+  /// Gives [data] to [child].
   const NeumorphicTheme({super.key, required this.data, required this.child});
 
-  /// The theme in scope below.
+  /// The theme.
   final NeumorphicThemeData data;
 
-  /// What stands under it.
+  /// The widgets that use the theme.
   final Widget child;
 
-  /// The theme in scope at [context], its type set for the window's width and its light stood at the top start of the
-  /// reading direction there ([Directionality]): the top left, or the top right in a right-to-left app. With none in
-  /// scope it is the default, porcelain in light mode, as `Theme.of` gives Material's fallback: a part shown outside the
-  /// look's root still draws.
+  /// The theme above [context]; Neumorphism's light theme when there is none.
   static NeumorphicThemeData of(BuildContext context) =>
       maybeOf(context) ??
       _fallback._atWindow(
@@ -3215,17 +3146,16 @@ class NeumorphicTheme extends StatelessWidget {
         _lightAt(context, _fallback),
       );
 
-  /// Where [data]'s light stands at [context] ([NeumorphicReliefStyle.light], the top start of the reading direction by
-  /// default), resolved for the reading direction there.
+  /// Where the light of [data] comes from at [context], for the direction of the language there.
   static Alignment _lightAt(BuildContext context, NeumorphicThemeData data) =>
       (data.relief.light ?? AlignmentDirectional.topStart).resolve(
         Directionality.maybeOf(context) ?? TextDirection.ltr,
       );
 
-  /// The default [of] gives with no theme in scope, made once.
+  /// The theme that [of] returns when there is none.
   static final NeumorphicThemeData _fallback = NeumorphicThemeData.porcelain();
 
-  /// The theme in scope at [context], or null.
+  /// The theme above [context], or null.
   static NeumorphicThemeData? maybeOf(BuildContext context) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<_InheritedNeumorphicTheme>();
@@ -3269,8 +3199,7 @@ class NeumorphicTheme extends StatelessWidget {
   }
 }
 
-/// The theme's data in scope, carried into a route pushed elsewhere ([InheritedTheme.capture]), as Material's
-/// `_InheritedTheme` carries `Theme`'s.
+/// Gives the theme to the widgets below, and to a route that opens from them.
 class _InheritedNeumorphicTheme extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
   const _InheritedNeumorphicTheme({
@@ -3305,9 +3234,9 @@ class _InheritedNeumorphicTheme extends InheritedTheme
   }
 }
 
-/// A theme that eases to a new [data] over [duration], as `AnimatedTheme` does.
+/// A theme that changes to a new [data] slowly, as `AnimatedTheme` does.
 class AnimatedNeumorphicTheme extends ImplicitlyAnimatedWidget {
-  /// Creates an [AnimatedNeumorphicTheme].
+  /// Gives [data] to [child], and takes [duration] for a change.
   const AnimatedNeumorphicTheme({
     super.key,
     required this.data,
@@ -3317,10 +3246,10 @@ class AnimatedNeumorphicTheme extends ImplicitlyAnimatedWidget {
     super.onEnd,
   });
 
-  /// The theme to ease to.
+  /// The theme.
   final NeumorphicThemeData data;
 
-  /// What stands under it.
+  /// The widgets that use the theme.
   final Widget child;
 
   @override
@@ -3354,8 +3283,7 @@ class _ThemeTween extends Tween<NeumorphicThemeData> {
       NeumorphicThemeData.lerp(begin!, end!, t);
 }
 
-/// What Neumorphism builds on from Flutter's widgets, dressed in its tokens: the text cursor and selection colours, the
-/// default text and glyph style.
+/// Neumorphism's text style, icon size, cursor and selection colours for [child].
 class _Dressing extends StatelessWidget {
   const _Dressing({required this.data, required this.child});
   final NeumorphicThemeData data;
@@ -3375,8 +3303,8 @@ class _Dressing extends StatelessWidget {
   );
 }
 
-/// The theme in scope, read from a build context: `context.neumorphicTheme`.
+/// Neumorphism's theme from a [BuildContext].
 extension NeumorphicThemeContext on BuildContext {
-  /// The nearest inherited Neumorphic theme.
+  /// The theme at this context, as [NeumorphicTheme.of].
   NeumorphicThemeData get neumorphicTheme => NeumorphicTheme.of(this);
 }

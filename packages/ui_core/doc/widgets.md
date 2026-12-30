@@ -50,6 +50,7 @@ value that is dragged or changed with the keyboard.
 | Radio group | `RawRadioGroupTraversal`, inside Flutter's `RadioGroup`, round its `RawRadio`s | `RadioGroup` |
 | Tree | `RawTree`, `RawTreeController` | `TreeSliver` |
 | Blurs and shadows drawn once ahead, so that the first touch doesn't wait for them (on the web) | `RawDrawAhead` | `ShaderWarmUp` |
+| Gradients a browser builds quickly (on the web) | `RawLinearGradient`, `RawRadialGradient`, `RawSweepGradient`, `RawGradient`, `RawGradientHost` | `LinearGradient`, `RadialGradient`, `SweepGradient` |
 | Haptics | `RawHaptics`, `RawHapticsScope` | `HapticFeedback` |
 | A theme whose widgets measure their text again when a font arrives (on the web, after the first frame) | `RawRebuildWhenSystemFontsChangeMixin` | `RelayoutWhenSystemFontsChangeMixin` |
 | The platform the widgets behave as (a preview's, a test's) | `RawPlatformScope` | `ThemeData.platform` |

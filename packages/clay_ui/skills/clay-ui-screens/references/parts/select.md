@@ -18,22 +18,22 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required T? value`: The chosen value; hint shows when null.
 - `required ValueChanged<T>? onChanged`: Called with the value chosen; null turns it off.
 - `String? labelText`: The label above the key.
-- `Widget? label`: The label above the field, as a widget: a `Text` takes Clay lettering.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while nothing is chosen.
-- `Widget? hint`: The hint in the empty field, as a widget.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: Help under the field, as a widget.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
-- `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
+- `Widget? error`: A widget in place of `errorText`.
 - `FocusNode? focusNode`
 
 ## Its pieces
 
 `ClaySelectItem<T>(…)`
 
-- `required T value`: The value it stands for.
-- `required Widget label`: Its text.
-- `Widget? leading`: A glyph before its text in the list.
+- `required T value`: The value that choosing it gives.
+- `required Widget label`: The label.
+- `Widget? leading`: An icon before the label in the list.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size

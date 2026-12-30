@@ -1,6 +1,8 @@
 /// A list of actions that opens from the bottom.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -292,8 +294,9 @@ Future<void> showMinimalActionSheet(
       ),
       barrierColor: t.overlay,
       barrierLabel: MinimalLocalizations.of(context).dismiss,
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       semanticLabel: minimalSlotText(title),
       builder: (sheet, details) {
         void close() => Navigator.of(sheet).pop();
@@ -313,7 +316,12 @@ Future<void> showMinimalActionSheet(
                         MinimalChromeMetrics.sheetInset,
                         0,
                         MinimalChromeMetrics.sheetInset,
-                        MinimalBottomSheet.bottomGap(sheet),
+                        // Its rows run to the card's edge: it stands clear of
+                        // a phone's home bar.
+                        math.max(
+                          MinimalChromeMetrics.sheetInset,
+                          MediaQuery.paddingOf(sheet).bottom,
+                        ),
                       ),
                 // The actions hand a drag at their top to the sheet.
                 child: PrimaryScrollController(

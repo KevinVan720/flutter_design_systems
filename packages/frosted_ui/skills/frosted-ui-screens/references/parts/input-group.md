@@ -14,23 +14,23 @@ An input group is a field with something fixed beside the answer, such as a unit
 `FrostedInputGroup(…)`
 
 - `String? labelText`: Identifies the value and its unit.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
-- `Widget? prefix`: The add-on at the well's start.
+- `Widget? label`: The label as a widget, instead of `labelText`.
+- `Widget? prefix`: What is at the start of the field.
 - `Widget? suffix`: Fixed kilogram unit beside the editable value.
-- `String? value`: The text, when the page owns it.
+- `String? value`: The text, when your app keeps it.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
-- `ValueChanged<String>? onSubmitted`: Called on Return.
-- `TextEditingController? controller`: The text's controller, when the caller holds it.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `String? hintText`: Shown while it is empty.
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
+- `ValueChanged<String>? onSubmitted`: Called at Enter.
+- `TextEditingController? controller`: The controller of the text; null uses its own.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `String? hintText`: The hint in the empty field.
+- `Widget? hint`: The hint as a widget, instead of `hintText`.
 - `String? helperText`
-- `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
+- `Widget? helper`: The help text as a widget, instead of `helperText`.
 - `String? errorText`
-- `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
 - `bool enabled = true`: Whether it can be used.
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.
-- `List<TextInputFormatter>? inputFormatters`: Rules the text is held to.
+- `List<TextInputFormatter>? inputFormatters`: Change or refuse what is typed.
 - `bool autofocus = false`
 
 ## Weigh a parcel

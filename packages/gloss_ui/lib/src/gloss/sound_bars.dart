@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -228,7 +227,7 @@ class _RodsPainter extends CustomPainter {
       }
     }
     Paint gel(List<Color> colors) => Paint()
-      ..shader = ui.Gradient.linear(
+      ..shader = RawGradient.linear(
         Offset(0, middle - tall),
         Offset(0, middle + tall),
         colors,

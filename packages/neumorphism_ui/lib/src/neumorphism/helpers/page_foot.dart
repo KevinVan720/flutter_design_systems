@@ -3,20 +3,20 @@
 // it is as wide as its words.
 import 'package:flutter/widgets.dart';
 
-/// Stands round what a page has at its foot.
+/// Tells a button that it is at the bottom of a page.
 class NeumorphicPageFoot extends InheritedWidget {
-  /// The foot of a phone's page or a sheet's ([whole]), or of a wider page.
+  /// The bottom of a page. With [whole] a button there is as wide as the page.
   const NeumorphicPageFoot({
     super.key,
     required this.whole,
     required super.child,
   });
 
-  /// Whether the foot's key takes the page's width.
+  /// Whether a button is as wide as the page, as on a phone.
   final bool whole;
 
-  /// Whether the key laid out in [box] is wide in the foot it stands in: null outside a page's foot. A width that is
-  /// given (a cell of a row that shares the foot) is taken; otherwise a key that asks to be [wide] is on a phone only.
+  /// Whether a button in [box] fills the width at the bottom of a page; null for a button in another place. [wide] is
+  /// what the button asks for.
   static bool? wideIn(
     BuildContext context,
     BoxConstraints box, {
@@ -27,7 +27,7 @@ class NeumorphicPageFoot extends InheritedWidget {
     return foot == null ? null : box.hasTightWidth || wide && foot.whole;
   }
 
-  /// Whether [context] stands in a page's foot.
+  /// Whether [context] is at the bottom of a page.
   static bool holds(BuildContext context) =>
       context.getInheritedWidgetOfExactType<NeumorphicPageFoot>() != null;
 

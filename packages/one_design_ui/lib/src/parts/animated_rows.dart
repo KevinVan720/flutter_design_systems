@@ -7,16 +7,10 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'rise.dart';
 
-/// A column of rows that follows its [items]: give it the new list, and what
-/// came, went and moved is worked out from the one before. The room of a new
-/// row opens and the row comes up into it, one that goes leaves the same way,
-/// and rows in a new order pass to their places. Changed half way, each row
-/// goes on from where it is. Under Reduce Motion every row stands in its place
-/// at once.
+/// Rows below each other that move when they are added, removed or sorted: give
+/// it the new [items], and it finds what has changed.
 ///
-/// A row on its way out takes no taps and isn't read; if it held the focus,
-/// the next row takes it. Every row is built, so it is for some hundred rows;
-/// a longer list is a `ListView`'s.
+/// It builds all rows, so use a `ListView` for more than some hundred.
 ///
 /// ```dart
 /// OneAnimatedRows<String>(
@@ -28,7 +22,7 @@ import 'rise.dart';
 ///
 /// {@category Containers}
 class OneAnimatedRows<T> extends StatelessWidget {
-  /// Rows of [items], first at the top.
+  /// Rows for [items].
   const OneAnimatedRows({
     super.key,
     required this.items,
@@ -38,20 +32,19 @@ class OneAnimatedRows<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The items, in order.
+  /// The items in their order.
   final List<T> items;
 
-  /// Builds an item's row.
+  /// Builds the row of an item.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// What tells an item from the others, the same from list to list; null:
-  /// the item itself.
+  /// What identifies an item; null takes the item itself.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows.
+  /// The space between two rows.
   final double spacing;
 
-  /// How the rows move, over [OneThemeData.animatedRowsStyle]: only
+  /// Its style, over [OneThemeData.animatedRowsStyle]. Uses only
   /// [RawStyle.motion].
   final OneStyle? style;
 

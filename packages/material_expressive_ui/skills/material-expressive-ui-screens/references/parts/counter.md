@@ -15,8 +15,8 @@ A counter rolls from one number to the next, digit by digit.
 
 - `num value`: The number it goes to.
 - `String Function(num)? format`: Writes the number, with a currency or a unit.
-- `int fractionDigits = 0`: The decimals each step is rounded to.
-- `String? semanticsLabel`: What a screen reader says; the final value, rendered, when null.
+- `int fractionDigits = 0`: The number of decimals.
+- `String? semanticsLabel`: What a screen reader reads; the number when null.
 
 Used with it: [`ExpressiveFilledButton`](button.md), [`ExpressiveOutlinedButton`](buttons.md).
 

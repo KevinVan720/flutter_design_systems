@@ -13,7 +13,7 @@ import 'pickers.dart';
 import 'well.dart';
 import 'named_ranges.dart';
 
-/// The days from [start] to [end], both of them in it.
+/// The days from [start] to [end], with both of them.
 ///
 /// {@category Inputs}
 @immutable
@@ -40,9 +40,9 @@ class HyperDateRange {
 
 DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 
-/// A month of days to choose one from, or a span of them.
-///
-/// Arrow keys go through the days, Page Up and Page Down through the months.
+/// A calendar for choosing a day or, with [HyperCalendar.range], a range of
+/// days. With a keyboard, the arrow keys move by a day, and Page Up and Page
+/// Down by a month.
 ///
 /// ```dart
 /// HyperCalendar(
@@ -55,7 +55,7 @@ DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 ///
 /// {@category Inputs}
 class HyperCalendar extends StatefulWidget {
-  /// A month to choose one day from.
+  /// A calendar for one day.
   const HyperCalendar({
     super.key,
     required this.firstDate,
@@ -72,8 +72,7 @@ class HyperCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A month to choose a span of days from: one press on its first day, one on
-  /// its last.
+  /// A calendar for a range of days: press the first one and the last one.
   const HyperCalendar.range({
     super.key,
     required this.firstDate,
@@ -96,38 +95,36 @@ class HyperCalendar extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day chosen.
+  /// The chosen day.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null turns the calendar off.
+  /// Called with the new day; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The span chosen.
+  /// The chosen range.
   final HyperDateRange? selectedRange;
 
-  /// Called with the span once both its ends are chosen; null turns the
-  /// calendar off.
+  /// Called with the new range when both ends are chosen; null disables it.
   final ValueChanged<HyperDateRange>? onRangeChanged;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null takes that of the device.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months stand side by side.
+  /// How many months are shown beside each other.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
+  /// Ranges that can be chosen by a name, such as "Last 7 days". None by
   /// default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether a day takes the focus when it opens.
+  /// Whether a day takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.calendarStyle]: the feel, the chosen
-  /// day's face and the figures.
+  /// Its style, over [HyperThemeData.calendarStyle]: the background of the
+  /// chosen day and the numbers.
   final HyperStyle? style;
 
   final bool _range;
@@ -245,7 +242,7 @@ class _HyperCalendarState extends State<HyperCalendar> {
   }
 }
 
-/// The months of [controller], drawn. Not exported.
+/// The months of a calendar.
 class HyperMonths extends StatefulWidget {
   /// The months of [controller].
   const HyperMonths({
@@ -260,29 +257,28 @@ class HyperMonths extends StatefulWidget {
   /// What is shown and chosen.
   final RawCalendarController controller;
 
-  /// How many stand side by side.
+  /// How many are beside each other.
   final int months;
 
-  /// Whether a day takes the focus when it opens.
+  /// Whether a day takes the focus when it first appears.
   final bool autofocus;
 
   /// Called with the day that is pressed.
   final ValueChanged<DateTime>? onChanged;
 
-  /// Its look over [HyperThemeData.calendarStyle].
+  /// Its style, over [HyperThemeData.calendarStyle].
   final HyperStyle? style;
 
   static const double _gap = 24;
 
-  /// How wide [months] of them are at their widest: on a phone as wide as the
-  /// page.
+  /// The greatest width of [months] months; on a phone that of the page.
   static double widthOf(BuildContext context, {int months = 1}) {
     final window = MediaQuery.sizeOf(context).width;
     if (window < 480) return window;
     return months * dayOf(context) * 7 + (months - 1) * _gap;
   }
 
-  /// How wide a day is here.
+  /// The width of a day.
   static double dayOf(BuildContext context) {
     final given = context.dependOnInheritedWidgetOfExactType<HyperDayWidth>();
     final own = _ownDayOf(context);
@@ -304,10 +300,10 @@ class HyperMonths extends StatefulWidget {
   State<HyperMonths> createState() => _HyperMonthsState();
 }
 
-/// How wide a day is in the calendars under it: under a field the days spread
-/// as wide as the field. Not exported.
+/// The width of a day in the calendars in [child], for a calendar below a
+/// field.
 class HyperDayWidth extends InheritedWidget {
-  /// Days at least [width] wide in [child]; just as wide when [exact].
+  /// Days that are at least [width] wide, or exactly so with [exact].
   const HyperDayWidth({
     super.key,
     required this.width,
@@ -318,11 +314,11 @@ class HyperDayWidth extends InheritedWidget {
   /// The width of a day.
   final double width;
 
-  /// Whether a day is [width] wide also where its own is more.
+  /// Whether a day is [width] wide even where its own width is more.
   final bool exact;
 
-  /// How wide seven such days are at [context]: what else opens under a field
-  /// is as wide as a month. 0 where a day has its own width.
+  /// The width of seven such days at [context], for other things that open
+  /// below a field; 0 if a day has its own width.
   static double weekOf(BuildContext context) =>
       7 *
       (context.dependOnInheritedWidgetOfExactType<HyperDayWidth>()?.width ?? 0);

@@ -15,8 +15,8 @@ A counter rolls from one number to the next, digit by digit.
 
 - `num amount`: The number it goes to.
 - `String Function(num)? format`: Writes the number, with a currency or a unit.
-- `TextStyle? textStyle`: A plain number's text style.
-- `Duration? duration`: How long the roll takes; null is the theme's slow timing.
+- `TextStyle? textStyle`: The text style of a plain number.
+- `Duration? duration`: How long it takes to count; null uses the theme's slow duration.
 
 Used with it: [`FrostedButton`](button.md).
 

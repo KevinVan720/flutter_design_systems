@@ -5,11 +5,10 @@ import '../pickers.dart';
 import '../select.dart';
 import '../theme.dart';
 
-/// A calendar with ranges to choose by their names, "Last 7 days": in a list
-/// beside its months, or in a row over them where there is no room for it. Not
-/// exported.
+/// A calendar with ranges to choose by name, in a list beside it or, with too
+/// little space, in a row above it. Not exported.
 class KeycapNamedRanges extends StatelessWidget {
-  /// The [ranges] of [calendar], whose [months] months are [width] wide.
+  /// The [ranges] beside [calendar], whose [months] months are [width] wide.
   const KeycapNamedRanges({
     super.key,
     required this.controller,
@@ -29,7 +28,8 @@ class KeycapNamedRanges extends StatelessWidget {
   /// How many months show.
   final int months;
 
-  /// How wide they are at the least beside the list.
+  /// The smallest width of the months beside the list. With less space the
+  /// ranges are above them.
   final double width;
 
   /// Called with the range that is pressed.
@@ -38,7 +38,7 @@ class KeycapNamedRanges extends StatelessWidget {
   /// The months.
   final Widget calendar;
 
-  /// The room the list takes beside the months.
+  /// The width of the list.
   static const double room = 200;
 
   static const double _gap = 16;

@@ -1,5 +1,4 @@
-/// A fieldset: one label, help and error for a set of controls; and a
-/// checkbox group in one.
+/// Controls that answer one question together, and a group of checkboxes.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,22 +9,17 @@ import 'choices.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
-/// Controls that answer one question together, set as every Lacquer field
-/// is: the [labelText] (the legend) over them, the [children] down a column
-/// (or along a row, [direction]), and under them the [helperText], or in
-/// its place the [errorText] in the danger colour. A [LacquerField] round a
-/// group.
+/// Controls that answer one question together, with one label, help text and
+/// error text.
 ///
-/// A screen reader hears the legend as the group's name, the error and help
-/// as its hint, and the group invalid while [errorText] is set; each control
-/// keeps its own node, and the error edges every control inside in the
-/// danger colour. Built on ui_core's RawInputDecorator.
+/// While there is an [errorText], the controls in it have the colour of errors
+/// too.
 ///
 /// ```dart
 /// LacquerFieldset(labelText: 'Reading', children: [LacquerSwitchListTile(title: const Text('Dark pages'), value: night, onChanged: setNight, contentPadding: EdgeInsets.zero)])
 /// ```
 class LacquerFieldset extends StatelessWidget {
-  /// A fieldset round [children].
+  /// A group of [children].
   const LacquerFieldset({
     super.key,
     required this.children,
@@ -46,16 +40,18 @@ class LacquerFieldset extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Whether an answer is required (a screen reader says so).
+  /// Whether an answer is needed. The label then has a mark; your app checks
+  /// the answer.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the controls stand below each other or in a row, which continues
+  /// on the next line when it is full.
   final Axis direction;
 
   @override
@@ -93,26 +89,18 @@ class LacquerFieldset extends StatelessWidget {
   }
 }
 
-/// Checkboxes that answer one question, any number of them checked, in a
-/// [LacquerFieldset]: a [LacquerCheckboxListTile] row per option (its words
-/// at the start, the checkbox at the end, the whole row one press), the
-/// legend ([labelText]) over them and the help or error under them. With
-/// [selectAllLabel], a parent row heads the set, the options indented under
-/// it: checked while every option is, clear while none is, and mixed (a
-/// bar) between; a press checks every option that takes one, or clears them
-/// once all are checked.
+/// A question with several checkboxes, each in a row.
 ///
-/// The options checked are [value], the page's, or the group's own from
-/// [initialValue]; [onChanged] hears each change in the options' order, and
-/// a null [onChanged] turns every row off ([isEnabled] turns off one). Each
-/// row is a tab stop and Space checks it. Built on ui_core's
-/// RawCheckboxGroup.
+/// With [selectAllLabel], a checkbox above them checks all of them.
+///
+/// Give it a [value], or only an [initialValue], and it keeps what is checked
+/// itself.
 ///
 /// ```dart
 /// LacquerCheckboxGroup<String>(labelText: 'Shelves', options: const ['Reading', 'Read'], labelOf: (o) => o, value: shelves, onChanged: setShelves)
 /// ```
 class LacquerCheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox row per option in [options], in a fieldset.
+  /// A group with a checkbox for each of [options].
   const LacquerCheckboxGroup({
     super.key,
     required this.options,
@@ -133,18 +121,16 @@ class LacquerCheckboxGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// The words on an option's row.
+  /// The label of an option.
   final String Function(T option) labelOf;
 
-  /// The options checked, the page's; null keeps them here, from
-  /// [initialValue].
+  /// The checked options; null keeps them inside, starting with [initialValue].
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options checked at first, when [value] is null.
   final Set<T> initialValue;
 
-  /// Told the options checked, in the options' order; null turns every row
-  /// off.
+  /// Called with the checked options; null disables all of them.
   final ValueChanged<Set<T>>? onChanged;
 
   /// The label above it.
@@ -153,23 +139,25 @@ class LacquerCheckboxGroup<T> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, or null: every checkbox is edged in the
-  /// danger colour.
+  /// The error text under it, in place of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether an answer is needed. The label then has a mark; your app checks
+  /// the answer.
   final bool required;
 
-  /// Whether an option takes a press; null: all do.
+  /// Whether an option can be used; null for all of them.
   final bool Function(T option)? isEnabled;
 
-  /// The words of a parent row over the options ("Select all"); null: none.
+  /// The label of a checkbox for all options, as "Select all"; null has none.
   final String? selectAllLabel;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the checkboxes stand below each other or in a row, which continues
+  /// on the next line when it is full.
   final Axis direction;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
   @override

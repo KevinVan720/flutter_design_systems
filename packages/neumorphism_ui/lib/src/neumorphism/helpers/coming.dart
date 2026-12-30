@@ -2,10 +2,9 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Brings [child] up out of the surface as [presence] runs from 0 to 1, and lets it go as it runs back. The tree is the
-/// same while it runs and after, so [child] keeps its state.
+/// Shows or hides [child] as [presence] says, with a small move out of the surface.
 class NeumorphicComing extends SingleChildRenderObjectWidget {
-  /// [child] as far as it is there.
+  /// The [child], shown as far as [presence] says.
   const NeumorphicComing({
     super.key,
     required this.presence,
@@ -15,16 +14,16 @@ class NeumorphicComing extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// How far the piece is there, 0 to 1.
+  /// How much of it shows, from 0 to 1.
   final Animation<double> presence;
 
-  /// The share of the run that passes before it begins to come: half of it where another piece goes first.
+  /// The share of the animation that passes before it begins.
   final double from;
 
-  /// How small it is when it begins.
+  /// Its size at the beginning, as a share of its full size.
   final double scale;
 
-  /// How far down it begins, a share of its height.
+  /// How far below its place it begins, as a share of its height.
   final double shift;
 
   @override

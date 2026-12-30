@@ -297,8 +297,9 @@ Future<T?> showStudioBottomSheet<T>({
   final dressed = studioRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: _drawerSpring(context).dampingRatio,
@@ -455,6 +456,8 @@ class StudioSheetPage<T> extends Page<T> {
       );
     }
     return RawBottomSheetRoute<T>(
+      // Over the navigation bar, as on every phone.
+      coversNavigationBar: true,
       motion: RawMotion.spring(
         dampingRatio: _drawerSpring(context).dampingRatio,
         stiffness: _drawerSpring(context).stiffness,

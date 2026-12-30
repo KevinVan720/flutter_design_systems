@@ -16,7 +16,7 @@ A section header names the part of the page below it.
 
 - `required Widget title`: The words of the heading. A screen reader reads them as a heading.
 - `Widget? trailing`: What stands at the other end, such as a button that shows everything.
-- `bool capitals = false`: Whether its words are set in capitals, in scripts that have them.
+- `bool capitals = false`: Whether its text is in capitals, in scripts that have them.
 
 Used with it: [`HyperButton`](button.md).
 

@@ -1,14 +1,12 @@
-/// A number that springs to each new value it is given.
+/// Numbers and colours that move to a new value with a spring.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Rebuilds [builder] with a value springing toward [value] on [spring],
-/// through `RawMotionPolicy` (critically damped under Reduce Motion;
-/// [spatial] false runs it as an effect: a colour, a fade).
+/// Moves a number to a new [value] with a spring.
 class LacquerSpringValue extends StatefulWidget {
-  /// Springs toward [value].
+  /// Follows [value].
   const LacquerSpringValue({
     super.key,
     required this.value,
@@ -18,20 +16,21 @@ class LacquerSpringValue extends StatefulWidget {
     this.child,
   });
 
-  /// Where the value is going.
+  /// The number to reach.
   final double value;
 
-  /// How it goes there.
+  /// The spring.
   final ({double dampingRatio, double stiffness}) spring;
 
-  /// Whether the value moves something (true) or changes an effect (false).
+  /// Whether it moves something, which doesn't bounce with Reduce Motion, or
+  /// only changes a colour.
   final bool spatial;
 
-  /// Builds with the value as it moves.
+  /// Builds the widget for the current number.
   final Widget Function(BuildContext context, double value, Widget? child)
   builder;
 
-  /// Handed to [builder] unchanged.
+  /// Given to [builder] as it is.
   final Widget? child;
 
   @override
@@ -76,11 +75,10 @@ class _LacquerSpringValueState extends State<LacquerSpringValue>
   );
 }
 
-/// Rebuilds [builder] with a colour springing toward [color]: on [darken]
-/// when the new colour is more opaque (a minimum going down under a finger),
-/// else on [lighten]. An effect: Reduce Motion keeps it, quickened.
+/// Moves a colour to a new [color] with a spring: [darken] when the new one is
+/// less transparent, [lighten] otherwise.
 class LacquerSpringColor extends StatefulWidget {
-  /// Springs toward [color].
+  /// Follows [color].
   const LacquerSpringColor({
     super.key,
     required this.color,
@@ -90,20 +88,20 @@ class LacquerSpringColor extends StatefulWidget {
     this.child,
   });
 
-  /// Where the colour is going.
+  /// The colour to reach.
   final Color color;
 
-  /// The spring toward a more opaque colour.
+  /// The spring toward a less transparent colour.
   final ({double dampingRatio, double stiffness}) darken;
 
-  /// The spring toward a clearer one.
+  /// The spring toward a more transparent colour.
   final ({double dampingRatio, double stiffness}) lighten;
 
-  /// Builds with the colour as it moves.
+  /// Builds the widget for the current colour.
   final Widget Function(BuildContext context, Color color, Widget? child)
   builder;
 
-  /// Handed to [builder] unchanged.
+  /// Given to [builder] as it is.
   final Widget? child;
 
   @override

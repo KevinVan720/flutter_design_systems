@@ -15,55 +15,55 @@ A line chart shows how a value rises and falls over time.
 `ExpressiveLineChart(…)`
 
 - `required List<ExpressiveChartPoint> points`: Labelled values in display order.
-- `int? highlight`: The point marked (today), if any.
+- `int? highlight`: The index of the point that stands out; null for none.
 - `double aspectRatio = 2`: Controls the width relative to the plot height.
 - `String? semanticLabel`: Overrides the spoken description that the chart builds from its labelled values.
-- `ExpressiveChartDomain domain = const ExpressiveChartDomain.data()`: The y axis: scaled to the data by default.
-- `ExpressiveChartLabels labels = ExpressiveChartLabels.sparse`: Which x labels show.
-- `double? span`: The time the x axis spans, for points with an `at`.
-- `List<ExpressiveChartTick>? ticks`: The x labels of a timed axis.
-- `String? emptyLabel`: What the empty stretch before the first point says.
-- `ExpressiveChartBand? band`: A usual range under the line.
-- `ExpressiveChartTarget? target`: A goal's dotted line.
-- `Color? color`: The series' colour; `primary` when null.
-- `bool loading = false`: Whether the plot is a skeleton while the data loads.
-- `RawChartInteraction? interaction`: How a touch and a click reach the chart; null picks for where it stands (`ExpressiveChart.interaction`).
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `ExpressiveChartDomain domain = const ExpressiveChartDomain.data()`: The lowest and the highest value it shows.
+- `ExpressiveChartLabels labels = ExpressiveChartLabels.sparse`: Which labels are below it.
+- `double? span`: The end of the chart in the unit of `ExpressiveChartPoint.at`; the last point when null.
+- `List<ExpressiveChartTick>? ticks`: The labels below it at places of their own; when null, those of the points.
+- `String? emptyLabel`: A text for the space before the first point; null for none.
+- `ExpressiveChartBand? band`: A range behind the line; null for none.
+- `ExpressiveChartTarget? target`: A goal; null for none.
+- `Color? color`: The colour of the line; when null, the theme's main colour.
+- `bool loading = false`: Whether the values are still loading.
+- `RawChartInteraction? interaction`: What a tap and a drag on the chart do; when null, this depends on what is around it.
+- `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
+- `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 
 ## Its pieces
 
 `ExpressiveChartBand(low, high, …)`
 
-- `double low`: The band's lower value.
-- `double high`: The band's upper value.
-- `required String label`: Its name, in a paired chart's legend and to a screen reader: `Your target`.
-- `Color? color`: The range's fill: the theme's `ExpressiveChartColors.band` when null, else its `primaryContainer`.
+- `double low`: The lowest value.
+- `double high`: The highest value.
+- `required String label`: The name, in the legend and for a screen reader.
+- `Color? color`: The colour; the theme's when null.
 
 `ExpressiveChartDomain.zero()`
 
-`ExpressiveChartDomain.data(…)`: The values' range, padded each side by `padding` of it (a flat series gets ±1), snapped outward to round steps. Also takes `double padding = 0.1`, `double? step`.
+`ExpressiveChartDomain.data(…)`: From the lowest to the highest value, with some space above and below. Also takes `double padding = 0.1`, `double? step`.
 
-`ExpressiveChartDomain.fixed(…)`: `min` to `max`, widened to the values at `step` (a round step about four high when null). Also takes `double min`, `double max`, `double? step`.
+`ExpressiveChartDomain.fixed(…)`: From `min` to `max`. Also takes `double min`, `double max`, `double? step`.
 
 `ExpressiveChartLabels`: `all`, `sparse`, `none`, `plain`
 
 `ExpressiveChartPoint(label, value, …)`
 
-- `String label`: The axis label.
-- `double value`: The value (≥ 0 on a zero domain).
-- `double? at`: Where the point stands on the x axis, in the unit of the chart's `span` (days from the range's start, say: a reading at 8 PM stands at 8 PM of its day); by its index when null.
-- `Color? color`: The point's own colour on a line (the status its value is in: a score under its goal in an amber, a pulse in its zone's colour), drawing its dot and the segment that ends at it; the series' colour when null.
+- `String label`: The label below the chart.
+- `double value`: The value.
+- `double? at`: Where it is along the chart, such as the hour of a day; when null, its index.
+- `Color? color`: Its colour in a line chart, such as for a value that is too high; the line's when null.
 
 `ExpressiveChartTarget(value, …)`
 
-- `double value`: Where the goal stands.
-- `required String label`: What it is called: `Goal`.
+- `double value`: The value.
+- `required String label`: The name for a screen reader.
 
 `ExpressiveChartTick(at, label)`
 
-- `double at`: Where the label stands.
-- `String label`: What it says.
+- `double at`: Where it is, in the unit of `ExpressiveChartPoint.at`.
+- `String label`: The label.
 
 Used with it: [`ExpressiveFilledButton`](button.md).
 

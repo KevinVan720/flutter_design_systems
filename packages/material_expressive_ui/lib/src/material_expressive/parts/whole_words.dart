@@ -1,5 +1,4 @@
-/// A label that breaks only between its text. Internal: the look wraps a
-/// narrow item's label (a navigation bar item's, a tab's) once, here.
+/// Labels that never break inside a word.
 library;
 
 import 'dart:math' as math;
@@ -7,15 +6,12 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [child], a label, laid out as given while its longest word fits the
-/// width; when that word is wider (large text in a narrow item), the whole
-/// label prints smaller, just enough for the word to fit, rather than
-/// breaking the word across lines. Its other words still wrap between them.
+/// A label that gets smaller when its longest word is too wide, so that no word
+/// breaks in two.
 ///
-/// Under an [ExpressiveWholeWordsGroup], the labels print at one size: each
-/// takes the scale the group's widest word needs.
+/// In an [ExpressiveWholeWordsGroup] all labels keep the same size.
 class ExpressiveWholeWords extends SingleChildRenderObjectWidget {
-  /// Keeps [child]'s text whole.
+  /// Breaks the text of [child] only between words.
   const ExpressiveWholeWords({required Widget super.child, super.key});
 
   @override
@@ -27,11 +23,9 @@ class ExpressiveWholeWords extends SingleChildRenderObjectWidget {
       (renderObject as _RenderWholeWords).group = _WholeWordsScope.of(context);
 }
 
-/// The labels of a row of equal items (a fixed tab row's tabs, a bar's or a
-/// rail's items): one long word shrinks every label by the same scale, so
-/// the row's text stays one size.
+/// Keeps the labels in it at one size, as in a tab bar.
 class ExpressiveWholeWordsGroup extends StatefulWidget {
-  /// Groups the [ExpressiveWholeWords] under [child].
+  /// Keeps the labels in [child] at one size.
   const ExpressiveWholeWordsGroup({required this.child, super.key});
 
   /// The row.
@@ -92,8 +86,7 @@ class _RenderWholeWords extends RenderProxyBox {
     super.detach();
   }
 
-  /// The scale at which the child's longest word fits [constraints] — and,
-  /// in a group, every member's (their items are as wide as this one).
+  /// How much smaller the text must be, so that its longest word fits.
   double _scaleFor(RenderBox child, BoxConstraints constraints) {
     if (!constraints.hasBoundedWidth || constraints.maxWidth <= 0) return 1;
     var word = child.getMinIntrinsicWidth(double.infinity);

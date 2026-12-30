@@ -23,18 +23,18 @@ A button group joins a few buttons that act on the same thing.
 
 `HyperButtonGroupItem(…)`
 
-- `required String label`: Its words; a screen reader's where only the icon shows.
-- `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `Widget? icon`: An icon before the words, or in their place.
+- `required String label`: Its label, which a screen reader reads where only the icon is shown.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `Widget? icon`: The icon before the label, or in place of it.
 
 `HyperIcon(icon, …)`
 
 - `HyperIconData icon`: The icon.
-- `double? size`: Its size; the `IconTheme`'s when null.
-- `Color? color`: Its colour; the `IconTheme`'s when null.
-- `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
+- `double? size`: Its size; null takes that of the `IconTheme`.
+- `Color? color`: Its colour; null takes that of the `IconTheme`.
+- `double? weight`: The width of its lines, in the units of its box; null takes 1.75, or less where a component shows it large.
 - `String? semanticLabel`: The name for a screen reader.
-- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
+- `bool? applyTextScaling`: Whether it grows with the text size; null takes the setting of the `IconTheme`, which is yes in HyperOS.
 
 ## Adjust zoom
 

@@ -18,7 +18,7 @@ A checkbox answers one question with yes or no.
 - `bool tristate = false`: Whether null (mixed) is a value.
 - `String? semanticLabel`: Its name, for a screen reader.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool isError = false`: Whether its value is wrong, as Material's `Checkbox.isError`: its bezel turns to the danger lacquer and a screen reader hears it as invalid.
+- `bool isError = false`: Whether its value is wrong; it then has the colour of errors.
 
 ## Request a receipt
 

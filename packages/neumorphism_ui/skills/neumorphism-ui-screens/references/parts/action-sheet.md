@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showNeumorphicActionSheet<T>(context, …)` gives `Future<T?>`: Raises a `NeumorphicActionSheet` from the foot of the screen and returns the chosen action's value, or null when it is cancelled or dismissed.
+`showNeumorphicActionSheet<T>(context, …)` gives `Future<T?>`: Shows a `NeumorphicActionSheet` and completes with the value of the chosen action, or with null if the user cancels.
 
 - `BuildContext context`
 - `required List<NeumorphicActionSheetAction<T>> actions`: Lists the choices in reading order.
@@ -25,11 +25,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `NeumorphicActionSheetAction<T>(value, …)`
 
-- `T value`: What choosing it returns.
-- `required Widget label`: Its text.
-- `Widget? icon`: A glyph before its text.
-- `bool destructive = false`: Whether it destroys something: a warning mark after its text, and it stands last before Cancel.
-- `bool enabled = true`: Whether it can be chosen now.
+- `T value`: The value that `showNeumorphicActionSheet` returns for it.
+- `required Widget label`: The label.
+- `Widget? icon`: An icon before the label.
+- `bool destructive = false`: Whether it destroys something, such as deleting.
+- `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`NeumorphicButton`](button.md).
 

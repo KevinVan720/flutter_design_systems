@@ -1,12 +1,13 @@
-/// Outlines an app can give a part's style: one that reserves a content
-/// inset, and one nested inside another.
+/// Borders that keep a space inside them, and borders that fit inside another
+/// one.
 library;
 
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/widgets.dart';
 
-/// An outline with an explicit content inset, in addition to its stroke.
+/// A border that also keeps a space inside it, for a shape whose corners reach
+/// into the content.
 ///
 /// ```dart
 /// const border = ExpressiveContentBorder(
@@ -16,17 +17,17 @@ import 'package:flutter/widgets.dart';
 /// ```
 @immutable
 class ExpressiveContentBorder extends OutlinedBorder {
-  /// Wraps [outline] with its reserved safe area.
+  /// Adds the space [inset] inside [outline].
   const ExpressiveContentBorder(
     this.outline, {
     required this.inset,
     super.side,
   });
 
-  /// The visible outline.
+  /// The shape that is drawn.
   final OutlinedBorder outline;
 
-  /// The safe inset the role's contents add to their own padding.
+  /// The space inside it, on top of the component's padding.
   final double inset;
 
   @override
@@ -83,21 +84,17 @@ class ExpressiveContentBorder extends OutlinedBorder {
   int get hashCode => Object.hash(outline, inset, side);
 }
 
-/// A nested outline concentric with [outer], [inset] pixels inside it.
-///
-/// The inner radius is the outer radius minus the inset. Capsule ends stay
-/// capsules; square corners stay square. Safe content wrappers do not add a
-/// second inset to the nested surface.
+/// A border [inset] inside another one, with corners that fit it.
 @immutable
 class ExpressiveInsetBorder extends OutlinedBorder {
-  /// Follows [outer]'s inner parallel outline.
+  /// A border [inset] inside [outer].
   const ExpressiveInsetBorder(this.outer, {required this.inset, super.side})
     : assert(inset >= 0);
 
-  /// The surrounding surface's outline.
+  /// The border around it.
   final OutlinedBorder outer;
 
-  /// The distance between the surrounding and nested outlines.
+  /// The space between the two borders.
   final double inset;
 
   OutlinedBorder get _outline => outer is ExpressiveContentBorder

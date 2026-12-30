@@ -1,11 +1,10 @@
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/painting.dart';
 
-/// One text slot of a baked token theme: the surface it names, its size,
-/// weight (100..900), line height as a multiple and tracking in points.
+/// A text style of a palette.
 @immutable
 final class FrostedTokenType {
-  /// A type role of its [font], [size], [weight], [height] and [letterSpacing].
+  /// A text style from its values.
   const FrostedTokenType({
     required this.font,
     required this.size,
@@ -14,26 +13,26 @@ final class FrostedTokenType {
     required this.letterSpacing,
   });
 
-  /// The family.
+  /// The font.
   final String font;
 
-  /// The size, in points.
+  /// The size.
   final double size;
 
-  /// The weight, 100 to 900.
+  /// The weight, from 100 to 900.
   final int weight;
 
-  /// The line height, a multiple of [size].
+  /// The line height, as a multiple of [size].
   final double height;
 
-  /// The tracking, in points.
+  /// The extra space between letters.
   final double letterSpacing;
 }
 
-/// One elevation layer of a baked token theme.
+/// One shadow of a palette.
 @immutable
 final class FrostedTokenShadow {
-  /// A shadow of its [color], [blur], [offsetY] and [spread].
+  /// A shadow from its values.
   const FrostedTokenShadow({
     required this.color,
     required this.blur,
@@ -41,19 +40,19 @@ final class FrostedTokenShadow {
     required this.spread,
   });
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
   /// How soft it is.
   final double blur;
 
-  /// How far below the surface it falls.
+  /// How far it is below the surface.
   final double offsetY;
 
-  /// How far past the surface it reaches.
+  /// How much larger than the surface it is.
   final double spread;
 
-  /// This layer as a Flutter shadow.
+  /// This shadow for Flutter.
   BoxShadow get shadow => BoxShadow(
     color: color,
     blurRadius: blur,
@@ -62,11 +61,10 @@ final class FrostedTokenShadow {
   );
 }
 
-/// The colours of one appearance of a baked theme, under the role names a
-/// ThemeTokens v2 record uses.
+/// The colours of a palette, for light or for dark mode.
 @immutable
 final class FrostedTokenColors {
-  /// One appearance's colours.
+  /// Colours by their names.
   const FrostedTokenColors({
     required this.background,
     required this.surface,
@@ -98,91 +96,91 @@ final class FrostedTokenColors {
     required this.shadowLg,
   });
 
-  /// The canvas every page stands on.
+  /// The page.
   final Color background;
 
-  /// A tile's background.
+  /// A card.
   final Color surface;
 
-  /// A quieter background: a well, a tint.
+  /// A second surface, for what is inside a card.
   final Color surfaceAlt;
 
-  /// The text colour slab's background (a toast, the act).
+  /// A dark surface in light mode and a light one in dark mode, as for a toast.
   final Color surfaceInverse;
 
-  /// The hairline.
+  /// A thin line.
   final Color border;
 
-  /// A heavier rule.
+  /// A stronger line.
   final Color borderStrong;
 
-  /// The text.
+  /// Text.
   final Color textPrimary;
 
-  /// The second line's words.
+  /// Secondary text.
   final Color textSecondary;
 
-  /// Quiet words: placeholders, captions.
+  /// The faintest text, as a hint or a caption.
   final Color textTertiary;
 
-  /// Words on [surfaceInverse].
+  /// Text on [surfaceInverse].
   final Color textInverse;
 
   /// The accent.
   final Color accent;
 
-  /// Words and glyphs on [accent].
+  /// Text and icons on [accent].
   final Color onAccent;
 
-  /// The accent's tint (a chosen row).
+  /// A pale background in the accent colour, as for a selected row.
   final Color accentSubtle;
 
-  /// Good news.
+  /// The colour for success.
   final Color success;
 
-  /// Words and glyphs on [success].
+  /// Text and icons on [success].
   final Color onSuccess;
 
-  /// Good news's tint.
+  /// A pale background for success.
   final Color successSubtle;
 
-  /// A warning.
+  /// The colour for a warning.
   final Color warning;
 
-  /// A warning's tint.
+  /// A pale background for a warning.
   final Color warningSubtle;
 
-  /// A loss or an error.
+  /// The colour for a loss or an error.
   final Color danger;
 
-  /// Words and glyphs on [danger].
+  /// Text and icons on [danger].
   final Color onDanger;
 
-  /// An error's tint.
+  /// A pale background for an error.
   final Color dangerSubtle;
 
-  /// The scrim under a sheet or a dialog.
+  /// What covers the page behind a sheet or a dialog.
   final Color overlay;
 
-  /// The accent set as words on the canvas.
+  /// Text in the accent colour on the page.
   final Color accentText;
 
-  /// The ink act's fill.
+  /// The background of a strong button.
   final Color emphasis;
 
-  /// Words and glyphs on [emphasis].
+  /// Text and icons on [emphasis].
   final Color onEmphasis;
 
-  /// A small lift's shadows.
+  /// The shadows of what is a little above the page.
   final List<FrostedTokenShadow> shadowSm;
 
-  /// A middle lift's shadows.
+  /// The shadows of what is further above the page.
   final List<FrostedTokenShadow> shadowMd;
 
-  /// A large lift's shadows.
+  /// The shadows of what is far above the page.
   final List<FrostedTokenShadow> shadowLg;
 
-  /// This with the named roles replaced.
+  /// A copy with the given values.
   FrostedTokenColors copyWith({
     Color? background,
     Color? surface,
@@ -244,10 +242,10 @@ final class FrostedTokenColors {
   );
 }
 
-/// The corner language of a baked token theme.
+/// The corners of a palette.
 @immutable
 final class FrostedTokenShape {
-  /// The look's corners.
+  /// Corners from their values.
   const FrostedTokenShape({
     required this.cardRadius,
     required this.controlRadius,
@@ -255,26 +253,24 @@ final class FrostedTokenShape {
     required this.sheetRadius,
   });
 
-  /// A tile's corner.
+  /// The corner radius of a card.
   final double cardRadius;
 
-  /// A control's corner.
+  /// The corner radius of a control.
   final double controlRadius;
 
-  /// A small part's corner.
+  /// The corner radius of a small component.
   final double smallRadius;
 
-  /// A sheet's corner.
+  /// The corner radius of a sheet.
   final double sheetRadius;
 }
 
-/// A ThemeTokens v2 record, baked into constants
-/// (`internal/themes/<id>.g.dart`): both appearances, the twelve type slots and the shape.
-/// `FrostedThemeData._fromTokens` dresses the system in one.
+/// A palette with its colours for light and dark mode, its text styles and its
+/// corners, from which a theme is made.
 @immutable
 final class FrostedTokens {
-  /// A look's raw tokens: colours in both appearances, the type roles and the
-  /// corners.
+  /// A palette from its values.
   const FrostedTokens({
     required this.light,
     required this.dark,
@@ -293,46 +289,46 @@ final class FrostedTokens {
     required this.shape,
   });
 
-  /// The light appearance's colours.
+  /// The colours for light mode.
   final FrostedTokenColors light;
 
-  /// The dark appearance's colours.
+  /// The colours for dark mode.
   final FrostedTokenColors dark;
 
-  /// The largest figure's type.
+  /// The text style of the largest number.
   final FrostedTokenType giant;
 
-  /// A hero figure's type.
+  /// The text style of a large number.
   final FrostedTokenType hero;
 
-  /// A display title's type.
+  /// The text style of a large title.
   final FrostedTokenType display;
 
-  /// The first heading's type.
+  /// The text style of the first heading.
   final FrostedTokenType h1;
 
-  /// The second heading's type.
+  /// The text style of the second heading.
   final FrostedTokenType h2;
 
-  /// The third heading's type.
+  /// The text style of the third heading.
   final FrostedTokenType h3;
 
-  /// Large body text's type.
+  /// The text style of large text.
   final FrostedTokenType bodyLarge;
 
-  /// Body text's type.
+  /// The text style of text.
   final FrostedTokenType body;
 
-  /// Small body text's type.
+  /// The text style of small text.
   final FrostedTokenType bodySmall;
 
-  /// A caption's type.
+  /// The text style of a caption.
   final FrostedTokenType caption;
 
-  /// A control's label's type.
+  /// The text style of a label.
   final FrostedTokenType label;
 
-  /// Fixed-width text's type.
+  /// The text style of code.
   final FrostedTokenType mono;
 
   /// The corners.

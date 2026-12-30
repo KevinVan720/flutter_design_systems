@@ -3,34 +3,34 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/colors.dart';
 
-/// What a part stands on: its grey fits the ground.
+/// What a component is on. Its grey depends on that.
 ///
 /// {@category Surfaces}
 enum OneGroundKind {
-  /// The page itself.
+  /// The page.
   page,
 
-  /// A page with a soft colour behind it, which its cards let through.
+  /// A page with a `OneGlow`, which shows through its cards.
   glow,
 
-  /// A card, a group of rows, a menu.
+  /// A card, a group of rows or a menu.
   card,
 
-  /// A sheet, a dialog.
+  /// A sheet or a dialog.
   sheet;
 
-  /// Whether it is a page, plain or with a soft colour.
+  /// Whether it is a page, with or without a `OneGlow`.
   bool get isPage => this == page || this == glow;
 
-  /// A card's colour on this ground, among [colors]. On a page with a soft
-  /// colour it lets some of it through.
+  /// The colour of a card on it, from [colors]. On a page with a `OneGlow` some
+  /// of that shows through.
   Color cardColor(OneColors colors) => switch (this) {
     sheet => colors.cardOnSheet,
     glow => _veil(colors.card, colors.page, colors.isDark ? 0.5 : 0.84),
     _ => colors.card,
   };
 
-  /// A grey button's on this ground, among [colors].
+  /// The colour of a grey button on it, from [colors].
   Color fillColor(OneColors colors) => switch (this) {
     sheet => colors.fillOnSheet,
     glow => colors.ink.withValues(alpha: colors.isDark ? 0.22 : 0.075),
@@ -51,8 +51,9 @@ enum OneGroundKind {
   }
 }
 
-/// Tells the parts in [child] what they stand on. One UI's own cards, sheets
-/// and dialogs say it; put one round a surface of your own.
+/// Tells the components in [child] what they are on, for their colours. One
+/// UI's own cards, sheets and dialogs do this; use one around a surface of your
+/// own.
 ///
 /// ```dart
 /// OneGround(
@@ -63,13 +64,13 @@ enum OneGroundKind {
 ///
 /// {@category Surfaces}
 class OneGround extends InheritedWidget {
-  /// [child] on a ground of [kind].
+  /// [child] on a surface of this [kind].
   const OneGround({super.key, required this.kind, required super.child});
 
   /// What it is.
   final OneGroundKind kind;
 
-  /// What the parts at [context] stand on: the page when nothing says so.
+  /// What the components at [context] are on; the page if nothing says so.
   static OneGroundKind of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<OneGround>()?.kind ??
       OneGroundKind.page;

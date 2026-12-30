@@ -11,6 +11,8 @@
 
 - `Fluent2Composer` stays in view as it grows with ui_core's `RawWholeInView`, in place of a part of its own. It
   needs ui_core 3.22.0. Nothing looks or acts otherwise.
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar.
 
 ### Fixed
 

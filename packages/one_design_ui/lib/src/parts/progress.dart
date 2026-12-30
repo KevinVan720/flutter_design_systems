@@ -12,15 +12,11 @@ import 'button.dart' show OneTurning;
 import 'common.dart';
 import 'slider.dart';
 
-/// How far some work has come: a grey bar with round ends, filled with the
-/// accent.
-///
-/// With a null [value] pieces of the accent run along it, one after another;
-/// under Reduce Motion one stands still.
+/// A progress bar. Without a [value] it shows only that something is going on.
 ///
 /// {@category Feedback}
 class OneProgressBar extends StatefulWidget {
-  /// A bar at [value], 0 to 1.
+  /// A bar with [value], from 0 to 1.
   const OneProgressBar({
     super.key,
     required this.value,
@@ -28,15 +24,15 @@ class OneProgressBar extends StatefulWidget {
     this.style,
   });
 
-  /// How far it has come, 0 to 1; null when nobody knows.
+  /// How much is done, from 0 to 1; null if it isn't known.
   final double? value;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.progressStyle]: the feel, the value's bar
-  /// ([OneStyle.backgroundColor]) and the least size, whose height is the
-  /// bar's.
+  /// Its style, over [OneThemeData.progressStyle]: the bar
+  /// ([OneStyle.backgroundColor]), and the height of the bar as the smallest
+  /// size.
   final OneStyle? style;
 
   @override
@@ -198,21 +194,21 @@ class _RunsPainter extends CustomPainter {
       isRound != old.isRound;
 }
 
-/// Work whose end nobody knows: four dots that go round, one of them green.
+/// Dots that show that something is loading.
 ///
 /// {@category Feedback}
 class OneSpinner extends StatelessWidget {
-  /// Dots in a place [size] across at their widest.
+  /// Dots on a circle that is [size] wide.
   const OneSpinner({super.key, this.size = 20, this.semanticLabel, this.style});
 
-  /// How wide the place is they go round in.
+  /// The width of the circle on which they turn.
   final double size;
 
-  /// What a screen reader says; the localized "Loading" when null.
+  /// The name for a screen reader; null is "Loading" in the app's language.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.progressStyle]: the feel;
-  /// [OneStyle.foregroundColor] is the colour of all four.
+  /// Its style, over [OneThemeData.progressStyle]: the colour of the dots
+  /// ([OneStyle.foregroundColor]).
   final OneStyle? style;
 
   @override
@@ -246,8 +242,8 @@ class OneSpinner extends StatelessWidget {
   }
 }
 
-/// How far some work has come: a grey ring filled with the accent from its top.
-/// It stands where a [OneSpinner] does once the end is known.
+/// A progress bar as a ring, for the place of a [OneSpinner] once the end is
+/// known.
 ///
 /// ```dart
 /// OneProgressRing(value: 0.4, semanticLabel: 'Upload')
@@ -255,7 +251,7 @@ class OneSpinner extends StatelessWidget {
 ///
 /// {@category Feedback}
 class OneProgressRing extends StatelessWidget {
-  /// A ring at [value], 0 to 1.
+  /// A ring at [value], from 0 to 1.
   const OneProgressRing({
     super.key,
     required this.value,
@@ -264,17 +260,17 @@ class OneProgressRing extends StatelessWidget {
     this.style,
   });
 
-  /// How far it has come, 0 to 1.
+  /// The progress, from 0 to 1.
   final double value;
 
-  /// How wide it is; its line is about a sixth of that.
+  /// Its width; its line is about a sixth of that.
   final double size;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.progressStyle]: the feel and the value's
-  /// colour ([OneStyle.foregroundColor]).
+  /// Its style, over [OneThemeData.progressStyle]: the colour of the ring
+  /// ([OneStyle.foregroundColor]).
   final OneStyle? style;
 
   @override

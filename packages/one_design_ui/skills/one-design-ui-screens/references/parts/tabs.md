@@ -17,16 +17,16 @@ Tabs switch between the sections of one page.
 - `required List<OneTab> tabs`: The tabs. Each `OneTab` has a label.
 - `required int selectedIndex`: The index of the chosen tab.
 - `required ValueChanged<int>? onChanged`: Called with the index of the chosen tab.
-- `bool expand = true`: Whether they share the page's width.
+- `bool expand = true`: Whether they fill the width.
 - `String? semanticLabel`: The name of the tabs, for a screen reader.
 
 ## Its pieces
 
 `OneTab(…)`
 
-- `required String label`: Its words.
-- `Widget? icon`: An icon before them.
-- `String? badge`: A short count or word after them.
+- `required String label`: Its label.
+- `Widget? icon`: The icon before the label.
+- `String? badge`: A short number or word after the label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Switch sections

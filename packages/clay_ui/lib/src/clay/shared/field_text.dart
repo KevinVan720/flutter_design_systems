@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The text style a field's words start from before Clay's own: the body size
-/// and spacing Flutter's text fields have, in Clay's text face and colour.
+/// The text style that a field begins with, before Claymorphism's own: the size
+/// and the spacing of Flutter's text fields.
 TextStyle clayFieldBaseStyle(ClayThemeData theme) => TextStyle(
   inherit: false,
   fontSize: 16,

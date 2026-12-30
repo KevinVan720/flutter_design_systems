@@ -14,43 +14,43 @@ A text area takes an answer of several lines.
 
 `ExpressiveTextArea(…)`
 
-- `TextEditingController? controller`: See `ExpressiveTextField.controller`.
-- `FocusNode? focusNode`: See `ExpressiveTextField.focusNode`.
-- `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: See `ExpressiveTextField.style`.
-- `bool rounded = false`: See `ExpressiveTextField.rounded`.
-- `bool tonal = false`: See `ExpressiveTextField.tonal`.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: Whether it is filled or has a border.
+- `bool rounded = false`: Whether it is rounder.
+- `bool tonal = false`: Whether it has the tonal colours.
 - `String? labelText`: Name that stays with the note.
-- `Widget? label`: See `ExpressiveTextField.label`.
-- `ExpressiveLabelPosition? labelPosition`: See `ExpressiveTextField.labelPosition`.
-- `bool alwaysMinimizeLabel = false`: See `ExpressiveTextField.alwaysMinimizeLabel`.
-- `String? hintText`: See `ExpressiveTextField.hintText`.
-- `Widget? hint`: See `ExpressiveTextField.hint`.
-- `String? suggestion`: See `ExpressiveTextField.suggestion`.
-- `Widget? leading`: See `ExpressiveTextField.leading`.
-- `Widget? trailing`: See `ExpressiveTextField.trailing`.
-- `String? helperText`: See `ExpressiveTextField.helperText`.
-- `Widget? helper`: See `ExpressiveTextField.helper`.
-- `String? errorText`: See `ExpressiveTextField.errorText`.
-- `Widget? error`: See `ExpressiveTextField.error`.
-- `int? maxLength`: See `ExpressiveTextField.maxLength`.
+- `Widget? label`: A widget in place of `labelText`.
+- `ExpressiveLabelPosition? labelPosition`: As `ExpressiveTextField.labelPosition`.
+- `bool alwaysMinimizeLabel = false`: Whether the label is always small, also while the field is empty.
+- `String? hintText`: Shown while the field is empty and its label is small.
+- `Widget? hint`: A widget in place of `hintText`.
+- `String? suggestion`: How the text could go on, as `ExpressiveTextField.suggestion`.
+- `Widget? leading`: An icon at the start.
+- `Widget? trailing`: An icon or a small button at the end.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: A widget in place of `helperText`.
+- `String? errorText`: The error text under it, as `ExpressiveTextField.errorText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `int? maxLength`: The most characters.
 - `int? minLines = 3`: Height of the empty editing area, in lines.
 - `int? maxLines`: Maximum visible lines before the text scrolls.
-- `bool enabled = true`: See `ExpressiveTextField.enabled`.
-- `bool readOnly = false`: See `ExpressiveTextField.readOnly`.
-- `bool autofocus = false`: See `ExpressiveTextField.autofocus`.
-- `TextInputAction? textInputAction`: The keyboard's action key; a new line when null.
-- `TextCapitalization textCapitalization = TextCapitalization.sentences`: See `ExpressiveTextField.textCapitalization`.
-- `List<TextInputFormatter>? inputFormatters`: See `ExpressiveTextField.inputFormatters`.
+- `bool enabled = true`: Whether it can be used.
+- `bool readOnly = false`: Whether the text can be selected but not changed.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `TextInputAction? textInputAction`: The button on an on-screen keyboard; a new line when null.
+- `TextCapitalization textCapitalization = TextCapitalization.sentences`: Which letters the on-screen keyboard makes capital.
+- `List<TextInputFormatter>? inputFormatters`: Rules that change the text while it is typed.
 - `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
-- `ValueChanged<String>? onSubmitted`: Told the text when the keyboard's action key is pressed: a `textInputAction` other than a new line (Compose's `KeyboardActions`, which a multi-line field takes too).
-- `VoidCallback? onEditingComplete`: Told when the keyboard's action key completes editing, before `onSubmitted`; Flutter's default (let go of focus, or move it for Next and Previous) when null.
-- `GestureTapCallback? onTap`: See `ExpressiveTextField.onTap`.
-- `String? semanticLabel`: See `ExpressiveTextField.semanticLabel`.
-- `Widget Function(Widget)? decorate`: See `ExpressiveTextField.decorate`.
-- `TextStyle? textStyle`: See `ExpressiveTextField.textStyle`.
-- `FormFieldValidator<String>? validator`: See `ExpressiveTextField.validator`.
-- `FormFieldSetter<String>? onSaved`: See `ExpressiveTextField.onSaved`.
-- `AutovalidateMode? autovalidateMode`: See `ExpressiveTextField.autovalidateMode`.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the button on the keyboard is pressed, if `textInputAction` isn't a new line.
+- `VoidCallback? onEditingComplete`: Called before `onSubmitted`.
+- `GestureTapCallback? onTap`: Called when the field is pressed.
+- `String? semanticLabel`: The name for a screen reader; when null, `labelText` or else `hintText`.
+- `Widget Function(Widget)? decorate`: Wraps only the input, as `ExpressiveTextField.decorate`.
+- `TextStyle? textStyle`: The style of the text.
+- `FormFieldValidator<String>? validator`: Checks the text in a `Form`, and returns the error text, or null when the text is right.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
+- `AutovalidateMode? autovalidateMode`: When `validator` runs by itself; when null, only with the `Form`.
 
 ## Its pieces
 

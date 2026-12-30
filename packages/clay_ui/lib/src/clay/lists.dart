@@ -1,5 +1,5 @@
-/// Clay's lists: a section's header, a raised slab of rows, a row, a card,
-/// and the small tinted ball a row's glyph sits in.
+/// Claymorphism's lists: section headers, groups, rows, cards and the small
+/// icons in rows.
 library;
 
 import 'choices.dart' show ClayCheckMark;
@@ -18,26 +18,23 @@ import 'theme.dart';
 import 'shared/slot.dart';
 import 'shared/mound.dart';
 
-/// A section's header over a group: its [label] in the label style, the
-/// secondary text colour, on the rows' keyline; a [trailing] action (a text button)
-/// at its end.
+/// The heading of a section, with a [trailing] button at its end.
 ///
 /// ```dart
 /// const ClaySectionHeader(Text('Morning'))
 /// ```
 class ClaySectionHeader extends StatelessWidget {
-  /// A header reading [label].
+  /// A heading with [label].
   const ClaySectionHeader(this.label, {super.key, this.trailing, this.style});
 
-  /// The text.
+  /// The heading.
   final Widget label;
 
-  /// An action at its end.
+  /// A widget at the end, such as a "See all" button.
   final Widget? trailing;
 
-  /// This header's own style, over [ClayThemeData.sectionHeaderStyle].
-  ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// The style; it overrides [ClayThemeData.sectionHeaderStyle]. Uses only
+  /// `foregroundColor`, `padding` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -85,14 +82,14 @@ class ClaySectionHeader extends StatelessWidget {
   }
 }
 
-/// A group of rows on one raised slab of white clay at the large step, a faint
-/// groove between rows, with an optional [header] above and [footer] under.
+/// Rows of a list together on one card, with lines between them, such as
+/// [ClayListTile]s. It can have a [header] above and a [footer] below.
 ///
 /// ```dart
 /// ClayGroup(header: const Text('Reminders'), children: [ClayListTile(title: const Text('Morning check-in'), trailingText: '8:00')])
 /// ```
 class ClayGroup extends StatelessWidget {
-  /// A slab holding [children].
+  /// A group with the rows [children].
   const ClayGroup({
     super.key,
     required this.children,
@@ -103,29 +100,27 @@ class ClayGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The rows.
+  /// The rows, in order.
   final List<Widget> children;
 
-  /// A header over the slab.
+  /// The heading above the card.
   final Widget? header;
 
-  /// An action at the header's end.
+  /// A widget at the end of the [header], such as a button.
   final Widget? headerTrailing;
 
-  /// A note under the slab.
+  /// A text below the card.
   final Widget? footer;
 
-  /// Where the grooves between rows start; by default the first row's words.
+  /// The space before the lines between the rows; null begins them at the text
+  /// of the first row.
   final double? dividerIndent;
 
-  /// This group's own style, over [ClayThemeData.groupStyle]: `fill` the
-  /// slab, `corners` its corners (its rows' plates keep concentric with
-  /// them). The rows stand to the slab's edge and are clipped at its round
-  /// outline, so a row with a fill of its own, or an open [ClaySwipeRow],
-  /// keeps to its corners.
+  /// The style; it overrides [ClayThemeData.groupStyle]. It is for the card,
+  /// which clips the rows at its corners.
   ///
-  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `iconSize`.
+  /// Doesn't use `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -225,17 +220,13 @@ class ClayGroup extends StatelessWidget {
   }
 }
 
-/// The faint groove between two rows on a slab: a 1 px line of the well's
-/// colour from [indent] to [endIndent], pressed into the clay rather than
-/// drawn on it. Its lower lip catches the light, as a well's lit edge does,
-/// so it reads as a cut on the background as well as on a slab, in light and
-/// dark mode.
+/// A line between two rows on a card.
 ///
 /// ```dart
 /// const ClayGroove(indent: ClayListTile.inset)
 /// ```
 class ClayGroove extends StatelessWidget {
-  /// A groove from [indent] to [endIndent].
+  /// A line from [indent] to [endIndent].
   const ClayGroove({
     super.key,
     this.indent = 0,
@@ -243,19 +234,15 @@ class ClayGroove extends StatelessWidget {
     this.style,
   });
 
-  /// Where it starts.
+  /// The space before the line.
   final double indent;
 
-  /// How far before the end it stops.
+  /// The space after the line.
   final double endIndent;
 
-  /// Its own style, over [ClayThemeData.grooveStyle]: `side` its colour
-  /// and thickness (or `edge` its colour alone), `padding` its indents,
-  /// `depth` its lit lip (none at 0) and `shadows` in place of the lip.
-  /// `shape`, `borderRadius` and `corners` don't apply: a groove is a
-  /// line, with no corners.
-  ///
-  /// Uses only `edge`, `side`, `padding`, `depth` and `shadows`.
+  /// The style; it overrides [ClayThemeData.grooveStyle]. `side` is the line,
+  /// `padding` the space round it, and `depth` 0 leaves out its light edge.
+  /// Uses only `sideColor`, `side`, `padding`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -308,16 +295,14 @@ class ClayGroove extends StatelessWidget {
   }
 }
 
-/// A row: [title], a [subtitle] under it, a [leading] glyph or badge, and at
-/// its end a [trailingText] value, a [trailing] control or a chevron when it
-/// opens something. A press opens a soft well under the row, inset 6 px all
-/// round; [selected] warms that plate toward the accent and keeps it.
+/// A row of a list, with a [title], a [subtitle] below it and optional widgets
+/// at both ends. With [onTap] it can be pressed.
 ///
 /// ```dart
 /// ClayListTile(title: const Text('Reminders'), subtitle: const Text('Every day at 8:00'), onTap: () {})
 /// ```
 class ClayListTile extends StatelessWidget {
-  /// A row titled [title].
+  /// A row with [title].
   const ClayListTile({
     super.key,
     required this.title,
@@ -337,81 +322,71 @@ class ClayListTile extends StatelessWidget {
     this.style,
   });
 
-  /// The row's words.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// A second line under them.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// A glyph, an avatar or a swatch before the text. It is decoration and
-  /// stays out of what a screen reader hears for the row (an avatar's
-  /// monogram would say the title again); words that matter go in [title]
-  /// or [subtitle].
+  /// An icon, an avatar or a small picture at the start. A screen reader
+  /// doesn't read it.
   final Widget? leading;
 
-  /// The width of the [leading] slot: 36, a glyph's badge; a file's or
-  /// a photo's thumbnail takes more (48) to be made out. The words start
-  /// this much further in, and a [ClayGroup] led by the row starts its
-  /// dividers with them.
+  /// The width of [leading]: 36 by default, or more for a picture. The text of
+  /// the row and the lines of its [ClayGroup] begin after it.
   final double leadingSize;
 
-  /// A control at the row's end (a switch, a checkbox, a key). On a row
-  /// that opens something it keeps a node of its own, which a screen reader
-  /// reaches apart from the row; on a row that is itself a checkbox or a
-  /// switch ([checked], [toggled]) it is the row's.
+  /// A widget at the end, such as a switch or a button. A screen reader reads
+  /// it apart from the row, unless the row is a checkbox or a switch itself;
+  /// see [checked] and [toggled].
   final Widget? trailing;
 
-  /// A value at the row's end.
+  /// A value as text at the end.
   final String? trailingText;
 
-  /// Called when the row is pressed; null: the row is not a control.
+  /// Called when the row is pressed; null for a row that isn't a button.
   final VoidCallback? onTap;
 
-  /// Whether the row is the chosen one: the one shown beside the list (a
-  /// list beside its detail), or the choice in force (a palette in a list of
-  /// them). A screen reader hears it selected.
+  /// Whether it is the selected row, such as the one whose details are beside
+  /// the list.
   final bool selected;
 
-  /// Whether the row is itself a checkbox (a trailing `ClayCheckbox` its
-  /// press ticks), and ticked: a screen reader hears a checkbox and its
-  /// state, not a button. Null: an ordinary row.
+  /// Whether the row is a checkbox that is checked; null for an ordinary row. A
+  /// press on the row then changes it, in your [onTap].
   final bool? checked;
 
-  /// Whether the row is itself a switch (a trailing `ClaySwitch` its press
-  /// turns), and on: a screen reader hears a switch and its state, not a
-  /// button. Null: an ordinary row.
+  /// Whether the row is a switch that is on; null for an ordinary row. A press
+  /// on the row then changes it, in your [onTap].
   final bool? toggled;
 
-  /// Whether a chevron shows at the end; by default when [onTap] is set and
-  /// no [trailing] control is. On a checkbox row ([checked]) the end mark is
-  /// its tick: false leaves the check to the row's own [leading], as a to-do
-  /// list draws it at the start.
+  /// Whether an arrow at the end shows that the row opens something. Null shows
+  /// it when there is an [onTap] and no [trailing]. In a row with [checked],
+  /// false leaves out the check mark at the end.
   final bool? showChevron;
 
-  /// Whether the row destroys something: its text in the danger text colour.
+  /// Whether the row destroys something. Its text is then red.
   final bool isDestructiveAction;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// What a screen reader says for the row, when not its text.
+  /// The name for a screen reader; null reads the texts of the row.
   final String? semanticLabel;
 
-  /// This row's own style, over [ClayThemeData.listTileStyle].
+  /// The style; it overrides [ClayThemeData.listTileStyle].
   ///
-  /// Doesn't use `fill`.
+  /// Doesn't use `backgroundColor`.
   final ClayStyle? style;
 
-  /// Where a row's contents start and end inside it: what else shares a
-  /// card with rows (a ring, a heading) stands this far in, on their line.
+  /// The space between the edge of a row and its content. Use it for other
+  /// widgets on the same card, so that they are in line with the rows.
   static const double inset = ClaySpacing.regular;
 
-  /// Where a row's words start when it has a leading glyph: the margin, a
-  /// 36 px badge and the gap after it.
+  /// How far from the start the title begins in a row with a [leading] icon.
   static const double leadingExtent = inset + 36 + ClaySpacing.medium;
 
-  /// The inset a row's plate keeps from the row's edges, all round. In a slab
-  /// too round for the plate to follow, it is more.
+  /// The space between the edge of a row and the surface that shows when it is
+  /// pressed.
   static const double plateInset = ClaySpacing.tight;
 
   @override
@@ -801,12 +776,12 @@ class ClayListTile extends StatelessWidget {
   }
 }
 
-/// A rounded chevron pointing to the end (a row that opens something).
+/// Draws an arrow that points to the right.
 class ClayChevronRightPainter extends CustomPainter {
-  /// A chevron of [color].
+  /// An arrow in [color].
   ClayChevronRightPainter(this.color);
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
   @override
@@ -829,16 +804,14 @@ class ClayChevronRightPainter extends CustomPainter {
   bool shouldRepaint(ClayChevronRightPainter old) => old.color != color;
 }
 
-/// A small ball of tinted clay holding a glyph: a habit's mark, a setting's
-/// kind, an app's brand. [tint] picks one of the look's pastels; with none it
-/// takes its palette's own ([ClayColors.paletteTint]), so tiles follow the
-/// palette a reader chooses. In dark mode the pastels are deep.
+/// An icon on a small coloured circle, such as for a setting at the start of
+/// its row.
 ///
 /// ```dart
 /// const ClayIconTile(tint: ClayTint.mint, child: Icon(IconData(0x41)))
 /// ```
 class ClayIconTile extends StatelessWidget {
-  /// A tile of [tint] holding [child].
+  /// An icon, [child], on a circle.
   const ClayIconTile({
     super.key,
     required this.child,
@@ -848,24 +821,24 @@ class ClayIconTile extends StatelessWidget {
     this.style,
   });
 
-  /// The glyph.
+  /// The icon.
   final Widget child;
 
   final ClayTint? _tint;
 
-  /// Which pastel it was given. A tile given none reads lilac here and is
-  /// moulded in its palette's own pastel ([ClayColors.paletteTint]), lilac in
-  /// Clay's own.
+  /// The pastel colour of the circle. If none is given, the circle has the
+  /// colour of its palette, [ClayColors.paletteTint].
   ClayTint get tint => _tint ?? ClayTint.lilac;
 
-  /// A colour of its own instead of [tint].
+  /// A colour of your own in place of [tint].
   final Color? color;
 
-  /// Its side.
+  /// The width and height.
   final double size;
 
-  /// This tile's own style, over [ClayThemeData.iconTileStyle]: `fill` the
-  /// ball (over [tint] and [color]), `foreground` the glyph.
+  /// The style; it overrides [ClayThemeData.iconTileStyle]. `backgroundColor`
+  /// is for the circle, in place of [tint] and [color], and `foregroundColor`
+  /// for the icon.
   ///
   /// Doesn't use `padding` and `textStyle`.
   final ClayStyle? style;
@@ -913,14 +886,14 @@ class ClayIconTile extends StatelessWidget {
   }
 }
 
-/// A Clay card: a raised slab of white clay at the large step, padded 20,
-/// holding [child]. With [onTap] it is a control: a press squashes it in.
+/// A card: a raised surface with [child] on it. With [onTap] the whole card can
+/// be pressed.
 ///
 /// ```dart
 /// ClayCard(onTap: () {}, child: const Text('Drink water'))
 /// ```
 class ClayCard extends StatelessWidget {
-  /// A card holding [child].
+  /// A card with [child].
   const ClayCard({
     super.key,
     required this.child,
@@ -931,25 +904,26 @@ class ClayCard extends StatelessWidget {
     this.style,
   });
 
-  /// What the card holds.
+  /// The content.
   final Widget child;
 
-  /// Called when the card is pressed; null: it is not a control.
+  /// Called when it is pressed; null for a card that isn't a button.
   final VoidCallback? onTap;
 
-  /// The space round [child].
+  /// The space between the card's edge and [child].
   final EdgeInsetsGeometry padding;
 
-  /// Its clay's colour (a pastel); white clay by default.
+  /// The colour of the card, such as a pastel colour; null uses that of the
+  /// theme.
   final Color? color;
 
-  /// What a screen reader says for a pressable card.
+  /// The name for a screen reader. Used only with [onTap].
   final String? semanticLabel;
 
-  /// This card's own style, over [ClayThemeData.cardStyle].
+  /// The style; it overrides [ClayThemeData.cardStyle].
   ///
-  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `iconSize`.
+  /// Doesn't use `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -1008,11 +982,8 @@ class ClayCard extends StatelessWidget {
   }
 }
 
-/// A row's heading at its start and its end part at its end: beside it
-/// while the end leaves the heading half the row and its longest word (the
-/// heading wraps in what is left), else under it, still at the end. The
-/// heading keeps its start either way, and the choice turns on the end's
-/// width alone, so a list's rows with the same end make the same one.
+/// The title of a row with a widget at its end, or below it if the title would
+/// get less than half the row.
 class _HeadingAndEnd extends MultiChildRenderObjectWidget {
   _HeadingAndEnd({required Widget heading, required Widget end})
     : super(children: [heading, end]);

@@ -18,21 +18,21 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required T? value`: Current layout.
 - `required ValueChanged<T>? onChanged`: Receives the new selection.
 - `String? label`: Names the group.
-- `ExpressiveToggleButtonKind kind = ExpressiveToggleButtonKind.filled`: The segments' toggle-button kind.
-- `ExpressiveButtonSize size = ExpressiveButtonSize.small`: The size (`ConnectedButtonGroup*Tokens`).
-- `bool showLabels = true`: Whether segments show their labels; icons alone when false.
-- `bool selectFollowsFocus = false`: Whether Home and End also choose the segment they focus.
+- `ExpressiveToggleButtonKind kind = ExpressiveToggleButtonKind.filled`: The kind of its buttons.
+- `ExpressiveButtonSize size = ExpressiveButtonSize.small`: The size.
+- `bool showLabels = true`: Whether to show the labels.
+- `bool selectFollowsFocus = false`: Whether Home and End choose the option they move to.
 
-`ExpressiveToggleGroup<T>.multiple(…)`: A toggle group whose segments each toggle on their own, `values` on. Also takes `required Set<T> values`. Without `value`, `selectFollowsFocus`.
+`ExpressiveToggleGroup<T>.multiple(…)`: A group in which any number of `segments` can be on. Also takes `required Set<T> values`. Without `value`, `selectFollowsFocus`.
 
 ## Its pieces
 
 `ExpressiveButtonSegment<T>(value, label, …)`
 
-- `T value`: What choosing the segment selects.
-- `Widget label`: The segment's label.
-- `Widget? icon`: A leading icon, drawn filled while selected.
-- `bool enabled = true`: Whether it can be chosen.
+- `T value`: The value it stands for.
+- `Widget label`: The label.
+- `Widget? icon`: An icon before the label.
+- `bool enabled = true`: Whether it can be selected.
 
 `ExpressiveButtonSize`: `extraSmall`, `small`, `medium`, `large`, `extraLarge`
 

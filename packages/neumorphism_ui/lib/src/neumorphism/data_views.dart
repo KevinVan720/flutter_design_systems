@@ -1,4 +1,4 @@
-/// Neumorphism's heatmap and scatter chart: pressed into the surface, raised out of it.
+/// Neumorphism's heatmap and scatter chart.
 library;
 
 import 'dart:math' as math;
@@ -31,22 +31,11 @@ export 'package:ui_core/ui_core.dart'
 
 part 'value_pickers.dart';
 
-/// A grid of values pressed into the surface: each cell a dimple, a raised
-/// chip in it as large as its value in four steps, values below zero (on a
-/// scale that crosses it) in the danger ink, zero the dimple alone; the
-/// picked cell, and the app's own ([highlight]), lifted out of the grid as a
-/// focused surface lifts, its value on a raised readout. The grid lies in the look's well, and keyboard
-/// focus lifts it, as it lifts every surface of the look.
+/// A heatmap: values by row and column, each a square with a larger mark for a
+/// larger value, in four steps. Values below zero are red. The pointer, a tap
+/// or the arrow keys pick a cell and show its value.
 ///
-/// The heatmap is ui_core's [RawHeatmap]. A mouse shows the cell under it,
-/// a tap holds one, a finger scrubs along a row; it is one Tab stop, the
-/// arrows move a cell at a time (passing over cells with no value), Home
-/// and End go to a row's ends and, with Control or Command, the grid's,
-/// Escape lets go. A screen reader hears [semanticLabel] and a sentence
-/// about the data, or the picked cell ("Mon, 9 AM: 4"), and "Show data
-/// table" when [onShowTable] is given. Colour is never the only channel:
-/// the readout and the table say every value. Its cells are square, filling
-/// the width.
+/// Its cells are square and fill the width.
 ///
 /// ```dart
 /// NeumorphicHeatmap(
@@ -60,7 +49,7 @@ part 'value_pickers.dart';
 /// )
 /// ```
 class NeumorphicHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a list per row.
+  /// A heatmap of [values], a list for each row.
   const NeumorphicHeatmap({
     super.key,
     required this.values,
@@ -82,49 +71,51 @@ class NeumorphicHeatmap extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The values, a list per row; null, a cell with no value (drawn empty).
+  /// The values, a list for each row; null where one is missing.
   final List<List<double?>> values;
 
-  /// Each row's name, at the row's start.
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// Each column's name, under the grid (as many as fit).
+  /// The names of the columns, below the cells. Only as many as fit are shown.
   final List<String> columnLabels;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The scale's least value; null, the least value given.
+  /// The smallest value of the scale; null uses the smallest of [values].
   final double? min;
 
-  /// The scale's greatest value; null, the greatest value given.
+  /// The largest value of the scale; null uses the largest of [values].
   final double? max;
 
-  /// How a value is written, with its unit, in the readout, the legend and
-  /// what a screen reader hears; null, the reader's numbers.
+  /// Writes a value with its unit; null writes the number in the user's
+  /// language.
   final RawChartValueFormat? valueFormat;
 
-  /// Writes a value in place of [valueFormat].
+  /// Writes a value, in place of [valueFormat].
   final RawChartFormat? formatValue;
 
-  /// The app's own cell to mark (today, the current hour), drawn as the
-  /// picked cell is.
+  /// A cell to mark, such as today. It looks like the picked one.
   final RawHeatmapCell? highlight;
 
-  /// Show the scale's key, least to greatest, under the grid.
+  /// Whether the scale, from the smallest to the largest value, shows below.
   final bool legend;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// A sentence about the data, for a screen reader; null makes one from the
+  /// data.
   final String? semanticSummary;
 
-  /// The words a heatmap with no values shows; null, the look's own.
+  /// The text of a heatmap without values; null says "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// Called when the picked cell changes; null when none is picked.
+  /// Called with the picked cell, or with null when none is picked any more.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Offered to a screen reader as "Show data table": show the values as a
-  /// table (`RawChartTable` of [RawHeatmap.seriesOf]).
+  /// Called by a screen reader's "Show data table"; null has no such action.
+  /// Show the values in a table, as with `RawChartTable` and
+  /// [RawHeatmap.seriesOf].
   final VoidCallback? onShowTable;
 
   /// The focus node; null creates one.
@@ -133,10 +124,10 @@ class NeumorphicHeatmap extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a cell (the default), or goes on to
-  /// a card holding the grid ([RawChartInteraction.dragOnly],
-  /// [RawChartInteraction.hoverOnly]). A mouse's hover, the keyboard and a
-  /// screen reader pick in every mode.
+  /// What a finger or a click does: it picks a cell, or, with
+  /// [RawChartInteraction.dragOnly] or [RawChartInteraction.hoverOnly], a tap
+  /// goes to a card round the heatmap. A hovering mouse, the keyboard and a
+  /// screen reader always pick.
   final RawChartInteraction interaction;
 
   @override
@@ -453,7 +444,7 @@ class _NeumorphicHeatmapPainter extends CustomPainter {
       !listEquals(old.columnLabels, columnLabels);
 }
 
-/// The scale's key: five cells from the least value to the greatest.
+/// The scale of a heatmap: five cells from the smallest value to the largest.
 class _NeumorphicRampPainter extends CustomPainter {
   _NeumorphicRampPainter(
     this.ink, {
@@ -466,7 +457,7 @@ class _NeumorphicRampPainter extends CustomPainter {
   final NeumorphicKeptShades? kept;
   final bool signed;
 
-  /// Whether the least value stands at the right, as the reader reads.
+  /// Whether the smallest value is at the right.
   final bool rtl;
 
   @override
@@ -491,22 +482,12 @@ class _NeumorphicRampPainter extends CustomPainter {
       old.kept != kept;
 }
 
-/// Points against two scales in the look's well: a raised knob per point in
-/// its series' ink (round, a rounded square, round with a dimple), on the
-/// well's crease hairlines; the picked one stands higher, its values on a
-/// raised readout. Keyboard focus lifts the plot, as it lifts every surface of
-/// the look.
+/// A scatter chart: a point for each pair of values. Each series has its own
+/// colour and its own mark.
 ///
-/// The chart is ui_core's [RawChart] picking the nearest point: a mouse
-/// shows the point nearest it, a tap holds one, a finger scrubs; it is one
-/// Tab stop, Left and Right step through a series' points in x order, Up and
-/// Down go to the next or previous series at the point nearest along x.
-/// A screen reader hears [semanticLabel] and a sentence about the data, or
-/// the picked point ("2.6, Cats: 4.4"), and "Show data table" when
-/// [onShowTable] is given. Each series has its own mark as well as its own
-/// ink, so colour is never the only channel. Points are taken in x order
-/// (the chart sorts them), and [RawChartPointRef.index] counts them in that
-/// order.
+/// The pointer, a tap or the arrow keys pick the nearest point and show its
+/// values. The points are sorted by x, and [RawChartPointRef.index] counts them
+/// in that order.
 ///
 /// ```dart
 /// NeumorphicScatterChart(
@@ -538,36 +519,38 @@ class NeumorphicScatterChart extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The points, a series each.
+  /// The series of points.
   final List<RawChartSeries> series;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The plot's height with its labels (the key, for more than one series,
-  /// goes under it).
+  /// The height of the chart with its labels. The names of several series are
+  /// below that.
   final double height;
 
-  /// Writes an x value on the axis, in the readout and to a screen reader;
-  /// null, the reader's numbers.
+  /// Writes an x value; null writes the number in the user's language.
   final RawChartFormat? formatX;
 
-  /// Writes a y value in place of [valueFormat].
+  /// Writes a y value, in place of [valueFormat].
   final RawChartFormat? formatY;
 
-  /// How y values are written, with their unit; null, the reader's numbers.
+  /// Writes a y value with its unit; null writes the number in the user's
+  /// language.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// A sentence about the data, for a screen reader; null makes one from the
+  /// data.
   final String? semanticSummary;
 
-  /// The words a chart with no points shows; null, the look's own.
+  /// The text of a chart without points; null says "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// Called when the picked point changes; null when none is picked.
+  /// Called with the picked point, or with null when none is picked any more.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Offered to a screen reader as "Show data table".
+  /// Called by a screen reader's "Show data table"; null has no such action.
   final VoidCallback? onShowTable;
 
   /// The focus node; null creates one.
@@ -576,10 +559,10 @@ class NeumorphicScatterChart extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a point and a drag scrubs (the
-  /// default), or goes on to a card holding the chart
-  /// ([RawChartInteraction.dragOnly], [RawChartInteraction.hoverOnly]). A
-  /// mouse's hover, the keyboard and a screen reader pick in every mode.
+  /// What a finger or a click does: it picks a point, or, with
+  /// [RawChartInteraction.dragOnly] or [RawChartInteraction.hoverOnly], a tap
+  /// goes to a card round the chart. A hovering mouse, the keyboard and a
+  /// screen reader always pick.
   final RawChartInteraction interaction;
 
   @override
@@ -845,7 +828,7 @@ class _NeumorphicScatterPainter extends CustomPainter {
       old.many != many;
 }
 
-/// A series' mark in the key.
+/// Draws the mark of a series beside its name.
 class _NeumorphicKeyPainter extends CustomPainter {
   _NeumorphicKeyPainter(this.ink, this.series);
 
@@ -861,8 +844,8 @@ class _NeumorphicKeyPainter extends CustomPainter {
       old.ink != ink || old.series != series;
 }
 
-/// Lays a readout over [anchor]: above it by [lift], below it when there is
-/// no room above, and inside the box.
+/// Puts a value above [anchor], or below it when there is no space, and inside
+/// the box.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.anchor,
@@ -874,8 +857,8 @@ class _Readout extends StatelessWidget {
   final Offset anchor;
   final double lift;
 
-  /// How far the mark reaches below [anchor]: a readout with no room above
-  /// stands that far lower, clear of it.
+  /// How far the mark reaches below [anchor], so that a value below doesn't
+  /// cover it.
   final double extent;
   final Widget child;
 
@@ -935,18 +918,16 @@ TextPainter _text(
   maxLines: 1,
 )..layout();
 
-/// How many of [ticks] each named one stands for, so that names [line] high
-/// up a plot's side stay clear of each other.
+/// How many of [ticks] share one number, so that numbers with a height of
+/// [line] don't touch.
 int _tickStride(List<RawScaleTick> ticks, double line) {
   if (ticks.length < 2) return 1;
   final pitch = (ticks[1].position - ticks[0].position).abs();
   return pitch <= 0 ? ticks.length : math.max(1, (line / pitch).ceil());
 }
 
-/// Paints the (name, centre) pairs [names] along a plot's foot at [top], each
-/// centred on its mark and held between [from] and [to]: every one, or every
-/// second, third and so on from the reading start, the most that stand [gap]
-/// apart.
+/// Draws [names] below a plot at [top], each centred on its position. If they
+/// would be closer than [gap], only every second or third one shows.
 void _paintFoot(
   Canvas canvas,
   List<(String, double)> names, {
@@ -1012,7 +993,8 @@ class _NeumorphicDataInk {
 
   final NeumorphicThemeData theme;
 
-  /// The look turned flat: no relief, an outline in its place.
+  /// Whether everything is drawn without light and shadow, with an outline
+  /// instead.
   final bool flat;
 
   final NeumorphicReliefDepth elevation;

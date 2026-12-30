@@ -15,19 +15,19 @@ A time picker takes a time of day.
 
 - `FrostedTime? value`: Hour and minute of the reminder.
 - `ValueChanged<FrostedTime>? onChanged`: Receives the updated reminder time.
-- `int minuteInterval = 1`: The step between the minutes shown.
-- `String? errorText`: What is wrong with the time chosen, said and drawn under it in the over text colour; null when nothing is.
+- `int minuteInterval = 1`: The steps of the minutes: 5 shows 00, 05, 10.
+- `String? errorText`: The error message below it; null for none.
 
 ## Its pieces
 
 `FrostedTime(…)`
 
-- `required int hour`: The hour, 0 to 23.
-- `required int minute`: The minute, 0 to 59.
+- `required int hour`: The hour, from 0 to 23.
+- `required int minute`: The minute, from 0 to 59.
 
-`FrostedTime.fromDateTime(…)`: The wall-clock time of `value`. Also takes `DateTime value`. Without `hour`, `minute`.
+`FrostedTime.fromDateTime(…)`: The time of `value`. Also takes `DateTime value`. Without `hour`, `minute`.
 
-`FrostedTime.now(…)`: The time now, on this device's clock. Without `hour`, `minute`.
+`FrostedTime.now(…)`: The current time. Without `hour`, `minute`.
 
 ## Set a reminder time
 

@@ -14,13 +14,13 @@ A command palette finds a command by its name and runs it.
 `FrostedCommand(…)`
 
 - `required List<RawCommand> commands`: Searchable action names and callbacks.
-- `ValueChanged<RawCommand>? onSelected`: Called with the command run (as well as its own `onPressed`).
+- `ValueChanged<RawCommand>? onSelected`: Called with the command that runs, besides its own `onPressed`.
 - `String? hintText`: Prompt in the search field.
-- `double width = 520`: The palette's width.
-- `double maxHeight = 360`: The tallest the matches stand before they scroll.
-- `String? labelText`: What a screen reader calls the palette.
+- `double width = 520`: Its width.
+- `double maxHeight = 360`: The greatest height of the matches, before they scroll.
+- `String? labelText`: Its name for a screen reader.
 
-`FrostedCommand.show(context, …)` gives `Future<void>`: Raises a palette of `commands` over the whole app, a third of the way down, over the scrim; running a command closes it and runs it.
+`FrostedCommand.show(context, …)` gives `Future<void>`: Opens a list of `commands` over the whole app.
 
 - `BuildContext context`
 - `required List<RawCommand> commands`: Searchable action names and callbacks.

@@ -20,10 +20,10 @@ A timeline lists events in the order they happened.
 `ClayTimelineEntry(…)`
 
 - `required Widget title`: What happened.
-- `Widget? time`: When, in the reader's words.
-- `Widget? body`: More about it.
-- `bool done = true`: Whether it has happened: a coral ball; else a cup still to fill.
-- `Widget? mark`: A small mark in the ball's place, 20 across at the reader's normal text size: a `ClayWorkMark`.
+- `Widget? time`: The time, as text.
+- `Widget? body`: A second text below the title.
+- `bool done = true`: Whether it has happened.
+- `Widget? mark`: A small widget in place of the dot, such as a `ClayWorkMark`, 20 wide at the normal text size.
 
 Used with it: [`ClayButton`](button.md).
 

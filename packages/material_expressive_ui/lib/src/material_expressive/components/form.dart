@@ -1,7 +1,5 @@
-/// Fields ui_core's form behaviours hold, painted in the outlined text
-/// field's hand: [ExpressiveInputGroup] (a field and its add-ons as one
-/// control, on `RawInputGroup`) and [ExpressiveFormField] (any control
-/// with its label, help and error, on `RawInputDecorator`).
+/// A field with text or buttons inside it, and a label with help and error text
+/// for any control.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,22 +14,16 @@ import '../theme.dart';
 import 'lists.dart' show ExpressiveDivider;
 import 'select.dart' show ExpressiveSelect;
 
-/// A field and its add-ons as one control (shadcn's `InputGroup`): a
-/// scheme's `https://` before the input, a unit or a copy button after it,
-/// all inside the outlined text field's container, a hairline between each
-/// add-on and the input. The container's outline is the text field's: 1dp
-/// `outline`, `onSurface` under a pointer, 2dp `primary` while anything
-/// inside has focus, `error` with [isError]. A press anywhere on the frame
-/// focuses the input (ui_core's `RawInputGroup`).
+/// A text field with something before or after the text, such as "https://", a
+/// unit or a button to copy.
 ///
-/// [leading] and [trailing] hold the add-ons: text with
-/// [ExpressiveInputGroup.text], or a small icon button.
+/// Use [ExpressiveInputGroup.text] for a text, or a small icon button.
 ///
 /// ```dart
 /// ExpressiveInputGroup(hintText: 'example.com', leading: [ExpressiveInputGroup.text('https://')])
 /// ```
 class ExpressiveInputGroup extends StatefulWidget {
-  /// An input with [leading] and [trailing] add-ons.
+  /// A field with [leading] and [trailing].
   const ExpressiveInputGroup({
     this.controller,
     this.focusNode,
@@ -49,11 +41,14 @@ class ExpressiveInputGroup extends StatefulWidget {
     super.key,
   });
 
-  /// Stateful visual overrides for the frame, as a text field's: background (backgroundColor), foreground (foregroundColor), side (side, outline) and outline (shape), per state.
+  /// The style of the frame. The theme has none for it.
+  ///
+  /// Doesn't use `outline`, `overlayColor`, `textStyle`, `iconSize`,
+  /// `iconColor`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// Text as an add-on, in `bodyLarge` `onSurfaceVariant`: a scheme, a
-  /// unit, a currency.
+  /// A text before or after the input, such as "kg".
   static Widget text(String text) => _AddonText(text);
 
   /// The text; null creates a controller.
@@ -68,25 +63,25 @@ class ExpressiveInputGroup extends StatefulWidget {
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Add-ons before the input.
+  /// What is before the text.
   final List<Widget> leading;
 
-  /// Add-ons after the input.
+  /// What is after the text.
   final List<Widget> trailing;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the value is wrong: the error outline.
+  /// Whether the value is wrong.
   final bool isError;
 
-  /// The keyboard.
+  /// The on-screen keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action.
+  /// The button for done on an on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// Each edit.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
   /// Enter.
@@ -244,21 +239,16 @@ class _AddonText extends StatelessWidget {
   }
 }
 
-/// A control with its label above it and its help or error under it
-/// (shadcn's `FormField`; ui_core's `RawInputDecorator`): the label in
-/// `labelLarge` `onSurface` (`primary` while the control has focus, `error`
-/// with [errorText]), a required field's asterisk after it, the help in
-/// `bodySmall` `onSurfaceVariant` and the error in its place in `error`, as
-/// a text field's supporting text. A screen reader hears the label as the
-/// control's name and the error and help as its hint, once, a select whose
-/// `semanticLabel` is the label's text too. Wrap the fields in ui_core's
-/// `RawForm` to validate them together.
+/// A label, help and error text around any control.
+///
+/// The label is also the control's name for a screen reader. To check several
+/// fields together, put them in a `RawForm`.
 ///
 /// ```dart
 /// ExpressiveFormField(labelText: 'Notify me', helperText: 'At most once a day', child: ExpressiveSwitch(value: on, onChanged: setOn))
 /// ```
 class ExpressiveFormField extends StatelessWidget {
-  /// [child] labelled [labelText].
+  /// A label and texts around [child].
   const ExpressiveFormField({
     required this.child,
     this.labelText,
@@ -274,26 +264,28 @@ class ExpressiveFormField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// What the control is.
+  /// The label above it.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong; null while the value is fine.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Whether it must be filled: an asterisk after the label.
+  /// Whether it has to be filled in. It shows an asterisk after the label; your
+  /// app checks the value.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus, for the label's focused colour.
+  /// The control's focus node, so that the label takes its colour for the
+  /// focus.
   final FocusNode? focusNode;
 
-  /// Whether [child] is a group of controls (radios): the label names the
-  /// group rather than one control.
+  /// Whether [child] is a group of controls, such as radio buttons, and not one
+  /// control.
   final bool group;
 
   // The name a select gives its own node, seen through the wrappers a form

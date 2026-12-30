@@ -1,50 +1,46 @@
-/// Clay's own words, the few that ui_core's RawWidgetsLocalizations has no
-/// entry for. English by default; an app in another language gives its own
-/// through Flutter's localizations.
+/// The texts of Claymorphism's components that ui_core doesn't have.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The strings Clay's parts speak that the platform does not carry.
+/// The texts of Claymorphism's components that ui_core doesn't have, such as
+/// "Choose files". They are in English, except for those that ui_core has a
+/// text for in the user's language.
 ///
-/// The class is English. An app in another language subclasses it and gives
-/// it to [Localizations] with a `LocalizationsDelegate<ClayLocalizations>`
-/// in its `localizationsDelegates`. With none, Clay speaks English, and in
-/// another language says ui_core's words for what ui_core has a word for: a
-/// page's and a step's place (3 von 12, Schritt 2 von 4 in German).
+/// For another language, extend this class and load it with a
+/// `LocalizationsDelegate` of your own.
 ///
 /// ```dart
 /// Text(ClayLocalizations.of(context).chooseFilesLabel)
 /// ```
 @immutable
 class ClayLocalizations {
-  /// English.
+  /// For a class that extends it.
   const ClayLocalizations();
 
-  /// The app's [ClayLocalizations] for [context]'s locale, else English,
-  /// with ui_core's words where it has them in another language.
+  /// The texts at [context].
   static ClayLocalizations of(BuildContext context) =>
       Localizations.of<ClayLocalizations>(context, ClayLocalizations) ??
       ((Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
           ? const ClayLocalizations()
           : _ClayLocalizationsShared(RawWidgetsLocalizations.of(context)));
 
-  /// A file tray's key that opens the platform's picker (English: Choose
-  /// files).
+  /// The button of a [ClayFileDrop] without a label of its own ("Choose
+  /// files").
   String get chooseFilesLabel => 'Choose files';
 
-  /// An app shell's act when the app gives it no words (English: New).
+  /// The text "New", for a button that makes something; no component shows it.
   String get newActionLabel => 'New';
 
-  /// A pagination's key for [page] of [count] (English: Page 3).
+  /// The name of the button for [page], of [count], in a [ClayPagination].
   String pageLabel(int page, int count) =>
       'Page ${const DefaultRawWidgetsLocalizations().formatDecimal(page)}';
 
-  /// Where a step progress is, counted from 1 (English: Step 2 of 4).
+  /// The place in a series of steps, from 1: "Step 2 of 4".
   String stepOf(int step, int count) => 'Step $step of $count';
 
-  /// What a badge's [count] says (English: 3 new).
+  /// The number on a badge, for a screen reader ("3 new").
   String newCount(int count) =>
       '${const DefaultRawWidgetsLocalizations().formatDecimal(count)} new';
 }

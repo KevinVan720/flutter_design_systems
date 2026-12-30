@@ -18,19 +18,19 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required T? groupValue`: The chosen one.
 - `required String Function(T) labelOf`: A choice's label.
 - `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the group off.
-- `Widget Function(BuildContext, T)? itemBuilder`: A choice's text as a widget, in place of `labelOf`'s `Text`: set in the row's text style.
-- `bool Function(T)? isEnabled`: Whether a choice can be chosen.
-- `Widget? Function(T)? secondaryOf`: What shows after a choice's text, as `RadioListTile.secondary` does (a palette's swatches); null, or null for a choice, shows nothing.
-- `Axis direction = Axis.vertical`: A column of choices, or a row that wraps.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the label of an option in place of the text from `labelOf`.
+- `bool Function(T)? isEnabled`: Returns whether an option can be chosen; null allows all.
+- `Widget? Function(T)? secondaryOf`: Builds a widget after the label of an option, such as a small preview; null shows none.
+- `Axis direction = Axis.vertical`: Whether it is a column or a row.
 - `String? semanticLabel`: The group's name, for a screen reader.
-- `String? errorText`: What is wrong, under the choices after the error glyph, as a `KeycapField` writes it: every key's edge turns to the danger text colour and each choice is heard as invalid.
+- `String? errorText`: The error text under it.
 
 ## Its pieces
 
 `KeycapFieldLabel(label, …)`
 
-- `Widget label`: The label's text: a `Text`, or any widget laid out as given.
-- `bool enabled = true`: Whether the field it names is on.
+- `Widget label`: The label, usually a `Text`.
+- `bool enabled = true`: Whether the field can be used; the label is fainter when not.
 
 ## Choose a delivery method
 

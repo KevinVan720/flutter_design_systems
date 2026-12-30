@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showLacquerSideSheet<T>(…)` gives `Future<T?>`: Shows a Lacquer side sheet: a tall lacquer panel sliding in from the window's `edge` (its end by default), strung with brass along its inner edge, its `title` and a close button at its top, `builder`'s content under them and `footer` buttons at its foot.
+`showLacquerSideSheet<T>(…)` gives `Future<T?>`: Opens a sheet from the side of the window: from the end, unless `edge` says otherwise.
 
 - `required BuildContext context`: The context the sheet opens over.
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

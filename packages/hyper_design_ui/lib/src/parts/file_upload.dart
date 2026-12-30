@@ -11,12 +11,11 @@ import 'field.dart';
 import 'kit.dart' show HyperDivider;
 import 'well.dart';
 
-/// A place for files: a button that opens the system's own chooser, and the
-/// files chosen under it.
+/// A field for files, with a button and the names of the chosen ones.
 ///
-/// It shows what an app hands it. For files dragged in from another window,
-/// put the drop area of a plugin round it and set [dragging] while one is held
-/// over it.
+/// It doesn't open a file dialog: do that in [onPressed], and give the names to
+/// [files]. For files that are dropped, use a plugin and set [dragging] while
+/// one is over it.
 ///
 /// ```dart
 /// HyperFileUpload(
@@ -31,7 +30,7 @@ import 'well.dart';
 ///
 /// {@category Inputs}
 class HyperFileUpload extends StatelessWidget {
-  /// A place for files with a button that reads [buttonLabel].
+  /// A field for files with a button called [buttonLabel].
   const HyperFileUpload({
     super.key,
     required this.onPressed,
@@ -47,38 +46,40 @@ class HyperFileUpload extends StatelessWidget {
     this.style,
   });
 
-  /// Opens the chooser; null turns it off.
+  /// Called when the button is pressed, to open a file dialog; null disables
+  /// it.
   final VoidCallback? onPressed;
 
-  /// The button's words.
+  /// The label of the button.
   final String buttonLabel;
 
-  /// The names of the files chosen.
+  /// The names of the chosen files.
   final List<String> files;
 
-  /// Called with the place of a file whose cross is pressed; null: they stay.
+  /// Called with the number of the file whose remove button is pressed; null
+  /// shows no such buttons.
   final ValueChanged<int>? onRemoved;
 
   /// The label above it.
   final String? labelText;
 
-  /// Words before the button.
+  /// The text before the button.
   final String? message;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
   final bool required;
 
-  /// Whether a file is held over it.
+  /// Whether a file is being dragged over it.
   final bool dragging;
 
-  /// Its look over [HyperThemeData.fileUploadStyle]: the feel, the face,
-  ///  the corner and the padding.
+  /// Its style, over [HyperThemeData.fileUploadStyle]: the background, the
+  /// outline, the corners and the space inside.
   final HyperStyle? style;
 
   @override

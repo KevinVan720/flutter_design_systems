@@ -23,9 +23,9 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `List<Widget> sideChildren = const []`: What stands under the pages in that list, such as the app's projects.
 - `bool showNavigation = true`: Whether a phone's bar shows; it goes away while a page is open over the place.
 - `OneBarPlace? bar`: Whether a phone's bar floats or stands at the foot.
-- `OneGlow? glow`: The soft colour of the open place, for a place whose page has one (`OneScreen.glow`): in a wide window it lies behind the list at the side too.
+- `OneGlow? glow`: The soft colour of the open destination, if its page has one (`OneScreen.glow`): on a wide window it is behind the sidebar too.
 
-`OneScaffold.branches(…)`: The `destinations` round a navigator for each of them, which begins on its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `OneBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`OneScaffold.branches(…)`: The `destinations`, each with a `Navigator` that starts with its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `OneBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 ## Its pieces
 
@@ -33,8 +33,8 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `OneGlow(…)`
 
-- `Color? color`: The colour where it is strongest; made from the accent when null.
-- `Color? page`: The colour of the page it lies on; the theme's when null.
+- `Color? color`: The colour where it is strongest; null makes it from the accent colour.
+- `Color? page`: The colour of the page behind it; null takes the theme's.
 - `Alignment place = const Alignment(0, 0.54)`: Where on the page it is strongest.
 
 Used with it: [`OneDestination`](page.md), [`OneIcon`](page.md).

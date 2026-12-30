@@ -8,9 +8,7 @@ import 'theme.dart';
 
 final Expando<HyperThemeData> _strong = Expando<HyperThemeData>();
 
-/// [data] for someone who asks their system for more contrast: its colours are
-/// `HyperColors.strong` and its words follow them. Asked for one it gave, it
-/// gives that one back.
+/// The theme [data] for the system setting for more contrast.
 HyperThemeData hyperStrong(HyperThemeData data) {
   final known = _strong[data];
   if (known != null) return known;
@@ -24,8 +22,7 @@ HyperThemeData _stronger(HyperThemeData data) {
   return now == data.colors ? data : data.copyWith(colors: now);
 }
 
-/// [text] with the inks of [was] turned into those of [now]; a colour the app
-/// set stays.
+/// A copy of [text] with the colours of [was] replaced by those of [now].
 HyperTextTheme hyperRecolored(
   HyperTextTheme text,
   HyperColors was,

@@ -14,9 +14,9 @@ A section header names the part of the page below it.
 
 `OneSectionHeader(…)`
 
-- `required Widget title`: The section's name.
-- `Widget? trailing`: What stands at its end.
-- `bool dotted = false`: Whether a dotted line runs from the name to the end of the line.
+- `required Widget title`: The title.
+- `Widget? trailing`: What is at the end.
+- `bool dotted = false`: Whether there is a dotted line from the title to the end.
 
 Used with it: [`OneButton`](button.md), [`OneListGroup`](grouped-list.md), [`OneListTile`](list-row.md).
 

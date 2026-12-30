@@ -1,4 +1,4 @@
-/// Lacquer's gauge, heatmap and scatter chart: lacquer inlaid with gilt.
+/// A gauge, a heatmap and a scatter chart.
 library;
 
 import 'dart:math' as math;
@@ -24,18 +24,9 @@ export 'package:ui_core/ui_core.dart'
 
 part 'value_pickers.dart';
 
-/// A reading on an arc, as Lacquer inlays one: a band of the sunk ground
-/// edged in two gilt hairlines, the reading in the first series' tone along it
-/// from the scale's start and a gilt lozenge where it ends, the figure in the
-/// middle. The reading takes the warning or the danger tone in the zone
-/// [low], [high] and [optimum] call worse.
+/// A value on an arc, such as a speed.
 ///
-/// The gauge is ui_core's [RawGauge]: a screen reader hears one node, its
-/// [semanticLabel] (else [label]) and the reading as [valueFormat] writes it
-/// ("72 km/h"), else a whole percentage of the scale. [low], [high] and
-/// [optimum] split the scale into zones as an HTML meter's do, and the
-/// reading takes its zone's colour. The arc runs from the reading start, the
-/// other way round right to left.
+/// With [low], [high] and [optimum] its colour shows whether the value is good.
 ///
 /// ```dart
 /// LacquerGauge(
@@ -47,7 +38,7 @@ part 'value_pickers.dart';
 /// )
 /// ```
 class LacquerGauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge for [value].
   const LacquerGauge({
     super.key,
     required this.value,
@@ -64,44 +55,43 @@ class LacquerGauge extends StatelessWidget {
     this.semanticValue,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The value; outside [min] and [max] it is shown at the end.
   final double value;
 
-  /// The scale's least value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The highest value.
   final double max;
 
-  /// Where the low part of the scale ends; null, at [min].
+  /// Where the low part of the scale ends; null for none.
   final double? low;
 
-  /// Where the high part of the scale starts; null, at [max].
+  /// Where the high part of the scale starts; null for none.
   final double? high;
 
-  /// The best reading, which says which part of the scale is good; null,
-  /// the middle of the scale.
+  /// The best value: the part of the scale it is in is the good one. Null is
+  /// the middle.
   final double? optimum;
 
-  /// What it measures, under the reading; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// What it measures, below the value.
   final String? label;
 
-  /// How the reading and the scale's ends are written, with their unit;
-  /// null, a whole percentage of the scale.
+  /// Writes the value and the ends of the scale, with their unit; null writes a
+  /// percentage of the scale.
   final RawChartValueFormat? valueFormat;
 
-  /// About how many ticks the scale has.
+  /// About how many marks the scale has.
   final int tickCount;
 
-  /// The gauge's width and height.
+  /// Its width and height.
   final double size;
 
   /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// What a screen reader hears as the reading; null, the reading as
-  /// [valueFormat] writes it.
+  /// What a screen reader reads as the value; null uses the text of
+  /// [valueFormat].
   final String? semanticValue;
 
   @override
@@ -297,7 +287,7 @@ class _LacquerGaugePainter extends CustomPainter {
   final _LacquerDataInk ink;
   final TextScaler scaler;
 
-  /// The scale's least and greatest values, written.
+  /// The ends of the scale as text.
   final (String, String) ends;
 
   @override
@@ -356,23 +346,9 @@ class _LacquerGaugePainter extends CustomPainter {
       old.ends != ends;
 }
 
-/// A grid of values as square lacquer tiles, as Lacquer draws a chart: each
-/// cell a tile in four steps from the sunk ground to the lacquer, inlaid with
-/// a gilt hairline, values below zero (on a scale that crosses it) in steps
-/// of the info tone; the picked cell, and the app's own ([highlight]),
-/// framed in a stepped gilt rule, with the value on a raised panel. While
-/// its focus shows, two slim brass lines stand beside the grid at its start
-/// and its end.
+/// A chart that shows each value of a table as a colour, such as hours by days.
 ///
-/// The heatmap is ui_core's [RawHeatmap]. A mouse shows the cell under it,
-/// a tap holds one, a finger scrubs along a row; it is one Tab stop, the
-/// arrows move a cell at a time (passing over cells with no value), Home
-/// and End go to a row's ends and, with Control or Command, the grid's,
-/// Escape lets go. A screen reader hears [semanticLabel] and a sentence
-/// about the data, or the picked cell ("Mon, 9 AM: 4"), and "Show data
-/// table" when [onShowTable] is given. Colour is never the only channel:
-/// the readout and the table say every value. Its cells are square, filling
-/// the width.
+/// The mouse, a finger or the arrow keys pick a cell and show its value.
 ///
 /// ```dart
 /// LacquerHeatmap(
@@ -386,7 +362,7 @@ class _LacquerGaugePainter extends CustomPainter {
 /// )
 /// ```
 class LacquerHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a list per row.
+  /// A heatmap of [values].
   const LacquerHeatmap({
     super.key,
     required this.values,
@@ -408,49 +384,50 @@ class LacquerHeatmap extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The values, a list per row; null, a cell with no value (drawn empty).
+  /// The values, a list for each row; null where one is missing.
   final List<List<double?>> values;
 
-  /// Each row's name, at the row's start.
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// Each column's name, under the grid (as many as fit).
+  /// The names of the columns; those that don't fit are left out.
   final List<String> columnLabels;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The scale's least value; null, the least value given.
+  /// The least value of the scale; null uses the least of [values].
   final double? min;
 
-  /// The scale's greatest value; null, the greatest value given.
+  /// The largest value of the scale; null uses the largest of [values].
   final double? max;
 
-  /// How a value is written, with its unit, in the readout, the legend and
-  /// what a screen reader hears; null, the reader's numbers.
+  /// Writes a value with its unit; null writes the number in the user's
+  /// language.
   final RawChartValueFormat? valueFormat;
 
-  /// Writes a value in place of [valueFormat].
+  /// Writes a value, in place of [valueFormat].
   final RawChartFormat? formatValue;
 
-  /// The app's own cell to mark (today, the current hour), drawn as the
-  /// picked cell is.
+  /// A cell to mark, such as today's. It looks as a picked one does.
   final RawHeatmapCell? highlight;
 
-  /// Show the scale's key, least to greatest, under the grid.
+  /// Whether the scale of the colours shows below.
   final bool legend;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// The words a heatmap with no values shows; null, the look's own.
+  /// The text of a heatmap without values; null says "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// Called when the picked cell changes; null when none is picked.
+  /// Called with the picked cell, or with null when none is picked any more.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Offered to a screen reader as "Show data table": show the values as a
-  /// table (`RawChartTable` of [RawHeatmap.seriesOf]).
+  /// Called by a screen reader's "Show data table"; null doesn't offer it.
+  ///
+  /// Show the values in a `RawChartTable`, with [RawHeatmap.seriesOf].
   final VoidCallback? onShowTable;
 
   /// The focus node; null creates one.
@@ -459,10 +436,8 @@ class LacquerHeatmap extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a cell (the default), or goes on to
-  /// a card holding the grid ([RawChartInteraction.dragOnly],
-  /// [RawChartInteraction.hoverOnly]). A mouse's hover, the keyboard and a
-  /// screen reader pick in every mode.
+  /// Which touches and clicks pick a cell. The mouse over it, the keyboard and
+  /// a screen reader always can.
   final RawChartInteraction interaction;
 
   @override
@@ -739,14 +714,15 @@ class _LacquerHeatmapPainter extends CustomPainter {
       !listEquals(old.columnLabels, columnLabels);
 }
 
-/// The scale's key: five cells from the least value to the greatest.
+/// Draws the scale of a heatmap: five cells from the lowest value to the
+/// highest.
 class _LacquerRampPainter extends CustomPainter {
   _LacquerRampPainter(this.ink, {required this.signed, required this.rtl});
 
   final _LacquerDataInk ink;
   final bool signed;
 
-  /// Whether the least value stands at the right, as the reader reads.
+  /// Whether the lowest value is at the right.
   final bool rtl;
 
   @override
@@ -768,24 +744,10 @@ class _LacquerRampPainter extends CustomPainter {
       old.ink != ink || old.signed != signed || old.rtl != rtl;
 }
 
-/// Points against two scales, as Lacquer draws a chart: a lozenge per point in
-/// its series' tone edged in gilt (the next series a disc, a square, a
-/// triangle) on hairline rules over the deco frame's double gilt rule; the
-/// picked one larger and ringed by a second gilt rule, a brass hairline
-/// down to the base and its values on a raised panel. While its focus
-/// shows, two slim brass lines stand beside the plot at its start and its
-/// end.
+/// A chart of points with two numbers each, such as weight and height.
 ///
-/// The chart is ui_core's [RawChart] picking the nearest point: a mouse
-/// shows the point nearest it, a tap holds one, a finger scrubs; it is one
-/// Tab stop, Left and Right step through a series' points in x order, Up and
-/// Down go to the next or previous series at the point nearest along x.
-/// A screen reader hears [semanticLabel] and a sentence about the data, or
-/// the picked point ("2.6, Cats: 4.4"), and "Show data table" when
-/// [onShowTable] is given. Each series has its own mark as well as its own
-/// ink, so colour is never the only channel. Points are taken in x order
-/// (the chart sorts them), and [RawChartPointRef.index] counts them in that
-/// order.
+/// The mouse, a finger or the arrow keys pick a point and show its values. The
+/// points of a series are put in the order of `x`.
 ///
 /// ```dart
 /// LacquerScatterChart(
@@ -799,7 +761,7 @@ class _LacquerRampPainter extends CustomPainter {
 /// )
 /// ```
 class LacquerScatterChart extends StatelessWidget {
-  /// A scatter chart of [series].
+  /// A chart of [series].
   const LacquerScatterChart({
     super.key,
     required this.series,
@@ -817,36 +779,37 @@ class LacquerScatterChart extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The points, a series each.
+  /// The series of points.
   final List<RawChartSeries> series;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The plot's height with its labels (the key, for more than one series,
-  /// goes under it).
+  /// The height with the labels, but without the legend that more than one
+  /// series gets.
   final double height;
 
-  /// Writes an x value on the axis, in the readout and to a screen reader;
-  /// null, the reader's numbers.
+  /// Writes an x value; null writes the number in the user's language.
   final RawChartFormat? formatX;
 
-  /// Writes a y value in place of [valueFormat].
+  /// Writes a y value, in place of [valueFormat].
   final RawChartFormat? formatY;
 
-  /// How y values are written, with their unit; null, the reader's numbers.
+  /// Writes a y value with its unit; null writes the number in the user's
+  /// language.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// The words a chart with no points shows; null, the look's own.
+  /// The text of a chart without points; null says "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// Called when the picked point changes; null when none is picked.
+  /// Called with the picked point, or with null when none is picked any more.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Offered to a screen reader as "Show data table".
+  /// Called by a screen reader's "Show data table"; null doesn't offer it.
   final VoidCallback? onShowTable;
 
   /// The focus node; null creates one.
@@ -855,10 +818,8 @@ class LacquerScatterChart extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a point and a drag scrubs (the
-  /// default), or goes on to a card holding the chart
-  /// ([RawChartInteraction.dragOnly], [RawChartInteraction.hoverOnly]). A
-  /// mouse's hover, the keyboard and a screen reader pick in every mode.
+  /// Which touches pick a point. The others go to what is around it, such as a
+  /// card that can be pressed.
   final RawChartInteraction interaction;
 
   @override
@@ -1116,7 +1077,7 @@ class _LacquerScatterPainter extends CustomPainter {
       old.many != many;
 }
 
-/// A series' mark in the key.
+/// Draws the mark of a series beside its name.
 class _LacquerKeyPainter extends CustomPainter {
   _LacquerKeyPainter(this.ink, this.series);
 
@@ -1132,8 +1093,7 @@ class _LacquerKeyPainter extends CustomPainter {
       old.ink != ink || old.series != series;
 }
 
-/// Lays a readout over [anchor]: above it by [lift], below it when there is
-/// no room above, and inside the box.
+/// Puts [child] above [anchor], or below it when there is no room.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.anchor,
@@ -1145,8 +1105,7 @@ class _Readout extends StatelessWidget {
   final Offset anchor;
   final double lift;
 
-  /// How far the mark reaches below [anchor]: a readout with no room above
-  /// stands that far lower, clear of it.
+  /// How far the mark reaches below [anchor].
   final double extent;
   final Widget child;
 
@@ -1194,8 +1153,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.lift != lift || old.extent != extent;
 }
 
-/// The mark of series [shape]: a disc, a square, a triangle, a diamond, in
-/// turn, each about as heavy as a disc of [radius] round [centre].
+/// The mark of a series: a circle, a square, a triangle or a diamond.
 Path _markPath(int shape, Offset centre, double radius) {
   switch (shape % 4) {
     case 0:
@@ -1233,18 +1191,15 @@ TextPainter _text(
   maxLines: 1,
 )..layout();
 
-/// How many of [ticks] each named one stands for, so that names [line] high
-/// up a plot's side stay clear of each other.
+/// How many of [ticks] share one number, so that numbers with a height of
+/// [line] don't touch.
 int _tickStride(List<RawScaleTick> ticks, double line) {
   if (ticks.length < 2) return 1;
   final pitch = (ticks[1].position - ticks[0].position).abs();
   return pitch <= 0 ? ticks.length : math.max(1, (line / pitch).ceil());
 }
 
-/// Paints the (name, centre) pairs [names] along a plot's foot at [top], each
-/// centred on its mark and held between [from] and [to]: every one, or every
-/// second, third and so on from the reading start, the most that stand [gap]
-/// apart.
+/// Draws [names] below a chart, or only some of them when they don't fit.
 void _paintFoot(
   Canvas canvas,
   List<(String, double)> names, {

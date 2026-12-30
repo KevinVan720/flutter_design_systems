@@ -9,10 +9,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A place that scrolls, with a thin grey bar on its end that can be dragged.
-///
-/// The keyboard reaches it: the arrows, Page Up and Page Down, Home and End
-/// scroll it.
+/// A scroll view with a thin scroll bar that can be dragged, and that can be
+/// scrolled with a keyboard.
 ///
 /// ```dart
 /// HyperScrollArea(
@@ -23,7 +21,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class HyperScrollArea extends StatelessWidget {
-  /// A bar beside [child], a scroll view on [controller].
+  /// A scroll bar for [child], which scrolls with [controller].
   const HyperScrollArea({
     super.key,
     required this.controller,
@@ -35,26 +33,26 @@ class HyperScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// What [child] scrolls on; give it the same one.
+  /// The scroll controller of [child].
   final ScrollController controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// Whether it scrolls down or sideways.
   final Axis axis;
 
-  /// Whether the bar shows at rest too.
+  /// Whether the scroll bar is always visible.
   final bool alwaysShown;
 
-  /// Whether the keyboard reaches the area itself.
+  /// Whether the area can have the keyboard focus.
   final bool focusable;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.scrollAreaStyle]: the bar's grey, and the
-  /// corner of the line round the area while the keyboard is on it.
+  /// Its style, over [HyperThemeData.scrollAreaStyle]: the colour of the bar,
+  /// and the corners of the line around the area while it has the focus.
   final HyperStyle? style;
 
   @override
@@ -123,10 +121,10 @@ class HyperScrollArea extends StatelessWidget {
   }
 }
 
-/// The line round a place the keyboard is on that has no face of its own: a
-/// scroll area, a carousel, a chart. Not exported.
+/// The line of the keyboard focus around something without a surface, such as a
+/// scroll area or a chart.
 class HyperFocusFrame extends StatelessWidget {
-  /// [child] with a line round it while [part] has the focus.
+  /// The [child] with a line around it while [part] has the focus.
   const HyperFocusFrame({
     super.key,
     required this.part,
@@ -138,25 +136,25 @@ class HyperFocusFrame extends StatelessWidget {
     required this.child,
   });
 
-  /// The part, with its states.
+  /// The component, with its states.
   final HyperPart part;
 
-  /// The corner of the line, where the part's look sets none.
+  /// The radius of the line's corners, if the style has none.
   final double radius;
 
-  /// How far outside [child] the line stands.
+  /// The distance from [child] to the ring.
   final double gap;
 
-  /// How far inside its edge it stands.
+  /// How far inside the edge of [child] the ring is.
   final double inside;
 
-  /// The line's colour, where the accent would not show; the accent when null.
+  /// The colour of the ring; null takes the accent colour.
   final Color? color;
 
-  /// What the [gap] is filled with, on a ground in the line's own colour.
+  /// What fills the [gap], for a background in the same colour as the ring.
   final Color? halo;
 
-  /// What it stands round.
+  /// What the line is around.
   final Widget child;
 
   @override
@@ -184,7 +182,7 @@ class HyperFocusFrame extends StatelessWidget {
   }
 }
 
-/// What [part] lies on, as one colour. Not exported.
+/// The colour behind [part].
 Color hyperGroundColor(HyperPart part) {
   final c = part.colors;
   return switch (part.ground) {

@@ -1,4 +1,4 @@
-/// The Expressive theme and its inherited theme widgets.
+/// The theme, and the widgets that set it.
 library;
 
 import 'dart:ui' show lerpDouble;
@@ -39,64 +39,59 @@ import 'type.dart';
 
 export 'parts/density.dart' show ExpressiveDensity;
 
-/// No colour at all: Compose's `Color.Transparent`, the background of a
-/// container that draws nothing of its own (a state layer's resting
-/// colour, a row with no fill).
+/// No colour.
 const Color expressiveTransparent = Color(0x00000000);
 
-/// The motion scheme a theme runs.
+/// How the components of a theme move.
 enum ExpressiveMotionScheme {
-  /// Springs that overshoot: Material's default.
+  /// Springs that swing past their end: Material's default.
   expressive,
 
-  /// Nearly critically damped spatial springs (ζ = 0.9), for utilitarian
-  /// products (Utilities, Finance, Business). A standard app never bounces.
+  /// Calmer springs, for an app such as a bank's.
   standard,
 
-  /// No transitions: every spring settles within a frame, so a part jumps
-  /// to its new state (a press, a sheet, a dialog). Indicators that show
-  /// work going on (a loading indicator, a skeleton) keep moving; the
-  /// platform's Reduce Motion stills those.
+  /// No motion: a component is in its new state at once.
+  ///
+  /// A loading indicator and a skeleton still move, unless Reduce Motion is on.
   none,
 }
 
-/// How a seed's hue spreads over the colour roles in
-/// [ExpressiveThemeData.from]: Material's dynamic-scheme variants
-/// (`DynamicSchemeVariant`), by the same names.
+/// How [ExpressiveThemeData.from] makes the colours from your own one. They are
+/// Material's variants, with the same names.
 enum ExpressiveSchemeVariant {
-  /// Material's default: a calm primary from the seed, its neighbours muted.
+  /// Calm colours close to your own: the default.
   tonalSpot,
 
-  /// Near-greys with a trace of the seed's hue.
+  /// Greys with a little of your colour.
   neutral,
 
-  /// The seed's hue at full colour on the primary.
+  /// Your colour at its strongest.
   vibrant,
 
-  /// Hues turned away from the seed's for a playful scheme.
+  /// Playful: the main colour is another one than yours.
   expressive,
 
-  /// The seed colour kept as it is on the primary container.
+  /// Your colour as it is, on the main container.
   fidelity,
 
-  /// Like [fidelity], for colours taken from content (an image).
+  /// As [fidelity], for a colour taken from a picture.
   content,
 
-  /// A colourful primary over grey surfaces.
+  /// A colourful main colour with grey surfaces.
   rainbow,
 
-  /// Hues turned well away from the seed's, for a lively scheme.
+  /// Playful: colours far from your own.
   fruitSalad,
 
-  /// Greys only: the seed's hue is not used.
+  /// Greys only.
   monochrome,
 }
 
-/// Compose's `StateTokens` as a theme applies them:
-/// `context.expressiveTheme.stateLayers`.
+/// How strongly a component changes its colour while it is hovered, focused,
+/// pressed or dragged.
 @immutable
 class ExpressiveStateLayers with Diagnosticable {
-  /// State layers of the given opacities.
+  /// Opacities for each state.
   const ExpressiveStateLayers({
     required this.hoverOpacity,
     required this.focusOpacity,
@@ -104,7 +99,7 @@ class ExpressiveStateLayers with Diagnosticable {
     required this.draggedOpacity,
   });
 
-  /// The generated `ExpressiveStateTokens`.
+  /// Material's own opacities.
   static const ExpressiveStateLayers tokens = ExpressiveStateLayers(
     hoverOpacity: ExpressiveStateTokens.hoverStateLayerOpacity,
     focusOpacity: ExpressiveStateTokens.focusStateLayerOpacity,
@@ -112,23 +107,20 @@ class ExpressiveStateLayers with Diagnosticable {
     draggedOpacity: ExpressiveStateTokens.draggedStateLayerOpacity,
   );
 
-  /// md.sys.state.hover.state-layer-opacity.
+  /// The opacity while the pointer is over it.
   final double hoverOpacity;
 
-  /// md.sys.state.focus.state-layer-opacity.
+  /// The opacity while it has the keyboard's focus.
   final double focusOpacity;
 
-  /// md.sys.state.pressed.state-layer-opacity: the ripple's.
+  /// The opacity while it is pressed.
   final double pressedOpacity;
 
-  /// md.sys.state.dragged.state-layer-opacity.
+  /// The opacity while it is dragged.
   final double draggedOpacity;
 
-  /// The overlay opacity [states] show: none when disabled, else the
-  /// strongest interaction (pressed, dragged, focused, hovered). Compose
-  /// shows the most recent interaction; the strongest is the one a user
-  /// just started in every case but a hover arriving over a focused
-  /// control, where the two differ by 0.02.
+  /// The opacity for [states]; 0 when disabled. The strongest state counts:
+  /// pressed, dragged, focused, then hovered.
   double opacityOf(Set<WidgetState> states) {
     if (states.contains(WidgetState.disabled)) return 0;
     if (states.contains(WidgetState.pressed)) return pressedOpacity;
@@ -138,7 +130,7 @@ class ExpressiveStateLayers with Diagnosticable {
     return 0;
   }
 
-  /// This set with the given opacities replaced.
+  /// A copy with some of the opacities replaced.
   ExpressiveStateLayers copyWith({
     double? hoverOpacity,
     double? focusOpacity,
@@ -151,7 +143,7 @@ class ExpressiveStateLayers with Diagnosticable {
     draggedOpacity: draggedOpacity ?? this.draggedOpacity,
   );
 
-  /// [a] and [b] interpolated at [t], opacity by opacity.
+  /// The opacities between [a] and [b], where 0 is [a] and 1 is [b].
   static ExpressiveStateLayers lerp(
     ExpressiveStateLayers a,
     ExpressiveStateLayers b,
@@ -165,14 +157,14 @@ class ExpressiveStateLayers with Diagnosticable {
           draggedOpacity: lerpDouble(a.draggedOpacity, b.draggedOpacity, t)!,
         );
 
-  /// [content] at the overlay opacity [states] show; null when none.
+  /// [content] with the opacity for [states]; null when that is 0.
   Color? layerOf(Color content, Set<WidgetState> states) {
     final opacity = opacityOf(states);
     return opacity == 0 ? null : content.withValues(alpha: opacity);
   }
 
-  /// [container] with [states]' overlay of [content] composited over it:
-  /// what a state-layered container looks like as one colour.
+  /// The colour of [container] in these [states], with [content] as the colour
+  /// of its text.
   Color composite(Color container, Color content, Set<WidgetState> states) {
     final layer = layerOf(content, states);
     return layer == null ? container : Color.alphaBlend(layer, container);
@@ -201,20 +193,16 @@ class ExpressiveStateLayers with Diagnosticable {
   }
 }
 
-/// A chart's own colours: the band it marks a range with and its two
-/// series, by themselves and over the band. A null colour takes the theme's
-/// role: the band `primaryContainer`, the series `primary` and `tertiary`
-/// (over the band too).
-///
-/// Baseline's themes carry the colours Expressive 1.0 drew there; a theme
-/// from a seed carries none.
+/// The colours of a chart. One that is null comes from the theme:
+/// [ExpressiveColorScheme.primaryContainer] for the band, `primary` and
+/// `tertiary` for the two series.
 ///
 /// ```dart
 /// ExpressiveThemeData.baseline().copyWith(chartColors: const ExpressiveChartColors(band: Color(0xFFE8DEF8)))
 /// ```
 @immutable
 class ExpressiveChartColors with Diagnosticable {
-  /// Chart colours; a null one is the theme's role.
+  /// Colours for charts; those left out come from the theme.
   const ExpressiveChartColors({
     this.band,
     this.series,
@@ -223,13 +211,13 @@ class ExpressiveChartColors with Diagnosticable {
     this.secondSeriesOnBand,
   });
 
-  /// A band's fill, and its legend swatch, when the band gives none.
+  /// The band, unless it has a colour of its own.
   final Color? band;
 
-  /// The first series' line and points.
+  /// The line and the points of the first series.
   final Color? series;
 
-  /// The second series' line and points.
+  /// The line and the points of the second series.
   final Color? secondSeries;
 
   /// The first series over a band; [series] when null.
@@ -238,7 +226,7 @@ class ExpressiveChartColors with Diagnosticable {
   /// The second series over a band; [secondSeries] when null.
   final Color? secondSeriesOnBand;
 
-  /// These colours with the given ones replaced.
+  /// A copy with some of the colours replaced.
   ExpressiveChartColors copyWith({
     Color? band,
     Color? series,
@@ -253,7 +241,7 @@ class ExpressiveChartColors with Diagnosticable {
     secondSeriesOnBand: secondSeriesOnBand ?? this.secondSeriesOnBand,
   );
 
-  /// [a] and [b] interpolated at [t], colour by colour.
+  /// The colours between [a] and [b], where 0 is [a] and 1 is [b].
   static ExpressiveChartColors lerp(
     ExpressiveChartColors a,
     ExpressiveChartColors b,
@@ -308,8 +296,7 @@ class ExpressiveChartColors with Diagnosticable {
   }
 }
 
-/// The chart colours Expressive 1.0 drew on Baseline, by brightness and
-/// contrast level.
+/// The colours of charts in Material's baseline theme.
 ExpressiveChartColors? _baselineChartColors(
   Brightness brightness,
   double contrastLevel,
@@ -374,10 +361,10 @@ ExpressiveChartColors? _baselineChartColors(
   _ => null,
 };
 
-/// A custom colour and its container, with their contrasting foreground colours.
+/// A colour of your own with its container, and the colours for text on both.
 @immutable
 class ExpressiveCustomColor {
-  /// A custom colour with its on-colour, container and on-container.
+  /// A colour with its container, and the colours for text on both.
   const ExpressiveCustomColor({
     required this.color,
     required this.onColor,
@@ -386,19 +373,19 @@ class ExpressiveCustomColor {
     this.label,
   });
 
-  /// The colour itself: a mark, such as a status dot.
+  /// The colour, such as that of a dot for a status.
   final Color color;
 
-  /// Content on [color].
+  /// Text and icons on [color].
   final Color onColor;
 
-  /// The colour's container: a status's fill.
+  /// The container, such as the background of a status.
   final Color container;
 
-  /// Content on [container]: a status's label.
+  /// Text and icons on [container].
   final Color onContainer;
 
-  /// Optional display name for the colour in a swatch or accessible label.
+  /// The name of the colour.
   final String? label;
 
   @override
@@ -415,7 +402,7 @@ class ExpressiveCustomColor {
       Object.hash(color, onColor, container, onContainer, label);
 }
 
-/// [baked]'s status tones in [brightness]; null when it carries none.
+/// The colours for success and warning of [baked]; null when it has none.
 ExpressiveStatusColors? _resolveStatus(
   ExpressiveBakedTheme baked,
   Brightness brightness,
@@ -443,22 +430,20 @@ ExpressiveStatusColors? _resolveStatus(
   );
 }
 
-/// Success and warning colours harmonized to the theme's seed.
+/// The colours for success and for warnings.
 @immutable
 class ExpressiveStatusColors {
-  /// Status tones of the given groups.
+  /// Colours for success and for warnings.
   const ExpressiveStatusColors({required this.success, required this.warning});
 
-  /// What went well: a saved change, a passed check.
+  /// For what went well, such as a saved change.
   final ExpressiveCustomColor success;
 
-  /// What needs a look before it fails: a low balance, an expiring card.
+  /// For what needs attention, such as a card that expires soon.
   final ExpressiveCustomColor warning;
 
-  /// These tones with each hue turned toward [seed]'s, as Material's colour
-  /// harmonisation does (`Blend.harmonize`: at most 15 degrees, half the
-  /// way); chroma and tone stay, so the four tones of a group keep their
-  /// steps.
+  /// These colours moved a little toward [seed], so that they go better with
+  /// it.
   ExpressiveStatusColors harmonizedTo(Color seed) {
     final source = seed.toARGB32();
     Color turn(Color c) => Color(Blend.harmonize(c.toARGB32(), source));
@@ -475,7 +460,7 @@ class ExpressiveStatusColors {
     );
   }
 
-  /// A copy with the given groups in place of these.
+  /// A copy with some of the colours replaced.
   ExpressiveStatusColors copyWith({
     ExpressiveCustomColor? success,
     ExpressiveCustomColor? warning,
@@ -484,7 +469,7 @@ class ExpressiveStatusColors {
     warning: warning ?? this.warning,
   );
 
-  /// [a] and [b] interpolated at [t], colour by colour.
+  /// The colours between [a] and [b], where 0 is [a] and 1 is [b].
   static ExpressiveStatusColors lerp(
     ExpressiveStatusColors a,
     ExpressiveStatusColors b,
@@ -520,14 +505,12 @@ class ExpressiveStatusColors {
   int get hashCode => Object.hash(success, warning);
 }
 
-/// One Expressive theme in one brightness: what every component reads
-/// through `context.expressiveTheme`, as Material's components read
-/// `ThemeData`.
+/// The theme: colours, text styles, shapes, motion, and a style for each kind
+/// of component.
 ///
-/// Build Expressive's own with [ExpressiveThemeData.baseline], or an app's
-/// palette with [ExpressiveThemeData.from] its seed; [ExpressiveApp] mounts
-/// it (or [ExpressiveTheme],
-/// the one root widget, in any app's `builder:`):
+/// Make one from your own colour with [ExpressiveThemeData.from], or take
+/// [ExpressiveThemeData.baseline]. Give it to [ExpressiveApp], and read it with
+/// `context.expressiveTheme`.
 ///
 /// ```dart
 /// WidgetsApp(
@@ -542,9 +525,8 @@ class ExpressiveStatusColors {
 /// ```
 @immutable
 class ExpressiveThemeData with Diagnosticable {
-  /// A theme from its parts. Prefer [ExpressiveThemeData.baseline] or
-  /// [ExpressiveThemeData.from]: a theme's colours are derived from a seed
-  /// as a set, not picked one by one.
+  /// A theme with every value given. [ExpressiveThemeData.from] and
+  /// [ExpressiveThemeData.baseline] are easier.
   ExpressiveThemeData({
     required this.id,
     required this.brightness,
@@ -644,20 +626,11 @@ class ExpressiveThemeData with Diagnosticable {
     this._status,
   }) : shapeScheme = shapeScheme ?? defaultShapeScheme;
 
-  /// Derives a palette from an app's seed using Material's tonal colour
-  /// algorithm (`ColorScheme.fromSeed`): [variant] picks how the seed's
-  /// hue spreads over the roles (Material's `DynamicSchemeVariant`; tonal
-  /// spot by default, as `fromSeed`'s), and [contrastLevel] is Material's
-  /// own, from -1 (reduced) through 0 (standard, the default) to 1 (high).
-  /// `ExpressiveHost` wears the high-contrast theme an app hands it when
-  /// the platform asks for high contrast (`MediaQuery.highContrastOf`).
+  /// A theme from your own colour, as Material's `ColorScheme.fromSeed`.
   ///
-  /// [harmonizeStatus] pulls the success and warning tones' hues toward the
-  /// seed, as Material's colour harmonisation does, so a status tag reads as
-  /// part of the palette; left false, the status tones are Baseline's.
-  ///
-  /// [ExpressiveThemeData.baseline] keeps Compose's pinned palette; this
-  /// factory makes an app's own.
+  /// [variant] is how the colours are made from it. [contrastLevel] is from -1
+  /// for less contrast to 1 for more. With [harmonizeStatus], the colours for
+  /// success and warnings move toward yours too.
   ///
   /// ```dart
   /// final theme = ExpressiveThemeData.from(seed: Color(0xff00695c));
@@ -683,8 +656,7 @@ class ExpressiveThemeData with Diagnosticable {
     );
   }
 
-  /// [seed]'s tonal scheme of [variant] in [brightness] at [contrastLevel],
-  /// as Expressive's roles.
+  /// The colours made from [seed].
   static ExpressiveColorScheme _seedColors(
     Color seed,
     Brightness brightness,
@@ -812,9 +784,7 @@ class ExpressiveThemeData with Diagnosticable {
     );
   }
 
-  /// [seed]'s dynamic scheme of [variant] in [brightness] at [contrastLevel]:
-  /// what Material's `ColorScheme.fromSeed` builds, from
-  /// material_color_utilities.
+  /// The scheme that Material makes from [seed].
   static DynamicScheme _dynamicScheme(
     Color seed,
     Brightness brightness,
@@ -877,12 +847,9 @@ class ExpressiveThemeData with Diagnosticable {
     };
   }
 
-  /// Expressive's own theme: Compose's default scheme, what
-  /// `MaterialExpressiveTheme` paints unthemed (seed #6750A4, tonal spot,
-  /// Expressive motion, balanced), in [brightness] at [contrastLevel]:
-  /// Material's -1 (reduced) to 1 (high), 0 standard by default. Any level
-  /// but the standard one is taken from the seed as
-  /// [ExpressiveThemeData.from] does.
+  /// Material's baseline theme, in purple.
+  ///
+  /// [contrastLevel] is from -1 for less contrast to 1 for more.
   ///
   /// ```dart
   /// final day = ExpressiveThemeData.baseline();
@@ -893,13 +860,12 @@ class ExpressiveThemeData with Diagnosticable {
     double contrastLevel = 0,
   ]) => _baked(expressiveDefaultThemeId, brightness, contrastLevel);
 
-  /// The theme in force at [context]: the nearest [ExpressiveTheme]'s, else
-  /// the default preset in the platform's brightness. The same as
-  /// `context.expressiveTheme` and [ExpressiveTheme.of].
+  /// The theme at [context], the same as `context.expressiveTheme`. Without a
+  /// theme it is the baseline one.
   static ExpressiveThemeData of(BuildContext context) =>
       ExpressiveTheme.of(context);
 
-  /// The baked theme [id] in [brightness] at [contrastLevel].
+  /// The theme [id] that comes with the package.
   static ExpressiveThemeData _baked(
     String id,
     Brightness brightness,
@@ -947,56 +913,30 @@ class ExpressiveThemeData with Diagnosticable {
     status: _resolveStatus(baked, brightness),
   );
 
-  /// The theme's name: `baseline` for [ExpressiveThemeData.baseline] and
-  /// the themes [ExpressiveThemeData.from] derives from it.
+  /// The theme's name: `baseline`, unless you give another one.
   final String id;
 
-  /// Light or dark. Dark is derived on its own, never an inversion of light.
+  /// Whether it is for light or dark mode.
   final Brightness brightness;
 
-  /// The colour roles (`color.dart`).
+  /// The colours.
   final ExpressiveColorScheme colors;
 
-  /// The type scale (`type.dart`).
+  /// The text styles.
   final ExpressiveTextTheme type;
 
-  /// The shapes an app can change, drawn as given: M3's five corner steps
-  /// by default ([defaultShapeScheme]). A chip, a menu and a snackbar take extra small or small; a card
-  /// and the square button shapes medium; a sheet and a navigation drawer
-  /// large; a dialog and a large FAB extra large. Large increased (large
-  /// plus 4), extra large increased (extra large plus 4) and extra extra
-  /// large (extra large times 12/7) follow their step, as M3 Expressive
-  /// derives them. Full stays round: buttons, FABs and chips morph between
-  /// full and their size's square step as they are pressed and toggled.
-  /// The scheme's corner style, [RawCornerScale.fullMaxRadius],
-  /// stroke and depth reach every part. Its steps keep a part's body: an
-  /// inward cut (notch, step, concave) leaves pills and circles round and
-  /// cuts at most a third of the shorter side
-  /// ([ExpressiveCornerBorder.keepsBody]). A shape or cut an app passes to a
-  /// part theme or a widget's style draws as given, past a third of the side
-  /// too, even where it splits a switch's thumb.
+  /// The corners, in steps: each component uses the one for its size.
   ///
-  /// [shapeRanges] holds the ranges Expressive's own presets keep to, for an
-  /// editor's sliders and an app's docs; nothing applies them.
-  ///
-  /// | Shape | Expressive's | Range | Why |
-  /// |---|---|---|---|
-  /// | extra small | 4 | 0–8 | past 8 it meets small |
-  /// | small | 8 | 4–12 | between its neighbours, so the scale keeps its order |
-  /// | medium | 12 | 8–16 | cards and the square button shapes read from it |
-  /// | large | 16 | 12–24 | sheets and navigation drawers |
-  /// | extra large | 28 | 20–36 | well above large: M3 Expressive's roundness contrast |
-  /// | full | round | fixed | the round end of the press morph |
-  ///
-  /// [shapes] is this scheme as the ten steps the parts read. A part's own
-  /// corners go on its style as `corners`, each corner a step of this scale.
+  /// Chips, menus and snack bars use extra small or small, cards medium, sheets
+  /// large, and dialogs extra large. Buttons use full, which is round. The
+  /// style of a component can set its own `corners`.
   ///
   /// ```dart
   /// ExpressiveThemeData.baseline().copyWith(shapeScheme: ExpressiveThemeData.defaultShapeScheme.copyWith(corners: ExpressiveThemeData.defaultShapeScheme.corners.copyWith(medium: 16)))
   /// ```
   final RawShapeScheme shapeScheme;
 
-  /// Expressive's own corner steps (M3's): 4, 8, 12, 16 and 28.
+  /// Material's own corners: 4, 8, 12, 16 and 28.
   static const RawShapeScheme defaultShapeScheme = RawShapeScheme(
     corners: RawCornerScale(
       extraSmall: 4,
@@ -1007,9 +947,8 @@ class ExpressiveThemeData with Diagnosticable {
     ),
   );
 
-  /// The ranges Expressive's own shapes keep to (the table on
-  /// [shapeScheme]), for an editor's sliders and an app's docs. Nothing
-  /// applies them: a scheme outside them is drawn as given.
+  /// The range that each step was drawn for, such as for a slider in an editor.
+  /// You can go past it.
   static const RawShapeRanges shapeRanges = RawShapeRanges(
     extraSmall: RawBand(0, 8),
     small: RawBand(4, 12),
@@ -1018,31 +957,24 @@ class ExpressiveThemeData with Diagnosticable {
     extraLarge: RawBand(20, 36),
   );
 
-  /// The shape scale every part reads (M3's `extraSmall` to
-  /// `extraExtraLarge` and `full`): [shapeScheme]'s steps and the steps
-  /// derived from them. A component theme's `shape` or `corners` sets one
-  /// part's.
+  /// The corners that the components use: the steps of [shapeScheme], and those
+  /// between them.
   late final ExpressiveShapes shapes = ExpressiveShapes.fromScheme(shapeScheme);
 
   final ExpressiveDensity? _density;
 
-  /// Density, in Flutter's steps ([ExpressiveDensity.standard],
-  /// `comfortable`, `compact`): unset, it adapts to the platform
-  /// ([ExpressiveDensity.adaptivePlatformDensity]), compact where a pointer
-  /// is the norm (macOS, Windows, Linux) and standard on touch. Touch
-  /// targets keep their accessible minimum at every density.
+  /// How much space the controls take. When it isn't set, it is compact on a
+  /// desktop and standard elsewhere. Tap targets keep their size.
   ExpressiveDensity get density =>
       _density ?? ExpressiveDensity.adaptivePlatformDensity;
 
-  /// The motion scheme and its springs (`motion.dart`). A component reads
-  /// its springs where it runs, with `ExpressiveMotion.of(context)`, which
-  /// adds a Standard-pinned subtree and Reduce Motion to this scheme.
+  /// The motion. In a widget, read it with `ExpressiveMotion.of(context)`,
+  /// which also follows Reduce Motion.
   final ExpressiveMotion motion;
 
   final ExpressiveStatusColors? _status;
 
-  /// The status tones ([ExpressiveStatusColors]): the baked theme's, or the
-  /// default preset's in this brightness for a theme built without them.
+  /// The colours for success and for warnings.
   ExpressiveStatusColors get status =>
       _status ?? (_defaultStatus[brightness] ??= _bakedStatus(brightness));
 
@@ -1055,264 +987,283 @@ class ExpressiveThemeData with Diagnosticable {
         brightness,
       )!;
 
-  /// Every common button's, under the kind's own ([filledButtonTheme],
-  /// [tonalButtonTheme], [outlinedButtonTheme], [elevatedButtonTheme],
-  /// [textButtonTheme]).
+  /// The style of all buttons, below that of each kind.
   final ExpressiveComponentThemeData buttonTheme;
 
-  /// The filled button's, over [buttonTheme].
+  /// The style of a filled button, over [buttonTheme].
   final ExpressiveComponentThemeData filledButtonTheme;
 
-  /// The tonal button's (`ExpressiveFilledButton.tonal`), over [buttonTheme].
+  /// The style of a tonal button (`ExpressiveFilledButton.tonal`), over
+  /// [buttonTheme].
   final ExpressiveComponentThemeData tonalButtonTheme;
 
-  /// The outlined button's, over [buttonTheme].
+  /// The style of an outlined button, over [buttonTheme].
   final ExpressiveComponentThemeData outlinedButtonTheme;
 
-  /// The elevated button's, over [buttonTheme].
+  /// The style of an elevated button, over [buttonTheme].
   final ExpressiveComponentThemeData elevatedButtonTheme;
 
-  /// The text button's, over [buttonTheme].
+  /// The style of a text button, over [buttonTheme].
   final ExpressiveComponentThemeData textButtonTheme;
 
-  /// The icon button's.
+  /// The style of an icon button.
   final ExpressiveComponentThemeData iconButtonTheme;
 
-  /// A segment's.
+  /// The style of a segmented button.
   final ExpressiveComponentThemeData segmentedButtonTheme;
 
-  /// A chip's.
+  /// The style of a chip.
   final ExpressiveComponentThemeData chipTheme;
 
-  /// A list row's.
+  /// The style of a list row.
   final ExpressiveComponentThemeData listTileTheme;
 
-  /// The app bar's.
+  /// The style of the app bar.
   final ExpressiveComponentThemeData appBarTheme;
 
-  /// A menu's.
+  /// The style of every menu.
   final ExpressiveComponentThemeData menuTheme;
 
-  /// The snackbar's.
+  /// The style of a snack bar.
   final ExpressiveComponentThemeData snackBarTheme;
 
-  /// The alert dialog's.
+  /// The style of a dialog.
   final ExpressiveComponentThemeData dialogTheme;
 
-  /// A text field's.
+  /// The style of a text field.
   final ExpressiveComponentThemeData textFieldTheme;
 
-  /// Theme overrides for the card component.
+  /// The style of a card.
   final ExpressiveComponentThemeData cardTheme;
 
-  /// Theme overrides for the fab component.
+  /// The style of a floating action button.
   final ExpressiveComponentThemeData floatingActionButtonTheme;
 
-  /// Theme overrides for the splitButton component.
+  /// The style of a split button.
   final ExpressiveComponentThemeData splitButtonTheme;
 
-  /// Theme overrides for the checkbox component.
+  /// The style of a checkbox.
   final ExpressiveComponentThemeData checkboxTheme;
 
-  /// Theme overrides for the radio component.
+  /// The style of a radio button.
   final ExpressiveComponentThemeData radioTheme;
 
-  /// Theme overrides for the radio inside an [ExpressiveRadioRow], over
-  /// [radioTheme]: for a chosen row filled in the radio's own colour
-  /// ([listTileTheme]), where the radio needs another. Empty, the radio in a
-  /// row looks as it does alone.
+  /// The style of the radio button in an [ExpressiveRadioRow], over
+  /// [radioTheme].
   final ExpressiveComponentThemeData radioRowTheme;
 
-  /// Theme overrides for the switchControl component.
+  /// The style of a switch.
   final ExpressiveComponentThemeData switchTheme;
 
-  /// Theme overrides for the slider component.
+  /// The style of a slider.
   final ExpressiveComponentThemeData sliderTheme;
 
-  /// Theme overrides for the quantityStepper component.
+  /// The style of a number field.
   final ExpressiveComponentThemeData numberFieldTheme;
 
-  /// Theme overrides for the codeField component.
+  /// The style of a field for a one-time code.
   final ExpressiveComponentThemeData inputOtpTheme;
 
-  /// Theme overrides for the select component.
+  /// The style of a select.
   final ExpressiveComponentThemeData selectTheme;
 
-  /// Theme overrides for the search component.
+  /// The style of a search field.
   final ExpressiveComponentThemeData searchTheme;
 
-  /// Theme overrides for the tooltip component.
+  /// The style of a tooltip.
   final ExpressiveComponentThemeData tooltipTheme;
 
-  /// Theme overrides for the popover component.
+  /// The style of a popover.
   final ExpressiveComponentThemeData popoverTheme;
 
-  /// Theme overrides for the bottomSheet component.
+  /// The style of a bottom sheet.
   final ExpressiveComponentThemeData bottomSheetTheme;
 
-  /// Theme overrides for the datePicker component.
+  /// The style of a date picker.
   final ExpressiveComponentThemeData datePickerTheme;
 
-  /// Theme overrides for the timePicker component.
+  /// The style of a time picker.
   final ExpressiveComponentThemeData timePickerTheme;
 
-  /// Theme overrides for the badge component.
+  /// The style of a badge.
   final ExpressiveComponentThemeData badgeTheme;
 
-  /// Theme overrides for the avatar component.
+  /// The style of an avatar.
   final ExpressiveComponentThemeData avatarTheme;
 
-  /// Theme overrides for the option component.
+  /// The style of an option of a choice.
   final ExpressiveComponentThemeData optionTheme;
 
-  /// Theme overrides for the messageBubble component.
+  /// The style of a message in a chat.
   final ExpressiveComponentThemeData messageBubbleTheme;
 
-  /// Theme overrides for the banner component.
+  /// The style of a banner.
   final ExpressiveComponentThemeData bannerTheme;
 
-  /// Theme overrides for the toolbar component.
+  /// The style of a toolbar.
   final ExpressiveComponentThemeData toolbarTheme;
 
-  /// Theme overrides for the tab component.
+  /// The style of a tab.
   final ExpressiveComponentThemeData tabTheme;
 
-  /// Theme overrides for the tabBar component.
+  /// The style of a bar of tabs.
   final ExpressiveComponentThemeData tabBarTheme;
 
-  /// Theme overrides for the navigationItem component.
+  /// The style of a destination of the navigation.
   final ExpressiveComponentThemeData navigationItemTheme;
 
-  /// Theme overrides for the navigationRail component.
+  /// The style of a navigation rail.
   final ExpressiveComponentThemeData navigationRailTheme;
 
-  /// Theme overrides for the navigationBar component.
+  /// The style of a navigation bar.
   final ExpressiveComponentThemeData navigationBarTheme;
 
-  /// Theme overrides for the rating component.
+  /// The style of a rating.
   final ExpressiveComponentThemeData ratingTheme;
 
-  /// Theme overrides for the table component.
+  /// The style of a table.
   final ExpressiveComponentThemeData tableTheme;
 
-  /// Theme overrides for chart frames and content.
+  /// The style of a chart.
   final ExpressiveComponentThemeData chartTheme;
 
-  /// Theme overrides for the pageDots family.
+  /// The style of the dots of pages.
   final ExpressiveComponentThemeData pageDotsTheme;
 
-  /// Theme overrides for the carousel family.
+  /// The style of a carousel.
   final ExpressiveComponentThemeData carouselTheme;
 
-  /// Theme overrides for the stepProgress family.
+  /// The style of the progress through steps.
   final ExpressiveComponentThemeData stepProgressTheme;
 
-  /// Theme overrides for the meter family.
+  /// The style of a meter.
   final ExpressiveComponentThemeData meterTheme;
 
-  /// Theme overrides for the progressIndicator family.
+  /// The style of a progress indicator.
   final ExpressiveComponentThemeData progressIndicatorTheme;
 
-  /// Theme overrides for the image family.
+  /// The style of a picture.
   final ExpressiveComponentThemeData imageTheme;
 
-  /// Theme overrides for the skeleton family.
+  /// The style of a skeleton.
   final ExpressiveComponentThemeData skeletonTheme;
 
-  /// Theme overrides for the screenState family.
+  /// The style of a page or a panel without content.
   final ExpressiveComponentThemeData statusViewTheme;
 
-  /// Theme overrides for the loadingIndicator family.
+  /// The style of a loading indicator.
   final ExpressiveComponentThemeData loadingIndicatorTheme;
 
-  /// The section header's: its text (textStyle, foregroundColor), padding and background.
+  /// The style of a section header: its text, padding and background.
   final ExpressiveComponentThemeData sectionHeaderTheme;
 
-  /// The divider's: its line (foregroundColor, side's width) and padding (its insets).
+  /// The style of a divider.
+  ///
+  /// `foregroundColor` is its colour, and `side` its width.
   final ExpressiveComponentThemeData dividerTheme;
 
-  /// The list section's: its segments' background (backgroundColor) and footer text (textStyle, foregroundColor).
+  /// The style of a list section: the background of its groups, and the text
+  /// below.
   final ExpressiveComponentThemeData listSectionTheme;
 
-  /// The stat's: its number (textStyle, foregroundColor), padding and background.
+  /// The style of a stat: its number, padding and background.
   final ExpressiveComponentThemeData statTheme;
 
-  /// The swap's: its motion.
+  /// The style of a swap; only its `motion` is used.
   final ExpressiveComponentThemeData swapTheme;
 
-  /// The animated rows': their motion.
+  /// The style of animated rows; only its `motion` is used.
   final ExpressiveComponentThemeData animatedRowsTheme;
 
-  /// The arriving text's: its motion.
+  /// The style of arriving text; only its `motion` is used.
   final ExpressiveComponentThemeData arrivingTextTheme;
 
-  /// The followed list's: its button's motion.
+  /// The style of a list that follows its end; only its `motion` is used.
   final ExpressiveComponentThemeData followEndTheme;
 
-  /// The work mark's: its colour (foregroundColor) and motion.
+  /// The style of a work mark: its `foregroundColor` and `motion`.
   final ExpressiveComponentThemeData workMarkTheme;
 
-  /// The code block's: its panel (backgroundColor, side) and its code (textStyle).
+  /// The style of a code block.
   final ExpressiveComponentThemeData codeBlockTheme;
 
-  /// The sound bars': what was heard (backgroundColor) and the rest (outline).
+  /// The style of sound bars.
+  ///
+  /// `backgroundColor` is for what was played, and `outline` for the rest.
   final ExpressiveComponentThemeData soundBarsTheme;
 
-  /// The slide and hold confirmations': what fills (backgroundColor), the words (foregroundColor, textStyle) and the shape.
+  /// The style of a slide or a hold to confirm.
   final ExpressiveComponentThemeData confirmTheme;
 
-  /// The mentions' list's, over the menu's: fill (backgroundColor), words (foregroundColor, textStyle) and shape.
+  /// The style of the list for mentions, over [menuTheme].
   final ExpressiveComponentThemeData mentionsTheme;
 
-  /// The board's cards': fill (backgroundColor), words (foregroundColor, textStyle), outline, shape, padding and elevation.
+  /// The style of a card on a board.
   final ExpressiveComponentThemeData boardTheme;
 
-  /// The image viewer's app bar's: fill (backgroundColor) and words (foregroundColor, textStyle).
+  /// The style of the app bar in the image viewer.
   final ExpressiveComponentThemeData imageViewerTheme;
 
-  /// The timeline's: titles (textStyle, foregroundColor), line and resting marks (outline), the current mark (backgroundColor).
+  /// The style of a timeline.
+  ///
+  /// `outline` is for the line, and `backgroundColor` for the mark of the
+  /// current event.
   final ExpressiveComponentThemeData timelineTheme;
 
-  /// The description list's: values (textStyle, foregroundColor) and each row's padding.
+  /// The style of a description list: its values, and the padding of a row.
   final ExpressiveComponentThemeData descriptionListTheme;
 
-  /// The button group's: a style its buttons take, under each button's own.
+  /// The style of the buttons in a button group, below each button's own.
   final ExpressiveComponentThemeData buttonGroupTheme;
 
-  /// The toggle group's segments: background, foreground, side, outline and text style, state by state.
+  /// The style of a toggle group.
   final ExpressiveComponentThemeData toggleGroupTheme;
 
-  /// The breadcrumb's: its ancestors take it as their buttons' style; the current step its text in the selected state; the chevrons its outline.
+  /// The style of a breadcrumb.
+  ///
+  /// The current page is `WidgetState.selected`, and `outline` is for the
+  /// arrows between the pages.
   final ExpressiveComponentThemeData breadcrumbTheme;
 
-  /// The pagination's: its page and arrow buttons take it as their style, the current page in the selected state; the page count its text.
+  /// The style of the buttons in a pagination. The current page is
+  /// `WidgetState.selected`.
   final ExpressiveComponentThemeData paginationTheme;
 
-  /// The scroll area's: the thumb (foregroundColor and shape, state by state: hovered, pressed), the track (backgroundColor) and its edge (side).
+  /// The style of a scroll area.
+  ///
+  /// `foregroundColor` is for the bar that is dragged, and `backgroundColor`
+  /// for the track.
   final ExpressiveComponentThemeData scrollAreaTheme;
 
-  /// The side sheet's: its colours (backgroundColor, foregroundColor), outline, title text (textStyle) and body padding.
+  /// The style of a side sheet.
   final ExpressiveComponentThemeData sheetTheme;
 
-  /// The data table's: header text (textStyle, foregroundColor; a sorted column in the selected state) and rows (backgroundColor, foregroundColor, shape, state by state; a chosen row selected).
+  /// The style of a data table: its rows, and the text of its headings. A
+  /// selected row and a sorted column are `WidgetState.selected`.
   final ExpressiveComponentThemeData dataTableTheme;
 
-  /// The file upload's area: background, foreground, side, outline and padding, state by state (dragged while a file is over it, error).
+  /// The style of a file upload, which is `WidgetState.dragged` while a file is
+  /// over it.
   final ExpressiveComponentThemeData fileUploadTheme;
 
-  /// The color picker's: the area's outline (shape) and the swatch's edge (side).
+  /// The style of a colour picker: the `shape` of its area, and the `side` of
+  /// its swatch.
   final ExpressiveComponentThemeData colorPickerTheme;
 
-  /// The menu bar's: the bar's background (backgroundColor at rest), outline and padding; its titles' text (textStyle, foregroundColor) and an open title's background (backgroundColor in the selected state).
+  /// The style of a menu bar and of its titles. The title of an open menu is
+  /// `WidgetState.selected`.
   final ExpressiveComponentThemeData menuBarTheme;
 
-  /// The multi-select's field: its side, background, foreground and outline, state by state (focused, hovered, error, disabled).
+  /// The style of the field of a multi-select.
   final ExpressiveComponentThemeData multiSelectTheme;
 
-  /// The calendar's days: background, foreground, outline and text style, state by state (a chosen day selected, an unavailable one disabled), today's ring (side) and the range band (outline).
+  /// The style of a day in a calendar.
+  ///
+  /// A chosen day is `WidgetState.selected`. `side` is for today's ring, and
+  /// `outline` for the band of a range.
   final ExpressiveComponentThemeData calendarTheme;
 
-  /// Every component theme, in the constructor's order.
+  /// The styles of all components, in the order of the constructor.
   List<ExpressiveComponentThemeData> get _componentThemes =>
       <ExpressiveComponentThemeData>[
         buttonTheme,
@@ -1489,60 +1440,49 @@ class ExpressiveThemeData with Diagnosticable {
         ('calendarTheme', calendarTheme),
       ];
 
-  /// The state-layer opacities every part shows over its container when
-  /// hovered, focused, pressed or dragged (`states.dart`): Compose's
-  /// `ExpressiveStateTokens` by default.
+  /// How strongly a component changes its colour while it is hovered, focused,
+  /// pressed or dragged.
   ///
   /// ```dart
   /// ExpressiveThemeData.baseline().copyWith(stateLayers: ExpressiveStateLayers.tokens.copyWith(hoverOpacity: .04))
   /// ```
   final ExpressiveStateLayers stateLayers;
 
-  /// The glyphs a part draws by role (ui_core's `RawGlyph`): a dialog's and
-  /// a chip's close, a menu's and a list's check, the chevrons, a field's
-  /// reveal and conceal, a table's sort marks, a snackbar's and a banner's
-  /// status. Material Symbols Rounded by default
-  /// ([ExpressiveGlyphs.symbols]); `merge` an app's own roles over them.
-  /// A glyph an app gives a part is drawn as given.
+  /// The icons of the components, such as the one to close.
+  ///
+  /// Put your own in with `merge`. An icon that you give a component is drawn
+  /// as it is.
   ///
   /// ```dart
   /// ExpressiveThemeData.baseline().copyWith(glyphs: ExpressiveGlyphs.symbols.merge(const RawGlyphs.icons({RawGlyph.close: ExpressiveSymbols.cancel})))
   /// ```
   final RawGlyphs glyphs;
 
-  /// An app's own tokens on the theme, each a [RawThemeExtension] (here
-  /// `brandTokens`), found by type ([extension]), merged and lerped as
-  /// Flutter's `ThemeData.extensions` are.
+  /// Your own values in the theme, found by their type with [extension].
   ///
   /// ```dart
   /// ExpressiveThemeData.baseline().copyWith(extensions: RawThemeExtensions([brandTokens]))
   /// ```
   final RawThemeExtensions extensions;
 
-  /// The extension of type [T] on [extensions], or null: an app reads its own
-  /// with `context.expressiveTheme.extension<BrandTokens>()`.
+  /// Your own value of type [T], or null.
   T? extension<T>() => extensions.get<T>();
 
-  /// The colours a chart draws its band and series in where the chart
-  /// gives none ([ExpressiveChartColors]).
+  /// The colours of charts.
   final ExpressiveChartColors chartColors;
 
-  /// Tonal and shadow elevation in this theme's colours (`elevation.dart`).
+  /// The shadows.
   ExpressiveElevation get elevation =>
       ExpressiveElevation(colors, depth: shapeScheme.depth ?? 1);
 
-  /// A line [width] of the look's design (Material's 1 dp outlines, its
-  /// 2 dp focused field outline) in this theme's `shapeScheme.stroke`: as
-  /// designed when the scheme opens none, else scaled by it, so a stroke of
-  /// 2 draws every outline twice as heavy. A hairline stays a hairline.
+  /// The width of a line that is [width] wide in Material, with the `stroke` of
+  /// the [shapeScheme].
   double lineWidth(double width) {
     final stroke = shapeScheme.stroke;
     return stroke == null ? width : width * stroke;
   }
 
-  /// This theme with the parts given replaced: an app's own override of
-  /// one foundation, or a subtree's (mount it on an [ExpressiveTheme]). A
-  /// named component theme (`chipTheme:`) replaces that one.
+  /// A copy with some of the values replaced.
   ExpressiveThemeData copyWith({
     ExpressiveColorScheme? colors,
     ExpressiveTextTheme? type,
@@ -1773,14 +1713,7 @@ class ExpressiveThemeData with Diagnosticable {
     Object.hashAll(_componentThemes),
   );
 
-  /// [a] and [b] interpolated at [t] (0 is [a], 1 is [b]), as
-  /// `ThemeData.lerp` is: every colour role through
-  /// [ExpressiveColorScheme.lerp], the status tones colour by colour, the
-  /// component themes property by property
-  /// ([ExpressiveComponentThemeData.lerp]), and the parts that do not interpolate
-  /// (the id, the brightness and the motion scheme)
-  /// taken from [a] below one half and from [b] from it. The type scale
-  /// and the shape scheme ([RawShapeScheme.lerp]) interpolate. [t] may overshoot, as a spring does.
+  /// The theme between [a] and [b], where 0 is [a] and 1 is [b].
   static ExpressiveThemeData lerp(
     ExpressiveThemeData a,
     ExpressiveThemeData b,
@@ -2254,26 +2187,10 @@ class ExpressiveThemeData with Diagnosticable {
   }
 }
 
-/// Mounts an [ExpressiveThemeData] for everything below it, as Material's
-/// `Theme` does: the one root widget an app needs, in its `builder:`, under
-/// `MaterialApp`, `CupertinoApp` or `WidgetsApp` alike (the last two with
-/// Material's localizations: a field is Flutter's Material `TextField`
-/// underneath). A nested one
-/// restyles a subtree. It follows the app into overlays and routes that
-/// capture themes (its mount is an [InheritedTheme]).
+/// Gives a theme to [child], with its text, icons and selection colours.
 ///
-/// A scope also sets the text and icon colour below it: the ambient [DefaultTextStyle] and
-/// [IconTheme] colour become its scheme's `onSurface`, as a surface's
-/// `contentColor` does. Uncoloured text and glyphs under a retinted page
-/// (an artwork scheme, a re-scoped footer) therefore take the page's own
-/// colour rather than the colour of the theme around it. A surface or component
-/// inside the scope that sets its own content colour still wins.
-///
-/// It also sets the text-selection colours below it, as Compose's
-/// `MaterialTheme` provides `LocalTextSelectionColors`: handles and caret in
-/// `primary`, the selection's background `primary` at
-/// `ExpressiveHostBehavior.textSelectionBackgroundOpacity`. A field's selection is
-/// Expressive's whatever Material theme the app wears.
+/// [ExpressiveApp] has one already. Put one around some widgets to give them
+/// another theme, or in the `builder:` of another app widget.
 ///
 /// ```dart
 /// ExpressiveTheme(
@@ -2282,22 +2199,21 @@ class ExpressiveThemeData with Diagnosticable {
 /// )
 /// ```
 class ExpressiveTheme extends StatelessWidget {
-  /// Mounts [data] for [child].
+  /// Gives [data] to [child].
   const ExpressiveTheme({required this.data, required this.child, super.key});
 
-  /// The theme mounted here.
+  /// The theme.
   final ExpressiveThemeData data;
 
-  /// What the theme is mounted for.
+  /// The widgets that use the theme.
   final Widget child;
 
-  /// The nearest mounted theme, or null outside any.
+  /// The theme above [context], or null.
   static ExpressiveThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ExpressiveThemeMount>()?.data;
 
-  /// The nearest mounted theme, else the default preset in the platform's
-  /// brightness, at high contrast where the platform asks for it: a
-  /// component outside any [ExpressiveTheme] still draws.
+  /// The theme above [context]. Without one, it is Material's baseline theme,
+  /// in light or dark mode as on the device.
   static ExpressiveThemeData of(BuildContext context) =>
       maybeOf(context) ??
       ExpressiveThemeData.baseline(
@@ -2365,11 +2281,7 @@ class ExpressiveTheme extends StatelessWidget {
   }
 }
 
-/// [ExpressiveTheme], springing to each new [data] on the theme's default
-/// effects spring (Compose animates a colour change on its effects
-/// springs; Material's `AnimatedTheme` on a fixed duration): every colour
-/// role cross-fades, and the rest changes at the halfway point
-/// ([ExpressiveThemeData.lerp]). The first build shows [data] at once.
+/// An [ExpressiveTheme] that changes to a new [data] with an animation.
 ///
 /// ```dart
 /// AnimatedExpressiveTheme(
@@ -2378,17 +2290,17 @@ class ExpressiveTheme extends StatelessWidget {
 /// )
 /// ```
 class AnimatedExpressiveTheme extends StatelessWidget {
-  /// Springs to [data] for [child].
+  /// Gives [data] to [child].
   const AnimatedExpressiveTheme({
     required this.data,
     required this.child,
     super.key,
   });
 
-  /// The theme to spring to.
+  /// The theme.
   final ExpressiveThemeData data;
 
-  /// What the theme is mounted for.
+  /// The widgets that use the theme.
   final Widget child;
 
   @override
@@ -2409,17 +2321,14 @@ class AnimatedExpressiveTheme extends StatelessWidget {
   }
 }
 
-/// The text and icon colour an [ExpressiveTheme] sets, annotated over the scope's
-/// bounds: what a preview's drawn system bars wear over a scope whose page
-/// asks for no overlay style, as the real bars adapt to what is
-/// under them — a page in a show's scheme gets the scheme's colour, not the
-/// app theme's.
+/// The colour for the text and icons of the system bars, when they are drawn in
+/// a preview.
 @immutable
 class ExpressiveSystemBarColor {
-  /// A text and icon colour of [color].
+  /// A colour for the system bars.
   const ExpressiveSystemBarColor(this.color);
 
-  /// The scope's `onSurface`.
+  /// The colour.
   final Color color;
 
   @override
@@ -2430,10 +2339,8 @@ class ExpressiveSystemBarColor {
   int get hashCode => color.hashCode;
 }
 
-/// [ExpressiveTheme]'s inherited half: what `maybeOf` finds, and what
-/// a route or overlay that captures themes carries over. [wrap] mounts the
-/// theme and its typefaces, and no render object of its own: the scope's text colour, selection colours and tap targets are themes
-/// captured on their own.
+/// The inherited widget of an [ExpressiveTheme]. What opens over the page gets
+/// it too.
 class _ExpressiveThemeMount extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
   const _ExpressiveThemeMount({required this.data, required super.child});
@@ -2451,9 +2358,8 @@ class _ExpressiveThemeMount extends InheritedTheme
       data != oldWidget.data;
 }
 
-/// `context.expressiveTheme`: the theme every Expressive component reads.
+/// Reads the theme as `context.expressiveTheme`.
 extension ExpressiveThemeContext on BuildContext {
-  /// The theme in force here: the nearest [ExpressiveTheme]'s, else the
-  /// default preset in the platform's brightness ([ExpressiveTheme.of]).
+  /// The nearest theme, as [ExpressiveTheme.of].
   ExpressiveThemeData get expressiveTheme => ExpressiveTheme.of(this);
 }

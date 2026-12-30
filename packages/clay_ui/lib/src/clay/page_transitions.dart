@@ -1,6 +1,4 @@
-/// Clay's page change: the page under settles back and sinks into the
-/// background, then the new page inflates into place; and its switch between
-/// places.
+/// Claymorphism's page transitions.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,20 +8,15 @@ import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
 import 'theme.dart';
 
-/// Clay's push and pop, for a `PageTransitionsTheme` (an app's own, through
-/// `clayPageTransitions`).
-///
-/// The page under settles back to 97% and sinks into the background (its text
-/// gone before the new page's come, so the two never read over each other);
-/// the pushed page then fades in, inflating from 95% of its size to its own
-/// on a calm spring with no overshoot. A pop runs it backwards. Under Reduce
-/// Motion only the fades stay.
+/// Claymorphism's page transition, for a `PageTransitionsTheme`: the old page
+/// moves back, and the new one fades in and grows a little. With Reduce Motion
+/// it only fades. For all platforms, use [clayPageTransitions].
 ///
 /// ```dart
 /// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: ClayPageTransitionsBuilder()}))
 /// ```
 class ClayPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// Clay's page change.
+  /// Claymorphism's page transition.
   const ClayPageTransitionsBuilder();
 
   @override
@@ -46,9 +39,10 @@ class ClayPageTransitionsBuilder extends PageTransitionsBuilder {
   );
 }
 
-/// The motion [ClayPageTransitionsBuilder] plays, for a route of one's own.
+/// The motion of [ClayPageTransitionsBuilder], for a route of your own.
 class ClayPageTransition extends StatefulWidget {
-  /// [child] arriving on [animation], settling back on [secondaryAnimation].
+  /// [child] opening with [animation], and moving back with
+  /// [secondaryAnimation].
   const ClayPageTransition({
     super.key,
     required this.animation,
@@ -56,10 +50,10 @@ class ClayPageTransition extends StatefulWidget {
     required this.child,
   });
 
-  /// The page's own arrival (0 away, 1 in place).
+  /// How far the page is open, from 0 to 1.
   final Animation<double> animation;
 
-  /// A page pushed over this one (0 none, 1 covering it).
+  /// How far another page is open over this one, from 0 to 1.
   final Animation<double> secondaryAnimation;
 
   /// The page.
@@ -176,11 +170,8 @@ class _ClayPageTransitionState extends State<ClayPageTransition> {
   }
 }
 
-/// A switch between places (a bottom bar's, a rail's or a sidebar's): the
-/// place left fades as the new one inflates from 98% of its size, on Clay's
-/// calm spring. Under Reduce Motion only the fade stays.
-///
-/// [place] names the place shown; a new value plays the switch.
+/// The transition between destinations of a bar, a rail or a sidebar: the new
+/// page fades in as the old one fades out. A new [place] starts it.
 ///
 /// ```dart
 /// ClayPlaceSwitch(place: 1, child: const Text('Habits'))
@@ -189,10 +180,10 @@ class ClayPlaceSwitch extends StatelessWidget {
   /// [child], the page of [place].
   const ClayPlaceSwitch({super.key, required this.place, required this.child});
 
-  /// Which place [child] is; when it changes, the switch plays.
+  /// What identifies the destination that [child] belongs to.
   final Object place;
 
-  /// The place's page.
+  /// The destination's page.
   final Widget child;
 
   @override
@@ -229,9 +220,7 @@ class ClayPlaceSwitch extends StatelessWidget {
   }
 }
 
-/// A curve shaped like Clay's calm spring (critically damped, stiffness 300
-/// at unit travel), normalised to end at 1: it arrives and stops, with no
-/// overshoot.
+/// The curve of a spring that doesn't bounce.
 class _SpringCurve extends Curve {
   const _SpringCurve();
 

@@ -7,10 +7,24 @@ import 'package:flutter/widgets.dart';
 /// edge all the same. Not exported.
 class ComicInField extends InheritedWidget {
   /// Round [child], in a field with room for a button of [most].
-  const ComicInField({super.key, required this.most, required super.child});
+  const ComicInField({
+    super.key,
+    required this.most,
+    this.atEnd = false,
+    required super.child,
+  });
 
   /// A button's greatest height.
   final double most;
+
+  /// Whether a button is at the end of the area that can be pressed, not in its
+  /// middle. The field then gives all the space after it.
+  final bool atEnd;
+
+  /// Whether the field around [context] asks for that; false without a field.
+  static bool isAtEnd(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ComicInField>()?.atEnd ??
+      false;
 
   /// [height], a button's own, or what the field round [context] has room for.
   static double heightOf(BuildContext context, double height) => math.min(
@@ -23,5 +37,6 @@ class ComicInField extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<ComicInField>() != null;
 
   @override
-  bool updateShouldNotify(ComicInField old) => most != old.most;
+  bool updateShouldNotify(ComicInField old) =>
+      most != old.most || atEnd != old.atEnd;
 }

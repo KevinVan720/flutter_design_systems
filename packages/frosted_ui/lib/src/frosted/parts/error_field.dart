@@ -6,10 +6,9 @@ import '../theme.dart';
 import 'message_under.dart';
 import 'well.dart';
 
-/// A part with no well of its own (a month of days, a time's wheels, a
-/// number's stepper) as a field: [errorText] under it in the over text
-/// colour and read with it, as a field's. [builder] draws the part, told
-/// whether it is wrong: by [errorText] or by a form field round it.
+/// A control without a background, as a calendar, that acts as a field, with
+/// [errorText] below it. [builder] is told whether it has an error, from
+/// [errorText] or from a form field round it.
 Widget frostedErrorField({
   required String? errorText,
   required bool enabled,
@@ -38,10 +37,8 @@ Widget frostedErrorField({
   ),
 );
 
-/// [child] on the danger's tint while [shown], as a wrong field's glass
-/// takes it; a month of days has no glass of its own to take it. The tint
-/// stands a little past the child; the tree is the same in error and out,
-/// so the focus inside stays.
+/// Puts a pale red behind [child] while [shown], for a control without glass of
+/// its own.
 Widget frostedTintBehind(
   BuildContext context, {
   required bool shown,

@@ -1,6 +1,5 @@
-/// Clay's wayfinding: breadcrumbs, pages in a groove, the steps of a flow
-/// as balls on a groove, page dots, the desktop menu bar and the command
-/// palette.
+/// Claymorphism's breadcrumb, pagination, step progress, page dots, menu bar
+/// and command palette.
 library;
 
 import 'dart:math' as math;
@@ -26,37 +25,34 @@ import 'theme.dart';
 import 'shared/slot.dart';
 import 'shared/mound.dart';
 
-/// One place in a [ClayBreadcrumb].
+/// A page in a [ClayBreadcrumb].
 @immutable
 class ClayCrumb {
-  /// A place named [label], reached by [onPressed]; the last crumb, where
-  /// the reader is, takes none.
+  /// A page with [label]; the last one, where the user is, has no [onPressed].
   const ClayCrumb({required this.label, this.onPressed});
 
-  /// Its name.
+  /// Its label.
   final Widget label;
 
-  /// Goes there; null for the place the reader is.
+  /// Called when it is pressed; null for the page the user is on.
   final VoidCallback? onPressed;
 }
 
-/// Where a page sits: each place above it a link, a small chevron between,
-/// the page itself last in plain text colour.
+/// The path to this page, with a link for each page above it. The last one is
+/// this page.
 ///
 /// ```dart
 /// ClayBreadcrumb(crumbs: [ClayCrumb(label: const Text('Habits'), onPressed: () {}), const ClayCrumb(label: Text('Drink water'))])
 /// ```
 class ClayBreadcrumb extends StatelessWidget {
-  /// A trail of [crumbs], the current place last.
+  /// A breadcrumb with [crumbs].
   const ClayBreadcrumb({super.key, required this.crumbs, this.style});
 
-  /// The places, outermost first.
+  /// The pages, from the first to this one.
   final List<ClayCrumb> crumbs;
 
-  /// This trail's own style, over [ClayThemeData.breadcrumbStyle]:
-  /// `foreground` the current place.
-  ///
-  /// Reads only `foreground` and `textStyle`.
+  /// The style; it overrides [ClayThemeData.breadcrumbStyle]. Uses only
+  /// `foregroundColor`, for this page, and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -133,8 +129,8 @@ class ClayBreadcrumb extends StatelessWidget {
   }
 }
 
-/// The page keys a [ClayPagination] shows for [page] of [count]: the first,
-/// the last, the page and its neighbours, null for a gap.
+/// The pages that a [ClayPagination] shows: the first and the last one, [page]
+/// and those beside it. Null is for a gap.
 // The pages a bar shows: the first, the last, the current one with
 // [siblings] either side, and a gap (null) for each run left out; always
 // 2 × [siblings] + 5 places, or every page when there are no more.
@@ -153,15 +149,14 @@ List<int?> _pagesShown(int page, int count, {int siblings = 1}) {
   return [1, null, for (var i = from; i <= to; i++) i, null, count];
 }
 
-/// Pages in a groove: the page the reader is on rises out of it, the
-/// others lie in it as figures; arrows either side turn a page. [page] counts
-/// from 1, as the figures do.
+/// Buttons for the previous and the next page, for the first and the last one,
+/// and for those round the current one.
 ///
 /// ```dart
 /// ClayPagination(page: 3, pageCount: 12, onPageChanged: (page) {})
 /// ```
 class ClayPagination extends StatelessWidget {
-  /// Pages 1 to [pageCount], [page] current.
+  /// A pagination at [page] of [pageCount].
   const ClayPagination({
     super.key,
     required this.page,
@@ -171,17 +166,17 @@ class ClayPagination extends StatelessWidget {
   }) : assert(pageCount >= 1),
        assert(page >= 1 && page <= pageCount);
 
-  /// The current page, from 1.
+  /// The current page; the first one is 1.
   final int page;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// A page chosen; null turns the keys off.
+  /// Called with the page to show; null disables it.
   final ValueChanged<int>? onPageChanged;
 
-  /// This bar's own style, over [ClayThemeData.paginationStyle]: `fill`
-  /// the current page.
+  /// The style; it overrides [ClayThemeData.paginationStyle]. `backgroundColor`
+  /// is for the current page.
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;
@@ -414,15 +409,14 @@ class _PageKey extends StatelessWidget {
   }
 }
 
-/// The steps of a flow as balls along a groove: those done raised in coral
-/// with a check, the current one raised in clay with its number, those to
-/// come pressed in; each step's name under its ball.
+/// The steps of a task, such as an order, as numbered dots along a line, with
+/// the name of each below it.
 ///
 /// ```dart
 /// ClayStepProgress(steps: const ['Habit', 'Schedule', 'Reminder'], currentStep: 1)
 /// ```
 class ClayStepProgress extends StatelessWidget {
-  /// [steps], the one at [currentStep] under way.
+  /// The [steps], with the one at [currentStep] as the current one.
   const ClayStepProgress({
     super.key,
     required this.steps,
@@ -430,16 +424,17 @@ class ClayStepProgress extends StatelessWidget {
     this.style,
   });
 
-  /// Each step's name.
+  /// The names of the steps, in order.
   final List<String> steps;
 
-  /// The step under way, from 0; [steps]' length once all are done.
+  /// The index of the current step, from 0; the length of [steps] when all are
+  /// done.
   final int currentStep;
 
-  /// This bar's own style, over [ClayThemeData.stepProgressStyle]: `fill`
-  /// the steps done.
+  /// The style; it overrides [ClayThemeData.stepProgressStyle].
+  /// `backgroundColor` is for the steps that are done.
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ClayStyle? style;
 
   @override
@@ -659,8 +654,8 @@ class _Run extends StatelessWidget {
   }
 }
 
-/// Which page of a few is showing: small cups pressed into the clay, the
-/// current one a raised coral pill. With [onPageChanged] a dot takes a tap.
+/// A dot for each page, the current one in the accent colour. With
+/// [onPageChanged] a press on a dot goes to its page.
 ///
 /// ```dart
 /// ClayPageDots(pageCount: 4, page: 1, onPageChanged: (page) {})
@@ -673,7 +668,7 @@ class ClayPageDots extends StatelessWidget {
       ? Color.lerp(c.well, c.text, 0.55)!
       : c.track;
 
-  /// [pageCount] dots, [page] current.
+  /// Dots for [pageCount] pages, at [page].
   const ClayPageDots({
     super.key,
     required this.pageCount,
@@ -685,16 +680,16 @@ class ClayPageDots extends StatelessWidget {
   /// How many pages.
   final int pageCount;
 
-  /// The current page, from 0.
+  /// The index of the current page, from 0.
   final int page;
 
-  /// A page chosen; null: the dots only show.
+  /// Called with the index of the pressed page; null only shows the dots.
   final ValueChanged<int>? onPageChanged;
 
-  /// These dots' own style, over [ClayThemeData.pageDotsStyle]: `fill` the
-  /// current one.
+  /// The style; it overrides [ClayThemeData.pageDotsStyle]. `backgroundColor`
+  /// is for the current page.
   ///
-  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// Doesn't use `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `textStyle` and `iconSize`.
   final ClayStyle? style;
 
@@ -808,35 +803,33 @@ class ClayPageDots extends StatelessWidget {
 /// One menu of a [ClayMenuBar].
 @immutable
 class ClayMenuBarMenu {
-  /// A menu named [label] holding [items].
+  /// A menu with [label] and [items].
   const ClayMenuBarMenu({required this.label, required this.items});
 
-  /// Its name on the bar.
+  /// The label.
   final String label;
 
-  /// What it holds.
+  /// The items, in order.
   final List<ClayMenuItem> items;
 
   @override
   String toString() => 'ClayMenuBarMenu($label)';
 }
 
-/// The desktop's menu bar: a slab of clay along the top, each menu's name a
-/// key that dents when open; its menu floats under it on clay. The arrows
-/// walk the bar and its menus.
+/// A menu bar for a desktop app. The left and right arrow keys move between the
+/// menus, up and down inside of one.
 ///
 /// ```dart
 /// ClayMenuBar(menus: [ClayMenuBarMenu(label: 'Habit', items: [ClayMenuItem(label: const Text('New habit'), onPressed: () {})])])
 /// ```
 class ClayMenuBar extends StatelessWidget {
-  /// A bar of [menus].
+  /// A menu bar with [menus].
   const ClayMenuBar({super.key, required this.menus, this.style});
 
   /// The menus, in order.
   final List<ClayMenuBarMenu> menus;
 
-  /// This bar's own style, over [ClayThemeData.menuBarStyle]: `fill` the
-  /// slab.
+  /// The style; it overrides [ClayThemeData.menuBarStyle].
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;
@@ -980,10 +973,10 @@ class ClayMenuBar extends StatelessWidget {
   }
 }
 
-/// One command of a [ClayCommandPalette].
+/// A command of a [ClayCommandPalette].
 @immutable
 class ClayCommand {
-  /// A command named [label] that does [onPressed].
+  /// A command with [label] that calls [onPressed]; null disables it.
   const ClayCommand({
     required this.label,
     required this.onPressed,
@@ -993,34 +986,35 @@ class ClayCommand {
     this.keywords = const [],
   });
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// What it does; null shows it off.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
   /// The heading it is listed under.
   final String? group;
 
-  /// Its glyph: an [Icon] or any widget.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Its keys, as the reader's keyboard writes them (⌘N).
+  /// The keyboard shortcut to show at the end, such as "⌘N". The palette
+  /// doesn't listen for it.
   final String? shortcut;
 
-  /// Other words it is found by.
+  /// Other words that find it too.
   final List<String> keywords;
 }
 
-/// A command palette: a search well over the commands it finds, grouped,
-/// on floating clay. Up and Down walk the list; Enter runs the highlighted one.
-/// [showClayCommandPalette] opens it over the page.
+/// A command palette: a search field with a list of commands that gets shorter
+/// as the user types. The arrow keys move through the list and Enter runs the
+/// highlighted command. To show it over a page, use [showClayCommandPalette].
 ///
 /// ```dart
 /// ClayCommandPalette(commands: [ClayCommand(label: 'New habit', onPressed: () {})])
 /// ```
 class ClayCommandPalette extends StatelessWidget {
-  /// A palette of [commands].
+  /// A search in [commands].
   const ClayCommandPalette({
     super.key,
     required this.commands,
@@ -1031,24 +1025,26 @@ class ClayCommandPalette extends StatelessWidget {
     this.style,
   });
 
-  /// The commands it searches.
+  /// The commands, in order.
   final List<ClayCommand> commands;
 
-  /// A command run (after its own [ClayCommand.onPressed]).
+  /// Called with the command the user chose, after its [ClayCommand.onPressed].
   final ValueChanged<ClayCommand>? onSelected;
 
-  /// What the empty well says; null: "Search".
+  /// Shown while the search field is empty; null says "Search" in the user's
+  /// language.
   final String? hintText;
 
-  /// What it says when nothing matches.
+  /// The text of the list when nothing matches; null says "No results" in the
+  /// user's language.
   final String? emptyText;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// This palette's own style, over [ClayThemeData.commandPaletteStyle].
+  /// The style; it overrides [ClayThemeData.commandPaletteStyle].
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ClayStyle? style;
 
   RawCommandPalette _body(BuildContext context, ValueChanged<RawCommand>? run) {
@@ -1215,15 +1211,9 @@ Widget _palettePanel(BuildContext context, ClayStyle? style, Widget child) {
   );
 }
 
-/// Opens a [ClayCommandPalette] of [commands] over the page, the page
-/// dimmed under it; a command chosen closes it and runs.
-///
-/// [style] is the palette's own, over [ClayThemeData.commandPaletteStyle], as
-/// [ClayCommandPalette.style].
-///
-/// [style] reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-/// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-/// `iconSize`, `depth` and `shadows`.
+/// Opens a [ClayCommandPalette] with [commands] over the page. Choosing a
+/// command closes it and runs the command. [style] overrides
+/// [ClayThemeData.commandPaletteStyle]; it doesn't use `foregroundColor`.
 Future<void> showClayCommandPalette(
   BuildContext context, {
   required List<ClayCommand> commands,

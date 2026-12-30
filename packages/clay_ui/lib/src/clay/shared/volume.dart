@@ -1,9 +1,5 @@
-/// Clay's volume for a shape of any outline (a donut's piece, a ring's band,
-/// an area under a line, a dent), as `ClaySurface` draws a rounded one: a
-/// soft light inside its top-leading edge, a soft shade inside its
-/// bottom-trailing edge, one soft shadow straight down in its own hue; or,
-/// pressed in, a well: the shade at the top-leading edge, the light at the
-/// bottom-trailing.
+/// Draws the light and the shadows of a surface for any shape, such as a piece
+/// of a pie chart.
 library;
 
 import 'dart:math' as math;
@@ -13,11 +9,9 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// A soft band of [color] inside [shape]'s top-leading edges ([start]) or
-/// its bottom-trailing edges: the background round the shape moved [offset] away
-/// from that edge, blurred by [blur], kept inside the shape. [mirrored]
-/// flips leading for right to left. [kept], where given, blurs it once for all
-/// shapes of its size.
+/// Draws a soft band in [color] inside the edge of [shape]: on the side that
+/// faces the light with [start], or else on the other one. [kept] keeps its
+/// picture for other shapes of the same size.
 void clayPaintInset(
   Canvas canvas,
   Path shape, {
@@ -52,10 +46,9 @@ void clayPaintInset(
   canvas.restore();
 }
 
-/// The bands [clayPaintInset] draws inside many shapes of one outline (a
-/// heatmap's cells), each blurred once for a size and kept as a white picture:
-/// a phone's renderer blurs a band in passes of its own, once more for every
-/// frame it is in. Whoever makes it calls [dispose].
+/// Keeps the pictures of the bands that [clayPaintInset] draws, for many shapes
+/// of the same size, such as the cells of a heatmap. Call [dispose] when you
+/// don't need them any more.
 class ClayKeptInsets {
   // Two pixels to a logical one: the bands are soft, their shape is clipped.
   static const double _scale = 2;
@@ -101,7 +94,7 @@ class ClayKeptInsets {
     );
   }
 
-  /// Lets the pictures go; the next paint makes them anew.
+  /// Frees the pictures.
   void dispose() {
     for (final picture in _pictures.values) {
       picture.dispose();
@@ -110,14 +103,12 @@ class ClayKeptInsets {
   }
 }
 
-/// How wide a shape's inner light and shade run, from its thickness [side]
-/// (as `ClaySurface`'s: 9%, 2 to 8).
+/// The width of the bands inside a shape that is [side] thick.
 double clayInnerFor(double side) => (side * 0.09).clamp(2.0, 8.0);
 
-/// The one soft shadow [shape], raised in [color], casts straight down, in
-/// its own hue, at Clay's raised level ([lift] 0 to 1 raises it toward the
-/// pointer: softer and further). [side] is its thickness. A style's [depth]
-/// scales its strength; its [shadows] are cast in its place.
+/// Draws the shadow below a raised [shape] in [color] that is [side] thick.
+/// [lift], from 0 to 1, raises it, [depth] makes the shadow stronger, and
+/// [shadows] replace it.
 void clayPaintDrop(
   Canvas canvas,
   Path shape, {
@@ -156,11 +147,8 @@ void clayPaintDrop(
   );
 }
 
-/// [shape] as a raised volume of [color]: its body, the light inside its
-/// top-leading edge and the shade inside its bottom-trailing edge, both in
-/// its own hue's light and shade. [side] is its thickness. Its shadow is
-/// [clayPaintDrop]'s, painted first. A style's [depth] scales its light and
-/// shade.
+/// Draws [shape] as a raised surface in [color] that is [side] thick. Its
+/// shadow isn't included; draw it first with [clayPaintDrop].
 void clayPaintVolume(
   Canvas canvas,
   Path shape, {
@@ -205,9 +193,7 @@ void clayPaintVolume(
   );
 }
 
-/// [shape] as a well pressed into the background (`ClaySurfaceDecoration.well`'s): the well's
-/// colour, the shade inside its top-leading edge, the light inside its
-/// bottom-trailing edge. [side] is its thickness.
+/// Draws [shape] as a recessed surface that is [side] thick.
 void clayPaintWell(
   Canvas canvas,
   Path shape, {

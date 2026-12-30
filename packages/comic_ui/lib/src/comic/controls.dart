@@ -394,9 +394,10 @@ class _Filled extends StatelessWidget {
         final padding =
             look.padding(Directionality.of(context)) ??
             t.density.padding(
-              const EdgeInsets.symmetric(
+              EdgeInsets.symmetric(
                 horizontal: ComicSpace.gap,
-                vertical: ComicSpace.near,
+                // In a field its text needs no space above it.
+                vertical: ComicInField.isRound(context) ? 0 : ComicSpace.near,
               ),
             );
         final rim = comicFilledBorderSide(t, look, c.darkModeLine);
@@ -404,9 +405,12 @@ class _Filled extends StatelessWidget {
           shape: comicPartShape(t, look, RawCorner.small),
           builder: (context, shape) {
             final content = ConstrainedBox(
-              constraints: comicSizeBox(
-                look,
-                Size(minimum?.width ?? 0, minimum?.height ?? height),
+              constraints: _inField(
+                context,
+                comicSizeBox(
+                  look,
+                  Size(minimum?.width ?? 0, minimum?.height ?? height),
+                ),
               ),
               child: Padding(
                 padding: padding.add(shape?.dimensions ?? EdgeInsets.zero),
@@ -557,9 +561,10 @@ class _Outlined extends StatelessWidget {
         final padding =
             look.padding(Directionality.of(context)) ??
             t.density.padding(
-              const EdgeInsets.symmetric(
+              EdgeInsets.symmetric(
                 horizontal: ComicSpace.gap,
-                vertical: ComicSpace.near,
+                // In a field its text needs no space above it.
+                vertical: ComicInField.isRound(context) ? 0 : ComicSpace.near,
               ),
             );
         final given = comicBorderSide(t, look, c.darkModeLine);
@@ -590,16 +595,19 @@ class _Outlined extends StatelessWidget {
                   1,
             );
             final content = ConstrainedBox(
-              constraints: look.fixedSize == null && look.maximumSize == null
-                  ? BoxConstraints(
-                      minWidth: minimum?.width ?? 0,
-                      minHeight: minimum?.height ?? height,
-                      maxWidth: expand ? double.infinity : measure,
-                    )
-                  : comicSizeBox(
-                      look,
-                      Size(minimum?.width ?? 0, minimum?.height ?? height),
-                    ),
+              constraints: _inField(
+                context,
+                look.fixedSize == null && look.maximumSize == null
+                    ? BoxConstraints(
+                        minWidth: minimum?.width ?? 0,
+                        minHeight: minimum?.height ?? height,
+                        maxWidth: expand ? double.infinity : measure,
+                      )
+                    : comicSizeBox(
+                        look,
+                        Size(minimum?.width ?? 0, minimum?.height ?? height),
+                      ),
+              ),
               child: Padding(
                 padding: padding.add(shape?.dimensions ?? EdgeInsets.zero),
                 child: Align(
@@ -744,7 +752,9 @@ class ComicIconButton extends StatelessWidget {
         outline: comicPartShapes(t, base, RawCorner.small),
         overlay: base.overlayColor,
         sink: onPressed == null,
-        targetAlignment: targetAlignment,
+        targetAlignment: ComicInField.isAtEnd(context)
+            ? AlignmentDirectional.centerEnd
+            : targetAlignment,
         builder: (context, states) {
           final look = comicStyleOf(layers, states);
           final fill = look.backgroundColor;
@@ -1356,6 +1366,42 @@ class ComicTextField extends StatelessWidget {
                 onPressed: enabled ? toggle : null,
               )
             : this.trailing;
+        final own =
+            look.padding(Directionality.of(context)) ??
+            t.density.padding(
+              EdgeInsets.fromLTRB(
+                comicFieldTextStart,
+                note ? 12 : 0,
+                comicFieldTextStart,
+                note ? 12 : 0,
+              ),
+            );
+        // The same space after a button with a surface as above it.
+        final most = tall - 2 * rim.width - 8;
+        final after = comicFaceEnd(context, this.trailing, tall, most);
+        EdgeInsets insetIn(ShapeBorder? shape) {
+          final direction = Directionality.of(context);
+          final inset =
+              own + (shape?.dimensions ?? EdgeInsets.zero).resolve(direction);
+          return after == null
+              ? inset
+              : direction == TextDirection.rtl
+              ? inset.copyWith(left: after)
+              : inset.copyWith(right: after);
+        }
+
+        // Beside several lines: what is before the text is on the first line, what
+        // is after it on the last.
+        final several = maxLines > 1;
+        final aside =
+            several &&
+            (leading != null || prefixText != null || trailing != null);
+        Widget onLine(Widget child) => several
+            ? SizedBox(
+                height: tall,
+                child: Center(widthFactor: 1, child: child),
+              )
+            : child;
         final frame = AnimatedComicShape(
           shape: comicPartShape(
             t,
@@ -1403,45 +1449,62 @@ class ComicTextField extends StatelessWidget {
                       : tall,
                 ),
                 child: Padding(
-                  padding:
-                      (look.padding(Directionality.of(context)) ??
-                              t.density.padding(
-                                EdgeInsets.fromLTRB(
-                                  comicFieldTextStart,
-                                  note ? 12 : 0,
-                                  comicFieldTextStart,
-                                  note ? 12 : 0,
-                                ),
-                              ))
-                          .add(shape?.dimensions ?? EdgeInsets.zero),
+                  padding: aside
+                      ? insetIn(shape).copyWith(top: 0, bottom: 0)
+                      : insetIn(shape),
                   child: IconTheme.merge(
                     data: IconThemeData(
                       color: look.foregroundColor ?? inputInk,
                       size: look.iconSize ?? 18,
                     ),
-                    child: maxLines > 1
+                    child: several && !aside
                         ? input
                         : Row(
+                            crossAxisAlignment: several
+                                ? CrossAxisAlignment.end
+                                : CrossAxisAlignment.center,
                             children: [
-                              if (leading != null) ...[
-                                leading!,
-                                const SizedBox(width: ComicSpace.close),
-                              ],
-                              if (prefixText != null) ...[
-                                Text(
-                                  prefixText!,
-                                  style: textStyle.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                              Expanded(
+                                child: Row(
+                                  crossAxisAlignment: several
+                                      ? CrossAxisAlignment.start
+                                      : CrossAxisAlignment.center,
+                                  children: [
+                                    if (leading != null) ...[
+                                      onLine(leading!),
+                                      const SizedBox(width: ComicSpace.close),
+                                    ],
+                                    if (prefixText != null) ...[
+                                      onLine(
+                                        Text(
+                                          prefixText!,
+                                          style: textStyle.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: ComicSpace.close),
+                                    ],
+                                    Expanded(
+                                      child: Padding(
+                                        padding: aside
+                                            ? EdgeInsets.only(
+                                                top: insetIn(shape).top,
+                                                bottom: insetIn(shape).bottom,
+                                              )
+                                            : EdgeInsets.zero,
+                                        child: input,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: ComicSpace.close),
-                              ],
-                              Expanded(child: input),
+                              ),
                               if (trailing != null) ...[
                                 const SizedBox(width: ComicSpace.close),
                                 ComicInField(
-                                  most: tall - 2 * rim.width - 8,
-                                  child: trailing,
+                                  most: most,
+                                  atEnd: after != null,
+                                  child: onLine(trailing),
                                 ),
                               ],
                             ],
@@ -3802,4 +3865,50 @@ class _Action extends StatelessWidget {
       child: expand ? SizedBox(width: double.infinity, child: placed) : placed,
     );
   }
+}
+
+// [box] with at most the height that the field around [context] has room for.
+BoxConstraints _inField(BuildContext context, BoxConstraints box) {
+  final most = ComicInField.heightOf(context, double.infinity);
+  return box.maxHeight <= most
+      ? box
+      : box.copyWith(minHeight: math.min(box.minHeight, most), maxHeight: most);
+}
+
+/// The space after [button] at the end of a field that is [high]: the same as
+/// above it, when it draws a surface of its own and is at most [most] high.
+/// Null for any other child. Not exported.
+double? comicFaceEnd(
+  BuildContext context,
+  Widget? button,
+  double high,
+  double most,
+) {
+  final t = ComicTheme.of(context);
+  final (double size, ComicStyle? style) = switch (button) {
+    ComicButton(:final _variant) when _variant != _ButtonVariant.text => (
+      48,
+      null,
+    ),
+    ComicIconButton(:final size, :final style) => (size, style),
+    ComicSendButton(:final style) => (46, style),
+    _ => (0, null),
+  };
+  if (size == 0) return null;
+  var face = math.min(t.density.height(size), most);
+  if (button is! ComicButton) {
+    // The height that its icon needs in its shape, worked out as the button
+    // does.
+    final look = comicStyleOf([style, t.components.iconButtonStyle], const {});
+    face = _markExtent(
+      comicSideOf(look, face, vertical: true),
+      look.iconSize ?? 18,
+      comicPartShape(t, look, RawCorner.small),
+      comicBorderSide(t, look, t.colors.darkModeLine),
+      Directionality.of(context),
+      vertical: true,
+      clearance: 2,
+    );
+  }
+  return (high - face) / 2;
 }

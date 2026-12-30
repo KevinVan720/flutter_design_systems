@@ -1,6 +1,5 @@
-/// Lacquer's wayfinding: breadcrumbs strung with brass lozenges, pages on
-/// lacquer plaques, the steps of a flow as lozenges on a brass line, page
-/// dots, the desktop menu bar and the command palette.
+/// Ways to get around: breadcrumbs, page numbers, steps, page dots, a menu bar
+/// and a command palette.
 library;
 
 import 'dart:math' as math;
@@ -23,25 +22,24 @@ import 'popovers.dart' show LacquerMenuItem;
 import 'text_field.dart';
 import 'theme.dart';
 
-/// One place in a [LacquerBreadcrumb].
+/// A page in a [LacquerBreadcrumb].
 @immutable
 class LacquerCrumb {
-  /// A place named [label], reached by [onPressed]; the last crumb, where
-  /// the reader is, takes none.
+  /// A page with [label].
   const LacquerCrumb({required this.label, this.onPressed});
 
-  /// Its name.
+  /// The label.
   final Widget label;
 
-  /// Goes there; null for the place the reader is.
+  /// Called when pressed; null for the current page.
   final VoidCallback? onPressed;
 
   @override
   String toString() => 'LacquerCrumb($label)';
 }
 
-/// Where a page sits: each place above it a brass link, a small brass
-/// lozenge between, the page itself last in plain text colour.
+/// The path from the first page to the current one, with a link to each page
+/// above it.
 ///
 /// ```dart
 /// LacquerBreadcrumb(
@@ -52,17 +50,15 @@ class LacquerCrumb {
 /// )
 /// ```
 class LacquerBreadcrumb extends StatelessWidget {
-  /// A trail of [crumbs], the current place last.
+  /// A breadcrumb with [crumbs].
   const LacquerBreadcrumb({super.key, required this.crumbs, this.style});
 
-  /// The places, outermost first.
+  /// The pages, the topmost first.
   final List<LacquerCrumb> crumbs;
 
-  /// Overrides, over [LacquerThemeData.breadcrumbStyle]: `foreground` the
-  /// current place (and any place without a link), `textStyle` over its typeface,
-  /// `iconColor` the lozenges between places.
+  /// Its style, over [LacquerThemeData.breadcrumbStyle].
   ///
-  /// Uses only `foreground`, `iconColor` and `textStyle`.
+  /// Uses only `foregroundColor`, `iconColor` and `textStyle`.
   final LacquerStyle? style;
 
   @override
@@ -138,8 +134,8 @@ class LacquerBreadcrumb extends StatelessWidget {
   }
 }
 
-/// A lozenge filling its box: [fill] inside, [edge] round it, [ring] a
-/// second lozenge 3 outside it.
+/// Draws a diamond: [fill] inside, [edge] as its outline, and [ring] as a
+/// second outline around it.
 const double _ringGap = 3;
 
 class _LozengePainter extends CustomPainter {
@@ -215,19 +211,18 @@ List<int?> _pagesShown(int page, int count, {int siblings = 1}) {
   return [1, null, for (var i = from; i <= to; i++) i, null, count];
 }
 
-/// The side of a page key: the minimum touch target.
+/// The least width and height of a page number.
 const double _pageKey = 40;
 
-/// Pages as figures in a row, the page the reader is on standing on a
-/// lacquer plaque strung with brass; turning keys either side. Where seven
-/// places do not fit beside them (a phone), the bar keeps the first, the
-/// current and the last page.
+/// Buttons for the pages of a long list, and for the previous and the next one.
+///
+/// With more than seven pages, or in a narrow space, it leaves some out.
 ///
 /// ```dart
 /// LacquerPagination(page: 3, pageCount: 12, onPageChanged: (page) {})
 /// ```
 class LacquerPagination extends StatelessWidget {
-  /// Pages 1 to [pageCount], [page] current.
+  /// Buttons for [pageCount] pages.
   const LacquerPagination({
     super.key,
     required this.page,
@@ -237,24 +232,18 @@ class LacquerPagination extends StatelessWidget {
   }) : assert(pageCount >= 1),
        assert(page >= 1 && page <= pageCount);
 
-  /// The current page, from 1.
+  /// The current page. The first is 1.
   final int page;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// A page chosen; null turns the keys off.
+  /// Called with the number of the page that is chosen; null disables it.
   final ValueChanged<int>? onPageChanged;
 
-  /// Overrides, over [LacquerThemeData.paginationStyle], for each page's key at
-  /// its states (selected on the current page): `foreground` the figure,
-  /// `textStyle` over its typeface, `shape`, `borderRadius` or `corners` the
-  /// plaque's outline.
+  /// Its style, over [LacquerThemeData.paginationStyle].
   ///
-  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Doesn't use `fill`, `side` and `iconSize`.
+  /// Doesn't use `backgroundColor`, `side` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -458,12 +447,11 @@ class _PageKey extends StatelessWidget {
   }
 }
 
-/// The height of a step's lozenge.
+/// The width and height of a step's mark.
 const double _stepMark = 30;
 
-/// The steps of a flow as lozenges strung on a brass line: those done
-/// lacquer with a check, the current one rimmed in brass with its figure,
-/// those to come outlined; each step's name under its lozenge.
+/// Numbered steps along a line, for a task with several pages. Completed steps
+/// have a check mark.
 ///
 /// ```dart
 /// LacquerStepProgress(
@@ -472,7 +460,7 @@ const double _stepMark = 30;
 /// )
 /// ```
 class LacquerStepProgress extends StatelessWidget {
-  /// [steps], the one at [currentStep] under way.
+  /// Progress through [steps], at [currentStep].
   const LacquerStepProgress({
     super.key,
     required this.steps,
@@ -480,23 +468,19 @@ class LacquerStepProgress extends StatelessWidget {
     this.style,
   });
 
-  /// Each step's name. A [Text] is what a screen reader says for the step
-  /// under way; any other widget speaks for itself.
+  /// The names of the steps, in order. A screen reader reads the current one
+  /// when it is a [Text]; another widget needs a name of its own.
   final List<Widget> steps;
 
-  /// The step under way, from 0; [steps]' length once all are done.
+  /// The index of the current step; the number of steps when all are done.
   final int currentStep;
 
-  /// Overrides: `fill` the lacquer of the steps done, `edge` the brass of the
-  /// line and of the borders done and under way, `iconColor` the checks,
-  /// `foreground` the step under way's figure and name, `textStyle` over the
-  /// names' typeface.
+  /// Its style. The theme has none for it.
   ///
-  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Doesn't use `side`, `shape`, `borderRadius`, `corners` and `iconSize`.
-  /// Also uses `iconColor` and `edge`.
+  /// `backgroundColor` is for completed steps, and `sideColor` for the line and
+  /// the outline of completed and current ones. Doesn't use `side`, `shape`,
+  /// `borderRadius`, `corners` and `iconSize`. Also uses `iconColor` and
+  /// `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -633,8 +617,8 @@ class LacquerStepProgress extends StatelessWidget {
   }
 }
 
-/// The line through a step's cell: [into] from the start edge to [gap]
-/// before the centre, [onward] from [gap] after it to the end edge.
+/// Draws the line through a step: [into] before its mark, [onward] after it,
+/// each [gap] away from its middle.
 class _StepLine extends CustomPainter {
   const _StepLine({
     required this.into,
@@ -718,14 +702,14 @@ class _StepName extends StatelessWidget {
   );
 }
 
-/// Which page of a few is showing: small outlined lozenges, the current one
-/// larger and solid brass. With [onPageChanged] a lozenge takes a tap.
+/// A mark for each page, the current one filled. With [onPageChanged], each one
+/// goes to its page.
 ///
 /// ```dart
 /// LacquerPageDots(pageCount: 4, page: 1, onPageChanged: (page) {})
 /// ```
 class LacquerPageDots extends StatelessWidget {
-  /// [pageCount] dots, [page] current.
+  /// Marks for [pageCount] pages, with [page] as the current one.
   const LacquerPageDots({
     super.key,
     required this.pageCount,
@@ -734,20 +718,21 @@ class LacquerPageDots extends StatelessWidget {
     this.style,
   }) : assert(page >= 0 && page < pageCount);
 
-  /// How many pages.
+  /// The number of pages.
   final int pageCount;
 
-  /// The current page, from 0.
+  /// The current page, counted from 0.
   final int page;
 
-  /// A page chosen; null: the dots only show.
+  /// Called with the index of the page that is pressed; null for dots that only
+  /// show the page.
   final ValueChanged<int>? onPageChanged;
 
-  /// Overrides: `fill` the current page's lozenge, `edge` the others' outline.
+  /// Its style. The theme has none for it.
   ///
-  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// `backgroundColor` is for the current page, `sideColor` for the outline of
+  /// the others. Uses only those two, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final LacquerStyle? style;
 
   // How much of its brass a held page's lozenge shows; half of it under the
@@ -847,27 +832,27 @@ class LacquerPageDots extends StatelessWidget {
   }
 }
 
-/// One menu of a [LacquerMenuBar].
+/// A menu of a [LacquerMenuBar].
 @immutable
 class LacquerMenuBarMenu {
-  /// A menu named [label] holding [items].
+  /// A menu named [label], with [items].
   const LacquerMenuBarMenu({required this.label, required this.items});
 
-  /// Its name on the bar: a [Text] is what a screen reader says and the
-  /// arrows' letters find; any other widget speaks for itself.
+  /// The name in the bar. A screen reader reads it when it is a [Text]; another
+  /// widget needs a name of its own.
   final Widget label;
 
-  /// What it holds.
+  /// The items.
   final List<LacquerMenuItem> items;
 
   @override
   String toString() => 'LacquerMenuBarMenu($label)';
 }
 
-/// The desktop's menu bar: a raised lacquer strip with a brass hairline
-/// border, each menu's name in tracked capitals; the open one stands on a
-/// lacquer plaque and its menu floats under it. The arrows walk the bar and
-/// its menus.
+/// A menu bar for a desktop app.
+///
+/// The left and right arrow keys move between the menus, up and down inside of
+/// one.
 ///
 /// ```dart
 /// LacquerMenuBar(
@@ -880,7 +865,7 @@ class LacquerMenuBarMenu {
 /// )
 /// ```
 class LacquerMenuBar extends StatelessWidget {
-  /// A bar of [menus].
+  /// A menu bar with [menus].
   const LacquerMenuBar({
     super.key,
     required this.menus,
@@ -894,13 +879,8 @@ class LacquerMenuBar extends StatelessWidget {
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.menuStyle]: `fill`, `side`, `shape`,
-  /// `borderRadius` and `corners` the bar and each menu's panel, `shadows` the
-  /// panels' depth; `foreground` and `textStyle` the menus' names on the bar
-  /// and the rows' text; `iconColor`, `padding` and `minimumSize` the rows.
-  ///
-  /// Also `iconSize` its glyphs; `depth` its shadow (1 the design, 0 none); and
-  /// `fixedSize` or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.menuStyle]: for the bar and for its
+  /// menus.
   ///
   /// Also uses `iconColor`, `depth` and `shadows`.
   final LacquerStyle? style;
@@ -1050,10 +1030,10 @@ class LacquerMenuBar extends StatelessWidget {
   }
 }
 
-/// One command of a [LacquerCommandPalette].
+/// A command of a [LacquerCommandPalette].
 @immutable
 class LacquerCommand {
-  /// A command named [label] that does [onPressed].
+  /// A command with [label].
   const LacquerCommand({
     required this.label,
     required this.onPressed,
@@ -1063,33 +1043,33 @@ class LacquerCommand {
     this.keywords = const [],
   });
 
-  /// Its name: a [Text]'s text is what typing finds it by and what a
-  /// screen reader says; any other widget is found by [keywords] alone.
+  /// The label. The search finds the text of a [Text]; another widget is only
+  /// found by its [keywords].
   final Widget label;
 
-  /// What it does; null shows it off.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// The heading it is listed under.
+  /// The heading it is listed below.
   final String? group;
 
-  /// Its glyph.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Its keys, as the reader's keyboard writes them (⌘N).
+  /// The keyboard shortcut to show, such as "⌘N". Your app handles the keys
+  /// itself.
   final String? shortcut;
 
-  /// Other text it is found by.
+  /// Other words that find it too.
   final List<String> keywords;
 
   @override
   String toString() => 'LacquerCommand($label)';
 }
 
-/// A command palette: a search well over the commands it finds, grouped
-/// under brass capitals, on a lacquer panel. Up and Down walk the list;
-/// Enter runs the highlighted one. The highlighted command takes the brass lines; a row the
-/// pointer rests on takes the polish alone, so one row reads as the highlighted one.
+/// A search field over a list of commands. The arrow keys move through them and
+/// Enter runs one.
+///
 /// [showLacquerCommandPalette] opens it over the page.
 ///
 /// ```dart
@@ -1109,27 +1089,24 @@ class LacquerCommandPalette extends StatelessWidget {
     this.style,
   });
 
-  /// The commands it searches.
+  /// The commands to search in.
   final List<LacquerCommand> commands;
 
-  /// A command run (after its own [LacquerCommand.onPressed]).
+  /// Called with the command the user chose, after its own
+  /// [LacquerCommand.onPressed].
   final ValueChanged<LacquerCommand>? onSelected;
 
-  /// What the empty well says; null: "Search".
+  /// Shown while the field is empty; "Search" in the app's language when null.
   final String? hintText;
 
-  /// What it shows when nothing matches; null: "No results".
+  /// Shown when nothing matches; "No results" in the app's language when null.
   final Widget? empty;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [LacquerThemeData.commandPaletteStyle] and then
-  /// [LacquerThemeData.menuStyle]: `fill`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `shadows` and `depth` its panel, `padding` the space in
-  /// it and `minimumSize`, `maximumSize` and `fixedSize` its size; for
-  /// each command at its states `foreground`, `iconColor`, `iconSize`,
-  /// `textStyle`, `padding` and `minimumSize`.
+  /// Its style, over [LacquerThemeData.commandPaletteStyle], then
+  /// [LacquerThemeData.menuStyle].
   ///
   /// Also uses `iconColor`, `depth` and `shadows`.
   final LacquerStyle? style;
@@ -1279,8 +1256,12 @@ Widget _palettePanel(Widget child, LacquerStyle? style) {
   );
 }
 
-/// Opens a [LacquerCommandPalette] of [commands] over the page, the page
-/// dimmed under it; a command chosen closes it and runs.
+/// Opens a [LacquerCommandPalette] with [commands] over the page. Choosing a
+/// command closes it.
+///
+/// [style] uses only `backgroundColor`, `foregroundColor`, `iconColor`, `side`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
 ///
 /// ```dart
 /// showLacquerCommandPalette(
@@ -1288,10 +1269,6 @@ Widget _palettePanel(Widget child, LacquerStyle? style) {
 ///   commands: [LacquerCommand(label: const Text('New book'), onPressed: () {})],
 /// );
 /// ```
-///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
 Future<void> showLacquerCommandPalette(
   BuildContext context, {
   required List<LacquerCommand> commands,

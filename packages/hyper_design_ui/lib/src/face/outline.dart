@@ -7,10 +7,9 @@ import 'package:ui_core/ui_core.dart' show RawCornerBorder, paintSoftShadow;
 // The outline of a piece: straight sides and corners that are quarter circles
 // or run into the sides more smoothly. Not exported.
 
-/// An outline round a box, ready to be drawn.
+/// The outline of a box, for drawing it.
 class HyperOutline {
-  /// Round [rect] with corners as deep as a circle of [radius]; [smooth] is
-  /// how much further along the sides each one reaches (0: a circle).
+  /// The outline of [rect] with corners of [radius]. [smooth] is how much longer than a quarter circle they are.
   factory HyperOutline(
     Rect rect,
     double radius, {
@@ -29,17 +28,16 @@ class HyperOutline {
   /// The box.
   final Rect rect;
 
-  /// How deep the corners are.
+  /// The radius of the corners.
   final double radius;
 
-  /// How much further along the sides they reach.
+  /// How much longer than a quarter circle they are.
   final double smooth;
 
   /// Which corners are round.
   final HyperRoundedCorners corners;
 
-  /// The outline [by] further in; further out when negative, round a nearly
-  /// square corner nearly square.
+  /// A copy that is smaller by [by] on each side, or larger if that is negative.
   HyperOutline deflate(double by) => HyperOutline(
     rect.deflate(by),
     by < 0
@@ -49,7 +47,7 @@ class HyperOutline {
     corners: corners,
   );
 
-  /// It with corners that are quarter circles.
+  /// The same box with corners that are quarter circles.
   RRect toRRect() {
     final r = Radius.circular(radius);
     return RRect.fromRectAndCorners(
@@ -76,7 +74,7 @@ class HyperOutline {
     }
   }
 
-  /// It as a path in the place of [rect].
+  /// The same as a path.
   Path toPath() => smooth < 0.01
       ? (Path()..addRRect(toRRect()))
       : _path().shift(rect.topLeft);
@@ -145,15 +143,15 @@ class HyperOutline {
   }
 }
 
-/// Which corners of a piece are round.
+/// Which corners of a surface are round.
 enum HyperRoundedCorners {
   /// All four.
   all(true, true),
 
-  /// The upper two: a sheet's, the first row's of a group.
+  /// The upper two, as of a sheet or the first row of a group.
   top(true, false),
 
-  /// The lower two: the last row's of a group.
+  /// The lower two, as of the last row of a group.
   bottom(false, true),
 
   /// None.
@@ -165,18 +163,17 @@ enum HyperRoundedCorners {
       bottomLeft = bottom,
       bottomRight = bottom;
 
-  /// Whether each one is.
+  /// Whether this corner is round.
   final bool topLeft, topRight, bottomLeft, bottomRight;
 }
 
-/// [outline] as a border, for the shadows that ui_core draws without a blur. Not
-/// exported.
+/// [outline] as a border, for the shadows that ui_core draws without a blur.
 @immutable
 class HyperOutlineShape extends ShapeBorder {
-  /// The outline round any box, as [outline] is round its own.
+  /// A border with the corners of [outline], for any box.
   const HyperOutlineShape(this.outline);
 
-  /// Its corners are the ones meant.
+  /// Where the corners come from.
   final HyperOutline outline;
 
   @override
@@ -212,7 +209,7 @@ class HyperOutlineShape extends ShapeBorder {
       Object.hash(outline.radius, outline.smooth, outline.corners);
 }
 
-/// Paints [shadow], one a style gives [outline], [shown] as far. Not exported.
+/// Draws [shadow], which a style gave to [outline], with the opacity [shown].
 void hyperPaintOwnShadow(
   Canvas canvas,
   HyperOutline outline,

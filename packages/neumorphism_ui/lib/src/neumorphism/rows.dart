@@ -52,13 +52,13 @@ class _TopRule extends CustomPainter {
       o.crease != crease;
 }
 
-/// A child under the one line the look has: a crease over a catch-light. [rule] off: the first of a list.
+/// A widget with a thin line above it, such as a row of your own.
 ///
 /// ```dart
 /// NeumorphicRuled(child: Text('A row'))
 /// ```
 class NeumorphicRuled extends StatelessWidget {
-  /// Creates a [NeumorphicRuled].
+  /// [child] with a line above it.
   const NeumorphicRuled({
     super.key,
     this.style,
@@ -66,15 +66,13 @@ class NeumorphicRuled extends StatelessWidget {
     this.rule = true,
   });
 
-  /// The content placed inside this component.
+  /// The content.
   final Widget child;
 
-  /// Whether to draw the leading separator.
+  /// Whether it has the line. Set it to false for the first one of a list.
   final bool rule;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.dividerStyle].
-  ///
-  /// Reads only `side` and `padding`.
+  /// The style; it overrides [NeumorphicThemeData.dividerStyle]. Uses only `side` and `padding`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -130,12 +128,10 @@ class NeumorphicRuled extends StatelessWidget {
   }
 }
 
-/// Tells the rows under it whether they stand first in their list: the first row draws no rule above, as the list's own
-/// edge closes it. [NeumorphicList] and [NeumorphicRailSet] put one round each of their children; a list of your own
-/// can too. A row's own `isFirst: true` wins.
+/// Tells the rows inside it whether they are the first of their list, so that the first one has no line above it.
+/// [NeumorphicList] and [NeumorphicRailSet] do this by themselves; use it for a list of your own.
 ///
-/// Rows that stand together inside one child of a list (a column of rows in one panel) all hear that child's place:
-/// make them a list of their own.
+/// If one child holds several rows, put these into a [NeumorphicList].
 ///
 /// ```dart
 /// NeumorphicListPosition(first: true, child: NeumorphicKvRow(label: Text('A'), value: Text('1')))
@@ -148,11 +144,10 @@ class NeumorphicListPosition extends InheritedWidget {
     required super.child,
   });
 
-  /// Whether the child is the first of its list.
+  /// Whether [child] is the first of its list.
   final bool first;
 
-  /// Whether the row at [context] is the first of its list: true when the row says so ([own]), else what its list says,
-  /// else false (a row on its own keeps its rule).
+  /// Whether the row at [context] is the first of its list. [own] is what the row itself says.
   static bool isFirst(BuildContext context, [bool own = false]) =>
       own ||
       (context
@@ -160,7 +155,7 @@ class NeumorphicListPosition extends InheritedWidget {
               ?.first ??
           false);
 
-  /// [children], each told its place in the list.
+  /// The [children], each with its place in the list.
   static List<Widget> wrapAll(List<Widget> children) => [
     for (final (i, child) in children.indexed)
       NeumorphicListPosition(
@@ -184,30 +179,31 @@ class NeumorphicListPosition extends InheritedWidget {
   }
 }
 
-/// Rows on the column they're given: each row draws its own rule, but the first ([NeumorphicListPosition]).
+/// Rows below each other, with lines between them.
+///
+/// For a very long list, build the rows in a `ListView.builder` instead.
 ///
 /// ```dart
 /// NeumorphicList(children: [NeumorphicKvRow(label: Text('A'), value: Text('1')), NeumorphicKvRow(label: Text('B'), value: Text('2'))])
 /// ```
 class NeumorphicList extends StatelessWidget {
-  /// Creates a [NeumorphicList].
+  /// A list of [children].
   const NeumorphicList({super.key, required this.children});
 
-  /// The content widgets, in reading order.
+  /// The rows.
   final List<Widget> children;
   @override
   Widget build(BuildContext context) =>
       NeumorphicColumn(children: NeumorphicListPosition.wrapAll(children));
 }
 
-/// A label and its value on one line, the value at the end and bold. When they can't share a line the value drops under
-/// and reads from the start, as the label does.
+/// A label with its value at the end of the line, or below it when there is too little space.
 ///
 /// ```dart
 /// NeumorphicKvRow(label: Text('A label'), value: Text('A value'), isFirst: true)
 /// ```
 class NeumorphicKvRow extends StatelessWidget {
-  /// Creates a [NeumorphicKvRow].
+  /// A row with [label] and [value].
   const NeumorphicKvRow({
     required this.label,
     required this.value,
@@ -217,22 +213,20 @@ class NeumorphicKvRow extends StatelessWidget {
     this.live = false,
   });
 
-  /// The text identifying this item or control.
+  /// The label.
   final Widget label;
 
-  /// The formatted value paired with the label.
+  /// The value, usually a [Text].
   final Widget value;
 
-  /// No rule above, whatever its list says. False (the default) asks the list ([NeumorphicListPosition]):
-  /// [NeumorphicList] and [NeumorphicRailSet] tell their first row.
+  /// Whether it has no line above it. In a [NeumorphicList] or a [NeumorphicRailSet], the first row knows it by itself.
   final bool isFirst;
 
-  /// The value is live: pigment text.
+  /// Whether the value is for something that is on, so that it has the accent colour.
   final bool live;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
-  ///
-  /// Uses only `foreground`, `padding`, `textStyle` and `iconSize`.
+  /// The style; it overrides [NeumorphicThemeData.listTileStyle]. Uses only `foregroundColor`, `padding`, `textStyle`
+  /// and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -294,13 +288,13 @@ class NeumorphicKvRow extends StatelessWidget {
   }
 }
 
-/// A list's last line: what it adds up to, in the value size.
+/// The last row of a list, with a total in larger text.
 ///
 /// ```dart
 /// NeumorphicTotalRow(label: Text('Total'), value: Text('1,204'))
 /// ```
 class NeumorphicTotalRow extends StatelessWidget {
-  /// Creates a [NeumorphicTotalRow].
+  /// A row with [label] and [value].
   const NeumorphicTotalRow({
     required this.label,
     required this.value,
@@ -308,15 +302,14 @@ class NeumorphicTotalRow extends StatelessWidget {
     this.style,
   });
 
-  /// The text identifying this item or control.
+  /// The label.
   final Widget label;
 
-  /// The formatted total paired with the label.
+  /// The total, usually a [Text].
   final Widget value;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
-  ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// The style; it overrides [NeumorphicThemeData.listTileStyle]. Uses only `foregroundColor`, `padding` and
+  /// `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -361,26 +354,26 @@ class NeumorphicTotalRow extends StatelessWidget {
   }
 }
 
-/// Where a step stands: done and gone, the one that's live, or the one ahead.
-/// The progress state of a timeline step.
+/// The state of a step, in a [NeumorphicStepRow] or a `NeumorphicTimeline`.
 enum NeumorphicStepStatus {
-  /// A completed step.
+  /// It is over.
   past,
 
-  /// The current step.
+  /// It is going on.
   live,
 
-  /// An upcoming step.
+  /// It is still to come.
   next,
 }
 
-/// One timed step of a list: a time, a dot, the text, a value. The live one goes to the pigment whole. Put them in a `NeumorphicWell`.
+/// A row for a step with its time, such as in the plan of a day, with a dot for its state. The current step has the
+/// accent colour.
 ///
 /// ```dart
 /// NeumorphicStepRow(time: Text('19:45'), title: Text('A step, now'), value: Text('21.5'), state: NeumorphicStepStatus.live)
 /// ```
 class NeumorphicStepRow extends StatelessWidget {
-  /// Creates a [NeumorphicStepRow].
+  /// A step called [title].
   const NeumorphicStepRow({
     super.key,
     this.style,
@@ -391,25 +384,23 @@ class NeumorphicStepRow extends StatelessWidget {
     this.isFirst = false,
   });
 
-  /// The displayed time of this step.
+  /// The time, usually a [Text].
   final Widget time;
 
-  /// The primary heading.
+  /// The title.
   final Widget title;
 
-  /// An optional formatted value at the end of the row.
+  /// A value at the end, usually a [Text].
   final Widget? value;
 
-  /// Whether this step is past, current or upcoming.
+  /// Whether the step is over, going on or still to come.
   final NeumorphicStepStatus state;
 
-  /// No rule above, whatever its list says. False (the default) asks the list ([NeumorphicListPosition]):
-  /// [NeumorphicList] and [NeumorphicRailSet] tell their first row.
+  /// Whether it has no line above it. In a [NeumorphicList] or a [NeumorphicRailSet], the first row knows it by itself.
   final bool isFirst;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
-  ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// The style; it overrides [NeumorphicThemeData.listTileStyle]. Uses only `foregroundColor`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -553,13 +544,13 @@ class NeumorphicStepRow extends StatelessWidget {
   }
 }
 
-/// A person: a monogram, a name, a line about them. Their LED says they're here.
+/// A row for a person, with their initials, their name and a second text.
 ///
 /// ```dart
 /// NeumorphicWhoRow(initials: 'MA', name: Text('A name'), note: Text('Here since 17:40'), led: true, isFirst: true)
 /// ```
 class NeumorphicWhoRow extends StatelessWidget {
-  /// Creates a [NeumorphicWhoRow].
+  /// A row for the person called [name].
   const NeumorphicWhoRow({
     super.key,
     this.style,
@@ -570,25 +561,23 @@ class NeumorphicWhoRow extends StatelessWidget {
     this.isFirst = false,
   });
 
-  /// The initials shown when no usable image is available.
+  /// The initials.
   final String initials;
 
-  /// The name displayed for this item.
+  /// The name.
   final Widget name;
 
-  /// Supporting text displayed with the primary content.
+  /// A second text below the name.
   final Widget? note;
 
-  /// Whether to show the live indicator.
+  /// Whether an LED shows that the person is here.
   final bool led;
 
-  /// No rule above, whatever its list says. False (the default) asks the list ([NeumorphicListPosition]):
-  /// [NeumorphicList] and [NeumorphicRailSet] tell their first row.
+  /// Whether it has no line above it. In a [NeumorphicList] or a [NeumorphicRailSet], the first row knows it by itself.
   final bool isFirst;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
-  ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// The style; it overrides [NeumorphicThemeData.listTileStyle]. Uses only `foregroundColor`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -662,17 +651,14 @@ class NeumorphicWhoRow extends StatelessWidget {
 // The ems of a list tile's title its words keep beside a figure below 520 wide.
 const double _wordsBesideFigure = 7;
 
-/// The list row: a mark, a title and its meta, a state beside them, an action. A compact action (an icon key, no wider
-/// than a touch target) stands at the row's end beside the text at every width; a wider one sits at the end from 520
-/// wide and goes under the text below that, so the title keeps its line. A hand-written `Row` of text and a button
-/// leaves the title a few letters a line. [selected]: the row a list beside its detail has open; its band goes in, as a
-/// bank's chosen cell does.
+/// A row of a list, with a [title], more text below it and optional widgets at both ends. With [onPressed] it can be
+/// pressed.
 ///
 /// ```dart
 /// NeumorphicListTile(title: Text('A title'), subtitle: Text('A small line'), leading: const NeumorphicIconWell(Icon(NeumorphicGlyphs.lock), live: true), trailing: const NeumorphicStatus(label: Text('Held')), action: NeumorphicButton(onPressed: () {}, child: Text('Open')))
 /// ```
 class NeumorphicListTile extends StatelessWidget {
-  /// Creates a [NeumorphicListTile].
+  /// A row with [title].
   const NeumorphicListTile({
     super.key,
     this.style,
@@ -692,67 +678,54 @@ class NeumorphicListTile extends StatelessWidget {
     this.top = false,
   });
 
-  /// The primary heading.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// Secondary information displayed beside the heading.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// Supporting text displayed with the primary content.
+  /// A third line below the title.
   final Widget? note;
 
-  /// The accessible name for a tappable row. By default it is the title, subtitle and note, and the [trailing]
-  /// status's text (a [NeumorphicStatus], a [NeumorphicTag] or a [Text]), in reading order; the [leading] mark
-  /// only repeats the title, so it is left out.
+  /// The name for a screen reader; null reads the texts of the row.
   final String? semanticLabel;
 
-  /// A monogram, an icon well, a `NeumorphicMedia(width: 56)`: its own width stays.
+  /// An icon or a small picture at the start.
   final Widget? leading;
 
-  /// A figure or a `NeumorphicStatus` beside the title, held to 40% of the row. From 520 wide it stands at the row's
-  /// end. Below that it stays there while the title keeps 7 ems of its size beside it, and moves under the text, at
-  /// their start, when it would leave the title less: at 390, beside a monogram and a row's key, a status up to about 65
-  /// wide stays (a live 'Reading' with its LED), and at twice the text a status goes under. A mark (an onward glyph, a
-  /// dot) stays at the end at every width. The width, the text size and the figure decide, never the title's text, so
-  /// a list's rows whose figures fit stand them alike.
+  /// A short text or a [NeumorphicStatus] at the end of the line. In a narrow row it goes below the text if the title
+  /// would have too little space.
   final Widget? trailing;
 
-  /// A row's menu key (a `NeumorphicIconButton`), a `NeumorphicButton` of one or two words, or a control the row's
-  /// thing needs: a cart line's `NeumorphicNumberField`. A key no wider than its touch target stays at the row's end,
-  /// beside the text, at every width; its target stands in the row's padding, so a row of a title and its line keeps
-  /// the height it has without it. A wider action goes under the text below 520 wide. In a row that opens
-  /// ([onPressed]) it stays a key of its own, inside the row's band: a screen reader hears the row and the control
-  /// as two buttons.
+  /// A button or another control at the end, such as a `NeumorphicIconButton`. In a row narrower than 520, a wide one
+  /// goes below the text.
   final Widget? action;
 
-  /// The whole row opens something.
+  /// Called when the row is pressed; null makes it a row to read.
   final VoidCallback? onPressed;
 
-  /// The row that is open beside the list: its band is pressed in, under the tint, and it is announced selected. In a
-  /// grouped list the band is the row's cell of the card; elsewhere it runs 12 past the row on each side.
+  /// Whether it is the selected row, such as the one whose details are beside the list.
   final bool selected;
 
-  /// No rule above, whatever its list says. False (the default) asks the list ([NeumorphicListPosition]):
-  /// [NeumorphicList] and [NeumorphicRailSet] tell their first row.
+  /// Whether it has no line above it. In a [NeumorphicList] or a [NeumorphicRailSet], the first row knows it by itself.
   final bool isFirst;
 
-  /// A list inside a rail or a small card: a caption's title over a micro's meta.
+  /// Whether its text is smaller, for a list in a sidebar or in a small card.
   final bool dense;
 
-  /// The mark and the key stand at the row's top even while the text keeps to two lines. Text of three lines or
-  /// more (a title, its line and a note, or a title that wraps) stand them there by themselves, as Material 3's list
-  /// items do.
+  /// Whether [leading] and [action] are at the top of the row. With three lines of text or more, they are there by
+  /// themselves.
   final bool top;
 
-  /// The focus node; null creates one.
+  /// The focus node of a row that can be pressed; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
+  /// The style; it overrides [NeumorphicThemeData.listTileStyle].
   ///
-  /// Doesn't use `fill`, `edge`, `side`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `backgroundColor`, `sideColor`, `side`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1026,33 +999,23 @@ class NeumorphicListTile extends StatelessWidget {
   }
 }
 
-/// The text [part] draws, when it is text: a status, a tag or a text; null for a figure of its own (an amount, a
-/// glyph), which a row that names itself leaves out.
+/// The text that [part] shows; null if it shows no text.
 String? _wordsOf(Widget? part) => switch (part) {
   NeumorphicStatus(:final label) => neumorphicStringOf(label),
   NeumorphicTag(:final label) => neumorphicStringOf(label),
   _ => neumorphicStringOf(part),
 };
 
-/// A list tile's padding above and below its text.
+/// The space above and below the text of a row.
 const double _tilePadding = 12;
 
-/// The widest surface an icon key draws, a round key's: an action no wider than one at its target (this surface, or the minimum
-/// touch target where that is wider) stays beside a list tile's text at every width.
+/// The width of the widest icon button, which always stays beside the text.
 const double _iconKeyFace = 44;
 
-/// How far a compact action's target stands into a list tile's padding, above and below the text: the look's icon key
-/// is a 40 to 44 surface at its target (the surface, or the minimum touch target where wider), so beside a title and its line it
-/// leaves the row the height it has without the key, its surface still clear of the rules.
+/// How far the area of a small action reaches above and below the text.
 const double _actionReach = 6;
 
-/// A list tile with an action, inside the row's padding: its mark, when it has one, then its text and action
-/// ([_WordsAndAction]). While the action stands beside the text, the mark stands on the row's middle with them, as in a
-/// row without an action. When the action goes under the text, the mark stands on the text's first lines
-/// ([wordsTall]) at the top, where its neighbours' marks stand. With [centre] off (the tile's `top`), the mark stands
-/// at the top.
-/// A row's mark beside its text, with no action: both on the row's middle, or at its top when [top] or once the
-/// text is [threeTall], as Material 3's list items stand theirs.
+/// A row with a mark at its start. The mark is in the middle of the height, or at the top for a long text.
 class _MarkRow extends MultiChildRenderObjectWidget {
   const _MarkRow({
     required this.top,
@@ -1061,13 +1024,13 @@ class _MarkRow extends MultiChildRenderObjectWidget {
     required super.children,
   });
 
-  /// Whether the mark and the text stands at the row's top whatever the text's height.
+  /// Whether the mark is always at the top.
   final bool top;
 
   /// The height of three lines of text.
   final double threeTall;
 
-  /// The height of the title's first line: at the top, the mark stands on its middle.
+  /// The height of the first line. A mark at the top is in the middle of it.
   final double firstLine;
 
   @override
@@ -1234,17 +1197,17 @@ class _ActionRow extends MultiChildRenderObjectWidget {
     required super.children,
   });
 
-  /// Whether the mark, text and a key beside them stand on the row's middle (else at its top), while the text
-  /// is shorter than [threeTall].
+  /// Whether the mark and the action are in the middle of the height, for a text lower than [threeTall]. Otherwise they
+  /// are at the top.
   final bool centre;
 
-  /// The height of the title's and the subtitle's first lines at the reader's size.
+  /// The height of the first line of the title together with that of the subtitle.
   final double wordsTall;
 
-  /// The height of three lines of text: text this tall stand the mark and the key at the top.
+  /// The height of three lines of text. For a text of that height, the mark and the action are at the top.
   final double threeTall;
 
-  /// The height of the title's first line: at the top, the mark and a key beside the text stands on its middle.
+  /// The height of the first line. A mark or an action at the top is in the middle of it.
   final double firstLine;
 
   @override
@@ -1294,8 +1257,7 @@ class _RenderActionRow extends RenderBox
 
   static const _gap = 14.0;
 
-  /// How far under the row's top a key at the top keeps its box: a raised surface's light, thrown up and to the start,
-  /// reaches a few pixels past it.
+  /// The space above an action at the top, for its shadow.
   static const _keyRoom = 6.0;
 
   bool _centre;
@@ -1343,7 +1305,7 @@ class _RenderActionRow extends RenderBox
   // The keyline region around the words and action lays out nothing, so their box is this box's last child.
   _RenderWordsAndAction get _body => lastChild! as _RenderWordsAndAction;
 
-  /// The row's size and where its mark and body stand, the children measured (or, unless [dry], laid out) in [c].
+  /// The size of the row, and where its mark and its text are. With [dry] the children are only measured.
   ({Size size, Size mark, double markY, double bodyY}) _arrange(
     BoxConstraints c, {
     required bool dry,
@@ -1452,19 +1414,10 @@ class _RenderActionRow extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// A list tile's text and its action. The action stands beside the text at the row's end when the row is [wide], or
-/// when it is compact (no wider than an icon key's touch target) and the title's widest word ([need]) still fits beside
-/// it; otherwise it goes under the text, at their start. Its width is measured by laying it out, not by its
-/// intrinsics: an action may hold a LayoutBuilder, which has none. Beside the text, a compact action reaches
-/// [_actionReach] above and below their band, into the row's padding, and this box reaches with it, so the key's whole
-/// target takes taps.
+/// The text and the action of a row. The action is beside the text in a row that is [wide], or if it is small and
+/// leaves space for the widest word of the title. Otherwise it is below the text.
 ///
-/// What yields as the row narrows or the text grows: first the title wraps, word by word, down to its widest word, and
-/// a figure beside the text goes under them ([NeumorphicBesideOrUnder]); the key keeps its place at the row's end and its whole
-/// target. Only when even the title's widest word no longer fits beside the key does the key go under the text, at
-/// their start, where a wider action stands, and the text takes the row's whole width. That is the better failure: a
-/// word broken where its line runs out, with no hyphen, is the one failure that costs reading, while a key under the
-/// text costs the row a line of height and stays a whole target.
+/// It measures the action by its layout, because a `LayoutBuilder` in it has no intrinsic width.
 class _WordsAndAction extends MultiChildRenderObjectWidget {
   const _WordsAndAction({
     required this.wide,
@@ -1475,20 +1428,20 @@ class _WordsAndAction extends MultiChildRenderObjectWidget {
     required super.children,
   });
 
-  /// Whether the row is 520 or more wide, where every action stands beside the text.
+  /// Whether the row is 520 wide or more.
   final bool wide;
 
-  /// The title's widest word: the least space the text keeps beside a compact action.
+  /// The width of the widest word of the title.
   final double need;
 
-  /// Whether, beside each other, the text and the action stand on their middle (else on their top), while the
-  /// text is shorter than [threeTall].
+  /// Whether the text and the action are in the middle of each other's height, for a text lower than [threeTall].
+  /// Otherwise both are at the top.
   final bool centre;
 
-  /// The height of three lines of text: text this tall stand the action at the top.
+  /// The height of three lines of text. For a text of that height, the action is at the top.
   final double threeTall;
 
-  /// The height of the title's first line: at the top, an action beside the text stands on its middle.
+  /// The height of the first line. An action at the top is in the middle of it.
   final double firstLine;
 
   @override
@@ -1503,8 +1456,7 @@ class _WordsAndAction extends MultiChildRenderObjectWidget {
         _compactWidth(context),
       );
 
-  /// The widest action that stays beside the text at every width: an icon key in its box, the medium line
-  /// ([NeumorphicChromeMetrics.lineOf]) or its surface where that is wider.
+  /// The largest width of an action that stays beside the text in a narrow row.
   static double _compactWidth(BuildContext context) =>
       math.max(_iconKeyFace, NeumorphicChromeMetrics.lineOf(context));
 
@@ -1522,9 +1474,8 @@ class _WordsAndAction extends MultiChildRenderObjectWidget {
     ..compactWidth = _compactWidth(context);
 }
 
-/// Where a list tile's action stands: [beside] the text or under them; beside them, at the text's top ([atTop]) or
-/// on their middle. [top] is how far the box reaches over the text (at the top, as far as a key on the middle of the
-/// title's first line needs), [reach] how far under them.
+/// Where the action of a row is: beside the text or below it, and at the top or in the middle of the height. `top` and
+/// `reach` say how far its area reaches above and below the text.
 typedef _ActionPlace = ({
   bool beside,
   bool atTop,
@@ -1599,7 +1550,7 @@ class _RenderWordsAndAction extends RenderBox
     markNeedsLayout();
   }
 
-  /// The place the last layout chose: the row reads it to stand its mark.
+  /// The last place of the action, from which the row takes that of its mark.
   _ActionPlace? _laidOut;
 
   @override
@@ -1723,13 +1674,13 @@ class _RenderWordsAndAction extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// A thing to do: a round check and its text. Done: pressed, with a text colour tick, its text struck. [live]: the note is due now.
+/// A row for a task, with a round checkbox. The text of a done task is struck through.
 ///
 /// ```dart
 /// NeumorphicTodoRow(title: Text('A thing to do'), note: Text('Due today'), live: true, onChanged: (v) {})
 /// ```
 class NeumorphicTodoRow extends StatelessWidget {
-  /// Creates a [NeumorphicTodoRow].
+  /// A task called [title].
   const NeumorphicTodoRow({
     super.key,
     this.style,
@@ -1741,28 +1692,26 @@ class NeumorphicTodoRow extends StatelessWidget {
     this.isFirst = false,
   });
 
-  /// The primary heading.
+  /// The title.
   final Widget title;
 
-  /// Supporting text displayed with the primary content.
+  /// A second text below the title.
   final Widget? note;
 
-  /// Whether the task is complete.
+  /// Whether the task is done.
   final bool value;
 
-  /// Whether to emphasize the active state with the pigment colour.
+  /// Whether it is due now. The [note] then has the accent colour.
   final bool live;
 
-  /// Reports a user-requested value change; update the supplied value to reflect it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// No rule above, whatever its list says. False (the default) asks the list ([NeumorphicListPosition]):
-  /// [NeumorphicList] and [NeumorphicRailSet] tell their first row.
+  /// Whether it has no line above it. In a [NeumorphicList] or a [NeumorphicRailSet], the first row knows it by itself.
   final bool isFirst;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
-  ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// The style; it overrides [NeumorphicThemeData.listTileStyle]. Uses only `foregroundColor`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1863,14 +1812,14 @@ class NeumorphicTodoRow extends StatelessWidget {
   }
 }
 
-/// A thing that's on or off and has a level: a pressed round icon, its name and state, a switch, and while on a slider and its
-/// figure. On reads three ways with no shadow: the pigment in the icon and the text, the text themselves, the filled slot.
+/// A row for something that is on or off and has a level, such as a lamp: an icon, a title with its [state], a switch
+/// and, while it is on, a slider.
 ///
 /// ```dart
 /// NeumorphicLevelRow(icon: Icon(NeumorphicGlyphs.lamp), title: Text('A lamp'), state: Text('On, 30%'), value: true, level: .3, figure: Text('30%'), onChanged: (v) {}, onLevelChanged: (v) {})
 /// ```
 class NeumorphicLevelRow extends StatelessWidget {
-  /// Creates a [NeumorphicLevelRow].
+  /// A row called [title].
   const NeumorphicLevelRow({
     super.key,
     this.style,
@@ -1887,32 +1836,31 @@ class NeumorphicLevelRow extends StatelessWidget {
     this.isFirst = false,
   }) : assert((level ?? 0) >= 0 && (level ?? 0) <= 1);
 
-  /// The glyph displayed with the content.
+  /// The icon.
   final Widget icon;
 
-  /// The primary heading.
+  /// The title.
   final Widget title;
 
-  /// A short description of the current setting.
+  /// The state as a text, such as "On".
   final Widget state;
 
-  /// Whether the setting is on.
+  /// Whether it is on.
   final bool value;
 
-  /// 0 to 1. With no level, or while off, there's no slider.
+  /// The level, from 0 to 1; null shows no slider.
   final double? level;
 
-  /// The level as text, at the slider's end.
+  /// The level as a text at the end of the slider, such as "40%".
   final Widget? figure;
 
-  /// Reports a user-requested value change; update the supplied value to reflect it.
+  /// Called when the switch changes; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Reports a user-requested level change.
+  /// Called when the slider moves.
   final ValueChanged<double>? onLevelChanged;
 
-  /// No rule above, whatever its list says. False (the default) asks the list ([NeumorphicListPosition]):
-  /// [NeumorphicList] and [NeumorphicRailSet] tell their first row.
+  /// Whether it has no line above it. In a [NeumorphicList] or a [NeumorphicRailSet], the first row knows it by itself.
   final bool isFirst;
 
   /// The focus node; null creates one.
@@ -1921,9 +1869,8 @@ class NeumorphicLevelRow extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
-  ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// The style; it overrides [NeumorphicThemeData.listTileStyle]. Uses only `foregroundColor`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2069,28 +2016,28 @@ class NeumorphicLevelRow extends StatelessWidget {
   }
 }
 
-/// One stat of a [NeumorphicStats].
+/// A number in a [NeumorphicStats].
 class NeumorphicStat {
-  /// Creates a [NeumorphicStat].
+  /// The number [value], called [label].
   const NeumorphicStat({required this.label, required this.value, this.unit});
 
-  /// The text identifying this item or control.
+  /// What the number is.
   final Widget label;
 
-  /// The formatted numeric value.
+  /// The number, usually a [Text].
   final Widget value;
 
-  /// A unit displayed alongside the value.
+  /// The unit after the number.
   final Widget? unit;
 }
 
-/// A few stats, each in a small pressed well: a label over a figure and its unit. As many on a row as hold their widest words.
+/// A few numbers beside each other, each in a small box with its label above it. They are in as many rows as they need.
 ///
 /// ```dart
 /// NeumorphicStats(const [NeumorphicStat(label: Text('Using now'), value: Text('1.8'), unit: Text('kW')), NeumorphicStat(label: Text('Made'), value: Text('3.0'), unit: Text('kWh'))])
 /// ```
 class NeumorphicStats extends StatelessWidget {
-  /// Creates a [NeumorphicStats].
+  /// The numbers in [items].
   const NeumorphicStats(
     this.items, {
     super.key,
@@ -2100,16 +2047,16 @@ class NeumorphicStats extends StatelessWidget {
   }) : assert(gap >= 0),
        assert(side >= 0);
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle]. It is for each box.
   final NeumorphicStyle? style;
 
-  /// The statistics, in display order.
+  /// The numbers, in order.
   final List<NeumorphicStat> items;
 
-  /// Space between adjacent children, in logical pixels.
+  /// The space between them.
   final double gap;
 
-  /// A stat's side padding.
+  /// The space at the sides of each number.
   final double side;
   @override
   Widget build(BuildContext context) {
@@ -2214,13 +2161,13 @@ class NeumorphicStats extends StatelessWidget {
   }
 }
 
-/// A card's one hero number: 48 at weight 300, its unit, and what it did. One a card. It stays proportional, not tabular.
+/// A large number with its unit, for the most important one on a card.
 ///
 /// ```dart
 /// NeumorphicFigure(value: Text('17.8'), unit: Text('kWh used'), delta: Text('9% below yesterday'), icon: Icon(NeumorphicGlyphs.trendingDown))
 /// ```
 class NeumorphicFigure extends StatelessWidget {
-  /// Creates a [NeumorphicFigure].
+  /// The number [value].
   const NeumorphicFigure({
     required this.value,
     super.key,
@@ -2230,21 +2177,19 @@ class NeumorphicFigure extends StatelessWidget {
     this.icon,
   });
 
-  /// The main formatted value.
+  /// The number, usually a [Text].
   final Widget value;
 
-  /// A unit displayed alongside the value.
+  /// The unit after the number, such as "kWh".
   final Widget? unit;
 
-  /// An optional formatted change from a prior value.
+  /// How much the number has changed, as a text below it.
   final Widget? delta;
 
-  /// The glyph displayed with the content.
+  /// An icon before [delta].
   final Widget? icon;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
-  ///
-  /// Uses only `foreground`, `textStyle` and `iconSize`.
+  /// The style; it overrides [NeumorphicThemeData.chartStyle]. Uses only `foregroundColor`, `textStyle` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2316,14 +2261,13 @@ class NeumorphicFigure extends StatelessWidget {
   }
 }
 
-/// A short note and its action, on a slab: the one thing the page thinks you should do. Carries the page's one `NeumorphicButton.filled`. On a
-/// phone its icon well stands first and the action drops under the text.
+/// A suggestion for the user on a card, with a short text and a button.
 ///
 /// ```dart
 /// NeumorphicNudge(title: Text('This has been on since 16:10.'), note: Text('Nobody is using it.'), icon: Icon(NeumorphicGlyphs.lamp), action: NeumorphicButton.filled(icon: Icon(NeumorphicGlyphs.power), onPressed: () {}, child: Text('Turn off')))
 /// ```
 class NeumorphicNudge extends StatelessWidget {
-  /// Creates a [NeumorphicNudge].
+  /// A suggestion called [title].
   const NeumorphicNudge({
     super.key,
     this.style,
@@ -2334,22 +2278,22 @@ class NeumorphicNudge extends StatelessWidget {
     this.action,
   });
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle].
   final NeumorphicStyle? style;
 
-  /// The primary heading.
+  /// The title.
   final Widget title;
 
-  /// A short introductory line inside the same surface as the heading.
+  /// A small text above the title.
   final Widget? eyebrow;
 
-  /// Supporting text displayed with the primary content.
+  /// A text below the title.
   final Widget? note;
 
-  /// The glyph displayed with the content.
+  /// An icon for the suggestion.
   final Widget? icon;
 
-  /// An optional action beside the message.
+  /// A button, beside the text or below it when there is too little space.
   final Widget? action;
   @override
   Widget build(BuildContext context) {
@@ -2422,14 +2366,14 @@ class NeumorphicNudge extends StatelessWidget {
   }
 }
 
-/// A control with its label and help: one line of a form, for a control that draws no label of its own (a segmented
-/// button, a stepper, a slider). The label and the help are a text field's own, so the form keeps one label style.
+/// A label and a help text for a control that has none of its own, such as a slider. If it can also have an error, use
+/// a `NeumorphicFormField`.
 ///
 /// ```dart
 /// NeumorphicFormGroup(labelText: 'Pay with', child: NeumorphicSegmentedButton<String>(semanticLabel: 'Pay with', segments: ways, value: way, onChanged: setWay))
 /// ```
 class NeumorphicFormGroup extends StatelessWidget {
-  /// Creates a [NeumorphicFormGroup].
+  /// A label for [child].
   const NeumorphicFormGroup({
     super.key,
     this.style,
@@ -2438,18 +2382,16 @@ class NeumorphicFormGroup extends StatelessWidget {
     required this.child,
   });
 
-  /// The text identifying this item or control.
+  /// The label above it.
   final String labelText;
 
-  /// Supporting instructions below the group label.
+  /// The help text under it.
   final String? helperText;
 
-  /// The content placed inside this component.
+  /// The control.
   final Widget child;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.formFieldStyle].
-  ///
-  /// Reads only `foreground` and `textStyle`.
+  /// The style; it overrides [NeumorphicThemeData.formFieldStyle]. Uses only `foregroundColor` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2497,13 +2439,13 @@ class NeumorphicFormGroup extends StatelessWidget {
   }
 }
 
-/// A section with nothing in it yet: the look's mark in a well, a title, a line. A chart with no data draws this, not an empty axis.
+/// What is shown where there is nothing yet, such as in an empty list.
 ///
 /// ```dart
 /// NeumorphicEmptyState(title: Text('Nothing here yet'), body: Text('It will show up here when the first one comes in.'))
 /// ```
 class NeumorphicEmptyState extends StatelessWidget {
-  /// Creates a [NeumorphicEmptyState].
+  /// A view that says [title].
   const NeumorphicEmptyState({
     super.key,
     this.style,
@@ -2512,16 +2454,16 @@ class NeumorphicEmptyState extends StatelessWidget {
     this.icon,
   });
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle].
   final NeumorphicStyle? style;
 
-  /// The primary heading.
+  /// The title.
   final Widget title;
 
-  /// Supporting text explaining the empty state.
+  /// More text below the title, such as how something gets here.
   final Widget? body;
 
-  /// A glyph set on the mark's dome that says what is empty (a search's, a list's); null leaves the mark bare.
+  /// An icon for what is empty; null shows a plain mark.
   final Widget? icon;
   @override
   Widget build(BuildContext context) {
@@ -2584,6 +2526,6 @@ class NeumorphicEmptyState extends StatelessWidget {
   }
 }
 
-/// A list row's leading slot (a mark of any width) and the gap after it: every row's text starts this far in.
+/// The width that a mark at the start of a row takes, before the space to the text.
 const double _leadingSlot = 44;
 const double _leadingGap = 14;

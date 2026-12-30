@@ -21,29 +21,29 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
-`FrostedCard.rim(…)`: The spectrum rim, 1 along the top, in place of the light.
+`FrostedCard.rim(…)`: A card with a line in several colours at the top.
 
-`FrostedCard.record(…)`: The rim over a tint of `hue` from the top start corner: a record's or a category's head tile. Also takes `FrostedHue? hue`.
+`FrostedCard.record(…)`: A card with that line and a pale `hue` from the top corner, for the top of a page. Also takes `FrostedHue? hue`.
 
-`FrostedCard.hero(…)`: The rim over a tint of `hue` from the top centre, the content centred. Also takes `FrostedHue? hue`.
+`FrostedCard.hero(…)`: A card with that line and a pale `hue` from the top, with its content in the middle. Also takes `FrostedHue? hue`.
 
-`FrostedCard.ghost(…)`: The faint white of something not yet real.
+`FrostedCard.ghost(…)`: A very pale card for something that doesn't exist yet.
 
 ## Its pieces
 
 `FrostedHue(…)`
 
-- `required Color a`: The first stop of the hue's marks.
-- `required Color b`: The second stop of the hue's marks.
-- `required Color foreground`: The hue's text colour for words and figures on its tint.
-- `required Color foregroundDeep`: The deeper text colour for labels set on the marks themselves.
-- `required Color tint`: The hue's fill.
-- `required Color tintSolid`: The hue's small solid: a monogram, a token, a legend dot.
-- `required Color edge`: The hue's hairline.
-- `Color? foregroundQuiet`: A share's figures on the hue's pane, quieter than `foreground`.
-- `Color? foregroundNote`: A note or a due day on the hue's pane.
+- `required Color a`: The first colour of the gradient.
+- `required Color b`: The second colour of the gradient.
+- `required Color foreground`: The colour of text on `tint`.
+- `required Color foregroundDeep`: The colour of text on the gradient itself.
+- `required Color tint`: The pale background.
+- `required Color tintSolid`: A stronger background, for an avatar or the dot of a legend.
+- `required Color edge`: The thin line round a surface in this hue.
+- `Color? foregroundQuiet`: The colour of secondary text on `tint`; null uses `foreground` at 72%.
+- `Color? foregroundNote`: The colour of a note on `tint`; null uses `foreground` at 80%.
 
-`FrostedHue.turned(…)`: A hue of the spectrum turned to `degrees` on the wheel, at Frosted's pastel lightness, for a record that names no spectrum: its marks at 74% and 72% lightness fifteen degrees apart, its text colour at 36% (80% when `dark`), its deep text colour (on the marks themselves, a share's plate) at 24%. Also takes `double degrees`, `double saturation`, `required bool dark`. Without `a`, `b`, `foreground`, `foregroundDeep`, `tint`, `tintSolid`, `edge`, `foregroundQuiet`, `foregroundNote`.
+`FrostedHue.turned(…)`: A pastel hue at `degrees` on the colour wheel, for a palette that names no hues of its own. Also takes `double degrees`, `double saturation`, `required bool dark`. Without `a`, `b`, `foreground`, `foregroundDeep`, `tint`, `tintSolid`, `edge`, `foregroundQuiet`, `foregroundNote`.
 
 Used with it: [`FrostedButton`](button.md).
 

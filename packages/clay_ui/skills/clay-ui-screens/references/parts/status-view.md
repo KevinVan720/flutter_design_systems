@@ -16,7 +16,7 @@ A status view says what happened to a part of the page and what people can do ab
 - `required ClayState state`: Which state.
 - `required Widget title`: What it says first.
 - `Widget? message`: More.
-- `Widget? icon`: Its glyph; null: its state's.
+- `Widget? icon`: The icon; null uses the one of `state`.
 - `List<Widget> actions = const []`: Keys to move on.
 
 ## Its pieces

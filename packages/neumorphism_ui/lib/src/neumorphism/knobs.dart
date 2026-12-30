@@ -8,24 +8,22 @@ import 'helpers/fonts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// How compact the controls stand, in Material's `VisualDensity` steps: each step of [vertical] takes 4 from a control's
-/// height and each step of [horizontal] 2 from its padding at either side, the look's own from -4 (tightest) to 4 (roomiest), any other drawn as given. The touch
-/// target does not move: the minimum touch target on every platform, whatever the density, so a compact surface
-/// stands in the same target with space around it. A theme that sets none takes [adaptivePlatformDensity].
+/// How much space the controls take, as `VisualDensity` is in Material. Each step of [vertical] changes the height of a
+/// control by 4, and each step of [horizontal] the space at its sides by 2. The area that can be pressed stays as
+/// large.
 ///
 /// ```dart
 /// final theme = NeumorphicThemeData.porcelain().copyWith(density: NeumorphicDensity.compact);
 /// ```
 @immutable
 class NeumorphicDensity with Diagnosticable {
-  /// Steps from the look's own: -4 is the tightest the look's own presets go, 4 the roomiest; any step is drawn.
+  /// A density with the given steps, usually from -4 to 4. Below 0 the controls are smaller, and above 0 larger.
   const NeumorphicDensity({this.horizontal = 0, this.vertical = 0});
 
-  /// The look's own on touch.
+  /// The default on a phone or a tablet.
   static const NeumorphicDensity standard = NeumorphicDensity();
 
-  /// The platform's: [compact] where a pointer drives the app (macOS, Windows, Linux, and a web build opened there),
-  /// [standard] on touch, as Material's `VisualDensity.adaptivePlatformDensity`.
+  /// [compact] on macOS, Windows and Linux, and [standard] on a phone.
   static NeumorphicDensity get adaptivePlatformDensity =>
       switch (defaultTargetPlatform) {
         TargetPlatform.macOS ||
@@ -34,35 +32,35 @@ class NeumorphicDensity with Diagnosticable {
         _ => standard,
       };
 
-  /// One step in: 4 off a control's height.
+  /// Controls 4 lower than with [standard].
   static const NeumorphicDensity comfortable = NeumorphicDensity(
     horizontal: -1,
     vertical: -1,
   );
 
-  /// Two steps in: 8 off a control's height, 4 off each side's padding.
+  /// Controls 8 lower than with [standard], with 4 less space at each side.
   static const NeumorphicDensity compact = NeumorphicDensity(
     horizontal: -2,
     vertical: -2,
   );
 
-  /// The horizontal step.
+  /// The steps for the space at the sides.
   final double horizontal;
 
-  /// The vertical step.
+  /// The steps for the height.
   final double vertical;
 
-  /// What it adds to a control's height: 4 a step.
+  /// What it adds to a control's height.
   double get heightDelta => vertical * 4;
 
-  /// What it adds to a control's padding at either side: 2 a step.
+  /// What it adds to a control's padding at each side.
   double get paddingDelta => horizontal * 2;
 
-  /// [height] at this density, at least [least].
+  /// [height] at this density, not below [least].
   double height(double height, {double least = 16}) =>
       math.max(least, height + heightDelta);
 
-  /// [padding] at this density, its sides at least [least].
+  /// [padding] at this density. It doesn't make a side smaller than [least].
   EdgeInsets padding(EdgeInsets padding, {double least = 4}) {
     if (horizontal == 0 && vertical == 0) return padding;
     double h(double v) => math.max(math.min(least, v), v + paddingDelta);
@@ -75,14 +73,14 @@ class NeumorphicDensity with Diagnosticable {
     );
   }
 
-  /// This density with the named steps changed.
+  /// A copy with the given steps replaced.
   NeumorphicDensity copyWith({double? horizontal, double? vertical}) =>
       NeumorphicDensity(
         horizontal: horizontal ?? this.horizontal,
         vertical: vertical ?? this.vertical,
       );
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static NeumorphicDensity lerp(
     NeumorphicDensity a,
     NeumorphicDensity b,
@@ -111,10 +109,8 @@ class NeumorphicDensity with Diagnosticable {
   }
 }
 
-/// The two faces the type is set in: [display] for heads, numerals and the balance (the look's Manrope), [text] for
-/// everything read (the look's Manrope), each from [displayPackage] and [textPackage] (the package that bundles it, null
-/// for the app's own fonts). Sizes are the look's, scaled by the platform's text scale. The look's typefaces are the default; an app's
-/// own fonts work when it declares them in its pubspec and loads them before the first frame.
+/// The fonts of a theme: [display] for titles and numbers, and [text] for everything else. Both are Manrope unless you
+/// set your own.
 ///
 /// ```dart
 /// final theme = NeumorphicThemeData.porcelain().copyWith(
@@ -123,7 +119,7 @@ class NeumorphicDensity with Diagnosticable {
 /// ```
 @immutable
 class NeumorphicTypeface with Diagnosticable {
-  /// The look's typefaces unless named.
+  /// Neumorphism's fonts, except for those you give.
   const NeumorphicTypeface({
     this.display = 'Manrope',
     this.text = 'Manrope',
@@ -132,7 +128,7 @@ class NeumorphicTypeface with Diagnosticable {
     this.fallback = const [],
   });
 
-  /// The app's own typefaces, from its own assets: no package.
+  /// Your app's own fonts by family name, as declared in its pubspec.
   const NeumorphicTypeface.app({
     required this.display,
     required this.text,
@@ -140,27 +136,27 @@ class NeumorphicTypeface with Diagnosticable {
   }) : displayPackage = null,
        textPackage = null;
 
-  /// The look's: Manrope, at the look's sizes.
+  /// Neumorphism's own font, Manrope.
   static const NeumorphicTypeface look = NeumorphicTypeface();
 
-  /// The display typeface's family.
+  /// The font for titles and numbers.
   final String display;
 
-  /// The text typeface's family.
+  /// The font for all other text.
   final String text;
 
-  /// The package that bundles [display]; null for the app's own.
+  /// The package that [display] comes from; null for a font of your app.
   final String? displayPackage;
 
-  /// The package that bundles [text]; null for the app's own.
+  /// The package that [text] comes from; null for a font of your app.
   final String? textPackage;
 
-  /// Typefaces to fall back on, in order, for a glyph the typefaces lack: the app's own families. Every text style the theme
-  /// builds names them (`TextStyle.fontFamilyFallback`): on the web a typeface the app loads at run time (a Noto Sans
-  /// JP subset, say) draws only where a style names it.
+  /// The fonts for letters that the others don't have, such as Japanese ones.
+  ///
+  /// Name a font that your app loads later here too: on the web it is used only where a style names it.
   final List<String> fallback;
 
-  /// This with the named parts changed.
+  /// A copy with the given values replaced.
   NeumorphicTypeface copyWith({
     String? display,
     String? text,
@@ -173,7 +169,7 @@ class NeumorphicTypeface with Diagnosticable {
     fallback: fallback ?? this.fallback,
   );
 
-  /// Between [a] and [b]: the typefaces change at the middle.
+  /// [a] or [b]: it changes halfway.
   static NeumorphicTypeface lerp(
     NeumorphicTypeface a,
     NeumorphicTypeface b,

@@ -4,122 +4,122 @@
 
 ## `ExpressiveTextTheme`: `theme.type.bodyMedium`
 
-- `display`: The typeface of the display and headline styles: Roboto Flex (`robotoFlex`) unless the app gives its own.
-- `text`: The typeface of the title, body and label styles, as `display` is for the display and headline ones.
-- `typefaces`: The typefaces in use, as the theme's `RawTypefaceScope` lists them: what centres each label by its own capitals.
-- `languageHeight`: The language-height category the line heights follow.
-- `displayLarge`: Display, large.
-- `displayMedium`: Display, medium.
-- `displaySmall`: Display, small.
-- `headlineLarge`: Headline, large.
-- `headlineMedium`: Headline, medium.
-- `headlineSmall`: Headline, small.
-- `titleLarge`: Title, large.
-- `titleMedium`: Title, medium.
-- `titleSmall`: Title, small.
-- `bodyLarge`: Body, large.
-- `bodyMedium`: Body, medium.
-- `bodySmall`: Body, small.
-- `labelLarge`: Label, large.
-- `labelMedium`: Label, medium.
-- `labelSmall`: Label, small.
-- `displayLargeEmphasized`: Display, large, emphasized.
-- `displayMediumEmphasized`: Display, medium, emphasized.
-- `displaySmallEmphasized`: Display, small, emphasized.
-- `headlineLargeEmphasized`: Headline, large, emphasized.
-- `headlineMediumEmphasized`: Headline, medium, emphasized.
-- `headlineSmallEmphasized`: Headline, small, emphasized.
-- `titleLargeEmphasized`: Title, large, emphasized.
-- `titleMediumEmphasized`: Title, medium, emphasized.
-- `titleSmallEmphasized`: Title, small, emphasized.
-- `bodyLargeEmphasized`: Body, large, emphasized.
-- `bodyMediumEmphasized`: Body, medium, emphasized.
-- `bodySmallEmphasized`: Body, small, emphasized.
-- `labelLargeEmphasized`: Label, large, emphasized.
-- `labelMediumEmphasized`: Label, medium, emphasized.
-- `labelSmallEmphasized`: Label, small, emphasized.
+- `display`: The font of the display and headline styles.
+- `text`: The font of the title, body and label styles.
+- `typefaces`: The fonts in use, for a `RawTypefaceScope`.
+- `languageHeight`: How tall the letters are.
+- `displayLarge`: The largest text, for a few large letters.
+- `displayMedium`: A step smaller than `displayLarge`.
+- `displaySmall`: A step smaller than `displayMedium`.
+- `headlineLarge`: A large headline.
+- `headlineMedium`: A headline.
+- `headlineSmall`: A small headline.
+- `titleLarge`: A large title, such as in an app bar.
+- `titleMedium`: A title.
+- `titleSmall`: A small title.
+- `bodyLarge`: Large text to read.
+- `bodyMedium`: The usual text to read.
+- `bodySmall`: Small text to read.
+- `labelLarge`: A large label, such as on a button.
+- `labelMedium`: A label.
+- `labelSmall`: A small label.
+- `displayLargeEmphasized`: `displayLarge`, emphasized.
+- `displayMediumEmphasized`: `displayMedium`, emphasized.
+- `displaySmallEmphasized`: `displaySmall`, emphasized.
+- `headlineLargeEmphasized`: `headlineLarge`, emphasized.
+- `headlineMediumEmphasized`: `headlineMedium`, emphasized.
+- `headlineSmallEmphasized`: `headlineSmall`, emphasized.
+- `titleLargeEmphasized`: `titleLarge`, emphasized.
+- `titleMediumEmphasized`: `titleMedium`, emphasized.
+- `titleSmallEmphasized`: `titleSmall`, emphasized.
+- `bodyLargeEmphasized`: `bodyLarge`, emphasized.
+- `bodyMediumEmphasized`: `bodyMedium`, emphasized.
+- `bodySmallEmphasized`: `bodySmall`, emphasized.
+- `labelLargeEmphasized`: `labelLarge`, emphasized.
+- `labelMediumEmphasized`: `labelMedium`, emphasized.
+- `labelSmallEmphasized`: `labelSmall`, emphasized.
 
 ## `ExpressiveColorScheme`: `theme.colors.primary`
 
-- `primary`: The accent: the most prominent actions and active states.
+- `primary`: The main colour, for the most important actions and for active states.
 - `onPrimary`: Text and icons on `primary`.
-- `primaryContainer`: A prominent container in the accent family: the floating action button.
+- `primaryContainer`: A container in the main colour, such as the floating action button.
 - `onPrimaryContainer`: Text and icons on `primaryContainer`.
-- `inversePrimary`: The accent on `inverseSurface`: a snackbar's action.
-- `secondary`: A less prominent accent.
+- `inversePrimary`: The main colour on `inverseSurface`, such as the action of a snack bar.
+- `secondary`: A colour for less important accents.
 - `onSecondary`: Text and icons on `secondary`.
-- `secondaryContainer`: A tonal container: the selected navigation item's indicator, tonal buttons.
+- `secondaryContainer`: A container in the secondary colour, such as the selected destination and tonal buttons.
 - `onSecondaryContainer`: Text and icons on `secondaryContainer`.
-- `tertiary`: A contrasting accent that balances `primary` and `secondary`.
+- `tertiary`: A second accent colour, beside `primary` and `secondary`.
 - `onTertiary`: Text and icons on `tertiary`.
-- `tertiaryContainer`: A container in the contrasting accent family.
+- `tertiaryContainer`: A container in the tertiary colour.
 - `onTertiaryContainer`: Text and icons on `tertiaryContainer`.
 - `background`: The page's background; the same as `surface` in Material 3.
 - `onBackground`: Text and icons on `background`.
-- `surface`: The background every page stands on.
+- `surface`: The background of a page.
 - `onSurface`: Text and icons on `surface` and its containers.
 - `surfaceVariant`: A variant background; the same tone as `surfaceContainerHighest`.
-- `onSurfaceVariant`: Secondary text and icons on `surface`: idle navigation items, the drag handle.
-- `surfaceTint`: The tint Material 3's tonal elevation mixes into `surface`; the same as `primary`.
-- `inverseSurface`: A surface that contrasts with `surface`: snackbars.
+- `onSurfaceVariant`: Secondary text and icons on `surface`.
+- `surfaceTint`: The tint of raised surfaces; the same as `primary`.
+- `inverseSurface`: A surface that contrasts with `surface`, such as a snack bar.
 - `inverseOnSurface`: Text and icons on `inverseSurface`.
-- `error`: Errors: the most prominent error state.
+- `error`: The colour of errors.
 - `onError`: Text and icons on `error`.
 - `errorContainer`: A container for errors.
 - `onErrorContainer`: Text and icons on `errorContainer`.
-- `outline`: Important boundaries: a text field's outline.
-- `outlineVariant`: Decorative outlines and dividers.
-- `scrim`: What a modal surface dims the page with, at the scrim's opacity.
-- `surfaceBright`: The brightest surface, in light and dark alike.
-- `surfaceContainer`: The default container: the navigation bar.
-- `surfaceContainerHigh`: A container a step above `surfaceContainer`.
-- `surfaceContainerHighest`: The most prominent surface container.
-- `surfaceContainerLow`: A quiet container a step above `surface`: sheets.
-- `surfaceContainerLowest`: The quietest container, below `surfaceContainerLow`.
-- `surfaceDim`: The dimmest surface, in light and dark alike.
-- `primaryFixed`: The accent container that keeps its tone in light and dark.
+- `outline`: Borders that matter, such as that of a text field.
+- `outlineVariant`: Dividers and borders that only decorate.
+- `scrim`: The colour that dims the page behind a dialog.
+- `surfaceBright`: The brightest surface, the same in light and dark mode.
+- `surfaceContainer`: The usual container, such as the navigation bar.
+- `surfaceContainerHigh`: A container one step stronger than `surfaceContainer`.
+- `surfaceContainerHighest`: The strongest container.
+- `surfaceContainerLow`: A container one step weaker than `surfaceContainer`, such as a sheet.
+- `surfaceContainerLowest`: The weakest container.
+- `surfaceDim`: The dimmest surface, the same in light and dark mode.
+- `primaryFixed`: A container in the main colour that is the same in light and dark mode.
 - `primaryFixedDim`: A stronger `primaryFixed`.
 - `onPrimaryFixed`: Text and icons on `primaryFixed` and `primaryFixedDim`.
-- `onPrimaryFixedVariant`: Lower-emphasis text and icons on `primaryFixed` and `primaryFixedDim`.
-- `secondaryFixed`: The secondary container that keeps its tone in light and dark.
+- `onPrimaryFixedVariant`: Less important text and icons on `primaryFixed` and `primaryFixedDim`.
+- `secondaryFixed`: A container in the secondary colour that is the same in light and dark mode.
 - `secondaryFixedDim`: A stronger `secondaryFixed`.
 - `onSecondaryFixed`: Text and icons on `secondaryFixed` and `secondaryFixedDim`.
-- `onSecondaryFixedVariant`: Lower-emphasis text and icons on `secondaryFixed` and `secondaryFixedDim`.
-- `tertiaryFixed`: The tertiary container that keeps its tone in light and dark.
+- `onSecondaryFixedVariant`: Less important text and icons on `secondaryFixed` and `secondaryFixedDim`.
+- `tertiaryFixed`: A container in the tertiary colour that is the same in light and dark mode.
 - `tertiaryFixedDim`: A stronger `tertiaryFixed`.
 - `onTertiaryFixed`: Text and icons on `tertiaryFixed` and `tertiaryFixedDim`.
-- `onTertiaryFixedVariant`: Lower-emphasis text and icons on `tertiaryFixed` and `tertiaryFixedDim`.
-- `shadow`: Elevation's shadow (md.sys.color.shadow): the neutral palette's tone 0 in every theme, which is what Compose's shadows paint with.
+- `onTertiaryFixedVariant`: Less important text and icons on `tertiaryFixed` and `tertiaryFixedDim`.
+- `shadow`: The colour of shadows.
 
 ## `ExpressiveSpacing`: `ExpressiveSpacing.s16`
 
-- `s0`: 0dp (`md.sys.measurement.space0`).
-- `s2`: 2dp (`md.sys.measurement.space25`).
-- `s4`: 4dp (`md.sys.measurement.space50`).
-- `s6`: 6dp (`md.sys.measurement.space75`).
-- `s8`: 8dp (`md.sys.measurement.space100`).
-- `s10`: 10dp (`md.sys.measurement.space125`).
-- `s12`: 12dp (`md.sys.measurement.space150`).
-- `s14`: 14dp (`md.sys.measurement.space175`).
-- `s16`: 16dp (`md.sys.measurement.space200`).
-- `s20`: 20dp (`md.sys.measurement.space250`).
-- `s24`: 24dp (`md.sys.measurement.space300`).
-- `s32`: 32dp (`md.sys.measurement.space400`).
-- `s36`: 36dp (`md.sys.measurement.space450`).
-- `s40`: 40dp (`md.sys.measurement.space500`).
-- `s48`: 48dp (`md.sys.measurement.space600`).
-- `s56`: 56dp (`md.sys.measurement.space700`).
-- `s64`: 64dp (`md.sys.measurement.space800`).
-- `s72`: 72dp (`md.sys.measurement.space900`).
-- `scale`: Every step, smallest first.
+- `s0`: 0.
+- `s2`: 2.
+- `s4`: 4.
+- `s6`: 6.
+- `s8`: 8.
+- `s10`: 10.
+- `s12`: 12.
+- `s14`: 14.
+- `s16`: 16.
+- `s20`: 20.
+- `s24`: 24.
+- `s32`: 32.
+- `s36`: 36.
+- `s40`: 40.
+- `s48`: 48.
+- `s56`: 56.
+- `s64`: 64.
+- `s72`: 72.
+- `scale`: All of them, the smallest first.
 
 ## `ExpressiveTone`: `ExpressiveTone.success`
 
-- `neutral`: A status at rest, a kind, a note: `onSurfaceVariant` text; a tag is outlined in `outlineVariant` (Material's outlined chip), a banner or a state on `surfaceContainerHighest`.
-- `primary`: The palette's own: what is chosen, new or in hand (news, a tip, a book being read).
-- `error`: The error container: something failed, is overdue or needs fixing.
-- `success`: The success container (`ExpressiveThemeData.status`): something passed or went well.
-- `warning`: The warning container (`ExpressiveThemeData.status`): something is due soon or needs a look before it fails.
+- `neutral`: Nothing special: grey.
+- `primary`: New or current: the theme's main colour.
+- `error`: Something went wrong.
+- `success`: Something went well.
+- `warning`: Something needs attention.
 
 ## `ExpressiveSymbols`: `ExpressiveIcon(ExpressiveSymbols.add)`
 

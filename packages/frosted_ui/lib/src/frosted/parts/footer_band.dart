@@ -6,15 +6,13 @@ import '../chrome_metrics.dart';
 import '../theme.dart';
 import 'face.dart';
 
-/// Marks the band a screen or a sheet stands its footer in, so a bar that
-/// also asks for a band of its own there is caught: the two would draw two
-/// hairlines and inset the bar twice. Plumbing of the components; pages never
-/// place one.
+/// Marks the footer of a page or a sheet, to find a bar in it that draws a
+/// footer of its own. For Frosted's own components.
 class FrostedFooterBand extends InheritedWidget {
-  /// Creates a [FrostedFooterBand].
+  /// Marks a child as being in a footer.
   const FrostedFooterBand({required super.child, super.key});
 
-  /// Whether [context] stands in a screen's or a sheet's footer band.
+  /// Whether [context] is in the footer of a page or a sheet.
   static bool around(BuildContext context) =>
       context.getInheritedWidgetOfExactType<FrostedFooterBand>() != null;
 
@@ -22,39 +20,33 @@ class FrostedFooterBand extends InheritedWidget {
   bool updateShouldNotify(FrostedFooterBand oldWidget) => false;
 }
 
-/// Marks what a screen or a sheet stands over its bottom edge (the footer's
-/// band, a floating bar), so the toasts stand above it rather than over its
-/// buttons: ui_core's [RawToasterKeepClear] round it, which follows the band
-/// as it moves and lets go as it leaves. Plumbing of the components; pages
-/// never place one.
+/// Marks what is at the bottom of a page or a sheet, so that a toast appears
+/// above it and doesn't cover its buttons. For Frosted's own components.
 class FrostedBottomStand extends StatelessWidget {
-  /// Creates a [FrostedBottomStand].
+  /// Keeps toasts above [child].
   const FrostedBottomStand({required this.child, super.key});
 
-  /// What stands at the foot.
+  /// What is at the bottom.
   final Widget child;
 
   @override
   Widget build(BuildContext context) => RawToasterKeepClear(child: child);
 }
 
-/// The glass a footer stands on (a screen's, a docked action bar's): the
-/// bar's glass, edged on top by the highlighted hairline as a phone's bar is at its
-/// foot, the hairline inside [padding]'s top. The page passes under it,
-/// blurred; nothing fades it out and no band of the canvas hides it.
-/// Plumbing of the components; pages never place one.
+/// The glass of a footer, with a thin line at its top. The page scrolls below
+/// it. For Frosted's own components.
 class FrostedFootGlass extends StatelessWidget {
-  /// Creates a [FrostedFootGlass].
+  /// A footer with a [child].
   const FrostedFootGlass({
     required this.padding,
     required this.child,
     super.key,
   });
 
-  /// The space round [child], the hairline counted in its top.
+  /// The padding, with the line counted in that at the top.
   final EdgeInsets padding;
 
-  /// What stands on the glass.
+  /// The content.
   final Widget child;
 
   @override
@@ -81,23 +73,21 @@ class FrostedFootGlass extends StatelessWidget {
   }
 }
 
-/// Marks the app shell's places, so a page knows whether a tab bar stands under
-/// it or a sidebar beside it. Plumbing of the components; pages never place
-/// one.
+/// Tells a page whether there is a navigation bar below it or a sidebar beside
+/// it. For Frosted's own components.
 class FrostedShellFoot extends InheritedWidget {
-  /// Creates a [FrostedShellFoot].
+  /// Marks the pages of an app with a navigation bar and a sidebar.
   const FrostedShellFoot({
     required this.hideBarOnPush,
     required super.child,
     super.key,
   });
 
-  /// Whether the shell's tab bar steps away while a page is pushed.
+  /// Whether the navigation bar disappears on a page that was pushed.
   final bool hideBarOnPush;
 
-  /// Whether the shell's tab bar stands under the page at [context]: at a
-  /// phone's or a tablet's width, on its place's [root] page, or on any page
-  /// while the bar stays through a push.
+  /// Whether there is a navigation bar below the page at [context]. [root] is
+  /// whether that is the first page of its destination.
   static bool barUnder(BuildContext context, {required bool root}) {
     final shell = context
         .dependOnInheritedWidgetOfExactType<FrostedShellFoot>();
@@ -106,8 +96,8 @@ class FrostedShellFoot extends InheritedWidget {
         (root || !shell.hideBarOnPush);
   }
 
-  /// Whether the shell's sidebar stands beside the page at [context]: at
-  /// desktop width, on every page of a place.
+  /// Whether there is a sidebar beside the page at [context], as in a wide
+  /// window.
   static bool sidebarBeside(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedShellFoot>() != null &&
       FrostedBreakpoints.isWide(context);
@@ -123,18 +113,14 @@ class FrostedShellFoot extends InheritedWidget {
   }
 }
 
-/// The slab a footer floats on where its page doesn't own the window's foot:
-/// over the app shell's tab bar on a phone, in the page's column at desktop
-/// width. The tab bar's slab, as glass and as corners (the bar's glass lit
-/// all round, its shadow, [FrostedChromeMetrics.slabRadius] at the extra
-/// large corner), its acts [FrostedChromeMetrics.footSlabInset] in, so a row
-/// of buttons stands it as tall as the tab bar. Plumbing of the components;
-/// pages never place one.
+/// The bar on which the footer of a page floats above the navigation bar, or in
+/// a wide window. It looks like the navigation bar and is as high. For
+/// Frosted's own components.
 class FrostedFootSlab extends StatelessWidget {
-  /// Creates a [FrostedFootSlab].
+  /// A bar with a [child].
   const FrostedFootSlab({required this.child, super.key});
 
-  /// What stands on the slab.
+  /// The content.
   final Widget child;
 
   @override

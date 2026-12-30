@@ -12,11 +12,8 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// A message that stays on the page until it is dealt with: a trial that ends,
-/// a sync that failed.
-///
-/// Its [tone] colours the icon and, faintly, the card. For what has just
-/// happened take a toast.
+/// A message that stays on the page until it is dealt with, such as a sync that
+/// failed. For something that has just happened, use a toast.
 ///
 /// ```dart
 /// OneBanner(
@@ -29,7 +26,7 @@ import 'common.dart';
 ///
 /// {@category Overlays}
 class OneBanner extends StatelessWidget {
-  /// A banner that says [message].
+  /// A banner with [message].
   const OneBanner({
     super.key,
     required this.message,
@@ -41,27 +38,26 @@ class OneBanner extends StatelessWidget {
     this.style,
   });
 
-  /// What it says.
+  /// The message.
   final Widget message;
 
-  /// Its heading.
+  /// The title above it.
   final Widget? title;
 
-  /// What it says about its words: its icon, and the icon's and the card's
-  /// colour.
+  /// What kind of message it is. It decides the icon and the colours.
   final OneTone tone;
 
-  /// An icon in place of the tone's.
+  /// An icon in place of that of the [tone].
   final Widget? icon;
 
-  /// Buttons under the words.
+  /// Buttons below the text.
   final List<Widget> actions;
 
-  /// Closes it: a button at its end when given.
+  /// Called by the close button; null shows none.
   final VoidCallback? onDismiss;
 
-  /// Its look over [OneThemeData.bannerStyle]: the face, the words, the
-  /// icon and its size, the corner and the padding.
+  /// Its style, over [OneThemeData.bannerStyle]: the background, the text, the
+  /// icon and its size, the corners and the space inside.
   final OneStyle? style;
 
   static OneIconData _icon(OneTone tone) => switch (tone) {

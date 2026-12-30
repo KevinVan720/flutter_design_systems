@@ -16,6 +16,8 @@
 - On the web the components take the graphics chip about a third of the time they took: a line, a shade and what another
   layer hides are drawn round their edge alone. They look as before.
 - On the web the light on the glass of a `StreamlineAvatar` and a `StreamlineStatusView` needs no shader of its own.
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar.
 
 ### Fixed
 
@@ -26,6 +28,8 @@
 - The example of `StreamlineMergeScope` compiles, and the README says how a `StreamlineFinish` becomes a style.
 - A `StreamlineIconButton` or a `StreamlineButton` in a `StreamlineTextField` or a `StreamlineInputGroup` is as high as
   the field's own keys, 34, and clear of its rim. It was 3 px from the edge.
+- The space after such a button is the same as above it, 8 px, for a finger and for a mouse, right to left too. It was
+  15 to 23.
 - At 200 % text size a `StreamlineTextField` that grows with its lines is as high with one of them as the other fields,
   67. It stayed 50.
 - Numbers that you draw smaller to fit a `StreamlineReadout`, in a `FittedBox` say, stand in the middle of its window.

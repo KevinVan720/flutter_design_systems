@@ -13,25 +13,21 @@ import '../swap/swap.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([FrostedCodeBlock.lines]). It stands on a pane sunk into the glass, its
-/// name and a copy button over it.
+/// A block of code with a button to copy it, and perhaps a [label] above it.
+/// [FrostedCodeBlock.lines] shows a change to code.
 ///
-/// It is set in DM Mono, a monospaced typeface that Frosted brings along: the
-/// web has none. [style] and the theme's slot set another.
+/// Long lines scroll sideways, also with the arrow keys, or [wrap]. A line that
+/// a change adds or removes has a colour and a sign, and a screen reader reads
+/// which. The copy has no line numbers and no removed lines.
 ///
-/// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
-/// A line a change adds or
-/// takes away stands on its colour behind a `+` or a `−`, and a screen
-/// reader hears which. The copy leaves out the numbers, the signs and the
-/// lines taken away. Colouring the language is the app's, through
-/// [RawCodeLine.span].
+/// It uses the typeface DM Mono, which the package includes. It doesn't colour
+/// the code: do that with [RawCodeLine.span].
 ///
 /// ```dart
 /// FrostedCodeBlock('flutter pub add ui_core', label: 'Terminal')
 /// ```
 class FrostedCodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// A block with [code].
   FrostedCodeBlock(
     String code, {
     super.key,
@@ -46,7 +42,7 @@ class FrostedCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// A block with [lines], for a change or for coloured code.
   const FrostedCodeBlock.lines(
     this.lines, {
     super.key,
@@ -61,40 +57,39 @@ class FrostedCodeBlock extends StatelessWidget {
     this.style,
   });
 
-  /// The lines, in order.
+  /// The lines.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// What the code is, as its language or the name of a file.
   final String? label;
 
-  /// Whether the lines are numbered.
+  /// Whether the lines have numbers.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether long lines wrap instead of scrolling.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The direction of the lines; null is from left to right. For text that
+  /// isn't code use the reader's.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether it has a button to copy the code.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after the code is copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The label of the copy button; null uses
+  /// `RawWidgetsLocalizations.copyButtonLabel`.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
+  /// The label of the copy button just after a copy; null uses
   /// `RawWidgetsLocalizations.copiedLabel`.
   final String? copiedLabel;
 
-  /// This part's style, over the theme's `components.codeBlock`:
-  /// `backgroundColor` the panel, `textStyle` the code.
+  /// Its style, over [FrostedComponentThemes.codeBlock].
   ///
-  /// Reads only `backgroundColor` and `textStyle`.
+  /// Uses only `backgroundColor` and `textStyle`.
   final FrostedStyle? style;
 
   @override

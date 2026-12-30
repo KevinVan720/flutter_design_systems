@@ -11,12 +11,12 @@ import 'button.dart';
 import 'common.dart';
 import 'route_theme.dart';
 
-/// One choice of a [HyperActionSheet].
+/// An action of a [HyperActionSheet].
 ///
 /// {@category Overlays}
 @immutable
 class HyperSheetAction {
-  /// A choice that reads [label] and does [onPressed].
+  /// An action called [label].
   const HyperSheetAction(
     this.label, {
     required this.onPressed,
@@ -24,27 +24,25 @@ class HyperSheetAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// What it does, once the sheet has closed; null turns it off.
+  /// Called after the sheet has closed; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before its words.
+  /// The icon before its label.
   final Widget? icon;
 
-  /// Whether it destroys something: its words are red.
+  /// Whether it deletes something: its label is red.
   final bool isDestructiveAction;
 }
 
-/// A short list of things to do with one thing, at the window's foot: a grey
-/// button for each, and Cancel under them. [showHyperActionSheet] shows one.
-///
-/// It is a phone's: beside a button on a wide window, take a [HyperMenu].
+/// A short list of actions at the bottom of a phone, with a cancel button. Open
+/// it with [showHyperActionSheet]. On a wide window, use a [HyperMenu].
 ///
 /// {@category Overlays}
 class HyperActionSheet extends StatelessWidget {
-  /// A sheet of [actions].
+  /// A sheet with [actions].
   const HyperActionSheet({
     super.key,
     required this.actions,
@@ -55,23 +53,23 @@ class HyperActionSheet extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The actions.
   final List<HyperSheetAction> actions;
 
-  /// Closes it without a choice.
+  /// Called when the cancel button is pressed.
   final VoidCallback onCancel;
 
-  /// What the choices are about.
+  /// What the actions are for.
   final Widget? title;
 
-  /// More about it.
+  /// The text below the title.
   final Widget? message;
 
-  /// The words on Cancel; the reader's language's when null.
+  /// The label of the cancel button; null is "Cancel" in the app's language.
   final Widget? cancelLabel;
 
-  /// Its look over [HyperThemeData.sheetStyle]: the feel, the
-  /// face, the title's words, the corner and the padding.
+  /// Its style, over [HyperThemeData.sheetStyle]: the background, the text and
+  /// the corners.
   final HyperStyle? style;
 
   @override
@@ -178,9 +176,9 @@ class HyperActionSheet extends StatelessWidget {
   }
 }
 
-/// Shows a [HyperActionSheet] of [actions] at the window's foot, and in the
-/// middle of one [dialogFrom] wide, as a dialog (null: at the foot there too).
-/// The one chosen is done once the sheet has closed.
+/// Opens a [HyperActionSheet] with [actions] at the bottom of the window, or as
+/// a dialog in the middle of one that is [dialogFrom] wide. The chosen action
+/// is called after it has closed.
 ///
 /// ```dart
 /// showHyperActionSheet(

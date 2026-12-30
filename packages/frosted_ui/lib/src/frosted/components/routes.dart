@@ -5,23 +5,19 @@ import 'package:ui_core/ui_core.dart' show RawPageRouteTimes, RawPlatformScope;
 import '../theme.dart';
 import 'page_motion.dart';
 
-/// The [Page] for a route pushed off a root: it stands [child] on the
-/// theme's background and moves as every page under [FrostedTheme] does, the
-/// same on every platform: it settles in as a pane laid on the page under
-/// it (24 px toward the end as it clears in, 300 ms; that page stands still)
-/// and lifts off the way it came. On iOS a drag from the start edge takes
-/// it back; under Reduce Motion it is a cut.
+/// A page of a router in Frosted: [child] on the theme's background, with
+/// Frosted's page transition.
 ///
-/// Its chrome is derived, never authored: an [FrostedScaffold] inside reads the
-/// route's register and draws the glass back button. A router's page builder
-/// returns one, keyed by its route; on a media background the host stands it in
-/// the dark tokens under a light status bar.
+/// A [FrostedScaffold] in it has the back button. On iOS the page can be
+/// dragged back from the edge, and under Reduce Motion it opens at once.
+///
+/// Return it from the page builder of your router, with its key.
 ///
 /// ```dart
 /// Navigator(pages: [FrostedPage<void>(name: 'account', child: AccountPage())], onDidRemovePage: (page) {})
 /// ```
 class FrostedPage<T> extends Page<T> {
-  /// Creates a [FrostedPage].
+  /// A page with [child].
   const FrostedPage({
     required this.child,
     this.maintainState = true,
@@ -30,33 +26,32 @@ class FrostedPage<T> extends Page<T> {
     super.name,
   });
 
-  /// The page's content, under its scaffold.
+  /// What is on the page, usually a [FrostedScaffold].
   final Widget child;
 
-  /// Whether the route keeps its state while another covers it.
+  /// Whether the page keeps its state while another covers it.
   final bool maintainState;
 
-  /// Whether the route is a full-screen dialog: on iOS it rises from the
-  /// bottom and its way back is a close.
+  /// Whether it is a full-screen dialog, which comes from below and has a close
+  /// button instead of a back button.
   final bool fullscreenDialog;
 
   @override
   Route<T> createRoute(BuildContext context) => _FrostedPageRoute<T>(this);
 }
 
-/// A page pushed as Frosted pushes one, for [Navigator.push] and
-/// [FrostedApp]'s named routes: [builder]'s page on the theme's background,
-/// settling in as a pane laid on the page under it and lifting off the way it
-/// came, the same on every platform; on iOS a drag from the start edge takes
-/// it back, under Reduce Motion it is a cut. [FrostedPage] is the same route
-/// for a router's pages.
+/// A route for [Navigator.push], with the page of [builder] on the theme's
+/// background and Frosted's page transition.
+///
+/// On iOS the page can be dragged back from the edge, and under Reduce Motion
+/// it opens at once. For the pages of a router use [FrostedPage].
 ///
 /// ```dart
 /// Navigator.of(context).push(FrostedPageRoute<void>(builder: (context) => const AccountPage()))
 /// ```
 class FrostedPageRoute<T> extends PageRoute<T>
     with RawPageRouteTimes<T>, _FrostedPush<T> {
-  /// A route showing [builder]'s page.
+  /// A route with the page of [builder].
   FrostedPageRoute({
     required this.builder,
     super.settings,
@@ -65,7 +60,7 @@ class FrostedPageRoute<T> extends PageRoute<T>
     super.allowSnapshotting,
   });
 
-  /// Builds the page, under its scaffold.
+  /// Builds the page, usually a [FrostedScaffold].
   final WidgetBuilder builder;
 
   @override
@@ -112,7 +107,7 @@ class _FrostedPageRoute<T> extends PageRoute<T>
 // screen readers, pushed by [frostedPageTransitions] for the platform in force
 // ([RawPlatformScope.of]).
 mixin _FrostedPush<T> on RawPageRouteTimes<T> {
-  /// The page, under its scaffold.
+  /// The page.
   Widget buildContent(BuildContext context);
 
   @override

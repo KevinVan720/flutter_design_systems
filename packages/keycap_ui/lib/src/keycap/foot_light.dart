@@ -1,28 +1,21 @@
-/// Keyboard focus on a part that stands on the plate (a key, a well, a
-/// tile): the keyboard's backlight spilling from under its foot, deepest
-/// along the front, with no line round it. The look's one foot light: a
-/// cap, a chart's well and a picker's all paint it. Not exported.
+/// The light round a component with the keyboard focus. Not exported.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// How far the foot light shows all round the foot.
+/// How far the light reaches on every side.
 const double keycapFootSpill = 2;
 
-/// The spill's strength beside the light along the front.
+/// How strong the light on every side is, as a share of that below the
+/// component.
 const double keycapFootSpillAlpha = 0.4;
 
-/// How far below the foot the light along the front reaches.
+/// How far the light reaches below the component.
 const double keycapFootFront = 5.5;
 
-/// Paints the backlight spilling from under [foot] in [color]: faint all
-/// round and full along the front, where the part stands off the plate, so
-/// it never closes into a line round the part.
-///
-/// A shaped part gives its [outline], laid out for [direction]: light that
-/// reaches past the foot keeps its corners' distance, and a square one stays
-/// square. What stands on the foot is painted after it.
+/// Draws the light round a component that fills [foot], in [color]. A component
+/// with a shape of its own gives its [outline], and the [direction] for that.
 void paintKeycapFootLight(
   Canvas canvas,
   RRect foot,
@@ -49,15 +42,14 @@ void paintKeycapFootLight(
   put(foot.shift(const Offset(0, keycapFootFront)), 1.5, color, 1.8);
 }
 
-/// [outline] for a box [by] larger on each side: its corners keep their distance,
-/// and a square one stays square.
+/// The [outline] for a box that is larger by [by] on each side.
 OutlinedBorder keycapAround(OutlinedBorder outline, double by) =>
     RawCornerBorder.maybeFrom(outline)?.outset(EdgeInsets.all(by)) ?? outline;
 
-/// Paints the light from under a focused part of [outline]'s shape.
+/// Draws the light round a component with the shape [outline].
 class KeycapFootLight extends CustomPainter {
-  /// The light in [color] round [outline], laid out for [direction], the
-  /// part [inset] inside the box.
+  /// The light in [color] round [outline], for a component that is [inset]
+  /// inside the box.
   KeycapFootLight({
     required this.color,
     required this.outline,
@@ -65,16 +57,16 @@ class KeycapFootLight extends CustomPainter {
     this.inset = EdgeInsets.zero,
   });
 
-  /// The light's colour, deepest along the front; clear paints nothing.
+  /// The colour of the light; transparent draws nothing.
   final Color color;
 
-  /// The part's shape.
+  /// The shape of the component.
   final OutlinedBorder outline;
 
-  /// The reading direction the outline is laid out in.
+  /// The text direction, for corners that differ.
   final TextDirection direction;
 
-  /// How far inside the box the part lies.
+  /// How far the component is inside the box.
   final EdgeInsets inset;
 
   @override

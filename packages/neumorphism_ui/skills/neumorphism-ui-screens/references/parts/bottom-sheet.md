@@ -16,13 +16,13 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 - `Widget? title`: Heading inside the sheet.
 - `Widget? child`: Details shown below the heading.
-- `List<Widget>? slivers`: Scroll slivers used instead of a single child.
-- `ScrollController? controller`: An optional externally owned sheet scroll controller.
-- `List<Widget> actions = const []`: The actions presented in the sheet footer, laid out as a `NeumorphicDialog`'s.
+- `List<Widget>? slivers`: The content as slivers, such as for a long list, in place of `child`.
+- `ScrollController? controller`: The scroll controller of the content; null creates one.
+- `List<Widget> actions = const []`: The buttons at the bottom.
 - `VoidCallback? onClose`: Handles the close button.
-- `String? closeLabel`: The accessible label for the close action; null uses localizations.
-- `bool showClose = true`: Whether to show the close action.
-- `bool inPlace = false`: An external presenter owns height, safe insets and dragging.
+- `String? closeLabel`: The name of the close button for a screen reader; null uses a text in the user's language.
+- `bool showClose = true`: Whether it has a close button.
+- `bool inPlace = false`: Whether what it is in already sets its height and keeps it clear of the keyboard.
 
 Used with it: [`NeumorphicButton`](button.md).
 

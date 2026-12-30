@@ -8,8 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far a task of a few steps has come: a check on what is done, the
-/// accent on the step that is under way.
+/// The steps of a task, with those that are done and the current one.
 ///
 /// ```dart
 /// const HyperStepProgress(
@@ -20,7 +19,7 @@ import 'common.dart';
 ///
 /// {@category Navigation}
 class HyperStepProgress extends StatelessWidget {
-  /// [steps] with [currentStep] under way.
+  /// The [steps], of which [currentStep] is the current one.
   const HyperStepProgress({
     super.key,
     required this.steps,
@@ -28,15 +27,13 @@ class HyperStepProgress extends StatelessWidget {
     this.style,
   });
 
-  /// The steps' names.
+  /// The names of the steps.
   final List<String> steps;
 
-  /// The step under way; the first is 0. As many as there are steps: all are
-  /// done.
+  /// The current step, from 0. The number of steps means that all are done.
   final int currentStep;
 
-  /// Its look over [HyperThemeData.stepProgressStyle]: the feel, the faces and the
-  /// words.
+  /// Its style, over [HyperThemeData.stepProgressStyle]: the background, the icon and the text.
   final HyperStyle? style;
 
   static const double _size = 28;

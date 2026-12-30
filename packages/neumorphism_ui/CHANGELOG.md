@@ -7,6 +7,12 @@
 - The skill `neumorphism-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar. What scrolls in a sheet without actions runs on to the bottom. `NeumorphicSurface.extendBelow` draws a
+  panel of your own on below the screen, so that no edge shows along it.
+
 ### Fixed
 
 - The arrows of a `NeumorphicBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
@@ -18,6 +24,11 @@
 - A `NeumorphicChip` with a `shape` of an app's own is as high as one without. It was up to 9 px lower.
 - A `NeumorphicIconButton` in a `NeumorphicTextField` or a `NeumorphicInputGroup` leaves the field's edge free, 4 px
   over and under it.
+- The space after a `NeumorphicIconButton` or a `NeumorphicButton` at the end of a `NeumorphicTextField` or a
+  `NeumorphicInputGroup` is the same as above it, 4 px, for a finger and for a mouse, right to left too. It was 10 to
+  18.
+- A `NeumorphicButton` in a field leaves the field's edge free, 4 px over and under it. It filled the field from edge to
+  edge.
 - At 200 % text size a `NeumorphicNumberField`, a `NeumorphicMultiSelect` and a `NeumorphicSelect` are as high as a
   `NeumorphicTextField`, 60. They were 44 to 64.
 - The count of a place in a `NeumorphicNavigationBar` or a `NeumorphicNavigationRail` lies on its icon's corner. It

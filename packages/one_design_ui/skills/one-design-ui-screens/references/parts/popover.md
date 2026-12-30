@@ -18,7 +18,7 @@ A popover is a small panel beside the thing that opened it.
 - `required Widget Function(BuildContext, void Function()) content`: Builds the content. It is given a function that closes the popover.
 - `String? semanticLabel`: The name of the popover, for a screen reader.
 - `double width = 320`: The width of the popover.
-- `RawPopoverAlign align = RawPopoverAlign.start`: The edge of what opens it that it lines up with: its start, or its end where it stands at the end of a page.
+- `RawPopoverAlign align = RawPopoverAlign.start`: Whether it lines up with the start, the middle or the end of the button.
 
 Used with it: [`OneButton`](button.md).
 

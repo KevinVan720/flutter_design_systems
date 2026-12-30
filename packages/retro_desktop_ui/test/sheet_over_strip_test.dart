@@ -1,7 +1,7 @@
-// On a phone a bottom sheet stands on the app shell's strip, with and without
-// a home-indicator inset: it never covers the strip's places, the strip keeps
-// the inset, a press on the strip closes the sheet and a drag down does too;
-// its title names the route.
+// On a phone a bottom sheet stands on the screen's bottom, over the app shell's
+// strip, with and without a home-indicator inset: what it holds stands above
+// the inset, the strip can't be pressed through it and stays put, and a drag
+// down closes the sheet; its title names the route.
 // On a desk the same call still opens a window.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -30,7 +30,7 @@ const _places = [
 
 final _sheet = find.byType(RetroDesktopBottomSheet);
 
-// The sheet's panel: inside the room the screen's inset leaves.
+// The sheet's panel.
 Rect _panel(WidgetTester tester) => tester.getRect(
   find.descendant(of: _sheet, matching: find.byType(Align)).first,
 );
@@ -115,7 +115,7 @@ void main() {
 
   for (final inset in [0.0, 34.0]) {
     testWidgets(
-      'on a phone a sheet stands on the strip (inset ${inset.toInt()})',
+      'on a phone a sheet covers the strip (inset ${inset.toInt()})',
       (tester) async {
         await _pump(tester, width: 390, inset: inset);
         final strip = _strip(tester);
@@ -124,32 +124,24 @@ void main() {
         expect(_strip(tester), strip, reason: 'the strip stays put');
         expect(_route(tester), isA<RawBottomSheetRoute<void>>());
         final sheet = _panel(tester);
-        expect(sheet.bottom, strip.top);
+        expect(sheet.bottom, 844);
+        expect(sheet.top, lessThan(strip.top));
+        expect(
+          tester.getRect(find.text('By title')).bottom,
+          lessThanOrEqualTo(844 - inset),
+        );
         expect(sheet.left, 0);
         expect(sheet.right, 390);
-        for (final place in ['Books', 'Add', 'Settings']) {
-          final words = tester.getRect(
-            find
-                .descendant(
-                  of: find.byType(RetroDesktopAppShell),
-                  matching: find.text(place),
-                )
-                .last,
-          );
-          expect(words.top, greaterThanOrEqualTo(sheet.bottom), reason: place);
-        }
       },
     );
   }
 
-  testWidgets('a press on the strip closes the sheet and keeps the place', (
-    tester,
-  ) async {
+  testWidgets('a press over the strip stays on the sheet', (tester) async {
     final chosen = await _pump(tester, width: 390, inset: 34);
     await _open(tester);
     await tester.tapAt(tester.getCenter(find.text('Settings').last));
     await tester.pumpAndSettle();
-    expect(_sheet, findsNothing);
+    expect(_sheet, findsOneWidget);
     expect(chosen, isEmpty);
   });
 
@@ -176,10 +168,16 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('with no strip the sheet stands above the inset', (tester) async {
+  testWidgets("with no strip the sheet stands on the screen's bottom", (
+    tester,
+  ) async {
     await _pump(tester, width: 390, inset: 34, shell: false);
     await _open(tester);
-    expect(_panel(tester).bottom, 844 - 34);
+    expect(_panel(tester).bottom, 844);
+    expect(
+      tester.getRect(find.text('By title')).bottom,
+      lessThanOrEqualTo(844 - 34),
+    );
   });
 
   testWidgets('on a desk the same call opens a window', (tester) async {

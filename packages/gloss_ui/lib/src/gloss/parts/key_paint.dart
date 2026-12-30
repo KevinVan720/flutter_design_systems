@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'corners.dart';
+import 'in_field.dart';
 import '../surface.dart';
 import '../theme.dart';
 
@@ -187,7 +188,13 @@ Widget glossKeyPaint(
     child: ConstrainedBox(
       constraints: glossConstraints(
         layered,
-        minimum: Size(0, glossGrownHeight(context, theme.controlHeight)),
+        minimum: Size(
+          0,
+          GlossInField.heightOf(
+            context,
+            glossGrownHeight(context, theme.controlHeight),
+          ),
+        ),
       ),
       child: AnimatedGlossSurface(
         motion: layered.motion,

@@ -4,8 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import 'panel.dart';
 
-/// A search's list while it runs, on the panel: the text that it is
-/// loading, where the empty list says nothing matches. Plumbing of the
+/// The text in a list while a search still runs, "Loading". For Frosted's own
 /// components.
 Widget frostedSearching(BuildContext context) {
   final t = context.frostedTheme;
@@ -19,9 +18,8 @@ Widget frostedSearching(BuildContext context) {
   );
 }
 
-/// A failed search's list, on the panel: what went wrong, in the empty
-/// list's words, over a Try again row, under the tint while the keys hold
-/// it. Plumbing of the components.
+/// The text in a list when a search has failed, with a button to try again. For
+/// Frosted's own components.
 Widget frostedSearchFailed(BuildContext context, RawSearchError failure) {
   final t = context.frostedTheme;
   final words = RawWidgetsLocalizations.of(context);

@@ -681,8 +681,9 @@ Future<T?> showPolariscopeBottomSheet<T>({
   final dressed = polariscopeRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
@@ -1073,8 +1074,9 @@ Future<void> showPolariscopeActionSheet({
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<PolariscopeSheetAction>(
         RawBottomSheetRoute<PolariscopeSheetAction>(
-          // Clear of a phone's status bar.
+          // Clear of a phone's status bar, and over its navigation bar.
           useSafeArea: true,
+          coversNavigationBar: true,
           dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,

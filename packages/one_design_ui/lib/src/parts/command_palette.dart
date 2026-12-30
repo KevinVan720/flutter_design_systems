@@ -16,12 +16,12 @@ import 'route_theme.dart';
 import 'select.dart';
 import 'text_field.dart';
 
-/// One thing an [OneCommandPalette] can do.
+/// An action of a [OneCommandPalette].
 ///
 /// {@category Navigation}
 @immutable
 class OneCommand {
-  /// A command that reads [label] and does [onPressed].
+  /// A command called [label].
   const OneCommand({
     required this.label,
     required this.onPressed,
@@ -31,22 +31,22 @@ class OneCommand {
     this.shortcut,
   });
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// What it does; null turns it off.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before its words.
+  /// The icon before its label.
   final Widget? icon;
 
-  /// The heading it stands under.
+  /// The title of the group it is in.
   final String? group;
 
   /// Other words that find it.
   final List<String> keywords;
 
-  /// The keys that do the same, shown at the row's end.
+  /// Its keyboard shortcut, shown at the end of the row.
   final String? shortcut;
 
   RawCommand get _raw => RawCommand(
@@ -60,15 +60,12 @@ class OneCommand {
   );
 }
 
-/// Everything an app can do in one list that is searched by typing.
-///
-/// [showOneCommandPalette] opens one over the page; put it behind a
-/// shortcut and a button. The arrow keys go through the list and Enter does
-/// what is marked.
+/// A list of an app's actions with a search field. [showOneCommandPalette]
+/// opens one; call it from a shortcut and from a button.
 ///
 /// {@category Navigation}
 class OneCommandPalette extends StatelessWidget {
-  /// A list of [commands] with a field over it.
+  /// A list of [commands] with a search field.
   const OneCommandPalette({
     super.key,
     required this.commands,
@@ -77,19 +74,17 @@ class OneCommandPalette extends StatelessWidget {
     this.style,
   });
 
-  /// What can be done.
+  /// The commands.
   final List<OneCommand> commands;
 
-  /// The words in the empty field; "Search" in the reader's language when
-  /// null.
+  /// Shown while the field is empty; null is "Search" in the app's language.
   final String? hintText;
 
-  /// Called with the command chosen, in place of its
-  /// [OneCommand.onPressed].
+  /// Called with the chosen command, in place of its [OneCommand.onPressed].
   final ValueChanged<OneCommand>? onSelected;
 
-  /// Its look over [OneThemeData.commandPaletteStyle]: the feel, the
-  /// face, the rows' words, the corner and the padding.
+  /// Its style, over [OneThemeData.commandPaletteStyle]: the background, the
+  /// text of the rows, the corners and the space inside.
   final OneStyle? style;
 
   @override
@@ -183,8 +178,8 @@ class OneCommandPalette extends StatelessWidget {
   }
 }
 
-/// Opens an [OneCommandPalette] over the page, above the on-screen
-/// keyboard. The command chosen is done once it has closed.
+/// Opens a [OneCommandPalette] above the page. The chosen command is called
+/// after it has closed.
 ///
 /// ```dart
 /// showOneCommandPalette(
@@ -234,8 +229,7 @@ Future<void> showOneCommandPalette(
   chosen?.onPressed?.call();
 }
 
-/// Where an open command list stands: in the middle across, a fifth of the
-/// room left over it, and there it stays as typing makes it shorter.
+/// Places an open command palette.
 class _PalettePlace extends SingleChildRenderObjectWidget {
   const _PalettePlace({required Widget super.child});
 

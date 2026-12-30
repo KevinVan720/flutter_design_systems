@@ -1,6 +1,6 @@
-/// Lacquer's display parts: a disclosure, a table, a description list, a
-/// timeline, avatars, a badge, a framed picture, a skeleton, a meter, a
-/// banner, a status view and a divider.
+/// Components that show content: disclosures, accordions, tables, timelines,
+/// avatars, badges, pictures, skeletons, meters, banners, status views and
+/// dividers.
 library;
 
 import 'dart:math' as math;
@@ -23,13 +23,8 @@ import 'wide_focus.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// A heading that opens and closes what it holds: its text, a brass
-/// chevron that turns as it opens; a press polishes it, keyboard focus
-/// raises the brass end lines. A screen reader hears the heading expanded or
-/// not, and the open content as a region named by it. In a
-/// [LacquerAccordion] its [value] makes it one of the accordion's sections.
-///
-/// Built on ui_core's RawDisclosure.
+/// A row that opens and closes what is below it. In a [LacquerAccordion], give
+/// it a [value].
 ///
 /// ```dart
 /// LacquerDisclosure(
@@ -38,7 +33,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 /// )
 /// ```
 class LacquerDisclosure extends StatefulWidget {
-  /// A disclosure of [child] under [title].
+  /// A section with [title] and [child].
   const LacquerDisclosure({
     super.key,
     required this.title,
@@ -52,43 +47,35 @@ class LacquerDisclosure extends StatefulWidget {
     this.headingLevel,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget title;
 
-  /// What it holds.
+  /// What it shows when it is open.
   final Widget child;
 
-  /// A line under the heading.
+  /// A second line below the title.
   final Widget? subtitle;
 
   /// Whether it is open, when the caller keeps it; null: it keeps its own.
   final bool? expanded;
 
-  /// Whether it starts open when it keeps its own.
+  /// Whether it is open at first, when [expanded] is null.
   final bool initiallyExpanded;
 
-  /// It opened (true) or closed.
+  /// Called with true when it opens, and with false when it closes.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Overrides, over [LacquerThemeData.disclosureStyle], for its heading row at
-  /// each state: `fill` its plate, `foreground` the heading, `iconColor` the
-  /// chevron, `textStyle` over the heading's typeface, `padding` round the row,
-  /// `shape`, `borderRadius` or `corners` its outline and `side` its border.
-  ///
-  /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.disclosureStyle].
   ///
   /// Also uses `iconColor`.
   final LacquerStyle? style;
 
-  /// Which section of a [LacquerAccordion] it is: the accordion keeps its
-  /// open state by this value. Null: it keeps its own, and still joins the
-  /// accordion's arrow keys.
+  /// The value that a [LacquerAccordion] knows it by; without one, it keeps for
+  /// itself whether it is open.
   final Object? value;
 
-  /// The heading's level (1 to 6), as the page's outline places it; a
-  /// [LacquerAccordion]'s sections take the accordion's. Given, or in an
-  /// accordion, a screen reader hears the title as a heading too.
+  /// The level of the title as a heading for a screen reader, from 1 to 6; null
+  /// uses that of the [LacquerAccordion].
   final int? headingLevel;
 
   @override
@@ -255,10 +242,9 @@ class _LacquerDisclosureState extends State<LacquerDisclosure> {
   }
 }
 
-/// Disclosures one under another, hairlines between them. With one focused,
-/// Up and Down move to the previous and next heading, Home and End to the
-/// first and last (ui_core's RawAccordion); each keeps its own open state.
-/// For one-open sections, or open state the page holds, use
+/// A group of disclosures with lines between them.
+///
+/// Each keeps for itself whether it is open. For only one open at a time, use a
 /// [LacquerAccordion].
 ///
 /// ```dart
@@ -281,24 +267,18 @@ class LacquerDisclosureGroup extends StatelessWidget {
       RawAccordion<Object?>(child: LacquerListGroup(children: children));
 }
 
-/// Sections one under another in a lacquered list, hairlines between them:
-/// a book's notes, a settings page's groups. Several may be open at once
-/// ([multiple], the default) or one ([multiple] false), the open one closing
-/// on its own press unless [collapsible] is false.
+/// Sections that open and close below their titles, such as questions with
+/// their answers.
 ///
-/// Give each [LacquerDisclosure] a `value`: the accordion keeps which are
-/// open, from [initiallyExpanded], or the page does with [expanded] and
-/// [onExpansionChanged]. Each heading is a tab stop; with one focused, Up
-/// and Down move to the previous and next heading, Home and End to the
-/// first and last, wrapping at the ends. A screen reader hears each as a
-/// heading (at [headingLevel]), expanded or collapsed. Built on ui_core's
-/// RawAccordion.
+/// Give each [LacquerDisclosure] in it a `value`. The accordion remembers what
+/// is open, from [initiallyExpanded] on. To keep that yourself, set [expanded]
+/// and change it in [onExpansionChanged].
 ///
 /// ```dart
 /// LacquerAccordion<String>(multiple: false, children: const [LacquerDisclosure(value: 'shipping', title: Text('Shipping'), child: Text('Three days.')), LacquerDisclosure(value: 'returns', title: Text('Returns'), child: Text('Thirty days.'))])
 /// ```
 class LacquerAccordion<T> extends StatelessWidget {
-  /// An accordion of [children], usually [LacquerDisclosure]s.
+  /// An accordion with [children].
   const LacquerAccordion({
     super.key,
     required this.children,
@@ -310,28 +290,28 @@ class LacquerAccordion<T> extends StatelessWidget {
     this.headingLevel,
   });
 
-  /// The sections, top to bottom.
+  /// The sections.
   final List<Widget> children;
 
-  /// The values of the open sections, when the page holds them; null keeps
-  /// them here, from [initiallyExpanded].
+  /// The values of the open sections; when null, the accordion keeps them
+  /// itself.
   final Set<T>? expanded;
 
-  /// The sections open on first build, when the page does not hold them.
+  /// The values of the sections that are open at first, when [expanded] is
+  /// null.
   final Set<T> initiallyExpanded;
 
-  /// Told the open sections' values as a person opens or closes one.
+  /// Called with the values of the open sections when one opens or closes.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether several sections may be open at once. Defaults to true.
+  /// Whether several can be open at once.
   final bool multiple;
 
-  /// Whether the open section of a one-open accordion ([multiple] false)
-  /// closes on its own press. Defaults to true.
+  /// Whether the open section can be closed when [multiple] is false.
   final bool collapsible;
 
-  /// The sections' level as headings, 1 to 6; a disclosure's own
-  /// `headingLevel` wins.
+  /// The level of the titles as headings, from 1 to 6. A section's own
+  /// `headingLevel` comes first.
   final int? headingLevel;
 
   @override
@@ -395,25 +375,23 @@ class _LacquerAccordionScope extends InheritedWidget {
       headingLevel != old.headingLevel;
 }
 
-/// One column of a [LacquerTable].
+/// A column of a [LacquerTable].
 @immutable
 class LacquerTableColumn {
-  /// A column headed [label].
+  /// A column with the heading [label].
   const LacquerTableColumn(this.label, {this.numeric = false, this.flex = 1});
 
-  /// Its heading.
+  /// The heading.
   final Widget label;
 
-  /// Whether it holds figures: they stand at its end, in tabular figures.
+  /// Whether it holds numbers, which are aligned at the end.
   final bool numeric;
 
-  /// Its share of the table's width.
+  /// Its share of the width.
   final int flex;
 }
 
-/// A table of text: headings in tracked capitals over a brass hairline,
-/// rows between plain hairlines. Narrower than [minColumnWidth] a column,
-/// it scrolls sideways.
+/// A table of text. Where the columns don't fit, it scrolls to the side.
 ///
 /// ```dart
 /// LacquerTable(
@@ -422,7 +400,7 @@ class LacquerTableColumn {
 /// )
 /// ```
 class LacquerTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table with [columns] and [rows].
   const LacquerTable({
     super.key,
     required this.columns,
@@ -434,21 +412,16 @@ class LacquerTable extends StatelessWidget {
   /// The columns.
   final List<LacquerTableColumn> columns;
 
-  /// The rows, each a word per column.
+  /// The rows, each with a cell for every column.
   final List<List<Widget>> rows;
 
-  /// The narrowest a column stands before the table scrolls.
+  /// The least width of a column, below which the table scrolls.
   final double minColumnWidth;
 
-  /// Overrides, over [LacquerThemeData.tableStyle]: `fill` behind it,
-  /// `foreground` the rows' text, `textStyle` over their typeface, `edge` the
-  /// heading's brass rule, `side` the hairlines between rows (colour and width)
-  /// and `padding` round each cell.
-  ///
-  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.tableStyle].
   ///
   /// Doesn't use `shape`, `borderRadius`, `corners` and `iconSize`. Also uses
-  /// `edge`.
+  /// `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -597,10 +570,10 @@ class LacquerTable extends StatelessWidget {
   }
 }
 
-/// One term and what it says in a [LacquerDescriptionList].
+/// A term of a [LacquerDescriptionList], and what it means.
 @immutable
 class LacquerDescription {
-  /// [term] saying [description].
+  /// [term] with its [description].
   const LacquerDescription(this.term, this.description);
 
   /// What is described.
@@ -610,9 +583,7 @@ class LacquerDescription {
   final Widget description;
 }
 
-/// Terms and what they say: each term in tracked capitals, its text
-/// beside it on a wide screen (the two on one baseline) and under it on a
-/// phone, hairlines between.
+/// Terms with their details. On a phone, the detail is below its term.
 ///
 /// ```dart
 /// LacquerDescriptionList(
@@ -626,16 +597,13 @@ class LacquerDescriptionList extends StatelessWidget {
   /// A list of [entries].
   const LacquerDescriptionList({super.key, required this.entries, this.style});
 
-  /// The terms and what they say.
+  /// The terms with their details.
   final List<LacquerDescription> entries;
 
-  /// Overrides, over [LacquerThemeData.tableStyle]: `foreground` the text,
-  /// `textStyle` over their typeface, `side` the hairlines between entries (colour
-  /// and width) and `padding` round each entry.
+  /// Its style, over [LacquerThemeData.tableStyle].
   ///
-  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `fill`, `shape`, `borderRadius`, `corners` and `iconSize`.
+  /// Doesn't use `backgroundColor`, `shape`, `borderRadius`, `corners` and
+  /// `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -723,10 +691,10 @@ class LacquerDescriptionList extends StatelessWidget {
   }
 }
 
-/// One moment of a [LacquerTimeline].
+/// An event of a [LacquerTimeline].
 @immutable
 class LacquerTimelineEntry {
-  /// A moment named [title].
+  /// An event with [title].
   const LacquerTimelineEntry({
     required this.title,
     this.time,
@@ -738,22 +706,21 @@ class LacquerTimelineEntry {
   /// What happened.
   final Widget title;
 
-  /// When, in the reader's text ("Nov 23").
+  /// The time or the date.
   final Widget? time;
 
   /// More about it.
   final Widget? body;
 
-  /// Whether it has happened: a solid brass lozenge, or an outlined one.
+  /// Whether it has happened, which fills its mark.
   final bool done;
 
-  /// A small mark in the lozenge's place, 20 across at the reader's normal
-  /// text size: a `LacquerWorkMark`. [done] isn't shown then.
+  /// A mark of your own, 20 wide at the normal text size, such as a
+  /// `LacquerWorkMark`. It doesn't show whether the event is [done].
   final Widget? mark;
 }
 
-/// Moments down a brass line: each a lozenge on the line (solid once it has
-/// happened), its title, its time and its text beside it.
+/// A list of events in the order of time, such as the history of an order.
 ///
 /// ```dart
 /// LacquerTimeline(
@@ -764,21 +731,16 @@ class LacquerTimelineEntry {
 /// )
 /// ```
 class LacquerTimeline extends StatelessWidget {
-  /// A timeline of [entries], earliest first.
+  /// A timeline of [entries].
   const LacquerTimeline({super.key, required this.entries, this.style});
 
-  /// The moments.
+  /// The events, the earliest first.
   final List<LacquerTimelineEntry> entries;
 
-  /// Overrides, over [LacquerThemeData.timelineStyle]: `edge` the brass of the
-  /// line and the lozenges, `foreground` the titles of what has happened,
-  /// `textStyle` over the titles' typeface.
+  /// Its style, over [LacquerThemeData.timelineStyle].
   ///
-  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final LacquerStyle? style;
 
   @override
@@ -908,7 +870,7 @@ class _TimelineMark extends CustomPainter {
     required this.stroke,
   });
 
-  /// How tall the mark in the lozenge's place is; null: the lozenge.
+  /// The height of a mark of the app's own; null draws the diamond.
   final double? mark;
   final bool done;
   final bool first;
@@ -961,14 +923,13 @@ class _TimelineMark extends CustomPainter {
       old.stroke != stroke;
 }
 
-/// A person's disc: their picture, or their initials in brass on lacquer
-/// (ebony in light mode), inside a brass border. A screen reader hears the name.
+/// A person's picture, or their initials.
 ///
 /// ```dart
 /// const LacquerAvatar(name: 'Virginia Woolf')
 /// ```
 class LacquerAvatar extends StatelessWidget {
-  /// The disc of the person named [name].
+  /// An avatar for [name].
   const LacquerAvatar({
     super.key,
     required this.name,
@@ -977,28 +938,22 @@ class LacquerAvatar extends StatelessWidget {
     this.style,
   });
 
-  /// Their name: said aloud, and its initials shown with no [image].
+  /// The person's name, for the initials and for a screen reader.
   final String name;
 
   /// Their picture.
   final ImageProvider? image;
 
-  /// Its width and height.
+  /// The width and height.
   final double size;
 
-  /// Overrides, over [LacquerThemeData.avatarStyle]: `fill` the disc behind the
-  /// initials, `foreground` the initials, `textStyle` over their typeface, `side`
-  /// the brass ring and `shape` its outline (a disc unless given).
-  ///
-  /// Also `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; and `fixedSize`, `minimumSize` or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.avatarStyle].
   ///
   /// Doesn't use `padding` and `iconSize`.
   final LacquerStyle? style;
 
-  /// Up to two initials of [name].
-  ///
-  /// Capitals are [locale]'s ([upperCaseFor]), each initial on its own.
+  /// The initials of [name]: the first letters of its first and its last word,
+  /// as capitals in [locale].
   static String initialsOf(String name, {Locale? locale}) {
     final parts = name
         .trim()
@@ -1099,8 +1054,8 @@ class LacquerAvatar extends StatelessWidget {
   }
 }
 
-/// Avatars overlapping in a row, each ringed in the background; past [max] a
-/// disc counts the rest. A screen reader hears every name.
+/// The avatars of several people, partly on top of each other, with a number
+/// for the rest.
 ///
 /// ```dart
 /// const LacquerAvatarGroup(
@@ -1108,7 +1063,7 @@ class LacquerAvatar extends StatelessWidget {
 /// )
 /// ```
 class LacquerAvatarGroup extends StatelessWidget {
-  /// A row of [avatars].
+  /// A group of [avatars].
   const LacquerAvatarGroup({
     super.key,
     required this.avatars,
@@ -1117,23 +1072,16 @@ class LacquerAvatarGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The people.
+  /// The avatars.
   final List<LacquerAvatar> avatars;
 
-  /// How many show before a disc counts the rest.
+  /// How many are shown before the rest are counted.
   final int max;
 
-  /// Each disc's width and height.
+  /// The width and height of an avatar.
   final double size;
 
-  /// Overrides, over [LacquerThemeData.avatarStyle], for every disc (each
-  /// avatar's own style over it): `fill`, `foreground`, `textStyle`, `side` and
-  /// `shape` as [LacquerAvatar.style] reads them, and the same on the disc that
-  /// counts the rest.
-  ///
-  /// Also `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `padding` the space inside it; and `fixedSize`, `minimumSize`
-  /// or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.avatarStyle].
   ///
   /// Doesn't use `iconSize`.
   final LacquerStyle? style;
@@ -1264,8 +1212,9 @@ class LacquerAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A count on a small lacquer pill with a brass border, at [child]'s top end
-/// (or on its own); past [maxCount] it reads "99+"; at 0 it steps away.
+/// A count at the corner of [child], or alone.
+///
+/// Past [maxCount] it shows that number and a plus. At 0 it isn't shown.
 ///
 /// ```dart
 /// LacquerBadge(
@@ -1285,25 +1234,19 @@ class LacquerBadge extends StatelessWidget {
     this.style,
   });
 
-  /// What it counts.
+  /// The number.
   final int count;
 
-  /// What it stands on; null: the pill on its own.
+  /// What the badge is on; null shows the badge alone.
   final Widget? child;
 
-  /// The largest count shown in full.
+  /// The largest number it shows.
   final int maxCount;
 
-  /// What a screen reader hears; null: the count.
+  /// What a screen reader reads; the number when null.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.badgeStyle]: `fill` the pill,
-  /// `foreground` the count, `textStyle` over its typeface, `side` the brass border,
-  /// `shape` (as given) or `borderRadius` its outline, `padding` round the
-  /// count and `minimumSize` the least pill.
-  ///
-  /// Also `corners` its outline, the lines inside it concentric; and
-  /// `fixedSize` or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.badgeStyle].
   ///
   /// Doesn't use `iconSize`.
   final LacquerStyle? style;
@@ -1398,15 +1341,14 @@ class LacquerBadge extends StatelessWidget {
   }
 }
 
-/// A picture in a frame strung with brass, its corners the look's cut; with
-/// no picture (or one that fails) the frame holds a quiet sunk background and a
-/// glyph.
+/// A picture in a frame. Without one, or when it doesn't load, it shows an
+/// icon.
 ///
 /// ```dart
 /// const LacquerMedia(image: null, semanticLabel: 'The cover of Orlando')
 /// ```
 class LacquerMedia extends StatelessWidget {
-  /// A framed [image] that a screen reader calls [semanticLabel].
+  /// A frame for [image].
   const LacquerMedia({
     super.key,
     required this.image,
@@ -1416,24 +1358,22 @@ class LacquerMedia extends StatelessWidget {
     this.style,
   });
 
-  /// The picture; null shows the empty frame.
+  /// The picture; null shows an icon.
   final ImageProvider? image;
 
-  /// What it shows, for a screen reader.
+  /// What the picture shows, for a screen reader.
   final String semanticLabel;
 
-  /// Its shape.
+  /// The width divided by the height.
   final double aspectRatio;
 
   /// How the picture fills the frame.
   final BoxFit fit;
 
-  /// Overrides for its frame: `side` the brass string, `shape` (as given),
-  /// `borderRadius` or `corners` the frame's outline, `fill` the empty frame's
-  /// background and `iconColor` its glyph.
+  /// Its style. The theme has none for it.
   ///
-  /// Uses only `fill`, `iconColor`, `side`, `shape`, `borderRadius` and
-  /// `corners`.
+  /// Uses only `backgroundColor`, `iconColor`, `side`, `shape`, `borderRadius`
+  /// and `corners`.
   final LacquerStyle? style;
 
   @override
@@ -1498,32 +1438,24 @@ class LacquerMedia extends StatelessWidget {
   }
 }
 
-/// A place a part will stand once it loads: a block in the hairline's tone
-/// that breathes slowly between its full and half strength (still, at full,
-/// under Reduce Motion), so it is never louder than the rows it stands for.
-/// A screen reader skips it.
+/// A placeholder for content that is loading. A screen reader skips it.
 ///
 /// ```dart
 /// const LacquerSkeleton(width: 160)
 /// ```
 class LacquerSkeleton extends StatefulWidget {
-  /// A block [width] by [height].
+  /// A placeholder of [width] by [height].
   const LacquerSkeleton({super.key, this.width, this.height = 16, this.style});
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// The width; null fills the space, or is 160 in a [Row].
   final double? width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// Overrides: `fill` the block at full strength (it breathes to half),
-  /// `shape` (as given), `borderRadius` or `corners` its outline.
+  /// Its style. The theme has none for it.
   ///
-  /// Also `side` its border; and `fixedSize`, `minimumSize` or `maximumSize` its
-  /// size.
-  ///
-  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`.
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -1598,8 +1530,10 @@ class _LacquerSkeletonState extends State<LacquerSkeleton>
   }
 }
 
-/// A reading on a scale: its label and value over a sunk track, the
-/// reading in brass (in the danger red past [high]).
+/// A bar that shows how much of something is used, such as a disk.
+///
+/// For the progress of a task, use a `LacquerProgress`. For several values in
+/// one bar, use [LacquerMeter.parts].
 ///
 /// ```dart
 /// const LacquerMeter(value: 0.62, label: Text('Storage'), valueText: '6.2 of 10 GB')
@@ -1621,11 +1555,10 @@ class LacquerMeter extends StatelessWidget {
        legend = false,
        onActivePartChanged = null;
 
-  /// A meter of several [parts], laid one after the other in the track as a
-  /// marquetry of lacquers, and under it a line for each with its name and its
-  /// value.
+  /// A meter with several values that fill a whole, such as a disk, with their
+  /// names below.
   ///
-  /// The pointer, a tap or the arrow keys pick a part, and the others fade.
+  /// The mouse, a finger or the arrow keys highlight one.
   ///
   /// ```dart
   /// LacquerMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
@@ -1645,50 +1578,46 @@ class LacquerMeter extends StatelessWidget {
        max = 1,
        high = null;
 
-  /// The parts, in order ([LacquerMeter.parts]); null: it measures one thing.
+  /// The parts; null for a meter with one [value].
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The value of the whole. When it is null or less than the sum of the
+  /// [parts], the sum is the whole.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty track.
+  /// The label for what is left of [total], such as "Free"; null for none.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes one of the values in [parts], such as with a unit; as a plain
+  /// number when null.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has a line under the track with its name and its value.
+  /// Whether the names and values of [parts] are listed below the bar.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the picked part, which is the length of [parts]
+  /// for what is left, and with null when none is picked.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The reading, from 0 to [max].
+  /// The value, from 0 to [max].
   final double value;
 
   /// What it measures.
   final Widget label;
 
-  /// The top of the scale.
+  /// The highest value.
   final double max;
 
-  /// Past this, the reading turns to the danger red; null: never.
+  /// Above this the meter has the colour of errors; null for no such limit.
   final double? high;
 
-  /// The reading as text; null: a percentage, or of [parts] nothing.
+  /// The value as text. When null, it is a percentage, or nothing with [parts].
   final String? valueText;
 
-  /// Overrides, over [LacquerThemeData.progressStyle]: `fill` the reading (the
-  /// danger red past [high] stays), `edge` the track's border, `foreground` the
-  /// label and `textStyle` over its typeface. [parts] have colours of their own.
+  /// Its style, over [LacquerThemeData.progressStyle].
   ///
-  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Uses only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final LacquerStyle? style;
 
   @override
@@ -2067,9 +1996,8 @@ class _MeterPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// A notice across the page: a quiet lacquer panel with a band in its
-/// tone at its start, a glyph in the tone, its title and text and its
-/// actions. [live] has a screen reader say it as it arrives.
+/// A message that stays on the page until it is dealt with, with an icon for
+/// its [tone] and [actions] below.
 ///
 /// ```dart
 /// LacquerBanner(
@@ -2091,31 +2019,25 @@ class LacquerBanner extends StatelessWidget {
     this.style,
   });
 
-  /// What it says first.
+  /// The title.
   final Widget title;
 
-  /// More text under it.
+  /// A text below the title.
   final Widget? message;
 
-  /// Its tone.
+  /// What the message means, which decides its colour and icon.
   final LacquerTone tone;
 
-  /// Its glyph; null: the tone's own.
+  /// The icon; null uses that of the [tone].
   final Widget? icon;
 
-  /// Buttons at its foot (text buttons).
+  /// Buttons below the text.
   final List<Widget> actions;
 
-  /// Whether a screen reader says it as it arrives.
+  /// Whether a screen reader reads it as soon as it appears.
   final bool live;
 
-  /// Overrides, over [LacquerThemeData.bannerStyle]: `fill` the panel, `side`
-  /// its hairline, `shape` (as given), `borderRadius` or `corners` its outline,
-  /// `iconColor` the tone's band and glyph, `foreground` the title, `textStyle`
-  /// over its typeface and `padding` round the text.
-  ///
-  /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.bannerStyle].
   ///
   /// Also uses `iconColor`.
   final LacquerStyle? style;
@@ -2248,24 +2170,23 @@ class LacquerBanner extends StatelessWidget {
   }
 }
 
-/// What a [LacquerStatusView] says about a place.
+/// What a [LacquerStatusView] says.
 enum LacquerStatus {
-  /// Nothing here yet.
+  /// There is nothing here yet.
   empty,
 
   /// Something went wrong.
   error,
 
-  /// On its way.
+  /// Something is loading.
   loading,
 
-  /// Done.
+  /// Something is done.
   success,
 }
 
-/// A place's state in the middle of the page: a lozenge strung with brass
-/// holding the state's glyph (the brass ticks while loading), a title, its
-/// text and its actions.
+/// What a page or a panel shows when it has no content: why, and what the user
+/// can do.
 ///
 /// ```dart
 /// const LacquerStatusView(
@@ -2275,7 +2196,7 @@ enum LacquerStatus {
 /// )
 /// ```
 class LacquerStatusView extends StatelessWidget {
-  /// A view of [status] titled [title].
+  /// A view with [title].
   const LacquerStatusView({
     super.key,
     required this.status,
@@ -2286,30 +2207,25 @@ class LacquerStatusView extends StatelessWidget {
     this.style,
   });
 
-  /// The state it shows.
+  /// What it says, which decides its colour and icon.
   final LacquerStatus status;
 
-  /// What it says first.
+  /// The title.
   final Widget title;
 
-  /// More text under it.
+  /// A text below the title, such as the reason or what to do.
   final Widget? message;
 
-  /// Its glyph; null: the state's own.
+  /// The icon; null uses that of the [status].
   final Widget? icon;
 
-  /// Buttons under it.
+  /// The buttons below the text.
   final List<Widget> actions;
 
-  /// Overrides, over [LacquerThemeData.statusViewStyle]: `edge` the lozenge's
-  /// brass, `fill` its background, `iconColor` the glyph, `foreground` the title,
-  /// `textStyle` over its typeface and `padding` round the whole.
-  ///
-  /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.statusViewStyle].
   ///
   /// Doesn't use `side`, `shape`, `borderRadius` and `corners`. Also uses
-  /// `iconColor` and `edge`.
+  /// `iconColor` and `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -2410,7 +2326,7 @@ class LacquerStatusView extends StatelessWidget {
   }
 }
 
-/// A lozenge strung with brass, a second lozenge inside it.
+/// Draws the diamond that the icon of a status view is in.
 class _FramePainter extends CustomPainter {
   const _FramePainter(this.metal, this.fill, this.stroke);
 
@@ -2438,14 +2354,14 @@ class _FramePainter extends CustomPainter {
       old.metal != metal || old.fill != fill || old.stroke != stroke;
 }
 
-/// A hairline between parts; [ornament] makes it brass with a lozenge at
-/// its middle, to close a section. A screen reader skips it.
+/// A thin line. With [ornament] it is a metal line with a diamond in the
+/// middle, for the end of a section.
 ///
 /// ```dart
 /// const LacquerDivider(ornament: true)
 /// ```
 class LacquerDivider extends StatelessWidget {
-  /// A divider across its parent.
+  /// A line.
   const LacquerDivider({
     super.key,
     this.axis = Axis.horizontal,
@@ -2455,26 +2371,21 @@ class LacquerDivider extends StatelessWidget {
     this.style,
   });
 
-  /// Which way it runs.
+  /// Its direction.
   final Axis axis;
 
-  /// The space before it.
+  /// The space before the line.
   final double indent;
 
-  /// The space after it.
+  /// The space after the line.
   final double endIndent;
 
-  /// Whether it is the brass rule with a lozenge.
+  /// Whether it is a metal line with a diamond in the middle.
   final bool ornament;
 
-  /// Overrides, over [LacquerThemeData.dividerStyle]: `side` the rule's colour
-  /// and width (no width or [BorderStyle.none]: no rule, the space kept), `edge`
-  /// the colour alone.
+  /// Its style, over [LacquerThemeData.dividerStyle].
   ///
-  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Uses only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
+  /// Uses only `sideColor`, `side`, `padding`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final LacquerStyle? style;
 
@@ -2606,8 +2517,7 @@ class _RulePainter extends CustomPainter {
       old.across != across;
 }
 
-/// An avatar's outline from [style]: its `shape` as given, else its
-/// `borderRadius` or `corners` on a disc's corners; null, the disc.
+/// The outline of an avatar from [style]; null is a circle.
 OutlinedBorder? lacquerAvatarOutline(
   LacquerThemeData theme,
   RawStyleOf style,

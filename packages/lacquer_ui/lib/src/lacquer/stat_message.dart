@@ -1,5 +1,4 @@
-/// A dashboard figure, [LacquerStat], and a chat message, [LacquerMessageBubble],
-/// on ui_core's [RawStat] and [RawChatMessage].
+/// A number with its change, and a message in a chat.
 library;
 
 import 'dart:math' as math;
@@ -16,22 +15,10 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChatRunPosition, RawChatStatus, RawStatGroup, RawStatValuePart;
 
-/// A dashboard figure on a lacquer card in its brass frame: the label, the
-/// figure in the display size with tabular figures, the change and what it
-/// is measured against, an optional sparkline and a footnote.
+/// A number with a label, as on a dashboard. It can also show its change and a
+/// small chart.
 ///
-/// [delta] is the change's magnitude and [deltaUp] its direction; a sign
-/// already on [delta] is dropped. [deltaGood] owns the colour and defaults
-/// to [deltaUp] (higher is better): set it when the two part ways, as for
-/// latency or an error rate. The change is never colour alone: it carries
-/// its sign and a triangle that points the way it moved.
-///
-/// A screen reader hears one node: the label, then the figure, its change in
-/// words, the comparison, the sparkline's phrase and the footnote ("Revenue,
-/// \$12,400, up 12%, vs last month, Updated 5 min ago").
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// Put several in a [RawStatGroup], so that their numbers have the same size.
 ///
 /// ```dart
 /// LacquerStat(label: 'Revenue', value: r'$12,400', delta: '12%', detail: 'vs last month')
@@ -39,7 +26,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// {@category Display}
 class LacquerStat extends StatelessWidget {
-  /// A figure and what it counts.
+  /// The number [value] with [label].
   const LacquerStat({
     super.key,
     required this.label,
@@ -54,40 +41,35 @@ class LacquerStat extends StatelessWidget {
     this.historySummary,
   });
 
-  /// What the figure counts.
+  /// What the number is.
   final String label;
 
-  /// The figure, already formatted (`\$12,400`, `7h 45m`).
+  /// The number as text, with its unit.
   final String value;
 
-  /// The figure in parts, so a unit prints smaller and quieter on the
-  /// figure's baseline (`7h 45m` as `7`, `h`, ` 45`, `m`); null prints
-  /// [value] as one run. A screen reader hears [value].
+  /// The number in parts, so that a unit can be smaller, as `7`, `h`, ` 45` and
+  /// `m`; null shows [value]. A screen reader reads [value].
   final List<RawStatValuePart>? valueParts;
 
-  /// The change's magnitude, already formatted (`12%`); a leading sign is
-  /// dropped: [deltaUp] says which way.
+  /// How much it changed, as text without a sign.
   final String? delta;
 
-  /// Which way the figure moved.
+  /// Whether it went up.
   final bool deltaUp;
 
-  /// Whether that move is good news; null takes [deltaUp].
+  /// Whether the change is good, which sets its colour; null takes [deltaUp].
   final bool? deltaGood;
 
-  /// What the change is measured against (`vs last month`), or with no
-  /// change a fact about the figure.
+  /// What the change is compared with, such as "vs last month".
   final String? detail;
 
-  /// A line under everything, read last (`Updated 5 min ago`).
+  /// A note below it.
   final String? footnote;
 
-  /// The figure over time, oldest first, the last now: a sparkline that a
-  /// screen reader skips.
+  /// Earlier values for a small line chart, the oldest first.
   final List<double>? history;
 
-  /// [history] in one phrase (`rising for 6 weeks`), heard in place of the
-  /// sparkline.
+  /// What a screen reader reads about the [history].
   final String? historySummary;
 
   @override
@@ -230,8 +212,7 @@ class LacquerStat extends StatelessWidget {
   }
 }
 
-/// The change's triangle: up or down, whichever way the figure moved, in the
-/// news's colour. Not mirrored right to left: up is up in every script.
+/// A small triangle that points up or down, in the colour of the change.
 class _TrendMark extends StatelessWidget {
   const _TrendMark({required this.up, required this.color});
 
@@ -277,21 +258,10 @@ class _TrendPainter extends CustomPainter {
   bool shouldRepaint(_TrendPainter old) => old.up != up || old.color != color;
 }
 
-/// One message of a conversation on a lacquer plate: another's on the raised
-/// ground under a hairline, yours in the lacquer red edged in brass. At most
-/// four fifths of the thread's width.
+/// A message in a chat: yours at the end, another person's at the start.
 ///
-/// A run of messages from one sender reads as one block: the corners on the
-/// sender's side tighten where the run goes on. The sender's name stands over
-/// the first incoming message of a run; the time and, for yours, what became
-/// of it (sending, sent, delivered, read, not sent) stand under the last. A
-/// message that failed says so in the danger colour, with a Try again control
-/// when [onRetry] is given.
-///
-/// A screen reader hears one sentence per message ("Ana, On my way, 9:41 AM";
-/// "You, See you at six, 9:41 AM, Read"). Work out [position] for a list with
-/// [RawChatMessage.runPositionsOf], and where a time heading goes with
-/// [RawChatMessage.breaksOf].
+/// Several in a row from one person look like one block when [position] is set;
+/// [RawChatMessage.runPositionsOf] works it out for a list.
 ///
 /// ```dart
 /// LacquerMessageBubble(text: 'On my way', sender: 'Ana', time: sentAt)
@@ -299,7 +269,7 @@ class _TrendPainter extends CustomPainter {
 ///
 /// {@category Display}
 class LacquerMessageBubble extends StatelessWidget {
-  /// A message bubble that shows [text].
+  /// A message that says [text].
   const LacquerMessageBubble({
     super.key,
     required this.text,
@@ -315,27 +285,27 @@ class LacquerMessageBubble extends StatelessWidget {
   /// The message.
   final String text;
 
-  /// Whether you sent it: at the end, in the lacquer red edged in brass.
+  /// Whether it is yours.
   final bool outgoing;
 
-  /// Where it sits in a run of messages from one sender.
+  /// Its place among several in a row from one person.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, over the first of its run.
+  /// Who sent it, shown above the first of several in a row; not for your own.
   final String? sender;
 
-  /// When it was sent, under the last of its run, on the reader's clock.
+  /// When it was sent, shown below the last of several in a row.
   final DateTime? time;
 
-  /// What became of an outgoing message, under the last of its run; an
-  /// incoming message ignores it.
+  /// What became of your own message, such as sent or read, shown below the
+  /// last of several in a row.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again control under it, and the same
-  /// action for a screen reader.
+  /// Called by a button that sends a failed message again; null shows no
+  /// button.
   final VoidCallback? onRetry;
 
-  /// Whether the time prints on a 24-hour clock; null follows the platform.
+  /// Whether the time is shown on a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   @override

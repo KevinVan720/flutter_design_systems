@@ -16,16 +16,16 @@ A slider sets a value by moving a handle along a track.
 
 - `required double value`: Where the key is.
 - `required ValueChanged<double>? onChanged`: Called as it moves; null turns the slider off.
-- `double min = 0`: The least value.
+- `double min = 0`: The smallest value.
 - `double max = 1`: The most.
 - `int? divisions`: How many steps the track has; smooth when null.
 - `String? semanticLabel`: Its name, for a screen reader.
 - `String Function(double)? valueText`: The value as text, for a screen reader ("16 pt").
-- `ValueChanged<double>? onChangeStart`: Called as a drag starts.
-- `ValueChanged<double>? onChangeEnd`: Called as it ends.
+- `ValueChanged<double>? onChangeStart`: Called when a drag begins.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when a drag or a key has changed it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `MouseCursor? mouseCursor`: The cursor over the track and the cap; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
+- `MouseCursor? mouseCursor`: The mouse cursor over it; a `WidgetStateMouseCursor` can differ by state.
 
 ## Set the volume
 

@@ -9,25 +9,22 @@ import '../../theme.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
-/// What a [FrostedSwipeAction] is highlighted as: [quiet] the tint in a hairline,
-/// [accent] the ink act of something worth doing (Pin, Pay), [destructive] the
-/// danger fill of a loss (Delete).
+/// The colours of a [FrostedSwipeAction].
 enum FrostedSwipeTone {
-  /// The tint in a hairline.
+  /// Grey.
   quiet,
 
-  /// The ink act: something worth doing.
+  /// Dark, for the main action.
   accent,
 
-  /// The danger fill: a loss.
+  /// Red, for an action that loses something.
   destructive,
 }
 
-/// One action a swiped row reveals: a [label] under a glyph on a tile of
-/// its [tone].
+/// An action behind a row that can be swiped.
 @immutable
 class FrostedSwipeAction {
-  /// Creates a [FrostedSwipeAction].
+  /// An action with a [label] and an [icon].
   const FrostedSwipeAction({
     required this.label,
     required this.icon,
@@ -35,39 +32,33 @@ class FrostedSwipeAction {
     this.tone = FrostedSwipeTone.quiet,
   });
 
-  /// The word, and what a screen reader calls the action.
+  /// The label, also for a screen reader.
   final Widget label;
 
-  /// The glyph, from the Lucide set.
+  /// The icon.
   final Widget icon;
 
-  /// What the action does.
+  /// Called when it is pressed.
   final VoidCallback onPressed;
 
-  /// How its tile is highlighted.
+  /// Its colour.
   final FrostedSwipeTone tone;
 }
 
-/// Actions revealed by swiping a row sideways: dragging the row uncovers tiles
-/// ([FrostedSwipeAction], 84 wide with the 8 toward the row, corners of 14)
-/// standing in the gap it leaves, the first nearest the edge. Let go past half
-/// their width and the row settles open; short of that it settles shut. A press
-/// on an open row closes it, a press on a tile does it and closes the row. With
-/// [fullSwipe] a drag past 65% of the width does the first action on that edge
-/// (the row's delete), its tile widening to say so. The arrows open a side from
-/// the keyboard and Escape closes it; each action is also a custom action on
-/// the row, so a screen reader reaches it without the gesture. ui_core's
-/// [RawSwipeActions] is the behaviour. [initiallyOpen] starts the row open, its
-/// trailing actions showing (the leading ones when it has no trailing): a
-/// preview, or a one-time hint that the row swipes; it closes as any open row
-/// does. The tiles are as tall as the row, and the row is at least a target
-/// tall ([FrostedBreakpoints.hitTargetOf]).
+/// A row with actions that a swipe to the side shows. Let go after half their
+/// width, the row stays open. A press on the row or on an action closes it.
+///
+/// With [fullSwipe] a long swipe runs the first action. The arrow keys open the
+/// row and Escape closes it, and a screen reader has the actions too.
+///
+/// With [initiallyOpen] the row is open at first, as a hint that it can be
+/// swiped.
 ///
 /// ```dart
 /// FrostedSwipeActions(trailing: [FrostedSwipeAction(label: Text('Delete'), icon: Icon(FrostedGlyphs.delete), tone: FrostedSwipeTone.destructive, onPressed: delete)], fullSwipe: true, child: row)
 /// ```
 class FrostedSwipeActions extends StatelessWidget {
-  /// [child] with [leading] and [trailing] actions behind its edges.
+  /// A [child] with [leading] and [trailing] actions.
   const FrostedSwipeActions({
     required this.child,
     this.leading = const [],
@@ -81,17 +72,17 @@ class FrostedSwipeActions extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// The actions under the leading edge.
+  /// The actions at the start.
   final List<FrostedSwipeAction> leading;
 
-  /// The actions under the trailing edge.
+  /// The actions at the end.
   final List<FrostedSwipeAction> trailing;
 
-  /// Whether a drag most of the way across does the edge's first action.
+  /// Whether a long swipe runs the first action of that side.
   final bool fullSwipe;
 
-  /// Whether it starts open: the trailing actions showing (the leading
-  /// ones when it has no trailing).
+  /// Whether the row is open at first, with the [trailing] actions, or the
+  /// [leading] ones when there are no others.
   final bool initiallyOpen;
 
   static RawSwipeAction _behind(FrostedSwipeAction a) => RawSwipeAction(
@@ -101,8 +92,8 @@ class FrostedSwipeActions extends StatelessWidget {
     data: a,
   );
 
-  /// This part's style, over the theme's `components.swipeActions`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.swipeActions], for the surface
+  /// round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -220,19 +211,15 @@ class _Lane extends CustomClipper<Rect> {
   bool shouldReclip(_Lane old) => old.reach != reach;
 }
 
-/// One revealed tile: the glyph over the word on its tone's typeface, a gap of
-/// 8 toward the row; its surface dims while pressed and wears the focus ring
-/// from the keyboard.
+/// An action: the icon above the label. It becomes paler while it is pressed.
 class _Tile extends StatelessWidget {
   const _Tile(this.action, this.states, this.direction);
 
   final FrostedSwipeAction action;
   final Set<WidgetState> states;
 
-  /// The page's direction. ui_core lays the end side's tiles out reversed
-  /// (its first nearest the edge), which the gap toward the row follows;
-  /// the surface's words read in the page's own direction, so a word cut at
-  /// large text loses its end, not its start.
+  /// The reading direction of the page. The actions at the end are laid out in
+  /// reverse, but their text isn't.
   final TextDirection direction;
 
   @override

@@ -21,12 +21,12 @@ A description list sets labels and their values in pairs.
 
 `FrostedKeyValue(…)`
 
-- `required Widget label`: What the fact is.
-- `Widget? value`: The fact itself: at the end, or under the label where it has no room beside it.
-- `Widget? valueWidget`: Draws the value in place of `value`'s words: at the end, or under the label where it has no room beside it.
-- `Widget? subtitle`: A quiet line under the value.
-- `VoidCallback? onPressed`: What a press does; null leaves the fact still.
-- `Widget? trailing`: What stands after the value.
+- `required Widget label`: The label.
+- `Widget? value`: The value, at the end or below the label.
+- `Widget? valueWidget`: A widget instead of `value`.
+- `Widget? subtitle`: The text below the value.
+- `VoidCallback? onPressed`: Called when it is pressed; null for no action.
+- `Widget? trailing`: What is after the value.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

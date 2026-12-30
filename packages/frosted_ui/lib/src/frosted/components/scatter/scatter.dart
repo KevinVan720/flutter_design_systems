@@ -1,4 +1,4 @@
-/// Frosted's scatter: [FrostedScatter], points of light on two scales.
+/// A scatter chart: [FrostedScatter].
 library;
 
 import 'dart:math' as math;
@@ -21,32 +21,23 @@ export 'package:ui_core/ui_core.dart'
         RawChartSeries,
         RawChartValueFormat;
 
-/// Points on two number scales (weight by height, time by distance), drawn
-/// in Frosted's light: each a luminous dot in its series' hue (round the
-/// category hues; in dark mode the pastel mark) in a soft halo, over a grid
-/// barely there, with no axis line and the labels floating. The x scale is
-/// rounded out so no dot sits on the edge; the y scale fits the data (it
-/// need not reach zero). A legend names the series when there are two or
-/// more.
+/// A scatter chart: points on two scales, as steps by hours of sleep. The y
+/// scale needn't begin at zero. With several series there is a legend.
 ///
-/// A mouse picks the nearest point in both directions, a finger scrubs, a
-/// tap holds; the picked point takes the end dot of Frosted's lines (a ring
-/// of the page in its halo) over a dashed rule, and a pane of glass reads
-/// it. The keyboard (one tab stop): Left and Right step along x, Up and
-/// Down to the next series, Home and End, Escape lets go; Frosted's focus
-/// clears the frost and lights the rim while the keys are on it. A screen
-/// reader hears [semanticLabel] and the data in a sentence, or the picked
-/// point; "Show data table" calls [onShowTable].
+/// The pointer or a finger shows the nearest point. The left and right keys go
+/// along x, the up and down keys to another series, and Escape hides it. A
+/// screen reader reads [semanticLabel] and a summary, or the selected point,
+/// and [onShowTable] opens a table.
 ///
-/// {@category Charts}
-///
-/// Each series' points go in x order.
+/// The points of a series have to be in the order of x.
 ///
 /// ```dart
 /// FrostedScatter(semanticLabel: 'Steps by sleep', formatX: (h) => '$h h', series: const [RawChartSeries(label: 'Days', points: [RawChartPoint(6, 4200), RawChartPoint(7.5, 8100), RawChartPoint(8, 9600)])])
 /// ```
+///
+/// {@category Charts}
 class FrostedScatter extends StatelessWidget {
-  /// A scatter of [series].
+  /// A scatter chart of [series].
   const FrostedScatter({
     super.key,
     required this.series,
@@ -63,35 +54,35 @@ class FrostedScatter extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The data: each series' points in order along x.
+  /// The series, each with its points in the order of x.
   final List<RawChartSeries> series;
 
-  /// Its name, said first ("Steps by sleep").
+  /// Its name for a screen reader.
   final String semanticLabel;
 
-  /// How an x value is written on the axis and in the readout.
+  /// Writes an x value.
   final String Function(double value)? formatX;
 
-  /// How a y value is written on the axis and in the readout.
+  /// Writes a y value.
   final String Function(double value)? formatY;
 
-  /// How a value is written for a screen reader and the readout, in place
-  /// of [formatY].
+  /// Writes a value for a screen reader and for the selected point, instead of
+  /// [formatY].
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader.
+  /// A summary for a screen reader.
   final String? semanticSummary;
 
-  /// The plot's height, its axes' words included.
+  /// The height, with the labels of its axes.
   final double height;
 
-  /// Called with the point picked, or null when none is.
+  /// Called with the selected point, or null for none.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Which touches and clicks pick a point.
+  /// Which touches and presses select a point.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Called to show the values as a table; null when there is none.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -486,8 +477,8 @@ Widget _pane(FrostedThemeData t, Widget child) => IgnorePointer(
   ),
 );
 
-/// Places the readout above the point it reads (below when there is no
-/// room), clear of a finger, inside the chart.
+/// Puts the values above their point, or below it where there is no space,
+/// clear of a finger and inside the chart.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -517,8 +508,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked point on a pane of glass: the x value over the series' dot,
-/// its name and the y value.
+/// The values of the selected point on a glass panel.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.title,

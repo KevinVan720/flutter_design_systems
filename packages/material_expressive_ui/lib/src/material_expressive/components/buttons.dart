@@ -1,4 +1,4 @@
-/// Buttons, links and connected single- or multiple-choice controls.
+/// Buttons, toggle buttons, segmented buttons, groups of buttons, and links.
 library;
 
 import 'dart:math' as math;
@@ -52,77 +52,74 @@ import '../parts/style_layers.dart';
 import '../parts/child_widgets.dart';
 import '../parts/corners.dart';
 
-/// Material's five common-button styles.
+/// The kinds of buttons, the strongest first.
 enum ExpressiveButtonKind {
-  /// The highest emphasis: `primary` (Compose `Button`).
+  /// For the most important action.
   filled,
 
-  /// Secondary emphasis: `secondaryContainer` (`FilledTonalButton`).
+  /// For an important action beside the main one.
   tonal,
 
-  /// Medium emphasis: an outline, no fill (`OutlinedButton`).
+  /// For other actions, with a border.
   outlined,
 
-  /// A tonal surface with a shadow (`ElevatedButton`).
+  /// As [tonal], with a shadow, for a button on a busy background.
   elevated,
 
-  /// The lowest emphasis: a label in `primary` (`TextButton`).
+  /// For the least important actions: only a label.
   text,
 }
 
-/// Material's five button sizes, by container height. [large] and
-/// [extraLarge] are hero sizes.
+/// The heights of a button. [large] and [extraLarge] are for one big action on
+/// a page.
 enum ExpressiveButtonSize {
-  /// 32dp (`ButtonDefaults.ExtraSmallContainerHeight`).
+  /// 32.
   extraSmall,
 
-  /// 40dp, the default (`ButtonDefaults.MinHeight`).
+  /// 40, the usual height.
   small,
 
-  /// 56dp (`ButtonDefaults.MediumContainerHeight`).
+  /// 56.
   medium,
 
-  /// 96dp, a hero (`ButtonDefaults.LargeContainerHeight`).
+  /// 96.
   large,
 
-  /// 136dp, a hero (`ButtonDefaults.ExtraLargeContainerHeight`).
+  /// 136.
   extraLarge;
 
-  /// The container height, in dp.
+  /// The height, in logical pixels.
   double get height => _ButtonMetrics.of(this).height;
 }
 
-/// A button's shape family at rest.
+/// The corners of a button.
 enum ExpressiveButtonShape {
-  /// Fully round corners (the default).
+  /// Round ends.
   round,
 
-  /// The size's square corner (12dp at XS/S, 16 at M, 28 at L/XL).
+  /// Less rounded corners.
   square,
 }
 
-/// The toggle buttons' styles (Compose has no text toggle button).
+/// The kinds of toggle buttons.
 enum ExpressiveToggleButtonKind {
-  /// `ToggleButton`: `surfaceContainer`, checked `primary`.
+  /// With a background; strong while on.
   filled,
 
-  /// `ElevatedToggleButton`: `surfaceContainerLow` with a shadow, checked
-  /// `primary`.
+  /// With a shadow; strong while on.
   elevated,
 
-  /// `FilledTonalToggleButton`: `secondaryContainer`, checked `secondary`.
+  /// In the secondary colour.
   tonal,
 
-  /// `OutlinedToggleButton`: an outline, checked `inverseSurface`.
+  /// With a border; dark while on, or light in dark mode.
   outlined,
 }
 
-/// A toggle button's colours in place of its style's (Compose's
-/// `ToggleButtonDefaults.toggleButtonColors(...)`): each one left null
-/// keeps the style's. Disabled colours are always the style's.
+/// The colours of a toggle button. One that is null comes from its kind.
 @immutable
 class ExpressiveToggleButtonColors with Diagnosticable {
-  /// Colours for a toggle button, each left null keeping the style's own.
+  /// Colours for a toggle button; those left out come from its kind.
   const ExpressiveToggleButtonColors({
     this.container,
     this.content,
@@ -130,19 +127,19 @@ class ExpressiveToggleButtonColors with Diagnosticable {
     this.checkedContent,
   });
 
-  /// The container while unchecked.
+  /// The background while off.
   final Color? container;
 
-  /// The label and icon while unchecked.
+  /// The label and the icon while off.
   final Color? content;
 
-  /// The container while checked.
+  /// The background while on.
   final Color? checkedContainer;
 
-  /// The label and icon while checked.
+  /// The label and the icon while on.
   final Color? checkedContent;
 
-  /// A copy with the given colours in place of these (Compose's `copy`).
+  /// A copy with some of the colours replaced.
   ExpressiveToggleButtonColors copyWith({
     Color? container,
     Color? content,
@@ -182,14 +179,12 @@ class ExpressiveToggleButtonColors with Diagnosticable {
   }
 }
 
-/// A common button: a label, optionally with a
-/// leading and a trailing icon, in one of Material's five styles and five
-/// sizes, round or square, that changes shape on press. The five are
-/// Flutter's classes, which share this base as Flutter's share
-/// `ButtonStyleButton`: [ExpressiveFilledButton] (and
-/// [ExpressiveFilledButton.tonal]), [ExpressiveOutlinedButton],
-/// [ExpressiveElevatedButton] and [ExpressiveTextButton]. Disabled when
-/// [onPressed] is null.
+/// A button with a label and an optional icon.
+///
+/// Use one of its kinds: [ExpressiveFilledButton],
+/// [ExpressiveFilledButton.tonal], [ExpressiveOutlinedButton],
+/// [ExpressiveElevatedButton] or [ExpressiveTextButton]. Use one filled button
+/// for the main action on a page.
 ///
 /// ```dart
 /// ExpressiveFilledButton(onPressed: save, child: const Text('Save'));
@@ -221,51 +216,43 @@ abstract class ExpressiveButton extends StatelessWidget {
          'a button leads with an icon or a leading widget, not both',
        );
 
-  /// The Material style the button paints.
+  /// The kind.
   final ExpressiveButtonKind kind;
 
-  /// The label (Material's `child`): an action's meaning. A [Text] is drawn
-  /// in the size's type and the content colour, wrapping to two lines before
-  /// it ellipsizes; any other widget (a count that rolls, a word that swaps)
-  /// inherits the same text style and colour. Either is centred by its
-  /// capitals.
+  /// The label. A text can take two lines.
   final Widget child;
 
-  /// What a tap does; the button is disabled when null.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// Waiting on its own action: the label gives way to a loading indicator
-  /// in the label's colour, the button keeps its size and its colours, and a
-  /// press does nothing. It keeps its focus, and a screen reader hears its
-  /// label and that it is loading. (Compose has no busy button; M3
-  /// Expressive's loading indicator is its wait under five seconds.)
+  /// Whether its action is going on. It then shows a loading indicator and
+  /// can't be pressed.
   final bool busy;
 
-  /// Stateful visual overrides before the component theme.
+  /// Its style, over the theme's for its kind.
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The size: its height, padding, icon, type and pressed shape.
+  /// The size.
   final ExpressiveButtonSize size;
 
-  /// Round or square at rest.
+  /// The corners.
   final ExpressiveButtonShape shape;
 
-  /// A leading icon (one of `ExpressiveSymbols`).
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A widget before the label, for the one thing an icon cannot say.
+  /// Another widget before the label, in place of [icon].
   final Widget? leading;
 
-  /// A trailing icon.
+  /// An icon after the label.
   final Widget? trailingIcon;
 
-  /// Fill the available width: a phone's sticky bottom action, a form
-  /// column's own action as wide as its fields at every window width.
+  /// Whether it fills the available width.
   final bool expand;
 
-  /// What a screen reader says instead of [child].
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -395,11 +382,11 @@ abstract class ExpressiveButton extends StatelessWidget {
   }
 }
 
-/// Material's filled button (Compose `Button`, Flutter's `FilledButton`):
-/// the highest emphasis, in `primary`; [ExpressiveFilledButton.tonal] is
-/// the tonal button in `secondaryContainer`.
+/// A filled button, for the most important action.
+///
+/// [ExpressiveFilledButton.tonal] is for an important action beside it.
 class ExpressiveFilledButton extends ExpressiveButton {
-  /// A filled button.
+  /// A filled button with [child] as its label.
   const ExpressiveFilledButton({
     required super.child,
     super.onPressed,
@@ -417,8 +404,7 @@ class ExpressiveFilledButton extends ExpressiveButton {
     super.key,
   }) : super._(kind: ExpressiveButtonKind.filled);
 
-  /// A tonal button (Compose `FilledTonalButton`, Flutter's
-  /// `FilledButton.tonal`).
+  /// A tonal button with [child] as its label.
   const ExpressiveFilledButton.tonal({
     required super.child,
     super.onPressed,
@@ -436,10 +422,10 @@ class ExpressiveFilledButton extends ExpressiveButton {
     super.key,
   }) : super._(kind: ExpressiveButtonKind.tonal);
 
-  /// A [style] that paints the button [backgroundColor] under
-  /// [foregroundColor] while it is enabled, as `FilledButton.styleFrom`
-  /// does; disabled, it keeps Material's disabled colours. A destructive
-  /// action's button, say, in the scheme's `error` and `onError`:
+  /// A style with these colours for an enabled button, such as red for deleting
+  /// something.
+  ///
+  /// A disabled button keeps its usual colours.
   ///
   /// ```dart
   /// final c = context.expressiveTheme.colors;
@@ -468,10 +454,9 @@ class ExpressiveFilledButton extends ExpressiveButton {
   }
 }
 
-/// Material's outlined button (`OutlinedButton`): medium emphasis, an
-/// outline and no fill.
+/// A button with a border, for other actions beside the main one.
 class ExpressiveOutlinedButton extends ExpressiveButton {
-  /// An outlined button.
+  /// An outlined button with [child] as its label.
   const ExpressiveOutlinedButton({
     required super.child,
     super.onPressed,
@@ -490,10 +475,9 @@ class ExpressiveOutlinedButton extends ExpressiveButton {
   }) : super._(kind: ExpressiveButtonKind.outlined);
 }
 
-/// Material's elevated button (`ElevatedButton`): a tonal surface with a
-/// shadow, for a button that must stand off a patterned background.
+/// A button with a shadow, for a busy background.
 class ExpressiveElevatedButton extends ExpressiveButton {
-  /// An elevated button.
+  /// An elevated button with [child] as its label.
   const ExpressiveElevatedButton({
     required super.child,
     super.onPressed,
@@ -512,10 +496,9 @@ class ExpressiveElevatedButton extends ExpressiveButton {
   }) : super._(kind: ExpressiveButtonKind.elevated);
 }
 
-/// Material's text button (`TextButton`): the lowest emphasis, a label in
-/// `primary` on no container, at its size's padding.
+/// A button that is only a label, for the least important actions.
 class ExpressiveTextButton extends ExpressiveButton {
-  /// A text button.
+  /// A text button with [child] as its label.
   const ExpressiveTextButton({
     required super.child,
     super.onPressed,
@@ -534,8 +517,7 @@ class ExpressiveTextButton extends ExpressiveButton {
   }) : super._(kind: ExpressiveButtonKind.text);
 }
 
-/// [content] as it is, or — [busy] — held at its size, unseen, under a
-/// loading indicator [dimension] across in [color].
+/// [content], or a loading indicator in its place while [busy].
 Widget _busy(bool busy, double dimension, Color color, Widget content) => !busy
     ? content
     : Stack(
@@ -551,14 +533,9 @@ Widget _busy(bool busy, double dimension, Color color, Widget content) => !busy
         ],
       );
 
-/// A toggle button (Compose `ToggleButton` and its elevated, tonal and
-/// outlined forms): a button that is on or off. Checked, it takes the
-/// checked colours and its shape morphs — round to the size's square,
-/// square to round — on `ExpressiveToggleButtonBehavior.shapeMotion`.
-///
-/// Disabled when [onChanged] is null.
+/// A button that is on or off. Its shape and colours change with it.
 class ExpressiveToggleButton extends StatelessWidget {
-  /// A toggle button labelled [label], on when [value].
+  /// A toggle button with [label].
   const ExpressiveToggleButton({
     required this.value,
     required this.onChanged,
@@ -598,21 +575,19 @@ class ExpressiveToggleButton extends StatelessWidget {
        semanticLabel = null,
        _inSegments = true;
 
-  /// Whether the button is on.
+  /// Whether it is on.
   final bool value;
 
-  /// Told the new state on a tap; the button is disabled when null.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The label. A [Text] is drawn in the size's type and the content
-  /// colour; any other widget (a player's play/pause glyph) inherits the same
-  /// text style, icon size and colour. Give such a label a [semanticLabel].
+  /// The label. If it isn't a text, give it a [semanticLabel].
   final Widget label;
 
   /// The kind.
   final ExpressiveToggleButtonKind kind;
 
-  /// Stateful visual overrides before the component theme.
+  /// Its style, over [ExpressiveThemeData.buttonTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
@@ -620,23 +595,22 @@ class ExpressiveToggleButton extends StatelessWidget {
   /// The size.
   final ExpressiveButtonSize size;
 
-  /// Round or square at rest; it checks to the other.
+  /// The corners while off. While on, it has the other ones.
   final ExpressiveButtonShape shape;
 
-  /// A leading icon, drawn filled while checked.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Colours in place of the kind's (Compose's `colors`).
+  /// The colours, in place of those of its kind.
   final ExpressiveToggleButtonColors? colors;
 
-  /// Shapes in place of the size's (a connected group's position shapes).
+  /// The shapes, in place of those of its size.
   final ExpressivePressShapes? shapes;
 
-  /// Fill the available width, as wide as a form column's fields at every
-  /// window width.
+  /// Whether it fills the available width.
   final bool expand;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -648,15 +622,13 @@ class ExpressiveToggleButton extends StatelessWidget {
   // focus over the segment ([ExpressivePressable.focusTarget]).
   final Widget? _focusTarget;
 
-  /// A segment of a segmented button: themed by
-  /// [ExpressiveThemeData.segmentedButtonTheme], not the button theme.
+  /// Whether it is in a segmented button, which has a theme of its own.
   final bool _inSegments;
 
   // The corners a style's `corners` reach: a segment's outer ones.
   final ExpressiveOuterCorners _outer;
 
-  /// The theme this toggle draws with: the segmented button theme in a
-  /// segmented button, else the button theme, under a group's style.
+  /// The style from the theme.
   ExpressiveComponentThemeData _toggleTheme(BuildContext context) {
     final theme = context.expressiveTheme;
     return (_inSegments ? theme.segmentedButtonTheme : theme.buttonTheme)
@@ -828,26 +800,13 @@ class ExpressiveToggleButton extends StatelessWidget {
   }
 }
 
-/// A standard button group (Compose `ButtonGroup`): related buttons in a
-/// row, the size's gap apart. Pressing one widens it by [expandedRatio] of
-/// its width and squeezes its neighbours (each by at most
-/// `ExpressiveButtonGroupBehavior.compressionLimit`) on the group's spatial spring; a
-/// quick tap still plays the widening out to
-/// `ExpressiveButtonGroupBehavior.releaseThreshold` before it springs back.
+/// Buttons in a row. A pressed button gets wider, and the ones beside it
+/// narrower.
 ///
-/// A squeeze never reflows or clips a neighbour's content, and the group's
-/// height never changes. A button with a label narrows only down to its
-/// label on one line, its padding kept; buttons sized to their labels have
-/// nothing to give, so the pressed one keeps its width and only its shape
-/// morphs. An icon-only button keeps Compose's squeeze, down to its glyph's
-/// own box. (Compose narrows a neighbour sized to its label until the label
-/// wraps.)
-///
-/// Every Expressive button, toggle button, icon button and icon toggle
-/// button in [children] joins the squish; another pressable joins by
-/// passing [pressedHandlerOf] as its `onPressedChanged`.
+/// Buttons, toggle buttons and icon buttons do this by themselves. For a
+/// control of your own, pass [pressedHandlerOf] as its `onPressedChanged`.
 class ExpressiveButtonGroup extends StatefulWidget {
-  /// A button group of [children] in a row, sized by [size].
+  /// A group of [children].
   const ExpressiveButtonGroup({
     required this.children,
     this.size = ExpressiveButtonSize.small,
@@ -868,34 +827,33 @@ class ExpressiveButtonGroup extends StatefulWidget {
        style = null,
        expandedRatio = ExpressiveButtonGroupBehavior.expandedRatio;
 
-  /// The buttons, start to end.
+  /// The buttons, in order.
   final List<Widget> children;
 
-  /// The size of the buttons in the group: the gap between them
-  /// (`ButtonGroup*Tokens.BetweenSpace`).
+  /// The size of the buttons, which decides the space between them. It doesn't
+  /// change the buttons.
   final ExpressiveButtonSize size;
 
-  /// Share the available width equally between the buttons (Compose's
-  /// `Modifier.weight(1f)` on each); otherwise each takes its own width.
+  /// Whether the buttons share the available width equally.
   final bool expand;
 
-  /// The buttons' shares of the width (`Modifier.weight`), 0 for a button
-  /// that takes its own width; overrides [expand].
+  /// The part of the width for each button; 0 for one that keeps its own width.
+  /// It comes before [expand].
   final List<double>? weights;
 
-  /// How much a pressed button widens, as a share of its width.
+  /// How much wider a pressed button gets, as a part of its width.
   final double expandedRatio;
 
   final double? _spacing;
 
-  /// A style the group's buttons take, under each button's own: Stateful
-  /// visual overrides before the button group theme.
+  /// A style for the buttons, below each button's own and over
+  /// [ExpressiveThemeData.buttonGroupTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The press callback a pressable inside a group reports to (null outside
-  /// one): pass it as `ExpressivePressable.onPressedChanged`.
+  /// What a control in the group calls when a press starts and ends; null
+  /// outside a group.
   static ValueChanged<bool>? pressedHandlerOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_GroupSlot>()?.onPressedChanged;
 
@@ -960,9 +918,7 @@ class _ExpressiveButtonGroupState extends State<ExpressiveButtonGroup>
     }
   }
 
-  /// Whether the group is in the tree: a member's press that is cancelled
-  /// as the group leaves it (a pointer held down while the route is torn
-  /// down) must not look the motion up from a deactivated context.
+  /// Whether the group is still on the page.
   bool _active = true;
 
   @override
@@ -985,8 +941,7 @@ class _ExpressiveButtonGroupState extends State<ExpressiveButtonGroup>
     super.dispose();
   }
 
-  /// EnlargeOnPressNode: a press springs the progress to 1; a release waits
-  /// until the progress has passed the threshold, then springs it to 0.
+  /// Starts the change of width on a press, and ends it on a release.
   void _pressedChanged(int index, bool pressed) {
     if (!mounted || !_active || index >= _press.length) return;
     final controller = _press[index];
@@ -1065,10 +1020,10 @@ class _GroupSlot extends InheritedWidget {
 
   final ValueChanged<bool> onPressedChanged;
 
-  /// The group's style for its buttons (its theme under its own), or null.
+  /// The style for the buttons in the group, or null.
   final ExpressiveComponentThemeData? style;
 
-  /// The style of the group [context] stands in, or null.
+  /// The style of the group around [context], or null.
   static ExpressiveComponentThemeData? styleOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_GroupSlot>()?.style;
 
@@ -1076,10 +1031,10 @@ class _GroupSlot extends InheritedWidget {
   bool updateShouldNotify(_GroupSlot oldWidget) => style != oldWidget.style;
 }
 
-/// One option of an [ExpressiveSegmentedButton] (Material's `ButtonSegment`).
+/// One option of an [ExpressiveSegmentedButton].
 @immutable
 class ExpressiveButtonSegment<T> {
-  /// A segment standing for [value], labelled [label].
+  /// An option of [value] with [label].
   const ExpressiveButtonSegment(
     this.value,
     this.label, {
@@ -1087,34 +1042,28 @@ class ExpressiveButtonSegment<T> {
     this.enabled = true,
   });
 
-  /// What choosing the segment selects.
+  /// The value it stands for.
   final T value;
 
-  /// The segment's label.
+  /// The label.
   final Widget label;
 
-  /// A leading icon, drawn filled while selected.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// The segmented button (Compose's `SingleChoiceSegmentedButtonRow`): Material 3
-/// Expressive's connected button group, which replaces segmented buttons —
-/// two to five toggle buttons joined 2dp apart, the outer corners full and
-/// the inner ones small; a press tightens the inner corners and widens the
-/// segment, and a selected segment rounds out fully. It picks one: [value]
-/// is the chosen segment's, and each segment is a radio button to assistive
-/// technology. [ExpressiveMultiChoiceSegmentedButton] picks several.
+/// One choice of two to five options, side by side.
 ///
-/// Disabled when [onChanged] is null.
+/// For several choices use an [ExpressiveMultiChoiceSegmentedButton].
 ///
 /// ```dart
 /// ExpressiveSegmentedButton<int>(segments: [const ExpressiveButtonSegment(0, Text('Day')), const ExpressiveButtonSegment(1, Text('Week'))], value: range, onChanged: setRange)
 /// ```
 class ExpressiveSegmentedButton<T> extends StatelessWidget {
-  /// A segmented button of [segments] with [value]'s segment chosen.
+  /// A choice from [segments].
   const ExpressiveSegmentedButton({
     required this.segments,
     required this.value,
@@ -1126,32 +1075,28 @@ class ExpressiveSegmentedButton<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The options, start to end.
+  /// The options, in order.
   final List<ExpressiveButtonSegment<T>> segments;
 
-  /// The chosen segment's value; none is chosen when it matches none.
+  /// The value of the chosen option; null for none.
   final T? value;
 
-  /// Told the value of the segment chosen; the button is disabled when null.
-  /// Choosing the chosen segment again tells nothing.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// The segments' toggle-button kind.
+  /// The kind of its buttons.
   final ExpressiveToggleButtonKind kind;
 
-  /// Stateful visual overrides before the component theme.
+  /// Its style, over [ExpressiveThemeData.segmentedButtonTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The size (`ConnectedButtonGroup*Tokens`).
+  /// The size.
   final ExpressiveButtonSize size;
 
-  /// Share its column's width equally between the segments at every
-  /// window width (Compose's samples weight each segment 1), a form's choice
-  /// as wide as the fields over it; false: each segment takes its own width.
-  /// Unset, it fills a phone's column and, from 600 wide, keeps to its
-  /// segments' own widths, as a lone filter does.
+  /// Whether it fills the available width; null does so in a window under 600
+  /// wide.
   final bool? expand;
 
   @override
@@ -1206,17 +1151,15 @@ class ExpressiveSegmentedButton<T> extends StatelessWidget {
   }
 }
 
-/// The multi-choice segmented button (Compose's `MultiChoiceSegmentedButtonRow`): the connected group
-/// of [ExpressiveSegmentedButton] whose segments are independent toggles,
-/// [value] the set chosen.
+/// Several choices from two to five options, side by side.
 ///
-/// Disabled when [onChanged] is null.
+/// For one choice use an [ExpressiveSegmentedButton].
 ///
 /// ```dart
 /// ExpressiveMultiChoiceSegmentedButton<String>(segments: [const ExpressiveButtonSegment('wifi', Text('Wi-Fi')), const ExpressiveButtonSegment('pool', Text('Pool'))], value: amenities, onChanged: setAmenities)
 /// ```
 class ExpressiveMultiChoiceSegmentedButton<T> extends StatelessWidget {
-  /// A segmented button of [segments] with [value]'s segments chosen.
+  /// Choices from [segments].
   const ExpressiveMultiChoiceSegmentedButton({
     required this.segments,
     required this.value,
@@ -1229,34 +1172,31 @@ class ExpressiveMultiChoiceSegmentedButton<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The options, start to end.
+  /// The options, in order.
   final List<ExpressiveButtonSegment<T>> segments;
 
-  /// The chosen segments' values.
+  /// The values of the chosen options.
   final Set<T> value;
 
-  /// Told the new set; the button is disabled when null.
+  /// Called with the new values; null disables it.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether the last chosen segment may be let go.
+  /// Whether the last chosen option can be taken away.
   final bool emptySelectionAllowed;
 
-  /// The segments' toggle-button kind.
+  /// The kind of its buttons.
   final ExpressiveToggleButtonKind kind;
 
-  /// Stateful visual overrides before the component theme.
+  /// Its style, over [ExpressiveThemeData.segmentedButtonTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The size (`ConnectedButtonGroup*Tokens`).
+  /// The size.
   final ExpressiveButtonSize size;
 
-  /// Share its column's width equally between the segments at every
-  /// window width (Compose's samples weight each segment 1), a form's choice
-  /// as wide as the fields over it; false: each segment takes its own width.
-  /// Unset, it fills a phone's column and, from 600 wide, keeps to its
-  /// segments' own widths, as a lone filter does.
+  /// Whether it fills the available width; null does so in a window under 600
+  /// wide.
   final bool? expand;
 
   @override
@@ -1325,7 +1265,7 @@ class ExpressiveMultiChoiceSegmentedButton<T> extends StatelessWidget {
   }
 }
 
-/// The connected row both segmented buttons draw.
+/// The row of buttons in both segmented buttons.
 class _ConnectedSegments<T> extends StatelessWidget {
   const _ConnectedSegments({
     required this.segments,
@@ -1346,7 +1286,7 @@ class _ConnectedSegments<T> extends StatelessWidget {
   final T? radioValue;
   final ExpressiveToggleButtonKind kind;
 
-  /// Stateful visual overrides before the component theme.
+  /// Its style, over the theme's.
   final ExpressiveComponentThemeData? style;
   final ExpressiveButtonSize size;
   final bool? expand;
@@ -1454,14 +1394,11 @@ class _ConnectedSegments<T> extends StatelessWidget {
   }
 }
 
-/// A link: its text in `primary`, underlined, with
-/// the pressable's state layers and ripple. Standing alone it keeps the
-/// tap target every control does; in a paragraph ([span]) it takes none, as
-/// WCAG 2.5.8 exempts a target inside a sentence (a line box cannot grow).
+/// A text that opens another page or a website.
 ///
-/// Disabled when [onPressed] is null.
+/// In a sentence, use [ExpressiveLink.span].
 class ExpressiveLink extends StatelessWidget {
-  /// A link reading [text] that runs [onPressed].
+  /// A link with [text].
   const ExpressiveLink(
     this.text, {
     required this.onPressed,
@@ -1481,7 +1418,7 @@ class ExpressiveLink extends StatelessWidget {
        autofocus = false,
        _inline = true;
 
-  /// [text] as a link inside a `Text.rich` paragraph, on its baseline.
+  /// A link in a sentence, for a `Text.rich`.
   static InlineSpan span(
     String text, {
     required VoidCallback? onPressed,
@@ -1498,16 +1435,16 @@ class ExpressiveLink extends StatelessWidget {
     ),
   );
 
-  /// The link's text.
+  /// The text.
   final Widget text;
 
-  /// What a tap does; the link is disabled when null.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Merged over the running text's style.
+  /// The style of the text, over that of the text around it.
   final TextStyle? style;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; the text when null.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -1516,7 +1453,7 @@ class ExpressiveLink extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether it stands in a sentence ([span]): no tap target round it.
+  /// Whether it is in a sentence, where it has no larger tap target.
   final bool _inline;
 
   @override
@@ -1574,10 +1511,10 @@ class ExpressiveLink extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Metrics and paint.
 
-/// Compose's `Color.Transparent`.
+/// No colour.
 const Color _transparent = expressiveTransparent;
 
-/// One size's geometry: `ButtonDefaults.*For(height)`.
+/// The sizes in a button of one height.
 @immutable
 class _ButtonMetrics {
   const _ButtonMetrics({
@@ -1702,7 +1639,7 @@ class _ButtonMetrics {
   final ExpressiveShapeKey checkedFromSquare;
 }
 
-/// A connected group's geometry at one size (`ConnectedButtonGroup*Tokens`).
+/// The sizes in a segmented button of one height.
 @immutable
 class _ConnectedMetrics {
   const _ConnectedMetrics(this.between, this.inner, this.pressedInner);
@@ -1735,15 +1672,15 @@ class _ConnectedMetrics {
     ),
   };
 
-  /// Fully round (`ShapeDefaults.CornerFull`, `ExpressiveShapeTokens.CornerFull`).
+  /// Fully round.
   static const ExpressiveCornerSize _full = ExpressiveCornerSize.fraction(0.5);
 
   final double between;
   final double inner;
   final double pressedInner;
 
-  /// `ButtonGroupDefaults.connected{Leading,Middle,Trailing}ButtonShapes`
-  /// for a segment that is [first] and/or [last] in its group.
+  /// The shapes of a button that is [first] or [last] in the row, or between
+  /// others.
   ExpressivePressShapes shapes({required bool first, required bool last}) {
     ExpressiveCornerBorder at(double corner) {
       final innerSize = ExpressiveCornerSize.dp(corner);
@@ -1763,7 +1700,7 @@ class _ConnectedMetrics {
   }
 }
 
-/// What a button paints with in one state.
+/// The colours, border and shadow of a button in one state.
 @immutable
 class _Paint {
   const _Paint({
@@ -1778,8 +1715,7 @@ class _Paint {
   final BorderSide side;
   final ExpressiveStateElevation elevation;
 
-  /// This with [theme]'s properties for [states] over it; the outline recoloured
-  /// where there is one.
+  /// These with the style from the [theme].
   _Paint themed(ExpressiveComponentThemeData theme, Set<WidgetState> states) {
     if (theme.isEmpty) return this;
     return _Paint(
@@ -1813,8 +1749,7 @@ Color _alpha(
   double alpha,
 ) => colors.role(role).withValues(alpha: alpha);
 
-/// `ButtonDefaults.outlinedButtonBorder(enabled)`: the small size's width
-/// at every size, as Compose draws it.
+/// The border of an outlined button.
 BorderSide _outline(ExpressiveColorScheme colors, {required bool enabled}) =>
     BorderSide(
       width: ExpressiveButtonSmallTokens.outlinedOutlineWidth,
@@ -1852,7 +1787,7 @@ const ExpressiveStateElevation _elevatedElevation = ExpressiveStateElevation(
   disabled: ExpressiveElevatedButtonTokens.disabledContainerElevation,
 );
 
-/// `ButtonDefaults.*ButtonColors`, `*Elevation` and the outlined border.
+/// The colours, border and shadow of a button.
 _Paint _buttonPaint(
   ExpressiveColorScheme colors,
   ExpressiveButtonKind style, {
@@ -1954,8 +1889,7 @@ _Paint _buttonPaint(
   }
 }
 
-/// `ToggleButtonDefaults.colors()` and its elevated, tonal and outlined
-/// forms, with their elevations and the outlined border.
+/// The colours, border and shadow of a toggle button.
 _Paint _togglePaint(
   ExpressiveColorScheme colors,
   ExpressiveToggleButtonKind style, {
@@ -2083,9 +2017,7 @@ _Paint _togglePaint(
 // ---------------------------------------------------------------------------
 // Layout.
 
-/// A button's content: `Row(Modifier.defaultMinSize(…).padding(…))` — the
-/// minimum size, the padding, and the icons beside a label that wraps to
-/// two lines before it ellipsizes.
+/// The label and the icons of a button.
 class _ButtonContent extends StatelessWidget {
   const _ButtonContent({
     required this.metrics,
@@ -2181,9 +2113,7 @@ class _ButtonContent extends StatelessWidget {
 
 class _RowParentData extends ContainerBoxParentData<RenderBox> {}
 
-/// Icons at their size beside a label that takes the width left: a row
-/// whose label wraps under a bounded width and stays on one line under an
-/// unbounded one, with intrinsic sizes (a group measures its buttons).
+/// The icons, with a label that takes the space between them.
 class _ButtonRow extends MultiChildRenderObjectWidget {
   const _ButtonRow({
     required this.gap,
@@ -2339,9 +2269,7 @@ class _RenderButtonRow extends RenderBox
 
 class _GroupParentData extends ContainerBoxParentData<RenderBox> {}
 
-/// `ButtonGroupMeasurePolicy` (without the overflow menu): each button at
-/// its own width or its weight's share, spaced; then each pressed button's
-/// growth taken from its neighbours.
+/// Lays out the buttons of a group, and changes their widths on a press.
 class _GroupLayout extends MultiChildRenderObjectWidget {
   const _GroupLayout({
     required this.spacing,
@@ -2464,9 +2392,7 @@ class _RenderGroup extends RenderBox
   double computeMinIntrinsicWidth(double height) =>
       computeMaxIntrinsicWidth(height);
 
-  /// Its own widths, and space enough that each weighted child's share of
-  /// what is left is its own width: an expanded group shares its width by
-  /// weight, so its widest segment, not their sum, sets what it needs.
+  /// The width in which every button has its own width.
   @override
   double computeMaxIntrinsicWidth(double height) {
     final children = getChildrenAsList();
@@ -2518,13 +2444,10 @@ class _RenderGroup extends RenderBox
     return height + (rows.length - 1) * _runSpacing;
   }
 
-  /// The gap between rows, when the buttons flow onto more than one.
+  /// The space between rows, when there are more than one.
   double get _runSpacing => math.max(_spacing, 8);
 
-  /// The rows the buttons stand in: one, or, when even their narrowest
-  /// (each label broken only between its text) is too wide, as many as
-  /// their own widths need, each from the start edge. A row is a list of
-  /// child indices; [widths] are capped at the width on the way.
+  /// The rows of buttons: more than one when they don't fit side by side.
   List<List<int>> _rows(List<double> widths, BoxConstraints c) {
     final all = [for (var i = 0; i < widths.length; i++) i];
     if (!c.hasBoundedWidth) return [all];
@@ -2556,12 +2479,8 @@ class _RenderGroup extends RenderBox
     return rows;
   }
 
-  /// The resting widths: own widths, weights' shares of what is left, and,
-  /// when own widths do not fit, each narrowed toward its narrowest (its
-  /// label broken only between words), in proportion to what it can give.
-  /// When even the narrowest do not fit, own widths stand, and [_rows] flows
-  /// them onto more rows (Compose moves what does not fit into an overflow
-  /// menu instead; a label is never broken inside a word).
+  /// The width of each button when none is pressed. When there is too little
+  /// space they get narrower, but no word is cut.
   List<double> _baseWidths(List<RenderBox> children, BoxConstraints c) {
     final widths = List<double>.filled(children.length, 0);
     var fixed = 0.0;
@@ -2615,21 +2534,10 @@ class _RenderGroup extends RenderBox
     return widths;
   }
 
-  /// The expand and compress logic of button groups (ButtonGroup.kt): a
-  /// pressed middle button takes half its growth from each neighbour, an
-  /// end button all of it from its one neighbour.
+  /// Changes the widths for a press: the pressed button takes its width from
+  /// the ones beside it.
   ///
-  /// A squeeze never reflows or clips a neighbour's content, and the row's
-  /// height never changes: a neighbour with a label narrows only to its
-  /// one-line width (its max intrinsic width, its padding kept), and an
-  /// icon-only button (one with an [ExpressiveSqueezeLimit]) keeps Compose's
-  /// squeeze down to its glyph's box. The pressed button widens by what its
-  /// neighbours can give, and keeps its width when they can give nothing.
-  /// As the spring rebounds past rest the pressed button narrows in turn, by
-  /// the same rule: never under its own one-line width.
-  /// (Compose narrows a neighbour sized to its label until the label wraps.)
-  /// [widths] are one row's; [index] maps them to the children (and their
-  /// press progress).
+  /// A button never gets narrower than its label.
   void _squish(List<double> widths, List<int> index, List<RenderBox> children) {
     final n = widths.length;
     if (n < 2) return;
@@ -2772,27 +2680,17 @@ class _RenderGroup extends RenderBox
 // The toggle group
 // ---------------------------------------------------------------------------
 
-/// A row of toggles that is one control (shadcn's `ToggleGroup`, drawn as
-/// Compose's connected `ButtonGroup` of toggle buttons): segments 2dp
-/// apart, the outer corners full and the inner ones small, a pressed
-/// segment's inner corners tighter and a selected one rounded out fully on
-/// the toggle's spring, in the toggle button's colours. Keyboard and
-/// semantics follow the selection mode. A single-choice group is one Tab
-/// stop, and the arrow keys move and choose in reading order. Home and End
-/// focus the first and last enabled options. Multiple-choice groups retain
-/// independent toggles. Each segment draws the state layer in
-/// its own shape and, under keyboard focus, the focus ring round it.
+/// Toggle buttons that belong together, side by side in one control.
 ///
-/// [ExpressiveToggleGroup] picks one ([value]); [ExpressiveToggleGroup.multiple]
-/// toggles each segment on its own ([values]), as a formatting bar's bold,
-/// italic and underline do. With [showLabels] false a segment shows its
-/// icon alone and keeps its label for assistive technology.
+/// One of them is on, or with [ExpressiveToggleGroup.multiple] any number, as
+/// for bold and italic. A group of one choice is one Tab stop, and the arrow
+/// keys choose.
 ///
 /// ```dart
 /// ExpressiveToggleGroup<String>(label: 'View', segments: const [ExpressiveButtonSegment('list', Text('List'), icon: Icon(ExpressiveSymbols.list)), ExpressiveButtonSegment('grid', Text('Grid'), icon: Icon(ExpressiveSymbols.gridView))], value: view, onChanged: setView)
 /// ```
 class ExpressiveToggleGroup<T> extends StatelessWidget {
-  /// A toggle group of [segments], [value]'s chosen.
+  /// A group in which one of [segments] is on.
   const ExpressiveToggleGroup({
     required this.segments,
     required this._value,
@@ -2807,7 +2705,7 @@ class ExpressiveToggleGroup<T> extends StatelessWidget {
   }) : _values = null,
        _onChangedMany = null;
 
-  /// A toggle group whose segments each toggle on their own, [values] on.
+  /// A group in which any number of [segments] can be on.
   const ExpressiveToggleGroup.multiple({
     required this.segments,
     required Set<T> this._values,
@@ -2823,27 +2721,27 @@ class ExpressiveToggleGroup<T> extends StatelessWidget {
        _onChanged = null,
        selectFollowsFocus = false;
 
-  /// The segments, start to end.
+  /// The options, in order.
   final List<ExpressiveButtonSegment<T>> segments;
 
-  /// What the group is called to assistive technology.
+  /// The name for a screen reader.
   final String? label;
 
-  /// The segments' toggle-button kind.
+  /// The kind of its buttons.
   final ExpressiveToggleButtonKind kind;
 
-  /// The size (`ConnectedButtonGroup*Tokens`).
+  /// The size.
   final ExpressiveButtonSize size;
 
-  /// Whether segments show their labels; icons alone when false.
+  /// Whether to show the labels. If false, only the icons are shown, and a
+  /// screen reader still reads the labels.
   final bool showLabels;
 
-  /// Whether Home and End also choose the segment they focus.
-  /// Arrow keys always choose in a single-choice group.
+  /// Whether Home and End choose the option they move to. The arrow keys always
+  /// do.
   final bool selectFollowsFocus;
 
-  /// Stateful visual overrides before the toggle group theme: each
-  /// segment's background, foreground, side, outline and text style, state by state.
+  /// Its style, over [ExpressiveThemeData.toggleGroupTheme].
   ///
   /// Doesn't use `outline`, `overlayColor`, `alignment`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
@@ -3043,12 +2941,7 @@ class ExpressiveToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// A single-choice [ExpressiveToggleGroup]: Flutter's radio group, each
-/// segment one of its radios, so the group is one Tab stop and the arrows
-/// move and choose; ui_core's keyboard fix inside it gives the group its Tab
-/// stop when the chosen segment is off, and swaps Left and Right right to
-/// left, until Flutter's own fixes do. Home and End focus the first and last
-/// enabled segments.
+/// The group with one choice, with its keys.
 class _SingleChoiceToggles<T> extends StatefulWidget {
   const _SingleChoiceToggles({
     required this.values,
@@ -3148,8 +3041,7 @@ class _SingleChoiceTogglesState<T> extends State<_SingleChoiceToggles<T>> {
   }
 }
 
-/// The theme a button of [kind] draws with: its kind's theme over the
-/// theme's [ExpressiveThemeData.buttonTheme].
+/// The style from the theme for a button of [kind].
 ExpressiveComponentThemeData _kindTheme(
   ExpressiveThemeData theme,
   ExpressiveButtonKind kind,

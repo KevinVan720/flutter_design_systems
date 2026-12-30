@@ -1,7 +1,4 @@
-/// Neumorphism: one porcelain material, cast and pressed, and one mineral pigment that means live.
-///
-/// Components, pressable and surface primitives are public for app and kit composition.
-/// Raw painting and pigment-gradient helpers remain on the package's parts library.
+/// Neumorphism: a design system with soft surfaces, raised or pressed in by their light and shadow.
 library;
 
 export 'neumorphism/chrome.dart' hide neumorphicPilasterWidth;
@@ -9,7 +6,8 @@ export 'neumorphism/chrome_items.dart';
 export 'neumorphism/host.dart';
 export 'neumorphism/app_host.dart';
 export 'neumorphism/app.dart';
-export 'neumorphism/controls.dart' hide NeumorphicTapSurface;
+export 'neumorphism/controls.dart'
+    hide NeumorphicTapSurface, neumorphicFaceEnd, neumorphicFieldSize;
 export 'neumorphism/frames.dart'
     hide
         neumorphicForegroundOn,

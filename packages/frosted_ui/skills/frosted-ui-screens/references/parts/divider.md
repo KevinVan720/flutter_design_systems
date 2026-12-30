@@ -17,9 +17,9 @@ A divider is a line between two parts of a page.
 - `double? thickness`: Sets the thickness of the line.
 - `double indent = 0`: Insets the line at its reading start.
 - `double endIndent = 0`: Insets the line at its reading end.
-- `Color? color`: The line's colour; null is the theme's hairline text colour.
+- `Color? color`: The colour of the line; null uses that of the theme's border.
 
-`FrostedDivider.vertical(…)`: A rule down, standing in `width` of space. Also takes `double width = 1`. Without `height`.
+`FrostedDivider.vertical(…)`: A vertical line in a space of `width`. Also takes `double width = 1`. Without `height`.
 
 Used with it: [`FrostedButton`](button.md).
 

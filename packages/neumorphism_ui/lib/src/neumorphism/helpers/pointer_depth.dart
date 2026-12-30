@@ -8,16 +8,14 @@ import '../theme.dart';
 import 'inner_shade.dart';
 import 'relief.dart';
 
-/// How much of the keyboard lift's wide pair a pointer raises round a face.
+/// How strong the shadow is under the mouse, as a share of the one for the keyboard focus.
 const double neumorphicHoverSwell = .6;
 
-/// How far a hollow deepens under a pointer, of the depth its keyboard focus takes.
+/// How much deeper a recessed surface gets under the mouse, as a share of what it gets with the keyboard focus.
 const double neumorphicHoverDepth = .45;
 
-/// The pointer on a face: it swells off the wall. The wide pair of the keyboard's lift at [neumorphicHoverSwell] of
-/// its strength and none of its near pair: a longer, softer shadow than the relief at rest, in the wall's own light
-/// and shade, round [shape] and never over it. Never a tint. [amount] eases it in and out; [reach] scales it to a
-/// small part, as the lift's does.
+/// Draws the wider shadow of a raised surface under the mouse, round [shape] and not over it. [amount], from 0 to 1,
+/// fades it in and out, and a smaller [reach] is for a small surface.
 void neumorphicPaintHoverSwell(
   Canvas canvas,
   Path shape,
@@ -53,9 +51,8 @@ void neumorphicPaintHoverSwell(
   ]);
 }
 
-/// The pointer on a part shaped [border] that draws its own surface ([neumorphicPaintHoverSwell]), [reach] scaling it
-/// to a small part among others. Null unless [states] say a pointer is on it and nothing stronger is: a part held,
-/// out of use or risen for the keys draws that instead.
+/// Draws the wider shadow under the mouse for a surface with the outline [border]; null unless [states] say that the
+/// mouse is over it and that it isn't pressed, disabled or focused.
 CustomPainter? neumorphicPointerSwell(
   NeumorphicThemeData t,
   OutlinedBorder border,
@@ -93,23 +90,20 @@ class _Swell extends CustomPainter {
       old.reach != reach;
 }
 
-/// Whether the pressable around [child] answers a pointer by swelling its own face (a key, a row, a card).
-///
-/// The hollows inside such a part keep their depth under the pointer, as they do while it rises for keyboard focus:
-/// the swell already says where the pointer is. A hollow that is itself the control stands under a pressable that
-/// does not swell, and deepens.
+/// Tells the widgets inside a button, a row or a card that it shows the mouse by itself, so that their recessed
+/// surfaces don't change as well.
 class NeumorphicSwellingFace extends InheritedWidget {
-  /// Marks whether [child]'s pressable swells under a pointer.
+  /// Tells [child] whether the widget round it shows the mouse.
   const NeumorphicSwellingFace({
     super.key,
     required this.swells,
     required super.child,
   });
 
-  /// Whether the pressable swells under a pointer.
+  /// Whether the widget shows the mouse.
   final bool swells;
 
-  /// Whether the nearest pressable round [context] swells under a pointer; false outside one.
+  /// Whether the nearest widget round [context] shows the mouse; false without one.
   static bool of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<NeumorphicSwellingFace>()

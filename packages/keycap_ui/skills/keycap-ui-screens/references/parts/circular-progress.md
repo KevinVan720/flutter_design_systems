@@ -15,9 +15,9 @@ Circular progress shows in a small space that a task is running.
 `KeycapSpinner(…)`
 
 - `double size = 20`: Its diameter.
-- `double? value`: How far a job has gone, 0 to 1, drawn as the arc's length; null while unknown (it turns).
+- `double? value`: How much is done, from 0 to 1; null if that isn't known.
 - `String? semanticLabel`: What a screen reader hears.
-- `Color? color`: The arc's colour; the accent when null.
+- `Color? color`: The colour; null uses that of the style, or else the accent colour.
 
 Used with it: [`KeycapButton`](button.md).
 

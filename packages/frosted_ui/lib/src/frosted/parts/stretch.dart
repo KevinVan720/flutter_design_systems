@@ -4,13 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
-/// Android's stretch at the end of a list, felt as Flutter's
-/// ([StretchingOverscrollIndicator]) and drawn by a transform alone.
+/// The stretch at the end of a list as on Android, like
+/// [StretchingOverscrollIndicator].
 ///
-/// Flutter draws the stretched list as a picture of its own. A pane of glass in
-/// such a picture sees nothing of the page behind it.
+/// Flutter's draws the list as a picture, in which glass can't blur the page
+/// behind it, so this one only moves and scales it.
 class FrostedStretch extends StatefulWidget {
-  /// Stretches [child], a scroll view that runs in [axisDirection].
+  /// Stretches [child], a scroll view in [axisDirection].
   const FrostedStretch({
     required this.axisDirection,
     required this.child,
@@ -18,10 +18,10 @@ class FrostedStretch extends StatefulWidget {
     super.key,
   });
 
-  /// Which way the scroll view runs.
+  /// The direction in which it scrolls.
   final AxisDirection axisDirection;
 
-  /// How the stretched list is held to its place.
+  /// How the stretched list is cut off at its edges.
   final Clip clipBehavior;
 
   /// The scroll view.

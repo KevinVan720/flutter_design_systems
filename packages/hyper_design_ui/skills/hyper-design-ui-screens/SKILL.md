@@ -1,15 +1,15 @@
 ---
 name: hyper-design-ui-screens
 description: >-
-  Builds, changes and checks Flutter screens with the hyper_design_ui package, a look after Xiaomi's HyperOS: white groups on pale grey, one blue for what is on, large quiet titles that shrink into the bar, and a floating bar. Which part to use for what, its exact names and parameters, how a page is put together on a phone and a desktop, in light and dark, and a checklist to finish with. Use it whenever a Flutter app depends on hyper_design_ui or imports package:hyper_design_ui/hyper_design_ui.dart and any screen, form, list, settings page, dialog, menu, chart, navigation or theme is to be made, changed or reviewed.
+  Builds, changes and checks Flutter screens with the hyper_design_ui package, a design system after Xiaomi's HyperOS: white groups on pale grey, one blue for what is on, large titles that move into the bar, and a navigation bar of glass. Which component to use for what, its exact names and parameters, how a page is made for a phone and a desktop, in light and dark mode, and a checklist to finish with. Use it whenever a Flutter app depends on hyper_design_ui or imports package:hyper_design_ui/hyper_design_ui.dart and any screen, form, list, settings page, dialog, menu, chart, navigation or theme is to be made, changed or reviewed.
 metadata:
   install-from: package
 ---
 
 # Screens with hyper_design_ui
 
-This look is after HyperOS 4, the system on Xiaomi's phones: white groups on a pale ground, no lines between things, thin
-large figures, and one blue for what is on. What floats is glass, and a button grows into its menu.
+This design system follows HyperOS 4, the system on Xiaomi's phones: white groups on pale grey, no lines between things,
+large thin numbers, and one blue for what is on. Bars, menus and dialogs are of glass, and a button grows into its menu.
 
 ## The order of work
 
@@ -42,15 +42,16 @@ void main() => runApp(
 );
 ```
 
-`HyperApp` is the whole app: light and dark after the device, page motion, toasts, the words of every part. Put no other app
+`HyperApp` is the whole app: light and dark mode, page transitions, toasts and the texts of all components. Put no other app
 widget around it; an app that has to keep its own puts `HyperHost` in its `builder:`. For a brand give it
-`HyperThemeData.light(feel: const HyperFeel(accent: …))` as `theme:` and `HyperThemeData.dark` with the same `feel:` as `darkTheme:`: the accent takes the blue's place, the greys stay.
+`HyperThemeData.light(feel: const HyperFeel(accent: …))` as `theme:` and `HyperThemeData.dark` with the same `feel:` as
+`darkTheme:`. The accent colour replaces the blue, and the greys stay.
 
-`HyperFeel` also holds `corners:`, `press:`, `lift:` and `glass:`: how round the corners are, how much a press darkens, how
-deep the shadows of what floats are, and the glass. By `asStyle()` it goes to one kind of part in the theme or to one part
+`HyperFeel` also has `corners:`, `press:`, `lift:` and `glass:`: how round the corners are, how much a press darkens, how
+strong the shadows are, and the glass. Use its `asStyle()` for one kind of component in the theme, or for a single one, such
 as the `style:` of a `HyperCard`.
 
-Icons are `HyperIcon(HyperIcons.add)`: the outlined ones for places that are not open, the filled ones for the open place.
+Icons are `HyperIcon(HyperIcons.add)`: the filled ones for the navigation and the outlined ones elsewhere.
 
 ## A page
 
@@ -194,16 +195,16 @@ class _SleepPageState extends State<SleepPage> {
 }
 ```
 
-- `HyperScaffold` is the app's frame: its places stand in a bar that floats over a phone's foot, with `floatingAction:` beside
-  it. From 760 wide they stand in a small bar at the head, from 1180 in a list at the side, and `floatingAction:` is not
-  drawn: the same act goes in the page's bar, as above. `HyperScaffold.branches` takes a first page for each place in place
-  of `body:`, and each place keeps the pages opened in it.
-- Every page is a `CustomScrollView`: first a `HyperSliverAppBar`, whose large name shrinks into the bar, then one
-  `HyperSliverPage` with all the rest. That keeps the margins, at most 1200 wide, and leaves room for what floats. A page
-  that is one form takes `maxWidth: 760` on both. A long list is a `SliverList.builder` as its `sliver:`.
+- `HyperScaffold` is the navigation of the app: a bar at the bottom of a phone, with `floatingAction:` beside it, a small bar
+  at the top from 760 wide, and a sidebar from 1180. From 760 wide `floatingAction:` isn't shown: put the same action into
+  the page's bar, as above. `HyperScaffold.branches` takes the first page of each destination in place of `body:`, and each
+  destination keeps the pages opened in it.
+- Every page is a `CustomScrollView`: first a `HyperSliverAppBar`, whose large title moves into the bar, then one
+  `HyperSliverPage` with all the rest. It has the margins, is at most 1200 wide, and leaves space for the bar at the bottom.
+  A page with one form needs `maxWidth: 760` on both. A long list is a `SliverList.builder` as its `sliver:`.
 - A page that must not scroll has a `HyperAppBar` in a `Column`.
-- Another page: `Navigator.of(context).push(HyperPageRoute<void>(builder: (context) => const SleepPage()))`. The way back comes
-  by itself.
+- Another page: `Navigator.of(context).push(HyperPageRoute<void>(builder: (context) => const SleepPage()))`. The back
+  button comes by itself.
 
 ## Which part
 
@@ -219,14 +220,14 @@ class _SleepPageState extends State<SleepPage> {
 | A setting that takes effect at once | `HyperSwitch` | `HyperCheckbox` |
 | A yes or no that is sent with a form | `HyperCheckbox` | `HyperSwitch` |
 | A condition that narrows a list, on or off | `HyperChip` | `HyperTabBar`, `HyperButton` |
-| Items of one kind, one under the other | `HyperListTile`s in a `HyperListGroup`, without lines | a `HyperCard` for each item |
+| Items of one kind, one under the other | `HyperListTile` in a `HyperListGroup` | a `HyperCard` for each item |
 | One subject with its own content and acts | `HyperCard` | a `HyperCard` in a `HyperCard` |
 | The facts of one record | `HyperDescriptionList` | `HyperTable` |
 | The same facts of several records | `HyperTable`; `HyperDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `HyperCounter` | a text that jumps |
 | A headline figure | `HyperStat` | large text in a `HyperCard` |
 | Commands on one thing | `HyperMenu` from its button; `showHyperActionSheet` on a phone | `HyperSelect`, or a row of buttons on every item |
-| An answer that is needed before going on (delete, discard) | `showHyperDialog` with a `HyperDialog`: from the foot of a phone, in the middle of a computer | `showHyperBottomSheet`, `showHyperToast` |
+| An answer that is needed before going on (delete, discard) | `showHyperDialog` with a `HyperDialog`: at the bottom of a phone, in the middle of a wide window | `showHyperBottomSheet`, `showHyperToast` |
 | A short task or form that leaves the page in place | `showHyperBottomSheet` | `showHyperDialog`: it is for one question |
 | Details of an item beside the page, on a desktop | `showHyperSideSheet` | `showHyperDialog` |
 | A few words or one small control beside what they explain | `HyperPopover` | `showHyperDialog` |
@@ -247,15 +248,16 @@ class _SleepPageState extends State<SleepPage> {
 | Amounts side by side | `HyperBarChart` | `HyperDonutChart` |
 | Shares of a whole, up to 6 | `HyperDonutChart` | `HyperDonutChart` with more: use `HyperBarChart` |
 | A trend inside a row or a tile | `HyperSparkline` | `HyperLineChart` |
+| Items of one kind, below each other | `HyperListTile`s in a `HyperListGroup`, without lines | a `HyperCard` for each item |
 | A setting with its switch | `HyperListTile` with a `HyperSwitch` as `trailing:` | `HyperCheckbox` |
-| A setting with a few answers | `HyperListTile.choice` in a `HyperMenu`: the answer stands in the row, the choice opens over it | a page of its own for three answers |
+| A setting with a few answers | `HyperListTile.choice` in a `HyperMenu`: the row shows the answer and opens the menu | a page of its own for three answers |
 | A setting that opens a page | `HyperListTile` with `showChevron: true` | a button at the end of the row |
-| Things to do with what is open | `HyperMenu` from a `HyperIconButton.plain` in the bar | a row of buttons under the title |
-| The app's one act (new, write) | `HyperFloatingActionButton` as `floatingAction:` of `HyperScaffold` | `HyperButton.primary` at the head of a page |
-| One value of a chart that counts | `highlighted:` of `HyperBarChart`: it is blue, the others grey | a colour for every column |
-| The one figure of a page | `theme.textTheme.display` over its chart | `HyperGauge` and the figure once more |
-| A weather page, a player, a picture that says where one is | `HyperScene` with a `HyperBackdrop`: all parts on it turn to glass by themselves | clear cards on a plain page |
-| Fields of a form | Flutter's `Form` round a `Column` with 12 between them; `HyperField` round a control without a name | labels written by hand |
+| Actions for what is open | `HyperMenu` from a `HyperIconButton.plain` in the bar | a row of buttons below the title |
+| The main action of the app (new, write) | `HyperFloatingActionButton` as `floatingAction:` of `HyperScaffold` | `HyperButton.primary` at the top of a page |
+| The most important value of a chart | `highlighted:` of `HyperBarChart`: it is blue, the others grey | a colour for every column |
+| The most important number of a page | `theme.textTheme.display` above its chart | `HyperGauge` and the number once more |
+| A weather page, a player, a page about a place | `HyperScene` with a `HyperBackdrop`: all components on it are of glass then | cards of glass on a plain page |
+| Fields of a form | Flutter's `Form` around a `Column` with 12 between them; `HyperField` around a control without a label | a `Text` as a label |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
 build it from the parts that exist, in the theme's colours and text styles. Paint one only for a shape that nothing else
@@ -281,27 +283,26 @@ for all other code.
 
 Each rule has a way to check it.
 
-1. **Groups, not lines.** What belongs together lies on one white `HyperListGroup` or `HyperCard`, and the pale ground is
-   between them. Rows are kept apart by their height. *Check: no `HyperDivider` in a list, no edge round a card.*
-2. **Blue is what is on.** A switch, the chosen value, the main act: `theme.colors.accent` by the parts themselves. Icons and
-   titles are never blue. *Check: point at each blue thing and say what is on or done by it.*
-3. **One main act.** The `HyperFloatingActionButton` of the app on a phone, or one `HyperButton.primary` at the foot of a
+1. **Groups, not lines.** What belongs together is on one white `HyperListGroup` or `HyperCard`, with the grey of the page
+   between them. *Check: no `HyperDivider` in a list, no outline around a card.*
+2. **Blue is what is on.** A switch, the chosen value and the main button have `theme.colors.accent` by themselves. Icons and
+   titles are never blue. *Check: say for each blue thing what is on or what it does.*
+3. **One main button.** The `HyperFloatingActionButton` of the app on a phone, or one `HyperButton.primary` at the bottom of a
    page or a dialog; the button beside it is the grey `HyperButton`, as high and as wide.
    *Check: at most one blue button can be seen at a time.*
-4. **A large quiet title.** The page's name goes in `HyperSliverAppBar` and shrinks as the page is read; the bar holds at most
-   two `HyperIconButton.plain`. *Check: drag the page up; the name stands small in the bar.*
-5. **Thin and large for one figure.** `theme.textTheme.display` once to a page, everything else
-   `theme.textTheme.bodyStrong` for a row's first line and `theme.textTheme.secondary` for its second.
-   *Check: no `TextStyle`, no second large figure.*
-6. **Round, and softly.** Corners come from the parts and from `corners:` of `HyperFeel`. *Check: no `BorderRadius` in the
+4. **A large title.** The title of the page is in `HyperSliverAppBar` and gets smaller when the page scrolls; the bar has at
+   most two `HyperIconButton.plain`. *Check: scroll the page; the title is small in the bar.*
+5. **One large thin number.** `theme.textTheme.display` once on a page; elsewhere `theme.textTheme.bodyStrong` for a first
+   line and `theme.textTheme.secondary` for a second one. *Check: no `TextStyle`, no second large number.*
+6. **Smooth round corners.** They come from the components and from `corners:` of `HyperFeel`. *Check: no `BorderRadius` in the
    code.*
-7. **Glass only over something.** On a plain page only what floats is glass. Each button in the top bar is a pane of its
-   own once the page has scrolled: one or two, no more. *Check: no `BackdropFilter` in the code, and a `HyperScene` only
-   with a picture that says something.*
-8. **Rows are for thumbs.** A row with an `onTap:` of `HyperListTile` is pressed as a whole. A `HyperSwitch` stands at the
-   end of its row and needs no `semanticLabel:` there: the row's words name it. A name is one line.
-   *Check at 360: no name in a row breaks into a third line.*
-9. **Its own distances.** 12 between groups and 16 inside one; `HyperSliverPage` brings the margins. *Check: no other number in
+7. **Glass only above something.** On a plain page only bars, menus and dialogs are of glass. The buttons in the top bar are
+   too, once the page has scrolled: use one or two, no more. *Check: no `BackdropFilter` in the code, and a `HyperScene` only
+   with a picture that has a meaning.*
+8. **Rows are easy to press.** All of a `HyperListTile` with an `onTap:` can be pressed. A `HyperSwitch` is at the end of its
+   row and needs no `semanticLabel:` there: the row's text is its name. A title is one line.
+   *Check at 360: no title in a row has a third line.*
+9. **The same spaces everywhere.** 12 between groups and 16 inside one; `HyperSliverPage` has the margins. *Check: no other number in
    a `SizedBox`, a `Padding` or the `spacing:` of a `Row` or `Column`.*
 
 ## Never
@@ -315,9 +316,9 @@ Each rule has a way to check it.
 - No copy by hand of a part that exists: no `GestureDetector` or `Container` made into a button, a chip, a card, a tag or
   a bar. The part brings the keyboard, the screen reader, the states and the touch size; the copy brings none.
 - No colour, shadow, gradient, corner, font size or font weight of your own where the theme has one.
-- No shadow under a card: only what floats has one.
-- No coloured cards and no coloured icons in a list of settings; the words lead.
-- None of Xiaomi's names, pictures, icons or typefaces: the look is after their system, not theirs.
+- No shadow below a card: only bars, menus and round buttons have one.
+- No coloured cards and no coloured icons in a list of settings: the text is more important.
+- None of Xiaomi's names, pictures, icons or fonts: this design system only follows theirs.
 
 ## Check until every line passes
 
@@ -348,6 +349,6 @@ listed in it. It draws each one at 360 and 1440 wide, in light and dark, left to
 - [ ] Keyboard: Tab reaches every control in reading order, Enter or Space works it, Escape closes what opened.
 - [ ] Every icon alone on a button has its name in `semanticLabel`.
 - [ ] What you painted yourself: nothing else shows it, and beside a chart of hyper_design_ui it looks like one of them.
-- [ ] The nine rules above, each by its own check.
+- [ ] The nine rules above, each with its check.
 
 Tell the user what you built, which data is made up, and any line of this list that does not pass.

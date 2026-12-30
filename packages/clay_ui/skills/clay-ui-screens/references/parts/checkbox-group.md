@@ -17,16 +17,16 @@ A checkbox group is one question with several answers, any number of which can b
 - `required List<T> options`: Orders, Messages and Offers, in reading order.
 - `required String Function(T) labelOf`: Each option's words.
 - `Set<T>? value`: The checked options.
-- `Set<T> initialValue = const {}`: The options checked at first while `value` is null.
+- `Set<T> initialValue = const {}`: The options checked at first, if `value` is null.
 - `ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press.
-- `bool Function(T)? isEnabled`: Whether one option can be changed; all can when null.
+- `bool Function(T)? isEnabled`: Whether an option can be changed; null allows all.
 - `String? labelText`: The question, over the boxes.
 - `String? helperText`: Says how to answer.
 - `String? errorText`: Says what to fix in the danger colour; each box takes the danger rim.
-- `bool isRequired = false`: Whether it must be answered: the label says so.
+- `bool isRequired = false`: Whether it must be answered, which the label shows.
 - `String? selectAllLabel`: Adds a box over the options that checks or clears them all.
-- `Axis direction = Axis.vertical`: Down the page (the default) or along a row.
-- `bool inset = true`: Whether its label, help and error start where a text field's words do, as `ClayFormField.inset` says.
+- `Axis direction = Axis.vertical`: Whether the options are in a column or in a row that wraps.
+- `bool inset = true`: Whether the label, the help text and the error text begin where the text of a field does.
 
 ## Choose alerts
 

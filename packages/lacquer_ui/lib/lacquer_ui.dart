@@ -1,5 +1,4 @@
-/// Art Deco: luxury as a material. Black lacquer inlaid with brass, pattern at
-/// three scales.
+/// Art Deco: black lacquer with thin lines and ornaments of metal, for Flutter.
 library;
 
 export 'package:flutter/services.dart'

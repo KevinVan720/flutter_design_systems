@@ -1,4 +1,4 @@
-/// WCAG contrast measurements for Expressive colour schemes.
+/// Measures the contrast of colours.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -6,18 +6,13 @@ import 'package:ui_core/ui_core.dart';
 
 import 'color.dart';
 
-/// A scheme's content and boundary pairs, measured together.
+/// Measures the contrast of the colours in a scheme.
 extension ExpressiveContrast on ExpressiveColorScheme {
-  /// Every pair that measures below the level asked, by name (`content on primary`,
-  /// `onSurfaceVariant on surfaceContainerHighest`, `outline on surface`)
-  /// with its ratio; empty when every pair holds.
+  /// The pairs of colours with less contrast than you ask for, by name, each
+  /// with its contrast.
   ///
-  /// The pairs: each role's content colour as Compose pairs them
-  /// ([ExpressiveColorScheme.contentColorFor]) and `onSurfaceVariant` on
-  /// `surfaceContainerHighest`, measured against [content]; `outline` on
-  /// `surface`, a boundary, against [boundary]. An opt-in report for an app
-  /// that must meet a standard (WCAG's AA asks text and boundaries of its
-  /// own levels): Expressive applies none to an app's colours.
+  /// [content] is the least one for text and icons, and [boundary] for borders.
+  /// Empty when all pairs have enough.
   ///
   /// ```dart
   /// theme.colors.contrastShortfalls(content: textLevel, boundary: edgeLevel)

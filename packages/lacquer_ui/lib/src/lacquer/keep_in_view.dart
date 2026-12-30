@@ -1,13 +1,9 @@
-/// An open list's row stays in view while the keyboard is on it: every key
-/// that moves the keyboard (an arrow round past an end, Home, End, a typed
-/// letter) scrolls the list just far enough to show the row, as a native
-/// list does. A long select or menu needs it: round past an end, and Home or
-/// End, the keyboard lands on a row the list has scrolled away from.
+/// Keeps the row that has the focus in view, in an open list.
 library;
 
 import 'package:flutter/widgets.dart';
 
-/// Keeps each of [nodes]' rows in view whenever it takes the keyboard.
+/// Scrolls each of [nodes] into view when it gets the focus.
 void lacquerKeepInView(List<FocusNode> nodes) {
   for (final node in nodes) {
     node.addListener(() => _show(node));

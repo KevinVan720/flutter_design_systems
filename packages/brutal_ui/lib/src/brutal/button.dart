@@ -1102,3 +1102,11 @@ class BrutalStateTones extends RawStateTones {
   @override
   Color? overlay(Color foreground, Set<WidgetState> states) => null;
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool brutalHasFace(Widget? child) => switch (child) {
+  BrutalButton(:final _kind) => _kind != _ButtonKind.text,
+  BrutalIconButton(:final _kind) => _kind != _IconButtonKind.plain,
+  _ => false,
+};

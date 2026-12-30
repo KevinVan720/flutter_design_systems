@@ -8,11 +8,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A part with its own size keeps it, whatever its parent asks. A stretching Column or Row hands tight constraints, which a
-/// SizedBox can't refuse: a paint that reads its declared size and a `Center` that reads the real width come apart. Here the
-/// part stands at [alignment] in the space (the start edge unless it is centred by design: left in LTR, mirrored in RTL) and,
-/// if the space is smaller than the part, scales down whole. Give one side, or none, for a part whose other side follows its
-/// content.
+/// Keeps [child] at its own [width] and [height], also in a `Row` or a `Column` that stretches its children. In a
+/// larger space it is at [alignment], and in a smaller one it becomes smaller as a whole.
+///
+/// Give only one of the two for a child whose other side follows its content.
 Widget neumorphicOwnSize({
   double? width,
   double? height,
@@ -30,15 +29,15 @@ Widget neumorphicOwnSize({
         );
 }
 
-/// A part that fills the width it is given, up to [maxWidth], and past that stands in the middle of the space. With an
-/// [aspect] it keeps it whatever it is handed: a stretching Row asks for a height as well, and a bare AspectRatio gives in
-/// and distorts the art. A Row with no width to give gets [loneWidth], so the part stands small and leaves the row its text.
+/// Makes [child] as wide as its space up to [maxWidth], and puts it in the middle of a wider one.
+///
+/// With an [aspect] its height follows, also where a parent would stretch it.
 ///
 /// ```dart
 /// NeumorphicFill(maxWidth: 640, child: Text('A bounded column'))
 /// ```
 class NeumorphicFill extends SingleChildRenderObjectWidget {
-  /// Creates a [NeumorphicFill].
+  /// Around a child.
   const NeumorphicFill({
     super.key,
     required this.maxWidth,
@@ -50,17 +49,16 @@ class NeumorphicFill extends SingleChildRenderObjectWidget {
        assert(loneWidth >= 0),
        assert((aspect ?? 1) > 0);
 
-  /// The maximum width allowed for this child.
+  /// The largest width.
   final double maxWidth;
 
-  /// An optional width-to-height ratio.
+  /// The width divided by the height; null leaves the height open.
   final double? aspect;
 
-  /// The fallback width when the parent offers no bounded width.
+  /// The width where the parent gives none, as in a `Row`.
   final double loneWidth;
 
-  /// Where the part stands in a space wider than [maxWidth]: the middle by default (a hero), the start for a part that
-  /// follows its heading (a chart).
+  /// Where the child is in a space wider than [maxWidth]; in the middle by default.
   final AlignmentGeometry alignment;
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -197,14 +195,13 @@ class _RenderNeumorphicFill extends RenderAligningShiftedBox {
       _down(width, child!.getMaxIntrinsicHeight);
 }
 
-/// Marks a child of a `NeumorphicColumn` as taking a share of the slack, as
-/// `Expanded` does in a `Column`.
+/// Lets a child of a `NeumorphicColumn` take some of the height that is left.
 ///
 /// ```dart
 /// NeumorphicColumn(children: [NeumorphicGrow(child: Text('Fills spare height'))])
 /// ```
 class NeumorphicGrow extends ParentDataWidget<NeumorphicColumnParentData> {
-  /// Creates a [NeumorphicGrow].
+  /// Around a child that grows.
   const NeumorphicGrow({super.key, required super.child});
   @override
   void applyParentData(RenderObject renderObject) {
@@ -219,22 +216,22 @@ class NeumorphicGrow extends ParentDataWidget<NeumorphicColumnParentData> {
   Type get debugTypicalAncestorWidgetClass => NeumorphicColumn;
 }
 
-/// What a [NeumorphicColumn] keeps on each child: whether it grows into the
-/// slack ([NeumorphicGrow]), as `FlexParentData` keeps a flex.
+/// What a [NeumorphicColumn] knows about a child.
 class NeumorphicColumnParentData extends ContainerBoxParentData<RenderBox> {
-  /// Whether the child takes a share of the column's slack.
+  /// Whether it takes some of the height that is left.
   bool grow = false;
 }
 
-/// A column that is safe everywhere. Children stretch to its width. Under a bounded height (a card in a `NeumorphicRow` on a
-/// desktop) the `NeumorphicGrow` children share the slack evenly, floored at their own height; under a scroll view they just
-/// take their own height, as a `Column` with an `Expanded` does, and it lays out under a scroll view too.
+/// Widgets below each other, as wide as the column.
+///
+/// Children in a [NeumorphicGrow] share the height that is left, if there is any. Use it in a card instead of a
+/// `Column` with an `Expanded`, which fails where the height isn't limited.
 ///
 /// ```dart
 /// NeumorphicColumn(gap: 16, children: [Text('First'), Text('Second')])
 /// ```
 class NeumorphicColumn extends MultiChildRenderObjectWidget {
-  /// Creates a [NeumorphicColumn].
+  /// A column of children.
   const NeumorphicColumn({
     super.key,
     super.children,
@@ -243,14 +240,13 @@ class NeumorphicColumn extends MultiChildRenderObjectWidget {
     this.spineColor,
   }) : assert(gap >= 0);
 
-  /// Space between children.
+  /// The space between them.
   final double gap;
 
-  /// If set, a 1 px rule runs from the centre of the first child to the centre of the last, at this x from the start
-  /// edge: the shaft through a list of medallions.
+  /// Where a line from the first child to the last is, from the start; null for none.
   final double? spineX;
 
-  /// The colour of the optional connecting spine.
+  /// The colour of that line.
   final Color? spineColor;
 
   @override
@@ -285,7 +281,7 @@ class _RenderNeumorphicColumn extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, NeumorphicColumnParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, NeumorphicColumnParentData> {
-  /// Creates the render layout with its initial configuration.
+  /// Creates the render object.
   _RenderNeumorphicColumn(this._gap, this._spineX, this._spineColor, this._dir);
   double _gap;
   double? _spineX;
@@ -455,14 +451,13 @@ class _RenderNeumorphicColumn extends RenderBox
   }
 }
 
-/// Children side by side, widths in proportion to `flex`, all as tall as the tallest. Each child is measured first and
-/// then given the row's height, so a card can hold anything, and `NeumorphicGrow` lists inside take up the slack.
+/// Widgets beside each other, all as high as the highest, with widths in the proportions of [flex].
 ///
 /// ```dart
 /// NeumorphicEqualRow(flex: [1, 1], gap: 12, children: [Text('Left'), Text('Right')])
 /// ```
 class NeumorphicEqualRow extends MultiChildRenderObjectWidget {
-  /// Creates a [NeumorphicEqualRow].
+  /// A row of children.
   const NeumorphicEqualRow({
     super.key,
     required this.flex,
@@ -472,13 +467,13 @@ class NeumorphicEqualRow extends MultiChildRenderObjectWidget {
   }) : assert(gap >= 0),
        assert((columns ?? 1) >= 1);
 
-  /// Relative weights used to share the available row width.
+  /// The share of the width for each child.
   final List<int> flex;
 
-  /// Space between adjacent children, in logical pixels.
+  /// The space between them.
   final double gap;
 
-  /// When set, `flex` counts columns of a grid of that many columns, so a span also takes the gutters it crosses.
+  /// The number of columns that [flex] counts in, for a row in a grid; the space between columns then counts too.
   final int? columns;
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -509,7 +504,7 @@ class _RenderNeumorphicEqualRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _EqualRowData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _EqualRowData> {
-  /// Creates the render layout with its initial configuration.
+  /// Creates the render object.
   _RenderNeumorphicEqualRow(this._flex, this._gap, this._dir, this._columns);
   List<int> _flex;
   double _gap;
@@ -647,27 +642,27 @@ class _RenderNeumorphicEqualRow extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// How fitted row children align vertically.
+/// How the children of a [NeumorphicFitRow] are aligned.
 enum NeumorphicFitAlign {
-  /// Align child centres.
+  /// In the middle.
   center,
 
-  /// Align text baselines where available.
+  /// With their text on one line.
   baseline,
 
-  /// Align bottom edges.
+  /// At the bottom.
   bottom,
 }
 
-/// A row that can't overflow, and works inside a plain `Row`. One child, `fill`, takes what is left; the others keep
-/// their natural width, measured last to first, each leaving at least `fillMin` (or `fillShare` of the row) for it.
-/// `shrink` makes the row only as wide as its content, for a mark and a label.
+/// A row that doesn't overflow: one child, [fill], takes the width that the others leave.
+///
+/// It also works inside a `Row`.
 ///
 /// ```dart
 /// NeumorphicFitRow(fill: 1, children: [Icon(NeumorphicGlyphs.house), Text('The flexible label')])
 /// ```
 class NeumorphicFitRow extends MultiChildRenderObjectWidget {
-  /// Creates a [NeumorphicFitRow].
+  /// A row whose child number [fill] takes what is left.
   const NeumorphicFitRow({
     super.key,
     required this.fill,
@@ -682,22 +677,22 @@ class NeumorphicFitRow extends MultiChildRenderObjectWidget {
        assert(fillMin >= 0),
        assert(fillShare >= 0 && fillShare <= 1);
 
-  /// The index of the flexible child.
+  /// Which child takes the width that is left; the first is 0.
   final int fill;
 
-  /// Space between adjacent children, in logical pixels.
+  /// The space between them.
   final double gap;
 
-  /// The minimum width reserved for the flexible child.
+  /// The least width of that child.
   final double fillMin;
 
-  /// The preferred fraction of width given to the flexible child.
+  /// The least width of that child as a share of the row, from 0 to 1.
   final double fillShare;
 
-  /// How the children align on the cross axis.
+  /// How they are aligned.
   final NeumorphicFitAlign align;
 
-  /// Whether the row hugs its children when space remains.
+  /// Whether the row is only as wide as its content.
   final bool shrink;
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -736,7 +731,7 @@ class _RenderNeumorphicFitRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _FitRowData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _FitRowData> {
-  /// Creates the render layout with its initial configuration.
+  /// Creates the render object.
   _RenderNeumorphicFitRow(this._w, this._dir);
   NeumorphicFitRow _w;
   TextDirection _dir;
@@ -849,13 +844,13 @@ class _RenderNeumorphicFitRow extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// A fixed number of equal columns at every width (chips, date chips, stats), each row sharing its height.
+/// A grid with the same number of columns at every width.
 ///
 /// ```dart
 /// NeumorphicGridOf(columns: 2, children: [Text('First'), Text('Second')])
 /// ```
 class NeumorphicGridOf extends StatelessWidget {
-  /// Creates a [NeumorphicGridOf].
+  /// A grid of [children] in [columns] columns.
   const NeumorphicGridOf({
     super.key,
     required this.columns,
@@ -866,16 +861,16 @@ class NeumorphicGridOf extends StatelessWidget {
        assert(gap >= 0),
        assert((runGap ?? 0) >= 0);
 
-  /// The number of columns in the grid.
+  /// How many columns there are.
   final int columns;
 
-  /// Space between adjacent children, in logical pixels.
+  /// The space between them.
   final double gap;
 
-  /// Space between wrapped rows, in logical pixels.
+  /// The space between two rows; null takes [gap].
   final double? runGap;
 
-  /// The content widgets, in reading order.
+  /// The widgets.
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
@@ -906,14 +901,13 @@ class NeumorphicGridOf extends StatelessWidget {
   }
 }
 
-/// Start and end on one baseline, pushed apart; if they don't fit on a line, end drops under start. CSS flex-wrap with
-/// baseline alignment, which Wrap can't do.
+/// Two widgets at the two ends of a line, or below each other where they don't fit.
 ///
 /// ```dart
 /// NeumorphicSplit(start: Text('Title'), end: Text('Details'))
 /// ```
 class NeumorphicSplit extends MultiChildRenderObjectWidget {
-  /// Creates a [NeumorphicSplit].
+  /// One widget at the start and one at the end.
   NeumorphicSplit({
     super.key,
     required Widget start,
@@ -925,13 +919,13 @@ class NeumorphicSplit extends MultiChildRenderObjectWidget {
        assert(runGap >= 0),
        super(children: [start, end]);
 
-  /// Space between adjacent children, in logical pixels.
+  /// The least space between them on a line.
   final double gap;
 
-  /// Space between wrapped rows, in logical pixels.
+  /// The space between them below each other.
   final double runGap;
 
-  /// Line up the bottoms of the two instead of their baselines.
+  /// Whether they are aligned at the bottom, and not with their text on one line.
   final bool bottoms;
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -963,7 +957,7 @@ class _RenderNeumorphicSplit extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _SplitData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _SplitData> {
-  /// Creates the render layout with its initial configuration.
+  /// Creates the render object.
   _RenderNeumorphicSplit(this._gap, this._runGap, this._dir, this._bottoms);
   double _gap, _runGap;
   TextDirection _dir;
@@ -1032,7 +1026,7 @@ class _RenderNeumorphicSplit extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// The width of the widest word of [text] in [style]: below it, Flutter breaks a word in two.
+/// The width of the longest word of [text] in [style]. With less space, Flutter breaks that word.
 double neumorphicWidestWord(
   String text,
   TextStyle style, {
@@ -1053,15 +1047,13 @@ double neumorphicWidestWord(
   return widest;
 }
 
-/// An object beside its text: a fob, a medal, a vault, a small chart or picture. The object keeps its size up to
-/// [maxObject] of the width; the text takes the rest. If the text would get under [minTextWidth], they go under the
-/// object instead, so a column never crushes to a letter a line. Never write this as a `Row` with an `Expanded`.
+/// A picture or a chart beside a text, or above it where the text would get too narrow.
 ///
 /// ```dart
 /// NeumorphicBeside(object: NeumorphicMonogram('AB'), child: NeumorphicKvRow(label: Text('A word'), value: Text('A value'), isFirst: true))
 /// ```
 class NeumorphicBeside extends MultiChildRenderObjectWidget {
-  /// Creates a [NeumorphicBeside].
+  /// A picture and a text.
   NeumorphicBeside({
     super.key,
     required Widget object,
@@ -1074,16 +1066,16 @@ class NeumorphicBeside extends MultiChildRenderObjectWidget {
        assert(maxObject >= 0 && maxObject <= 1),
        super(children: [object, child]);
 
-  /// Space between adjacent children, in logical pixels.
+  /// The space between them.
   final double gap;
 
-  /// The minimum width reserved for the text column.
+  /// The least width of the text beside it.
   final double minTextWidth;
 
-  /// The maximum fraction of width reserved for the object.
+  /// How much of the width the picture can take, from 0 to 1.
   final double maxObject;
 
-  /// The object after the text, not before them.
+  /// Whether the picture is after the text.
   final bool objectAtEnd;
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -1129,7 +1121,7 @@ class _RenderNeumorphicBeside extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _BesideData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _BesideData> {
-  /// Creates the render layout with its initial configuration.
+  /// Creates the render object.
   _RenderNeumorphicBeside(
     this._gap,
     this._minWords,

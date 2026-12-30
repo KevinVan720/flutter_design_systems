@@ -1,7 +1,4 @@
-/// Lacquer's theme: Laque noire in dark mode and in light mode and lacquers of an app's
-/// own built from three colours, its type,
-/// its shapes on ui_core's scheme, its springs and the [LacquerTheme] every
-/// app installs once in its `builder:`.
+/// The theme: colours, text styles, corners, sizes, decoration and animations.
 library;
 
 import 'dart:math' as math;
@@ -16,66 +13,58 @@ import 'fonts.dart';
 import 'merge.dart';
 import 'ornaments.dart';
 
-/// How a [LacquerDecoBorder] cuts each corner: Lacquer's corners are cut,
-/// never rounded (a style's `shape` gives any other outline).
+/// How the corners of cards, dialogs and sheets are cut.
 enum LacquerStep {
-  /// Stepped twice, the Deco setback (Lacquer's own).
+  /// Two square steps. This is the default.
   setback,
 
   /// One square step.
   notch,
 
-  /// One straight cut across the corner, a chamfer.
+  /// A straight cut across the corner.
   clip,
 }
 
-/// How one part of Lacquer looks, as Material's `ButtonStyle` is: every slot
-/// a `WidgetStateProperty`, read from a part's `style:` first, then from
-/// its component theme on [LacquerThemeData], then from the look's own.
+/// The style of a component. What you leave out comes from the theme.
 ///
-/// A component uses `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-/// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`
-/// and `iconSize`. Where it uses others, its `style` says so.
+/// A component uses `backgroundColor`, `foregroundColor`, `side`, `shape`,
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle` and `iconSize`. Where that differs, its `style`
+/// says so.
 ///
 /// ```dart
 /// const LacquerStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)))
 /// ```
 typedef LacquerStyle = RawStyle;
 
-/// What a part says about its subject: a [LacquerTag]'s tone, a
-/// [LacquerBanner]'s.
+/// What a tag, a banner or a status means, which decides its colour.
 enum LacquerTone {
-  /// Plain, in the page's quieter text colour.
+  /// Nothing special.
   neutral,
 
-  /// News, in progress.
+  /// Information.
   info,
 
-  /// Done.
+  /// Something that is done.
   success,
 
-  /// Take care.
+  /// A warning.
   warning,
 
-  /// Wrong, late.
+  /// An error, or something that is late.
   danger,
 }
 
-/// How tight the parts sit: ui_core's density.
+/// How compact the controls are. It is ui_core's [RawDensity].
 typedef LacquerDensity = RawDensity;
 
-/// One lacquer's colours in dark mode or in light mode: the lacquer itself (the
-/// background, the surfaces, the sunk field), the brass inlaid in it as line,
-/// the lacquer fill that marks a choice, and the text colours that sit on plain
-/// lacquer. Eggshell, shagreen and ebony are the same materials in every
-/// lacquer ([eggshell], [shagreen], [ebony]).
+/// The colours of the theme.
 ///
-/// Brass is the line; red lacquer, eggshell and shagreen are fills, never
-/// lines. Text always sits on plain lacquer or on a flat fill; no ornament
-/// or pattern stands behind them.
+/// [metal] is for lines, frames and knobs, and [lacquer] for what is selected.
+/// Text is in [text], or in [textMuted] when it matters less.
 @immutable
 class LacquerColors with Diagnosticable {
-  /// Every colour given.
+  /// Colours with every value given.
   const LacquerColors({
     required this.brightness,
     required this.background,
@@ -112,7 +101,7 @@ class LacquerColors with Diagnosticable {
        _lineOnLacquerOverride = lineOnLacquer,
        _textOutsideMonthOverride = textOutsideMonth;
 
-  /// Laque noire, black lacquer, in dark mode: the look's default.
+  /// The dark colours.
   static const LacquerColors dark = LacquerColors(
     brightness: Brightness.dark,
     background: Color(0xFF0C0B0A),
@@ -137,8 +126,7 @@ class LacquerColors with Diagnosticable {
     textOutsideMonth: Color(0xFF6D655A),
   );
 
-  /// Laque noire in light mode: sycamore and ivory veneer, ebony and brass
-  /// stringing, the main action in red lacquer.
+  /// The light colours.
   static const LacquerColors light = LacquerColors(
     brightness: Brightness.light,
     background: Color(0xFFEFE5D1),
@@ -163,19 +151,11 @@ class LacquerColors with Diagnosticable {
     textOutsideMonth: Color(0xFF8D8274),
   );
 
-  /// A lacquer of the app's own, built on Laque noire's by [brightness]:
-  /// [background] the page's lacquer, [metal] the brass and [lacquer] the main
-  /// action's fill, each used as given. A colour left out stays Laque
-  /// noire's. The border of an empty control ([lineStrong]) is of the [metal].
+  /// Colours for [brightness] from your own: [background] for the page, [metal]
+  /// for lines and frames, and [lacquer] for what is selected.
   ///
-  /// The background's hue and tone carry the card's, the dialog's and the well's
-  /// lacquer and the hairlines, each its own step from the page as in Laque
-  /// noire (on a white or black page the lacquers lighter or darker than it
-  /// stay at white or black, the hairlines still showing). The text, the
-  /// brass text and the status text colours keep their hues and stand as far in
-  /// tone from the page as Laque noire's stand from its own. The text on the
-  /// lacquer ([onLacquer]) and on the brass ([onMetal]) are Laque noire's
-  /// light or dark text colour, whichever stands further from the fill.
+  /// The three are used as given, and the other colours follow from them. One
+  /// that you leave out is Art Deco's.
   ///
   /// ```dart
   /// LacquerColors.from(brightness: Brightness.dark, background: const Color(0xFF14213D), metal: const Color(0xFFB0A080))
@@ -265,73 +245,69 @@ class LacquerColors with Diagnosticable {
     );
   }
 
-  /// Dark or light.
+  /// Light or dark.
   final Brightness brightness;
 
-  /// The page: the lacquer itself.
+  /// The background of the page.
   final Color background;
 
-  /// A card's, a list's and a bar's lacquer.
+  /// The background of cards, lists and bars.
   final Color surface;
 
-  /// A dialog's, a sheet's, a menu's and a toast's lacquer, a step up.
+  /// The background of dialogs, sheets, menus and toasts.
   final Color raised;
 
-  /// The sunk well of a field, a checkbox and a switch's track.
+  /// The background of fields and checkboxes.
   final Color sunk;
 
-  /// A hairline between rows.
+  /// A thin line, such as between two rows.
   final Color line;
 
-  /// An empty control's border, clear on its lacquer.
+  /// The border of an empty control, such as a field.
   final Color lineStrong;
 
-  /// The colour of text.
+  /// Text and icons.
   final Color text;
 
-  /// The colour of secondary text: a row's detail, a field's hint.
+  /// Secondary text, such as a hint.
   final Color textMuted;
 
-  /// The text colour of a part that is off.
+  /// Text and icons of a disabled control.
   final Color textDisabled;
 
-  /// The surface of a part that is off.
+  /// The background of a disabled control.
   final Color disabled;
 
-  /// Brass as text and marks on [background] (a text button, a current tab).
+  /// The metal colour for text and icons, such as a text button.
   final Color accent;
 
-  /// The brass inlaid in the lacquer: lines, stringing, knobs and rules,
-  /// and in dark mode the main action's fill. A warm brass in every lacquer.
+  /// The metal colour: lines, frames and knobs, and in dark mode the main
+  /// button.
   final Color metal;
 
-  /// The lacquer that marks a choice: the selected tab's plaque, the
-  /// chosen radio's cabochon, and in light mode the main action's fill. A red in
-  /// every lacquer, cut to its background (vermilion, crimson, cinnabar, a
-  /// rose red, brick, Chinese red), its text light or dark as the red
-  /// needs. A fill, never a line, set apart from [surface].
+  /// The background of what is selected, such as a tab, and in light mode the
+  /// main button.
   final Color lacquer;
 
-  /// Text on [lacquer].
+  /// Text and icons on [lacquer].
   final Color onLacquer;
 
-  /// News.
+  /// Information.
   final Color info;
 
-  /// Done.
+  /// Something that is done.
   final Color success;
 
-  /// Take care.
+  /// A warning.
   final Color warning;
 
-  /// A loss and an error's text.
+  /// An error, or something destructive.
   final Color danger;
 
   /// Text on [danger].
   final Color onDanger;
 
-  /// Text on a brass fill (the primary button, a chosen chip): a deep
-  /// brown in dark mode and an ivory in light mode unless one is given.
+  /// Text and icons on [metal].
   Color get onMetal =>
       _onMetalOverride ??
       (brightness == Brightness.dark
@@ -339,62 +315,51 @@ class LacquerColors with Diagnosticable {
           : const Color(0xFFFFF7E8));
   final Color? _onMetalOverride;
 
-  /// The line on [lacquer] (a chosen tab's arch, a chosen segment's pins):
-  /// the one given, else the light brass in dark mode and the text's colour on
-  /// lacquer in light mode.
+  /// Lines on [lacquer].
   Color get lineOnLacquer =>
       _lineOnLacquerOverride ??
       (brightness == Brightness.dark ? metalLight : onLacquer);
   final Color? _lineOnLacquerOverride;
 
-  /// A neighbouring month's day in a calendar: a quiet text colour of its
-  /// own, [textDisabled] unless one is given.
+  /// A day of another month in a calendar; [textDisabled] unless you set it.
   Color get textOutsideMonth => _textOutsideMonthOverride ?? textDisabled;
   final Color? _textOutsideMonthOverride;
 
-  /// The brass fill's lit top.
+  /// A lighter [metal], for the top of a metal surface.
   Color get metalLight => Color.lerp(
     const Color(0xFFFFFFFF),
     metal,
     brightness == Brightness.dark ? 0.55 : 0.78,
   )!;
 
-  /// The brass fill's shaded foot.
+  /// A darker [metal], for the bottom of a metal surface.
   Color get metalDark => Color.lerp(
     const Color(0xFF000000),
     metal,
     brightness == Brightness.dark ? 0.8 : 0.82,
   )!;
 
-  /// The slim brass line inlaid 3 px inside a lacquer part.
+  /// The thin line inside the border of a component.
   Color get inlay => metal.withValues(alpha: 0.5);
 
-  /// The slim line inlaid 3 px inside a brass part: deep lacquer in dark mode;
-  /// in light mode, where the brass is deep, the light text's colour, so it reads
-  /// across the fill as the text does.
+  /// The thin line inside the border of a component in [metal].
   Color get inlayOnMetal => brightness == Brightness.dark
       ? const Color(0xFF120C08).withValues(alpha: 0.55)
       : onMetal.withValues(alpha: 0.85);
 
-  /// The polish a focused field lays in its well: a quiet state layer, faint
-  /// by design (the field's inlaid trim carries the contrast). The brass, in
-  /// light mode with gold in it, unless given.
+  /// The colour over the background of a field with the focus.
   Color get focusOverlay =>
       _focusOverlayOverride ??
       (brightness == Brightness.dark
           ? metal
           : Color.lerp(metal, const Color(0xFFF0B93C), 0.55)!);
 
-  /// The fill a chosen row stands on: a step up from the lacquer in dark mode,
-  /// a step down from it in light mode, so an eggshell monogram on it always reads
-  /// against it.
+  /// The background of a selected row.
   Color get chosen => brightness == Brightness.dark
       ? raised
       : Color.lerp(background, text, 0.08)!;
 
-  /// Eggshell ivory: the mosaic band at a card's foot and a chosen row's
-  /// monogram tile. A flat fill under a glyph at most; its mosaic is never
-  /// behind text.
+  /// An ivory colour, such as for `LacquerEggshellBand`.
   Color get eggshell =>
       _eggshellOverride ??
       (brightness == Brightness.dark
@@ -408,7 +373,8 @@ class LacquerColors with Diagnosticable {
   final Color? _shagreenOverride;
   final Color? _focusOverlayOverride;
 
-  /// The eggshell mosaic's darker pieces and the dark joints between them.
+  /// Two darker shades of [eggshell], and the colour between the pieces of the
+  /// mosaic.
   (Color, Color, Color) get eggshellMosaic => _eggshellOverride != null
       ? (
           Color.lerp(eggshell, ebony, 0.04)!,
@@ -427,55 +393,54 @@ class LacquerColors with Diagnosticable {
           const Color(0xFF1C1510),
         );
 
-  /// Shagreen (galuchat): a switch that is on, its dots a shade lighter.
+  /// A grey-green, such as for a switch that is on.
   Color get shagreen =>
       _shagreenOverride ??
       (brightness == Brightness.dark
           ? const Color(0xFF7FA08A)
           : const Color(0xFF4B6C58));
 
-  /// Macassar ebony: a switch that is off, the band under the app bar.
+  /// A dark brown, such as for a switch that is off.
   Color get ebony =>
       _ebonyOverride ??
       (brightness == Brightness.dark
           ? const Color(0xFF1B130D)
           : const Color(0xFF1C1510));
 
-  /// The ebony's grain, a shade lighter than [ebony].
+  /// The grain in [ebony], a little lighter.
   Color get ebonyGrain => _ebonyOverride != null
       ? Color.lerp(_ebonyOverride, metal, 0.16)!
       : brightness == Brightness.dark
       ? const Color(0xFF3A2718)
       : const Color(0xFF3D2A1B);
 
-  /// The vermilion seal set at a field's end on an error.
+  /// The red mark at the end of a field with an error.
   Color get seal => brightness == Brightness.dark
       ? const Color(0xFFB8402C)
       : const Color(0xFFA8321F);
 
-  /// The chosen radio's cabochon, cut from [lacquer]: its light and dark.
+  /// The light and the dark shade of a selected radio button.
   (Color, Color) get stone => (
     Color.lerp(lacquer, const Color(0xFFFFFFFF), 0.38)!,
     Color.lerp(lacquer, const Color(0xFF000000), 0.42)!,
   );
 
-  /// A destructive button's fill and text: oxblood, in light mode deeper than
-  /// the lacquer a main action wears, so Remove never reads as Save.
+  /// The background and the text of a main button for something destructive.
   (Color, Color) get dangerFill => brightness == Brightness.dark
       ? (const Color(0xFF8F2A1C), const Color(0xFFFFF4EE))
       : (Color.lerp(danger, const Color(0xFF000000), 0.38)!, onDanger);
 
-  /// The veil under a dialog or a sheet.
+  /// The colour over the page behind a dialog or a sheet.
   Color get scrim => brightness == Brightness.dark
       ? const Color(0xA8000000)
       : text.withValues(alpha: 0.42);
 
-  /// The glint across a large surface's top.
+  /// The light across the top of a large surface.
   Color get sheen => brightness == Brightness.dark
       ? const Color(0x0BFFF5E6)
       : const Color(0x8CFFFFFF);
 
-  /// A copy with the given colours.
+  /// A copy with the given colours replaced.
   LacquerColors copyWith({
     Color? background,
     Color? surface,
@@ -635,12 +600,11 @@ class LacquerColors with Diagnosticable {
   }
 }
 
-/// Lacquer's type: Marcellus, an inscriptional capital, for titles and
-/// amounts; Jost, a geometric sans, for text; tracked capitals for labels
-/// and buttons; Amiri for Arabic.
+/// The text styles: Marcellus for titles and numbers, Jost for other text, and
+/// Amiri for Arabic.
 @immutable
 class LacquerTextTheme with Diagnosticable {
-  /// Every style given.
+  /// Text styles with every value given.
   const LacquerTextTheme({
     required this.display,
     required this.title,
@@ -654,8 +618,7 @@ class LacquerTextTheme with Diagnosticable {
     this.displayTypeface = marcellus,
   });
 
-  /// Lacquer's text: Jost, bundled, with Amiri for Arabic; its capitals 0.7
-  /// of its size.
+  /// The font for text: Jost, with Amiri for Arabic. The package contains both.
   static const RawTypeface jost = RawTypeface(
     family: lacquerTextFamily,
     package: lacquerFontPackage,
@@ -663,8 +626,8 @@ class LacquerTextTheme with Diagnosticable {
     capHeight: lacquerCapHeightFactor,
   );
 
-  /// Lacquer's titles and amounts: Marcellus, bundled, with Amiri for
-  /// Arabic; its capitals 0.7 of its size.
+  /// The font for titles and numbers: Marcellus, with Amiri for Arabic. The
+  /// package contains both.
   static const RawTypeface marcellus = RawTypeface(
     family: lacquerDisplayFamily,
     package: lacquerFontPackage,
@@ -672,13 +635,11 @@ class LacquerTextTheme with Diagnosticable {
     capHeight: lacquerCapHeightFactor,
   );
 
-  /// The look's type in [colors]' text colours: text in [text] (Jost when null),
-  /// titles and amounts in [display] ([text] when only it is given, else
-  /// Marcellus). Any typeface reads as Lacquer through its tracking, its
-  /// capitals and its brass. Each typeface goes by its family from its package,
-  /// with its fallback for the scripts it lacks; its `capHeight` centres
-  /// labels on their capitals ([LacquerTheme] puts both typefaces in a
-  /// `RawTypefaceScope`).
+  /// Art Deco's text styles in the text colours of [colors].
+  ///
+  /// [text] is the font for text, Jost when null. [display] is the font for
+  /// titles and numbers; when null it is [text], or Marcellus when that is null
+  /// too.
   ///
   /// ```dart
   /// LacquerTextTheme.from(LacquerColors.dark, text: const RawTypeface(family: 'Inter', capHeight: 0.727), display: LacquerTextTheme.marcellus)
@@ -746,41 +707,40 @@ class LacquerTextTheme with Diagnosticable {
     );
   }
 
-  /// The text's typeface ([body], [secondary], [label], [button]) and its
-  /// capitals' height, which [LacquerTheme] gives the parts through a
-  /// `RawTypefaceScope`.
+  /// The font of [body], [secondary], [label] and [button], used to centre
+  /// them. The styles name their font themselves.
   final RawTypeface typeface;
 
-  /// The titles' and the amounts' typeface ([display], [title], [heading],
-  /// [figure]).
+  /// The font of [display], [title], [heading] and [figure], used to centre
+  /// them. The styles name their font themselves.
   final RawTypeface displayTypeface;
 
-  /// A screen's name over its content.
+  /// The title of a page.
   final TextStyle display;
 
-  /// A bar's title, a dialog's title.
+  /// The title of a bar, a dialog or a sheet.
   final TextStyle title;
 
-  /// A card's heading.
+  /// The heading of a card.
   final TextStyle heading;
 
-  /// Body text.
+  /// Text to read.
   final TextStyle body;
 
-  /// Second text.
+  /// Secondary text.
   final TextStyle secondary;
 
-  /// Tracked capitals over a section, a field and a table (set upper case
-  /// by the part).
+  /// A label above a section, a field or a table. The component writes it in
+  /// capitals.
   final TextStyle label;
 
-  /// A button's and a chip's tracked capitals (set upper case by the part).
+  /// The label of a button. The component writes it in capitals.
   final TextStyle button;
 
-  /// An amount.
+  /// A number that matters, such as an amount.
   final TextStyle figure;
 
-  /// These styles with the ones given in their place.
+  /// A copy with the given styles replaced.
   ///
   /// ```dart
   /// LacquerThemeData.dark().textTheme.copyWith(body: const TextStyle(fontSize: 16))
@@ -809,8 +769,7 @@ class LacquerTextTheme with Diagnosticable {
     figure: figure ?? this.figure,
   );
 
-  /// These styles with [other]'s laid over each ([TextStyle.merge]); null
-  /// keeps these.
+  /// These styles with [other] over them; null changes nothing.
   LacquerTextTheme merge(LacquerTextTheme? other) => other == null
       ? this
       : LacquerTextTheme(
@@ -826,9 +785,10 @@ class LacquerTextTheme with Diagnosticable {
           figure: figure.merge(other.figure),
         );
 
-  /// These styles with no tracking: how Lacquer sets text right to left,
-  /// where a script's letters (Arabic's) join. [LacquerTheme.of] gives it
-  /// under a right-to-left [Directionality].
+  /// These styles without extra space between the letters, for scripts whose
+  /// letters join, such as Arabic.
+  ///
+  /// [LacquerTheme.of] uses them for right-to-left text.
   LacquerTextTheme get untracked {
     TextStyle u(TextStyle s) => s.copyWith(letterSpacing: 0);
     return LacquerTextTheme(
@@ -872,9 +832,8 @@ class LacquerTextTheme with Diagnosticable {
     );
   }
 
-  /// These styles moved from [from]'s colours to [to]'s: a style in one of
-  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
-  /// other colour stay.
+  /// These styles with [from]'s two text colours replaced by [to]'s. Everything
+  /// else stays.
   LacquerTextTheme _recoloured(LacquerColors from, LacquerColors to) {
     TextStyle on(TextStyle style, {bool quiet = false}) =>
         switch (style.color) {
@@ -949,16 +908,14 @@ class LacquerTextTheme with Diagnosticable {
   }
 }
 
-/// Lacquer's measures: a control's height, a chip's, the toggles' plates and
-/// the inlay's inset. [LacquerThemeData.metrics] carries them and every part
-/// reads them there; [standard] is the look's own.
+/// The sizes of the controls.
 ///
 /// ```dart
 /// LacquerThemeData.dark().copyWith(metrics: LacquerMetrics.standard.copyWith(controlHeight: 48))
 /// ```
 @immutable
 class LacquerMetrics with Diagnosticable {
-  /// Lacquer's measures, each replaceable.
+  /// Art Deco's sizes, unless you give others.
   const LacquerMetrics({
     this.controlHeight = 44,
     this.chipHeight = 32,
@@ -971,39 +928,38 @@ class LacquerMetrics with Diagnosticable {
     this.readingWidth = 680,
   });
 
-  /// Lacquer's own measures.
+  /// Art Deco's sizes.
   static const LacquerMetrics standard = LacquerMetrics();
 
-  /// A button's, a field's and a select's height (44).
+  /// The height of a button, a field and a select: 44.
   final double controlHeight;
 
-  /// A chip's and a segment's height (32; its target grows to 40 with the
-  /// run spacing round it).
+  /// The height of a chip and a segment: 32.
   final double chipHeight;
 
-  /// How far inside a part its inlaid line runs (3).
+  /// How far the line inside a border is from the edge: 3.
   final double inlayInset;
 
-  /// The checkbox's plate (22).
+  /// The size of a checkbox: 22.
   final double checkbox;
 
-  /// The radio's bezel (22).
+  /// The size of a radio button: 22.
   final double radio;
 
-  /// The switch's track (50 × 28).
+  /// The size of the track of a switch: 50 by 28.
   final Size switchTrack;
 
-  /// The turned knob of a switch and a slider (22).
+  /// The size of the knob of a switch and a slider: 22.
   final double knob;
 
-  /// How far the switch's knob stops from the track's ends (3).
+  /// The space between the knob of a switch and the end of its track: 3.
   final double knobStop;
 
-  /// The widest a page of text reads (680): a measure for an app's own
-  /// pages; no part reads it.
+  /// The largest width for text to read, for your own pages: 680. No component
+  /// uses it.
   final double readingWidth;
 
-  /// A copy with the given measures replaced.
+  /// A copy with the given sizes replaced.
   LacquerMetrics copyWith({
     double? controlHeight,
     double? chipHeight,
@@ -1108,35 +1064,34 @@ class LacquerMetrics with Diagnosticable {
   }
 }
 
-/// Lacquer's spacing, on a 4 px grid.
+/// Art Deco's spacing, on a 4 px grid.
 abstract final class LacquerSpacing {
-  /// 2 px: the finest step.
+  /// 2: the smallest step.
   static const double hairline = 2;
 
-  /// 4 px: between the places in a side column.
+  /// 4: between the destinations of a side navigation.
   static const double tight = 4;
 
-  /// 8 px: between buttons in a row.
+  /// 8: between buttons in a row.
   static const double small = 8;
 
-  /// 12 px: between a mark and its text.
+  /// 12: between an icon and its text.
   static const double medium = 12;
 
-  /// 16 px: a phone's page margin.
+  /// 16: the page margin on a phone.
   static const double regular = 16;
 
-  /// 24 px: a tablet's page margin; a page's top, under its app bar or
-  /// none; between fields in a form.
+  /// 24: the page margin on a tablet, and between the fields of a form.
   static const double large = 24;
 
-  /// 32 px: between groups on a page; a desk's page margin.
+  /// 32: the page margin on a desktop, and between groups on a page.
   static const double extraLarge = 32;
 
-  /// 48 px: under a scrolling page's last part.
+  /// 48: below the last thing on a page that scrolls.
   static const double huge = 48;
 
-  /// A page's margin at [width]: 16 on a phone, 24 on a tablet, 32 on a
-  /// desktop.
+  /// The page margin for a window [width] wide: 16 on a phone, 24 on a tablet,
+  /// 32 on a desktop.
   static double pageMargin(double width) => width >= 1024
       ? extraLarge
       : width >= 600
@@ -1144,20 +1099,15 @@ abstract final class LacquerSpacing {
       : regular;
 }
 
-/// Lacquer's motion: the sheen answers slowly, the plate sinks quickly.
-/// Every state change moves on one of these springs; nothing snaps. A press
-/// and its release settle within about 150 ms, so a quick run of taps never
-/// lags. [LacquerThemeData.motion] carries them; under Reduce Motion each
-/// runs critically damped (`RawMotionPolicy`), and [off] lands every part
-/// where it goes at once.
+/// The animations. With Reduce Motion on, springs don't bounce; [off] has no
+/// animations at all.
 ///
 /// ```dart
 /// LacquerThemeData.dark().copyWith(motion: LacquerMotion.off)
 /// ```
 @immutable
 class LacquerMotion with Diagnosticable {
-  /// Lacquer's springs, each replaceable by any `RawMotion` (a spring, a
-  /// timed curve, or none).
+  /// The animations, each of which can be replaced.
   const LacquerMotion({
     this.hover = const RawMotion.spring(dampingRatio: 1, stiffness: 380),
     this.press = const RawMotion.spring(dampingRatio: 1, stiffness: 1600),
@@ -1170,10 +1120,10 @@ class LacquerMotion with Diagnosticable {
     this.theme = const RawMotion.spring(dampingRatio: 1, stiffness: 125),
   });
 
-  /// Lacquer's own motion.
+  /// Art Deco's animations.
   static const LacquerMotion standard = LacquerMotion();
 
-  /// No motion: every part lands where it goes at once.
+  /// No animations.
   static const LacquerMotion off = LacquerMotion(
     hover: RawMotion.none,
     press: RawMotion.none,
@@ -1186,40 +1136,38 @@ class LacquerMotion with Diagnosticable {
     theme: RawMotion.none,
   );
 
-  /// The motion of the theme above [context].
+  /// The animations of the theme at [context].
   static LacquerMotion of(BuildContext context) =>
       LacquerTheme.of(context).motion;
 
-  /// A hover's lift.
+  /// For a component under the mouse pointer.
   final RawMotion hover;
 
-  /// A press sinking the plate: by default it settles within about 150 ms.
+  /// For a button that is pressed.
   final RawMotion press;
 
-  /// The plate coming back up, a shade slower than it sank.
+  /// For a button that is released.
   final RawMotion release;
 
-  /// A switch's knob travelling its groove, a check engraving.
+  /// For a switch or a checkbox that changes.
   final RawMotion toggle;
 
-  /// A tab's baton sliding to the chosen tab.
+  /// For the selection as it moves to another tab.
   final RawMotion baton;
 
-  /// Focus lines rising from their middle, an overlay growing.
+  /// For the focus that appears.
   final RawMotion focus;
 
-  /// A colour changing.
+  /// For a change of colour.
   final RawMotion colour;
 
-  /// A dialog, a sheet or a panel arriving.
+  /// For a dialog, a sheet or a panel that opens or closes.
   final RawMotion panel;
 
-  /// The theme changing (another lacquer, light to dark), as [AnimatedLacquerTheme] runs it.
+  /// For a change of theme, in an [AnimatedLacquerTheme].
   final RawMotion theme;
 
-  /// [motion] as a spring: a spring as it is, a timed token as a critically
-  /// damped spring that settles (to 1%) in its time, [RawMotion.none] as one
-  /// stiff enough to land within a frame.
+  /// [motion] as a spring, which takes about as long as it.
   static ({double dampingRatio, double stiffness}) springOf(RawMotion motion) =>
       switch (motion) {
         RawSpringMotion(:final dampingRatio, :final stiffness) => (
@@ -1235,37 +1183,37 @@ class LacquerMotion with Diagnosticable {
         _ => (dampingRatio: 1, stiffness: 1e6),
       };
 
-  /// [hover] as a spring ([springOf]).
+  /// [hover] as a spring.
   ({double dampingRatio, double stiffness}) get hoverSpring => springOf(hover);
 
-  /// [press] as a spring ([springOf]).
+  /// [press] as a spring.
   ({double dampingRatio, double stiffness}) get pressSpring => springOf(press);
 
-  /// [release] as a spring ([springOf]).
+  /// [release] as a spring.
   ({double dampingRatio, double stiffness}) get releaseSpring =>
       springOf(release);
 
-  /// [toggle] as a spring ([springOf]).
+  /// [toggle] as a spring.
   ({double dampingRatio, double stiffness}) get toggleSpring =>
       springOf(toggle);
 
-  /// [baton] as a spring ([springOf]).
+  /// [baton] as a spring.
   ({double dampingRatio, double stiffness}) get batonSpring => springOf(baton);
 
-  /// [focus] as a spring ([springOf]).
+  /// [focus] as a spring.
   ({double dampingRatio, double stiffness}) get focusSpring => springOf(focus);
 
-  /// [colour] as a spring ([springOf]).
+  /// [colour] as a spring.
   ({double dampingRatio, double stiffness}) get colourSpring =>
       springOf(colour);
 
-  /// [panel] as a spring ([springOf]).
+  /// [panel] as a spring.
   ({double dampingRatio, double stiffness}) get panelSpring => springOf(panel);
 
-  /// [theme] as a spring ([springOf]).
+  /// [theme] as a spring.
   ({double dampingRatio, double stiffness}) get themeSpring => springOf(theme);
 
-  /// A copy with the given springs replaced.
+  /// A copy with the given values replaced.
   LacquerMotion copyWith({
     RawMotion? hover,
     RawMotion? press,
@@ -1288,8 +1236,7 @@ class LacquerMotion with Diagnosticable {
     theme: theme ?? this.theme,
   );
 
-  /// Between [a] and [b] at [t]: like tokens blend, unlike ones step at half
-  /// way.
+  /// Between [a] and [b] at [t].
   static LacquerMotion lerp(LacquerMotion a, LacquerMotion b, double t) {
     if (identical(a, b)) return a;
     RawMotion l(RawMotion x, RawMotion y) =>
@@ -1349,37 +1296,32 @@ class LacquerMotion with Diagnosticable {
   }
 }
 
-/// An app's own fret for [LacquerFrame.custom]: the paths a frame lays
-/// between its two brass strings, along the top and the bottom of a card, a
-/// dialog or a sheet, and across the band under an app bar.
+/// Draws a pattern of your own in a frame, for [LacquerFrame.custom].
 ///
 /// ```dart
 /// class Beads extends LacquerFramePainter { const Beads(); @override Path run(double from, double to, double top, double bottom) { final p = Path(); for (var x = from; x <= to; x += 6) { p.addOval(Rect.fromCircle(center: Offset(x, (top + bottom) / 2), radius: 1)); } return p; } }
 /// ```
 abstract class LacquerFramePainter {
-  /// A const painter.
+  /// A constant painter, for subclasses.
   const LacquerFramePainter();
 
-  /// The run along one edge from [from] out to [to], between [top] and
-  /// [bottom]: stroked in the frame's brass at the theme's stroke. It is
-  /// laid from the edge's middle to its end, and mirrored for the other
-  /// half.
+  /// The pattern along one side, from [from] to [to] and between [top] and
+  /// [bottom]. It is drawn as a line.
+  ///
+  /// It goes from the middle of the side to its end; the other half is its
+  /// mirror image.
   Path run(double from, double to, double top, double bottom);
 
-  /// The keystone at [x], the edge's middle, between [top] and [bottom]:
-  /// filled in the frame's brass. Null (the default): none.
+  /// The shape at the middle of a side, [x], between [top] and [bottom]. It is
+  /// filled. Null, the default, draws none.
   Path? keystone(double x, double top, double bottom) => null;
 }
 
-/// Where a large surface's ornament lives: in its border. Cards, dialogs,
-/// sheets and the band under the app bar wear one; nothing rises above
-/// their top edge or stands at their foot.
+/// The pattern in the border of cards, dialogs and sheets, and below an app
+/// bar.
 ///
-/// Each frame is two brass strings with a pattern laid between them from a
-/// keystone at each edge's middle; [LacquerFrame.custom] lays an app's own.
-/// [LacquerOrnament.pitch], [LacquerOrnament.mount] and
-/// [LacquerOrnament.structure] add to it, and a part's style can pick its
-/// own ([LacquerFrameSlots]).
+/// Each one is two lines with something between them. Set it for the whole app
+/// in [LacquerOrnament.frame], or for one component with [LacquerFrameSlots].
 ///
 /// ```dart
 /// LacquerOrnament.full.copyWith(frame: LacquerFrame.beading)
@@ -1388,83 +1330,58 @@ abstract class LacquerFramePainter {
 class LacquerFrame {
   const LacquerFrame._(this.name) : painter = null;
 
-  /// An app's own fret, laid by [painter] between the two strings.
+  /// A pattern of your own, drawn by [painter].
   const LacquerFrame.custom(LacquerFramePainter this.painter) : name = 'custom';
 
-  /// The frame's name: `custom` for an app's own.
+  /// Its name; `custom` for a pattern of your own.
   final String name;
 
-  /// What lays an app's own fret; null for the look's frames.
+  /// What draws a pattern of your own; null for the others.
   final LacquerFramePainter? painter;
 
-  /// Ribbed stringing: two brass strings 6 apart, joined by short crosscuts
-  /// either side of each corner, the long runs left quiet (Ruhlmann's
-  /// Fuseaux cabinet).
+  /// Two lines, joined by short ones beside each corner. This is the default.
   static const LacquerFrame ribbed = LacquerFrame._('ribbed');
 
-  /// A chevron fret rail: an open brass zigzag between the strings along
-  /// the top and the bottom, laid out from a lozenge keystone at each
-  /// edge's middle (Brandt's and Subes's wrought iron, 1925).
+  /// A zigzag, with a diamond at the middle of each side.
   static const LacquerFrame chevron = LacquerFrame._('chevron');
 
-  /// Perle et bâton: brass pearls and batons between the strings along the
-  /// top and the bottom, laid out from a brass tablet engraved with three
-  /// speed lines at each edge's middle (a Cartier vanity case, 1925).
+  /// Dots and short lines, with a small plate at the middle of each side.
   static const LacquerFrame pearl = LacquerFrame._('pearl');
 
-  /// A running key: a Greek meander of brass between the strings along the
-  /// top and the bottom, laid out from a square key at each edge's middle
-  /// (the Deco revival of the classical fret, Süe et Mare).
+  /// A Greek key pattern, with a square at the middle of each side.
   static const LacquerFrame meander = LacquerFrame._('meander');
 
-  /// A brass cable: short twists between the strings along the top and the
-  /// bottom, leaning toward a ring knot at each edge's middle (the corded
-  /// mouldings of Deco marquetry).
+  /// A rope, with a ring at the middle of each side.
   static const LacquerFrame rope = LacquerFrame._('rope');
 
-  /// A stepped fret: the line climbing two steps to a crown and down again
-  /// between the strings along the top and the bottom, laid out from a
-  /// ziggurat tablet at each edge's middle (the setbacks of a 1929 tower).
+  /// Steps that go up and down, with a small stepped tower at the middle of
+  /// each side.
   static const LacquerFrame stepped = LacquerFrame._('stepped');
 
-  /// Seigaiha's waves: a row of brass scallops between the strings along
-  /// the top and the bottom, laid out from a fan at each edge's middle
-  /// (Dunand's Japanese-taught lacquer).
+  /// Waves of half circles, with a fan at the middle of each side.
   static const LacquerFrame scallop = LacquerFrame._('scallop');
 
-  /// Beading: a close row of brass pearls alone between the strings, laid
-  /// out from a larger pearl at each edge's middle (the beaded mouldings of
-  /// a Ruhlmann cabinet).
+  /// A close row of dots, with a larger one at the middle of each side.
   static const LacquerFrame beading = LacquerFrame._('beading');
 
-  /// Dentils: square brass teeth hung from the upper string, laid out from
-  /// a brass tablet at each edge's middle (a Deco cornice).
+  /// A row of small teeth, with a small plate at the middle of each side.
   static const LacquerFrame dentil = LacquerFrame._('dentil');
 
-  /// A sunburst: the strings plain but for a rayonnant fan risen from the
-  /// lower string at each edge's middle (the rising sun of a 1925 gate).
+  /// Only the two lines, with a fan of rays at the middle of each side.
   static const LacquerFrame sunburst = LacquerFrame._('sunburst');
 
-  /// The two brass strings alone, nothing laid between them: the
-  /// quietest frame, for [LacquerOrnament.quiet] and
-  /// [LacquerOrnament.plain].
+  /// Only the two lines.
   static const LacquerFrame plain = LacquerFrame._('plain');
 
-  /// A diamond chain: open brass lozenges joined by solid spearheads
-  /// between the strings along the top and the bottom, laid out from a long
-  /// lozenge set with a stone of red lacquer at each edge's middle. The
-  /// inner string runs 12.5 in, the band wider than the older frets';
-  /// [LacquerPitch] sets how close the lozenges lie.
+  /// A chain of diamonds, with a long one at the middle of each side. It is
+  /// wider than most. [LacquerPitch] sets how close together the diamonds are.
   static const LacquerFrame diamondChain = LacquerFrame._('diamondChain');
 
-  /// A cloud scroll: pairs of brass curls returning inward on a shared stem
-  /// between the strings along the top and the bottom, laid out from a
-  /// cloud collar at each edge's middle (the ruyi scroll of East Asian
-  /// lacquer). The inner string runs 12.5 in; [LacquerPitch] sets how close
-  /// the curls lie.
+  /// Pairs of curls, with a cloud at the middle of each side. It is wider than
+  /// most. [LacquerPitch] sets how close together the curls are.
   static const LacquerFrame cloudScroll = LacquerFrame._('cloudScroll');
 
-  /// The look's frames, for a picker.
+  /// All of Art Deco's patterns, such as for a list to choose from.
   static const List<LacquerFrame> all = [
     ribbed,
     chevron,
@@ -1492,24 +1409,20 @@ class LacquerFrame {
   String toString() => 'LacquerFrame.$name';
 }
 
-/// How close a patterned band's motifs lie: [LacquerFrame.diamondChain]'s
-/// lozenges and [LacquerFrame.cloudScroll]'s curls. Either way the band
-/// holds whole motifs only, mirrored about its keystone, its lines 1 px.
+/// How close together the pattern is, for [LacquerFrame.diamondChain] and
+/// [LacquerFrame.cloudScroll].
 enum LacquerPitch {
-  /// Open: a lozenge every 28, a pair of curls every 40. For an everyday
-  /// card or a long band.
+  /// Wide apart, for most surfaces.
   open,
 
-  /// Dense: a lozenge every 18, a pair of curls every 27. For a short
-  /// panel that stands alone.
+  /// Close together, for a short panel.
   dense,
 }
 
-/// The metal mount set at each corner of a large surface's frame, over
-/// its strings where they turn the cut: the same at all four corners
-/// (mirrored, and mirrored again right to left), lit from the top start.
-/// Cards, dialogs and sheets wear one; a card in a list, a card inside
-/// another and a small part never do.
+/// The metal piece at each corner of a card, a dialog or a sheet.
+///
+/// A card in a list or in another card has none, and neither has a surface that
+/// is too small for it.
 ///
 /// ```dart
 /// LacquerOrnament.full.copyWith(mount: LacquerMount.mitredCap)
@@ -1518,22 +1431,19 @@ enum LacquerPitch {
 class LacquerMount {
   const LacquerMount._(this.name);
 
-  /// The mount's name.
+  /// Its name.
   final String name;
 
-  /// No mount: the strings turn the cut bare (the default).
+  /// No metal piece. This is the default.
   static const LacquerMount none = LacquerMount._('none');
 
-  /// A palmette: five tapered brass leaves opening on the diagonal from a
-  /// collar set in lacquer, short spurs along the two rails. A formal
-  /// corner for a hero card or a dialog.
+  /// Five leaves that open from the corner.
   static const LacquerMount palmette = LacquerMount._('palmette');
 
-  /// A mitred cap: two fitted brass plates following the cut, a diagonal
-  /// seam and a recessed pin in each, catching the light where they meet.
+  /// Two metal plates that meet at the corner.
   static const LacquerMount mitredCap = LacquerMount._('mitredCap');
 
-  /// The look's mounts, for a picker.
+  /// All of them, such as for a list to choose from.
   static const List<LacquerMount> all = [none, palmette, mitredCap];
 
   @override
@@ -1546,7 +1456,7 @@ class LacquerMount {
   String toString() => 'LacquerMount.$name';
 }
 
-/// How a large surface's two strings are built.
+/// How the two lines of a frame are drawn.
 ///
 /// ```dart
 /// LacquerOrnament.full.copyWith(structure: LacquerStructure.splitRail)
@@ -1555,20 +1465,16 @@ class LacquerMount {
 class LacquerStructure {
   const LacquerStructure._(this.name);
 
-  /// The structure's name.
+  /// Its name.
   final String name;
 
-  /// The outer string at the edge and the inner one inside it, unbroken
-  /// (the default).
+  /// Two whole lines. This is the default.
   static const LacquerStructure standard = LacquerStructure._('standard');
 
-  /// A split rail: the outer string unbroken, the inner one broken for 30
-  /// at the middle of each side, stopped at brass diamond tips with a bar
-  /// across the gap. More structure than one line for a table or a report,
-  /// with no pattern beside its rows.
+  /// The inner line is open in the middle of each side.
   static const LacquerStructure splitRail = LacquerStructure._('splitRail');
 
-  /// The look's structures, for a picker.
+  /// Both of them, such as for a list to choose from.
   static const List<LacquerStructure> all = [standard, splitRail];
 
   @override
@@ -1582,36 +1488,37 @@ class LacquerStructure {
   String toString() => 'LacquerStructure.$name';
 }
 
-/// The keys of a large part's own frame on its style ([RawStyle.slots]):
-/// a card's, a panel's, a dialog's, a sheet's and an app bar's band. Each
-/// is read from the part's `style` first, then from its style on the theme,
-/// then from [LacquerOrnament]; one left out follows the theme.
+/// The frame in a component's style, for cards, panels, dialogs, sheets and app
+/// bars.
+///
+/// What you leave out comes from the component's style in the theme, or else
+/// from [LacquerOrnament].
 ///
 /// ```dart
 /// LacquerCard(style: const LacquerStyle(slots: {LacquerFrameSlots.mount: WidgetStatePropertyAll(LacquerMount.palmette)}), child: content)
 /// ```
 abstract final class LacquerFrameSlots {
-  /// The frame ([LacquerOrnament.frame]).
+  /// The pattern, as [LacquerOrnament.frame].
   static const RawStyleSlot<LacquerFrame> frame = RawStyleSlot<LacquerFrame>(
     'lacquer.frame',
   );
 
-  /// The band's pitch ([LacquerOrnament.pitch]).
+  /// How close together the pattern is, as [LacquerOrnament.pitch].
   static const RawStyleSlot<LacquerPitch> pitch = RawStyleSlot<LacquerPitch>(
     'lacquer.pitch',
   );
 
-  /// The corner mount ([LacquerOrnament.mount]); an app bar's band has
+  /// The metal piece at each corner, as [LacquerOrnament.mount]. An app bar has
   /// none.
   static const RawStyleSlot<LacquerMount> mount = RawStyleSlot<LacquerMount>(
     'lacquer.mount',
   );
 
-  /// The strings' structure ([LacquerOrnament.structure]).
+  /// How the two lines are drawn, as [LacquerOrnament.structure].
   static const RawStyleSlot<LacquerStructure> structure =
       RawStyleSlot<LacquerStructure>('lacquer.structure');
 
-  /// The four keys.
+  /// All four.
   static const List<RawStyleSlot<Object?>> all = [
     frame,
     pitch,
@@ -1620,16 +1527,15 @@ abstract final class LacquerFrameSlots {
   ];
 }
 
-/// The brass hardware a small part's trim carries: one family (corner
-/// équerres, a bevelled filet, corner pins, cardinal ticks), each piece on
-/// or off, and the second line that makes it rich.
+/// The metal details on the border of small components, such as buttons and
+/// fields.
 ///
 /// ```dart
 /// LacquerOrnament.full.copyWith(trim: const LacquerTrim(pins: false, secondLine: true))
 /// ```
 @immutable
 class LacquerTrim with Diagnosticable {
-  /// Each piece as given; the defaults are [restrained].
+  /// A trim with each detail on or off. Without arguments it is [restrained].
   const LacquerTrim({
     this.filet = true,
     this.equerres = true,
@@ -1639,15 +1545,13 @@ class LacquerTrim with Diagnosticable {
     this.inset = 3.5,
   });
 
-  /// The hardware alone: a filet, four équerres, four pins, four ticks.
+  /// All the details, without their second line. This is the default.
   static const LacquerTrim restrained = LacquerTrim();
 
-  /// The hardware with its second line: studs on the filet, an open filet
-  /// between the équerres, hairlines between the pins, an inner ring.
+  /// All the details, with their second line.
   static const LacquerTrim rich = LacquerTrim(secondLine: true);
 
-  /// No hardware: each part keeps its brass border (the line) and nothing on
-  /// it, for [LacquerOrnament.plain].
+  /// No details, only the border.
   static const LacquerTrim none = LacquerTrim(
     filet: false,
     equerres: false,
@@ -1655,40 +1559,37 @@ class LacquerTrim with Diagnosticable {
     ticks: false,
   );
 
-  /// The trims by name, for a settings screen or a URL.
+  /// The trims by name, such as for a list to choose from.
   static const Map<String, LacquerTrim> presets = {
     'restrained': restrained,
     'rich': rich,
     'none': none,
   };
 
-  /// The bevelled filet inside a plate's border (a button, the chosen tab's
-  /// arch), a row's rules and the inlaid line along any other outline.
+  /// The line inside the border of a button or the selected tab, and the lines
+  /// of a row.
   final bool filet;
 
-  /// The corner équerres of a field, a menu or a toast.
+  /// The brackets in the corners of a field, a menu or a toast.
   final bool equerres;
 
-  /// The corner pins of a chip, a segment or a checkbox, and a slider's
-  /// end-stops.
+  /// The dots in the corners of a chip, a segment or a checkbox, and at the
+  /// ends of a slider.
   final bool pins;
 
-  /// The ticks of a radio's bezel and of the switch's clasp, and the caps of
-  /// a progress channel.
+  /// The short lines of a radio button, a switch and a progress bar.
   final bool ticks;
 
-  /// Whether each piece carries its second line (studs, an open filet,
-  /// hairlines, an inner ring): the rich trim.
+  /// Whether each detail has its second line, as in [rich].
   final bool secondLine;
 
-  /// How far in from a plate's border the filet runs; the équerres and pins
-  /// sit half a pixel nearer the border.
+  /// How far the line inside a border is from the edge.
   final double inset;
 
-  /// Whether no piece is on.
+  /// Whether all the details are off.
   bool get isNone => !filet && !equerres && !pins && !ticks;
 
-  /// A copy with the given pieces.
+  /// A copy with the given values replaced.
   LacquerTrim copyWith({
     bool? filet,
     bool? equerres,
@@ -1705,8 +1606,7 @@ class LacquerTrim with Diagnosticable {
     inset: inset ?? this.inset,
   );
 
-  /// Between [a] and [b] at [t]: the inset moves; the pieces switch half
-  /// way.
+  /// Between [a] and [b] at [t].
   static LacquerTrim lerp(LacquerTrim a, LacquerTrim b, double t) {
     if (t <= 0) return a;
     if (t >= 1) return b;
@@ -1741,62 +1641,57 @@ class LacquerTrim with Diagnosticable {
   }
 }
 
-/// What follows a section's head along its line.
+/// What follows the title of a section.
 enum LacquerRule {
-  /// Three brass speed lines, the top one longest (the look as drawn).
+  /// Three lines. This is the default.
   speedLines,
 
-  /// One brass hairline.
+  /// One line.
   single,
 
-  /// Two brass hairlines, three apart.
+  /// Two lines.
   doubled,
 
-  /// The theme's frame: its two strings and its pattern, as the band under
-  /// an app bar.
+  /// The theme's frame, as a [LacquerFrameBand] draws it below an app bar.
   fret,
 
-  /// Nothing: the head stands alone.
+  /// Nothing.
   none,
 }
 
-/// The figured material where Lacquer lays one: the switch's two fields,
-/// the ebony it stands on while off and the one that comes up over it as it
-/// turns on.
+/// The material of a switch.
 enum LacquerGrain {
-  /// Macassar ebony with its slanting grain, then shagreen (galuchat) with
-  /// its pale dots (the look as drawn).
+  /// Dark wood when it is off, dotted green leather when it is on. This is the
+  /// default.
   ebonyGaluchat,
 
-  /// Coquille d'oeuf: Dunand's crushed eggshell set in the ebony, then
-  /// shagreen.
+  /// Dark wood with pieces of eggshell when it is off, dotted green leather
+  /// when it is on.
   coquilleDOeuf,
 
-  /// Amboyna: Ruhlmann's burl, its curled knots in the ebony, then
-  /// shagreen.
+  /// Wood with curled knots when it is off, dotted green leather when it is on.
   amboyna,
 
-  /// Both fields flat: the ebony and the shagreen alone.
+  /// Plain colours.
   none,
 }
 
-/// The metal Lacquer inlays: its strings, frames, trim and turned hardware,
-/// and the metal as text and marks (a text button, a current tab).
+/// The metal of lines, frames and details.
 enum LacquerInlay {
-  /// The theme's own metal, [LacquerColors.metal], as given (the look as
-  /// drawn: brass).
+  /// The theme's own [LacquerColors.metal]. This is the default.
   brass,
 
-  /// Yellow gold.
+  /// Gold.
   gold,
 
   /// Silver.
   silver,
 
-  /// Nacre: mother-of-pearl, a pale pearl in dark mode and a grey pearl in light mode.
+  /// Mother-of-pearl: pale in dark mode, grey in light mode.
   nacre;
 
-  /// The metal by [brightness]: null for [brass], which keeps the theme's.
+  /// The colour of the metal for [brightness]; null for [brass], which keeps
+  /// the theme's.
   Color? toneFor(Brightness brightness) {
     final dark = brightness == Brightness.dark;
     return switch (this) {
@@ -1811,15 +1706,8 @@ enum LacquerInlay {
   }
 }
 
-/// How much of Lacquer's ornament a theme wears: one knob per decorative
-/// layer, each turning its layer down, off or to another of its kind. The
-/// identity is not a knob: the inlaid line, the lacquer fill, the turned
-/// hardware (the switch's clasp, the slider's knob, the radio's well) and
-/// focus as inlaid end lines stay in every setting.
-///
-/// [full] is the look as drawn, and the default; [quiet] keeps the
-/// identity with the loud layers off; [plain] is the identity alone, for
-/// an app that wants only Lacquer's controls.
+/// How much decoration the theme has: [full], [quiet] or [plain], or each kind
+/// set by itself.
 ///
 /// ```dart
 /// LacquerThemeData(colors: LacquerColors.dark, ornament: LacquerOrnament.quiet)
@@ -1830,7 +1718,7 @@ enum LacquerInlay {
 /// ```
 @immutable
 class LacquerOrnament with Diagnosticable {
-  /// Each layer as given; the defaults are [full].
+  /// Decoration with each kind set by itself. Without arguments it is [full].
   const LacquerOrnament({
     this.frame = LacquerFrame.ribbed,
     this.trim = LacquerTrim.restrained,
@@ -1844,24 +1732,19 @@ class LacquerOrnament with Diagnosticable {
     this.structure = LacquerStructure.standard,
   });
 
-  /// The look as drawn: ribbed stringing, restrained trim, speed lines
-  /// after a section's head, a press polishing toward brass, the switch in
-  /// grained ebony and shagreen, brass inlay.
+  /// All of Art Deco's decoration. This is the default.
   static const LacquerOrnament full = LacquerOrnament();
 
-  /// The identity with the loud layers off: the frame's two strings alone,
-  /// unbroken and with no corner mount, the restrained trim and the section
-  /// rules kept, half the polish, the switch's ebony and shagreen flat.
-  /// A part's own frame slots ([LacquerFrameSlots]) still apply.
+  /// Less decoration: frames without a pattern, a weaker shine when pressed,
+  /// and a switch in plain colours.
   static const LacquerOrnament quiet = LacquerOrnament(
     frame: LacquerFrame.plain,
     polish: 0.5,
     grain: LacquerGrain.none,
   );
 
-  /// The identity alone: the frame's two strings, unbroken and with no
-  /// corner mount, no trim, no section rules, a press that shades without
-  /// polishing, flat materials.
+  /// Almost no decoration: frames without a pattern, no trim, no lines after a
+  /// title and no shine.
   static const LacquerOrnament plain = LacquerOrnament(
     frame: LacquerFrame.plain,
     trim: LacquerTrim.none,
@@ -1870,54 +1753,47 @@ class LacquerOrnament with Diagnosticable {
     grain: LacquerGrain.none,
   );
 
-  /// The presets by name, for a settings screen or a URL.
+  /// The three by name, such as for a list to choose from.
   static const Map<String, LacquerOrnament> presets = {
     'full': full,
     'quiet': quiet,
     'plain': plain,
   };
 
-  /// A card's, a dialog's, a sheet's and the band's frame.
+  /// The frame of cards, dialogs and sheets, and the one below an app bar.
   final LacquerFrame frame;
 
-  /// The hardware on a small part's border.
+  /// The details on the border of small components.
   final LacquerTrim trim;
 
-  /// What follows a section's head.
+  /// What follows the title of a section.
   final LacquerRule rule;
 
-  /// How far a press polishes toward brass, 0 or more: at 1 the look's own
-  /// polish, above 1 a brighter sheen, at 0 a press shades toward black
-  /// (and in dark mode brass toward black) and still shows.
+  /// How much a component shines when pressed: 1 is Art Deco's own, more is
+  /// brighter, and at 0 it only gets darker.
   final double polish;
 
-  /// The switch's figured materials.
+  /// The material of a switch.
   final LacquerGrain grain;
 
-  /// The metal of the strings, frames, trim and hardware, and of the metal
-  /// as text and marks.
+  /// The metal of lines, frames and details.
   final LacquerInlay inlay;
 
-  /// How a card's, a dialog's and a sheet's corners are cut (each part's
-  /// `corners` or `borderRadius` sizes the cut): the Deco setback, a notch
-  /// or a clip. A style's `shape` wins, its lines drawn inside it.
+  /// How the corners of cards, dialogs and sheets are cut. A `shape` in a style
+  /// replaces it.
   final LacquerStep step;
 
-  /// How close [frame]'s motifs lie, for the bands that have a pitch
-  /// ([LacquerFrame.diamondChain], [LacquerFrame.cloudScroll]).
+  /// How close together the pattern of [frame] is. Only
+  /// [LacquerFrame.diamondChain] and [LacquerFrame.cloudScroll] use it.
   final LacquerPitch pitch;
 
-  /// The metal mount at each corner of a card, a dialog and a sheet: none
-  /// as drawn. A card in a list, a card inside another and a surface too
-  /// small for it go without; a card makes room for it inside.
+  /// The metal piece at each corner of a card, a dialog or a sheet.
   final LacquerMount mount;
 
-  /// How a card's, a dialog's and a sheet's strings are built: unbroken as
-  /// drawn, or a split rail; the band under an app bar breaks its lower
-  /// string at the middle for a split rail.
+  /// Whether the inner line of a frame is whole or open in the middle.
   final LacquerStructure structure;
 
-  /// A copy with the given layers.
+  /// A copy with the given values replaced.
   LacquerOrnament copyWith({
     LacquerFrame? frame,
     LacquerTrim? trim,
@@ -1942,8 +1818,7 @@ class LacquerOrnament with Diagnosticable {
     structure: structure ?? this.structure,
   );
 
-  /// Between [a] and [b] at [t]: the polish and the trim's inset move; the
-  /// other layers switch half way.
+  /// Between [a] and [b] at [t].
   static LacquerOrnament lerp(LacquerOrnament a, LacquerOrnament b, double t) {
     if (t <= 0) return a;
     if (t >= 1) return b;
@@ -2037,10 +1912,11 @@ class LacquerOrnament with Diagnosticable {
   }
 }
 
-/// Lacquer's theme: its colours, type, shapes and each part's style.
+/// The theme: colours, text styles, corners, sizes, decoration, and a style for
+/// each kind of component.
 @immutable
 class LacquerThemeData with Diagnosticable {
-  /// Every setting given.
+  /// A theme with [colors]. What you leave out is Art Deco's.
   LacquerThemeData({
     required this.colors,
     LacquerTextTheme? textTheme,
@@ -2111,25 +1987,24 @@ class LacquerThemeData with Diagnosticable {
        density = density ?? RawDensity.adaptivePlatformDensity,
        shapeScheme = shapeScheme ?? defaultShapeScheme;
 
-  /// Laque noire in light mode.
+  /// The light theme.
   factory LacquerThemeData.light({RawDensity? density}) =>
       LacquerThemeData(colors: LacquerColors.light, density: density);
 
-  /// Laque noire in dark mode: the look's first theme.
+  /// The dark theme.
   factory LacquerThemeData.dark({RawDensity? density}) =>
       LacquerThemeData(colors: LacquerColors.dark, density: density);
 
-  /// [brightness]'s Laque noire.
+  /// The theme for [brightness].
   factory LacquerThemeData.of(Brightness brightness, {RawDensity? density}) =>
       brightness == Brightness.dark
       ? LacquerThemeData.dark(density: density)
       : LacquerThemeData.light(density: density);
 
-  /// Laque noire, Lacquer's own lacquer, as ui_core's [RawNamedPalette],
-  /// for an app's palette picker beside its own: its swatches are its
-  /// background, its brass and its red lacquer, in light and dark mode.
-  /// [LacquerThemeData.fromPalette] gives its theme, as [LacquerThemeData.of]
-  /// does.
+  /// Art Deco's own colours, for a list of palettes to choose from.
+  ///
+  /// In a palette of your own, the first colour is for the page, the second for
+  /// metal and the third for what is selected.
   static const RawNamedPalette defaultPalette = RawNamedPalette(
     id: 'noire',
     label: 'Laque noire',
@@ -2137,12 +2012,10 @@ class LacquerThemeData with Diagnosticable {
     darkSwatches: [Color(0xFF0C0B0A), Color(0xFFC9A35B), Color(0xFFB23A24)],
   );
 
-  /// [palette]'s theme for [brightness]. [defaultPalette] is Laque noire; an
-  /// app's own palette gives its first swatch the background's job (the page's
-  /// lacquer, whose hue and tone carry the cards, the dialogs and the
-  /// hairlines), its second the brass's and its third the red lacquer's
-  /// (the main action's fill), each in light and dark mode, kept readable as
-  /// [LacquerColors.from] keeps them.
+  /// A theme in the colours of [palette]: the first is for the page, the second
+  /// for metal and the third for what is selected, as in [LacquerColors.from].
+  ///
+  /// A colour that is missing is Art Deco's.
   ///
   /// ```dart
   /// const indigo = RawNamedPalette(
@@ -2184,11 +2057,10 @@ class LacquerThemeData with Diagnosticable {
     );
   }
 
-  /// A brand's Lacquer: its page in [background], its brass in [metal] and its
-  /// main action in [lacquer] ([LacquerColors.from]), its text in [text]
-  /// when given, its titles and amounts in [display] when given
-  /// ([LacquerTextTheme.from]). The inlay, the Deco cut, the overlays and the
-  /// lacquer's roles stay the look's.
+  /// A theme from your own colours and fonts.
+  ///
+  /// The colours are as in [LacquerColors.from], and the fonts as in
+  /// [LacquerTextTheme.from]. What you leave out is Art Deco's.
   ///
   /// ```dart
   /// LacquerThemeData.from(brightness: Brightness.dark, metal: const Color(0xFFB0A080), text: const RawTypeface(family: 'Georgia'))
@@ -2221,11 +2093,8 @@ class LacquerThemeData with Diagnosticable {
     );
   }
 
-  /// Lacquer's shapes: Deco corners step and never round, so small parts
-  /// stay square to a hair (1 and 2) and are never stepped; cards, dialogs
-  /// and sheets step twice at each corner, alike on all four, their cut the
-  /// medium step (12: two steps of 6) and the large (16: two of 8). No
-  /// depth is opened.
+  /// The sizes of the corners: 1 and 2 for small components, 12 and 16 for the
+  /// cut corners of cards, dialogs and sheets.
   static const RawShapeScheme defaultShapeScheme = RawShapeScheme(
     corners: RawCornerScale(
       extraSmall: 1,
@@ -2237,11 +2106,8 @@ class LacquerThemeData with Diagnosticable {
     stroke: 1,
   );
 
-  /// The ranges Lacquer's own schemes keep: one corner style (round, at a
-  /// hair on small parts; the larger parts step), each step in a narrow
-  /// band, the stroke between a hairline and a line and a half. Never
-  /// applied: any scheme is drawn as given, and `shapeRanges.describe` lists
-  /// what lies outside them.
+  /// The range of values that each step is made for. Values outside it work
+  /// too.
   static const RawShapeRanges shapeRanges = RawShapeRanges(
     styles: {RawCornerStyle.round},
     extraSmall: RawBand(0, 4),
@@ -2252,216 +2118,212 @@ class LacquerThemeData with Diagnosticable {
     stroke: RawBand(1, 1.5),
   );
 
-  /// The lacquer.
+  /// The colours.
   final LacquerColors colors;
 
-  /// The type.
+  /// The text styles.
   final LacquerTextTheme textTheme;
 
-  /// How tight the parts sit.
+  /// How compact the controls are.
   final RawDensity density;
 
-  /// The shapes, as given.
+  /// The sizes of the corners. A component's style can set its own.
   final RawShapeScheme shapeScheme;
 
-  /// The lacquer button's style.
+  /// The style of `LacquerButton`.
   final LacquerStyle? buttonStyle;
 
-  /// The brass primary button's style.
+  /// The style of `LacquerButton.primary`.
   final LacquerStyle? primaryButtonStyle;
 
-  /// The text button's style.
+  /// The style of `LacquerButton.text` and `LacquerLink`.
   final LacquerStyle? textButtonStyle;
 
-  /// The icon button's style.
+  /// The style of `LacquerIconButton`.
   final LacquerStyle? iconButtonStyle;
 
-  /// The text field's style.
+  /// The style of `LacquerTextField` and the other fields to type in.
   final LacquerStyle? textFieldStyle;
 
-  /// The select's style.
+  /// The style of `LacquerSelect` and `LacquerDateField`.
   final LacquerStyle? selectStyle;
 
-  /// The checkbox's, radio's and switch's style ([LacquerSwitch.style]).
+  /// The style of `LacquerToggleGroup`, and of checkboxes, radio buttons and
+  /// switches below their own. See [LacquerSwitch.style].
   final LacquerStyle? toggleStyle;
 
-  /// The chip's style.
+  /// The style of `LacquerChip`.
   final LacquerStyle? chipStyle;
 
-  /// The cartouche tag's style ([LacquerTag.style]).
+  /// The style of [LacquerTag].
   final LacquerStyle? tagStyle;
 
-  /// The tab's and segment's style ([LacquerTabBar.style],
-  /// [LacquerSegmentedButton.style]).
+  /// The style of [LacquerTabBar] and [LacquerSegmentedButton].
   final LacquerStyle? tabStyle;
 
-  /// The list row's style.
+  /// The style of `LacquerListTile`.
   final LacquerStyle? listTileStyle;
 
-  /// The card's style.
+  /// The style of `LacquerCard`.
   final LacquerStyle? cardStyle;
 
-  /// The section header's style.
+  /// The style of `LacquerSectionHeader`.
   final LacquerStyle? sectionHeaderStyle;
 
-  /// The top bar's style.
+  /// The style of `LacquerAppBar`.
   final LacquerStyle? appBarStyle;
 
-  /// The navigation's style: `fill` the bar's, the rail's and the side
-  /// column's background, `edge` the rule beside it, `foreground` a place's
-  /// text and glyph at rest (the current one stays on its lacquer plaque),
-  /// `textStyle` over its text.
+  /// The style of `LacquerNavigationBar`, `LacquerNavigationRail` and
+  /// `LacquerNavigationDrawer`.
   final LacquerStyle? navigationStyle;
 
-  /// The dialog's and sheet's style.
+  /// The style of dialogs, and of sheets below [sheetStyle].
   final LacquerStyle? dialogStyle;
 
-  /// The toast's style.
+  /// The style of toasts.
   final LacquerStyle? toastStyle;
 
-  /// The slider's and the range slider's style ([LacquerSlider.style]).
+  /// The style of [LacquerSlider] and the range slider.
   final LacquerStyle? sliderStyle;
 
-  /// The progress bar's style ([LacquerProgressBar.style]).
+  /// The style of [LacquerProgressBar].
   final LacquerStyle? progressStyle;
 
-  /// The checkbox's style ([LacquerCheckbox]).
+  /// The style of [LacquerCheckbox], over [toggleStyle].
   final LacquerStyle? checkboxStyle;
 
-  /// The radio's style ([LacquerRadio]).
+  /// The style of [LacquerRadio], over [toggleStyle].
   final LacquerStyle? radioStyle;
 
-  /// The switch's style ([LacquerSwitch]).
+  /// The style of [LacquerSwitch], over [toggleStyle].
   final LacquerStyle? switchStyle;
 
-  /// A menu's panel and rows ([LacquerMenu], the context menu, the menu bar's menus).
+  /// The style of every menu: [LacquerMenu], the menu bar, and the lists of
+  /// selects and the command palette.
   final LacquerStyle? menuStyle;
 
-  /// The command palette's style ([LacquerCommandPalette]).
+  /// The style of [LacquerCommandPalette], over [menuStyle].
   final LacquerStyle? commandPaletteStyle;
 
-  /// The popover's style ([LacquerPopover]).
+  /// The style of [LacquerPopover].
   final LacquerStyle? popoverStyle;
 
-  /// The tooltip's style ([LacquerTooltip]).
+  /// The style of [LacquerTooltip].
   final LacquerStyle? tooltipStyle;
 
-  /// The hover card's style ([LacquerHoverCard]).
+  /// The style of [LacquerHoverCard].
   final LacquerStyle? hoverCardStyle;
 
-  /// The bottom and the side sheet's style ([LacquerSheet]).
+  /// The style of [LacquerSheet], over [dialogStyle].
   final LacquerStyle? sheetStyle;
 
-  /// The Deco panel a dialog and a sheet stand on ([LacquerPanel]).
+  /// The style of [LacquerPanel], which dialogs and sheets are made of.
   final LacquerStyle? panelStyle;
 
-  /// The banner's style ([LacquerBanner]).
+  /// The style of [LacquerBanner].
   final LacquerStyle? bannerStyle;
 
-  /// The status view's style ([LacquerStatusView]).
+  /// The style of [LacquerStatusView].
   final LacquerStyle? statusViewStyle;
 
-  /// The table's style ([LacquerTable]).
+  /// The style of [LacquerTable].
   final LacquerStyle? tableStyle;
 
-  /// The data table's style ([LacquerDataTable]).
+  /// The style of [LacquerDataTable], over [tableStyle].
   final LacquerStyle? dataTableStyle;
 
-  /// The calendar's style ([LacquerCalendar]).
+  /// The style of [LacquerCalendar].
   final LacquerStyle? calendarStyle;
 
-  /// The avatar's style ([LacquerAvatar]).
+  /// The style of [LacquerAvatar].
   final LacquerStyle? avatarStyle;
 
-  /// The badge's style ([LacquerBadge]).
+  /// The style of [LacquerBadge].
   final LacquerStyle? badgeStyle;
 
-  /// The divider's style ([LacquerDivider]).
+  /// The style of [LacquerDivider].
   final LacquerStyle? dividerStyle;
 
-  /// The disclosure's style ([LacquerDisclosure]).
+  /// The style of [LacquerDisclosure].
   final LacquerStyle? disclosureStyle;
 
-  /// The breadcrumb's style ([LacquerBreadcrumb]).
+  /// The style of [LacquerBreadcrumb].
   final LacquerStyle? breadcrumbStyle;
 
-  /// The pagination's style ([LacquerPagination]).
+  /// The style of [LacquerPagination].
   final LacquerStyle? paginationStyle;
 
-  /// The tree's style ([LacquerTree]).
+  /// The style of [LacquerTree].
   final LacquerStyle? treeStyle;
 
-  /// The timeline's style ([LacquerTimeline]).
+  /// The style of [LacquerTimeline].
   final LacquerStyle? timelineStyle;
 
-  /// [LacquerSwap].
+  /// The style of `LacquerSwap`.
   final LacquerStyle? swapStyle;
 
-  /// [LacquerAnimatedRows].
+  /// The style of `LacquerAnimatedRows`.
   final LacquerStyle? animatedRowsStyle;
 
-  /// [LacquerCounter].
+  /// The style of `LacquerCounter`.
   final LacquerStyle? counterStyle;
 
-  /// [LacquerArrivingText].
+  /// The style of `LacquerArrivingText`.
   final LacquerStyle? arrivingTextStyle;
 
-  /// [LacquerFollowEnd].
+  /// The style of `LacquerFollowEnd`.
   final LacquerStyle? followEndStyle;
 
-  /// [LacquerWorkMark].
+  /// The style of `LacquerWorkMark`.
   final LacquerStyle? workMarkStyle;
 
-  /// [LacquerCodeBlock].
+  /// The style of `LacquerCodeBlock`.
   final LacquerStyle? codeBlockStyle;
 
-  /// [LacquerSoundBars].
+  /// The style of `LacquerSoundBars`.
   final LacquerStyle? soundBarsStyle;
 
-  /// [LacquerSlideToConfirm] and [LacquerHoldToConfirm].
+  /// The style of [LacquerSlideToConfirm] and [LacquerHoldToConfirm].
   final LacquerStyle? confirmStyle;
 
-  /// [LacquerMentions]' list, over [menuStyle].
+  /// The style of the list of [LacquerMentions], over [menuStyle].
   final LacquerStyle? mentionsStyle;
 
-  /// [showLacquerImageViewer]'s bar and strip.
+  /// The style of [showLacquerImageViewer].
   final LacquerStyle? imageViewerStyle;
 
-  /// [LacquerBoard]'s cards.
+  /// The style of the cards of a [LacquerBoard].
   final LacquerStyle? boardStyle;
 
-  /// The charts' style ([LacquerLineChart], [LacquerAreaChart], [LacquerBarChart], [LacquerPieChart]).
+  /// The style of every chart: [LacquerLineChart], [LacquerAreaChart],
+  /// [LacquerBarChart] and [LacquerPieChart].
   final LacquerStyle? chartStyle;
 
-  /// How much of the look's ornament it wears ([LacquerOrnament.full] by
-  /// default; [LacquerOrnament.quiet] and [LacquerOrnament.plain] tune it
-  /// down).
+  /// How much decoration it has. [LacquerOrnament.quiet] and
+  /// [LacquerOrnament.plain] have less than [LacquerOrnament.full], the
+  /// default.
   final LacquerOrnament ornament;
 
-  /// The measures the parts keep: a control's height, a chip's, the
-  /// toggles' plates, the inlay's inset ([LacquerMetrics.standard] by
-  /// default).
+  /// The sizes of the controls; [LacquerMetrics.standard] by default.
   final LacquerMetrics metrics;
 
-  /// The springs every state change moves on ([LacquerMotion.standard] by
-  /// default; [LacquerMotion.off] lands every part at once).
+  /// The animations; [LacquerMotion.standard] by default, and none with
+  /// [LacquerMotion.off].
   final LacquerMotion motion;
 
-  /// The glyphs the parts draw by role (a close, the chevrons, a check, a
-  /// field's search mark): Lucide's by default ([lucide]). `glyphs.merge`
-  /// swaps a few; any widget can draw a role.
+  /// The icons of the components, such as the one for closing. They are
+  /// Lucide's ([lucide]) unless you replace some with `glyphs.merge`.
   ///
   /// ```dart
   /// LacquerThemeData.dark().copyWith(glyphs: LacquerThemeData.lucide.merge(RawGlyphs.icons({RawGlyph.close: myClose})))
   /// ```
   final RawGlyphs glyphs;
 
-  /// An app's own values riding on the theme, read with [extension].
+  /// Your app's own theme values, read with [extension].
   final RawThemeExtensions extensions;
 
-  /// How each kind of part relates to the frame it stands in
-  /// ([LacquerMerge]): every part steps its ornament and outline down for
-  /// the frame's unless given. A [LacquerMergeScope] stands over it.
+  /// Whether components fit themselves to the card or the list they are in. A
+  /// [LacquerMergeScope] overrides it. See [LacquerMerge].
   ///
   /// ```dart
   /// LacquerThemeData.light().copyWith(
@@ -2470,11 +2332,10 @@ class LacquerThemeData with Diagnosticable {
   /// ```
   final LacquerMerges merges;
 
-  /// The extension of type [T] given in [extensions], or null:
-  /// `LacquerTheme.of(context).extension<Brand>()` finds an app's `Brand`.
+  /// Your own value of type [T] in [extensions], or null.
   T? extension<T>() => extensions.get<T>();
 
-  /// Lacquer's glyphs: Lucide's, by role.
+  /// The icons of Lucide, by their role.
   static const RawGlyphs lucide = RawGlyphs.icons({
     RawGlyph.back: LucideIcons.arrowLeft,
     RawGlyph.forward: LucideIcons.arrowRight,
@@ -2515,18 +2376,18 @@ class LacquerThemeData with Diagnosticable {
     LacquerGlyph.pull: LucideIcons.arrowDown,
   });
 
-  /// Where a card's, a dialog's and a sheet's ornament lives: its border
-  /// ([ornament]'s frame).
+  /// The frame of [ornament].
   LacquerFrame get frame => ornament.frame;
 
-  /// How much line work a small part's border carries ([ornament]'s trim).
+  /// The trim of [ornament].
   LacquerTrim get trim => ornament.trim;
 
-  /// The stroke the inlay and the hairlines draw at.
+  /// The width of thin lines.
   double get stroke => shapeScheme.stroke ?? 1;
 
-  /// A copy with the given settings. New [colors] with no [textTheme] recolour
-  /// the text and keep its sizes, weights and typefaces.
+  /// A copy with the given values replaced.
+  ///
+  /// New [colors] without a [textTheme] also change the colours of the text.
   LacquerThemeData copyWith({
     LacquerColors? colors,
     LacquerTextTheme? textTheme,
@@ -2723,8 +2584,7 @@ class LacquerThemeData with Diagnosticable {
     chartStyle,
   ];
 
-  /// Between [a] and [b] at [t]: colours, type and shapes move; each
-  /// part's style switches half way.
+  /// Between [a] and [b], to animate a change of theme.
   static LacquerThemeData lerp(
     LacquerThemeData a,
     LacquerThemeData b,
@@ -2874,37 +2734,37 @@ class LacquerThemeData with Diagnosticable {
   }
 }
 
-/// Lacquer's own glyph roles, beside ui_core's shared ones ([RawGlyph]):
-/// each drawn by [LacquerThemeData.glyphs] like the rest.
+/// The icons that Art Deco adds to ui_core's [RawGlyph].
+/// [LacquerThemeData.glyphs] draws them all.
 ///
 /// ```dart
 /// LacquerThemeData.dark().copyWith(glyphs: LacquerThemeData.lucide.merge(RawGlyphs({LacquerGlyph.empty: (context) => const Text('∅')})))
 /// ```
 abstract final class LacquerGlyph {
-  /// A field's mark beside its error: Lucide's triangle alert.
+  /// Beside the error of a field.
   static const RawGlyph invalid = RawGlyph('lacquer.invalid');
 
-  /// An empty status view's mark: Lucide's inbox.
+  /// In an empty status view.
   static const RawGlyph empty = RawGlyph('lacquer.empty');
 
-  /// An image's mark while it has none: Lucide's image.
+  /// In place of a picture that isn't there.
   static const RawGlyph image = RawGlyph('lacquer.image');
 
-  /// A date range field's mark: Lucide's calendar range.
+  /// The icon of a date range field.
   static const RawGlyph dateRange = RawGlyph('lacquer.dateRange');
 
-  /// A file drop's choose button: Lucide's open folder.
+  /// On the button that chooses a file.
   static const RawGlyph browse = RawGlyph('lacquer.browse');
 
-  /// A chosen file's mark in a file drop: Lucide's file.
+  /// Beside a chosen file.
   static const RawGlyph file = RawGlyph('lacquer.file');
 
-  /// A pull to refresh's arrow while it is pulled: Lucide's arrow down.
+  /// The arrow of a pull to refresh.
   static const RawGlyph pull = RawGlyph('lacquer.pull');
 }
 
-/// [glyph] as the theme's [LacquerThemeData.glyphs] draw it, at [size] in
-/// [color] when given, else in the `IconTheme` around it.
+/// The theme's icon for [glyph], with the size and colour of the `IconTheme`
+/// unless [size] and [color] are given.
 ///
 /// ```dart
 /// lacquerGlyph(context, RawGlyph.close, size: 18)
@@ -2926,35 +2786,35 @@ Widget lacquerGlyph(
         );
 }
 
-/// Puts a [LacquerThemeData] over [child]: the lacquer, the type, the
-/// spacing, the tap targets and the selection colours.
+/// Gives Art Deco's theme to [child], with its text, icons, selection colours,
+/// spacing and the smallest area to press. Put it once in an app's `builder:`.
 ///
 /// ```dart
 /// LacquerTheme(data: LacquerThemeData.dark(), child: page)
 /// ```
 class LacquerTheme extends StatelessWidget {
-  /// Installs [data] over [child].
+  /// Gives [data] to [child].
   const LacquerTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final LacquerThemeData data;
 
-  /// What wears it.
+  /// The widget that gets the theme.
   final Widget child;
 
-  /// Lacquer's tap targets: 40 on touch, 24 under a mouse.
+  /// The least area that can be pressed: 40 by 40 for touch, 24 by 24 for a
+  /// mouse.
   static const RawTapTargets tapTargets = RawTapTargets.fallback;
 
   static final LacquerThemeData _fallback = LacquerThemeData.dark();
 
-  /// The theme above [context], or Laque noire in dark mode when there is none.
-  /// Right to left, its text is set without tracking
-  /// ([LacquerTextTheme.untracked]).
+  /// The theme above [context]; the dark one when there is none.
+  ///
+  /// For right-to-left text it has [LacquerTextTheme.untracked].
   static LacquerThemeData of(BuildContext context) =>
       maybeOf(context) ?? _directed(context, _fallback);
 
-  /// The theme above [context], or null. Right to left, its text is set
-  /// without tracking ([LacquerTextTheme.untracked]).
+  /// The theme above [context], or null.
   static LacquerThemeData? maybeOf(BuildContext context) {
     final data = context
         .dependOnInheritedWidgetOfExactType<_InheritedLacquerTheme>()
@@ -3053,24 +2913,24 @@ class _InheritedLacquerTheme extends InheritedTheme
       theme.data != old.theme.data;
 }
 
-/// [LacquerTheme] that moves to a new [data] on a calm spring (dark to
-/// light, one lacquer to another); at once under Reduce Motion.
+/// A [LacquerTheme] that animates a change of its theme, such as from light to
+/// dark. With Reduce Motion on it changes at once.
 ///
 /// ```dart
 /// AnimatedLacquerTheme(data: LacquerThemeData.fromPalette(palette, Brightness.dark), child: page)
 /// ```
 class AnimatedLacquerTheme extends StatefulWidget {
-  /// Moves to [data] whenever it changes.
+  /// Gives [data] to [child], and animates every change of it.
   const AnimatedLacquerTheme({
     super.key,
     required this.data,
     required this.child,
   });
 
-  /// The theme to arrive at.
+  /// The theme.
   final LacquerThemeData data;
 
-  /// What wears it.
+  /// The widget that gets the theme.
   final Widget child;
 
   @override
@@ -3128,8 +2988,8 @@ class _AnimatedLacquerThemeState extends State<AnimatedLacquerTheme>
   );
 }
 
-/// Reads Lacquer's theme from a [BuildContext].
+/// Reads the theme as `context.lacquerTheme`.
 extension LacquerThemeContext on BuildContext {
-  /// [LacquerTheme.of] this context.
+  /// The nearest theme, as in `context.lacquerTheme.colors.text`.
   LacquerThemeData get lacquerTheme => LacquerTheme.of(this);
 }

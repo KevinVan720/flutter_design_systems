@@ -5,8 +5,8 @@
 - `RawPalette.lerpForeground`: `Color.lerp` for text whose background changes with it, such as a chip's when it is
   chosen. If both fade together, dark text on a light component that turns dark has its background's colour half way.
   With this the text changes at the moment the background is as far from the one colour as from the other.
-- `RawTapTargets.inLine`: tap targets for controls in a line of words, the steps of a breadcrumb say: as high as ever
-  and no wider than the words, so that what stands between two of them is as far from a short word as from a long one.
+- `RawTapTargets.inLine`: tap targets for controls in a line of text, such as the steps of a breadcrumb: as high as ever
+  and no wider than the text, so that what stands between two of them is as far from a short word as from a long one.
   A tap beside a short word reaches its `RawButton` all the same, as far as the least width goes
   (`RawTapTargets.reachOn`), and half way to the next target at most.
 - `RawWholeInView` keeps all of a message field in view as it grows. A page that scrolls goes to the caret alone, and
@@ -21,6 +21,12 @@
   outline: continuous corners, cut ones, an app's own border; with `shader` it takes a gradient's colours. With
   `outside: true` a shadow leaves out what is under the box, for a pane of glass: that needs no layer. A net is worked
   out once and drawn again wherever a box of the same form comes to lie.
+- `RawLinearGradient`, `RawRadialGradient` and `RawSweepGradient` for a decoration and `RawGradient` for a painter take
+  the arguments of Flutter's gradients and look the same. A browser builds a program for every combination of a
+  gradient's colours, the shape it fills and the clip it is under, as each is drawn for the first time, and an iPhone's
+  browser stands still for up to a fifth of a second at each. These take one for a shape and a clip, a quick one. They
+  need a `RawGradientHost` round the app, which holds its first frame until they can be drawn; without it, and
+  everywhere but in a browser, they are Flutter's own.
 - `RawMarks` draws any number of dots, lines and ribbons of a changing width in one color at once, and `tileShader` draws
   a pattern once and repeats it. A browser draws a thousand dots one by one, again in every frame a page scrolls, and a
   long outline with many corners in script. `RawPattern` draws its lines and dots so.

@@ -1,5 +1,4 @@
-/// Clay giving way: a piece sinks into the page as it goes and swells back up
-/// as it comes.
+/// How a widget comes and goes in Claymorphism.
 library;
 
 import 'dart:math' as math;
@@ -7,12 +6,11 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [child] swelling up into its place as [presence] runs from 0 to 1, from
-/// [from] of its size. It is there to see only in the second half, so of two
-/// pieces changing places one has sunk before the other rises. On a spring
-/// that passes 1 it swells a little over its size and settles.
+/// Shows [child] as [presence] goes from 0 to 1, while it grows from [from] of
+/// its size. It is only visible in the second half, so that of two widgets one
+/// is gone before the other comes.
 class ClaySettle extends StatelessWidget {
-  /// [child], sunk while it isn't there.
+  /// [child], which is smaller while it isn't there.
   const ClaySettle({
     super.key,
     required this.presence,
@@ -21,8 +19,8 @@ class ClaySettle extends StatelessWidget {
     this.alignment = Alignment.center,
   }) : flat = 0;
 
-  /// [child], pressed [flat] pixels flatter while it isn't there: a row or a
-  /// card, which plumps up in its place and moves to no side.
+  /// [child], which is [flat] pixels lower while it isn't there, for a row or a
+  /// card.
   const ClaySettle.flat({
     super.key,
     required this.presence,
@@ -31,19 +29,19 @@ class ClaySettle extends StatelessWidget {
   }) : from = 1,
        alignment = Alignment.center;
 
-  /// How far it is there.
+  /// How far it is there, from 0 to 1.
   final Animation<double> presence;
 
-  /// Its size where it is sunk.
+  /// Its smallest size, as a share of its full size.
   final double from;
 
-  /// The point it swells from.
+  /// The point that it grows from.
   final AlignmentGeometry alignment;
 
-  /// How many pixels flatter it is where it is sunk.
+  /// How much lower it is at first, in pixels.
   final double flat;
 
-  /// What swells.
+  /// The content.
   final Widget child;
 
   static const Curve _showing = Interval(0.5, 0.8);

@@ -19,10 +19,10 @@ A form field puts a label, a hint and an error message around one input.
 - `String? hintText`: Text shown while it is empty.
 - `String? helperText`: Help under it.
 - `String? errorText`: What is wrong, under it; the seal sits at its end.
-- `Widget? label`: The label, any widget, in place of `labelText`; a screen reader hears its `Text`'s text.
-- `Widget? hint`: Shown while it is empty, any widget, in place of `hintText`.
-- `Widget? helper`: Help under it, any widget, in place of `helperText`.
-- `Widget? error`: What is wrong under it, any widget, in place of `errorText`; the seal stands at its end.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
 - `String? semanticLabel`: Its name to a screen reader, when there is no `labelText`.
 - `bool enabled = true`: Whether it takes input.
 - `bool readOnly = false`: Whether its text can be read and copied but not changed.
@@ -41,7 +41,7 @@ A form field puts a label, a hint and an error message around one input.
 - `AutovalidateMode? autovalidateMode`: In a `RawForm`: when it checks itself.
 - `int? maxLines = 1`: Its most lines; null grows without end.
 - `int? minLines`: Its fewest lines.
-- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, quieter.
+- `String? suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 - `Widget? leading`: An icon at its start.
 - `Widget? trailing`: An icon or a button at its end.
 

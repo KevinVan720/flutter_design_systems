@@ -19,12 +19,12 @@ import 'common.dart';
 import 'kit.dart';
 import 'pill_row.dart';
 
-/// One place of a [OneScaffold].
+/// A destination of a [OneScaffold], such as "Today".
 ///
 /// {@category Navigation}
 @immutable
 class OneDestination {
-  /// A place shown as [icon] and [label].
+  /// A destination with [icon] and [label].
   const OneDestination({
     required this.icon,
     required this.label,
@@ -33,21 +33,22 @@ class OneDestination {
     this.badgeLabel,
   });
 
-  /// Its icon, one in outline.
+  /// The icon, one as an outline.
   final Widget icon;
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// Its icon in the bar while the place is open, a filled one; [icon] when
-  /// null.
+  /// The icon in the bar while the destination is open, a filled one; null
+  /// takes [icon].
   final Widget? selectedIcon;
 
-  /// A short count: on the icon in the bar, after the name in the list.
+  /// A short number: on the icon in the bar of a phone, and after the label in
+  /// the sidebar.
   final String? badge;
 
-  /// What a screen reader says for [badge]: "3 unread" for a 3. The badge
-  /// itself when null.
+  /// What a screen reader says for [badge], such as "3 unread"; null reads the
+  /// badge.
   final String? badgeLabel;
 
   // The name and the count, as a screen reader says them.
@@ -55,19 +56,17 @@ class OneDestination {
       badge == null ? label : '$label, ${badgeLabel ?? badge}';
 }
 
-/// What a [OneScaffold.branches] does on "back" at a place's first page.
+/// What going back does on the first page of a destination.
 ///
 /// {@category Navigation}
 typedef OneBackBehavior = RawBranchBackBehavior;
 
-/// An app's places round its pages: a floating bar on a phone, a list at the
-/// side of a wide window.
+/// The navigation of an app around its pages: a bar at the bottom of a phone,
+/// and a sidebar from 760 wide. Below 1100 the sidebar shows only icons, and a
+/// button in it shows or hides the labels.
 ///
-/// Give it the open page as [body], or let each place keep the pages opened in
-/// it: [OneScaffold.branches].
-///
-/// The list can hide its names, and does so by itself in a window under 1100
-/// wide: a narrow row of icons is left.
+/// Give it the open page as [body]. With [OneScaffold.branches] each
+/// destination keeps its own pages.
 ///
 /// ```dart
 /// OneScaffold(
@@ -92,7 +91,7 @@ typedef OneBackBehavior = RawBranchBackBehavior;
 ///
 /// {@category Navigation}
 class OneScaffold extends StatefulWidget {
-  /// The [destinations] round [body].
+  /// The [destinations] around [body].
   const OneScaffold({
     super.key,
     required this.destinations,
@@ -111,8 +110,8 @@ class OneScaffold extends StatefulWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = true;
 
-  /// The [destinations] round a navigator for each of them, which begins on
-  /// its page of [branches].
+  /// The [destinations], each with a [Navigator] that starts with its page of
+  /// [branches].
   ///
   /// ```dart
   /// OneScaffold.branches(
@@ -143,60 +142,59 @@ class OneScaffold extends StatefulWidget {
     this.style,
   }) : body = null;
 
-  /// The places, in order.
+  /// The destinations in their order.
   final List<OneDestination> destinations;
 
-  /// Which is open.
+  /// The number of the open one.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the number of the chosen one.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The open page. Under a phone's bar it runs on, with the bar's height in
-  /// its [MediaQueryData.padding]. An `OneScreen` stands over a phone's keyboard;
-  /// a page of another make has the keyboard's height in its
+  /// The open page. It goes on below the bar of a phone, whose height is in its
+  /// [MediaQueryData.padding]. A `OneScreen` stays above the keyboard by
+  /// itself; another page finds the keyboard's height in its
   /// [MediaQueryData.viewInsets].
   final Widget? body;
 
-  /// The first page of each place, each in a navigator of its own.
+  /// The first page of each destination.
   final List<WidgetBuilder>? branches;
 
-  /// The keys of the places' navigators, to open a page in one from outside.
+  /// The keys of the navigators, for opening a page from outside.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// What going back does at a place's first page.
+  /// What going back does on the first page of a destination.
   final OneBackBehavior backBehavior;
 
-  /// Whether a phone's bar goes away while a place has a page open over its
-  /// first.
+  /// Whether the bar of a phone is hidden while a destination has another page
+  /// open over its first one.
   final bool hideBarOnPush;
 
-  /// The app's main action, beside a phone's bar: a
-  /// `OneFloatingActionButton`. A wide window has room for it on the page.
+  /// The main button of the app beside the bar of a phone, a
+  /// `OneFloatingActionButton`. On a wide window put it on the page.
   final Widget? floatingAction;
 
-  /// Buttons at the top of the list at the side, while it shows its names.
+  /// Buttons at the top of the sidebar, while it shows its labels.
   final List<Widget> sideActions;
 
-  /// What stands under the places in the list at the side: an app's projects,
-  /// its folders.
+  /// What is below the destinations in the sidebar, such as projects or
+  /// folders.
   final List<Widget> sideChildren;
 
-  /// Whether the bar shows on a phone; it goes away where a page is open over
-  /// the place.
+  /// Whether the bar of a phone is shown.
   final bool showNavigation;
 
-  /// Whether a phone's bar floats or stands at the foot;
-  /// [OneThemeData.bar] when null.
+  /// Whether the bar of a phone is above the page or fixed at the bottom; null
+  /// takes [OneThemeData.bar].
   final OneBarPlace? bar;
 
-  /// The soft colour of the open place, for a place whose page has one
-  /// ([OneScreen.glow]): in a wide window it lies behind the list at the side too.
+  /// The soft colour of the open destination, if its page has one
+  /// ([OneScreen.glow]): on a wide window it is behind the sidebar too.
   final OneGlow? glow;
 
-  /// The places' look over [OneThemeData.navigationStyle]: the feel, the
-  /// words, the icons and the cursor; [OneStyle.backgroundColor] in
-  /// [WidgetState.selected] is what lies under the open place.
+  /// The style of the navigation, over [OneThemeData.navigationStyle]: the
+  /// text, the icons and the mouse cursor. [OneStyle.backgroundColor] in
+  /// [WidgetState.selected] is behind the open destination.
   final OneStyle? style;
 
   @override
@@ -518,24 +516,21 @@ class _BarPiece extends StatelessWidget {
   }
 }
 
-/// How much of their names the places at a window's side show, from 0 to 1.
-/// Not exported.
+/// Tells the destinations in the sidebar how much of their labels is shown,
+/// from 0 to 1.
 class OneSideScope extends InheritedWidget {
-  /// [names] for the places in [child].
+  /// [names] for the destinations in [child].
   const OneSideScope({super.key, required this.names, required super.child});
 
-  /// From 0, icons alone, to 1.
+  /// From 0, for icons alone, to 1.
   final double names;
 
   @override
   bool updateShouldNotify(OneSideScope old) => names != old.names;
 }
 
-/// An app's places in a row, for a phone's foot: a floating bar as wide as they
-/// need, with a grey pill under the open one.
-///
-/// [OneScaffold] brings one by itself on a narrow window. Use this where an
-/// app lays out its own frame.
+/// The navigation bar at the bottom of a phone. A [OneScaffold] has one; use
+/// this for a layout of your own.
 ///
 /// ```dart
 /// OneNavigationBar(
@@ -550,7 +545,8 @@ class OneSideScope extends InheritedWidget {
 ///
 /// {@category Navigation}
 class OneNavigationBar extends StatelessWidget {
-  /// The [destinations], at [selectedIndex].
+  /// A bar with [destinations], of which the one numbered [selectedIndex] is
+  /// open.
   const OneNavigationBar({
     super.key,
     required this.destinations,
@@ -560,19 +556,19 @@ class OneNavigationBar extends StatelessWidget {
     this.style,
   });
 
-  /// The places, in order.
+  /// The destinations in their order.
   final List<OneDestination> destinations;
 
-  /// Which is open.
+  /// The number of the open one.
   final int selectedIndex;
 
-  /// Called with the place chosen; null turns them off.
+  /// Called with the number of the one that is pressed; null disables it.
   final ValueChanged<int>? onDestinationSelected;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.navigationStyle], as [OneScaffold.style].
+  /// Its style, over [OneThemeData.navigationStyle].
   final OneStyle? style;
 
   @override
@@ -624,15 +620,13 @@ class OneNavigationBar extends StatelessWidget {
   }
 }
 
-/// An app's places under each other, for the side of a tablet or a desktop
-/// window: the open one lies on grey.
-///
-/// [OneScaffold] brings a list at the side by itself on a wide window. Use
-/// this where an app lays out its own frame, or in a [OneSideSheet].
+/// The navigation at the side of a tablet or a desktop. A [OneScaffold] has
+/// one; use this for a layout of your own, or in a [OneSideSheet].
 ///
 /// {@category Navigation}
 class OneNavigationRail extends StatelessWidget {
-  /// A rail of [destinations] with the one at [selectedIndex] open.
+  /// A rail with [destinations], of which the one numbered [selectedIndex] is
+  /// open.
   const OneNavigationRail({
     super.key,
     required this.destinations,
@@ -645,29 +639,28 @@ class OneNavigationRail extends StatelessWidget {
     this.style,
   });
 
-  /// The places, in order.
+  /// The destinations in their order.
   final List<OneDestination> destinations;
 
-  /// Which is open.
+  /// The number of the open one.
   final int selectedIndex;
 
-  /// Called with the place chosen; null turns them off.
+  /// Called with the number of the one that is pressed; null disables it.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Whether the names stand beside the icons, as in a list, rather than
-  /// under them.
+  /// Whether the labels are beside the icons, as in a sidebar.
   final bool extended;
 
-  /// What stands over the places.
+  /// What is above the destinations.
   final Widget? header;
 
-  /// What stands at the rail's foot.
+  /// What is at the bottom.
   final Widget? footer;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.navigationStyle], as [OneScaffold.style].
+  /// Its style, over [OneThemeData.navigationStyle].
   final OneStyle? style;
 
   @override
@@ -733,12 +726,12 @@ class OneNavigationRail extends StatelessWidget {
   }
 }
 
-/// A row of the list at a wide window's side, under the app's places: a
-/// project, a folder.
+/// A row in the sidebar below the app's destinations, such as a project or a
+/// folder.
 ///
 /// {@category Navigation}
 class OneSideItem extends StatelessWidget {
-  /// A row that reads [label].
+  /// A row with [label].
   const OneSideItem({
     super.key,
     required this.label,
@@ -749,22 +742,22 @@ class OneSideItem extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon or a [OneTile] before them.
+  /// An icon or a [OneTile] before the label.
   final Widget? icon;
 
-  /// A short count after them.
+  /// A short number after the label.
   final String? badge;
 
-  /// Whether it is what is open.
+  /// Whether it is the open one.
   final bool selected;
 
-  /// Its look over [OneThemeData.navigationStyle].
+  /// Its style, over [OneThemeData.navigationStyle].
   final OneStyle? style;
 
   @override
@@ -815,17 +808,17 @@ class _Place extends StatelessWidget {
 
   final OneDestination destination;
 
-  /// Every place's name, which under the icons are all in one size.
+  /// The labels of all destinations. Below the icons they have the same size.
   final Iterable<String> names;
 
   final bool open, wide;
 
-  /// Whether one with its name under the icon brings its own face when it is
-  /// open; in the bar a pill lies under it.
+  /// Whether it draws its own background when it is open and has its label
+  /// below the icon.
   final bool fills;
 
-  /// Whether it is in a phone's bar from side to side, or in one that floats;
-  /// null in neither.
+  /// Whether it is in a bar at the bottom from side to side, or in one with
+  /// space around it; null in neither.
   final bool? isFixed;
 
   final Set<WidgetState> states;

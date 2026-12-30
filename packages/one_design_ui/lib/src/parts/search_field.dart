@@ -14,14 +14,9 @@ import 'common.dart';
 import 'text_field.dart';
 import 'well.dart';
 
-/// A field to search in: a pill with a magnifier before the words and a button
-/// that empties it once there are any.
-///
-/// One that [isFloating] lies over the foot of a page, where the thumb is; it gets
-/// longer while it is used.
-///
-/// With [showCancel] a button slides in beside it while it is used, which
-/// empties it and leaves it, as at the top of a page.
+/// A search field, with a button that clears it. With [isFloating] it is above
+/// the bottom of a page, and with [showCancel] there is a button beside it that
+/// ends the search.
 ///
 /// ```dart
 /// OneSearchField(
@@ -32,7 +27,7 @@ import 'well.dart';
 ///
 /// {@category Inputs}
 class OneSearchField extends StatefulWidget {
-  /// A field to search in.
+  /// A search field.
   const OneSearchField({
     super.key,
     this.controller,
@@ -50,7 +45,7 @@ class OneSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -62,14 +57,14 @@ class OneSearchField extends StatefulWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Its name for a screen reader, where no [labelText] shows one; "Search" in
-  /// the reader's language when null.
+  /// The name for a screen reader, if there is no [labelText]; null is "Search"
+  /// in the app's language.
   final String? semanticLabel;
 
-  /// Called with the text as it changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
@@ -78,17 +73,19 @@ class OneSearchField extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether a button that ends the search stands beside it while it is used.
+  /// Whether there is a button beside it that ends the search, while it is
+  /// used.
   final bool showCancel;
 
-  /// Whether it lies over a page, with a shadow under it.
+  /// Whether it is above the bottom of a page, with a shadow.
   final bool isFloating;
 
-  /// What stands at its end while it is empty: a [OneFieldButton] to speak.
+  /// What is at its end while it is empty, such as a [OneFieldButton] for
+  /// speaking.
   final Widget? trailing;
 
-  /// Its look over [OneThemeData.textFieldStyle]: the feel, the
-  /// face, the words, the corner and the padding.
+  /// Its style, over [OneThemeData.textFieldStyle]: the background, the
+  /// outline, the text, the corners, the space inside and the smallest size.
   final OneStyle? style;
 
   @override
@@ -242,9 +239,9 @@ class _OneSearchFieldState extends State<OneSearchField> {
   );
 }
 
-/// The small grey disc with a cross that empties a field. Not exported.
+/// The small grey button that clears a field.
 class OneClearMark extends StatelessWidget {
-  /// The disc.
+  /// The button.
   const OneClearMark({super.key});
 
   @override

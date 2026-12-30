@@ -9,10 +9,9 @@ import '../component_themes.dart';
 import '../frames.dart';
 import '../theme.dart';
 
-/// [child] (a figure) on its holder's surface, under a soft bump while [hovered] and a shallow well while [pressed] or
-/// [chosen]. The bump and the well are cut by [shape].
+/// A day in a calendar: [child] with a surface only while it is [hovered], [pressed] or [chosen].
 class NeumorphicDaySurface extends StatelessWidget {
-  /// A figure with no surface of its own until it is pointed at, pressed or chosen.
+  /// A day that shows [child].
   const NeumorphicDaySurface({
     super.key,
     required this.shape,
@@ -25,25 +24,25 @@ class NeumorphicDaySurface extends StatelessWidget {
     required this.child,
   });
 
-  /// The bump's and the well's outline.
+  /// The outline of the surface.
   final OutlinedBorder shape;
 
-  /// Whether a pointer rests on it.
+  /// Whether the mouse is over it.
   final bool hovered;
 
-  /// Whether it is held down.
+  /// Whether it is pressed.
   final bool pressed;
 
-  /// Whether it is the chosen one: a well under its figure.
+  /// Whether it is chosen. It is then pressed in.
   final bool chosen;
 
-  /// The part's own style and its component theme, for the well's surface.
+  /// The style, and the one from the theme.
   final NeumorphicStyle? style, themeStyle;
 
-  /// The part's states, for the well's surface.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// The figure.
+  /// The content.
   final Widget child;
 
   @override

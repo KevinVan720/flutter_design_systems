@@ -14,28 +14,24 @@ import '../parts/words.dart';
 import '../theme.dart';
 import 'pressable/pressable.dart';
 
-/// A short confirmation over the page (Moved to Groceries, Card number copied):
-/// the text colour slab rising 12 over the tab bar on a root, 16 over the bottom edge
-/// elsewhere, 16 in from either side; at desktop width 380 wide at the window's
-/// bottom right, 32 in. It stays 4 seconds, 10 with its one inline action
-/// (Undo), and a new toast replaces the one still showing.
+/// Shows a short message over the page, as "Moved to Groceries", with at most one button.
+///
+/// It stays 4 seconds, or 10 with a button, and a new one replaces it. On a phone it is above the bar at the bottom,
+/// and on a desktop in the bottom right corner.
 ///
 /// ```dart
 /// FrostedToast.show(context, Text('Moved to Groceries'), actionLabel: Text('Undo'), onAction: undo);
 /// ```
 abstract final class FrostedToast {
-  /// The one toast's id: a new toast replaces the one still showing.
+  /// The id of the toast, so that a new one replaces it.
   static const Object _id = #frostedToast;
 
-  /// Shows [message] for 4 seconds, replacing any toast still showing,
-  /// over a [title] when given, its mark in the [tone]'s text colour wearing [icon]
-  /// (the tone's glyph by default: the check for success). [actionLabel] plus
-  /// [onAction] add ONE inline action; the slab then stays 10 seconds and a
-  /// tap on the action dismisses it. The host's toaster (ui_core's
-  /// [RawToaster]) holds it: its time stops while a pointer rests on it
-  /// or focus is in it, a swipe or Escape dismisses it, and F6 reaches it.
-  /// It stands 12 over the tab bar or a route's footer, which keep it clear
-  /// ([RawToasterKeepClear]), and follows them as they move.
+  /// Shows [message], perhaps below a [title], with the icon and the colour of its [tone]. [icon] replaces the icon.
+  ///
+  /// With [actionLabel] and [onAction] it has a button, which also closes it.
+  ///
+  /// The time stops while the pointer is over the toast or it has the focus. A swipe or Escape closes it, and F6 moves
+  /// the focus to it. It stays clear of the bar at the bottom and the footer of the page.
   static void show(
     BuildContext context,
     Widget message, {
@@ -74,20 +70,16 @@ abstract final class FrostedToast {
   }
 }
 
-/// The toast's surface, drawn in place (a still of a toast on a showcase or a
-/// walkthrough frame): the text colour slab with a light along its top and its shadow,
-/// the round mark in the money-in green wearing the [icon], the [message] in
-/// the toast's type, and the one action's word ([actionLabel]) on its own faint
-/// pill at the end. A [title] stands over the message in the semibold; a [tone]
-/// other than success takes its glyph and its text colour for the mark (info, a
-/// warning, danger). A page confirms through [FrostedToast.show], never by
-/// standing this in its body.
+/// A toast as a widget: a dark bar with an icon in the colour of its [tone], a [title], a [message], and a button with
+/// [actionLabel].
+///
+/// To show one over the page use [FrostedToast.show].
 ///
 /// ```dart
 /// FrostedSnackBar(Text('Moved to Groceries'), actionLabel: Text('Undo'), onAction: undo)
 /// ```
 class FrostedSnackBar extends StatelessWidget {
-  /// Creates a [FrostedSnackBar].
+  /// A toast with a [message].
   const FrostedSnackBar(
     this.message, {
     super.key,
@@ -99,39 +91,36 @@ class FrostedSnackBar extends StatelessWidget {
     this.style,
   });
 
-  /// The confirmation.
+  /// The message.
   final Widget message;
 
-  /// A line over the message.
+  /// The title above the message.
   final Widget? title;
 
-  /// What kind of news it is; success, by default.
+  /// What it is about, which gives the icon and its colour.
   final FrostedTone tone;
 
-  /// The mark's glyph; null for the [tone]'s own.
+  /// The icon; null uses that of the [tone].
   final Widget? icon;
 
-  /// The one inline action's word ("Undo"); none when null.
+  /// The label of the button, as "Undo"; null leaves the button out.
   final Widget? actionLabel;
 
-  /// What the action does.
+  /// Called by the button.
   final VoidCallback? onAction;
 
-  /// This snack bar's own style, over
-  /// `FrostedThemeData.components.snackBar`: its fill (a flat colour in
-  /// place of the dark slab), the edge's colour or a whole side, its shape
-  /// ([FrostedCorners.medium] by default) and its padding.
+  /// Its style, over [FrostedComponentThemes.snackBar].
   ///
   /// ```dart
   /// FrostedSnackBar(
   ///   Text('Saved'),
   ///   style: const FrostedStyle(
-  ///     fill: WidgetStatePropertyAll(Color(0xFF1E2A3A)),
+  ///     backgroundColor: WidgetStatePropertyAll(Color(0xFF1E2A3A)),
   ///   ),
   /// )
   /// ```
   ///
-  /// Doesn't use `foreground` and `iconColor`.
+  /// Doesn't use `foregroundColor` and `iconColor`.
   final FrostedStyle? style;
 
   @override

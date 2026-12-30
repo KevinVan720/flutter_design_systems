@@ -4,20 +4,20 @@
 
 ## `HyperTextTheme`: `theme.textTheme.secondary`
 
-- `typeface`: The face every style is set in.
-- `figure`: The one thing a page with a ground of its own is about, very large and thin: the degrees on a weather page.
-- `display`: A figure shown large: a running clock.
-- `largeTitle`: A page's name at the head of the page.
-- `headline`: A sheet's title, a month's name.
-- `title`: A dialog's title, and a page's name in its bar.
-- `heading`: The name over a group of rows.
-- `body`: Words in a field and on a card.
-- `bodyStrong`: A row's first line.
-- `reading`: Longer text: what a dialog says, a menu's lines.
-- `secondary`: A second line, a value, a field's name.
-- `label`: The words of a button.
-- `control`: The words of a chip, a segment or a small button.
-- `caption`: The smallest words: under an icon in a bar.
+- `typeface`: The font of all styles.
+- `figure`: A very large and thin number, for your own text, such as the temperature on a weather page.
+- `display`: A large number, such as that of a timer.
+- `largeTitle`: The large title of a page, which moves into the bar when the page scrolls.
+- `headline`: A title at the start of a bar, and the number of a stat tile or a chart.
+- `title`: The title of a page in its bar, of a dialog and of a sheet.
+- `heading`: The title of a section, and of a column in a table.
+- `body`: Text in a field, on a card and in a table.
+- `bodyStrong`: The first line of a row.
+- `reading`: Longer text, as in a dialog or a message.
+- `secondary`: A second line, a value at the end of a row, and the label of a field.
+- `label`: The label of a control.
+- `control`: The label of a chip, a segment or a small button.
+- `caption`: The smallest text, such as below an icon in the navigation bar.
 
 ## `HyperIcons`: `HyperIcon(HyperIcons.add)`
 
@@ -25,8 +25,8 @@
 
 ## `HyperTone`: `HyperTone.success`
 
-- `neutral`: Nothing more: the greys and the ink.
-- `accent`: It is what the page is about.
-- `success`: It went well.
-- `warning`: It needs a look.
-- `danger`: It is wrong, or destroys something.
+- `neutral`: No special meaning.
+- `accent`: What matters most on the page.
+- `success`: Something went well.
+- `warning`: Something to be careful about.
+- `danger`: Something is wrong, or deletes something.

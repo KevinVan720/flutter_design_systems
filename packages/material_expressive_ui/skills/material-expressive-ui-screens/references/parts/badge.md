@@ -17,7 +17,7 @@ A count badge shows a small number beside a name or a symbol.
 - `String? semanticLabel`: Names what the badge counts for a screen reader.
 - `Widget? child`: Supplies the content inside the component.
 
-`ExpressiveBadge.count(…)`: A count badge: `count`, or `"$max+"` above `max` (Material's guidance: up to four characters, "999+"). Also takes `int count`, `int max = defaultMax`. Without `label`.
+`ExpressiveBadge.count(…)`: A badge with the number `count`. Also takes `int count`, `int max = defaultMax`. Without `label`.
 
 Used with it: [`ExpressiveOutlinedButton`](buttons.md).
 

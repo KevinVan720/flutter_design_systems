@@ -18,7 +18,7 @@ import 'helpers/moulded.dart';
 import 'helpers/relief.dart';
 import 'helpers/icon_slot.dart';
 
-/// Whether [platform] edits by touch: handles and a menu over the selection, rather than a pointer's right-click menu.
+/// Whether text is selected with a finger on [platform].
 bool _touchEditing(TargetPlatform platform) => switch (platform) {
   TargetPlatform.android ||
   TargetPlatform.fuchsia ||
@@ -28,8 +28,8 @@ bool _touchEditing(TargetPlatform platform) => switch (platform) {
   TargetPlatform.linux => false,
 };
 
-/// Neumorphism's selection handles: a rounded drop on a stem in the text colour, under the selection's ends. On a desktop there are
-/// none, as a pointer selects by dragging.
+/// The handles at the ends of selected text. A desktop has none. Neumorphism's fields have them already; use this for a
+/// text field of your own.
 ///
 /// ```dart
 /// RawTextField(selectionControls: NeumorphicTextSelectionControls.of(defaultTargetPlatform))
@@ -38,15 +38,15 @@ class NeumorphicTextSelectionControls extends TextSelectionControls
     with TextSelectionHandleControls {
   NeumorphicTextSelectionControls._(this._touch);
 
-  /// The handles a phone or a tablet draws.
+  /// The handles for a finger.
   static final NeumorphicTextSelectionControls touch =
       NeumorphicTextSelectionControls._(true);
 
-  /// A desktop's: none.
+  /// No handles, for a mouse.
   static final NeumorphicTextSelectionControls desktop =
       NeumorphicTextSelectionControls._(false);
 
-  /// The controls for [platform].
+  /// The handles for [platform].
   static NeumorphicTextSelectionControls of(TargetPlatform platform) =>
       _touchEditing(platform) ? touch : desktop;
 
@@ -127,14 +127,16 @@ class _SelectionLayout extends TextSelectionToolbarLayoutDelegate {
   }
 }
 
-/// The menu over a selection: Cut, Copy, Paste, Select all and what else the platform offers, as a soft strip on a
-/// phone and a card of rows by a desktop's pointer. Its text is `NeumorphicLocalizations`'.
+/// The menu for selected text in a field, with Cut, Copy, Paste, Select all and what else the platform has. On a phone
+/// it is a row above the selection, on a desktop a list at the pointer.
+///
+/// Neumorphism's fields have it already. Use it for a text field of your own.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: NeumorphicTextContextMenu.editable)
 /// ```
 class NeumorphicTextContextMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const NeumorphicTextContextMenu({
     super.key,
     required this.anchors,
@@ -142,25 +144,25 @@ class NeumorphicTextContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// Selection-menu styling before menuStyle.
+  /// The style; it overrides [NeumorphicThemeData.menuStyle].
   ///
   /// Doesn't use `iconSize`.
   final NeumorphicStyle? style;
 
-  /// Where the selection is: the menu stands above it, or below when there is no space.
+  /// The position of the selection. The menu is above it, or below when there is no space.
   final TextSelectionToolbarAnchors anchors;
 
-  /// What the menu offers.
+  /// The actions in the menu.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [state]'s selection: `EditableText.contextMenuBuilder`.
+  /// The menu for the selection of [state], for a field's `contextMenuBuilder`.
   static Widget editable(BuildContext context, EditableTextState state) =>
       NeumorphicTextContextMenu(
         anchors: state.contextMenuAnchors,
         buttonItems: state.contextMenuButtonItems,
       );
 
-  /// The text for [item]: its own label, else the part's word for its kind.
+  /// The label of [item].
   static String labelOf(BuildContext context, ContextMenuButtonItem item) {
     if (item.label != null) return item.label!;
     final w = NeumorphicLocalizations.of(context);
@@ -370,16 +372,13 @@ class NeumorphicTextContextMenu extends StatelessWidget {
   }
 }
 
-/// A Neumorphism field's lens on Android and iOS: the page under the finger on
-/// a card raised from the wall, lit on the light's side and shaded on the
-/// other, placed and moved as the platform's own (ui_core's
-/// [RawTextMagnifier]). None on a desktop.
+/// The magnifier under the finger in a text field, on Android and iOS.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: NeumorphicTextMagnifier.configuration)
 /// ```
 abstract final class NeumorphicTextMagnifier {
-  /// The lens for a field's `magnifierConfiguration`.
+  /// The magnifier for a field's `magnifierConfiguration`.
   static final TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(
         magnifierBuilder: (context, controller, magnifierInfo) {

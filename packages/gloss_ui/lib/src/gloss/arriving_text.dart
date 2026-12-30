@@ -147,7 +147,7 @@ class _WellingUp extends RawArrivalPainter {
       ..drawOval(
         drop,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [top, foot],

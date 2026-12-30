@@ -7,13 +7,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/motion.dart';
 
-/// The page of the open place on a phone. To another place the two go past
-/// side by side, a moment after the pill has left. Not exported.
-///
-/// The page that leaves is a picture of itself: the app has taken it away
-/// already.
+/// The page of the open destination on a phone. When another one is opened,
+/// both pages move sideways.
 class HyperPlaces extends StatefulWidget {
-  /// [child] is the page of the place at [index].
+  /// With [child], the page of the destination numbered [index].
   const HyperPlaces({
     super.key,
     required this.index,
@@ -22,17 +19,17 @@ class HyperPlaces extends StatefulWidget {
     required this.child,
   });
 
-  /// Which place is open.
+  /// The number of the open destination.
   final int index;
 
-  /// The colour the page stands on; null where it brings its own ground.
+  /// The colour behind the page; null if it has a backdrop of its own.
   final Color? page;
 
-  /// Whether another place slides in. Not while a page is open over the places,
-  /// nor as one comes or goes: that page has a way of its own.
+  /// Whether another destination moves in from the side. It doesn't while a
+  /// page is open above it.
   final bool slides;
 
-  /// Its page.
+  /// The page.
   final Widget child;
 
   @override
@@ -163,8 +160,8 @@ class _RenderPlaces extends RenderProxyBox {
   @override
   bool get isRepaintBoundary => true;
 
-  /// Keeps a picture of what is here now; false where there is nothing yet.
-  /// It lies on [page] when that is given.
+  /// Takes an image of what is here now, on the colour [page]; false if there
+  /// is nothing yet.
   bool keep(double pixels, {required bool forward, Color? page}) {
     final shown = layer;
     if (shown is! OffsetLayer || !hasSize || size.isEmpty) return false;
@@ -177,7 +174,7 @@ class _RenderPlaces extends RenderProxyBox {
     return true;
   }
 
-  /// The new page has arrived.
+  /// Removes that image, once the new page has come in.
   void drop() {
     if (_way.isAnimating) return;
     _before?.dispose();

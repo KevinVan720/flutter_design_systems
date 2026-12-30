@@ -16,34 +16,34 @@ A text field takes an answer of a few words on one line.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The label above the field.
-- `Widget? label`: The label as a widget, in place of `labelText`'s text.
-- `Widget? helper`: Help as a widget, in place of `helperText`'s.
-- `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
 - `String? hintText`: Shown while it is empty.
-- `Widget? hint`: The hint as a widget, in place of `hintText`'s text.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
-- `Widget? leading`: A glyph at the field's start (a search field's).
-- `Widget? trailing`: A glyph or a short word at the field's end.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
+- `Widget? leading`: A widget before the text, such as an icon.
+- `Widget? trailing`: A widget after the text, such as an icon or a unit.
 - `ValueChanged<String>? onChanged`: Called when the text changes.
-- `ValueChanged<String>? onSubmitted`: Called when the reader submits.
-- `VoidCallback? onEditingComplete`: Called when the reader finishes editing.
-- `FormFieldValidator<String>? validator`: Checks the text in a `RawForm`, as `TextFormField`'s does: the error it returns shows under the field, and the form's submit puts the focus on the first wrong field.
-- `FormFieldSetter<String>? onSaved`: Called with the text when the form saves.
-- `AutovalidateMode? autovalidateMode`: When the `validator` runs by itself: on the form's submit only when null.
+- `ValueChanged<String>? onSubmitted`: Called with the text when it is submitted.
+- `VoidCallback? onEditingComplete`: Called when the user submits the text, before `onSubmitted`.
+- `FormFieldValidator<String>? validator`: Checks the text in a `RawForm`.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
+- `AutovalidateMode? autovalidateMode`: When the `validator` runs by itself; null runs it only when the form is submitted.
 - `TextInputType? keyboardType`: The keyboard to show.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalises.
-- `bool obscureText = false`: Whether the text is hidden (a password).
-- `Iterable<String>? autofillHints`: What autofill may offer.
-- `List<TextInputFormatter>? inputFormatters`: Rules for what may be entered.
+- `TextInputAction? textInputAction`: The action button of the on-screen keyboard.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the on-screen keyboard makes capitals.
+- `bool obscureText = false`: Whether the text is hidden, such as a password.
+- `Iterable<String>? autofillHints`: What the platform can fill in.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether the text can be read and selected but not changed.
+- `bool readOnly = false`: Whether the text can only be read and copied.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `int? maxLines = 1`: The most lines the field grows to; null for no limit.
-- `int? minLines`: The fewest lines it shows.
+- `int? maxLines = 1`: The most lines it shows; null has no limit.
+- `int? minLines`: The number of lines while it is empty.
 
 Used with it: [`KeycapButton`](button.md).
 

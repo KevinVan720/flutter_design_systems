@@ -1,10 +1,4 @@
-/// Keycap's buttons: keys. [KeycapButton] is a light alpha key (a neutral
-/// action), [KeycapButton.modifier] a darker one (a secondary action),
-/// [KeycapButton.accent] the one coloured key (the screen's main action),
-/// [KeycapButton.text] a legend printed on the case with no cap under it.
-/// [KeycapIconButton] is a square key with a glyph for a legend.
-/// [KeycapLink] is text printed in the accent's colour that goes somewhere;
-/// [KeycapKbd] a small cap naming a key on the keyboard.
+/// Keycap's buttons and link, and the keys of a keyboard shortcut.
 library;
 
 import 'dart:math' as math;
@@ -23,20 +17,15 @@ import 'theme.dart';
 
 enum _ButtonKind { alpha, modifier, accent, text }
 
-/// A key that does something when pressed: it travels down onto its switch
-/// and comes back up. Each kind has its own constructor and its own
-/// component theme on [KeycapThemeData], as Material's buttons do.
-///
-/// [isDestructiveAction] makes it a key that destroys: on a page, the
-/// legend reads in the danger colour and the key stays quiet; as
-/// [KeycapButton.accent] in a dialog that confirms the loss, the whole key
-/// is moulded in the danger plastic.
+/// A button. [KeycapButton.accent] is for the main action of a screen,
+/// [KeycapButton.modifier] for a less important one beside it, and
+/// [KeycapButton.text], without a surface, for the least important ones.
 ///
 /// ```dart
 /// KeycapButton.accent(onPressed: save, child: const Text('Save note'))
 /// ```
 class KeycapButton extends StatelessWidget {
-  /// A light alpha key: a neutral action.
+  /// A light button, for any action that isn't the main one.
   const KeycapButton({
     super.key,
     required this.onPressed,
@@ -50,7 +39,7 @@ class KeycapButton extends StatelessWidget {
     this.semanticLabel,
   }) : _kind = _ButtonKind.alpha;
 
-  /// A darker modifier key: a secondary action beside the main one.
+  /// A darker button, for a less important action beside the main one.
   const KeycapButton.modifier({
     super.key,
     required this.onPressed,
@@ -64,8 +53,9 @@ class KeycapButton extends StatelessWidget {
     this.semanticLabel,
   }) : _kind = _ButtonKind.modifier;
 
-  /// The one coloured key: the screen's main action. With
-  /// [isDestructiveAction], the danger key that confirms a loss.
+  /// A button in the accent colour, for the main action of a screen. With
+  /// [isDestructiveAction] it is red, for a dialog that asks before something
+  /// is destroyed.
   const KeycapButton.accent({
     super.key,
     required this.onPressed,
@@ -79,8 +69,7 @@ class KeycapButton extends StatelessWidget {
     this.semanticLabel,
   }) : _kind = _ButtonKind.accent;
 
-  /// A legend printed on the case, with no cap: the least of a screen's
-  /// actions.
+  /// A button without a surface, for the least important actions.
   const KeycapButton.text({
     super.key,
     required this.onPressed,
@@ -96,10 +85,9 @@ class KeycapButton extends StatelessWidget {
 
   final _ButtonKind _kind;
 
-  /// A style from plain colours and sizes, its states toned the way a
-  /// key's are ([KeycapStateTones]): pressed, the surface sinks a shade; a key
-  /// lights nothing on hover; disabled, the surface and its text fade. Any slot
-  /// left null keeps the key's own.
+  /// Makes a style for [style] or the theme from single values, as Material's
+  /// `ElevatedButton.styleFrom`. The colours change a little while the button
+  /// is pressed or disabled. What you leave out stays as usual.
   ///
   /// ```dart
   /// KeycapButton(onPressed: save, style: KeycapButton.styleFrom(fill: const Color(0xFF2F6F4E), foreground: const Color(0xFFFFFFFF)), child: const Text('Save'))
@@ -161,26 +149,26 @@ class KeycapButton extends StatelessWidget {
             : {keycapStrength: WidgetStatePropertyAll(strength)},
       );
 
-  /// Called when the key is pressed; null turns it off.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Called when the key is held.
+  /// Called when it is held.
   final VoidCallback? onLongPress;
 
-  /// The legend: usually a `Text`, one line, or two where the key is narrower
-  /// than it is (three in large text), and an ellipsis past them.
+  /// The label, usually a [Text]. It can take two lines, or three in a large
+  /// text size.
   final Widget child;
 
-  /// A glyph before the legend.
+  /// An icon before the label.
   final Widget? icon;
 
   /// Whether the action destroys something.
   final bool isDestructiveAction;
 
-  /// Overrides for this key, over its component theme.
-  ///
-  /// Also uses `iconColor`, `alignment`, `iconSize`, `mouseCursor`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// The style; it overrides that of its kind in the theme, such as
+  /// [KeycapThemeData.buttonStyle] or [KeycapThemeData.accentButtonStyle]. Also
+  /// uses `iconColor`, `alignment`, `iconSize`, `mouseCursor`, `tapTargetSize`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final KeycapStyle? style;
 
   /// The focus node; null creates one.
@@ -189,7 +177,7 @@ class KeycapButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says, when the legend is not enough.
+  /// The name for a screen reader, if the label isn't enough.
   final String? semanticLabel;
 
   KeycapStyle? _themed(KeycapThemeData theme) => switch (_kind) {
@@ -214,11 +202,13 @@ class KeycapButton extends StatelessWidget {
       builder: (context, states, _) {
         final layered = RawStyleOf([style, _themed(theme)], states);
         final strength = row ?? keycapStrengthOf(theme, layered);
-        final height = KeycapMetrics.grown(
+        final height = KeycapInField.heightOf(
           context,
-          layered.minimumSize?.height ??
-              KeycapInField.heightOf(context, keycapHeight(theme, strength)),
-          theme.textTheme.label,
+          KeycapMetrics.grown(
+            context,
+            layered.minimumSize?.height ?? keycapHeight(theme, strength),
+            theme.textTheme.label,
+          ),
         );
         final walls = keycapWalls(theme, theme.controlHeight, strength);
         final dir = Directionality.of(context);
@@ -523,30 +513,26 @@ class _PrintedLegend extends StatelessWidget {
   }
 }
 
-/// Keys side by side of which one leads: they have one strength, one height and
-/// their words on one line, so that only the colour says which is the main one.
-/// The strongest of [keys] gives all of them its own; a legend with no cap
-/// keeps its place on their line.
-///
-/// Keycap's own rows of keys (a dialog's, a sheet's, a banner's) are such rows by
-/// themselves. With one strength for every key, as by default, it changes
-/// nothing.
+/// Gives buttons side by side the same height, with their labels on one line.
+/// It only matters if some of them have a different [KeycapStrength]; the
+/// strongest one then counts for all. Keycap's dialogs, sheets and banners do
+/// this themselves.
 ///
 /// ```dart
 /// KeycapKeyLine(keys: [cancel, save], child: Row(children: [cancel, save]))
 /// ```
 class KeycapKeyLine extends StatelessWidget {
-  /// The [keys] in [child] on one line.
+  /// The buttons [keys], which are in [child].
   const KeycapKeyLine({super.key, required this.keys, required this.child});
 
-  /// The keys beside each other; what isn't a [KeycapButton] or a
-  /// [KeycapIconButton] is passed over.
+  /// The buttons side by side. Only a [KeycapButton] and a [KeycapIconButton]
+  /// count.
   final Iterable<Widget?> keys;
 
-  /// The row they stand in.
+  /// The row with the buttons.
   final Widget child;
 
-  /// The strength of the row at [context]; null outside one.
+  /// The strength of the buttons in the row round [context]; null outside one.
   static KeycapStrength? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_KeyLineScope>()?.strength;
 
@@ -586,15 +572,14 @@ class _KeyLineScope extends InheritedWidget {
       strength != oldWidget.strength;
 }
 
-/// A square key with a glyph for its legend: a top bar's back key, a
-/// toolbar's formatting keys. With [isSelected] it latches: it stays part way
-/// down, in the modifier plastic, until pressed again.
+/// A square button with only an icon. With [isSelected] it can be switched on
+/// and off.
 ///
 /// ```dart
 /// KeycapIconButton(icon: const Icon(LucideIcons.bold), semanticLabel: 'Bold', isSelected: bold, onPressed: toggleBold)
 /// ```
 class KeycapIconButton extends StatelessWidget {
-  /// A square key with [icon].
+  /// A button with [icon].
   const KeycapIconButton({
     super.key,
     required this.icon,
@@ -607,22 +592,23 @@ class KeycapIconButton extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What the key does, for a screen reader (and its tooltip's text).
+  /// The name for a screen reader. For a tooltip, put a `KeycapTooltip` round
+  /// the button.
   final String semanticLabel;
 
-  /// Called when the key is pressed; null turns it off.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether the key is latched down; null for a key that does not latch.
+  /// Whether it is on; null for a button that isn't switched on and off.
   final bool? isSelected;
 
-  /// Whether this is the screen's main action, moulded in the accent.
+  /// Whether it is in the accent colour, for the main action of a screen.
   final bool accent;
 
-  /// Overrides for this key, over [KeycapThemeData.iconButtonStyle].
+  /// The style; it overrides [KeycapThemeData.iconButtonStyle].
   ///
   /// Doesn't use `padding` and `textStyle`. Also uses `iconColor`, `alignment`,
   /// `iconSize`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder`
@@ -717,15 +703,14 @@ class KeycapIconButton extends StatelessWidget {
   }
 }
 
-/// A tall key with two legends, as a keycap prints a symbol over its
-/// letter: a glyph and the [legend] at its top start, a [subLegend] (a
-/// count, a shortcut) at its bottom end. A home screen's way into a place.
+/// A tall button with two texts, for a start page: the [legend] at the top, and
+/// a [subLegend], such as a number, at the bottom.
 ///
 /// ```dart
 /// KeycapLegendKey(icon: const Icon(LucideIcons.sprout), legend: const Text('Garden'), subLegend: const Text('2'), onPressed: openGarden)
 /// ```
 class KeycapLegendKey extends StatelessWidget {
-  /// A key with two legends.
+  /// A tall button with [legend] and [subLegend].
   const KeycapLegendKey({
     super.key,
     required this.legend,
@@ -738,25 +723,25 @@ class KeycapLegendKey extends StatelessWidget {
     this.focusNode,
   });
 
-  /// The main legend: a [Text], or any widget laid out as given.
+  /// The main text, usually a [Text].
   final Widget legend;
 
-  /// The second legend, at the bottom end.
+  /// A second text, at the bottom.
   final Widget? subLegend;
 
-  /// A glyph before the main legend.
+  /// An icon before the main text.
   final Widget? icon;
 
-  /// Called when the key is pressed; null turns it off.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; the legends when null.
+  /// The name for a screen reader; null reads both texts.
   final String? semanticLabel;
 
-  /// Whether it is moulded as a modifier rather than an alpha.
+  /// Whether it is as dark as a [KeycapButton.modifier].
   final bool modifier;
 
-  /// Overrides, over [KeycapThemeData.buttonStyle].
+  /// The style; it overrides [KeycapThemeData.buttonStyle].
   ///
   /// Also uses `iconSize`, `mouseCursor`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
@@ -764,7 +749,7 @@ class KeycapLegendKey extends StatelessWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The key's height.
+  /// The height.
   static const double height = 76;
 
   @override
@@ -894,14 +879,13 @@ class KeycapLegendKey extends StatelessWidget {
   }
 }
 
-/// A keyboard shortcut printed as the small keys it is pressed on: a
-/// settings row's or a menu's. A screen reader hears [semanticLabel].
+/// A keyboard shortcut, shown as small keys, such as in a menu or in settings.
 ///
 /// ```dart
 /// const KeycapShortcut(keys: [Text('Ctrl'), Text('N')], semanticLabel: 'Control N')
 /// ```
 class KeycapShortcut extends StatelessWidget {
-  /// The keys of a shortcut.
+  /// A shortcut with [keys].
   const KeycapShortcut({
     super.key,
     required this.keys,
@@ -909,19 +893,17 @@ class KeycapShortcut extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides for each key, over [KeycapThemeData.kbdStyle], as a key's:
-  /// fill (the cap's top), foreground (its legend), edge, side, shape;
-  /// [RawStyle.textStyle] the legends' style.
+  /// The style; it overrides [KeycapThemeData.kbdStyle]. It is for each key.
   final KeycapStyle? style;
 
-  /// Each key's legend, in the order they are pressed: a [Text], or any
-  /// widget laid out as given.
+  /// The label of each key, in the order in which they are pressed; usually a
+  /// [Text].
   final List<Widget> keys;
 
-  /// The shortcut as text.
+  /// The shortcut as a text for a screen reader.
   final String semanticLabel;
 
-  /// A key's height.
+  /// The height of a key.
   static const double height = 26;
 
   @override
@@ -994,16 +976,13 @@ class KeycapShortcut extends StatelessWidget {
   }
 }
 
-/// Text that goes somewhere: printed on the case in the accent's colour and
-/// underlined, with no cap under them (a link is read, then followed). It
-/// dims as it is pressed and is ringed by the focus band when it holds
-/// focus; a pointer over it changes nothing. A screen reader hears a link.
+/// A link, as underlined text.
 ///
 /// ```dart
 /// KeycapLink(onPressed: openHelp, child: const Text('How sync works'))
 /// ```
 class KeycapLink extends StatelessWidget {
-  /// A link reading [child].
+  /// A link with [child] as its text.
   const KeycapLink({
     super.key,
     required this.onPressed,
@@ -1013,22 +992,22 @@ class KeycapLink extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// Follows the link; null turns it off.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The text: usually a `Text`.
+  /// The text, usually a [Text].
   final Widget child;
 
-  /// Overrides, over [KeycapThemeData.linkStyle].
-  ///
-  /// Uses only `foreground`, `padding`, `textStyle`, `iconSize`, `mouseCursor`
-  /// and `tapTargetSize`.
+  /// The style; it overrides [KeycapThemeData.linkStyle]. Uses only
+  /// `foregroundColor`, `padding`, `textStyle`, `iconSize`, `mouseCursor` and
+  /// `tapTargetSize`.
   final KeycapStyle? style;
 
-  /// The link's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// What a screen reader says, when the text is not enough.
+  /// The name for a screen reader; [child] when null. Set it when the text
+  /// isn't clear alone, such as "Change your name" for "Change".
   final String? semanticLabel;
 
   @override
@@ -1124,16 +1103,15 @@ class KeycapLink extends StatelessWidget {
   }
 }
 
-/// A small cap naming a key on the keyboard: in running text ("press
-/// Esc"), in a menu row, beside a command. [KeycapKbd.shortcut] prints a
-/// whole shortcut as the caps it is pressed on, in this platform's terms
-/// (Cmd on a Mac, Ctrl elsewhere; never a symbol the font may not hold).
+/// A key of the keyboard, shown in a text or a menu, such as Esc.
+/// [KeycapKbd.shortcut] shows a whole shortcut, with the names that the keys
+/// have on the user's platform.
 ///
 /// ```dart
 /// KeycapKbd.shortcut(const SingleActivator(LogicalKeyboardKey.keyN, control: true))
 /// ```
 class KeycapKbd extends StatelessWidget {
-  /// One key, named [label].
+  /// A key with [label].
   const KeycapKbd(
     Widget this.label, {
     super.key,
@@ -1141,7 +1119,7 @@ class KeycapKbd extends StatelessWidget {
     this.style,
   }) : shortcut = null;
 
-  /// Every key of [shortcut], in the order they are pressed.
+  /// The keys of [shortcut].
   const KeycapKbd.shortcut(
     this.shortcut, {
     super.key,
@@ -1149,16 +1127,16 @@ class KeycapKbd extends StatelessWidget {
     this.style,
   }) : label = null;
 
-  /// Overrides for its keys, as [KeycapShortcut.style].
+  /// The style of its keys; see [KeycapShortcut.style].
   final KeycapStyle? style;
 
-  /// The one key's legend.
+  /// The text on the key.
   final Widget? label;
 
-  /// The shortcut, for [KeycapKbd.shortcut].
+  /// The shortcut; null for a single key.
   final MenuSerializableShortcut? shortcut;
 
-  /// What a screen reader says; the legends, joined, when null.
+  /// The name for a screen reader; null reads the keys.
   final String? semanticLabel;
 
   @override
@@ -1190,18 +1168,14 @@ class KeycapKbd extends StatelessWidget {
   }
 }
 
-/// How a key's colours move with its states, for [KeycapButton.styleFrom]:
-/// pressed, the surface sinks a shade, as a key's own does when it goes down;
-/// hovered and focused, the surface stays (a key lights nothing on hover, and
-/// its focus is its own ring); disabled, the surface at 45 % of its alpha (a
-/// key's own disabled plate is 55 % of the way to the case) and its text at
-/// 38 %.
+/// How the colours of a button change while it is pressed or disabled, for
+/// [KeycapButton.styleFrom].
 ///
 /// ```dart
 /// RawStyle.from(backgroundColor: teal, tones: const KeycapStateTones())
 /// ```
 class KeycapStateTones extends RawStateTones {
-  /// Keycap's tones.
+  /// The changes that Keycap's buttons use.
   const KeycapStateTones();
 
   static Color _faded(Color color, double factor) =>
@@ -1223,3 +1197,11 @@ class KeycapStateTones extends RawStateTones {
   @override
   Color? overlay(Color foreground, Set<WidgetState> states) => null;
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool keycapHasFace(Widget? child) => switch (child) {
+  KeycapButton(:final _kind) => _kind != _ButtonKind.text,
+  KeycapIconButton() => true,
+  _ => false,
+};

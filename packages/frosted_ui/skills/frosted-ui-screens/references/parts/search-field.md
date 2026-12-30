@@ -15,16 +15,16 @@ A search field narrows a list to what matches the words typed into it.
 `FrostedSearchField(…)`
 
 - `String? hintText`: Prompt shown before a query is entered.
-- `String? value`: The query, when the page owns it.
+- `String? value`: The text, when your app keeps it.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
-- `ValueChanged<String>? onSubmitted`: Called with the query when the keyboard's search key is pressed.
-- `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The field's spoken name; null speaks `hintText`.
-- `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `VoidCallback? onClear`: Where the clear goes instead of emptying the field: the page's own way back to the plain list.
-- `String? clearLabel`: What a screen reader calls the clear; null says `RawWidgetsLocalizations.clearButtonTooltip` ("Clear").
-- `Key? clearKey`: The walkthrough key set on the clear's hit target.
+- `ValueChanged<String>? onSubmitted`: Called with the text at the search key of the keyboard.
+- `TextEditingController? controller`: The controller of the text; null uses its own.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `String? labelText`: Its name for a screen reader; null uses `hintText`.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
+- `VoidCallback? onClear`: Called by the clear button instead of emptying the field, as to leave the search.
+- `String? clearLabel`: The name of the clear button for a screen reader; null uses `RawWidgetsLocalizations.clearButtonTooltip`, "Clear".
+- `Key? clearKey`: The key of the clear button.
 
 ## Find a title
 

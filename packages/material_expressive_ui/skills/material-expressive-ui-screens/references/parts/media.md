@@ -22,7 +22,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - `Widget? placeholder`: What shows while the picture is loading or missing.
 - `String? semanticLabel`: Describes the picture independently of its fallback.
 
-`ExpressiveMedia.shaped(…)`: A picture masked by the library `shape` (Compose's `Modifier.clip(MaterialShapes.X.toShape())`), square by default. Also takes `required ExpressiveMaterialShape shape`. Without `corner`.
+`ExpressiveMedia.shaped(…)`: A picture in one of Material's shapes, such as a flower. Also takes `required ExpressiveMaterialShape shape`. Without `corner`.
 
 ## Its pieces
 

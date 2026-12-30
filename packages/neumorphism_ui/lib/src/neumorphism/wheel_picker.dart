@@ -10,16 +10,16 @@ import 'shapes.dart';
 import 'theme.dart';
 import 'helpers/out_of_use.dart';
 
-/// One value from a short ordered list, turned on a wheel in a well: the chosen row stands on a raised lens across
-/// the middle, in the text colour and bold; the rest curve away in the quiet text colour. On ui_core's [RawPicker]: drag or
-/// flick it, tap a row, or focus it and use Up and Down, Page Up and Page Down, Home and End, or type a row's first
-/// letters; a screen reader adjusts it up and down. For a date or a time, use the date and time pickers.
+/// A wheel to choose one value from a short list. The user drags it, presses a row, uses the arrow keys or types the
+/// first letter of a value.
+///
+/// For a day or a time, use a `NeumorphicDatePicker` or a `NeumorphicTimePicker`.
 ///
 /// ```dart
 /// NeumorphicWheelPicker<int>(semanticLabel: 'Guests', items: const [1, 2, 3, 4, 5, 6], value: guests, onChanged: setGuests)
 /// ```
 class NeumorphicWheelPicker<T> extends StatelessWidget {
-  /// A wheel of [items] at [value].
+  /// A wheel with [items], at [value].
   const NeumorphicWheelPicker({
     super.key,
     required this.items,
@@ -34,31 +34,31 @@ class NeumorphicWheelPicker<T> extends StatelessWidget {
   }) : assert((width ?? 1) > 0),
        assert(rows >= 3 && rows % 2 == 1);
 
-  /// The choices, in order.
+  /// The values, in order.
   final List<T> items;
 
   /// The chosen one.
   final T value;
 
-  /// Called with the value the wheel comes to rest on; null: out of use (quiet, still).
+  /// Called with the value at which the wheel stops; null disables it.
   final ValueChanged<T>? onChanged;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// A value's text; null: its `toString()`.
+  /// The text of a value; null uses its `toString`.
   final String Function(T value)? displayStringForOption;
 
-  /// How many rows show: odd, so one stands in the middle.
+  /// How many rows show. Use an odd number, so that the chosen one is in the middle.
   final int rows;
 
-  /// Whether the last row leads round to the first.
+  /// Whether the first row follows the last one again.
   final bool looping;
 
-  /// Its width; null fills the width it is given.
+  /// The width; null fills the available width.
   final double? width;
 
-  /// The well's own style, before the text-field theme.
+  /// The style; it overrides [NeumorphicThemeData.textFieldStyle].
   final NeumorphicStyle? style;
 
   String _words(T value) => displayStringForOption?.call(value) ?? '$value';

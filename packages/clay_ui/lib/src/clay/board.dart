@@ -1,4 +1,4 @@
-/// A board: trays with the app's own cards in them, moved from one to another.
+/// Claymorphism's board: columns of cards that can be moved.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,20 +17,12 @@ export 'package:ui_core/ui_core.dart'
 // The room between a tray's side and its cards.
 const double _side = ClaySpacing.small;
 
-/// A board: columns of cards that move within a column and from one to another,
-/// like the steps of a job. Each column is a tray pressed into the page; a card
-/// is a piece of clay that comes up off its tray while it is held, and leaves a
-/// dent where it will lie.
+/// A board: columns of cards that a user moves within a column and to another,
+/// such as the steps of a job. It needs a height, such as from an [Expanded].
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
-///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
-///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// Your app keeps the lists: [onMove] tells where a card was put, and you then
+/// build the board with the changed [columns]. The arrow keys, Space and Escape
+/// move cards too.
 ///
 /// ```dart
 /// SizedBox(height: 400, child: ClayBoard<String>(columns: const [RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']), RawBoardColumn(id: 'done', label: 'Done', items: [])], labelOf: (item) => item, itemBuilder: (context, item) => Text(item), onMove: (move) {}))
@@ -53,44 +45,43 @@ class ClayBoard<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, from the start of the reading direction.
+  /// The columns, in order.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// The name of a card, for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Builds what is on a card.
+  /// Builds the content of a card.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called with the move the user made; null keeps the cards in their places.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card can go to a place; null allows all.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// What identifies a card on the board; null uses the card's item itself.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
+  /// Called when a card is pressed, or Enter with the focus on it; null does
   /// nothing.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
-  /// the board's width. Four of its own width fit a page.
+  /// The width of a column when they don't all fit. Otherwise they share the
+  /// width.
   final double columnWidth;
 
   /// The space round the columns, which scrolls with them.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// The controller for scrolling sideways. You create it and dispose it.
   final ScrollController? controller;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A card's own style, over [ClayThemeData.boardStyle], at each of its states
-  /// (`dragged` while it is held).
+  /// The style; it overrides [ClayThemeData.boardStyle]. It is for the cards,
+  /// in each state, such as [WidgetState.dragged].
   ///
   /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final ClayStyle? style;

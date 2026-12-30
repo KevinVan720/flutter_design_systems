@@ -1,7 +1,5 @@
-/// Keycap's materials, as public primitives a page can build with: the
-/// sculpted cap ([KeycapCap], [AnimatedKeycapCap], drawn from a
-/// [KeycapCapDecoration]), the well cut into the case ([KeycapWell]) and the panel of
-/// keycap plastic laid over the keyboard ([KeycapPanel]).
+/// Keycap's surfaces: raised like a key ([KeycapCap]), recessed ([KeycapWell]),
+/// and flat over the page ([KeycapPanel]).
 library;
 
 import 'dart:math' as math;
@@ -15,12 +13,11 @@ import 'foot_light.dart';
 import 'parts/backlight.dart';
 import 'theme.dart';
 
-/// A cap at one moment: its plastic, its legend, how far it has travelled
-/// down onto its switch, and the light round its foot. Parts compute one per
-/// state; [AnimatedKeycapCap] springs between them.
+/// How a [KeycapCap] is drawn: its colours, its corners, how far it is pressed
+/// and the light round it. [keycapKeyDecoration] makes that of a button.
 @immutable
 class KeycapCapDecoration with Diagnosticable {
-  /// A cap's every quality given.
+  /// A decoration with every value given.
   const KeycapCapDecoration({
     required this.top,
     required this.wall,
@@ -43,8 +40,7 @@ class KeycapCapDecoration with Diagnosticable {
     this.shadows,
   });
 
-  /// A key moulded in [colors], at rest: its plastic, its legend, its edge,
-  /// its shadow on the case.
+  /// The decoration of a button in the colours [cap] that isn't pressed.
   ///
   /// ```dart
   /// final face = KeycapCapDecoration.of(theme.colors.alpha, theme.colors);
@@ -62,77 +58,71 @@ class KeycapCapDecoration with Diagnosticable {
         ),
       );
 
-  /// The dished top face.
+  /// The colour of the top.
   final Color top;
 
-  /// The side and back walls.
+  /// The colour of the left, the right and the back side.
   final Color wall;
 
-  /// The front wall.
+  /// The colour of the front side.
   final Color front;
 
-  /// The back wall when it is not the top's plastic catching the light (a
-  /// key set in a metal ring); null takes [top] a third of the way to
-  /// [wall].
+  /// The colour of the back side; null mixes it from [top] and [wall].
   final Color? back;
 
   // The back wall as drawn.
   Color get _backWall => back ?? Color.lerp(top, wall, 0.35)!;
 
-  /// The legend: the text and glyphs printed on the top face.
+  /// The colour of the text and the icons on it.
   final Color legend;
 
-  /// The fine edge round the cap's foot.
+  /// The colour of the thin line round it.
   final Color edge;
 
-  /// The shadow the cap casts on the case (clear: none).
+  /// The colour of its shadow; transparent for none.
   final Color shadow;
 
-  /// The light under a backlit cap, showing round its foot.
+  /// The colour of the light below it.
   final Color backlight;
 
-  /// How [backlight] shows: a soft spill on the case round the foot, or a
-  /// thin line in the seam round it, brightest at the front.
+  /// How the [backlight] shows: softly round it, or as a thin line.
   final KeycapGlow glow;
 
-  /// The focus band round the cap's foot (clear when not focused).
+  /// The colour of the ring for the keyboard focus; transparent without the
+  /// focus.
   final Color focus;
 
-  /// The corner of the cap's foot.
+  /// The corner radius.
   final double radius;
 
-  /// The cap's outline when it is not a rounded rectangle of [radius] (a
-  /// bevelled or a notched cap, a theme's [KeycapThemeData.shapeScheme] or a
-  /// part's `style.shape`), or null.
+  /// A shape of your own in place of the corners; null uses the [radius].
   final OutlinedBorder? shape;
 
-  /// The width of [edge].
+  /// The width of the line in the colour [edge].
   final double edgeWidth;
 
-  /// How the top face is dished.
+  /// How the top is curved.
   final KeycapDish dish;
 
-  /// The plastic's finish on the top face.
+  /// The finish of the top.
   final KeycapFinish finish;
 
-  /// How far down the cap has gone: 0 at rest, 1 bottomed out, 0.55 latched.
+  /// How far it is pressed: 0 is not at all, 1 is all the way, and 0.55 is for
+  /// a button that is switched on.
   final double travel;
 
-  /// How much of the cap's moulding shows: 1 sculpted, its dish shaded and
-  /// its border drawn; 0 a level, matte plate, as a key out of use stands.
+  /// How much of its relief shows: 1 is all of it, and 0 is a flat surface,
+  /// such as of a disabled button.
   final double sculpt;
 
-  /// How tall the cap's walls stand and how far it travels, as a share of
-  /// its profile's: 1 the profile's own, 0 a flat key that does not move,
-  /// over 1 a taller one (a part's `style.depth`).
+  /// How high it is, and how far it goes down when it is pressed. 1 is the
+  /// default, and 0 is flat and doesn't move.
   final double depth;
 
-  /// The shadows the cap casts on the case in place of its own [shadow]
-  /// (a part's `style.shadows`), each drawn round its foot as a
-  /// `BoxDecoration` draws one; null: its own.
+  /// Shadows of your own in place of the [shadow]; null keeps that.
   final List<BoxShadow>? shadows;
 
-  /// A copy with the given qualities replaced.
+  /// A copy with the given values replaced.
   KeycapCapDecoration copyWith({
     Color? top,
     Color? wall,
@@ -175,10 +165,8 @@ class KeycapCapDecoration with Diagnosticable {
     shadows: shadows ?? this.shadows,
   );
 
-  /// This cap off: a level, matte plate of its top's plastic faded toward
-  /// [background], with no moulding, no shadow and no travel, its legend [text].
-  /// It keeps its shape and its size, and is never brighter than a cap in
-  /// use.
+  /// This decoration for a disabled button: flat, without a shadow, and in a
+  /// colour nearer to [background]. Its text gets the colour [text].
   KeycapCapDecoration disabled(Color background, Color text) {
     final plate = Color.lerp(top, background, 0.55)!;
     return copyWith(
@@ -195,9 +183,8 @@ class KeycapCapDecoration with Diagnosticable {
     );
   }
 
-  /// This cap without its body: its legend printed on the case or in a tray,
-  /// on a [plate] or on nothing, inside a line in [edge] or none. Nothing is
-  /// lit under it, as there is no cap over a lamp.
+  /// This decoration without a raised surface: only its text, on [plate] and
+  /// with a line in [edge], if they are given.
   KeycapCapDecoration printed({Color? plate, Color? edge, Color? legend}) =>
       copyWith(
         top: plate ?? top.withValues(alpha: 0),
@@ -212,7 +199,7 @@ class KeycapCapDecoration with Diagnosticable {
         shadows: shadows == null ? null : const <BoxShadow>[],
       );
 
-  /// Between [a] and [b] by [t].
+  /// Between [a] and [b] at [t].
   static KeycapCapDecoration lerp(
     KeycapCapDecoration a,
     KeycapCapDecoration b,
@@ -311,9 +298,7 @@ class KeycapCapDecoration with Diagnosticable {
   }
 }
 
-/// [face] as a key whose value is wrong: its plastic takes a little of the
-/// danger colour, top and walls alike. Nothing is drawn round it; the
-/// message beside it and its lamp say what is wrong.
+/// [face] for a component with an error: a little more red.
 KeycapCapDecoration keycapWrongFace(KeycapCapDecoration face, KeycapColors c) {
   Color tint(Color plastic) =>
       Color.lerp(plastic, c.danger.top, 0.22)!.withValues(alpha: plastic.a);
@@ -326,7 +311,8 @@ KeycapCapDecoration keycapWrongFace(KeycapCapDecoration face, KeycapColors c) {
   );
 }
 
-/// The app's outline at the part's current state.
+/// The outline from a component's [style] in its current state; null if it sets
+/// none.
 BorderSide? keycapStateSide(
   RawStyleOf style, {
   Color? errorColor,
@@ -358,18 +344,10 @@ BorderSide? keycapStateSide(
   );
 }
 
-/// Lays a part's `style:` over a surface it computed: [RawStyle.backgroundColor]
-/// recolours the cap's plastic (its walls shaded from it),
-/// [RawStyle.overlayColor] tints its top face, [RawStyle.foregroundColor] its legend,
-/// [RawStyle.sideColor] and [RawStyle.side] its edge, [RawStyle.shape] its
-/// outline, else [RawStyle.borderRadius] (each corner's radius, in [scale]'s
-/// corner style), else [RawStyle.corners] its corners, each a step of
-/// [scale] (the theme's, [KeycapThemeData.shapeScheme]) over the part's own
-/// [step]. [RawStyle.depth] sets how tall its walls stand and how far it
-/// travels ([KeycapCapDecoration.depth]), [RawStyle.shadows] what it casts on the
-/// case ([KeycapCapDecoration.shadows]).
+/// Puts a style on a [KeycapCapDecoration]: its colours, corners, outline,
+/// depth and shadows.
 extension KeycapStyleFace on RawStyleOf {
-  /// [decoration] with this style's slots laid over it.
+  /// [decoration] with the values of this style.
   KeycapCapDecoration on(
     KeycapCapDecoration decoration, [
     RawCornerScale? scale,
@@ -426,17 +404,15 @@ extension KeycapStyleFace on RawStyleOf {
   }
 }
 
-/// A sculpted keycap drawn as [decoration] says, its legend ([child]) on the
-/// dished top face. The cap fills its box; its walls take [walls] of it on
-/// every side, the front the most; as it travels down the cap sinks into the
-/// case, its top face and the legend with it: the front wall shortens and
-/// the side walls narrow.
+/// A raised surface like a key of a keyboard, drawn as [decoration] says, with
+/// [child] on top. To let it move when it is pressed, use an
+/// [AnimatedKeycapCap].
 ///
 /// ```dart
 /// KeycapCap(decoration: KeycapCapDecoration.of(colors.alpha, colors), walls: theme.profile.walls(48), child: const Text('Save'))
 /// ```
 class KeycapCap extends StatelessWidget {
-  /// A cap at [decoration], [child] on its top face.
+  /// A raised surface with [child].
   const KeycapCap({
     super.key,
     required this.decoration,
@@ -445,22 +421,21 @@ class KeycapCap extends StatelessWidget {
     this.child,
   });
 
-  /// The cap's look at this moment.
+  /// How it is drawn.
   final KeycapCapDecoration decoration;
 
-  /// How much of each wall shows at rest.
+  /// How much of its sides shows when it isn't pressed.
   final KeycapWalls walls;
 
-  /// Whether the cap sits in a socket cut into a card or a sheet it stands
-  /// on ([KeycapGroundScope]). False for a cap that rides a track of its own
-  /// (a switch's, a slider's) or floats over the page.
+  /// Whether it has a small recess round it when it is on a card or a sheet.
+  /// Set it to false for a knob on a track, or for something that floats over
+  /// the page.
   final bool seated;
 
-  /// The legend.
+  /// The content.
   final Widget? child;
 
-  /// How far a bottomed-out cap's top face sinks, for [walls]: half its
-  /// front wall.
+  /// How far a surface with these [walls] goes down when it is pressed.
   static double depth(KeycapWalls walls) => walls.front * 0.5;
 
   @override
@@ -526,17 +501,14 @@ KeycapWalls _deep(KeycapWalls walls, double depth) => depth == 1
         front: walls.front * depth,
       );
 
-/// [KeycapCap] springing to each new [decoration]: down onto its switch crisply
-/// ([KeycapMotion.press]), back up without a bounce ([KeycapMotion.release]),
-/// into a latch and out of it calmly ([KeycapMotion.latch]), each the theme's
-/// token ([KeycapThemeData.motion]); every colour
-/// on the same spring. Reduce Motion damps them all.
+/// A [KeycapCap] that moves to each new [decoration], such as when it is
+/// pressed.
 ///
 /// ```dart
 /// AnimatedKeycapCap(decoration: pressed ? down : up, walls: walls, child: label)
 /// ```
 class AnimatedKeycapCap extends StatefulWidget {
-  /// A cap moving to [decoration].
+  /// A raised surface that moves to [decoration].
   const AnimatedKeycapCap({
     super.key,
     required this.decoration,
@@ -546,21 +518,20 @@ class AnimatedKeycapCap extends StatefulWidget {
     this.child,
   });
 
-  /// Where the cap is going.
+  /// How it is drawn; a new one starts a change.
   final KeycapCapDecoration decoration;
 
-  /// How much of each wall shows at rest.
+  /// How much of its sides shows when it isn't pressed.
   final KeycapWalls walls;
 
-  /// Whether the cap sits in a socket on a card or a sheet
-  /// ([KeycapCap.seated]).
+  /// Whether it has a small recess round it when it is on a card or a sheet;
+  /// see [KeycapCap.seated].
   final bool seated;
 
-  /// The part's own motion (its `style.motion`): every move of the cap on
-  /// it; null: the theme's press, release, latch and colour tokens.
+  /// How it moves; null uses the values of the theme.
   final RawMotion? motion;
 
-  /// The legend.
+  /// The content.
   final Widget? child;
 
   @override
@@ -675,8 +646,8 @@ class _Seat {
   int get hashCode => Object.hash(floor, shade, lip, edge, depth);
 }
 
-/// How far the socket of a key reaches past the key where [context] is: on a card
-/// or a sheet, else 0. Not exported.
+/// How far the recess round a button reaches past the button at [context]; 0
+/// unless it is on a card or a sheet. Not exported.
 double keycapSocketReach(BuildContext context) {
   final ground = KeycapGroundScope.of(context);
   return KeycapTheme.of(context).sockets &&
@@ -847,7 +818,7 @@ class _CapPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: _cutEdge(seat.edge, seat.shade, seat.lip, seat.depth),
@@ -933,7 +904,7 @@ class _CapPainter extends CustomPainter {
       canvas.drawRect(
         front,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
@@ -953,7 +924,7 @@ class _CapPainter extends CustomPainter {
         canvas.drawRect(
           cut,
           Paint()
-            ..shader = LinearGradient(
+            ..shader = RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
@@ -1031,7 +1002,7 @@ class _CapPainter extends CustomPainter {
         ..close(),
       Paint()
         ..shader =
-            LinearGradient(
+            RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               // Darkened in the front's own opacity: a clear cap (a place
@@ -1067,7 +1038,7 @@ class _CapPainter extends CustomPainter {
           KeycapDish.cylindrical => _cylinder(f, dark, faceRect),
           // A bowl: deepest a little behind its middle, lit round its rim,
           // stretched along a wide or tall face so it fits the face whole.
-          KeycapDish.spherical => RadialGradient(
+          KeycapDish.spherical => RawRadialGradient(
             center: const Alignment(0, -0.3),
             radius: 0.9,
             transform: const _AlongFace(),
@@ -1086,7 +1057,7 @@ class _CapPainter extends CustomPainter {
             ],
             stops: const [0, 0.55, 1],
           ).createShader(faceRect),
-          KeycapDish.flat => LinearGradient(
+          KeycapDish.flat => RawLinearGradient(
             colors: [f.top, f.top],
           ).createShader(faceRect),
         },
@@ -1119,7 +1090,7 @@ class _CapPainter extends CustomPainter {
         draw(
           top,
           Paint()
-            ..shader = LinearGradient(
+            ..shader = RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
@@ -1171,7 +1142,7 @@ class _CapPainter extends CustomPainter {
   // Keycap's own dish, scooped across: shaded under the back rim, lighter
   // toward the front where it turns up to the light.
   static Shader _cylinder(KeycapCapDecoration f, bool dark, Rect faceRect) =>
-      LinearGradient(
+      RawLinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
@@ -1254,48 +1225,43 @@ class _CapPainter extends CustomPainter {
       old.seat != seat;
 }
 
-/// What a part stands on ([KeycapGroundScope]): Keycap's parts are made from
-/// what they stand on. On the plate a key stands on its switch; on a card or a sheet
-/// it sits in a socket cut into it; in a well it stands on the well's floor.
+/// What a component is on. A button on a card or a sheet has a small recess
+/// round it.
 enum KeycapGround {
-  /// The keyboard's plate: the page itself. The default.
+  /// The page; the default.
   plate,
 
-  /// A card: a large light well that is read or written in
-  /// ([KeycapWell.page]).
+  /// A light card ([KeycapWell.page]).
   card,
 
-  /// A panel laid over the keyboard: a dialog, a sheet, a menu, a popover
+  /// A panel over the page, such as a dialog, a sheet or a menu
   /// ([KeycapPanel]).
   sheet,
 
-  /// A well cut into the plate: a field, a track, a group of keys
-  /// ([KeycapWell]).
+  /// A recessed surface, such as a field, a track or the background of a group
+  /// of buttons ([KeycapWell]).
   well,
 }
 
-/// Says what the parts under it stand on. Keycap's own containers set it:
-/// [KeycapWell] a well (a card when it is a page), [KeycapPanel] a sheet.
-/// An app that draws a card or a sheet of its own wraps its content in one,
-/// so the keys on it sit in sockets as they do on Keycap's own.
-///
-/// With none above a part, the part is on the plate.
+/// Tells the components in it what they are on, so that they are drawn to fit.
+/// Keycap's cards, panels and recessed surfaces do this themselves; put one
+/// round the content of a card or a sheet of your own.
 ///
 /// ```dart
 /// KeycapGroundScope(ground: KeycapGround.card, child: KeycapButton(onPressed: save, child: const Text('Save')))
 /// ```
 class KeycapGroundScope extends InheritedWidget {
-  /// Puts [child] on [ground].
+  /// Says that [child] is on [ground].
   const KeycapGroundScope({
     super.key,
     required this.ground,
     required super.child,
   });
 
-  /// What the parts below stand on.
+  /// What the components in it are on.
   final KeycapGround ground;
 
-  /// The ground [context] stands on: [KeycapGround.plate] with no scope above.
+  /// What [context] is on; [KeycapGround.plate] without a scope.
   static KeycapGround of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<KeycapGroundScope>()?.ground ??
       KeycapGround.plate;
@@ -1311,21 +1277,14 @@ class KeycapGroundScope extends InheritedWidget {
   }
 }
 
-/// An opening cut into the case: where a group of rows, a card or a field's
-/// text sits. A small well's background (a field's, a search's, a track's) is a
-/// shade darker than the case, in light and dark mode, so it never reads as a
-/// card; a [page] (a large well read or written in) is on
-/// [KeycapColors.page], the lightest surface. The plate's thickness shows as a hard
-/// band along its top inside edge (no soft shadow: a hole in the plate, not
-/// a tray) and its bottom edge catches the light. [backgroundColor] recolours it (a pressed
-/// row), [borderColor] draws a band inside its edge (a focused field), both
-/// springing as they change.
+/// A recessed surface, such as for a field. With [page] it is a light card, for
+/// a group of rows, a table or a text.
 ///
 /// ```dart
 /// KeycapWell(child: Column(children: rows))
 /// ```
 class KeycapWell extends StatelessWidget {
-  /// A well round [child].
+  /// A recessed surface round [child].
   const KeycapWell({
     super.key,
     this.child,
@@ -1340,49 +1299,42 @@ class KeycapWell extends StatelessWidget {
     this.page = false,
   });
 
-  /// What sits in the well.
+  /// The content.
   final Widget? child;
 
-  /// Whether it is a page: a large well that is read or written in (a
-  /// group of rows, a card, a table, a note's text), on
-  /// [KeycapColors.page]. The rows in it press and latch in the page's
-  /// colours ([isPage]).
+  /// Whether it is a light card, for something to read or to write in.
   final bool page;
 
-  /// Whether [context] sits in a page ([KeycapWell.page]), for a row to
-  /// take the page's pressed and chosen backgrounds.
+  /// Whether [context] is on a light card ([page]).
   static bool isPage(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_PageScope>()?.page ?? false;
 
-  /// The well's corners; the theme's medium step
-  /// ([KeycapThemeData.shapeScheme], 12) when null.
+  /// The corners; null uses [RawCorner.medium] of the theme.
   final BorderRadiusGeometry? radius;
 
-  /// The background's colour; the theme's well when null.
+  /// The colour; null uses that of the theme.
   final Color? backgroundColor;
 
-  /// A band inside the well's edge (a focused field's), or none.
+  /// The colour of a line inside its edge, such as for a field with the focus;
+  /// null shows none.
   final Color? borderColor;
 
-  /// The enclosing control's style and states for its outline.
+  /// The style and the states of the control round it, which give it its
+  /// outline.
   final RawStyleOf? outlineStyle;
 
-  /// The band's width.
+  /// The width of the line in [borderColor].
   final double borderWidth;
 
-  /// The space between the well's edge and [child].
+  /// The space round [child].
   final EdgeInsetsGeometry padding;
 
-  /// Overrides for the well: [RawStyle.backgroundColor] its background, [RawStyle.sideColor]
-  /// and [RawStyle.side] its edge, [RawStyle.shape] its outline, else
-  /// [RawStyle.borderRadius] its corners' radii (over [radius]), else
-  /// [RawStyle.corners] its corners (steps of the theme's scale).
-  ///
-  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `padding`.
+  /// The style; it overrides [KeycapThemeData.wellStyle]. Its corners come
+  /// before [radius]. Uses only `backgroundColor`, `sideColor`, `side`,
+  /// `shape`, `borderRadius`, `corners` and `padding`.
   final KeycapStyle? style;
 
-  /// Whether [child] is clipped to the well's corners.
+  /// Whether [child] is clipped at the corners.
   final bool clip;
 
   @override
@@ -1573,7 +1525,7 @@ class _WellLook {
   final Color shade;
   final Color lip;
 
-  /// How deep the well is cut.
+  /// How deep it is.
   final double depth;
   final Color edge;
   final Color rim;
@@ -1691,7 +1643,7 @@ class _WellPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = edgeWidth
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: _cutEdge(look.edge, look.shade, look.lip, look.depth),
@@ -1720,14 +1672,13 @@ class _WellPainter extends CustomPainter {
       old.under != under;
 }
 
-/// A panel of keycap plastic laid over the keyboard: a dialog's, a sheet's,
-/// a menu's. Flat, a fine edge, a soft shadow on the keys below.
+/// A flat panel over the page, such as for a dialog, a sheet or a menu.
 ///
 /// ```dart
 /// KeycapPanel(child: Padding(padding: const EdgeInsets.all(24), child: body))
 /// ```
 class KeycapPanel extends StatelessWidget {
-  /// A panel under [child].
+  /// A panel with [child].
   const KeycapPanel({
     super.key,
     required this.child,
@@ -1735,25 +1686,27 @@ class KeycapPanel extends StatelessWidget {
     this.shape,
     this.color,
     this.elevated = true,
-  });
+    this.extendBelow = 0,
+  }) : assert(extendBelow >= 0);
 
-  /// What the panel holds.
+  /// The content.
   final Widget child;
 
-  /// Its corners; those of the theme's cards, its medium step
-  /// ([KeycapThemeData.shapeScheme]), when null.
+  /// The corners; null uses [RawCorner.medium] of the theme.
   final BorderRadiusGeometry? radius;
 
-  /// Its outline, over [radius]: a bevelled or a notched panel. The theme's
-  /// medium step when [radius] is null and the theme's corners are not round.
+  /// A shape of your own, in place of the [radius].
   final OutlinedBorder? shape;
 
-  /// Its plastic; the theme's panel when null.
+  /// The colour; null uses that of the theme.
   final Color? color;
 
-  /// Whether it casts its shadow (a sheet at the foot of the screen still
-  /// does; a panel inside another does not).
+  /// Whether it has a shadow. Set it to false for a panel inside another one.
   final bool elevated;
+
+  /// How far it is drawn on below its box. A panel at the bottom of the screen
+  /// runs off it, and shows no edge there. Defaults to 0.
+  final double extendBelow;
 
   @override
   Widget build(BuildContext context) {
@@ -1784,10 +1737,15 @@ class KeycapPanel extends StatelessWidget {
     final direction = Directionality.of(context);
     if (outline != null) {
       return DecoratedBox(
-        decoration: ShapeDecoration(
-          color: color ?? c.panel,
-          shape: outline.copyWith(side: BorderSide(color: c.edge, width: 0.5)),
-          shadows: shadows,
+        decoration: _ExtendBelow.of(
+          ShapeDecoration(
+            color: color ?? c.panel,
+            shape: outline.copyWith(
+              side: BorderSide(color: c.edge, width: 0.5),
+            ),
+            shadows: shadows,
+          ),
+          extendBelow,
         ),
         child: ClipPath(
           clipper: ShapeBorderClipper(shape: outline, textDirection: direction),
@@ -1796,11 +1754,14 @@ class KeycapPanel extends StatelessWidget {
       );
     }
     return DecoratedBox(
-      decoration: RawBoxDecoration(
-        color: color ?? c.panel,
-        borderRadius: corners,
-        border: Border.all(color: c.edge, width: 0.5),
-        boxShadow: shadows,
+      decoration: _ExtendBelow.of(
+        RawBoxDecoration(
+          color: color ?? c.panel,
+          borderRadius: corners,
+          border: Border.all(color: c.edge, width: 0.5),
+          boxShadow: shadows,
+        ),
+        extendBelow,
       ),
       child: ClipRRect(
         borderRadius: corners.resolve(direction),
@@ -1810,9 +1771,55 @@ class KeycapPanel extends StatelessWidget {
   }
 }
 
-/// The text of [slot] when it is a [Text]: its string, or its span's plain
-/// text. Parts read it for a screen reader's label when a slot's text is
-/// a [Text]; any other widget speaks for itself.
+// [panel] painted on [by] below its box.
+class _ExtendBelow extends Decoration {
+  const _ExtendBelow(this.panel, this.by);
+
+  static Decoration of(Decoration panel, double by) =>
+      by == 0 ? panel : _ExtendBelow(panel, by);
+
+  final Decoration panel;
+  final double by;
+
+  @override
+  EdgeInsetsGeometry get padding => panel.padding;
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _ExtendBelowPainter(panel.createBoxPainter(onChanged ?? () {}), by);
+
+  @override
+  bool operator ==(Object other) =>
+      other is _ExtendBelow && other.panel == panel && other.by == by;
+
+  @override
+  int get hashCode => Object.hash(panel, by);
+}
+
+class _ExtendBelowPainter extends BoxPainter {
+  _ExtendBelowPainter(this._panel, this._by);
+
+  final BoxPainter _panel;
+  final double _by;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final box = configuration.size!;
+    _panel.paint(
+      canvas,
+      offset,
+      configuration.copyWith(size: Size(box.width, box.height + _by)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _panel.dispose();
+    super.dispose();
+  }
+}
+
+/// The text of a [slot] that is a [Text]; null for another widget.
 ///
 /// ```dart
 /// final text = keycapTextOf(const Text('Save')); // 'Save'
@@ -1821,9 +1828,8 @@ String? keycapTextOf(Widget? slot) => slot is Text
     ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
     : null;
 
-/// [child] in capitals when it is a [Text] of a string, in the capitals of
-/// its own locale or else [locale] ([upperCaseFor]); any other widget as
-/// given. A screen reader hears the text as written.
+/// [child] in capital letters if it is a [Text]; any other widget as given. A
+/// screen reader still reads the text as you wrote it.
 ///
 /// ```dart
 /// keycapCaps(
@@ -1853,10 +1859,9 @@ Widget keycapCaps(Widget child, {Locale? locale}) {
   );
 }
 
-/// [child], a slot's text, set in [style] over the text's style around it,
-/// with [maxLines], [overflow], [textAlign] and [softWrap] as its defaults:
-/// a [Text] reads in them, and any other widget lays out as given with them
-/// as the default for the [Text]s inside it.
+/// Draws the content that a component got. A [Text] takes the values here where
+/// it sets none itself. Any other widget stays as it is, with [style] as its
+/// default text style and the colour of [style] for its icons.
 ///
 /// ```dart
 /// keycapText(title, style: theme.textTheme.body, maxLines: 1, overflow: TextOverflow.ellipsis)
@@ -1877,35 +1882,27 @@ Widget keycapText(
   child: child,
 );
 
-/// The kinds of key in Keycap's colourway; each is moulded in its own
-/// plastic, and a key's kind never changes with its state.
+/// The kinds of buttons, each with a colour of its own.
 enum KeycapKind {
-  /// A light key: a neutral control.
+  /// A light one, for any action.
   alpha,
 
-  /// A darker key: a secondary control.
+  /// A darker one, for a less important action.
   modifier,
 
-  /// The one coloured key: a screen's main action.
+  /// One in the accent colour, for the main action of a screen.
   accent,
 
-  /// A key that destroys something, in a dialog that confirms it.
+  /// A red one, for a dialog that asks before something is destroyed.
   danger,
 }
 
-/// How far down a latched key sits: below its neighbours, above a pressed
-/// one.
+/// How far down a button is while it is switched on, from 0 to 1.
 const double keycapLatchTravel = 0.55;
 
-/// The surface of a [kind] key in [theme] at [states]: pressed, it travels down
-/// onto its switch; [latched], it sits part way down and is moulded in the
-/// modifier plastic (an alpha's latch reads as a modifier's); off, it fades
-/// toward the case and casts no shadow (a coloured key goes neutral first:
-/// its colour says what it does, and a key that does nothing says nothing,
-/// while its legend still reads); focused, its foot is ringed in the
-/// focus backlight. [backlit] lets the theme's backlight
-/// ([KeycapThemeData.backlight]) show. The cap takes the theme's profile,
-/// finish and corners: [corner]'s step of its shape scheme, or [radius].
+/// The decoration of a button of the given [kind] in its [states]. [latched] is
+/// for one that is switched on, and [backlit] says whether the light of the
+/// theme shows below it. The corners are the step [corner], or [radius].
 ///
 /// ```dart
 /// final face = keycapKeyDecoration(theme, KeycapKind.accent, states);
@@ -2031,8 +2028,7 @@ class _AlongFace extends GradientTransform {
   }
 }
 
-/// A part's cursor from its style's layers ([RawStyle.mouseCursor]), per
-/// state: null when no layer gives one, so the part keeps its own.
+/// The mouse cursor from the styles in [layers]; null if none of them sets one.
 ///
 /// ```dart
 /// RawButton(mouseCursor: keycapCursor([style, theme.buttonStyle]), onPressed: save, builder: build)
@@ -2048,9 +2044,7 @@ MouseCursor? keycapCursor(List<RawStyle?> layers) =>
       )
     : null;
 
-/// [child] sized by [style]: its [RawStyle.fixedSize] in each direction it
-/// gives, else at least its [RawStyle.minimumSize] and no more than its
-/// [RawStyle.maximumSize]; untouched by [style], [child] itself.
+/// [child] in the size that [style] sets, or [child] itself if it sets none.
 ///
 /// ```dart
 /// keycapSized(RawStyleOf([style], states), cap)
@@ -2062,11 +2056,8 @@ Widget keycapSized(RawStyleOf style, Widget child) =>
     ? child
     : ConstrainedBox(constraints: keycapConstraints(style), child: child);
 
-/// A part's box as [style] sizes it, as Material's `ButtonStyle` does: its
-/// `fixedSize` in each direction it gives (a side it leaves infinite keeps
-/// the part's), else at least its `minimumSize` (else [minWidth] and
-/// [minHeight], the part's own, which yield to a `maximumSize` under them)
-/// and at most its `maximumSize` (else [maxWidth] and [maxHeight]).
+/// The size limits of a component: those of its [style], or else the given
+/// ones.
 ///
 /// ```dart
 /// ConstrainedBox(constraints: keycapConstraints(RawStyleOf([style], const {}), minHeight: 44), child: row)
@@ -2103,10 +2094,8 @@ BoxConstraints keycapConstraints(
   ).normalize();
 }
 
-/// A drawn surface's size ([own]: a checkbox's key, a switch's slot, a row
-/// key's height) as [style] gives it: its `fixedSize` in each direction it
-/// gives, else [own] grown to its `minimumSize`, at most its
-/// `maximumSize`.
+/// The size of a control that is [own] by default, with the sizes of its
+/// [style].
 ///
 /// ```dart
 /// keycapControlSize(RawStyleOf([style], states), const Size.square(24))
@@ -2127,7 +2116,7 @@ Size keycapControlSize(RawStyleOf style, Size own) {
   );
 }
 
-/// Whether [style] shapes its part: a shape, a radius or corners of its own.
+/// Whether [style] gives a component corners or a shape of its own.
 ///
 /// ```dart
 /// keycapShaped(RawStyleOf([style, theme.cardStyle], const {}))
@@ -2135,10 +2124,8 @@ Size keycapControlSize(RawStyleOf style, Size own) {
 bool keycapShaped(RawStyleOf style) =>
     style.shape != null || style.borderRadius != null || style.corners != null;
 
-/// [border] [by] further in, for a fill nested in it: concentric (each
-/// radius less the inset, never below 0) for a corner border and the
-/// Flutter borders one stands in for, the same shape on the smaller box for
-/// any other.
+/// The outline [border], moved in by [by], for a surface inside it. Its corners
+/// fit those outside.
 ///
 /// ```dart
 /// keycapInset(slot, const EdgeInsets.all(2))
@@ -2167,10 +2154,8 @@ OutlinedBorder keycapInset(OutlinedBorder border, EdgeInsetsGeometry by) =>
       _ => border,
     };
 
-/// The outline [by] round [border], for the slot a key sits in: concentric
-/// (each radius plus [by]) for a corner border and the Flutter borders one
-/// stands in for, so the key inside runs at the slot's radius less the
-/// inset; null for any other shape (the slot keeps its own).
+/// The outline round [border] at the distance [by], with corners that fit; null
+/// for a shape without corner radii.
 ///
 /// ```dart
 /// keycapOutset(key.shape!, 2)
@@ -2195,10 +2180,7 @@ OutlinedBorder? keycapOutset(OutlinedBorder border, double by) {
   };
 }
 
-/// The outline [style] gives a part, or null when it gives none: its
-/// [RawStyle.shape], else its [RawStyle.corners] (steps of [theme]'s scale
-/// over [step]), else its [RawStyle.borderRadius] in the theme's corner
-/// style.
+/// The outline that [style] gives a component; null if it gives none.
 ///
 /// ```dart
 /// keycapStyledOutline(theme, RawStyleOf([style], const {}))
@@ -2218,10 +2200,7 @@ OutlinedBorder? keycapStyledOutline(
           : null);
 }
 
-/// [border]'s corner radii, resolved in [direction]: a corner border's or
-/// a rounded border's own (before any inset it carries, which it keeps
-/// through copyWith), a stadium's as round as a box allows, none for a
-/// shape with no radii to read.
+/// The corner radii of [border] in [direction]; zero for a shape without any.
 ///
 /// ```dart
 /// keycapRadii(outline, Directionality.of(context)).topLeft
@@ -2239,9 +2218,8 @@ BorderRadius keycapRadii(OutlinedBorder border, TextDirection direction) =>
       _ => BorderRadius.zero,
     };
 
-/// A [KeycapWell]'s style from a part's resolved [style]: its
-/// [RawStyle.shape], [RawStyle.borderRadius], [RawStyle.corners] and
-/// [RawStyle.side], for the well the part draws; null when it gives none.
+/// The corners and the outline of [style], as a style for a [KeycapWell]; null
+/// if it sets none.
 ///
 /// ```dart
 /// KeycapWell(style: keycapWellStyle(layered), child: entry)
@@ -2273,22 +2251,20 @@ KeycapStyle? keycapWellStyle(RawStyleOf style) {
   );
 }
 
-/// The outline a well an app shapes gives the parts it holds: a fill nested
-/// in it (a chosen row's background) runs concentric to it, the well's radius
-/// less the fill's inset, never below 0. Only a shape on the nested part's
-/// own style overrides it.
+/// Tells the rows in a recessed surface which outline it has, so that their
+/// corners fit. A row with corners in its own `style` keeps those.
 ///
 /// ```dart
 /// KeycapNest(outline: keycapInset(well, padding), child: rows)
 /// ```
 class KeycapNest extends InheritedWidget {
-  /// [child] held in [outline].
+  /// Says that the surface round [child] has this [outline].
   const KeycapNest({super.key, required this.outline, required super.child});
 
-  /// The well's outline, brought in to its content's edge.
+  /// The outline, moved in to the edge of the content.
   final OutlinedBorder outline;
 
-  /// The outline of the well an app shapes round [context], or null.
+  /// The outline of the surface round [context], or null.
   static OutlinedBorder? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<KeycapNest>()?.outline;
 
@@ -2296,8 +2272,8 @@ class KeycapNest extends InheritedWidget {
   bool updateShouldNotify(KeycapNest oldWidget) => oldWidget.outline != outline;
 }
 
-/// The plastic of a quieter key on [ground]: the ground's own colour, a little
-/// lighter.
+/// The colours of a quieter button on [ground]: a little lighter than what it
+/// is on.
 ///
 /// ```dart
 /// final cap = keycapGroundCap(theme.colors, KeycapGroundScope.of(context));
@@ -2327,10 +2303,8 @@ KeycapCapColors keycapGroundCap(KeycapColors colors, KeycapGround ground) {
         );
 }
 
-/// The walls of a key [height] high in [theme]: the profile's on a full key, a
-/// share of them ([KeycapThemeData.halfDepth]) on a half one, and a sliver all
-/// round with 2 or 3 in front on a low one. The theme's own strength when none
-/// is given.
+/// How much shows of the sides of a button that is [height] high. Without a
+/// [strength], that of the theme counts.
 ///
 /// ```dart
 /// KeycapCap(decoration: face, walls: keycapWalls(theme, 44), child: label)
@@ -2356,8 +2330,7 @@ KeycapWalls keycapWalls(
   };
 }
 
-/// How high a control of [strength] is in [theme]: a full key as high as the
-/// theme's controls, the others 44 at most.
+/// The height of a control with this [strength].
 ///
 /// ```dart
 /// SizedBox(height: keycapHeight(theme, KeycapStrength.low), child: key)
@@ -2367,8 +2340,8 @@ double keycapHeight(KeycapThemeData theme, KeycapStrength strength) =>
     ? theme.controlHeight
     : math.min(theme.controlHeight, 44);
 
-/// The corner of a piece [side] high, smaller than a small key: the theme's
-/// smallest step, and no more than a [share] of its side.
+/// The corner radius of something smaller than a button that is [side] high: at
+/// most [share] of its height.
 ///
 /// ```dart
 /// BorderRadius.circular(keycapSmallCorner(theme, 10))
@@ -2387,8 +2360,8 @@ KeycapLegendPlacement _legendOf(
     ? theme.legend
     : KeycapLegendPlacement.centred;
 
-/// How much of a key a part is: what its style says ([keycapStrength]), else
-/// the theme's ([KeycapThemeData.strength]).
+/// The strength of a component: that of its [style], or else that of the
+/// [theme].
 ///
 /// ```dart
 /// final strength = keycapStrengthOf(theme, RawStyleOf([style, theme.buttonStyle], states));
@@ -2396,8 +2369,8 @@ KeycapLegendPlacement _legendOf(
 KeycapStrength keycapStrengthOf(KeycapThemeData theme, RawStyleOf style) =>
     style.slot(keycapStrength) ?? theme.strength;
 
-/// Where [theme]'s keys print a row of words ([KeycapThemeData.legend]): in
-/// the middle of the top face, or in its corner at the reading start.
+/// Where a button has its label: in the middle or in a corner, as
+/// [KeycapThemeData.legend] says.
 ///
 /// ```dart
 /// Align(alignment: keycapLegendAlignment(theme), child: const Text('Save'))
@@ -2411,8 +2384,7 @@ AlignmentGeometry keycapLegendAlignment(
   KeycapLegendPlacement.bottomStart => AlignmentDirectional.bottomStart,
 };
 
-/// [legend], a row of words, where [theme]'s keys print theirs
-/// ([keycapLegendAlignment]), in a key as high as it would be without it.
+/// [legend] at its place in a button; see [keycapLegendAlignment].
 ///
 /// ```dart
 /// KeycapCap(decoration: face, walls: walls, child: keycapLegendPlaced(theme, const Text('Save')))
@@ -2430,10 +2402,8 @@ Widget keycapLegendPlaced(
         child: legend,
       );
 
-/// The room round a row of words on a key of [theme]: [side] at both ends of
-/// words in the middle. In a corner they are printed as a keyboard's letters
-/// are, close to the reading start and to the top (or the foot), and the rest
-/// of the face stays clear.
+/// The space round the label of a button. [side] is the space at both ends of a
+/// label in the middle.
 ///
 /// ```dart
 /// Padding(padding: keycapLegendPadding(theme, 18), child: const Text('Save'))
@@ -2461,9 +2431,7 @@ EdgeInsetsGeometry keycapLegendPadding(
   };
 }
 
-/// A cap's legend as [style] dresses it: its glyphs in [RawStyle.iconColor]
-/// when given, its [RawStyle.foregroundBuilder] round it and its
-/// [RawStyle.backgroundBuilder] under it, on the cap's top face.
+/// The label of a button, with the icon colour and the builders of its [style].
 ///
 /// ```dart
 /// keycapLegend(context, RawStyleOf([style], states), const Text('Save'))
@@ -2484,9 +2452,8 @@ Widget keycapLegend(BuildContext context, RawStyleOf style, Widget child) {
   return out;
 }
 
-/// An entry's text (a menu entry, a command, a split or swipe action, a
-/// table column): its [widget] (the entry's `labelWidget`) set in [style]
-/// when given, else [label] as a [Text] in it.
+/// The label of an entry, such as in a menu: [widget] if it is given, or else
+/// [label] as a [Text].
 ///
 /// ```dart
 /// keycapEntryLabel(entry.label, entry.labelWidget, style: theme.textTheme.label)

@@ -2,17 +2,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
-/// A small control of a fixed size (a switch, a check) that keeps that size
-/// whatever its parent asks: in a column that stretches its children (a
-/// sheet's, a form's) it stands at its own size at the line's start and
-/// centred across, rather than drawn out to the column's width. Under loose
-/// constraints it is [child] as it is. A press goes straight to [child],
-/// whose touch target may reach past its surface. With [maxWidth] a control
-/// that takes all the width it is given (a wide button) takes at most that,
-/// standing at [along] in what it is given: -1 its start, 0 its middle, 1
-/// its end. Plumbing of the components.
+/// Keeps a small control at its own size, as a switch in a column that
+/// stretches its children: at the start and in the middle of the row.
+///
+/// With [maxWidth] a wide button is at most that wide, at [along] in its space.
+/// For Frosted's own components.
 class FrostedOwnSize extends SingleChildRenderObjectWidget {
-  /// Creates a [FrostedOwnSize].
+  /// Keeps the size of its child.
   const FrostedOwnSize({
     required super.child,
     this.maxWidth = double.infinity,
@@ -20,10 +16,10 @@ class FrostedOwnSize extends SingleChildRenderObjectWidget {
     super.key,
   });
 
-  /// The widest [child] is laid out.
+  /// The greatest width.
   final double maxWidth;
 
-  /// Where [child] stands across what it is given, from -1 (its start) to 1.
+  /// Where it is in its space: -1 is the start, 0 the middle and 1 the end.
   final double along;
 
   @override

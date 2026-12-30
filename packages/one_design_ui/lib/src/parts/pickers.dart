@@ -48,8 +48,7 @@ class _Faded extends StatelessWidget {
   );
 }
 
-/// A number set by drawing a ruler under a line, for a value that is felt more
-/// than typed: a weight, a height.
+/// A ruler that is dragged to choose a number, such as a weight or a height.
 ///
 /// ```dart
 /// OneRulerPicker(
@@ -64,7 +63,7 @@ class _Faded extends StatelessWidget {
 ///
 /// {@category Inputs}
 class OneRulerPicker extends StatelessWidget {
-  /// A ruler from [min] to [max] with [value] under the line.
+  /// A ruler from [min] to [max] with [value] in the middle.
   const OneRulerPicker({
     super.key,
     required this.value,
@@ -82,35 +81,35 @@ class OneRulerPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number under the line.
+  /// The number.
   final double value;
 
-  /// Called with each number the line passes; null turns it off.
+  /// Called with the new number while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest number.
   final double min;
 
-  /// The greatest number.
+  /// The highest number.
   final double max;
 
-  /// The number from one mark to the next.
+  /// The distance between two marks.
   final double step;
 
-  /// Every how many marks one is long and has its number.
+  /// After how many marks there is a long one with its number.
   final int majorEvery;
 
-  /// The words of a number, such as "62.5 kg".
+  /// Writes a number, such as "62.5 kg".
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -119,8 +118,8 @@ class OneRulerPicker extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [OneThemeData.pickerStyle]: the feel, the face, the
-  /// figures and the corner.
+  /// Its style, over [OneThemeData.pickerStyle]: the mark
+  /// ([RawStyle.iconColor]), the background, the numbers and the corners.
   final OneStyle? style;
 
   @override
@@ -260,7 +259,7 @@ class OneRulerPicker extends StatelessWidget {
   }
 }
 
-/// A number set by turning a ring round it.
+/// A dial that is turned to choose a number.
 ///
 /// ```dart
 /// OneDialPicker(
@@ -276,7 +275,7 @@ class OneRulerPicker extends StatelessWidget {
 ///
 /// {@category Inputs}
 class OneDialPicker extends StatelessWidget {
-  /// A knob from [min] to [max] turned to [value].
+  /// A dial from [min] to [max], turned to [value].
   const OneDialPicker({
     super.key,
     required this.value,
@@ -295,38 +294,38 @@ class OneDialPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number it is turned to.
+  /// The number.
   final double value;
 
-  /// Called with each number it is turned to; null turns it off.
+  /// Called with the new number while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest number.
   final double min;
 
-  /// The greatest number.
+  /// The highest number.
   final double max;
 
-  /// The number from one stop to the next.
+  /// The distance between two values.
   final double step;
 
-  /// How many numbers stand round it; a dial under 150 across has none.
+  /// How many numbers are around it. A dial smaller than 150 has none.
   final int tickCount;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// The words of a number, such as "21.5°".
+  /// Writes a number, such as "21.5°".
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -335,8 +334,8 @@ class OneDialPicker extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [OneThemeData.pickerStyle]: the feel, the knob and the
-  /// figures.
+  /// Its style, over [OneThemeData.pickerStyle]: the knob
+  /// ([RawStyle.iconColor]), the background and the numbers.
   final OneStyle? style;
 
   @override
@@ -559,12 +558,13 @@ class _DialPainter extends CustomPainter {
       old.value != value;
 }
 
-/// One wheel of an [OneWheelPicker]: how many rows it has and their words.
+/// A wheel of a [OneWheelPicker]: how many rows it has and the text of each.
 ///
 /// {@category Inputs}
 typedef OneWheelColumn = RawPickerColumn;
 
-/// Wheels to turn to a choice, side by side: hours and minutes, a height.
+/// Wheels beside each other that are turned to choose a value, such as hours
+/// and minutes.
 ///
 /// ```dart
 /// OneWheelPicker(
@@ -580,7 +580,7 @@ typedef OneWheelColumn = RawPickerColumn;
 ///
 /// {@category Inputs}
 class OneWheelPicker extends StatelessWidget {
-  /// [columns] turned to [selection].
+  /// The wheels [columns], turned to [selection].
   const OneWheelPicker({
     super.key,
     required this.columns,
@@ -597,29 +597,30 @@ class OneWheelPicker extends StatelessWidget {
   /// The wheels.
   final List<OneWheelColumn> columns;
 
-  /// The row each wheel is turned to.
+  /// The number of the chosen row of each wheel.
   final List<int> selection;
 
-  /// Called with the rows as a wheel comes to rest; null turns them off.
+  /// Called with the chosen rows when a wheel stops; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many rows a wheel shows.
+  /// How many rows of a wheel are visible.
   final int visibleItemCount;
 
-  /// Whether the figures are as large as an alarm's, on a page of their own.
+  /// Whether the numbers are as large as those of an alarm clock, for a page of
+  /// their own.
   final bool isLarge;
 
-  /// What stands between two wheels, such as ":" between hours and minutes,
-  /// for the place after each wheel but the last; null for nothing.
+  /// What is between two wheels, such as ":" between hours and minutes, for
+  /// each column but the last; null for nothing.
   final String? Function(int column)? separator;
 
-  /// Whether the first wheel takes the focus when it opens.
+  /// Whether the first wheel takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [OneThemeData.pickerStyle]: the feel and the words.
+  /// Its style, over [OneThemeData.pickerStyle]: the text.
   final OneStyle? style;
 
   @override

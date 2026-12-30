@@ -18,19 +18,19 @@ A date picker takes one day, chosen from a calendar or typed.
 - `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
 - `DateTime? firstDate`: Earliest available date.
 - `DateTime? lastDate`: Latest available date.
-- `bool Function(DateTime)? selectableDayPredicate`: Refuses days beyond the bounds (a closed weekday, a booked night).
-- `int? firstYear`: The calendar's first year; 1900 when null.
-- `int? lastYear`: The calendar's last year; 2100 when null.
-- `DateTime? initialMonth`: The month shown first; `selected`'s (or `currentDate`'s) when null.
-- `ExpressiveDatePickerMode initialMode = ExpressiveDatePickerMode.picker`: The mode shown first.
-- `ValueChanged<ExpressiveDatePickerMode>? onModeChanged`: Called when the user switches modes.
-- `Widget? title`: The header's title; "Select date" ("Enter date" typing) when null.
-- `Widget? headline`: The header's headline; the selected date (or "Selected date") when null.
-- `bool showHeader = true`: Whether the header (title, headline, toggle, divider) shows.
-- `bool showModeToggle = true`: Whether the header's mode toggle shows.
-- `DateTime? currentDate`: The day marked as today; null takes the device's date.
-- `int? firstDayOfWeek`: The weekday the calendar's weeks start on (`DateTime.monday` … `DateTime.sunday`); the locale's (`ExpressiveLocalizations.firstDayOfWeek`) when null.
-- `String? errorText`: What is wrong, under the picker in the error colour, as an `ExpressiveFormField` writes it, and said with the picker as its hint.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; when null, every day can.
+- `int? firstYear`: The first year; 1900 when null.
+- `int? lastYear`: The last year; 2100 when null.
+- `DateTime? initialMonth`: The month shown first; when null, the one of `selected`, or else of today.
+- `ExpressiveDatePickerMode initialMode = ExpressiveDatePickerMode.picker`: Whether it starts with the calendar or with the field.
+- `ValueChanged<ExpressiveDatePickerMode>? onModeChanged`: Called when the user changes between the calendar and the field.
+- `Widget? title`: The title; "Select date" when null.
+- `Widget? headline`: The text above the calendar; the chosen date when null.
+- `bool showHeader = true`: Whether the title and the chosen date are shown.
+- `bool showModeToggle = true`: Whether there is a button to type the date.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `int? firstDayOfWeek`: The first day of the week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `String? errorText`: The error text under it.
 
 ## Its pieces
 

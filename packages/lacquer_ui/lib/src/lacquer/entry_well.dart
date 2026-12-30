@@ -16,10 +16,9 @@ import 'plate.dart';
 import 'theme.dart';
 import 'spring_value.dart';
 
-/// The editable text of an entry, with its hint, named to a screen reader
-/// by [semanticLabel].
+/// The text input of Art Deco's fields.
 class LacquerEntryText extends StatelessWidget {
-  /// The text [controller] holds, in [style].
+  /// An input with [controller] and [focusNode].
   const LacquerEntryText({
     super.key,
     required this.controller,
@@ -54,70 +53,73 @@ class LacquerEntryText extends StatelessWidget {
   /// The focus node.
   final FocusNode focusNode;
 
-  /// How the text prints.
+  /// The text style.
   final TextStyle style;
 
-  /// The least height of the text's box.
+  /// The least height of the input.
   final double minHeight;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Shown while it is empty, any widget, in place of [hintText].
+  /// A widget to show while it is empty, in place of [hintText].
   final Widget? hint;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether a list it opens shows; null when it opens none.
+  /// Whether its list of options is open; null for a field without one.
   final bool? expanded;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be read and copied but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// Whether its text is hidden.
+  /// Whether the text is hidden, as for a password.
   final bool obscureText;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard it asks for.
+  /// The on-screen keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The button for done on an on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalises.
+  /// Which letters the on-screen keyboard makes capitals.
   final TextCapitalization textCapitalization;
 
-  /// What autofill may put in it.
+  /// What autofill can put in.
   final Iterable<String>? autofillHints;
 
-  /// What its input passes through.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called as its text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called on the keyboard's action key.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when editing ends.
+  /// Called when the user presses Enter, or the button for done on an on-screen
+  /// keyboard. The field then keeps the focus.
   final VoidCallback? onEditingComplete;
 
-  /// Its most lines; null grows without end.
+  /// The most lines before it scrolls; null has no limit.
   final int? maxLines;
 
-  /// Its fewest lines.
+  /// The least number of lines it is high.
   final int? minLines;
 
-  /// How the text could go on, whole, from its first letter; null: none.
+  /// How the text could go on: the whole text, with what is typed at its
+  /// beginning. Null shows nothing.
   final String? suggestion;
 
-  /// How its text aligns.
+  /// How the text is aligned.
   final TextAlign textAlign;
 
   @override
@@ -187,11 +189,9 @@ class LacquerEntryText extends StatelessWidget {
   }
 }
 
-/// The sunk well of an entry, round its text and its [leading] and
-/// [trailing] parts: it lights under a hover and lays the brass band of
-/// focus while [focusNode] has it.
+/// A field with [leading], the text and [trailing].
 class LacquerEntryWell extends StatefulWidget {
-  /// A well for the text [controller] holds.
+  /// A field for the text of [controller].
   const LacquerEntryWell({
     super.key,
     required this.controller,
@@ -229,85 +229,82 @@ class LacquerEntryWell extends StatefulWidget {
   /// The focus node.
   final FocusNode focusNode;
 
-  /// Overrides, over [themeStyle]: `fill` the well, `side` its border, its `shape`
-  /// (as given), else `borderRadius`, else `corners` its outline, `minimumSize`
-  /// its least height, `foreground` the text entered and `textStyle` over
-  /// their typeface.
-  ///
-  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
-  /// or `maximumSize` its size.
+  /// Its style, over [themeStyle].
   final LacquerStyle? style;
 
-  /// The theme's style under [style]; null: the text field's.
+  /// The style from the theme; that of text fields when null.
   final LacquerStyle? themeStyle;
 
-  /// Whether what it holds is wrong: the seal stands at its end.
+  /// Whether its value is wrong; it then has a red mark at its end.
   final bool error;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Shown while it is empty, any widget, in place of [hintText].
+  /// A widget to show while it is empty, in place of [hintText].
   final Widget? hint;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether a list it opens shows; null when it opens none.
+  /// Whether its list of options is open; null for a field without one.
   final bool? expanded;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be read and copied but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// Whether its text is hidden.
+  /// Whether the text is hidden, as for a password.
   final bool obscureText;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard it asks for.
+  /// The on-screen keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The button for done on an on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalises.
+  /// Which letters the on-screen keyboard makes capitals.
   final TextCapitalization textCapitalization;
 
-  /// What autofill may put in it.
+  /// What autofill can put in.
   final Iterable<String>? autofillHints;
 
-  /// What its input passes through.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called as its text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called on the keyboard's action key.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when editing ends.
+  /// Called when the user presses Enter, or the button for done on an on-screen
+  /// keyboard. The field then keeps the focus.
   final VoidCallback? onEditingComplete;
 
-  /// Its most lines; null grows without end.
+  /// The most lines before it scrolls; null has no limit.
   final int? maxLines;
 
-  /// Its fewest lines.
+  /// The least number of lines it is high.
   final int? minLines;
 
-  /// How the text could go on, whole, from its first letter; null: none.
+  /// How the text could go on: the whole text, with what is typed at its
+  /// beginning. Null shows nothing.
   final String? suggestion;
 
-  /// A glyph at its start.
+  /// Something at the start, such as an icon.
   final Widget? leading;
 
-  /// A glyph or a button at its end.
+  /// Something at the end, such as an icon or a button.
   final Widget? trailing;
 
-  /// How its text aligns.
+  /// How the text is aligned.
   final TextAlign textAlign;
 
   @override

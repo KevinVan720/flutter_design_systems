@@ -645,8 +645,9 @@ Future<T?> showStreamlineBottomSheet<T>({
   final dressed = streamlineRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
@@ -1011,8 +1012,9 @@ Future<void> showStreamlineActionSheet({
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<StreamlineSheetAction>(
         RawBottomSheetRoute<StreamlineSheetAction>(
-          // Clear of a phone's status bar.
+          // Clear of a phone's status bar, and over its navigation bar.
           useSafeArea: true,
+          coversNavigationBar: true,
           dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,

@@ -15,7 +15,7 @@ An empty state says what belongs in a place that has nothing in it yet.
 - `required Widget title`: What happened, in a few words.
 - `Widget? message`: What to do next.
 - `Widget? icon`: The icon above the title. By default it follows the tone.
-- `HyperTone tone = HyperTone.neutral`: What it says has happened.
+- `HyperTone tone = HyperTone.neutral`: What kind of message it is.
 - `List<Widget> actions = const []`: Buttons under the message.
 - `bool compact = false`: Whether to use a smaller icon and title, for a small panel.
 
@@ -24,11 +24,11 @@ An empty state says what belongs in a place that has nothing in it yet.
 `HyperIcon(icon, …)`
 
 - `HyperIconData icon`: The icon.
-- `double? size`: Its size; the `IconTheme`'s when null.
-- `Color? color`: Its colour; the `IconTheme`'s when null.
-- `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
+- `double? size`: Its size; null takes that of the `IconTheme`.
+- `Color? color`: Its colour; null takes that of the `IconTheme`.
+- `double? weight`: The width of its lines, in the units of its box; null takes 1.75, or less where a component shows it large.
 - `String? semanticLabel`: The name for a screen reader.
-- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
+- `bool? applyTextScaling`: Whether it grows with the text size; null takes the setting of the `IconTheme`, which is yes in HyperOS.
 
 `HyperTone`: `neutral`, `accent`, `success`, `warning`, `danger`
 

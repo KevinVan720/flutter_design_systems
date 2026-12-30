@@ -10,15 +10,9 @@ import 'face/glow.dart';
 import 'theme/motion.dart';
 import 'theme/theme.dart';
 
-/// A page of a [OneApp]: it comes in from the end of the line over the one
-/// before it, which moves a little aside and gets darker.
-///
-/// A finger that pulls from an edge of the screen makes the page smaller and
-/// takes it back, and so does Android's own back gesture. On an iPhone the page
-/// goes with the finger, from the edge it came in at.
-///
-/// [OnePageRoute.fade] is for a page that belongs to the one under it, as a
-/// search does to the list it looks through.
+/// A page of a [OneApp]. A swipe from the edge of the screen and Android's back
+/// gesture close it. Use [OnePageRoute.fade] for a page that belongs to the one
+/// before, such as a search in its list.
 ///
 /// ```dart
 /// Navigator.push(
@@ -39,8 +33,7 @@ class OnePageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
     this.maintainState = true,
   }) : fades = false;
 
-  /// A page that comes in where it stands, through the one before it, which
-  /// doesn't move.
+  /// A page that fades in above the one before, which doesn't move.
   OnePageRoute.fade({
     required this.builder,
     super.settings,
@@ -52,7 +45,7 @@ class OnePageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// Builds the page.
   final WidgetBuilder builder;
 
-  /// Whether it comes in where it stands, and not from the side.
+  /// Whether it fades in and doesn't move in from the side.
   final bool fades;
 
   @override
@@ -119,7 +112,7 @@ class OnePageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   }
 }
 
-/// How far a finger has a page: from 0 to 1, and from which side.
+/// How far a finger has moved a page, from 0 to 1, and from which side.
 class _Peel {
   const _Peel(this.far, this.side);
 
@@ -129,8 +122,8 @@ class _Peel {
   final double side;
 }
 
-/// A page of a [OneApp] in a router's list of pages, which comes and goes as a
-/// [OnePageRoute] does.
+/// A page for a [Navigator] with a list of pages, or for a router. It opens and
+/// closes as a [OnePageRoute] does.
 ///
 /// ```dart
 /// Navigator(
@@ -158,7 +151,7 @@ class OnePage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// What it shows.
+  /// The content.
   final Widget child;
 
   /// As [ModalRoute.maintainState].

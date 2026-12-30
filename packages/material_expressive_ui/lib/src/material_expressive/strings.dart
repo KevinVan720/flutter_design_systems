@@ -1,21 +1,7 @@
-/// The strings Expressive's components say on their own: semantics labels,
-/// custom accessibility actions, default placeholders and the pickers'
-/// chrome. Compose keeps these in `Strings` (material3 `internal/Strings.kt`,
-/// resolved per locale); here they are [ExpressiveLocalizations].
+/// The texts that the components have by themselves, and their translations.
 ///
-/// The strings every look shares (Back, Close, Cancel, OK, Today, Next month,
-/// "Slide 2 of 5", ...) come from ui_core's [RawWidgetsLocalizations], under
-/// `MaterialLocalizations`' names, so an app translates them once for every
-/// look by extending [DefaultRawWidgetsLocalizations]. The look's own strings (the
-/// pickers' titles and modes, a chat bubble's status, ...) are
-/// [ExpressiveLocalizations]' parameters: English defaults, loaded through
-/// [ExpressiveLocalizations.delegate] or a delegate of the app's own, and
-/// replaced for a subtree with [ExpressiveLocalizationsScope].
-///
-/// A component reads them at build with [ExpressiveLocalizations.of], which
-/// falls back to English with nothing registered, so an app that registers
-/// nothing still reads; a caller that passes its own label (every component
-/// that takes one) still wins.
+/// The texts that all design systems share are in ui_core's
+/// [RawWidgetsLocalizations].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -25,12 +11,11 @@ import 'package:ui_core/ui_core.dart';
 export 'package:ui_core/ui_core.dart'
     show DefaultRawWidgetsLocalizations, RawWidgetsLocalizations;
 
-/// Every word a component says without being told.
+/// The texts of the components that ui_core's [RawWidgetsLocalizations] doesn't
+/// have, in English.
 ///
-/// Another language gives both kinds of strings: the shared ones in a
-/// [DefaultRawWidgetsLocalizations] of its own, the look's in an
-/// [ExpressiveLocalizations] with its strings given, each loaded by a
-/// delegate:
+/// For another language, give the texts to the constructor, and load them with
+/// a `LocalizationsDelegate<ExpressiveLocalizations>` of your own.
 ///
 /// ```dart
 /// import 'package:flutter/foundation.dart';
@@ -68,8 +53,7 @@ export 'package:ui_core/ui_core.dart'
 /// ```
 @immutable
 class ExpressiveLocalizations {
-  /// The look's own strings in English, unless given; the shared ones
-  /// English until [of] reads them in context.
+  /// The texts in English, with those you give in their place.
   const ExpressiveLocalizations({
     this.cancelSearch = 'Cancel search',
     this.showSuggestions = 'Show suggestions',
@@ -151,10 +135,8 @@ class ExpressiveLocalizations {
        _time = null,
        _material = null;
 
-  /// [own]'s strings, with [_shared] for the strings every look shares and,
-  /// where [time] is given, its time picker strings over [own]'s English ones;
-  /// where [material] is given, the pickers' strings Material says too in its
-  /// language over [own]'s English ones.
+  /// The texts of [own], with those of the app's language where [own] is in
+  /// English.
   ExpressiveLocalizations._bound(
     ExpressiveLocalizations own,
     this._shared, [
@@ -428,37 +410,18 @@ class ExpressiveLocalizations {
        chartSeriesEmpty = own.chartSeriesEmpty,
        amountWas = own.amountWas;
 
-  /// The defaults.
+  /// The texts in English.
   static const ExpressiveLocalizations english = ExpressiveLocalizations();
 
-  /// Loads [english] for every locale: add it to an app's
-  /// `localizationsDelegates`. A language with strings of the app's own comes
-  /// from a delegate of its own (see the class's example); with neither,
-  /// [of] reads English. Where the strings are [english] in another language,
-  /// a time picker's ([hour], [minute], [period], [am], [pm]) are the app's
-  /// `RawWidgetsLocalizations`' (ui_core's in the app's language with this
-  /// delegate and none of those installed), and the pickers' strings that
-  /// Material's pickers say too are the app's `RawWidgetsLocalizations`'
-  /// (Material's words, under Material's names), as Material's are: their titles ([selectDate], [selectDates],
-  /// [enterDates], [selectTime], [enterTime]), their modes ([toDateInput],
-  /// [toCalendar], [toYears], [toKeyboard], [toDial], [selectHour],
-  /// [selectMinute]), their fields ([date], [startDate], [endDate]) and two
-  /// of their errors ([dateNotAllowed], [endBeforeStart]). An app that lists
-  /// ui_core's `RawWidgetsLocalizations.delegate` (ExpressiveApp's) has them in
-  /// each of its languages.
+  /// Loads the texts for the app's language. An `ExpressiveApp` has it already.
+  ///
+  /// Most texts of the date and time pickers come from
+  /// [RawWidgetsLocalizations], in its languages. The others are in English,
+  /// unless you give them in a delegate of your own.
   static const LocalizationsDelegate<ExpressiveLocalizations> delegate =
       _ExpressiveLocalizationsDelegate();
 
-  /// The strings in force at [context]: the look's own from the nearest
-  /// [ExpressiveLocalizationsScope], else the app's localizations for its
-  /// locale (a delegate's), else [english]; the shared ones from
-  /// [RawWidgetsLocalizations.of] (English with none registered). Over
-  /// [english], a time picker's strings are the shared ones in the app's
-  /// language, and the pickers' strings Material says too are the app's
-  /// `RawWidgetsLocalizations`' (see [delegate]); so, in a language other than
-  /// English, are the look's strings ui_core has too (a drag handle, Dismiss,
-  /// Try again, a chat bubble's status, Remove, a step's and a page's place,
-  /// a select-all box, a weekday's name, a chart's range).
+  /// The texts for [context], in English when there is no delegate.
   static ExpressiveLocalizations of(BuildContext context) {
     final installed = Localizations.of<RawWidgetsLocalizations>(
       context,
@@ -509,7 +472,7 @@ class ExpressiveLocalizations {
     );
   }
 
-  /// ui_core's strings for [locale], one object a locale.
+  /// The shared texts for a [locale].
   static RawWidgetsLocalizations _inLanguage(Locale locale) =>
       _languages.putIfAbsent(
         locale.toLanguageTag(),
@@ -519,7 +482,7 @@ class ExpressiveLocalizations {
   static final Map<String, RawWidgetsLocalizations> _languages =
       <String, RawWidgetsLocalizations>{};
 
-  /// [words]' [word] where it says other than ui_core's English, else [own].
+  /// The shared text in the app's language, or [own] when that is English.
   static String _timeWord(
     RawWidgetsLocalizations? words,
     String Function(RawWidgetsLocalizations words) word,
@@ -530,388 +493,347 @@ class ExpressiveLocalizations {
     return said == word(const DefaultRawWidgetsLocalizations()) ? own : said;
   }
 
-  /// Each set of the look's own strings, bound to the shared strings last read
-  /// with it, so a build reads one object.
+  /// Keeps the texts that were made for a language.
   static final Expando<ExpressiveLocalizations> _bindings =
       Expando<ExpressiveLocalizations>('ExpressiveLocalizations');
 
-  /// The strings every look shares: ui_core's.
+  /// The texts that all design systems share.
   final RawWidgetsLocalizations _shared;
 
-  /// The strings a time picker says over [english]'s, where they are another
-  /// language's.
+  /// The texts of the time picker in the app's language.
   final RawWidgetsLocalizations? _time;
 
-  /// The app's words for what Material's pickers say, which the pickers say
-  /// over [english]'s where they are another language's.
+  /// The texts of the pickers in the app's language.
   final _MaterialWords? _material;
 
   // Chrome.
 
-  /// The back button ([RawWidgetsLocalizations.backButtonTooltip]).
+  /// The back button.
   String get back => _shared.backButtonTooltip;
 
-  /// The close button ([RawWidgetsLocalizations.closeButtonLabel]).
+  /// The button that closes something.
   String get close => _shared.closeButtonLabel;
 
-  /// An overflow menu or a split button's menu half
-  /// ([RawWidgetsLocalizations.splitButtonMenuLabel]).
+  /// The button that opens a menu with more actions.
   String get moreOptions => _shared.splitButtonMenuLabel;
 
-  /// A search bar's placeholder and its field's label
-  /// ([RawWidgetsLocalizations.searchFieldLabel]).
+  /// The hint of a search field.
   String get search => _shared.searchFieldLabel;
 
-  /// The expanded search view's leading back button.
+  /// The back button of the search page.
   final String cancelSearch;
 
-  /// The expanded search view's clear button
-  /// ([RawWidgetsLocalizations.clearButtonTooltip]).
+  /// The button that clears a search field.
   String get clearSearch => _shared.clearButtonTooltip;
 
-  /// A password field's reveal toggle, while hidden
-  /// ([RawWidgetsLocalizations.showPasswordLabel]).
+  /// The button that shows the password.
   String get showPassword => _shared.showPasswordLabel;
 
-  /// A password field's reveal toggle, while shown
-  /// ([RawWidgetsLocalizations.hidePasswordLabel]).
+  /// The button that hides the password.
   String get hidePassword => _shared.hidePasswordLabel;
 
-  /// A combobox's menu toggle: its one name, open or closed (its expanded
-  /// state says which).
+  /// The button that opens the list of a combobox.
   final String showSuggestions;
 
-  /// A sheet's drag handle (Compose `Strings.BottomSheetDragHandleDescription`).
+  /// The handle of a bottom sheet.
   final String sheetDragHandle;
 
-  /// A sheet's dismiss action (Compose `Strings.BottomSheetDismissDescription`)
-  /// ([RawWidgetsLocalizations.modalBarrierDismissLabel]).
+  /// The action that closes a bottom sheet.
   String get sheetDismiss => _shared.modalBarrierDismissLabel;
 
-  /// A sheet's expand action (Compose `Strings.BottomSheetExpandDescription`)
-  /// ([RawWidgetsLocalizations.collapsedIconTapHint]).
+  /// The action that opens a bottom sheet fully.
   String get sheetExpand => _shared.collapsedIconTapHint;
 
-  /// A sheet's collapse action (Compose
-  /// `Strings.BottomSheetPartialExpandDescription`)
-  /// ([RawWidgetsLocalizations.expandedIconTapHint]).
+  /// The action that makes a bottom sheet half open.
   String get sheetCollapse => _shared.expandedIconTapHint;
 
-  /// A floating toolbar's expand action.
+  /// The action that opens a floating toolbar.
   final String toolbarExpand;
 
-  /// A floating toolbar's collapse action.
+  /// The action that closes a floating toolbar.
   final String toolbarCollapse;
 
-  /// A FAB menu's list.
+  /// The menu of a floating action button.
   final String fabMenu;
 
-  /// A snackbar's close button (Compose `Strings.SnackbarDismiss`).
+  /// The button that closes a snack bar.
   final String toastDismiss;
 
   // Feedback and content.
 
-  /// Pull-to-refresh while it refreshes
-  /// ([RawWidgetsLocalizations.refreshingMessage]).
+  /// Read while a page is refreshed.
   String get refreshing => _shared.refreshingMessage;
 
-  /// The loading screen state's message
-  /// ([RawWidgetsLocalizations.loadingLabel]).
+  /// Something that is loading.
   String get loading => _shared.loadingLabel;
 
-  /// The error screen state's retry action.
+  /// The button that tries again after an error.
   final String tryAgain;
 
-  /// A reorderable row's handle.
+  /// "Reorder", for the handle of a list row.
   final String reorder;
 
-  /// A swipe-to-dismiss row's action
-  /// ([RawWidgetsLocalizations.deleteButtonTooltip]).
+  /// The action that deletes a swiped row.
   String get delete => _shared.deleteButtonTooltip;
 
-  /// A range slider's start thumb
-  /// ([RawWidgetsLocalizations.rangeSliderStartLabel]).
+  /// The lower handle of a range slider.
   String get rangeStart => _shared.rangeSliderStartLabel;
 
-  /// A range slider's end thumb
-  /// ([RawWidgetsLocalizations.rangeSliderEndLabel]).
+  /// The higher handle of a range slider.
   String get rangeEnd => _shared.rangeSliderEndLabel;
 
-  /// A quantity stepper's value.
+  /// The name of a number field.
   final String quantity;
 
-  /// A chat message still sending.
+  /// A message that is being sent.
   final String messageSending;
 
-  /// A chat message sent.
+  /// A message that was sent.
   final String messageSent;
 
-  /// A chat message read.
+  /// A message that was read.
   final String messageRead;
 
-  /// A chat message that failed.
+  /// A message that could not be sent.
   final String messageFailed;
 
-  /// Who sent an outgoing chat message.
+  /// The user, as the one who sent a message.
   final String messageFromYou;
 
-  /// An input chip's remove button, for the chip's `label`.
+  /// The button that removes the chip with this label.
   final String Function(String label) removeChip;
 
-  /// A read-only rating: `value` (already formatted) of [max].
+  /// A rating that is only shown: its value, and the number of stars.
   final String Function(String value, int max) rated;
 
-  /// A rating's star `index` of [max].
+  /// A star to press: its number, and the number of stars.
   final String Function(int index, int max) rate;
 
-  /// A carousel's page indicator: page [page] (1-based) of [count]
-  /// ([RawWidgetsLocalizations.carouselSlideLabel]).
+  /// The place of a [page] of a carousel, counted from 1, and the [count] of
+  /// pages.
   String carouselPage(int page, int count) =>
       _shared.carouselSlideLabel(page - 1, count);
 
-  /// A code input of `length` characters. Given the count, so a language
-  /// picks its plural form (English: 1 character, 2 characters).
+  /// The name of a field for a code with this length.
   final String Function(int length) codeInput;
 
-  /// A quantity stepper's minus button, for what it counts (`label`).
+  /// The button of a number field for less, with the name of the field.
   final String Function(String label) decrease;
 
-  /// A quantity stepper's plus button, for what it counts (`label`).
+  /// The button of a number field for more, with the name of the field.
   final String Function(String label) increase;
 
-  /// A step indicator on step `step` (1-based) of [count].
+  /// The current step, counted from 1, and the number of steps.
   final String Function(int step, int count) stepOf;
 
-  /// A step indicator past its last of [count] steps. Given the count, so a
-  /// language picks its plural form.
+  /// Read when all steps are done, with their number.
   final String Function(int count) allStepsDone;
 
   // Date pickers.
 
-  /// A date picker's title.
+  /// "Choose a date", for the date picker.
   final String selectDate;
 
-  /// A date range picker's title.
+  /// "Choose dates", for the date range picker.
   final String selectDates;
 
-  /// A date range picker's title while typing.
+  /// The title of the date range picker while the user types.
   final String enterDates;
 
-  /// The headline's label for a picked date.
+  /// The label of the chosen date.
   final String selectedDate;
 
-  /// The headline's label for a typed date.
+  /// The label of the typed date.
   final String enteredDate;
 
-  /// A range's start.
+  /// The first day of a range.
   final String startDate;
 
-  /// A range's end.
+  /// The last day of a range.
   final String endDate;
 
-  /// The day a week starts on in this locale ([DateTime.monday] …
-  /// [DateTime.sunday]; English: Sunday), which the date pickers and the
-  /// calendar show first unless given their own `firstDayOfWeek`
-  /// ([RawWidgetsLocalizations.firstDayOfWeek]).
+  /// The first day of the week, [DateTime.monday] to [DateTime.sunday], for a
+  /// calendar that sets none.
   int get firstDayOfWeek => _shared.firstDayOfWeek;
 
-  /// A date field's label.
+  /// The label of a date field.
   final String date;
 
-  /// A date field's placeholder.
+  /// The hint of a date field.
   final String datePattern;
 
-  /// Today's cell
-  /// ([RawWidgetsLocalizations.currentDateLabel]).
+  /// The day of today in a calendar.
   String get today => _shared.currentDateLabel;
 
-  /// A cell inside a picked range.
+  /// A day in the chosen range.
   final String inRange;
 
-  /// The mode toggle to typing.
+  /// The button that changes from the calendar to typing.
   final String toDateInput;
 
-  /// The mode toggle to the calendar.
+  /// The button that changes from typing to the calendar.
   final String toCalendar;
 
-  /// The year menu, closed.
+  /// The button that shows the years.
   final String toYears;
 
-  /// The year menu, open.
+  /// The button that shows the days again.
   final String toDays;
 
-  /// The previous-month button
-  /// ([RawWidgetsLocalizations.previousMonthTooltip]).
+  /// The button for the previous month.
   String get previousMonth => _shared.previousMonthTooltip;
 
-  /// The next-month button
-  /// ([RawWidgetsLocalizations.nextMonthTooltip]).
+  /// The button for the next month.
   String get nextMonth => _shared.nextMonthTooltip;
 
-  /// A typed date that does not parse.
+  /// The error for a text that isn't a date.
   final String badDatePattern;
 
-  /// A typed date the picker does not allow.
+  /// The error for a date that can't be chosen.
   final String dateNotAllowed;
 
-  /// A typed range that ends before it starts.
+  /// The error for a range that ends before it starts.
   final String endBeforeStart;
 
-  /// A typed date outside `first`–`last`.
+  /// The error for a date outside of these years.
   final String Function(int first, int last) outOfYears;
 
-  /// A year in the year grid.
+  /// The button for this year.
   final String Function(int year) goToYear;
 
-  /// A picker dialog's dismiss button
-  /// ([RawWidgetsLocalizations.cancelButtonLabel]).
+  /// The button that cancels a picker.
   String get cancel => _shared.cancelButtonLabel;
 
-  /// A picker dialog's confirm button
-  /// ([RawWidgetsLocalizations.okButtonLabel]).
+  /// The button that confirms a picker.
   String get ok => _shared.okButtonLabel;
 
   // Time pickers.
 
-  /// A time picker's title.
+  /// "Choose a time", for the time picker.
   final String selectTime;
 
-  /// A time picker's title while typing.
+  /// The title of the time picker while the user types.
   final String enterTime;
 
-  /// The morning period.
+  /// "AM", for a time before noon.
   final String am;
 
-  /// The afternoon period.
+  /// "PM", for a time after noon.
   final String pm;
 
-  /// The period selector.
+  /// The choice between AM and PM.
   final String period;
 
-  /// The hour field.
+  /// The hours of a time picker.
   final String hour;
 
-  /// The minute field.
+  /// The minutes of a time picker.
   final String minute;
 
-  /// The hour dial or wheel.
+  /// The dial or the wheel for the hours.
   final String selectHour;
 
-  /// The minute dial or wheel.
+  /// The dial or the wheel for the minutes.
   final String selectMinute;
 
-  /// The mode toggle to typing.
+  /// The button that changes to typing.
   final String toKeyboard;
 
-  /// The mode toggle to the dial.
+  /// The button that changes to the dial.
   final String toDial;
 
-  /// The mode toggle to the wheels.
+  /// The button that changes to the wheels.
   final String toScroll;
 
-  /// A typed hour out of range.
+  /// The error for a number that isn't an hour.
   final String badHour;
 
-  /// A typed minute out of range.
+  /// The error for a number that isn't a minute.
   final String badMinute;
 
-  /// A 24-hour dial number. Given the count, so a language picks its
-  /// plural form (English: 1 hour, 2 hours; Arabic has six).
+  /// A number on the dial for 24 hours.
   final String Function(int hours) hours;
 
-  /// A 12-hour dial number.
+  /// A number on the dial for 12 hours.
   final String Function(int hour) oClock;
 
-  /// A minute dial number. Given the count, so a language picks its plural
-  /// form (English: 1 minute, 2 minutes).
+  /// A number on the dial for the minutes.
   final String Function(int minutes) minutes;
 
   // Wayfinding.
 
-  /// What a screen reader calls a breadcrumb trail.
+  /// The name of a breadcrumb.
   final String breadcrumbs;
 
-  /// A breadcrumb trail's button for the steps it folds.
+  /// The button of a breadcrumb that shows the steps left out.
   final String moreBreadcrumbs;
 
-  /// What a screen reader calls a pagination control.
+  /// The name of a pagination.
   final String pagination;
 
-  /// Pagination's previous-page button
-  /// ([RawWidgetsLocalizations.previousPageTooltip]).
+  /// The button for the previous page.
   String get previousPage => _shared.previousPageTooltip;
 
-  /// Pagination's next-page button
-  /// ([RawWidgetsLocalizations.nextPageTooltip]).
+  /// The button for the next page.
   String get nextPage => _shared.nextPageTooltip;
 
-  /// Pagination's button for page [page] (1-based).
+  /// The button for this page, counted from 1.
   final String Function(int page) goToPage;
 
-  /// Where pagination stands: page [page] (1-based) of [count].
+  /// The current page, counted from 1, and the number of pages.
   final String Function(int page, int count) pageOf;
 
   // Data and files.
 
-  /// A chart with no points.
+  /// A chart without values.
   final String chartEmpty;
 
-  /// What a screen reader calls a file input's drop area.
+  /// The name of a place for files.
   final String fileInput;
 
-  /// A file input's button that opens the platform's picker.
+  /// The button that opens a file picker.
   final String chooseFiles;
 
-  /// A chosen file's remove button, for its `name`.
+  /// The button that removes the file with this name.
   final String Function(String name) removeFile;
 
   // Behaviours from ui_core.
 
-  /// A search with no match (the command palette's results)
-  /// ([RawWidgetsLocalizations.noResultsLabel]).
+  /// A search that found nothing.
   String get noResults => _shared.noResultsLabel;
 
-  /// A split view's divider, to assistive technology
-  /// ([RawWidgetsLocalizations.splitViewHandleLabel]).
+  /// The name of a divider that resizes two panes.
   String get resize => _shared.splitViewHandleLabel;
 
-  /// A multi-select chip's remove action, before the chip's label
-  /// ([RawWidgetsLocalizations.tagInputDeleteLabel]).
+  /// The action that removes a value from a multi-select.
   String get removeTag => _shared.tagInputDeleteLabel;
 
-  /// A data table's select-all checkbox.
+  /// The checkbox that selects all rows on a page of a table.
   final String selectPage;
 
-  /// A data table row's checkbox.
+  /// The checkbox of a row in a table.
   final String selectRow;
 
-  /// The colour picker's hex field.
+  /// The field for the hex code in the colour picker.
   final String colorHex;
 
   // Dates, charts and amounts read aloud.
 
-  /// A calendar's weekday head read aloud, for its `weekday`
-  /// ([DateTime.monday] is 1) (English: Monday). Over [english] in another
-  /// language, the app's short name for it
-  /// ([RawWidgetsLocalizations.formatShortWeekday]).
+  /// The name of a weekday, where [DateTime.monday] is 1.
   final String Function(int weekday) weekdayName;
 
-  /// A chart's band from `low` to `high`, both written already (English:
-  /// Goal: 40 to 60). Over [english] in another language, the band's name
-  /// with [RawWidgetsLocalizations.chartRangeLabel].
+  /// A range of a chart: its name, and its lowest and highest value.
   final String Function(String band, String low, String high) chartBand;
 
-  /// One of a paired chart's two series: its `count` points from `low` to
-  /// `high`, both written already (English: Sleep: 7 points, 5 to 9).
+  /// A line of a chart: its name, the number of its points, and their lowest
+  /// and highest value.
   final String Function(String series, int count, String low, String high)
   chartSeries;
 
-  /// One of a paired chart's two series that has no points (English: Sleep:
-  /// no points).
+  /// A line of a chart without points.
   final String Function(String series) chartSeriesEmpty;
 
-  /// An amount that was another, both written already (English: $12.00, was
-  /// $15.00).
+  /// An amount with the old one.
   final String Function(String amount, String was) amountWas;
 }
 
@@ -950,17 +872,16 @@ String _chartSeries(String series, int count, String low, String high) =>
 String _chartSeriesEmpty(String series) => '$series: no points';
 String _amountWas(String amount, String was) => '$amount, was $was';
 
-/// Gives its subtree [strings] in place of the ones above it (a host's
-/// translation, or a product's own wording).
+/// Gives its child other texts than the rest of the app.
 class ExpressiveLocalizationsScope extends InheritedWidget {
-  /// Scopes [strings] to [child].
+  /// Gives [child] the texts in [strings].
   const ExpressiveLocalizationsScope({
     required this.strings,
     required super.child,
     super.key,
   });
 
-  /// The strings below this widget.
+  /// The texts.
   final ExpressiveLocalizations strings;
 
   @override
@@ -995,28 +916,23 @@ class _ExpressiveLocalizationsDelegate
   bool shouldReload(_ExpressiveLocalizationsDelegate old) => false;
 }
 
-/// The app's words for what Material's pickers say (ui_core's, under
-/// Material's names), read where the look's pickers say the same.
+/// The texts of the pickers in the app's language.
 class _MaterialWords {
   const _MaterialWords(this.words, {required this.english});
 
   final RawWidgetsLocalizations words;
 
-  /// Whether the app's language is English, where the look's own words stand
-  /// even where they differ from ui_core's (a weekday read whole, not short).
+  /// Whether the app's language is English.
   final bool english;
 
-  /// [own] in English or with no shared words to read, else [word] of
-  /// [material]'s: the look's word in English, ui_core's in another language.
+  /// The text [own] in English, or the shared [word] in another language.
   static T pick<T>(
     _MaterialWords? material,
     T own,
     T Function(RawWidgetsLocalizations words) word,
   ) => material == null || material.english ? own : word(material.words);
 
-  /// [material]'s [word] where it says other than ui_core's English, else
-  /// [own]: the look's word in the app's language, where Material's pickers
-  /// say the same thing.
+  /// The shared [word] in another language, or [own].
   static String say(
     _MaterialWords? material,
     String Function(RawWidgetsLocalizations words) word,

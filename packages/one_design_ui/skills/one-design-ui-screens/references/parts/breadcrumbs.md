@@ -20,8 +20,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `OneCrumb(…)`
 
-- `required String label`: Its words.
-- `VoidCallback? onPressed`: Goes there; null for the page that is open.
+- `required String label`: Its label.
+- `VoidCallback? onPressed`: Called when pressed; null for the current page.
 
 Used with it: [`OneButton`](button.md).
 

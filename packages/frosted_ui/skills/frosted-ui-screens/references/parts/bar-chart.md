@@ -18,18 +18,18 @@ A bar chart compares amounts by the length of their bars.
 - `required List<FrostedChartSeries> series`: The series name and ordered measurements.
 - `List<String> labels = const <String>[]`: A label for each position along the horizontal axis.
 - `String Function(double)? format`: Formats numeric readings.
-- `int? current`: The slot that is now, standing in full light; null lights them all.
+- `int? current`: The index of the current group, whose bars keep their full colour; null for all.
 - `double height = 200`: Sets the plot height.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the `labels` are: "Month"); none when null.
+- `bool showTableToggle = false`: Whether there is a button below the chart that shows its values as a table.
+- `String? labelHeader`: The header of the table's first column, as "Month"; null for none.
 
 ## Its pieces
 
 `FrostedChartSeries(label, values, …)`
 
 - `String label`: Its name.
-- `List<double?> values`: Its values, first to last; null is a gap.
-- `Color? color`: Its text colour; null for the chart's own.
+- `List<double?> values`: Its values.
+- `Color? color`: Its colour; null uses one of the chart's.
 
 Used with it: [`FrostedButton`](button.md).
 

@@ -1,4 +1,4 @@
-/// Icon buttons, including toggleable, filled, tonal and outlined variants.
+/// Icon buttons, and icon buttons that are on or off.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -26,63 +26,61 @@ import '../theme.dart';
 import 'buttons.dart' show ExpressiveButtonGroup;
 import '../parts/child_widgets.dart';
 
-/// Material's four icon-button styles.
+/// The kinds of icon buttons.
 enum ExpressiveIconButtonKind {
-  /// No container: the lowest emphasis (Compose `IconButton`).
+  /// No background, for the least important actions.
   standard,
 
-  /// A `primary` container: the highest emphasis (`FilledIconButton`).
+  /// In the main colour, for the most important action.
   filled,
 
-  /// A `secondaryContainer` container (`FilledTonalIconButton`).
+  /// In a light secondary colour.
   filledTonal,
 
-  /// An outline, no fill (`OutlinedIconButton`).
+  /// With a border.
   outlined,
 }
 
-/// Material's five icon-button sizes: the container height.
+/// The heights of an icon button.
 enum ExpressiveIconButtonSize {
-  /// 32dp, a 20dp glyph.
+  /// 32, with an icon of 20.
   extraSmall,
 
-  /// 40dp, a 24dp glyph: the default.
+  /// 40, with an icon of 24: the usual size.
   small,
 
-  /// 56dp, a 24dp glyph.
+  /// 56, with an icon of 24.
   medium,
 
-  /// 96dp, a 32dp glyph: a hero size.
+  /// 96, with an icon of 32.
   large,
 
-  /// 136dp, a 40dp glyph: a hero size.
+  /// 136, with an icon of 40.
   extraLarge,
 }
 
-/// How wide an icon button is beside its height (Compose's
-/// `IconButtonWidthOption`): the glyph plus the size's narrow, default or
-/// wide leading and trailing space.
+/// How wide an icon button is for its height.
 enum ExpressiveIconButtonWidth {
-  /// Narrower than tall.
+  /// Narrower than high.
   narrow,
 
-  /// As wide as tall: the default.
+  /// As wide as high.
   uniform,
 
-  /// Wider than tall.
+  /// Wider than high.
   wide,
 }
 
-/// An icon button's corners at rest.
+/// The corners of an icon button.
 enum ExpressiveIconButtonShape {
-  /// Fully round: the default.
+  /// Round.
   round,
 
-  /// The size's square corners.
+  /// Less rounded corners.
   square,
 }
 
-/// One size's tokens (`ExpressiveXSmallIconButtonTokens` … `ExpressiveXLargeIconButtonTokens`).
+/// The sizes in a button of one height.
 @immutable
 class _IconMetrics {
   const _IconMetrics({
@@ -220,7 +218,7 @@ class _IconMetrics {
   final ExpressiveShapeKey selectedRound;
   final ExpressiveShapeKey selectedSquare;
 
-  /// `IconButtonDefaults.*ContainerSize(widthOption)`.
+  /// The size of the button at this width.
   Size container(ExpressiveIconButtonWidth width) => Size(
     iconSize +
         switch (width) {
@@ -232,7 +230,7 @@ class _IconMetrics {
   );
 }
 
-/// What an icon button paints with in one state.
+/// The colours and the border of a button in one state.
 @immutable
 class _IconPaint {
   const _IconPaint(this.container, this.content, [this.side = BorderSide.none]);
@@ -241,8 +239,7 @@ class _IconPaint {
   final Color content;
   final BorderSide side;
 
-  /// This with [theme]'s properties for [states] over it; the outline recoloured
-  /// where there is one.
+  /// These with the style from the [theme].
   _IconPaint themed(
     ExpressiveComponentThemeData theme,
     Set<WidgetState> states,
@@ -280,9 +277,7 @@ Color _alpha(
   double alpha,
 ) => colors.role(role).withValues(alpha: alpha);
 
-/// `IconButtonDefaults.outlinedIconButtonBorder` (the ambient colour) and
-/// `outlinedIconButtonVibrantBorder` (`outlineVariant`): the small size's
-/// width at every size, as Compose draws it.
+/// The border of an outlined button.
 BorderSide _outline(
   ExpressiveColorScheme colors,
   Color ambient, {
@@ -302,9 +297,7 @@ BorderSide _outline(
   );
 }
 
-/// `IconButtonDefaults.*IconButtonColors` and `*IconToggleButtonColors`,
-/// with the outlined border ([toggle] false: a plain icon button, which
-/// ignores [checked]).
+/// The colours and the border of a button.
 _IconPaint _iconPaint(
   ExpressiveColorScheme colors,
   ExpressiveIconButtonKind kind, {
@@ -460,20 +453,16 @@ _IconPaint _iconPaint(
   }
 }
 
-/// The ambient content colour (Compose's `LocalContentColor`): the icon
-/// colour the surface above sets, or `onSurfaceVariant` where none does.
+/// The colour for icons at this place.
 Color _ambient(BuildContext context, ExpressiveColorScheme colors) =>
     IconTheme.of(context).color ?? colors.onSurfaceVariant;
 
-/// An icon button: a Material Symbols glyph on a pressable of the kind's
-/// colours, sized by [size] and [width], its corners springing to the
-/// size's pressed shape while pressed.
+/// A button with an icon.
 ///
-/// Disabled when [onPressed] and [onLongPress] are null. Give it a
-/// [semanticLabel]: an icon has no text of its own.
+/// Give it a [semanticLabel] or a [tooltip], since an icon has no text. It is
+/// disabled when [onPressed] and [onLongPress] are both null.
 class ExpressiveIconButton extends StatelessWidget {
-  /// A standard icon button (Compose `IconButton`): no container, the
-  /// lowest emphasis.
+  /// A button without a background.
   const ExpressiveIconButton(
     this.icon, {
     required this.onPressed,
@@ -490,7 +479,7 @@ class ExpressiveIconButton extends StatelessWidget {
     super.key,
   }) : kind = ExpressiveIconButtonKind.standard;
 
-  /// A filled icon button: `primary`.
+  /// A button in the main colour.
   const ExpressiveIconButton.filled(
     this.icon, {
     required this.onPressed,
@@ -507,8 +496,7 @@ class ExpressiveIconButton extends StatelessWidget {
   }) : kind = ExpressiveIconButtonKind.filled,
        vibrant = false;
 
-  /// A tonal icon button (`FilledTonalIconButton`, Flutter's
-  /// `IconButton.filledTonal`): `secondaryContainer`.
+  /// A button in a light secondary colour.
   const ExpressiveIconButton.filledTonal(
     this.icon, {
     required this.onPressed,
@@ -525,7 +513,7 @@ class ExpressiveIconButton extends StatelessWidget {
   }) : kind = ExpressiveIconButtonKind.filledTonal,
        vibrant = false;
 
-  /// An outlined icon button.
+  /// A button with a border.
   const ExpressiveIconButton.outlined(
     this.icon, {
     required this.onPressed,
@@ -542,43 +530,41 @@ class ExpressiveIconButton extends StatelessWidget {
     super.key,
   }) : kind = ExpressiveIconButtonKind.outlined;
 
-  /// The glyph: one of [ExpressiveSymbols].
+  /// The icon, such as an [Icon] with one of [ExpressiveSymbols].
   final Widget icon;
 
-  /// What a tap does; with [onLongPress] null too, the button is disabled.
+  /// Called when pressed.
   final VoidCallback? onPressed;
 
-  /// What a long press does.
+  /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The style its constructor names.
+  /// The kind.
   final ExpressiveIconButtonKind kind;
 
-  /// Stateful visual overrides before the icon-button theme.
+  /// Its style, over [ExpressiveThemeData.iconButtonTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The size: XS–XL. L and XL are hero sizes.
+  /// The size.
   final ExpressiveIconButtonSize size;
 
-  /// Narrow, uniform or wide.
+  /// How wide it is for its height.
   final ExpressiveIconButtonWidth width;
 
-  /// Round or square corners at rest.
+  /// The corners.
   final ExpressiveIconButtonShape shape;
 
-  /// Standard and outlined only: the tokens' `onSurfaceVariant` content
-  /// (and `outlineVariant` outline) instead of the ambient icon colour
-  /// (Compose's `iconButtonVibrantColors`).
+  /// Whether the icon has the theme's colour for icons, and not the colour
+  /// around it. It counts for a standard and an outlined button.
   final bool vibrant;
 
-  /// What a screen reader says.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A tooltip message: what a screen reader calls the button when it has no
-  /// [semanticLabel] (a [semanticLabel] names it alone, the tooltip not said
-  /// after it).
+  /// The text of its tooltip. A screen reader takes it as the name when there
+  /// is no [semanticLabel].
   final String? tooltip;
 
   /// The focus node; null creates one.
@@ -587,14 +573,13 @@ class ExpressiveIconButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The container an icon button of [size] and [width] draws (Compose's
-  /// `IconButtonDefaults.*ContainerSize`), without its touch target.
+  /// The size at which a button is drawn, without its larger tap target.
   static Size containerSize(
     ExpressiveIconButtonSize size, [
     ExpressiveIconButtonWidth width = ExpressiveIconButtonWidth.uniform,
   ]) => _IconMetrics.of(size).container(width);
 
-  /// The glyph size of [size] (`IconButtonDefaults.*IconSize`).
+  /// The size of the icon in a button of [size].
   static double iconSizeOf(ExpressiveIconButtonSize size) =>
       _IconMetrics.of(size).iconSize;
 
@@ -668,14 +653,12 @@ class ExpressiveIconButton extends StatelessWidget {
   }
 }
 
-/// An icon toggle button: on or off, in the kind's checked colours, its
-/// corners springing to the size's checked shape and its glyph filling
-/// when [value].
+/// An icon button that is on or off. Its shape changes with it, and its icon is
+/// filled while on.
 ///
-/// Disabled when [onChanged] is null.
+/// Give it a [semanticLabel] or a [tooltip].
 class ExpressiveIconToggleButton extends StatelessWidget {
-  /// A standard icon toggle button (`IconToggleButton`) showing [icon], on
-  /// when [value].
+  /// A toggle button without a background.
   const ExpressiveIconToggleButton(
     this.icon, {
     required this.value,
@@ -692,7 +675,7 @@ class ExpressiveIconToggleButton extends StatelessWidget {
     super.key,
   }) : kind = ExpressiveIconButtonKind.standard;
 
-  /// A filled icon toggle button (`FilledIconToggleButton`).
+  /// A toggle button in the main colour while on.
   const ExpressiveIconToggleButton.filled(
     this.icon, {
     required this.value,
@@ -709,7 +692,7 @@ class ExpressiveIconToggleButton extends StatelessWidget {
     super.key,
   }) : kind = ExpressiveIconButtonKind.filled;
 
-  /// A tonal icon toggle button (`FilledTonalIconToggleButton`).
+  /// A toggle button in the secondary colour while on.
   const ExpressiveIconToggleButton.filledTonal(
     this.icon, {
     required this.value,
@@ -726,7 +709,7 @@ class ExpressiveIconToggleButton extends StatelessWidget {
     super.key,
   }) : kind = ExpressiveIconButtonKind.filledTonal;
 
-  /// An outlined icon toggle button (`OutlinedIconToggleButton`).
+  /// A toggle button with a border.
   const ExpressiveIconToggleButton.outlined(
     this.icon, {
     required this.value,
@@ -743,44 +726,41 @@ class ExpressiveIconToggleButton extends StatelessWidget {
     super.key,
   }) : kind = ExpressiveIconButtonKind.outlined;
 
-  /// The glyph: one of [ExpressiveSymbols]; drawn filled when [value].
+  /// The icon, such as an [Icon] with one of [ExpressiveSymbols].
   final Widget icon;
 
-  /// Whether the button is on.
+  /// Whether it is on.
   final bool value;
 
-  /// Told the new value on a tap; null disables the button.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The style its constructor names.
+  /// The kind.
   final ExpressiveIconButtonKind kind;
 
-  /// Stateful visual overrides before the icon-button theme.
+  /// Its style, over [ExpressiveThemeData.iconButtonTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The size: XS–XL. L and XL are hero sizes.
+  /// The size.
   final ExpressiveIconButtonSize size;
 
-  /// Narrow, uniform or wide.
+  /// How wide it is for its height.
   final ExpressiveIconButtonWidth width;
 
-  /// Round or square corners at rest; each checks to the size's selected
-  /// shape for it.
+  /// The corners while off.
   final ExpressiveIconButtonShape shape;
 
-  /// Standard and outlined only: the tokens' colours (Compose's
-  /// `iconToggleButtonVibrantColors`, which its toggles' `shapes`
-  /// overloads default to) or, false, the ambient icon colour.
+  /// Whether the icon has the theme's colour for icons, and not the colour
+  /// around it. It counts for a standard and an outlined button.
   final bool vibrant;
 
-  /// What a screen reader says.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A tooltip message: what a screen reader calls the button when it has no
-  /// [semanticLabel] (a [semanticLabel] names it alone, the tooltip not said
-  /// after it).
+  /// The text of its tooltip. A screen reader takes it as the name when there
+  /// is no [semanticLabel].
   final String? tooltip;
 
   /// The focus node; null creates one.
@@ -862,9 +842,7 @@ class ExpressiveIconToggleButton extends StatelessWidget {
   }
 }
 
-/// The one body both icon buttons build (Compose's `IconButtonImpl`,
-/// `SurfaceIconButton` and their toggle forms): the pressable, the
-/// container size, the glyph centred in it.
+/// The body of both icon buttons.
 class _IconButtonBody extends StatelessWidget {
   const _IconButtonBody({
     required this.icon,
@@ -888,7 +866,7 @@ class _IconButtonBody extends StatelessWidget {
   final Widget icon;
   final ExpressiveIconButtonKind kind;
 
-  /// Stateful visual overrides before the icon-button theme.
+  /// Its style, over the theme's.
   final ExpressiveComponentThemeData? style;
   final ExpressiveIconButtonSize size;
   final ExpressiveIconButtonWidth width;

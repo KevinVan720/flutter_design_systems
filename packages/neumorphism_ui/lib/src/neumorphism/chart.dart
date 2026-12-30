@@ -25,29 +25,28 @@ import 'helpers/inner_shade.dart';
 import 'helpers/moulded.dart';
 import 'helpers/relief.dart';
 
-/// A continuous line with gaps, the same line over a filled area, or grouped columns.
-/// The geometry used to display chart samples.
+/// The kind of a chart.
 enum NeumorphicChartKind {
-  /// Connected observations, with gaps for absent values.
+  /// A line, with a gap where a value is missing.
   line,
 
-  /// Separate bars for each observation.
+  /// Bars.
   bar,
 
-  /// The line over a faint fill down to zero: an amount that accumulates or a volume over time.
+  /// A line with the area below it filled, down to zero.
   area,
 }
 
-/// A named series. Null and non-finite values leave a gap.
+/// A series of a chart: a name and its values.
 @immutable
 class NeumorphicChartSeries {
-  /// Creates a [NeumorphicChartSeries].
+  /// A series called [label] with [values].
   const NeumorphicChartSeries(this.label, this.values);
 
-  /// The series name used in the legend and semantics.
+  /// Its name.
   final String label;
 
-  /// Ordered samples; null or non-finite values leave a gap.
+  /// The values, in order. Null leaves a gap.
   final List<double?> values;
   @override
   bool operator ==(Object other) =>
@@ -58,20 +57,20 @@ class NeumorphicChartSeries {
   int get hashCode => Object.hash(label, Object.hashAll(values));
 }
 
-/// A shaded target interval behind all series.
+/// A range of values to mark behind the series of a chart, such as a target.
 @immutable
 class NeumorphicChartBand {
-  /// Creates a [NeumorphicChartBand].
+  /// A range from [low] to [high].
   const NeumorphicChartBand(this.low, this.high, {this.label})
     : assert(low <= high);
 
-  /// The lower bound of the shaded interval.
+  /// The smallest value of the range.
   final double low;
 
-  /// The upper bound of the shaded interval.
+  /// The largest value of the range.
   final double high;
 
-  /// An optional name for the shaded interval.
+  /// The name of the range; null for none.
   final String? label;
   @override
   bool operator ==(Object other) =>
@@ -83,16 +82,14 @@ class NeumorphicChartBand {
   int get hashCode => Object.hash(low, high, label);
 }
 
-/// Multiple series share a scale, with real gaps and an optional target band.
-/// Series use solid, dashed and dotted strokes, filled areas, or flat bars, the first in the look's pigment. Hover or touch the plot
-/// to read one position's values in a raised readout; [loading] shows the well's skeleton; no values show the empty
-/// state.
+/// A chart of any [kind], in a recessed area. The pointer, a finger or the arrow keys pick a position and show its
+/// values.
 ///
 /// ```dart
 /// NeumorphicChart(semanticLabel: 'Hours slept', series: const [NeumorphicChartSeries('Sleep', [7, null, 8])])
 /// ```
 class NeumorphicChart extends StatelessWidget {
-  /// Creates a [NeumorphicChart].
+  /// A chart of [series].
   const NeumorphicChart({
     super.key,
     this.style,
@@ -109,43 +106,40 @@ class NeumorphicChart extends StatelessWidget {
     this.labelHeader,
   }) : assert(height >= 60);
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle]. It is for the recessed area round the chart.
   final NeumorphicStyle? style;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The series drawn together on a shared scale.
+  /// The series, drawn on the same scale.
   final List<NeumorphicChartSeries> series;
 
-  /// Whether samples are drawn as connected lines or bars.
+  /// The kind of chart.
   final NeumorphicChartKind kind;
 
-  /// Category labels corresponding to sample positions.
+  /// The labels of the horizontal axis, one for each value.
   final List<String> labels;
 
-  /// An optional shaded reference interval.
+  /// A range of values to mark behind the series, such as a target; null marks none.
   final NeumorphicChartBand? band;
 
-  /// An optional spoken summary of the chart.
+  /// A sentence on what the data shows, for a screen reader; null makes one from the values.
   final String? summary;
 
-  /// Height of the plotted area; labels grow outside it.
+  /// The height of the chart without its labels.
   final double height;
 
-  /// Formats numeric values for labels and semantics.
+  /// Writes a value with its unit; null writes the number in the user's language.
   final String Function(double value)? format;
 
-  /// Whether the series are still on their way: the well holds a skeleton of the plot.
+  /// Whether the values are still loading. A placeholder then shows.
   final bool loading;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of the table, such as "Month"; null shows none.
   final String? labelHeader;
 
   @override
@@ -605,7 +599,7 @@ void _seriesLine(Canvas canvas, Offset a, Offset b, int index, Paint paint) {
   }
 }
 
-/// A series' key: a stroke sample for a line or an area, a square in the bar's colour and corner for bars.
+/// Draws the mark of a series beside its name.
 class _SeriesKeyPainter extends CustomPainter {
   const _SeriesKeyPainter(
     this.index,
@@ -650,8 +644,7 @@ class _SeriesKeyPainter extends CustomPainter {
       old.radius != radius;
 }
 
-/// The category labels under a chart's well, each centred on its own bar or point: the same x the painter uses
-/// ([_plotX]), offset by the well's inset, so a label never drifts from its data at any width.
+/// The labels below a chart, each in the middle of its bar or point.
 class _AxisLabels extends StatelessWidget {
   const _AxisLabels({
     required this.labels,
@@ -667,7 +660,7 @@ class _AxisLabels extends StatelessWidget {
   final int count;
   final double left, right;
 
-  /// Whether the samples run right to left, the first at the right.
+  /// Whether the first value is at the right.
   final bool rtl;
   final TextStyle style;
 
@@ -718,14 +711,13 @@ class _ChartPainter extends CustomPainter {
   final double barRadius;
   final int? selected;
 
-  /// Whether the keys are on the plot: the mark they read rises, as keyboard focus raises any part; before the first
-  /// arrow, the first sample's.
+  /// Whether it has the keyboard focus. The picked value is then raised.
   final bool focused;
 
-  /// Whether the samples run right to left, the first at the right.
+  /// Whether the first value is at the right.
   final bool rtl;
 
-  /// Whether the marks lie flat (no light, no shadow), and how much relief they keep.
+  /// Whether it is drawn without light and shadow, and how strong they are otherwise.
   final bool flat;
   final double relief;
   @override
@@ -936,11 +928,11 @@ class _ChartPainter extends CustomPainter {
 
 Rect _plotArea(Size size) => (Offset.zero & size).deflate(4);
 
-/// [x] across [area] as the page reads: mirrored right to left.
+/// The position [x] in [area]; mirrored when [rtl] is true.
 double _mirror(Rect area, double x, bool rtl) =>
     rtl ? area.left + area.right - x : x;
 
-/// Where sample [i] of [count] sits across the plot: on the line's points, or at the middle of its bar group.
+/// The horizontal position of value [i] of [count]: a point of a line, or the middle of a group of bars.
 double _plotX(Rect area, int i, int count, NeumorphicChartKind kind) {
   if (kind == NeumorphicChartKind.bar) {
     final group = area.width / math.max(count, 1);
@@ -949,9 +941,7 @@ double _plotX(Rect area, int i, int count, NeumorphicChartKind kind) {
   return count <= 1 ? area.center.dx : area.left + area.width * i / (count - 1);
 }
 
-/// The plot with its readout: the sample ui_core's RawChart picked is marked and its values raised above the
-/// plot, following the sample and staying inside the plot. The values are the chart's node's already, so the readout
-/// itself is not announced. Keyboard focus raises the mark the keys are on, never the plot.
+/// Shows the picked values above the chart. A screen reader gets them from the chart itself.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.selected,
@@ -1010,7 +1000,7 @@ class _Readout extends StatelessWidget {
   );
 }
 
-/// A chart's well while its values load: the frame the plot will fill, with the look's skeleton in it.
+/// The placeholder of a chart while its values load.
 class _ChartLoading extends StatelessWidget {
   const _ChartLoading({required this.label, this.style, required this.height});
   final String label;
@@ -1041,16 +1031,16 @@ class _ChartLoading extends StatelessWidget {
   );
 }
 
-/// One part of a whole, for [NeumorphicPieChart].
+/// A slice of a [NeumorphicPieChart].
 @immutable
 class NeumorphicPieSlice {
-  /// Creates a [NeumorphicPieSlice].
+  /// A slice with [label] and [value].
   const NeumorphicPieSlice(this.label, this.value) : assert(value >= 0);
 
-  /// The part's name, in the key and the readout.
+  /// The name.
   final String label;
 
-  /// The part's amount; the ring shows its share of the sum.
+  /// The value. The chart shows its share of the sum.
   final double value;
   @override
   bool operator ==(Object other) =>
@@ -1061,15 +1051,14 @@ class NeumorphicPieSlice {
   int get hashCode => Object.hash(label, value);
 }
 
-/// Shares of a whole as a ring in a pressed well, its key beside it (below it when narrow). The three chart text colours
-/// tell the first three slices apart; slices four to six are the same text colours drawn hollow. The middle holds the total,
-/// or the slice under the mouse or the last touch. [loading] shows a skeleton; a sum of zero shows the empty state.
+/// A pie chart with a hole in the middle, in a recessed area. The hole shows the total, or the slice that the pointer
+/// or a finger picks. The names and shares of all slices are beside it, or below it with little space.
 ///
 /// ```dart
 /// NeumorphicPieChart(semanticLabel: 'Where the time went', slices: const [NeumorphicPieSlice('Work', 6), NeumorphicPieSlice('Rest', 2)])
 /// ```
 class NeumorphicPieChart extends StatefulWidget {
-  /// Creates a [NeumorphicPieChart].
+  /// A pie chart of [slices].
   const NeumorphicPieChart({
     super.key,
     required this.semanticLabel,
@@ -1088,37 +1077,34 @@ class NeumorphicPieChart extends StatefulWidget {
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The parts, in key order, at most six: fold the rest into one 'Other'.
+  /// The slices, at most six. Put the smallest ones together as "Other".
   final List<NeumorphicPieSlice> slices;
 
-  /// The figure in the middle; null prints the formatted sum.
+  /// The text in the middle; null writes the sum of the values.
   final String? total;
 
-  /// The text under the middle figure.
+  /// A second text in the middle, below [total].
   final String? caption;
 
-  /// An optional spoken summary; null reads every slice and its share.
+  /// A sentence on what the data shows, for a screen reader; null reads every slice with its share.
   final String? summary;
 
-  /// The ring's diameter.
+  /// The width and height.
   final double size;
 
-  /// Formats amounts for the middle and the key.
+  /// Writes a value; null writes the number in the user's language.
   final String Function(double value)? format;
 
-  /// Whether the parts are still on their way.
+  /// Whether the values are still loading. A placeholder then shows.
   final bool loading;
 
-  /// Frame styling before the shared card component theme.
+  /// The style; it overrides [NeumorphicThemeData.cardStyle]. It is for the recessed area round the chart.
   final NeumorphicStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of the table, such as "Month"; null shows none.
   final String? labelHeader;
 
   @override
@@ -1401,7 +1387,7 @@ class _NeumorphicDonutState extends State<NeumorphicPieChart> {
   }
 }
 
-/// Paints slice [index]'s band, solid for the first three and hollow for the next three.
+/// Draws slice [index]: the first three are filled, the next three are only outlines.
 void _paintSlice(
   Canvas canvas,
   Rect oval,
@@ -1463,13 +1449,13 @@ class _DonutPainter extends CustomPainter {
   final int? selected;
   final NeumorphicColors colors;
 
-  /// Whether the keys are on the ring: the slice they read rises; before the first arrow, the first slice.
+  /// Whether it has the keyboard focus. The picked slice is then raised.
   final bool focused;
 
-  /// Whether the light comes from the top right, as the page reads.
+  /// Whether the light comes from the top right, as in a right-to-left language.
   final bool rtl;
 
-  /// Whether the ring lies flat (no light, no shadow), and how much relief it keeps.
+  /// Whether it is drawn without light and shadow, and how strong they are otherwise.
   final bool flat;
   final double relief;
   @override
@@ -1554,14 +1540,13 @@ class _SliceKeyPainter extends CustomPainter {
       old.index != index || old.colors != colors;
 }
 
-/// A word-sized trend line with no axes, for a stat or a row: the first chart text colour, its last value marked. Fewer than
-/// two values draw a level dash.
+/// A small line without labels, to show a trend beside a text or a number. A dot marks the last value.
 ///
 /// ```dart
 /// NeumorphicSparkline(semanticLabel: 'Steps this week', values: const [4.2, 6.1, 5.0, 7.3])
 /// ```
 class NeumorphicSparkline extends StatelessWidget {
-  /// Creates a [NeumorphicSparkline].
+  /// A sparkline of [values].
   const NeumorphicSparkline({
     super.key,
     this.style,
@@ -1573,27 +1558,27 @@ class NeumorphicSparkline extends StatelessWidget {
     this.format,
   });
 
-  /// The accessible name of the trend.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Ordered samples; null or non-finite values are left out.
+  /// The values, oldest first. Null is left out.
   final List<double?> values;
 
-  /// An optional spoken summary; null reads the values.
+  /// A sentence on what the data shows, for a screen reader; null reads the values.
   final String? summary;
 
-  /// The line's width.
+  /// The width.
   final double width;
 
-  /// The line's height.
+  /// The height.
   final double height;
 
-  /// Formats values for semantics.
+  /// Writes a value for a screen reader; null reads the number in the user's language.
   final String Function(double value)? format;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
+  /// The style; it overrides [NeumorphicThemeData.chartStyle]. `foregroundColor` is the colour of the line.
   ///
-  /// Uses only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `foregroundColor`, `minimumSize`, `maximumSize` and `fixedSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1658,15 +1643,15 @@ class _SparkPainter extends CustomPainter {
     this.ink,
   }) : points = List.unmodifiable(points);
 
-  /// How much relief the knob keeps.
+  /// How strong the light and shadow of the dot are.
   final double relief;
   final List<double> points;
   final NeumorphicColors colors;
 
-  /// The line's colour; null: the first chart text colour.
+  /// The colour of the line; null uses that of a first series.
   final Color? ink;
 
-  /// Whether the line runs right to left, the latest value at the left.
+  /// Whether the last value is at the left.
   final bool rtl;
   @override
   void paint(Canvas canvas, Size size) {

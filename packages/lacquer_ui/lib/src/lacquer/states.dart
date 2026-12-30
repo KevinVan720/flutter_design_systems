@@ -6,10 +6,10 @@ import 'package:ui_core/ui_core.dart';
 import 'theme.dart';
 import 'plate.dart';
 
-/// Where each state stands, 0 to 1.
+/// How far each state of a control shows, from 0 to 1.
 @immutable
 class LacquerStateValues implements LacquerStateLike {
-  /// Each value.
+  /// The values, all given.
   const LacquerStateValues({
     required this.hover,
     required this.press,
@@ -23,17 +23,17 @@ class LacquerStateValues implements LacquerStateLike {
   @override
   final double press;
 
-  /// Keyboard focus showing.
+  /// For the keyboard focus.
   final double focus;
 
-  /// Chosen, on or checked.
+  /// For a control that is selected, on or checked.
   final double select;
 }
 
-/// Rebuilds [builder] as [states] (and [selected]) spring to their new
-/// values through `RawMotionPolicy`.
+/// Builds a control with how far each of its states shows, and animates every
+/// change.
 class LacquerStateSprings extends StatefulWidget {
-  /// Springs to [states].
+  /// Animates the change to [states].
   const LacquerStateSprings({
     super.key,
     required this.states,
@@ -42,13 +42,13 @@ class LacquerStateSprings extends StatefulWidget {
     this.child,
   });
 
-  /// The part's states.
+  /// The states of the control.
   final Set<WidgetState> states;
 
-  /// Overrides [WidgetState.selected] in [states].
+  /// Whether it is selected, in place of [WidgetState.selected] in [states].
   final bool? selected;
 
-  /// Builds with the values as they move.
+  /// Builds the control with the current values.
   final Widget Function(
     BuildContext context,
     LacquerStateValues values,
@@ -56,7 +56,7 @@ class LacquerStateSprings extends StatefulWidget {
   )
   builder;
 
-  /// Handed to [builder] unchanged.
+  /// A widget that is passed to [builder] as it is.
   final Widget? child;
 
   @override
@@ -161,8 +161,8 @@ class _LacquerStateSpringsState extends State<LacquerStateSprings>
   );
 }
 
-/// The colour of words on [lacquerPlaque] at [t]: [rest] off it, light on it.
-/// They change as the lacquer comes, at the moment both can be read.
+/// The colour of text on a [lacquerPlaque], [t] of the way from [rest] to the
+/// colour of selected text.
 Color lacquerInkOnPlaque(LacquerColors colors, Color rest, double t) =>
     RawPalette.lerpForeground(
       rest,
@@ -173,10 +173,8 @@ Color lacquerInkOnPlaque(LacquerColors colors, Color rest, double t) =>
       page: colors.background,
     );
 
-/// A part that a choice turns to a lacquer plaque strung with brass (a day,
-/// a time's segment, a wheel's row, a page): bare at rest, a faint polish
-/// under the pointer, the keys' two brass lines inside it; [chosen] from 0
-/// to 1 brings in the lacquer and its brass edge.
+/// The background of something that can be selected, such as a day of a
+/// calendar. [chosen] is how far it is selected, from 0 to 1.
 LacquerPlate lacquerPlaque(
   LacquerThemeData theme,
   LacquerStateValues v, {

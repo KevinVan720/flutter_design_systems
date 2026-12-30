@@ -4,20 +4,16 @@ import 'package:ui_core/ui_core.dart';
 
 import 'colors.dart';
 
-/// The package that bundles Figtree.
+/// The package with the fonts.
 const String oneFontPackage = 'one_design_ui';
 
-/// Figtree' family name.
+/// The name of the font Figtree.
 const String oneFontFamily = 'Figtree';
 
-/// The typeface of code, bundled too.
+/// The name of the font Geist Mono.
 const String oneCodeFontFamily = 'Geist Mono';
 
-/// Loads Figtree, the typeface One UI bundles, into a widget test.
-///
-/// An app needs no call: Flutter registers a package's fonts as it starts.
-/// `flutter_test` doesn't, and draws text in its test font until a test loads
-/// them:
+/// Loads the fonts in a widget test. An app doesn't need it.
 ///
 /// ```dart
 /// setUpAll(oneLoadFonts);
@@ -33,13 +29,12 @@ Future<void> oneLoadFonts() => rawLoadFonts({
   ],
 });
 
-/// One UI's type: Figtree, regular in rows and in what is read, semibold in
-/// names, buttons and figures.
+/// The text styles of One UI, in the font Figtree.
 ///
 /// {@category Theme}
 @immutable
 class OneTextTheme with Diagnosticable {
-  /// Every style given.
+  /// All text styles.
   const OneTextTheme({
     required this.display,
     required this.largeTitle,
@@ -56,14 +51,15 @@ class OneTextTheme with Diagnosticable {
     this.typeface = figtree,
   });
 
-  /// Figtree, bundled: its capitals 0.7 of its size.
+  /// Figtree, which comes with the package.
   static const RawTypeface figtree = RawTypeface(
     family: oneFontFamily,
     package: oneFontPackage,
     capHeight: 0.7,
   );
 
-  /// The type in [colors]' inks, set in [typeface] (Figtree when null).
+  /// The text styles in the colours of [colors] and in the font [typeface];
+  /// null takes Figtree.
   factory OneTextTheme.from(OneColors colors, {RawTypeface? typeface}) {
     final type = typeface ?? figtree;
     final own = type == figtree;
@@ -120,46 +116,46 @@ class OneTextTheme with Diagnosticable {
     );
   }
 
-  /// The face every style is set in.
+  /// The font of all styles.
   final RawTypeface typeface;
 
-  /// A figure shown large: a running clock.
+  /// A large number, such as that of a timer.
   final TextStyle display;
 
-  /// A page's name in the empty part over the page.
+  /// The large title above a page.
   final TextStyle largeTitle;
 
-  /// A page's name in its bar.
+  /// The title of a page in its bar, and the number of a stat tile or a chart.
   final TextStyle headline;
 
-  /// A dialog's title, a sheet's, a card's.
+  /// The title of a dialog, a sheet or a banner.
   final TextStyle title;
 
-  /// The name over a group of rows.
+  /// The title above a group of rows.
   final TextStyle heading;
 
-  /// A row's first line, words in a field and on a card.
+  /// The first line of a row, and text in a field and on a card.
   final TextStyle body;
 
-  /// The same where it stands out: what is chosen, a button of words.
+  /// [body] in bold, for what matters more, such as the open destination.
   final TextStyle bodyStrong;
 
-  /// Longer text: what a dialog says, a note.
+  /// Longer text, as in a dialog or a message.
   final TextStyle reading;
 
-  /// A second line, a value, a field's name.
+  /// A second line, a value at the end of a row, and the label of a field.
   final TextStyle secondary;
 
-  /// The words of a button.
+  /// The label of a control.
   final TextStyle label;
 
-  /// The words of a chip or a small button.
+  /// The label of a chip or a small button.
   final TextStyle control;
 
-  /// The smallest words: under an icon in a bar.
+  /// The smallest text, such as below an icon in the navigation bar.
   final TextStyle caption;
 
-  /// These styles with each one's colour changed by [ink].
+  /// These styles, each with its colour changed by [ink].
   OneTextTheme recolored(Color? Function(Color? color) ink) {
     TextStyle of(TextStyle style) => style.copyWith(color: ink(style.color));
     return OneTextTheme(
@@ -179,7 +175,7 @@ class OneTextTheme with Diagnosticable {
     );
   }
 
-  /// A copy with the styles given changed.
+  /// A copy with the given values replaced.
   OneTextTheme copyWith({
     RawTypeface? typeface,
     TextStyle? display,
@@ -225,7 +221,7 @@ class OneTextTheme with Diagnosticable {
     caption,
   ];
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static OneTextTheme lerp(OneTextTheme a, OneTextTheme b, double t) {
     if (identical(a, b) || a == b) return a;
     TextStyle s(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;

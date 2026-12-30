@@ -1,4 +1,4 @@
-/// Frosted's stat tile: [FrostedStat], one figure on a glass tile.
+/// A statistic on a card: [FrostedStat].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,35 +16,23 @@ import '../structure/structure.dart' show FrostedCard;
 export 'package:ui_core/ui_core.dart'
     show RawStatGroup, RawStatTrend, RawStatValuePart;
 
-/// One figure on a [FrostedCard], the frosted glass tile: its [label] over
-/// it as the tile's eyebrow, the [value] in the display style at 40 in
-/// figures of one width, and, with a [change] and its [trend], a tag of the
-/// arrow and the signed change, money in's green for good news and the
-/// danger red for bad (whichever way a rise counts: [increaseIsPositive];
-/// the quiet tint when it held), beside the [comparison]. A [history] draws
-/// a [FrostedSparkline] in the look's spectrum under them and a [footnote]
-/// closes it.
+/// A statistic on a card: a [value] with its [label], and perhaps its [change]
+/// with a [trend], a [comparison], a small chart of its [history] and a
+/// [footnote].
 ///
-/// A screen reader hears one node: the label as its name, then the figure,
-/// the change in words, the comparison, [historySummary] and the footnote
-/// ("Revenue": "\$12,400, up 12%, vs last month"). With [onPressed] the tile
-/// is a link that says the same.
+/// A good change is green and a bad one red; for numbers that should fall set
+/// [increaseIsPositive] to false. A value that is too long becomes smaller. For
+/// several cards side by side use a [RawStatGroup], which gives all values one
+/// size.
 ///
-/// A figure too long for its tile shrinks to fit (its baseline with it):
-/// stats in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
-/// line up. Units smaller than the figure go in [valueParts].
-///
-/// For a figure among others in a spending tile's lines or a card's cells,
-/// [FrostedFigure] in a [FrostedStats].
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// A screen reader reads it as one. For numbers in one card use a
+/// [FrostedStats].
 ///
 /// ```dart
 /// FrostedStat(label: 'Revenue', value: '\$12,400', change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')
 /// ```
 class FrostedStat extends StatelessWidget {
-  /// A stat reading [value] under [label].
+  /// A statistic with a [value] and a [label].
   const FrostedStat({
     super.key,
     required this.label,
@@ -62,47 +50,45 @@ class FrostedStat extends StatelessWidget {
     this.style,
   }) : assert(change == null || trend != null, 'A change needs its trend');
 
-  /// What it counts: "Revenue".
+  /// The label, as "Revenue".
   final String label;
 
-  /// The figure, as read: "\$12,400".
+  /// The value as text.
   final String value;
 
-  /// The figure drawn in parts, units smaller ("15" "h" " 45" "m"); null:
-  /// [value] whole.
+  /// The value in parts, with smaller units, as "15" "h"; null shows the whole
+  /// [value].
   final List<RawStatValuePart>? valueParts;
 
-  /// How much it moved, without a sign ("12%"); null shows no change.
+  /// How much it changed, without a sign; null for none.
   final String? change;
 
-  /// Which way it moved; given with [change].
+  /// The direction of the [change].
   final RawStatTrend? trend;
 
-  /// Whether a rise is good news; false for a figure where less is better
-  /// (refunds, minutes late).
+  /// Whether an increase is good; false for a number that should fall.
   final bool increaseIsPositive;
 
-  /// What it is measured against ("vs last month").
+  /// What it is compared with, as "vs last month".
   final String? comparison;
 
-  /// Recent values for a sparkline, oldest first, the last one now; null
-  /// draws none.
+  /// Earlier values for a small chart, with the current one last; null for
+  /// none.
   final List<double>? history;
 
-  /// The sparkline in one phrase ("rising for 6 months"), heard in its
-  /// place.
+  /// What a screen reader reads for the chart, as "rising for 6 months".
   final String? historySummary;
 
-  /// A line under it all ("Updated 5 min ago").
+  /// The text at the bottom, as "Updated 5 min ago".
   final String? footnote;
 
-  /// A glyph before the label.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Opens what it counts; null: the tile is not a link.
+  /// Called when the card is pressed; null for a card without an action.
   final VoidCallback? onPressed;
 
-  /// Its tile's style (see [FrostedCard.style]).
+  /// The style of its card ([FrostedCard.style]).
   final FrostedStyle? style;
 
   @override

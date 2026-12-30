@@ -1,4 +1,4 @@
-/// Content layout shared by controls with optional visual overrides.
+/// The layout of a control's content.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -7,9 +7,9 @@ import 'package:flutter/widgets.dart';
 import '../states.dart';
 import '../theme.dart';
 
-/// Applies a pressable's stateful content colours and reserves its outline inset.
+/// The content of a control, with the padding, sizes and colours of its style.
 class ExpressiveStyledContent extends StatelessWidget {
-  /// Lays out a control's content inside its resolved visual outline.
+  /// The content of a control.
   const ExpressiveStyledContent({
     required this.child,
     this.minimumSize = Size.zero,
@@ -21,28 +21,26 @@ class ExpressiveStyledContent extends StatelessWidget {
     super.key,
   });
 
-  /// The control's label, icon or custom content.
+  /// The label, an icon or any other widget.
   final Widget child;
 
-  /// The default visual minimum before density.
+  /// The least size, before the theme's density.
   final Size minimumSize;
 
-  /// The default padding before density and outline insets.
+  /// The padding, before the theme's density.
   final EdgeInsetsGeometry padding;
 
-  /// The default icon size.
+  /// The size of the icons.
   final double? iconSize;
 
-  /// The default content typography.
+  /// The text style.
   final TextStyle? textStyle;
 
-  /// Whether the padded content is centred.
+  /// Whether the content is centred.
   final bool center;
 
-  /// Whether the side padding is a row's keyline (a labelled control's, a
-  /// choice tile's), which density leaves where it is so the row's text
-  /// stays in line with its list, section header and page; density then
-  /// moves the top and bottom only. A control's own space shrinks with it.
+  /// Whether the padding at the sides stays the same at every density, as in a
+  /// row, so that its text lines up with the page.
   final bool keylineSides;
 
   @override

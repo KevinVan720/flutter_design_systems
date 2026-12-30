@@ -509,3 +509,11 @@ class GlossIconButton extends StatelessWidget {
       );
   }
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool glossHasFace(Widget? child) => switch (child) {
+  GlossButton(:final isTextOnly) => !isTextOnly,
+  GlossIconButton(:final _kind) => _kind != _IconButtonKind.plain,
+  _ => false,
+};

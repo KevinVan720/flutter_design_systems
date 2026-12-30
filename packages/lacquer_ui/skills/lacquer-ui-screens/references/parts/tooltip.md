@@ -14,7 +14,7 @@ A tooltip is a few words that show while someone points at a control or reaches 
 `LacquerTooltip(…)`
 
 - `String? message`: What it says.
-- `InlineSpan? richMessage`: What it says in spans of their own styles, in place of `message`; a screen reader hears its plain text.
+- `InlineSpan? richMessage`: The text in more than one style, in place of `message`.
 - `required Widget child`: What it is the tooltip of.
 
 Used with it: [`LacquerButton`](button.md).

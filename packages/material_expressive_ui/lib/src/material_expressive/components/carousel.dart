@@ -1,4 +1,4 @@
-/// Carousels with adaptive item sizes and animated shape changes.
+/// Carousels, and dots for pages.
 library;
 
 import 'dart:math' as math;
@@ -30,12 +30,12 @@ import '../parts/style_layers.dart';
 // Keylines (KeylineList.kt)
 // ---------------------------------------------------------------------------
 
-/// One keyline (Compose's `Keyline`): where an item of [size] sits when its
-/// centre reaches [unadjustedOffset] — at [offset], cut off by [cutoff] at
-/// an edge. In the layout's own unit (device pixels in a carousel).
+/// A place in a carousel, and how large an item is there.
+///
+/// You need the classes with "keyline" only to lay out a carousel yourself.
 @immutable
 class ExpressiveCarouselKeyline {
-  /// A keyline of [size] at [offset], reached when an item's centre is at [unadjustedOffset].
+  /// A place at [offset] where an item is [size] large.
   const ExpressiveCarouselKeyline({
     required this.size,
     required this.offset,
@@ -46,28 +46,28 @@ class ExpressiveCarouselKeyline {
     required this.cutoff,
   });
 
-  /// The size of an item's mask at this keyline.
+  /// How much is seen of an item here.
   final double size;
 
-  /// The centre of an item's mask at this keyline.
+  /// The middle of what is seen of an item here.
   final double offset;
 
-  /// The centre an item would have if every item were the focal size.
+  /// Where the middle of the item would be if all items were large.
   final double unadjustedOffset;
 
-  /// Whether this is a focal (fully shown, largest) keyline.
+  /// Whether an item here is large.
   final bool isFocal;
 
-  /// Whether this is an anchor just outside the carousel.
+  /// Whether it is outside the carousel.
   final bool isAnchor;
 
-  /// Whether the list was laid out from this keyline.
+  /// Whether the other places are measured from it.
   final bool isPivot;
 
-  /// How much of an item here is cut off by the carousel's edge.
+  /// How much of an item here is cut off by the edge.
   final double cutoff;
 
-  /// Compose's `lerp(Keyline, Keyline, fraction)`.
+  /// This place with another [unadjustedOffset].
   static ExpressiveCarouselKeyline lerp(
     ExpressiveCarouselKeyline a,
     ExpressiveCarouselKeyline b,
@@ -124,7 +124,7 @@ class ExpressiveCarouselKeyline {
 
 double _lerp(double a, double b, double t) => a + (b - a) * t;
 
-/// Compose's `lerp(outputMin, outputMax, inputMin, inputMax, value)`.
+/// The value between two others for a [value] between two inputs.
 double _lerpRange(
   double outputMin,
   double outputMax,
@@ -141,10 +141,10 @@ double _lerpRange(
   );
 }
 
-/// An ordered list of keylines (Compose's `KeylineList`).
+/// The places of a carousel, from the start to the end.
 @immutable
 class ExpressiveCarouselKeylines {
-  /// A keyline list of [keylines], start to end.
+  /// The places in [keylines].
   ExpressiveCarouselKeylines(List<ExpressiveCarouselKeyline> keylines)
     : keylines = List<ExpressiveCarouselKeyline>.unmodifiable(keylines),
       minSize = keylines.fold(
@@ -158,66 +158,67 @@ class ExpressiveCarouselKeylines {
       firstFocalIndex = keylines.indexWhere((k) => k.isFocal),
       lastFocalIndex = keylines.lastIndexWhere((k) => k.isFocal);
 
-  /// No keylines: a carousel with nothing to lay out.
+  /// No places.
   static final ExpressiveCarouselKeylines empty = ExpressiveCarouselKeylines(
     const <ExpressiveCarouselKeyline>[],
   );
 
-  /// The keylines, start to end.
+  /// The places, from the start to the end.
   final List<ExpressiveCarouselKeyline> keylines;
 
-  /// The smallest keyline size.
+  /// The least size.
   final double minSize;
 
-  /// The largest keyline size.
+  /// The greatest size.
   final double maxSize;
 
-  /// The index of the pivot keyline, or -1 when there is none.
+  /// The index of the place from which the others are measured, or -1.
   final int pivotIndex;
 
-  /// The index of the first keyline that is not an anchor, or -1 when there is none.
+  /// The index of the first place in the carousel, or -1.
   final int firstNonAnchorIndex;
 
-  /// The index of the last keyline that is not an anchor, or -1 when there is none.
+  /// The index of the last place in the carousel, or -1.
   final int lastNonAnchorIndex;
 
-  /// The index of the first focal keyline, or -1 when there is none.
+  /// The index of the first place for a large item, or -1.
   final int firstFocalIndex;
 
-  /// The index of the last focal keyline, or -1 when there is none.
+  /// The index of the last place for a large item, or -1.
   final int lastFocalIndex;
 
-  /// The number of keylines.
+  /// The number of places.
   int get length => keylines.length;
 
-  /// Whether there are no keylines.
+  /// Whether there are none.
   bool get isEmpty => keylines.isEmpty;
 
-  /// Whether there is at least one keyline.
+  /// Whether there are any.
   bool get isNotEmpty => keylines.isNotEmpty;
 
-  /// The index of the last keyline.
+  /// The index of the last place.
   int get lastIndex => keylines.length - 1;
 
-  /// The keyline at [index].
+  /// The place at [index].
   ExpressiveCarouselKeyline operator [](int index) => keylines[index];
 
-  /// The first keyline.
+  /// The first place.
   ExpressiveCarouselKeyline get first => keylines.first;
 
-  /// The last keyline.
+  /// The last place.
   ExpressiveCarouselKeyline get last => keylines.last;
 
-  /// The pivot keyline.
+  /// The place from which the others are measured.
   ExpressiveCarouselKeyline get pivot => keylines[pivotIndex];
 
-  /// The first keyline that is not an anchor.
+  /// The first place in the carousel.
   ExpressiveCarouselKeyline get firstNonAnchor => keylines[firstNonAnchorIndex];
 
-  /// The last keyline that is not an anchor.
+  /// The last place in the carousel.
   ExpressiveCarouselKeyline get lastNonAnchor => keylines[lastNonAnchorIndex];
 
-  /// The first focal keyline; every non-empty list has one.
+  /// The first place for a large item. It throws a [StateError] when there is
+  /// none.
   ExpressiveCarouselKeyline get firstFocal {
     if (firstFocalIndex < 0) {
       throw StateError(
@@ -227,7 +228,8 @@ class ExpressiveCarouselKeylines {
     return keylines[firstFocalIndex];
   }
 
-  /// The last focal keyline.
+  /// The last place for a large item. It throws a [StateError] when there is
+  /// none.
   ExpressiveCarouselKeyline get lastFocal {
     if (lastFocalIndex < 0) {
       throw StateError(
@@ -237,7 +239,7 @@ class ExpressiveCarouselKeylines {
     return keylines[lastFocalIndex];
   }
 
-  /// How many focal keylines there are.
+  /// The number of places for large items.
   int get focalCount => lastFocalIndex - firstFocalIndex + 1;
 
   bool _isFirstFocalItemAtStartOfContainer() {
@@ -264,7 +266,7 @@ class ExpressiveCarouselKeylines {
     return 0;
   }
 
-  /// The last keyline before [unadjustedOffset] (`getKeylineBefore`).
+  /// The last place before [unadjustedOffset].
   ExpressiveCarouselKeyline keylineBefore(double unadjustedOffset) {
     for (var i = lastIndex; i >= 0; i--) {
       if (keylines[i].unadjustedOffset < unadjustedOffset) return keylines[i];
@@ -272,7 +274,7 @@ class ExpressiveCarouselKeylines {
     return first;
   }
 
-  /// The first keyline at or after [unadjustedOffset] (`getKeylineAfter`).
+  /// The first place at or after [unadjustedOffset].
   ExpressiveCarouselKeyline keylineAfter(double unadjustedOffset) {
     for (final k in keylines) {
       if (k.unadjustedOffset >= unadjustedOffset) return k;
@@ -280,7 +282,7 @@ class ExpressiveCarouselKeylines {
     return last;
   }
 
-  /// Compose's `lerp(KeylineList, KeylineList, fraction)`.
+  /// The places between two others.
   static ExpressiveCarouselKeylines lerp(
     ExpressiveCarouselKeylines from,
     ExpressiveCarouselKeylines to,
@@ -310,7 +312,7 @@ class ExpressiveCarouselKeylines {
 
   // --- Construction (KeylineListScopeImpl) --------------------------------
 
-  /// A left-aligned (`CarouselAlignment.Start`) list of [sizes].
+  /// The places for items at one side or in the middle.
   static ExpressiveCarouselKeylines _aligned(
     double mainAxisSize,
     double spacing,
@@ -335,10 +337,10 @@ class ExpressiveCarouselKeylines {
   }
 }
 
-/// Compose's `CarouselAlignment`.
+/// Where the large items are.
 enum _Alignment { start, center, end }
 
-/// Compose's `KeylineListScopeImpl`.
+/// Collects the places and lays them out.
 class _KeylineBuilder {
   final List<(double, bool)> _tmp = <(double, bool)>[];
   int _firstFocalIndex = -1;
@@ -500,8 +502,7 @@ class _KeylineBuilder {
 // Arrangements (Arrangement.kt) and the three keyline strategies (Keylines.kt)
 // ---------------------------------------------------------------------------
 
-/// Compose's `Arrangement`: how many small, medium and large items, at
-/// which sizes.
+/// How many items of each size fit.
 class _Arrangement {
   const _Arrangement(
     this.priority,
@@ -513,8 +514,7 @@ class _Arrangement {
     this.largeCount,
   );
 
-  /// `Arrangement.MediumItemFlexPercentage`: how much a medium item may
-  /// flex to bring the large items to their target size.
+  /// How much an item of medium size can change.
   static const double _mediumItemFlexPercentage = .1;
 
   final int priority;
@@ -698,9 +698,7 @@ ExpressiveCarouselKeylines _centerAligned(
   },
 );
 
-/// Compose's `multiBrowseKeylineList`: as many large items of
-/// [preferredItemSize] as fit, then one medium and one small item peeking.
-/// Every length in the same unit (device pixels in a carousel).
+/// The places of an [ExpressiveCarouselView.multiBrowse].
 ExpressiveCarouselKeylines expressiveMultiBrowseKeylines({
   required double mainAxisSize,
   required double preferredItemSize,
@@ -777,8 +775,7 @@ ExpressiveCarouselKeylines expressiveMultiBrowseKeylines({
   );
 }
 
-/// Compose's `uncontainedKeylineList`: items of [itemSize] from the start,
-/// the last one cut off at the end.
+/// The places of an [ExpressiveCarouselView.uncontained].
 ExpressiveCarouselKeylines expressiveUncontainedKeylines({
   required double mainAxisSize,
   required double itemSize,
@@ -821,9 +818,8 @@ ExpressiveCarouselKeylines expressiveUncontainedKeylines({
   );
 }
 
-/// Compose's `heroKeylineList`: one large item (up to [maxItemSize]) with a
-/// small item peeking — both sides when [centered] and there are three or
-/// more items.
+/// The places of an [ExpressiveCarouselView.hero]. When [centered] and with
+/// three items or more, a small one is at both sides.
 ExpressiveCarouselKeylines expressiveHeroKeylines({
   required double mainAxisSize,
   required double? maxItemSize,
@@ -884,8 +880,7 @@ ExpressiveCarouselKeylines expressiveHeroKeylines({
         );
 }
 
-/// The full-screen carousel's keylines: one item the carousel's whole
-/// length, and the anchors ([expressiveHeroKeylines] with no small items).
+/// The places of an [ExpressiveCarouselView.fullScreen].
 ExpressiveCarouselKeylines expressiveFullScreenKeylines({
   required double mainAxisSize,
   required double itemSpacing,
@@ -905,8 +900,7 @@ ExpressiveCarouselKeylines expressiveFullScreenKeylines({
 // Strategy (Strategy.kt, KeylineSnapPosition.kt)
 // ---------------------------------------------------------------------------
 
-/// Compose's `Strategy`: the keylines at rest and the steps that shift
-/// them at either end of the scroll, for a carousel [availableSpace] long.
+/// The places of a carousel, and how they change at its two ends.
 class ExpressiveCarouselStrategy {
   ExpressiveCarouselStrategy._({
     required this.defaultKeylines,
@@ -954,8 +948,8 @@ class ExpressiveCarouselStrategy {
     );
   }
 
-  /// The strategy for [keylines] in a carousel [availableSpace] long, its
-  /// items [itemSpacing] apart, with content padding before and after.
+  /// The places from [keylines] in a carousel with a length of
+  /// [availableSpace].
   factory ExpressiveCarouselStrategy(
     ExpressiveCarouselKeylines keylines, {
     required double availableSpace,
@@ -982,7 +976,7 @@ class ExpressiveCarouselStrategy {
     afterContentPadding: afterContentPadding,
   );
 
-  /// No strategy: nothing is laid out.
+  /// No places.
   static final ExpressiveCarouselStrategy empty = ExpressiveCarouselStrategy._(
     defaultKeylines: ExpressiveCarouselKeylines.empty,
     startKeylineSteps: const <ExpressiveCarouselKeylines>[],
@@ -993,31 +987,31 @@ class ExpressiveCarouselStrategy {
     afterContentPadding: 0,
   );
 
-  /// The keylines at rest.
+  /// The places in the middle of the scroll.
   final ExpressiveCarouselKeylines defaultKeylines;
 
-  /// The keyline lists the start of the scroll steps through.
+  /// The places while it scrolls away from the start.
   final List<ExpressiveCarouselKeylines> startKeylineSteps;
 
-  /// The keyline lists the end of the scroll steps through.
+  /// The places while it scrolls to the end.
   final List<ExpressiveCarouselKeylines> endKeylineSteps;
 
-  /// The length of the carousel along its main axis.
+  /// The length of the carousel.
   final double availableSpace;
 
-  /// The gap between items.
+  /// The space between two items.
   final double itemSpacing;
 
-  /// The padding before the first item.
+  /// The space before the first item.
   final double beforeContentPadding;
 
-  /// The padding after the last item.
+  /// The space after the last item.
   final double afterContentPadding;
 
-  /// The smallest and largest an item's mask gets.
+  /// The least size of an item.
   late final double minItemSize;
 
-  /// The largest an item's mask gets.
+  /// The greatest size of an item.
   late final double maxItemSize;
 
   late final double _startShiftDistance;
@@ -1025,20 +1019,19 @@ class ExpressiveCarouselStrategy {
   late final List<double> _startShiftPoints;
   late final List<double> _endShiftPoints;
 
-  /// Whether there is anything to lay out.
+  /// Whether there is something to lay out.
   bool get isValid =>
       defaultKeylines.isNotEmpty &&
       availableSpace != 0 &&
       itemMainAxisSize != 0;
 
-  /// Every item's size along the main axis: the focal size.
+  /// The size of a large item.
   double get itemMainAxisSize =>
       defaultKeylines.isEmpty ? 0 : defaultKeylines.firstFocal.size;
 
   List<ExpressiveCarouselKeylines>? _lastStartAndEndSteps;
 
-  /// The keylines at [scrollOffset] of [maxScrollOffset]
-  /// (`getKeylineListForScrollOffset`).
+  /// The places when it has scrolled by [scrollOffset].
   ExpressiveCarouselKeylines keylinesFor(
     double scrollOffset,
     double maxScrollOffset, {
@@ -1083,9 +1076,7 @@ class ExpressiveCarouselStrategy {
     return ExpressiveCarouselKeylines.lerp(steps[from], steps[to], stepped);
   }
 
-  /// Where item [index] of [itemCount] sits when snapped, as an offset from
-  /// the carousel's start (`getSnapPositionOffset`, rounded like Compose's
-  /// integer pixels).
+  /// The distance from the start to item [index] when the carousel stops at it.
   int snapPositionOffset(int index, int itemCount) {
     if (!isValid) return 0;
     var offset =
@@ -1116,7 +1107,7 @@ class ExpressiveCarouselStrategy {
     return offset;
   }
 
-  /// The furthest [itemCount] items scroll (`calculateMaxScrollOffset`).
+  /// How far [itemCount] items can scroll.
   double maxScrollOffset(int itemCount) => math.max(
     0,
     itemMainAxisSize * itemCount +
@@ -1314,12 +1305,10 @@ class ExpressiveCarouselStrategy {
 // Item placement (Carousel.kt: Modifier.carouselItem)
 // ---------------------------------------------------------------------------
 
-/// Where one item goes at one scroll offset, in the layout's unit: its
-/// start along the main axis, its mask (from the item's own start), and its
-/// paint order.
+/// Where an item of a carousel is, and what is seen of it.
 @immutable
 class ExpressiveCarouselItemPlacement {
-  /// A placement with the item's [start], mask ([maskStart] to [maskEnd]), [size] and [zIndex].
+  /// An item at [start], seen from [maskStart] to [maskEnd].
   const ExpressiveCarouselItemPlacement({
     required this.start,
     required this.maskStart,
@@ -1328,28 +1317,25 @@ class ExpressiveCarouselItemPlacement {
     required this.zIndex,
   });
 
-  /// The item's start along the main axis, from the carousel's start.
+  /// The distance from the start of the carousel to the item.
   final double start;
 
-  /// The mask's start along the main axis, from the item's start.
+  /// The distance from the start of the item to what is seen of it.
   final double maskStart;
 
-  /// The mask's end along the main axis, from the item's start.
+  /// The distance from the start of the item to the end of what is seen of it.
   final double maskEnd;
 
-  /// The mask's length (the interpolated keyline's size).
+  /// How much is seen of the item.
   final double size;
 
-  /// The paint order: the current item on top, its neighbours below
-  /// (`1 / (1 + distance)`).
+  /// The order in which the items are painted; the highest is on top.
   final double zIndex;
 }
 
-/// Compose's carousel layout at one scroll offset, in device pixels: the
-/// pager's pages (whole-pixel page size and spacing, placed from the snap
-/// position) and each item's keyline mask and translation.
+/// Where the items of a carousel are for each scroll position.
 class ExpressiveCarouselLayout {
-  /// A layout of [itemCount] items on [strategy], [pageSpacing] apart.
+  /// A layout of [itemCount] items with [strategy].
   ExpressiveCarouselLayout({
     required this.strategy,
     required this.itemCount,
@@ -1361,19 +1347,19 @@ class ExpressiveCarouselLayout {
            strategy.snapPositionOffset(i, itemCount).toDouble(),
        ];
 
-  /// The strategy the layout follows.
+  /// The places.
   final ExpressiveCarouselStrategy strategy;
 
   /// How many items there are.
   final int itemCount;
 
-  /// The pager's page spacing (whole pixels).
+  /// The space between two items.
   final double pageSpacing;
 
-  /// The pager's page size: the focal size rounded to a whole pixel.
+  /// The size of a large item.
   final double pageSize;
 
-  /// The furthest the carousel scrolls.
+  /// How far it can scroll.
   final double maxScrollOffset;
 
   final List<double> _snapOffsets;
@@ -1381,17 +1367,14 @@ class ExpressiveCarouselLayout {
   double get _itemSizeWithSpacing =>
       strategy.itemMainAxisSize + strategy.itemSpacing;
 
-  /// The scroll offset at which item [index] is snapped
-  /// (`calculateCurrentScrollOffset` at that page, offset fraction 0).
+  /// The scroll position at which the carousel stops at item [index].
   double snapScrollOffset(int index) =>
       (index * _itemSizeWithSpacing - _snapOffsets[index]).clamp(
         0,
         maxScrollOffset,
       );
 
-  /// The pager's page position at [scrollOffset]: its current page and the
-  /// fraction it is scrolled past it (`currentPage` +
-  /// `currentPageOffsetFraction`).
+  /// The current item at [scrollOffset], with a fraction between two of them.
   double pagePosition(double scrollOffset) {
     if (itemCount == 0 || _itemSizeWithSpacing <= 0) return 0;
     var best = 0.0;
@@ -1408,13 +1391,12 @@ class ExpressiveCarouselLayout {
     return best;
   }
 
-  /// The item nearest its snap position at [scrollOffset] (the pager's
-  /// `currentPage`).
+  /// The index of the current item at [scrollOffset].
   int currentItem(double scrollOffset) => itemCount == 0
       ? 0
       : pagePosition(scrollOffset).round().clamp(0, itemCount - 1).toInt();
 
-  /// Item [index]'s placement at [scrollOffset].
+  /// Where item [index] is at [scrollOffset].
   ExpressiveCarouselItemPlacement place(int index, double scrollOffset) {
     final position = pagePosition(scrollOffset);
     final current = position
@@ -1454,8 +1436,7 @@ class ExpressiveCarouselLayout {
 // Controller, snapping, widget
 // ---------------------------------------------------------------------------
 
-/// Snap targets and the pending programmatic target, shared by a carousel,
-/// its physics and its controller.
+/// Where a carousel stops, and which item it is going to.
 class _CarouselSnap {
   ExpressiveCarouselLayout? layout;
   double devicePixelRatio = 1;
@@ -1467,11 +1448,10 @@ class _CarouselSnap {
   );
   int? pendingItem;
 
-  /// The item a user drag started on: a fling settles at most one item
-  /// from it (`PagerSnapDistance.atMost(1)`).
+  /// The item at which a drag has started.
   int? dragStartItem;
 
-  /// The snap points, in logical pixels, ascending and distinct.
+  /// The scroll positions at which it stops.
   List<double> get points {
     final l = layout;
     if (l == null) return const <double>[];
@@ -1493,9 +1473,7 @@ class _CarouselSnap {
   int itemAt(double pixels) =>
       layout?.currentItem(pixels * devicePixelRatio) ?? 0;
 
-  /// Where a fling at [velocity] from [pixels] settles: the nearest snap
-  /// point, or the next one in the fling's direction — at most one item
-  /// (`CarouselDefaults.singleAdvanceFlingBehavior`).
+  /// Where it stops after a swipe.
   double target(double pixels, double velocity, double minFlingVelocity) {
     final all = points;
     if (all.isEmpty) return pixels;
@@ -1525,7 +1503,7 @@ class _CarouselSnap {
     return pixels - lower <= upper - pixels ? lower : upper;
   }
 
-  /// [target], at most one item from where the drag started.
+  /// [target], but at most one item from where the drag has started.
   double limited(double target) {
     final start = dragStartItem;
     if (start == null) return target;
@@ -1533,8 +1511,7 @@ class _CarouselSnap {
   }
 }
 
-/// A carousel's scroll physics: snapping to the keyline positions over the
-/// platform's physics (which owns overscroll).
+/// Makes a carousel stop at its items.
 class _CarouselPhysics extends ScrollPhysics {
   const _CarouselPhysics(this.snap, {super.parent});
 
@@ -1591,15 +1568,15 @@ class _CarouselPhysics extends ScrollPhysics {
   bool get allowImplicitScrolling => false;
 }
 
-/// Drives a carousel and reports its current item (Compose's
-/// `CarouselState`): a [ScrollController] whose offset is the carousel's
-/// scroll, starting at [initialItem]. Listeners hear every scroll; read
-/// [currentItem] in them.
+/// Scrolls an [ExpressiveCarouselView] and tells you its current item. Dispose
+/// it yourself.
+///
+/// Listeners are called on every scroll; read [currentItem] in them.
 class ExpressiveCarouselController extends ScrollController {
-  /// A controller that starts at [initialItem].
+  /// A controller for a carousel that starts at [initialItem].
   ExpressiveCarouselController({this.initialItem = 0});
 
-  /// The item the carousel starts on.
+  /// The index of the item at first.
   final int initialItem;
 
   _CarouselSnap? _snap;
@@ -1607,22 +1584,21 @@ class ExpressiveCarouselController extends ScrollController {
   @override
   double get initialScrollOffset => _snap?.offsetOf(initialItem) ?? 0;
 
-  /// The item nearest its snapped position (Compose's `currentItem`).
+  /// The index of the current item.
   int get currentItem {
     final snap = _snap;
     if (snap == null || !hasClients) return initialItem;
     return snap.itemAt(position.pixels);
   }
 
-  /// Moves to [item] at once.
+  /// Goes to [item] at once.
   void jumpToItem(int item) {
     final snap = _snap;
     if (snap == null || !hasClients) return;
     jumpTo(snap.offsetOf(item));
   }
 
-  /// Springs to [item] on the carousel's snap spring (Compose's
-  /// `animateScrollToItem`).
+  /// Goes to [item] with an animation.
   void animateToItem(int item) {
     final snap = _snap;
     if (snap == null || !hasClients) return;
@@ -1636,11 +1612,11 @@ class ExpressiveCarouselController extends ScrollController {
   }
 }
 
-/// What an item's content may read about its mask (Compose's
-/// `CarouselItemDrawInfo`): `ExpressiveCarouselItemInfo.of(context)`.
+/// What is seen of an item now, for its content. Read it with
+/// [ExpressiveCarouselItemInfo.of].
 @immutable
 class ExpressiveCarouselItemInfo {
-  /// Info for the item at [index], whose mask is [maskRect].
+  /// The item at [index], of which [maskRect] is seen.
   const ExpressiveCarouselItemInfo({
     required this.index,
     required this.size,
@@ -1650,34 +1626,32 @@ class ExpressiveCarouselItemInfo {
     this._contentRect,
   });
 
-  /// The item's index.
+  /// The index of the item.
   final int index;
 
-  /// The mask's length along the main axis now.
+  /// How much is seen of the item now.
   final double size;
 
-  /// The smallest the mask gets in this carousel.
+  /// The least that is seen of an item.
   final double minSize;
 
-  /// The largest the mask gets in this carousel (the focal size).
+  /// The most that is seen of an item.
   final double maxSize;
 
-  /// The visible part of the item, in its own coordinates.
+  /// The part of the item that is seen, in its own coordinates.
   final Rect maskRect;
 
   final Rect? _contentRect;
 
-  /// The visible area reserved for labels, after shape and style padding.
-  /// Pictures may fill [maskRect]; captions belong inside this rectangle.
+  /// The place for a text: [maskRect] without the padding of the style.
   Rect get contentRect => _contentRect ?? maskRect;
 
-  /// How open the mask is: 0 at its smallest, 1 at the focal size. Fade a
-  /// label in by it.
+  /// How large the item is, from 0 to 1. Use it to fade in a text.
   double get openness => maxSize <= minSize
       ? 1
       : ((size - minSize) / (maxSize - minSize)).clamp(0, 1);
 
-  /// The info of the carousel item around [context].
+  /// The item around [context].
   static ExpressiveCarouselItemInfo of(BuildContext context) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<_CarouselItemScope>();
@@ -1685,7 +1659,7 @@ class ExpressiveCarouselItemInfo {
     return scope!.info;
   }
 
-  /// The info of the carousel item around [context], if any.
+  /// The item around [context], or null.
   static ExpressiveCarouselItemInfo? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_CarouselItemScope>()?.info;
 
@@ -1714,45 +1688,35 @@ class _CarouselItemScope extends InheritedWidget {
       info != oldWidget.info;
 }
 
-/// The carousel's layouts.
+/// The kinds of carousels.
 enum ExpressiveCarouselVariant {
-  /// Large, medium and small items side by side (Compose's
-  /// `HorizontalMultiBrowseCarousel`): browsing many items at once.
+  /// Large, medium and small items beside each other, to look through many.
   multiBrowse,
 
-  /// Items of one size from the start, the last cut off at the edge
-  /// (`HorizontalUncontainedCarousel`): free scrolling, no snapping.
+  /// Items of one size that scroll freely.
   uncontained,
 
-  /// One large item centred between two small ones
-  /// (`HorizontalCenteredHeroCarousel`): spotlighting one item at a time.
+  /// One large item between two small ones.
   hero,
 
-  /// One item filling the carousel, paged vertically: immersive browsing,
-  /// one item per swipe (Material's full-screen carousel).
+  /// One item over the whole carousel, which scrolls up and down.
   fullScreen,
 }
 
-/// A carousel: a scrolling row of items whose masks grow and shrink by the
-/// keyline strategy of its [variant] (see the library doc), each item's
-/// content drawn at full size under its mask — pictures
-/// ([ExpressiveMedia]) are what it is for — masked by [itemCorner] (Material
-/// rounds carousel items at `corner.extraLarge`).
+/// A carousel, mostly for pictures: items that get larger and smaller while it
+/// scrolls.
 ///
-/// It is [height] tall ([ExpressiveCarouselView.fullScreen] fills its box and
-/// pages vertically); items are [itemSpacing] apart and [padding] insets
-/// the first and last item. Drive it, and hear its current item, with a
-/// [controller]; pair it with an [ExpressivePageDots] for a hero or
-/// full-screen carousel. Content that wants its mask reads
-/// [ExpressiveCarouselItemInfo.of].
+/// Take [ExpressiveCarouselView.multiBrowse] for many items,
+/// [ExpressiveCarouselView.hero] for one at a time,
+/// [ExpressiveCarouselView.uncontained] for items of one size, and
+/// [ExpressiveCarouselView.fullScreen] for one over the whole screen.
 ///
 /// ```dart
 /// ExpressiveCarouselView.multiBrowse(itemCount: trips.length, height: 220, itemBuilder: (context, i) => ExpressiveMedia(image: AssetImage(trips[i].photo)))
 /// ```
 class ExpressiveCarouselView extends StatefulWidget {
-  /// Compose's `HorizontalMultiBrowseCarousel`: large items of about
-  /// [preferredItemWidth] (half the carousel when null) as fit, then a
-  /// medium and a small one.
+  /// A carousel with large, medium and small items. A large one is about
+  /// [preferredItemWidth] wide, or half the carousel when null.
   const ExpressiveCarouselView.multiBrowse({
     required this.itemCount,
     required this.itemBuilder,
@@ -1771,8 +1735,8 @@ class ExpressiveCarouselView extends StatefulWidget {
   }) : variant = ExpressiveCarouselVariant.multiBrowse,
        itemExtent = preferredItemWidth;
 
-  /// Compose's `HorizontalUncontainedCarousel`: items [itemWidth] wide
-  /// (half the carousel when null), scrolling freely.
+  /// A carousel with items of one size, [itemWidth] wide, or half the carousel
+  /// when null.
   const ExpressiveCarouselView.uncontained({
     required this.itemCount,
     required this.itemBuilder,
@@ -1791,9 +1755,8 @@ class ExpressiveCarouselView extends StatefulWidget {
        minSmallItemWidth = ExpressiveCarouselBehavior.minSmallItemSize,
        maxSmallItemWidth = ExpressiveCarouselBehavior.maxSmallItemSize;
 
-  /// Compose's `HorizontalCenteredHeroCarousel`: one large item (at most
-  /// [maxItemWidth]; the whole carousel less the small items when null)
-  /// between two small ones.
+  /// A carousel with one large item between two small ones. The large one is at
+  /// most [maxItemWidth] wide.
   const ExpressiveCarouselView.hero({
     required this.itemCount,
     required this.itemBuilder,
@@ -1812,9 +1775,8 @@ class ExpressiveCarouselView extends StatefulWidget {
   }) : variant = ExpressiveCarouselVariant.hero,
        itemExtent = maxItemWidth;
 
-  /// Material's full-screen carousel: one item filling the box, paged
-  /// vertically one item per swipe (Compose's carousel on its vertical
-  /// path, with the hero strategy's single large item).
+  /// A carousel with one item at a time over its whole size, which scrolls up
+  /// and down.
   const ExpressiveCarouselView.fullScreen({
     required this.itemCount,
     required this.itemBuilder,
@@ -1832,56 +1794,54 @@ class ExpressiveCarouselView extends StatefulWidget {
        minSmallItemWidth = ExpressiveCarouselBehavior.minSmallItemSize,
        maxSmallItemWidth = ExpressiveCarouselBehavior.maxSmallItemSize;
 
-  /// Stateful item frames and content. Padding insets each item's content;
-  /// [ExpressiveCarouselItemInfo.contentRect] reserves its visible caption area.
+  /// The style of the items, over [ExpressiveThemeData.carouselTheme].
   ///
-  /// Also uses `tapTargetSize`.
+  /// Also uses `tapTargetSize`. The padding is around the text of an item, not
+  /// its picture; see [ExpressiveCarouselItemInfo.contentRect].
   final ExpressiveComponentThemeData? style;
 
-  /// The layout.
+  /// The kind.
   final ExpressiveCarouselVariant variant;
 
   /// How many items there are.
   final int itemCount;
 
-  /// Builds item `index`'s content, laid out at the focal size and masked.
+  /// Builds the content of the item with this index.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// The variant's item length: multi-browse's preferred width,
-  /// uncontained's width, hero's maximum width.
+  /// The width given to the constructor; null uses the usual one.
   final double? itemExtent;
 
-  /// The carousel's height; the incoming height when null (the focal
-  /// width, square items, when that is unbounded).
+  /// The height; when null, that of the place it is in, or else the width of a
+  /// large item.
   final double? height;
 
-  /// The gap between items.
+  /// The space between two items.
   final double itemSpacing;
 
-  /// Insets before the first and after the last item (main axis), and
-  /// above and below the items (cross axis).
+  /// The space around the items. They scroll through it.
   final EdgeInsetsGeometry padding;
 
-  /// The corner every item's mask is rounded by.
+  /// The corners of the items.
   final ExpressiveCorner itemCorner;
 
-  /// Drives the carousel and reports its current item.
+  /// Scrolls it from elsewhere, and tells you the current item.
   final ExpressiveCarouselController? controller;
 
-  /// What a tap on item `index` does; items take no taps when null (their
-  /// content may).
+  /// Called with the index of a pressed item; null for items that can't be
+  /// pressed.
   final ValueChanged<int>? onItemTap;
 
-  /// What a screen reader calls the carousel.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The smallest a small item may be (Compose's `MinSmallItemSize`).
+  /// The least width of a small item.
   final double minSmallItemWidth;
 
-  /// The largest a small item may be (Compose's `MaxSmallItemSize`).
+  /// The greatest width of a small item.
   final double maxSmallItemWidth;
 
-  /// Whether the carousel scrolls vertically.
+  /// Whether it scrolls up and down.
   bool get vertical => variant == ExpressiveCarouselVariant.fullScreen;
 
   @override
@@ -2392,7 +2352,7 @@ class _LayoutKey {
   );
 }
 
-/// Paints and clips the outline at the visible mask, not the focal item box.
+/// The outline of the part of an item that is seen.
 class _MaskedBorder extends OutlinedBorder {
   const _MaskedBorder(this.mask, this.outline, {super.side});
 
@@ -2461,8 +2421,7 @@ class _MaskedBorder extends OutlinedBorder {
   int get hashCode => Object.hash(mask, outline, side);
 }
 
-/// The carousel's viewport: tells the scroll position the carousel's length
-/// and how far it scrolls.
+/// The part of a carousel that is seen.
 class _CarouselViewport extends SingleChildRenderObjectWidget {
   const _CarouselViewport({
     required this.offset,
@@ -2531,25 +2490,15 @@ class _RenderCarouselViewport extends RenderProxyBox {
 // Page indicator
 // ---------------------------------------------------------------------------
 
-/// A page indicator: a dot per page, the current one stretched into a pill
-/// (M3 has no page indicator; this one is drawn from the foundations: the
-/// spacing scale's 8dp dot, its 24dp pill, `corner.full`, `primary` for the
-/// current page and `outline` for the rest, a control's role, where
-/// `outlineVariant` is decoration and reads too faint, springing between pages on the fast spatial and effects springs).
+/// A dot for each page, with the current one longer.
 ///
-/// A tap on a dot, an arrow key (Home and End for the ends), or an increase
-/// or decrease from a screen reader, calls [onChanged] with that page; the
-/// indicator is display-only when it is null. One that takes taps is a Tab
-/// stop with the focus ring round its dots, and the dot under the pointer
-/// wears the state layer. Pressable, it stands as tall as the minimum touch target (its dots centred
-/// as before), so a finger finds a dot; display-only,
-/// it is [touchHeight]. Announced as "Page n of count" (or [semanticLabel]).
+/// With [onChanged] a dot can be pressed, and the arrow keys change the page.
 ///
 /// ```dart
 /// ExpressivePageDots(pageCount: 5, page: controller.currentItem, onChanged: controller.animateToItem)
 /// ```
 class ExpressivePageDots extends StatelessWidget {
-  /// A page indicator of [pageCount] dots with [page] current.
+  /// Dots for [pageCount] pages.
   const ExpressivePageDots({
     required this.pageCount,
     required this.page,
@@ -2560,36 +2509,37 @@ class ExpressivePageDots extends StatelessWidget {
   }) : assert(pageCount >= 0),
        assert(pageCount == 0 || (page >= 0 && page < pageCount));
 
-  /// Stateful mark fill, outline and shape. Padding and minimumSize apply
-  /// to the indicator; iconSize sets the dot diameter and three-dot pill length.
+  /// Its style, over [ExpressiveThemeData.pageDotsTheme].
   ///
-  /// Doesn't use `textStyle`, `iconColor`, `alignment`, `elevation`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `iconSize` is for the dots. Doesn't use `textStyle`, `iconColor`,
+  /// `alignment`, `elevation`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// The current page.
+  /// The current page, counted from 0.
   final int page;
 
-  /// What choosing page `i` does; display-only when null.
+  /// Called with the index of a page the user chooses; null for dots that can't
+  /// be pressed.
   final ValueChanged<int>? onChanged;
 
-  /// What a screen reader calls the indicator ("Page n of count" follows).
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A dot's diameter, and the pill's height.
+  /// The size of a dot.
   static const double dotSize = ExpressiveSpacing.s8;
 
-  /// The current page's pill length.
+  /// The length of the dot of the current page.
   static const double pillLength = ExpressiveSpacing.s24;
 
-  /// The gap between dots.
+  /// The space between two dots.
   static const double gap = ExpressiveSpacing.s8;
 
-  /// The display-only indicator's height; a pressable one stands at the
-  /// minimum interactive size.
+  /// The height of dots that can't be pressed. Others are as high as a finger
+  /// needs.
   static const double touchHeight = ExpressiveSpacing.s24;
 
   @override
@@ -2803,7 +2753,7 @@ class ExpressivePageDots extends StatelessWidget {
     );
   }
 
-  /// The page whose dot is nearest [position] along the row.
+  /// The index of the dot nearest to [position].
   int _pageAt(
     BuildContext context,
     Offset position,
@@ -2851,9 +2801,7 @@ class ExpressivePageDots extends StatelessWidget {
   }
 }
 
-/// The pointer and the keyboard on a page indicator that takes taps: which
-/// dot the pointer is over and which it holds, the arrow keys stepping a
-/// page (Home and End to the ends), and whether the focus shows.
+/// The pointer and the keys for dots that can be pressed.
 class _DotsControl extends StatefulWidget {
   const _DotsControl({
     required this.pageCount,
@@ -2868,14 +2816,13 @@ class _DotsControl extends StatefulWidget {
   final int page;
   final ValueChanged<int> onChanged;
 
-  /// The page whose dot is nearest a global position.
+  /// The index of the dot nearest to a position.
   final int Function(Offset position) pageAt;
 
-  /// The indicator's box round the part the pointer answers on.
+  /// Builds the box around the dots.
   final Widget Function(Widget indicator) frame;
 
-  /// The dots with [hot] under the pointer, [held] pressed and the focus
-  /// ring while [ring].
+  /// Builds the dots for the states.
   final Widget Function(BuildContext context, int? hot, int? held, bool ring)
   builder;
 
@@ -2976,7 +2923,7 @@ class _DotsControlState extends State<_DotsControl> {
   );
 }
 
-/// A dot's state layer: its shape, [reach] out on every side.
+/// The colour around a dot under a pointer.
 class _DotLayer extends CustomPainter {
   const _DotLayer({required this.color, required this.reach});
 
@@ -2996,8 +2943,7 @@ class _DotLayer extends CustomPainter {
   bool shouldRepaint(_DotLayer old) => old.color != color || old.reach != reach;
 }
 
-/// The focus ring round the run of dots, centred in the indicator's box (as
-/// much of the run as the box shows).
+/// The focus ring around the dots.
 class _DotsRing extends CustomPainter {
   const _DotsRing({
     required this.run,

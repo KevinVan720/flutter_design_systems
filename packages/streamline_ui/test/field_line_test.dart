@@ -63,6 +63,10 @@ void _test(StreamlineThemeData Function() theme) {
       'text field': () => StreamlineTextField(controller: _words('')),
       'text field with a sign': () =>
           StreamlineTextField(controller: _words('Hall'), trailing: _sign),
+      'text field with a button of words': () => StreamlineTextField(
+        controller: _words('Hall'),
+        trailing: StreamlineButton(onPressed: () {}, child: const Text('Go')),
+      ),
       'text field with a button': () => StreamlineTextField(
         controller: _words('Hall'),
         trailing: StreamlineIconButton(

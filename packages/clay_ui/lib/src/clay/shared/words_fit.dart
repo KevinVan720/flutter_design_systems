@@ -1,6 +1,5 @@
-/// Words measured as a part draws them, so a part at a large text size can
-/// keep every word whole: it scrolls, or lowers its own text size, rather
-/// than break a word across two lines.
+/// Measures text, so that a component can keep a long word in one line, also in
+/// a large text size.
 library;
 
 import 'dart:math' as math;
@@ -9,9 +8,8 @@ import 'package:flutter/widgets.dart';
 
 final _gaps = RegExp(r'\s+');
 
-/// The widest word of [texts] in [style], at [context]'s text size and
-/// reading direction; with [whole], the widest whole text (a part that keeps
-/// to one line).
+/// The width of the longest word of [texts] in [style], or with [whole] the
+/// width of the longest text.
 double clayWidestWord(
   BuildContext context,
   Iterable<String> texts,
@@ -39,8 +37,8 @@ double clayWidestWord(
   return widest;
 }
 
-/// [scaler] lowered just enough that a word [widest] wide at [scaler] fits
-/// [maxWidth]; [scaler] itself where it fits.
+/// [scaler], made smaller so that a word that is [widest] wide fits into
+/// [maxWidth].
 TextScaler clayScalerToFit(
   TextScaler scaler, {
   required double fontSize,

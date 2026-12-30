@@ -17,8 +17,7 @@ import '../structure/structure.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
-/// A tile's head: the title at 20 point, at least 24 tall, [gap] over what
-/// follows (4 on a settings tile, 16 on a form tile).
+/// The title of a card, with a [gap] below it.
 class _TileHead extends StatelessWidget {
   const _TileHead(this.title, {required this.gap});
 
@@ -46,8 +45,7 @@ class _TileHead extends StatelessWidget {
   }
 }
 
-/// Marks a settings row that stands under another: its hairline is its own
-/// top border, inside its 52, not a row of its own between the two.
+/// Marks a row that follows another, so that it draws the thin line at its top.
 class _Ruled extends InheritedWidget {
   const _Ruled({required super.child});
 
@@ -62,10 +60,8 @@ class _Ruled extends InheritedWidget {
 // Settings rows
 // ---------------------------------------------------------------------------
 
-/// A settings row's layout: the title over its line taking the
-/// width, then its [value] and what the row ends in, 12 apart, at least 52
-/// tall with 8 above and below. A value too wide to stand beside the title
-/// stands under the words, on as many lines as it needs.
+/// The layout of a settings row: the title with its text, the [value], and what
+/// is at the end. A value that doesn't fit beside the title is below it.
 class _SetRow extends StatelessWidget {
   const _SetRow({
     required this.title,
@@ -80,8 +76,8 @@ class _SetRow extends StatelessWidget {
   final Widget? value;
   final List<Widget> end;
 
-  /// Whether the text stays out of the semantics tree: a switch row reads
-  /// them through its switch's one node.
+  /// Whether a screen reader reads the text elsewhere, as with the switch of
+  /// the row.
   final bool excludeWords;
 
   @override
@@ -150,8 +146,8 @@ class _SetRow extends StatelessWidget {
   }
 }
 
-/// A settings or form row's value in its type: on one line beside the words,
-/// on as many as it needs under them ([RawBesideOrUnder]).
+/// The value of a row in its text style: one line beside the title, or as many
+/// as it needs below it ([RawBesideOrUnder]).
 // .set-v { font: 400 14px/1.3 var(--font-t); color: var(--ink-2) }
 Widget? _rowValue(BuildContext context, Widget? value) => value == null
     ? null
@@ -162,19 +158,18 @@ Widget? _rowValue(BuildContext context, Widget? value) => value == null
         cap: true,
       );
 
-/// A setting beside its switch: the title in the body over a quiet 12 line, the
-/// [FrostedSwitch] at the end; the whole row is the switch's label and flips
-/// it. The page owns [value]; a null [onChanged] dims the whole row, words and
-/// switch as one, and leaves it inert, unless [readOnly] reports the setting at
-/// full strength. Stands in a [FrostedSettingsGroup], which draws the hairlines
-/// between rows. A screen reader hears one switch named [label], its line as
-/// the hint.
+/// A settings row with a [label], a [note] and a [FrostedSwitch] at the end. A
+/// press anywhere on the row changes it.
+///
+/// With null as [onChanged] the row is disabled, or with [readOnly] it only
+/// shows the value. A screen reader reads one switch. Use it in a
+/// [FrostedSettingsGroup], which draws the lines between the rows.
 ///
 /// ```dart
 /// FrostedSwitchRow(label: Text('Face ID'), note: Text('To open the app and approve payments'), value: faceId, onChanged: (v) => setState(() => faceId = v))
 /// ```
 class FrostedSwitchRow extends StatelessWidget {
-  /// Creates a [FrostedSwitchRow].
+  /// A row with a [label] and a switch.
   const FrostedSwitchRow({
     required this.label,
     required this.value,
@@ -187,16 +182,16 @@ class FrostedSwitchRow extends StatelessWidget {
     super.key,
   });
 
-  /// The row's words.
+  /// The label.
   final Widget label;
 
-  /// The quiet line under the label (To open the app and approve payments).
+  /// The text below the label.
   final Widget? note;
 
   /// Whether it is on.
   final bool value;
 
-  /// Called with the new state; null leaves it inert.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
   /// {@macro frosted.focusNode}
@@ -205,11 +200,11 @@ class FrostedSwitchRow extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// Reports the setting without taking input; see [FrostedSwitch.readOnly].
+  /// Whether it only shows its value ([FrostedSwitch.readOnly]).
   final bool readOnly;
 
-  /// This part's style, over the theme's `components.form`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.form], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -280,21 +275,18 @@ class FrostedSwitchRow extends StatelessWidget {
   }
 }
 
-/// A setting that opens a page: the
-/// title in the body over a quiet 12 line, its current [value] in the secondary
-/// text colour at the end (Monthly spending limit, $2,000) before a 16 chevron. A
-/// value too wide to stand beside the title (an e-mail address on a phone, large
-/// text) stands under it, whole. A null
-/// [onPressed] leaves it inert; [enabled] false dims the whole row to the
-/// disabled share, a limit the frozen card cannot change. Stands in a
-/// [FrostedSettingsGroup]. A screen reader hears a link named [title] with
-/// [value].
+/// A settings row that opens a page, with a [title], a [subtitle] and the
+/// current [value]. A value that doesn't fit beside the title is below it.
+///
+/// With null as [onPressed] it has no action, and with [enabled] false the
+/// whole row is pale. Use it in a [FrostedSettingsGroup]. A screen reader reads
+/// a link with the value.
 ///
 /// ```dart
 /// FrostedValueRow(title: Text('Monthly spending limit'), subtitle: Text(r'$1,259.82 spent in October'), value: Text(r'$2,000'), onPressed: openLimit)
 /// ```
 class FrostedValueRow extends StatelessWidget {
-  /// Creates a [FrostedValueRow].
+  /// A row with a [title].
   const FrostedValueRow({
     required this.title,
     required this.onPressed,
@@ -307,17 +299,16 @@ class FrostedValueRow extends StatelessWidget {
     super.key,
   });
 
-  /// The row's words.
+  /// The title.
   final Widget title;
 
-  /// The quiet line under the title.
+  /// The text below the title.
   final Widget? subtitle;
 
-  /// The setting's current value: at the end, or under the title where it
-  /// has no room beside it.
+  /// The current value, at the end or below the title.
   final Widget? value;
 
-  /// What a press does; null leaves it still.
+  /// Called when it is pressed; null for no action.
   final VoidCallback? onPressed;
 
   /// {@macro frosted.focusNode}
@@ -326,11 +317,11 @@ class FrostedValueRow extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// Whether the row takes taps; false dims it to .45.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// This part's style, over the theme's `components.form`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.form], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -393,15 +384,14 @@ class FrostedValueRow extends StatelessWidget {
   }
 }
 
-/// Settings rows in a tile: the title in the tile's head 4 over the list, each
-/// row under another ruled off by a hairline at its top, inside its own 52.
-/// Takes [FrostedSwitchRow]s and [FrostedValueRow]s in order.
+/// A card with settings rows, such as [FrostedSwitchRow] and [FrostedValueRow],
+/// below a [title], with thin lines between them.
 ///
 /// ```dart
 /// FrostedSettingsGroup(title: Text('Security'), children: [FrostedSwitchRow(label: Text('Face ID'), note: Text('To open the app and approve payments'), value: faceId, onChanged: setFaceId), FrostedValueRow(title: Text('Change passcode'), onPressed: openPasscode)])
 /// ```
 class FrostedSettingsGroup extends StatelessWidget {
-  /// Creates a [FrostedSettingsGroup].
+  /// A card with rows.
   const FrostedSettingsGroup({
     required this.children,
     this.title,
@@ -409,14 +399,14 @@ class FrostedSettingsGroup extends StatelessWidget {
     super.key,
   });
 
-  /// The rows, in order.
+  /// The rows.
   final List<Widget> children;
 
-  /// The group's name in the tile's head (Security, Notifications).
+  /// The title.
   final Widget? title;
 
-  /// This part's style, over the theme's `components.form`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.form], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -460,19 +450,15 @@ class FrostedSettingsGroup extends StatelessWidget {
 // Form rows and sections
 // ---------------------------------------------------------------------------
 
-/// A labelled row of a form: the label in the body over a quiet [detail], at
-/// least 52 tall with 8 above and below, 12 between its parts; before them an
-/// optional [leading] glyph on a 32 quiet token, after them the setting's
-/// [value] in the secondary text colour or a [trailing] control (a [FrostedSwitch]),
-/// and a 16 chevron when [onPressed] opens a page. A row with a control reads
-/// as its text and the control; one without reads as one line, or one link
-/// when it opens.
+/// A row of a form with a [label], a [detail] below it, an icon before it
+/// ([leading]), and at the end a [value] or a control ([trailing]). With
+/// [onPressed] it opens a page and has an arrow.
 ///
 /// ```dart
 /// FrostedFormRow(label: Text('Currency'), value: Text('USD'), onPressed: pickCurrency)
 /// ```
 class FrostedFormRow extends StatelessWidget {
-  /// Creates a [FrostedFormRow].
+  /// A row with a [label].
   const FrostedFormRow({
     required this.label,
     this.detail,
@@ -486,23 +472,22 @@ class FrostedFormRow extends StatelessWidget {
     super.key,
   });
 
-  /// The row's words.
+  /// The label.
   final Widget label;
 
-  /// A quieter line under the label.
+  /// The text below the label.
   final Widget? detail;
 
-  /// A glyph before the label, from the Lucide set.
+  /// The icon before the label.
   final Widget? leading;
 
-  /// The setting's current value: at the end, or under the label where it
-  /// has no room beside it.
+  /// The current value, at the end or below the label.
   final Widget? value;
 
-  /// A control at the end (a [FrostedSwitch]).
+  /// The control at the end, such as a [FrostedSwitch].
   final Widget? trailing;
 
-  /// Makes the row one link.
+  /// Called when the row is pressed; null for no action.
   final VoidCallback? onPressed;
 
   /// {@macro frosted.focusNode}
@@ -511,8 +496,8 @@ class FrostedFormRow extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// This part's style, over the theme's `components.form`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.form], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -621,14 +606,13 @@ class FrostedFormRow extends StatelessWidget {
   }
 }
 
-/// Two fields sharing a line: each half the width, 12 apart (a goal's Target
-/// beside its Date).
+/// Two fields side by side, each half as wide as the space.
 ///
 /// ```dart
 /// FrostedFieldPair(FrostedAmountField(labelText: 'Target', size: FrostedAmountFieldSize.small, value: target, onChanged: setTarget), FrostedTextField(labelText: 'Date', hintText: 'Month and year', value: date, onChanged: setDate))
 /// ```
 class FrostedFieldPair extends StatelessWidget {
-  /// Creates a [FrostedFieldPair].
+  /// Two fields side by side.
   const FrostedFieldPair(this.first, this.second, {this.style, super.key});
 
   /// The field at the start.
@@ -637,8 +621,8 @@ class FrostedFieldPair extends StatelessWidget {
   /// The field at the end.
   final Widget second;
 
-  /// This part's style, over the theme's `components.form`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.form], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -665,14 +649,14 @@ class FrostedFieldPair extends StatelessWidget {
   }
 }
 
-/// A form: its fields, rows and pickers 16 apart in a column, in a tile with
-/// [title] in its head 16 over them, or [bare] on a sheet's body.
+/// The fields of a form in a card with a [title], or with [bare] without the
+/// card, as in a sheet.
 ///
 /// ```dart
 /// FrostedFormSection(title: Text('New goal'), children: [name, FrostedFieldPair(target, date), icons])
 /// ```
 class FrostedFormSection extends StatelessWidget {
-  /// Creates a [FrostedFormSection].
+  /// A card with fields.
   const FrostedFormSection({
     required this.children,
     this.title,
@@ -681,19 +665,18 @@ class FrostedFormSection extends StatelessWidget {
     super.key,
   });
 
-  /// The fields, in order.
+  /// The fields.
   final List<Widget> children;
 
-  /// The form's name in the tile's head.
+  /// The title.
   final Widget? title;
 
-  /// No tile: the form stands on the page or a sheet's body.
+  /// Whether there is no card.
   final bool bare;
 
-  /// This part's style, over the theme's `components.form`: its tile's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs; a [bare]
-  /// form, with no tile, takes it on a plate round it ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.form], for its card, its size, its
+  /// text and its icons. With [bare] it has no card, and the style is for the
+  /// surface round it.
   final FrostedStyle? style;
 
   @override
@@ -736,11 +719,8 @@ class FrostedFormSection extends StatelessWidget {
   }
 }
 
-/// A row's chevron with its text colour on the group's trailing keyline (a
-/// trailing glyph's text colour ends on the keyline, its box may hang past it).
-/// Lucide draws the chevron in the middle third of its box, so the box lays
-/// out two thirds wide and the glyph overhangs its end by the last third,
-/// mirrored in a right-to-left language.
+/// The arrow at the end of a row. Its box is narrower than the icon, so that
+/// the arrow itself ends at the edge.
 class _Chevron extends StatelessWidget {
   const _Chevron();
 

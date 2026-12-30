@@ -16,9 +16,9 @@ A status view says what happened to a part of the page and what people can do ab
 
 - `Widget? message`: Explains the interruption.
 
-`FrostedStatusView.error(…)`: The content out of reach: the over mark, `title`, one sentence of help in `message`, and Try again when `onRetry` is given, bare beside the loading and success states (`FrostedErrorState` is the list's tile). Also takes `required Widget title`, `VoidCallback? onRetry`.
+`FrostedStatusView.error(…)`: An error with a `title`, a `message`, and with `onRetry` a button to try again, without the card of a `FrostedErrorState`. Also takes `required Widget title`, `VoidCallback? onRetry`.
 
-`FrostedStatusView.success(…)`: Done: `title`, one sentence in `message`, and the next act in `action` (a `FrostedButton`). Also takes `required Widget title`, `Widget? action`.
+`FrostedStatusView.success(…)`: Something is done: a check mark with a `title`, a `message`, and perhaps a button as `action`. Also takes `required Widget title`, `Widget? action`.
 
 Used with it: [`FrostedButton`](button.md).
 

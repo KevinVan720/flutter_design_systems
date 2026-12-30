@@ -1,4 +1,4 @@
-/// Avatars, images, thumbnails and other media components.
+/// Pictures and avatars.
 library;
 
 import 'dart:math' as math;
@@ -28,15 +28,13 @@ import '../parts/child_widgets.dart';
 import '../parts/corners.dart';
 import '../parts/part_style.dart';
 
-/// The largest positive 31-bit integer: the hash's mask.
+/// The largest number of the hash.
 const int _mask31 = 2147483647;
 
-/// The hash's stirring multiplier.
+/// The number by which the hash is multiplied.
 const int _stir = 23505;
 
-/// A stable hash of [text]: `String.hashCode` differs between runs, and a
-/// placeholder's or an avatar's tone must not. Every product stays under
-/// 2^53, so the web computes the same value as the VM.
+/// A number for [text] that is the same on every run and every platform.
 int _stableHash(String text) {
   var hash = 0;
   for (final code in text.codeUnits) {
@@ -47,31 +45,29 @@ int _stableHash(String text) {
   return hash ^ (hash >> 15);
 }
 
-/// The container family a placeholder or an avatar wears: one of the
-/// scheme's three accent containers, with its on-container colour.
+/// The colour of an avatar, or of a placeholder for a picture.
 enum ExpressiveMediaTone {
-  /// `primaryContainer` / `onPrimaryContainer` (Material's list avatar).
+  /// The theme's main colour.
   primary,
 
-  /// `secondaryContainer` / `onSecondaryContainer`.
+  /// The theme's second colour.
   secondary,
 
-  /// `tertiaryContainer` / `onTertiaryContainer`.
+  /// The theme's third colour.
   tertiary;
 
-  /// The tone [seed] always gets: a name or an id picks one of the
-  /// three, the same one every time.
+  /// The colour for [seed], always the same for the same name or id.
   static ExpressiveMediaTone of(String seed) =>
       values[_stableHash(seed) % values.length];
 
-  /// The container colour of this tone in [colors].
+  /// The background in the theme's [colors].
   Color containerIn(ExpressiveColorScheme colors) => switch (this) {
     primary => colors.role(ExpressiveListTokens.itemLeadingAvatarColor),
     secondary => colors.secondaryContainer,
     tertiary => colors.tertiaryContainer,
   };
 
-  /// The colour on [containerIn].
+  /// The colour of the text and icons on it.
   Color contentIn(ExpressiveColorScheme colors) => switch (this) {
     primary => colors.role(ExpressiveListTokens.itemLeadingAvatarLabelColor),
     secondary => colors.onSecondaryContainer,
@@ -79,17 +75,9 @@ enum ExpressiveMediaTone {
   };
 }
 
-/// What stands in for a picture while it is pending or missing, in the
-/// look's own material: one tone's container, and on it two of Material's
-/// library shapes (a large one in the tone's on-container colour, faint, running off an
-/// edge, and a smaller one in another tone's container), as Material 3
-/// Expressive's own illustrations compose them. A box too small for the
-/// shapes to read (under 96dp on its short side) shows the `image` glyph
-/// in the tone's on-container colour instead. [seed] (an id) picks the tone, the
-/// shapes and where they sit, so a grid of pending pictures is varied and
-/// stable.
+/// A coloured drawing in place of a picture that is loading or missing.
 class ExpressiveImagePlaceholder extends StatelessWidget {
-  /// A placeholder whose tone is picked by [seed].
+  /// A drawing for [seed].
   const ExpressiveImagePlaceholder({
     this.seed = '',
     this.glyph = true,
@@ -103,13 +91,16 @@ class ExpressiveImagePlaceholder extends StatelessWidget {
 
   final bool _framed;
 
-  /// Visual overrides for the fallback fill and image glyph.
+  /// Its style, over [ExpressiveThemeData.imageTheme].
+  ///
+  /// With a `backgroundColor`, it is that colour with an icon and no drawing.
   final ExpressiveComponentThemeData? style;
 
-  /// What picks the tone: any id, such as the picture's.
+  /// Any text, such as the id of the picture. It decides the colour and the
+  /// shapes.
   final String seed;
 
-  /// Whether the `image` glyph is drawn (off for a very small picture).
+  /// Whether a small one shows an icon.
   final bool glyph;
 
   @override
@@ -195,12 +186,7 @@ class ExpressiveImagePlaceholder extends StatelessWidget {
   }
 }
 
-/// The placeholder's art: the tone's container; on it a large library
-/// shape in the tone's on-container colour, faint, off a corner, and a smaller one in the
-/// next tone's container across from it, each turned. [seed] picks both
-/// shapes, the corner and the turns. Under [_artMinimum] on its short side
-/// the shapes would not read, and [glyph] (the `image` symbol, its size and
-/// colour) stands in their place.
+/// Draws the shapes, or an icon when there is little room.
 class _ShapeArtPainter extends CustomPainter {
   _ShapeArtPainter({
     required this.seed,
@@ -216,10 +202,10 @@ class _ShapeArtPainter extends CustomPainter {
   final Color other;
   final (IconData, double, Color)? glyph;
 
-  /// The short side under which the shapes would not read.
+  /// The least size for the shapes.
   static const double _artMinimum = 96;
 
-  /// The large shapes: the library's rounded, many-lobed ones.
+  /// The large shapes.
   static const List<ExpressiveMaterialShape> _large = [
     ExpressiveMaterialShape.cookie9Sided,
     ExpressiveMaterialShape.sunny,
@@ -229,7 +215,7 @@ class _ShapeArtPainter extends CustomPainter {
     ExpressiveMaterialShape.clover8Leaf,
   ];
 
-  /// The small shapes: plainer ones, to sit against the large.
+  /// The small shapes.
   static const List<ExpressiveMaterialShape> _small = [
     ExpressiveMaterialShape.pill,
     ExpressiveMaterialShape.gem,
@@ -336,20 +322,16 @@ class _ShapeArtPainter extends CustomPainter {
       old.glyph != glyph;
 }
 
-/// A picture ([image]) filling its box by [fit], at [aspectRatio] when
-/// given, masked by [corner] on the theme's corner scale — or, with
-/// [ExpressiveMedia.shaped], by a library shape.
+/// A picture with an optional [aspectRatio] and round corners. A [placeholder]
+/// shows while it loads and when it fails.
 ///
-/// While the picture loads, when it fails, and when [image] is null,
-/// [placeholder] stands in ([ExpressiveImagePlaceholder] when null): layout
-/// and first paint never wait for it. Announced as an image of
-/// [semanticLabel]; decorative (silent) when that is null.
+/// Give it a [semanticLabel], or a screen reader doesn't read it.
 ///
 /// ```dart
 /// ExpressiveMedia(image: const AssetImage('assets/harbour.jpg'), aspectRatio: 16 / 9, corner: ExpressiveCorner.extraLarge)
 /// ```
 class ExpressiveMedia extends StatelessWidget {
-  /// [image] in a box of [aspectRatio], rounded by [corner].
+  /// The picture [image].
   const ExpressiveMedia({
     this.image,
     this.aspectRatio,
@@ -362,8 +344,7 @@ class ExpressiveMedia extends StatelessWidget {
     super.key,
   }) : shape = null;
 
-  /// A picture masked by the library [shape] (Compose's
-  /// `Modifier.clip(MaterialShapes.X.toShape())`), square by default.
+  /// A picture in one of Material's shapes, such as a flower.
   const ExpressiveMedia.shaped({
     this.image,
     required ExpressiveMaterialShape this.shape,
@@ -376,39 +357,36 @@ class ExpressiveMedia extends StatelessWidget {
     super.key,
   }) : corner = ExpressiveCorner.none;
 
-  /// Stateful visual overrides for the image frame and fallback glyph.
+  /// Its style, over [ExpressiveThemeData.imageTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The picture: an asset, a file, the network or bytes in memory, as
-  /// [Image.image] takes it. [placeholder] stands in while it loads, when it
-  /// fails, and when this is null.
+  /// The picture; null shows the [placeholder].
   final ImageProvider? image;
 
-  /// The width-to-height ratio of the box; when null the picture fills the
-  /// incoming constraints (square where they are unbounded).
+  /// The width divided by the height; when null, it fills the space.
   final double? aspectRatio;
 
-  /// How the picture fills its box.
+  /// How the picture fills its frame.
   final BoxFit fit;
 
-  /// Where the picture sits when [fit] crops it: a subject low in its
-  /// frame (a plant on a table) pinned `bottomCenter` keeps the subject,
-  /// not the wall above it.
+  /// What stays in view when the picture is cropped.
   final AlignmentGeometry alignment;
 
-  /// The corner the box is rounded by, on the theme's corner scale.
+  /// The corners.
   final ExpressiveCorner corner;
 
-  /// The library shape the picture is masked by ([ExpressiveMedia.shaped]).
+  /// The shape; null for a rectangle.
   final ExpressiveMaterialShape? shape;
 
-  /// What stands in while the picture is pending or missing.
+  /// What shows while the picture loads and when it fails; an
+  /// [ExpressiveImagePlaceholder] when null.
   final Widget? placeholder;
 
-  /// What a screen reader says; the picture is decorative when null.
+  /// What the picture shows, for a screen reader. When null, it doesn't read
+  /// the picture.
   final String? semanticLabel;
 
-  /// The mask this picture is clipped by in [theme].
+  /// The outline of the picture in the [theme].
   ShapeBorder maskIn(ExpressiveThemeData theme) {
     final library = shape;
     return theme.imageTheme
@@ -517,41 +495,37 @@ class ExpressiveMedia extends StatelessWidget {
   }
 }
 
-/// The avatar's sizes. `m` is Material's (`ExpressiveListTokens.ItemLeadingAvatar*`:
-/// 40dp, initials in `titleMedium`); the others take the sizes Material's
-/// own avatars wear elsewhere — the chip's 24, the app bar's 32 — and the
-/// icon button's containers (56, 96), each with that component's icon size.
+/// The size of an avatar.
 enum ExpressiveAvatarSize {
-  /// 24dp: a chip's avatar (`ExpressiveChipsTokens.AvatarSize`), in a dense row or a
-  /// stack.
+  /// 24, for rows with little room.
   extraSmall(
     ExpressiveChipsTokens.avatarSize,
     ExpressiveChipsTokens.leadingIconSize,
     ExpressiveTypeKey.labelSmall,
   ),
 
-  /// 32dp: an app bar's avatar (`ExpressiveAppBarTokens.AvatarSize`).
+  /// 32, for an app bar.
   small(
     ExpressiveAppBarTokens.avatarSize,
     ExpressiveXSmallIconButtonTokens.iconSize,
     ExpressiveTypeKey.labelLarge,
   ),
 
-  /// 40dp: a list item's leading avatar, Material's avatar.
+  /// 40, for a list.
   medium(
     ExpressiveListTokens.itemLeadingAvatarSize,
     ExpressiveListTokens.itemLeadingIconSize,
     ExpressiveListTokens.itemLeadingAvatarLabelFont,
   ),
 
-  /// 56dp: a profile header's avatar (the medium icon button's container).
+  /// 56, for the top of a page.
   large(
     ExpressiveMediumIconButtonTokens.containerHeight,
     ExpressiveMediumIconButtonTokens.iconSize,
     ExpressiveTypeKey.titleLarge,
   ),
 
-  /// 96dp: a profile page's portrait (the large icon button's container).
+  /// 96, for a person's own page.
   extraLarge(
     ExpressiveLargeIconButtonTokens.containerHeight,
     ExpressiveLargeIconButtonTokens.iconSize,
@@ -560,33 +534,23 @@ enum ExpressiveAvatarSize {
 
   const ExpressiveAvatarSize(this.dimension, this.iconSize, this.label);
 
-  /// The avatar's side, in dp.
+  /// The width and height.
   final double dimension;
 
-  /// The glyph's size in an icon avatar.
+  /// The size of an icon in it.
   final double iconSize;
 
-  /// The initials' style.
+  /// The text style of the initials.
   final ExpressiveTypeKey label;
 }
 
-/// A person or an entity in a small fixed shape: the photo
-/// [image] when given (the initials standing in while it loads or when it
-/// fails), else [icon] when given, else the initials of [name] — on a
-/// tone's container: [tone], or when that is null the tone [name] always
-/// picks, so a list of people is varied and each person keeps a colour
-/// (`ExpressiveMediaTone.primary` is Material's list avatar exactly).
-///
-/// The shape is a circle (`ExpressiveListTokens.ItemLeadingAvatarShape`, corner
-/// full); [shape] masks it with a library shape instead, which Material's
-/// guidance keeps to one standout avatar a page. Announced as an image of
-/// [name].
+/// A person's picture, or an icon or their initials when there is none.
 ///
 /// ```dart
 /// ExpressiveAvatar(name: 'Mara Quist', image: const AssetImage('assets/mara.jpg'), size: ExpressiveAvatarSize.large)
 /// ```
 class ExpressiveAvatar extends StatelessWidget {
-  /// An avatar for [name], showing the photo [image] or [icon] when given.
+  /// An avatar for [name].
   const ExpressiveAvatar({
     required this.name,
     this.image,
@@ -598,33 +562,32 @@ class ExpressiveAvatar extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the avatar theme.
+  /// Its style, over [ExpressiveThemeData.avatarTheme].
   ///
   /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// Whose avatar this is: its initials, and what a screen reader says.
+  /// The person's name, for the initials, the colour and a screen reader.
   final String name;
 
-  /// Their photo, as [Image.image] takes it; the initials stand in while it
-  /// loads and when it fails.
+  /// The picture. While it loads and when it fails, the initials show.
   final ImageProvider? image;
 
-  /// A glyph in place of the initials (an entity, an unknown person).
+  /// An icon in place of the initials.
   final Widget? icon;
 
-  /// The avatar's size.
+  /// The size.
   final ExpressiveAvatarSize size;
 
-  /// The container family; the one [name] picks when null.
+  /// The colour; when null, it comes from [name].
   final ExpressiveMediaTone? tone;
 
-  /// A library shape mask in place of the circle.
+  /// One of Material's shapes; a circle when null.
   final ExpressiveMaterialShape? shape;
 
-  /// The initials [name] prints: the first letter of each of its first two
-  /// text, upper-cased in [locale]'s capitals ([upperCaseFor]).
+  /// The initials of [name]: the first letters of its first two words, in the
+  /// capitals of [locale].
   static String initialsOf(String name, {Locale? locale}) => name
       .trim()
       .split(RegExp(r'\s+'))
@@ -806,26 +769,21 @@ class ExpressiveAvatar extends StatelessWidget {
   }
 }
 
-/// One member of an [ExpressiveAvatarGroup]: whose, and their picture
-/// ([image]), with their initials standing in when there is none.
+/// A person in an [ExpressiveAvatarGroup].
 @immutable
 class ExpressiveAvatarGroupMember {
-  /// [name], as a member.
+  /// A person with [name].
   const ExpressiveAvatarGroupMember(this.name, {this.image});
 
-  /// Their name as the app shows it.
+  /// The person's name.
   final String name;
 
   /// Their picture.
   final ImageProvider? image;
 }
 
-/// Who is in: the first [max] members side by side from the start, 4dp
-/// apart, then one `surfaceContainerHighest` disc counting the rest of
-/// [total] (`+3`). The avatars never overlap: in Material two surfaces of one
-/// level stand beside each other, never one through the other. Each avatar is
-/// an [ExpressiveAvatar] at [size] (a picture in the same circle); a screen
-/// reader hears [semanticLabel], or the names shown and how many more.
+/// The avatars of several people beside each other, with a number for those
+/// that aren't shown.
 ///
 /// ```dart
 /// ExpressiveAvatarGroup(members: const [ExpressiveAvatarGroupMember('Noor Wahid'), ExpressiveAvatarGroupMember('Ada Kim'), ExpressiveAvatarGroupMember('Jon Ruiz')], total: 7)
@@ -842,25 +800,24 @@ class ExpressiveAvatarGroup extends StatelessWidget {
     super.key,
   }) : assert(max > 0, 'a pile shows at least one face');
 
-  /// Stateful visual overrides for every avatar and the remaining count.
+  /// The style of each avatar, over [ExpressiveThemeData.avatarTheme].
   ///
-  /// Doesn't use `iconColor`. Also uses `tapTargetSize`. `iconSize` doesn't
-  /// apply: a group's avatars show initials or pictures, never a glyph.
+  /// Doesn't use `iconSize` and `iconColor`. Also uses `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The members, in order; the first stands at the start.
+  /// The people, in order.
   final List<ExpressiveAvatarGroupMember> members;
 
-  /// How many there are in all; the length of [members] when null.
+  /// The number of all people; when null, the number of [members].
   final int? total;
 
-  /// How many members show before the count.
+  /// How many are shown before the others are counted.
   final int max;
 
-  /// The avatars' size.
+  /// The size of an avatar.
   final ExpressiveAvatarSize size;
 
-  /// What a screen reader says for the pile.
+  /// The name for a screen reader; when null, it reads the names.
   final String? semanticLabel;
 
   @override
@@ -1134,8 +1091,7 @@ Widget _fitAvatarContent(
   );
 }
 
-/// [image] drawn by [fit] and [alignment], [fallback] in its place while it
-/// loads and when it fails.
+/// The picture, with [fallback] while it loads and when it fails.
 Widget _picture(
   ImageProvider image, {
   required BoxFit fit,

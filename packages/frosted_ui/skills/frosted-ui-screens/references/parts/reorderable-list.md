@@ -20,7 +20,7 @@ A reorderable list lets people put its rows in their own order.
 - `required String Function(T) labelOf`: Returns a readable name for an item.
 - `Object Function(T)? keyOf`: Provides a stable identity for an item as its position changes.
 - `bool shrinkWrap = false`: Sizes the list to its rows.
-- `ScrollController? controller`: The list's scroll controller.
+- `ScrollController? controller`: The scroll controller.
 - `EdgeInsetsGeometry? padding`: The space round the rows.
 
 Used with it: [`FrostedListTile`](list-row.md).

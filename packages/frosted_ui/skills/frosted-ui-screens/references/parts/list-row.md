@@ -15,16 +15,16 @@ A list row shows one item of a list: its name, and a second line where needed.
 `FrostedListTile(…)`
 
 - `required Widget title`: The main heading or row label.
-- `Widget? leading`: What stands before the text (a mark, an avatar).
+- `Widget? leading`: What is before the title, such as an avatar.
 - `Widget? meta`: Shows secondary information beside the title.
-- `Widget? trailing`: What stands at the row's end (a value, a chevron).
-- `Widget? mid`: A column between the text and the end (the desktop's account).
-- `Widget? action`: A control after the row's end (a row's menu button): it stands on the chosen row's plate, but is its own target and its own node, apart from the row's press and the text reads with it.
+- `Widget? trailing`: What is at the end, such as a value.
+- `Widget? mid`: A column between the title and the end, as on a desktop.
+- `Widget? action`: A control after the end of the row, such as a menu button, which is pressed and read by a screen reader on its own.
 - `VoidCallback? onPressed`: Runs when the reader activates the component.
-- `bool opensInPlace = false`: Whether `onPressed` opens something on this page (a dialog, a sheet, a viewer) rather than going somewhere: a screen reader then hears the row as a button, not a link.
-- `bool enabled = true`: Whether the row answers: false paints it disabled, at the same size.
+- `bool opensInPlace = false`: Whether `onPressed` opens something on the same page, as a dialog.
+- `bool enabled = true`: Whether it can be used.
 - `bool selected = false`: Marks the row as selected.
-- `int titleLines = 2`: How many lines the title may take before it ellipsizes.
+- `int titleLines = 2`: How many lines the title can have, before it is cut off.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

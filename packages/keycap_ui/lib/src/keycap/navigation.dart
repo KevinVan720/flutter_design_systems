@@ -1,8 +1,5 @@
-/// Keycap's way round an app. The places are legends printed on the case;
-/// the current place is a modifier key latched down under its legend. A
-/// phone has them in a row at its foot, a tablet in a rail, a desktop in a
-/// side column. A top bar is a strip of the case with the page's name and
-/// a back key.
+/// Keycap's bar at the top of a page, and the navigation of an app: a bar, a rail, a sidebar and the scaffold that
+/// chooses between them.
 library;
 
 import 'dart:math' as math;
@@ -15,14 +12,13 @@ import 'button.dart';
 import 'cap.dart';
 import 'theme.dart';
 
-/// A page's top bar: a strip of the case holding a back key (or [leading]),
-/// the page's [title] and its [actions].
+/// The bar at the top of a page, with a back button, the [title] and [actions].
 ///
 /// ```dart
 /// KeycapAppBar(title: const Text('Settings'), onBack: () => Navigator.pop(context))
 /// ```
 class KeycapAppBar extends StatelessWidget {
-  /// A top bar.
+  /// An app bar with [title].
   const KeycapAppBar({
     super.key,
     this.title,
@@ -33,36 +29,32 @@ class KeycapAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title of the page.
   final Widget? title;
 
-  /// Called by the back key; shows one when given.
+  /// Called by the back button; null shows no back button.
   final VoidCallback? onBack;
 
-  /// A key at the bar's start, when there is no back key.
+  /// A widget at the start, if there is no back button.
   final Widget? leading;
 
-  /// Keys at the bar's end.
+  /// Buttons at the end.
   final List<Widget> actions;
 
-  /// A row under the bar (a tab bar, a search field).
+  /// A widget below the title, such as tabs or a search field.
   final Widget? bottom;
 
-  /// Overrides, over [KeycapThemeData.appBarStyle]: [RawStyle.foregroundColor]
-  /// the title's colour, [RawStyle.textStyle] its style,
-  /// [RawStyle.padding] the bar's.
-  ///
-  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// The style; it overrides [KeycapThemeData.appBarStyle]. `foregroundColor` and `textStyle` are for the title. Uses
+  /// only `backgroundColor`, `foregroundColor`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
-  /// The bar's height, under the status bar.
+  /// The height, without the space for the phone's status bar.
   static const double height = 60;
 
-  /// The side of a key in the bar.
+  /// The width and height of a button in the bar.
   static const double keySide = 40;
 
-  /// A back key: a square key with an arrow pointing against the reading
-  /// direction.
+  /// The back button, for a bar of your own.
   static Widget backKey(BuildContext context, VoidCallback onBack) =>
       KeycapIconButton(
         icon: keycapGlyph(context, RawGlyph.back),
@@ -73,7 +65,7 @@ class KeycapAppBar extends StatelessWidget {
         ),
       );
 
-  /// A close key, for a page raised as a sheet.
+  /// The close button, for a bar of your own.
   static Widget closeKey(BuildContext context, VoidCallback onClose) =>
       KeycapIconButton(
         icon: keycapGlyph(context, RawGlyph.close),
@@ -84,8 +76,8 @@ class KeycapAppBar extends StatelessWidget {
         ),
       );
 
-  /// The key the route at [context] wants at a bar's start: back on a
-  /// pushed page, close on a sheet, none on a root page.
+  /// The button for the start of a bar at [context]: back on a page that was opened, close in a sheet, and null on the
+  /// first page.
   static Widget? autoLeading(BuildContext context) {
     final presentation = RawRoutePresentation.of(context);
     if (presentation == RawRoutePresentation.root) return null;
@@ -191,14 +183,15 @@ Widget _barTitle(Widget title, TextStyle style) {
 // Keycap's keys draw the destination's own widget.
 const Widget _drawnByTheDestination = SizedBox.shrink();
 
-/// One place in an app's navigation.
+/// A destination of an app, for a [KeycapNavigationBar], a [KeycapNavigationRail], a [KeycapSideNavigation] or a
+/// [KeycapScaffold].
 ///
 /// ```dart
 /// const KeycapDestination(icon: Icon(LucideIcons.notebook), label: Text('Notes'))
 /// ```
 @immutable
 class KeycapDestination {
-  /// A place.
+  /// A destination with [icon] and [label].
   const KeycapDestination({
     required this.icon,
     required this.label,
@@ -206,20 +199,19 @@ class KeycapDestination {
     this.semanticLabel,
   });
 
-  /// Its glyph: an [Icon] (sized and coloured by the bar, the rail or the side
-  /// column), an SVG, a painted mark.
+  /// The icon.
   final Widget icon;
 
-  /// Its name: a [Text], or any widget laid out as given.
+  /// The label, usually a [Text].
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s text when it is a [Text].
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   String get labelText => semanticLabel ?? keycapTextOf(label) ?? '';
 
-  /// A key for its legend, for a test to find it by.
+  /// The key of its button, to find it in a test.
   final Key? key;
 }
 
@@ -488,13 +480,13 @@ Widget _placeKey(
   );
 }
 
-/// A phone's navigation: the places in a row at the screen's foot.
+/// A bar with the app's destinations, for the bottom of a phone. A [KeycapScaffold] has it already.
 ///
 /// ```dart
 /// KeycapNavigationBar(destinations: places, selectedIndex: at, onDestinationSelected: go)
 /// ```
 class KeycapNavigationBar extends StatelessWidget {
-  /// A row of places.
+  /// A bar with [destinations], of which [selectedIndex] is selected.
   const KeycapNavigationBar({
     super.key,
     required this.destinations,
@@ -513,26 +505,24 @@ class KeycapNavigationBar extends StatelessWidget {
 
   final List<Widget>? _keys;
 
-  /// The places.
+  /// The destinations, in order.
   final List<KeycapDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Overrides, over [KeycapThemeData.navigationStyle]: [RawStyle.backgroundColor]
-  /// the strip's colour.
+  /// The style; it overrides [KeycapThemeData.navigationStyle]. `backgroundColor` is for the bar.
   ///
   /// Also uses `iconSize`.
   final KeycapStyle? style;
 
-  /// The most the reader's text size grows the places' names: past it a name prints
-  /// smaller inside its key. Null lets it grow in full.
+  /// The most the labels grow with the user's text size, as a multiple; null has no limit.
   final double? maxTextScale;
 
-  /// A place's key's height.
+  /// The height of a button.
   static const double keyHeight = 52;
 
   @override
@@ -611,15 +601,14 @@ class KeycapNavigationBar extends StatelessWidget {
   }
 }
 
-/// A tablet's navigation: the places stacked down a rail at the screen's
-/// start, an [action] key over them. Most apps want [KeycapScaffold], which
-/// chooses it by width.
+/// A narrow column with the app's destinations, for the side of a tablet. For a wide window, use a
+/// [KeycapSideNavigation]. A [KeycapScaffold] has both already.
 ///
 /// ```dart
 /// KeycapNavigationRail(destinations: places, selectedIndex: at, onDestinationSelected: go)
 /// ```
 class KeycapNavigationRail extends StatelessWidget {
-  /// A rail of places.
+  /// A rail with [destinations], of which [selectedIndex] is selected.
   const KeycapNavigationRail({
     super.key,
     required this.destinations,
@@ -641,35 +630,33 @@ class KeycapNavigationRail extends StatelessWidget {
 
   static void _ignore(int _) {}
 
-  /// The places.
+  /// The destinations, in order.
   final List<KeycapDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// A key over the places (a screen's main action).
+  /// A button above the destinations, for the app's main action.
   final Widget? action;
 
-  /// Overrides, over [KeycapThemeData.navigationRailStyle] and
-  /// [KeycapThemeData.navigationStyle]: [RawStyle.backgroundColor] the rail's background,
-  /// [RawStyle.sideColor] the rule at its end.
+  /// The style; it overrides [KeycapThemeData.navigationRailStyle] and [KeycapThemeData.navigationStyle].
+  /// `backgroundColor` is for the rail, and `sideColor` for the line beside it.
   ///
   /// Also uses `iconSize` and `mouseCursor`.
   final KeycapStyle? style;
 
   final List<Widget>? _keys;
 
-  /// The most the reader's text size grows the places' names: past it a name prints
-  /// smaller inside its key. Null lets it grow in full.
+  /// The most the labels grow with the user's text size, as a multiple; null has no limit.
   final double? maxTextScale;
 
-  /// The rail's width.
+  /// The width.
   static const double width = 88;
 
-  /// A place's key's size.
+  /// The size of a button.
   static const Size keySize = Size(68, 56);
 
   @override
@@ -764,15 +751,13 @@ class KeycapNavigationRail extends StatelessWidget {
   }
 }
 
-/// A desktop's navigation: a column at the screen's start, a [header] over
-/// the places and a [footer] under them; the current place a wide
-/// modifier key latched under its legend.
+/// A wide column with the app's destinations, for the side of a desktop window. A [KeycapScaffold] has it already.
 ///
 /// ```dart
 /// KeycapSideNavigation(destinations: places, selectedIndex: at, onDestinationSelected: go, header: Text('Shelf'))
 /// ```
 class KeycapSideNavigation extends StatelessWidget {
-  /// A column of places.
+  /// A column with [destinations], of which [selectedIndex] is selected.
   const KeycapSideNavigation({
     super.key,
     required this.destinations,
@@ -794,38 +779,37 @@ class KeycapSideNavigation extends StatelessWidget {
        selectedIndex = 0,
        onDestinationSelected = KeycapNavigationRail._ignore;
 
-  /// The places.
+  /// The destinations, in order.
   final List<KeycapDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What stands over the places (the app's name).
+  /// A widget at the top, such as the app's name.
   final Widget? header;
 
-  /// A key under the header (a screen's main action).
+  /// A button below the [header], for the app's main action.
   final Widget? action;
 
-  /// What stands at the column's foot.
+  /// A widget at the bottom, such as the user's account.
   final Widget? footer;
 
-  /// Overrides, over [KeycapThemeData.sideNavigationStyle] and
-  /// [KeycapThemeData.navigationStyle]: [RawStyle.backgroundColor] the column's
-  /// background, [RawStyle.sideColor] the rule at its end, [RawStyle.padding] the
-  /// space round its keys.
+  /// The style; it overrides [KeycapThemeData.sideNavigationStyle] and [KeycapThemeData.navigationStyle].
+  /// `backgroundColor` is for the column, `sideColor` for the line beside it, and `padding` for the space round its
+  /// buttons.
   ///
   /// Also uses `iconSize` and `mouseCursor`.
   final KeycapStyle? style;
 
   final List<Widget>? _keys;
 
-  /// The column's width.
+  /// The width.
   static const double width = 264;
 
-  /// A place's key's height.
+  /// The height of a button.
   static const double keyHeight = 44;
 
   @override
@@ -937,24 +921,17 @@ class KeycapSideNavigation extends StatelessWidget {
   }
 }
 
-/// An app's frame: its places in a bar at a phone's foot below 600 wide,
-/// down a rail to 1024, in a side column wider ([modeForWidth] moves those
-/// widths), and its pages beside them, at every width on ui_core's
-/// `RawAdaptiveShell`. A screen reader hears the places as tabs ("Tags,
-/// tab 2 of 3"), the chosen one selected; the arrows move along them and F6
-/// moves between them and the page. A toast stands above the phone's bar.
+/// The frame of an app with several destinations: a bar at the bottom of a phone, a rail from a width of 600, and a
+/// wide column at the side from 1024, with the page beside it. [modeForWidth] changes these widths.
 ///
-/// [KeycapScaffold.branches] keeps a stack of pages for each place: a page
-/// pushed on one (`Navigator.of(context).push`) keeps the rail or the side
-/// column beside it while the phone's bar steps away, and back pops it.
-/// [KeycapScaffold] stands round the app's own [body] (an `IndexedStack`,
-/// a router's shell), and [showNavigation] hides the phone's bar.
+/// [KeycapScaffold.branches] gives each destination a navigator of its own, so that a page opened there keeps the
+/// navigation. With [KeycapScaffold], you change the [body] yourself, such as with a router.
 ///
 /// ```dart
 /// KeycapScaffold.branches(destinations: const [KeycapDestination(icon: Icon(LucideIcons.notebook), label: Text('Notes')), KeycapDestination(icon: Icon(LucideIcons.tag), label: Text('Tags'))], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), branches: [(context) => const NotesPage(), (context) => const TagsPage()])
 /// ```
 class KeycapScaffold extends StatelessWidget {
-  /// The app's places round its own [body].
+  /// The navigation round a [body] of your own.
   const KeycapScaffold({
     super.key,
     required this.destinations,
@@ -974,8 +951,8 @@ class KeycapScaffold extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// The app's places, each with a stack of pages of its own, starting on
-  /// its [branches] page.
+  /// A frame with a navigator for each destination, which begins with its page in [branches]. A page opened there keeps
+  /// the rail or the side column beside it.
   const KeycapScaffold.branches({
     super.key,
     required this.destinations,
@@ -995,72 +972,62 @@ class KeycapScaffold extends StatelessWidget {
     this.maxTextScale = 1.3,
   }) : body = null;
 
-  /// Keycap's places for a shell [width] wide: the bar under 600, the rail
-  /// to 1024, the side column past it.
+  /// A bar below a width of 600, a rail below 1024, and a side column from there on.
   static RawNavigationMode modeFor(double width) => width < 600
       ? RawNavigationMode.bar
       : width < 1024
       ? RawNavigationMode.rail
       : RawNavigationMode.sidebar;
 
-  /// The places.
+  /// The destinations, in order.
   final List<KeycapDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The app's own pages ([KeycapScaffold]); null for
-  /// [KeycapScaffold.branches].
+  /// The content of the page; null with [branches].
   final Widget? body;
 
-  /// Each place's first page ([KeycapScaffold.branches]); null round a
-  /// [body].
+  /// Builds the first page of each destination; null with [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators, to push onto one from outside it (a
-  /// notification opening a page).
+  /// Keys for the navigators, to open a page from outside; null uses its own.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place's first page.
+  /// Where going back leads from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether the phone's bar steps away while a page is pushed over a
-  /// place's first page; the rail and the side column stay.
+  /// Whether the bar of a phone is hidden while a page is open over the first page of a destination.
   final bool hideBarOnPush;
 
-  /// The side column's header (from 1024).
+  /// A widget at the top of the side column, such as the app's name.
   final Widget? header;
 
-  /// A square key over the rail's places (600 to 1024): the main action.
+  /// A button above the destinations of the rail, for the app's main action.
   final Widget? action;
 
-  /// The same action as a key with text, under the side column's header
-  /// (from 1024).
+  /// The button for the same action in the side column, where there is space for a label.
   final Widget? wideAction;
 
-  /// The side column's foot.
+  /// A widget at the bottom of the side column, such as the user's account.
   final Widget? sideFooter;
 
-  /// Whether a phone's bar stands: false while a page of the app's own
-  /// covers a root (a rail or a side column stays).
+  /// Whether the bar on a phone shows. Set it to false while a page is open over the first page of a destination. The
+  /// rail and the side column always show.
   final bool showNavigation;
 
-  /// How the places show for the shell's width: [modeFor] by default.
+  /// Chooses the bar, the rail or the side column for a width; [modeFor] by default.
   final RawNavigationModeForWidth modeForWidth;
 
-  /// The most the reader's text size grows the names in the phone's bar and
-  /// the rail: past it a name prints smaller inside its key. Null lets them
-  /// grow in full; the side column's grow in full.
+  /// The most the labels in the bar and the rail grow with the user's text size, as a multiple; null has no limit. In
+  /// the side column there is none.
   final double? maxTextScale;
 
-  /// Overrides for the places' strip, rail or column: as
-  /// [KeycapNavigationBar.style], [KeycapNavigationRail.style] and
+  /// The style of the navigation; see [KeycapNavigationBar.style], [KeycapNavigationRail.style] and
   /// [KeycapSideNavigation.style].
-  ///
-  /// Also uses `iconSize` and `mouseCursor`.
   final KeycapStyle? style;
 
   Widget _destination(
@@ -1211,17 +1178,14 @@ class KeycapScaffold extends StatelessWidget {
   }
 }
 
-/// A page on the case: its [topBar], its [body] inside the page margin (16
-/// on a phone, 24 on a tablet, 32 on a desktop) and at most [maxWidth]
-/// wide in the middle of a wider window ([alignment]), under the bar's
-/// title, scrolling, and a [footer] of keys at its foot, on the same
-/// column: from 600 wide at the column's end.
+/// A page with a [topBar], a [body] that scrolls and a [footer] for its buttons. In a wide window the content is at
+/// most [maxWidth] wide.
 ///
 /// ```dart
 /// KeycapScreen(topBar: const KeycapAppBar(title: Text('Settings')), body: settings)
 /// ```
 class KeycapScreen extends StatelessWidget {
-  /// A page.
+  /// A page with [body].
   const KeycapScreen({
     super.key,
     required this.body,
@@ -1235,44 +1199,36 @@ class KeycapScreen extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.screenStyle]: [RawStyle.backgroundColor] the
-  /// page's background, [RawStyle.sideColor] the rules under its bar and over its
-  /// foot.
-  ///
-  /// `shape`, `borderRadius` and `corners` don't apply: a screen fills its
-  /// window, with no outline of its own.
-  ///
-  /// Doesn't use `foreground`, `overlay`, `textStyle`, `depth` and `shadows`.
+  /// The style; it overrides [KeycapThemeData.screenStyle]. `backgroundColor` is for the page, and `sideColor` for the
+  /// lines below the bar and above the footer. Doesn't use `foregroundColor`, `shape`, `borderRadius`, `corners`,
+  /// `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// The page's content.
   final Widget body;
 
-  /// Its top bar.
+  /// The bar at the top, usually a [KeycapAppBar].
   final Widget? topBar;
 
-  /// Keys at its foot (a form's Save): on a phone as wide as the page, from 600
-  /// wide as wide as they are, at the end of the page's column.
+  /// The buttons at the bottom, such as Save. On a phone they are as wide as the page.
   final Widget? footer;
 
-  /// Whether the body scrolls.
+  /// Whether the page scrolls. If false, [body] gets the height that is left and can scroll by itself.
   final bool scroll;
 
-  /// Whether the body runs edge to edge, with no margin.
+  /// Whether [body] fills the width, without the margins of the page.
   final bool fullBleed;
 
-  /// The widest the body stands.
+  /// The largest width of the content; [pageWidth] by default.
   final double maxWidth;
 
-  /// Where the page's column stands in a window wider than it, its top bar's
-  /// title and keys and its [footer] with it: in the middle by default,
-  /// [AlignmentDirectional.topStart] at the start.
+  /// Where the content is in a window that is wider than it; in the middle by default.
   final AlignmentGeometry alignment;
 
-  /// The body's scroll controller.
+  /// The scroll controller of the page.
   final ScrollController? scrollController;
 
-  /// The widest a page's content stands by default.
+  /// The largest width of a page's content by default.
   static const double pageWidth = 1040;
 
   @override
@@ -1516,14 +1472,13 @@ class _UnderBarState extends State<_UnderBar> {
   }
 }
 
-/// A short title printed on the case over a page's content, with an
-/// optional line under it: the page's name where it has no top bar title.
+/// The title of a page above its content, for a page whose bar has no title.
 ///
 /// ```dart
 /// const KeycapPageTitle(Text('Notes'), subtitle: Text('42 notes in 5 folders'))
 /// ```
 class KeycapPageTitle extends StatelessWidget {
-  /// A page title.
+  /// A title with [text].
   const KeycapPageTitle(
     this.text, {
     super.key,
@@ -1532,19 +1487,17 @@ class KeycapPageTitle extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.pageTitleStyle]: [RawStyle.foregroundColor]
-  /// the title's colour, [RawStyle.textStyle] its style.
-  ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// The style; it overrides [KeycapThemeData.pageTitleStyle]. Uses only `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
-  /// The title.
+  /// The title, usually a [Text].
   final Widget text;
 
-  /// A line under it.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// A key at its end.
+  /// A widget at the end, such as a button.
   final Widget? trailing;
 
   @override

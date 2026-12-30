@@ -16,17 +16,17 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 - `required List<FrostedActionSheetAction<T>> actions`: Named options with typed return values.
 - `Widget? title`: Heading above the choices.
-- `Widget? message`: One sentence under the title.
+- `Widget? message`: A sentence below the title.
 - `Widget? cancelLabel`: Text on the dismissal button.
 
 ## Its pieces
 
 `FrostedActionSheetAction<T>(label, …)`
 
-- `Widget label`: The act's words.
-- `T? value`: What the sheet's route pops with when it is chosen.
-- `VoidCallback? onPressed`: What it does, once the sheet has closed.
-- `bool isDestructiveAction = false`: Whether it is a loss (Delete).
+- `Widget label`: The label.
+- `T? value`: The result of the sheet when it is pressed.
+- `VoidCallback? onPressed`: Called when it is pressed, after the sheet has closed.
+- `bool isDestructiveAction = false`: Whether it loses something, as "Delete", which makes it red.
 
 Used with it: [`FrostedButton`](button.md).
 

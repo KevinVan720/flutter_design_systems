@@ -1,6 +1,5 @@
-/// Frosted Glass: light through glass. Frosted tiles on a pale canvas lit by
-/// three glows of colour, one ink action, figures in a display style and a spectrum
-/// of pastel hues.
+/// A Flutter design system of frosted glass: translucent cards on a pale page with soft patches of colour, dark
+/// buttons, large numbers and pastel hues.
 library;
 
 export 'package:flutter/services.dart'

@@ -17,27 +17,27 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `required List<NeumorphicNavItem> items`: The destinations in reading order.
 - `int selectedIndex = 0`: Zero-based index of the visible page.
 - `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
-- `NeumorphicShellAction? action`: An optional prominent action placed among the destinations.
-- `Widget? header`: What stands over the tabs in the same slab: a screen's own foot (a cart's total and its action).
+- `NeumorphicShellAction? action`: The main action of the app, as a button in the middle of the bar.
+- `Widget? header`: A widget above the destinations in the same bar, such as the total of a cart with its button.
 
 ## Its pieces
 
 `NeumorphicNavItem(…)`
 
-- `required Widget label`: `label` on the sidebar and in the tab bar; `short` if the tab needs less.
-- `required Widget icon`: The glyph displayed with the content.
-- `Widget? short`: An abbreviated label for compact navigation.
-- `Widget? count`: A plain figure at the end of the sidebar's row.
-- `Widget? badge`: Something waiting on you: a figure on the accent, on the sidebar's row and over the tab's glyph.
-- `String? badgeLabel`: Spoken description of a badge, such as "3 new".
-- `VoidCallback? onPressed`: Called when the item is activated.
+- `required Widget label`: The label.
+- `required Widget icon`: The icon.
+- `Widget? short`: A shorter label for the bar at the bottom.
+- `Widget? count`: A number at the end of its row in the sidebar; null shows none.
+- `Widget? badge`: What waits for the user, such as a number, on the accent colour.
+- `String? badgeLabel`: What a screen reader reads for the `badge`, such as "3 new".
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
 
 `NeumorphicShellAction(…)`
 
-- `required IconData icon`: The glyph the action wears.
-- `required void Function(BuildContext) onPressed`: What the action does, run with a context under the app's navigator (or router).
-- `String? label`: What the action does, announced for an icon-only key, and printed beside the glyph on a desktop's sidebar.
-- `bool accent = true`: Whether the action is the app's standing invitation, drawn in the accent rather than as a plain moulded key.
+- `required IconData icon`: The icon.
+- `required void Function(BuildContext) onPressed`: Called when it is pressed, with a context below the app's navigator.
+- `String? label`: The label.
+- `bool accent = true`: Whether the button has the accent colour.
 
 ## Switch destinations
 

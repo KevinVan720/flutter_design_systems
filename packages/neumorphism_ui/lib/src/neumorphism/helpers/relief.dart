@@ -10,13 +10,10 @@ import 'package:flutter/painting.dart';
 import '../component_themes.dart';
 import '../theme.dart';
 
-/// How far a surface's light and shadow stand off it ([depth], 1 as the look was designed), how much of them shows
-/// ([strength]: 1 as designed, 0 none, more stronger; a part rising, sinking or fading moves it), how wide they blur
-/// ([blur], a multiple of the look's own), the form of its surface ([form]; null: the part's own), and an app's own
-/// shadows in their place ([shadows]), and how far a focused part rises ([focusLift]).
+/// The relief of a surface with all its values: how far, how strong and how soft its shadows are.
 @immutable
 class NeumorphicReliefDepth {
-  /// A relief of [depth], [strength] of its shadows showing.
+  /// A relief with [depth] and [strength].
   const NeumorphicReliefDepth({
     this.depth = 1,
     this.strength = 1,
@@ -27,39 +24,38 @@ class NeumorphicReliefDepth {
     this.outline = 0,
   });
 
-  /// Offset multiplier.
+  /// How far the shadows reach; 1 is the default.
   final double depth;
 
-  /// Opacity multiplier; never changes the surface or its printed boundary.
+  /// How strong the shadows are; 0 shows none, and 1 is the default.
   final double strength;
 
-  /// Blur multiplier, over [depth]'s.
+  /// How soft the shadows are; 1 is the default.
   final double blur;
 
-  /// The surface's form; null: the part's own.
+  /// The form of the surface; null uses that of the component.
   final NeumorphicForm? form;
 
-  /// Shadows drawn as given in place of the relief's pair: round a raised surface, inside a pressed one.
+  /// Shadows of your own in place of the relief; for a pressed surface they are inside it.
   final List<BoxShadow>? shadows;
 
-  /// How far a part rises for keyboard focus, a multiple of the look's own lift and its least throw; 0 none.
+  /// How far a component is raised for the keyboard focus; 1 is the default, and 0 is not at all.
   final double focusLift;
 
-  /// How much of the fine outline shows that stands in for a relief turned low ([outlineFor]), 0 to 1. It is the
-  /// theme's and the style's, so a part that rises, sinks or fades keeps it.
+  /// How much of a thin outline shows, from 0 to 1. It replaces a relief that is too weak to see.
   final double outline;
 
-  /// The outline for a relief of [depth] and [strength]: none while a fifth of the look's own relief is left, all of it
-  /// with none. Below a fifth the light and the shadow no longer show where a part ends.
+  /// The [outline] for a relief of [depth] and [strength]: 0 unless less than a fifth of the default relief is left,
+  /// and 1 for no relief.
   static double outlineFor(double depth, double strength) =>
       (1 - depth * strength / .2).clamp(0.0, 1.0);
 
-  /// [face], a colour of a wall's own slope of light, as it stands under this relief: flat on the page
-  /// ([NeumorphicColors.background]) once the outline has taken the relief's place.
+  /// The colour [face] of a raised surface under this relief. The more of the [outline] shows, the closer it is to
+  /// [NeumorphicColors.background].
   Color wall(Color face, NeumorphicColors c) =>
       outline == 0 ? face : Color.lerp(face, c.background, outline)!;
 
-  /// A copy replacing the supplied values.
+  /// A copy with the given values replaced.
   NeumorphicReliefDepth copyWith({
     double? depth,
     double? strength,
@@ -76,7 +72,7 @@ class NeumorphicReliefDepth {
     outline: outline ?? this.outline,
   );
 
-  /// Blends the multipliers; the form and the shadows change at the middle.
+  /// Between [a] and [b] at [t].
   static NeumorphicReliefDepth lerp(
     NeumorphicReliefDepth a,
     NeumorphicReliefDepth b,
@@ -116,10 +112,9 @@ class NeumorphicReliefDepth {
   );
 }
 
-/// The relief a theme casts: its [NeumorphicThemeData.relief].
+/// The relief of a theme.
 extension NeumorphicThemeRelief on NeumorphicThemeData {
-  /// The theme's relief: [NeumorphicReliefStyle.distance] (the shape scheme's depth when null), intensity, blur and
-  /// form of [NeumorphicThemeData.relief].
+  /// The relief of this theme, with every value from [NeumorphicThemeData.relief] or its default.
   NeumorphicReliefDepth get reliefDepth => NeumorphicReliefDepth(
     depth: relief.distance ?? shapeScheme.depth ?? 1,
     strength: relief.intensity ?? 1,
@@ -132,19 +127,14 @@ extension NeumorphicThemeRelief on NeumorphicThemeData {
     ),
   );
 
-  /// How much relief a chart's grooves and marks keep, 1 at the look's own: they are too small to stand further out, so
-  /// a deeper relief shows in them by its [NeumorphicReliefStyle.intensity] alone, and too thin to fade as a face does,
-  /// so under a low relief they keep the root of what is left of it.
+  /// How much relief the marks of a chart keep, where 1 is the default. It depends only on how strong the relief is,
+  /// not on how far it reaches.
   double get chartRelief =>
       math.sqrt(reliefDepth.strength * math.min(1, reliefDepth.depth));
 }
 
-/// The relief a part draws under [theme] from its style layers [look]: the theme's relief with the layers' own over it
-/// ([NeumorphicReliefStyle.slot]), its distance times the layers' `depth`, and the layers' `shadows` in place of the
-/// relief's pair.
-///
-/// An object of several pieces (a dial, the wall) passes [ofPieces]: a style's `shadows` are for one surface, and are not
-/// drawn round each piece.
+/// The relief of a component: that of [theme] with the changes in [look], and its shadows in place of it. Set
+/// [ofPieces] for a component with several surfaces, such as a dial, which doesn't use the shadows.
 NeumorphicReliefDepth neumorphicElevation(
   NeumorphicThemeData theme,
   RawStyleOf look, {

@@ -9,12 +9,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'pill_row.dart';
 
-/// One tab of a [OneTabBar].
+/// A tab of a [OneTabBar].
 ///
 /// {@category Navigation}
 @immutable
 class OneTab {
-  /// A tab shown as [label].
+  /// A tab called [label].
   const OneTab({
     required this.label,
     this.icon,
@@ -22,24 +22,22 @@ class OneTab {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// An icon before them.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// A short count or word after them.
+  /// A short number or word after the label.
   final String? badge;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A row of tabs: a grey pill lies under the one that is open.
-///
-/// They share the page's width. Without [expand] each is as wide as its words;
-/// where they are wider than the page they scroll then, and the chosen one is
-/// brought into view.
+/// A row of tabs, of which one is chosen. They share the width of the page.
+/// Without [expand] each is as wide as its label, and the row scrolls when they
+/// don't fit.
 ///
 /// ```dart
 /// OneTabBar(
@@ -51,7 +49,7 @@ class OneTab {
 ///
 /// {@category Navigation}
 class OneTabBar extends StatelessWidget {
-  /// The [tabs], at [selectedIndex].
+  /// The [tabs], of which the one numbered [selectedIndex] is chosen.
   const OneTabBar({
     super.key,
     required this.tabs,
@@ -62,24 +60,24 @@ class OneTabBar extends StatelessWidget {
     this.style,
   });
 
-  /// The tabs, in order.
+  /// The tabs in their order.
   final List<OneTab> tabs;
 
-  /// Which is chosen.
+  /// The number of the chosen tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen; null turns them off.
+  /// Called with the number of the new tab; null disables all of them.
   final ValueChanged<int>? onChanged;
 
-  /// Whether they share the page's width.
+  /// Whether they fill the width.
   final bool expand;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Their look over [OneThemeData.tabStyle]: the feel, the words, the
-  /// icons, the padding and the cursor; [OneStyle.backgroundColor] in
-  /// [WidgetState.selected] is the chosen tab's face.
+  /// Their style, over [OneThemeData.tabStyle]: the text, the icons, the space
+  /// inside and the mouse cursor. [OneStyle.backgroundColor] in
+  /// [WidgetState.selected] is the background of the chosen tab.
   final OneStyle? style;
 
   @override

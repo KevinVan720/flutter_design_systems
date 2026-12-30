@@ -4,14 +4,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
-/// A list row's words and its trailing part on one line: the trailing part
-/// at its own width up to [endShare] of the line, on the end keyline, the
-/// title taking the rest. A trailing part wider than its share (a long tag)
-/// is held to it and ellipsizes, as Material's ListTile holds its trailing
-/// to the tile, so the title keeps at least a third of the line. Unlike a LayoutBuilder it
-/// answers intrinsic sizes. Plumbing of the components.
+/// A title and what is at the end of its row. The end gets at most [endShare]
+/// of the width, so that at least a third stays for the title. For Frosted's
+/// own components.
 class FrostedRowLine extends MultiChildRenderObjectWidget {
-  /// [title] then [end], [gap] apart.
+  /// A [title] with an [end], at a distance of [gap].
   FrostedRowLine({
     super.key,
     required Widget title,
@@ -20,10 +17,10 @@ class FrostedRowLine extends MultiChildRenderObjectWidget {
     this.endShare = 2 / 3,
   }) : super(children: [title, end]);
 
-  /// The space between the title and the trailing part.
+  /// The space between the two.
   final double gap;
 
-  /// The most of the line the trailing part takes.
+  /// The greatest share of the width for the end.
   final double endShare;
 
   @override
@@ -94,7 +91,7 @@ class _RenderRowLine extends RenderBox
     }
   }
 
-  /// The most the trailing part takes of a line [width] wide.
+  /// The greatest width of the end in a row of [width].
   double _endMax(double width) =>
       width.isFinite ? math.max(0, (width - _gap) * _endShare) : width;
 

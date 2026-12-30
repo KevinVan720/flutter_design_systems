@@ -23,8 +23,8 @@ A disclosure hides a detail under a line that opens it.
 - `bool enabled = true`: Whether the control accepts user interaction.
 - `bool isFirst = false`: Whether this is the first row, without a preceding separator.
 - `FocusNode? focusNode`: An optional externally owned focus node.
-- `Object? value`: Which section of a `NeumorphicAccordion` it is: the accordion keeps its open state by this value.
-- `int? headingLevel`: The heading's level (1 to 6), as the page's outline places it; a `NeumorphicAccordion`'s sections take the accordion's.
+- `Object? value`: What stands for it in a `NeumorphicAccordion`.
+- `int? headingLevel`: The level of the title as a heading, from 1 to 6, for a screen reader.
 
 ## Read pickup instructions
 

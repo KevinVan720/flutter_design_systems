@@ -4,14 +4,13 @@ import '../theme.dart';
 import 'own_pointer.dart';
 import 'panel.dart';
 
-/// How far a knob swells under a pointer, and while the keyboard holds it.
+/// The size of the knob under the pointer and with the keyboard focus, as a
+/// factor.
 const double frostedKnobPointed = 1.09, frostedKnobHeld = 1.18;
 
-/// A slider's knob as [states] have it. A knob is paint, which no clearing
-/// shows on and whose white rim no light shows on, so its size says the state:
-/// under a pointer or a press it swells a little, and while the keyboard holds
-/// it it swells further and rises on its shadow, its rim lit
-/// ([frostedRingFor]).
+/// The knob of a slider in [states]. It becomes a little larger under the
+/// pointer and while pressed, and larger still, with a shadow, with the
+/// keyboard focus.
 Widget frostedKnobFor(
   BuildContext context,
   Set<WidgetState> states,

@@ -1,4 +1,4 @@
-/// The theme of a route that stands over the page. Not exported.
+/// The theme of a route above the page.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -6,11 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../face/scene.dart';
 import '../theme/theme.dart';
 
-/// Dresses a route opened from [context]: in the app's theme as it is at every
-/// moment, or in the theme that stands between the app and [context].
-///
-/// A copy of the theme, read as the route opens, leaves a dialog light in an app
-/// that turns dark under it.
+/// Gives a route opened from [context] the theme that [context] has, also when it changes while the route is open.
 Widget Function(Widget child) hyperRouteTheme(
   BuildContext context, {
   bool rootNavigator = true,

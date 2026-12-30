@@ -28,12 +28,9 @@ export 'package:ui_core/ui_core.dart' show RawMenuEntry;
 // Shortcuts
 // ---------------------------------------------------------------------------
 
-/// [shortcut]'s keys as Frosted's menus and palette write them, for a
-/// [RawMenuEntry.shortcut] or a [RawCommand.shortcut]: ui_core's keys
-/// ([rawShortcutKeys]) in the platform's order and the reader's words,
-/// close together with Apple's symbols ("⇧⌘Z", each symbol drawn as the
-/// look's glyph) on macOS and iOS, and joined by "+" elsewhere
-/// ("Ctrl+Shift+Z"). [platform] is [defaultTargetPlatform] when null.
+/// The text for the keys of a [shortcut], for [RawMenuEntry.shortcut] or
+/// [RawCommand.shortcut]: "⇧⌘Z" on macOS and iOS, and "Ctrl+Shift+Z" elsewhere.
+/// Without a [platform] it uses the real one.
 ///
 /// ```dart
 /// RawMenuEntry(label: 'Redo', shortcut: frostedShortcutLabel(context, const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true)), onPressed: redo)
@@ -56,20 +53,18 @@ String frostedShortcutLabel(
 // Menu bar
 // ---------------------------------------------------------------------------
 
-/// A desktop's menu bar (File, Edit, View; Material's MenuBar): the menus'
-/// names on a strip of glass, each opening its menu on the look's panel
-/// under it, a submenu beside its row. Once one menu is open the pointer
-/// moving along the bar opens the next; the arrows walk the bar and the
-/// menus, Return runs an item, Escape closes the menu and goes back to its
-/// name. Each item may show its [RawMenuEntry.shortcut] (written by
-/// [frostedShortcutLabel]) and a check.
-/// ui_core's [RawMenuBar] is the behaviour.
+/// The menu bar of a desktop app: File, Edit, View.
+///
+/// While a menu is open the pointer opens the others too. The arrow keys move
+/// through the bar and the menus, Enter runs an item, and Escape closes the
+/// menu. An item can have a check mark and a shortcut, written with
+/// [frostedShortcutLabel].
 ///
 /// ```dart
 /// FrostedMenuBar(menus: [RawMenuEntry(label: 'File', children: [RawMenuEntry(label: 'New', shortcut: '⌘N', onPressed: create), RawMenuEntry.divider(), RawMenuEntry(label: 'Close', onPressed: close)])])
 /// ```
 class FrostedMenuBar extends StatelessWidget {
-  /// A menu bar of [menus].
+  /// A menu bar with [menus].
   const FrostedMenuBar({
     required this.menus,
     this.semanticLabel,
@@ -77,18 +72,16 @@ class FrostedMenuBar extends StatelessWidget {
     super.key,
   });
 
-  /// The bar's menus, in order.
+  /// The menus.
   final List<RawMenuEntry> menus;
 
-  /// The name for a screen reader.
+  /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's `components.menuBar`: the bar's own
-  /// surface's fill, edge or side, outline, shadows and depth
-  /// ([FrostedStyled.isSurface]), the space round its items, its size, and its text
-  /// and glyphs; each item keeps its own typeface.
+  /// Its style, over [FrostedComponentThemes.menuBar], for its surface, its
+  /// size, its text and its icons. Its items keep their own surfaces.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -236,10 +229,9 @@ class FrostedMenuBar extends StatelessWidget {
   }
 }
 
-/// A row of a Frosted menu (the menu bar's, a context menu's): the panel's
-/// row, 180 to 240 wide with the panel's inset, its check or its glyph, and its
-/// submenu's arrow or its shortcut at the end. Where one of the menu's rows
-/// has a glyph ([glyphs]) the others keep its column.
+/// An item of a menu: a check mark or an icon, the label, and at the end the
+/// shortcut or the arrow of a submenu. When one item of the menu has an icon
+/// ([glyphs]), the others keep its space.
 Widget _menuRow(
   BuildContext context,
   RawMenuEntry entry,
@@ -281,7 +273,7 @@ bool _glyphsBeside(RawMenuEntry entry, List<RawMenuEntry> entries) =>
     ? entries.any((e) => e.leading != null)
     : entries.any((e) => _glyphsBeside(entry, e.children ?? const []));
 
-/// A Frosted menu's divider: a hairline with 4 above and below.
+/// The thin line between groups of items.
 Widget _menuDivider(BuildContext context) => Padding(
   padding: const EdgeInsets.symmetric(vertical: FrostedSpacing.s4),
   child: SizedBox(
@@ -290,8 +282,8 @@ Widget _menuDivider(BuildContext context) => Padding(
   ),
 );
 
-/// A Frosted menu's panel round its [items], scrolling them when the space
-/// is short.
+/// The panel of a menu with its [items], which scroll when there is little
+/// space.
 Widget _menuSurface(
   BuildContext context,
   RawPopoverInfo info,
@@ -321,21 +313,18 @@ Widget _menuSurface(
 // Context menu
 // ---------------------------------------------------------------------------
 
-/// A menu of [items] over [child], opened where the user asks for it
-/// (Material's context menu, shadcn's Context Menu): a right click or a long
-/// press opens it at the pointer, Shift+F10 or the Menu key at the focused
-/// control, and a screen reader finds "Show menu" among [child]'s actions.
-/// Its rows are the menu bar's on the look's panel (commands, submenus,
-/// dividers, checks, shortcuts), the light following the pointer. Escape, a
-/// tap outside or the system back closes it and the focus goes back; on the
-/// web the browser's own menu stays shut over [child]. ui_core's
-/// [RawContextMenu] is the behaviour.
+/// A menu that opens over [child] with a right click or a long press, with
+/// Shift+F10 or the menu key, or with an action of the screen reader.
+///
+/// Its items are those of a [FrostedMenuBar]. Escape, a press outside or the
+/// back button closes it, and the focus goes back. On the web the menu of the
+/// browser doesn't open.
 ///
 /// ```dart
 /// FrostedContextMenu(items: [RawMenuEntry(label: 'Copy', onPressed: copy), RawMenuEntry.divider(), RawMenuEntry(label: 'Delete', onPressed: delete)], child: card)
 /// ```
 class FrostedContextMenu extends StatelessWidget {
-  /// A context menu of [items] over [child].
+  /// A menu with [items] for [child].
   const FrostedContextMenu({
     required this.items,
     required this.child,
@@ -344,18 +333,17 @@ class FrostedContextMenu extends StatelessWidget {
     super.key,
   });
 
-  /// The menu's rows, in order: commands, submenus and dividers. Empty: no
-  /// menu.
+  /// The items: actions, submenus and dividers. With none there is no menu.
   final List<RawMenuEntry> items;
 
-  /// The region that opens it.
+  /// What opens the menu.
   final Widget child;
 
-  /// What a screen reader calls the menu; null: none.
+  /// The name of the menu for a screen reader; null for none.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's `components.contextMenu`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.contextMenu], for the surface
+  /// round it, its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -399,19 +387,19 @@ class FrostedContextMenu extends StatelessWidget {
 // Command palette
 // ---------------------------------------------------------------------------
 
-/// A palette of [commands] found by typing (shadcn's Command, a desktop's
-/// ⌘K): a search field over the matches, grouped under their [RawCommand.group]
-/// names, the best match lit; the arrows move the light, Return runs it,
-/// Escape closes. A screen reader hears how many match as the query
-/// changes. Build it in place, or raise it over the app with [show] (and
-/// on Ctrl+K or ⌘K with ui_core's `RawCommandShortcut`). ui_core's
-/// [RawCommandPalette] is the behaviour.
+/// A list of [commands] with a search field, in groups by [RawCommand.group].
+///
+/// The arrow keys move through the matches, Enter runs one, and Escape closes
+/// the list. A screen reader reads how many there are.
+///
+/// Use it on a page, or open it over the app with [show]. For Ctrl+K or ⌘K use
+/// ui_core's `RawCommandShortcut`.
 ///
 /// ```dart
 /// FrostedCommand.show(context, commands: [RawCommand(label: 'New payment', group: 'Money', shortcut: '⌘P', onPressed: pay), RawCommand(label: 'Settings', onPressed: openSettings)])
 /// ```
 class FrostedCommand extends StatelessWidget {
-  /// A palette of [commands].
+  /// A list of [commands].
   const FrostedCommand({
     required this.commands,
     this.onSelected,
@@ -423,26 +411,26 @@ class FrostedCommand extends StatelessWidget {
     super.key,
   });
 
-  /// What it offers.
+  /// The commands.
   final List<RawCommand> commands;
 
-  /// Called with the command run (as well as its own `onPressed`).
+  /// Called with the command that runs, besides its own `onPressed`.
   final ValueChanged<RawCommand>? onSelected;
 
-  /// The field's placeholder ("Type a command or search" when null).
+  /// The hint in the search field; null uses "Type a command or search".
   final String? hintText;
 
-  /// The palette's width.
+  /// Its width.
   final double width;
 
-  /// The tallest the matches stand before they scroll.
+  /// The greatest height of the matches, before they scroll.
   final double maxHeight;
 
-  /// What a screen reader calls the palette.
+  /// Its name for a screen reader.
   final String? labelText;
 
-  /// Raises a palette of [commands] over the whole app, a third of the way
-  /// down, over the scrim; running a command closes it and runs it.
+  /// Opens a list of [commands] over the whole app. Running a command closes
+  /// it.
   static Future<void> show(
     BuildContext context, {
     required List<RawCommand> commands,
@@ -579,12 +567,10 @@ class FrostedCommand extends StatelessWidget {
     );
   }
 
-  /// This part's style, over the theme's `components.command`: its own surface's
-  /// fill, edge or side, outline, shadows, depth and space
-  /// ([FrostedStyled.isSurface]), its size, and its text and glyphs; its rows run
-  /// concentric inside the outline.
+  /// Its style, over [FrostedComponentThemes.command], for its surface, its
+  /// size, its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override

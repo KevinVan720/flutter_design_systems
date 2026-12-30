@@ -9,6 +9,12 @@
 - The skill `gloss-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar. `GlossSurface.extendBelow` draws a panel of your own on below the screen, so that no edge shows along
+  it.
+
 ### Fixed
 
 - The arrows of a `GlossBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
@@ -27,7 +33,13 @@
   without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
 - Scrolling a page of brushed metal, linen or pinstripes (`GlossPageTexture`) is much less work for a phone's browser.
   The texture's lines, up to a few thousand, were drawn one by one in every frame.
-- An `IntrinsicHeight` round a row of `GlossStat`s with a `history` makes them equally high. It was an error in Flutter.
+- An `IntrinsicHeight` round a row of `GlossStat`s with a `history` makes them equally high. It threw an error.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of its controls are drawn with
+  shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
+- The space after a `GlossIconButton` or a `GlossButton` at the end of a `GlossTextField` is the same as above it, 4 px,
+  for a finger and for a mouse, right to left too. It was 12.
+- A `GlossButton` in a `GlossTextField` leaves the field's edge free, 4 px over and under it. It filled the field from
+  edge to edge.
 
 ## 5.8.1
 

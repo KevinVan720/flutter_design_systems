@@ -1,4 +1,4 @@
-/// A well under a resting pointer: Clay's hover for what is typed in.
+/// The surface of a field under the mouse.
 library;
 
 import 'dart:math' as math;
@@ -8,13 +8,8 @@ import 'package:flutter/widgets.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// [well] with a pointer resting on it: the clay gives a little under the hand.
-/// In light mode it deepens: its floor a touch nearer its shade, its shade
-/// twice as strong. In dark mode, where a well is as dark as clay gets, its
-/// floor catches a little light, half of what a pressed part's does, and its
-/// lip three times its light: its shade has no darker clay to reach for, so the
-/// light carries the dent. A well the keys hold, or one in error, keeps its
-/// glow or its tint alone.
+/// [well] with the mouse over it: a little darker in light mode and a little
+/// lighter in dark mode.
 ClaySurfaceDecoration clayPointedWell(
   ClayColors c,
   ClaySurfaceDecoration well,
@@ -31,13 +26,12 @@ ClaySurfaceDecoration clayPointedWell(
         lightOpacity: math.min(1, well.lightOpacity * 1.3),
       );
 
-/// Rebuilds [builder] as a pointer comes to rest on it and leaves: for a
-/// field of several wells that answer as one (a code's boxes).
+/// Calls [builder] again when the mouse moves onto it or away from it.
 class ClayPointer extends StatefulWidget {
-  /// [builder], told whether a pointer rests on what it builds.
+  /// A builder that knows whether the mouse is over it.
   const ClayPointer({super.key, required this.builder});
 
-  /// Builds the part: pointed while a pointer rests on it.
+  /// Builds the content, with whether the mouse is over it.
   final Widget Function(BuildContext context, bool pointed) builder;
 
   @override
@@ -57,10 +51,9 @@ class _ClayPointerState extends State<ClayPointer> {
   );
 }
 
-/// An [AnimatedClaySurface] for a well that is typed in: it deepens, as
-/// [clayPointedWell] says, while a pointer rests on it.
+/// The surface of a field, which changes a little while the mouse is over it.
 class ClayPointedWell extends StatefulWidget {
-  /// [child] in a well that moves to [decoration].
+  /// A surface with [child].
   const ClayPointedWell({
     super.key,
     required this.decoration,
@@ -68,13 +61,13 @@ class ClayPointedWell extends StatefulWidget {
     this.child,
   });
 
-  /// The well to arrive at, with no pointer on it.
+  /// How it is drawn without the mouse.
   final ClaySurfaceDecoration decoration;
 
-  /// Whether it answers a pointer: a field that is off does not.
+  /// Whether it changes under the mouse; false for a disabled field.
   final bool enabled;
 
-  /// What stands in the well.
+  /// The content.
   final Widget? child;
 
   @override

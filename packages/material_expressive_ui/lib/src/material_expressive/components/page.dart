@@ -1,4 +1,4 @@
-/// Navigator pages with platform transitions and back gestures.
+/// Pages with the transitions and the back gestures of the platform.
 library;
 
 import 'dart:ui' show lerpDouble;
@@ -21,16 +21,11 @@ import '../theme.dart';
 import 'overlays.dart' show ExpressiveBackHandleRoute;
 import 'page_transitions.dart';
 
-/// A [Page] for a route pushed off a root, for `Navigator.pages` or a
-/// router's page builder. The page's chrome is derived, never authored: a screen inside
-/// reads the pushed register (`RawRoutePresentation.of`) from the route's place.
-///
-/// On Android the push is fade-forwards and the back gesture predictive; on
-/// iOS the push is the Cupertino slide and the back gesture the edge swipe;
-/// everywhere else (macOS, Windows, Linux, the web) the push is
-/// fade-forwards.
+/// A page for a router, with the transition and the back gesture of the
+/// platform. Return it from a go_router route's `pageBuilder` with
+/// `state.pageKey`.
 class ExpressivePage<T> extends Page<T> {
-  /// A page showing [child].
+  /// A page with [child].
   const ExpressivePage({
     required this.child,
     super.key,
@@ -42,21 +37,14 @@ class ExpressivePage<T> extends Page<T> {
   /// The page.
   final Widget child;
 
-  /// The fade-forwards push and pop clock (every platform but iOS): AOSP's
-  /// activity transition, 450 ms (`activity_open_enter.xml` and its three
-  /// siblings, android-37.2).
+  /// How long a page takes to open or close, except on iOS.
   static const Duration fadeForwardsDuration = Duration(milliseconds: 450);
 
-  /// The iOS push and pop clock: the Cupertino page slide, 500 ms
-  /// (`CupertinoRouteTransitionMixin.kTransitionDuration`).
+  /// How long a page takes to open or close on iOS.
   static const Duration cupertinoDuration =
       CupertinoSlidePageTransitionsBuilder.duration;
 
-  /// Compose's `PredictiveBack.transform` (material3
-  /// `internal/BackHandler.kt`): `CubicBezierEasing(0.1f, 0.1f, 0f, 1f)`,
-  /// a back gesture's progress as the page, a sheet or a search bar follows
-  /// it. A progress mapping, not a clock; the one copy page, sheet and app
-  /// bar share.
+  /// How a page follows a back gesture.
   static const Curve predictiveBackEasing = Cubic(0.1, 0.1, 0, 1);
 
   @override
@@ -66,20 +54,16 @@ class ExpressivePage<T> extends Page<T> {
   );
 }
 
-/// Whether [platform] pushes with the Cupertino slide: iOS alone. On macOS
-/// (the web on a Mac included) the slide carried a page across the whole
-/// window; every platform but iOS pushes with fade-forwards.
+/// Whether pages slide in from the side, as on iOS.
 bool _slides(TargetPlatform platform) => platform == TargetPlatform.iOS;
 
-/// The look's push and pop for a page route it does not build itself (a
-/// `MaterialPageRoute`, go_router's `MaterialPage`): the fade-forwards an
-/// [ExpressivePage] pushes with, on its clock
-/// ([ExpressivePage.fadeForwardsDuration]): the page travels 96dp and fades
-/// in while the page beneath travels 96dp the other way; the pop is the
-/// reverse. [expressivePageTransitions] names it for macOS, Windows,
-/// Linux and Fuchsia.
+/// The page transition of every platform but iOS and Android, for a
+/// `PageTransitionsTheme`.
+///
+/// An `ExpressiveApp` has it already. For all platforms use
+/// [expressivePageTransitions].
 class ExpressivePageTransitionsBuilder extends PageTransitionsBuilder {
-  /// The look's push and pop.
+  /// The page transition.
   const ExpressivePageTransitionsBuilder();
 
   @override
@@ -102,10 +86,8 @@ class ExpressivePageTransitionsBuilder extends PageTransitionsBuilder {
   );
 }
 
-/// A route for the page [builder] builds, pushed and popped as an
-/// [ExpressivePage] is: fade-forwards and Android's predictive back, or on
-/// iOS the Cupertino slide with the edge swipe. [ExpressiveApp] pushes
-/// every page on one; [ExpressivePage] is the router's.
+/// A route with the transition and the back gesture of the platform, for
+/// `Navigator.push`, as `MaterialPageRoute` is for Material.
 ///
 /// ```dart
 /// Navigator.of(context).push(ExpressivePageRoute<void>(builder: (context) => const BookPage()))
@@ -125,14 +107,12 @@ class ExpressivePageRoute<T> extends PageRoute<T>
   /// Builds the page.
   final WidgetBuilder builder;
 
-  /// The platform the route last built under: its clock, and whether it
-  /// claims the system's predictive back gesture. Read from the navigator's
-  /// theme when the route is pushed.
+  /// The platform for which it was opened.
   TargetPlatform? _platform;
 
   TargetPlatform get _at => _platform ?? defaultTargetPlatform;
 
-  /// The page the route shows now.
+  /// The page.
   Widget _child(BuildContext context) => builder(context);
 
   @override
@@ -210,9 +190,7 @@ class ExpressivePageRoute<T> extends PageRoute<T>
   }
 }
 
-/// The route an [ExpressivePage] stands for: its page's child, read anew
-/// each build (go_router hands the route a new page, same key, new child,
-/// when its state changes).
+/// The route of an [ExpressivePage].
 class _ExpressivePageRoute<T> extends ExpressivePageRoute<T> {
   _ExpressivePageRoute({
     required ExpressivePage<T> page,
@@ -241,33 +219,19 @@ class _FadeInPlace extends PageTransitionsBuilder {
   ) => FadeTransition(opacity: animation, child: child);
 }
 
-/// A page route whose system back gesture is Android's predictive back
-///: [ExpressivePage]'s route and the full-screen dialog
-/// ([ExpressiveSheetPage] with `drawer`) share it. The route builds its
-/// page inside an [ExpressivePredictiveBackTransition], which draws the
-/// gesture's frame; the route claims the gesture, follows it and settles
-/// it by spring.
-///
-/// A route claims the gesture only while it is the page on screen: the
-/// current route of a navigator that is itself on stage. Under go_router's
-/// `StatefulShellRoute` every branch keeps its navigator mounted, off stage
-/// with its tickers off, so each branch's top page is current in its own
-/// navigator; the binding asks every observer, so without the stage check
-/// a hidden branch's page would pop with the visible one.
+/// A route that follows the back gesture of Android.
 mixin ExpressivePredictiveBackRoute<T> on PageRoute<T> {
   late final _BackGestureObserver _observer = _BackGestureObserver(this);
   final ExpressiveGestureFocus _gestureFocus = ExpressiveGestureFocus();
 
-  /// The predictive back gesture in flight: the event it started with and
-  /// the latest; null outside one.
+  /// The start of the back gesture, or null.
   PredictiveBackEvent? _startEvent;
   PredictiveBackEvent? _currentEvent;
 
-  /// The gesture's progress when it committed; null until it does.
+  /// How far the gesture had gone when it was done; null before.
   double? _committedAt;
 
-  /// The platform whose back the route follows: never iOS, whose back is
-  /// the edge swipe.
+  /// The platform whose back gesture it follows.
   TargetPlatform get predictiveBackPlatform =>
       RawPlatformScope.of(navigator!.context);
 
@@ -283,8 +247,7 @@ mixin ExpressivePredictiveBackRoute<T> on PageRoute<T> {
     super.dispose();
   }
 
-  /// Claims the system's back gesture (Android): only the page on screen,
-  /// and never on iOS, whose page slides.
+  /// Takes the back gesture when this is the page on the screen.
   bool _claim(PredictiveBackEvent event) {
     final navigator = this.navigator;
     if (navigator == null ||
@@ -315,8 +278,7 @@ mixin ExpressivePredictiveBackRoute<T> on PageRoute<T> {
   @override
   void handleCommitBackGesture() => _settle(pop: true);
 
-  /// Ends the gesture by spring: back onto the page on a cancel, off it on
-  /// a commit (the navigator pops, and the spring carries the pop).
+  /// Ends the gesture: closes the page, or brings it back.
   void _settle({required bool pop}) {
     final navigator = this.navigator;
     final controller = this.controller;
@@ -349,11 +311,7 @@ mixin ExpressivePredictiveBackRoute<T> on PageRoute<T> {
   }
 }
 
-/// Whether [navigator] is the one on screen: nothing above it holds it off
-/// stage or stops its tickers (a `StatefulShellRoute`'s inactive branch, an
-/// overlay entry under an opaque route), and every route that encloses it
-/// is the current route of its own navigator (a nested navigator under a
-/// sheet on the root navigator).
+/// Whether the pages of [navigator] are on the screen.
 bool _onStage(NavigatorState navigator) {
   var shown = true;
   navigator.context.visitAncestorElements((element) {
@@ -377,9 +335,7 @@ bool _onStage(NavigatorState navigator) {
   return true;
 }
 
-/// Hands the system's predictive back events to its route. (A route cannot
-/// be the observer itself: [TransitionRoute]'s own back-gesture methods
-/// share the observer's names.)
+/// Gives the back gesture of Android to a route.
 class _BackGestureObserver with WidgetsBindingObserver {
   _BackGestureObserver(this.route);
 
@@ -400,9 +356,7 @@ class _BackGestureObserver with WidgetsBindingObserver {
   void handleCommitBackGesture() => route.handleCommitBackGesture();
 }
 
-/// What a page does beneath the page pushed over it, offered to the route
-/// below. One function for every page, so two Expressive pages share it and
-/// the page beneath runs its own secondary transition.
+/// How a page moves while another opens over it.
 Widget? _delegatedPageTransition(
   BuildContext context,
   Animation<double> animation,
@@ -428,36 +382,31 @@ Widget? _delegatedPageTransition(
 // activity_{open,close}_{enter,exit}.xml): the platform-owned push
 //.
 
-/// How far a page travels: `android:fromXDelta="96dp"`.
+/// How far a page moves.
 const _kTravel = 96.0;
 
-/// The transition's length in ms: `android:duration="450"`.
+/// How long the transition takes.
 const _kClock = 450.0;
 
-/// The fades' length in ms: `android:duration="83"`.
+/// How long the page fades.
 const _kFade = 83.0;
 
-/// When the open fade starts (`activity_open_enter`), in ms:
-/// `android:startOffset="50"`.
+/// When a page that opens starts to fade.
 const _kOpenFadeStart = 50.0;
 
-/// When the close fade starts (`activity_close_exit`), in ms:
-/// `android:startOffset="35"`.
+/// When a page that closes starts to fade.
 const _kCloseFadeStart = 35.0;
 
-/// `@interpolator/fast_out_extra_slow_in` (`M 0,0 C 0.05, 0, 0.133333,
-/// 0.06, 0.166666, 0.4 C 0.208333, 0.82, 0.25, 1, 1, 1`), which Flutter's
-/// `easeInOutCubicEmphasized` states point for point.
+/// The curve of the movement.
 const Curve _kTravelCurve = Curves.easeInOutCubicEmphasized;
 
-/// The open fade on the route's clock (forward).
+/// The curve of the fade when a page opens.
 const Curve _kFadeIn = Interval(
   _kOpenFadeStart / _kClock,
   (_kOpenFadeStart + _kFade) / _kClock,
 );
 
-/// The close fade on the route's clock, read backwards (reverse): the page
-/// is gone [_kCloseFadeStart] + [_kFade] ms into a 450 ms pop.
+/// The curve of the fade when a page closes.
 const Curve _kFadeOut = Interval(
   1 - (_kCloseFadeStart + _kFade) / _kClock,
   1 - _kCloseFadeStart / _kClock,
@@ -467,22 +416,17 @@ const Curve _kFadeOut = Interval(
 // back › Motion specs"; the same constants as Flutter's
 // PredictiveBackPageTransitionsBuilder).
 
-/// The page's scale at the gesture's full progress.
+/// How small the page gets during a back gesture.
 const _kBackMinScale = 0.9;
 
-/// The page shifts at most `extent / _kBackDivision - _kBackMargin`.
+/// How far the page moves during a back gesture.
 const _kBackDivision = 20.0;
 const _kBackMargin = 8.0;
 
-/// The display's corner radius when the platform publishes none (Flutter's
-/// fallback, flutter/flutter#97349).
+/// The corners of the page when those of the screen aren't known.
 const _kBackDeviceCorner = 32.0;
 
-/// The page's frame at a predictive back gesture's [progress] (0 to 1) on a
-/// screen of [size], swiped from [edge], the finger having moved vertically
-/// from [startY] to [touchY]: its scale about its centre, then its offset,
-/// and the corner it rounds to when the display publishes none. The spec is
-/// cited in this file's header.
+/// The size and the place of the page during a back gesture.
 @visibleForTesting
 ({double scale, Offset offset, double corner})
 expressivePredictiveBackGeometry({
@@ -512,14 +456,9 @@ expressivePredictiveBackGeometry({
   );
 }
 
-/// A page's own push and pop on Android, and its frame while the system's
-/// predictive back gesture runs: one widget tree either way, so the page
-/// keeps its state when a gesture starts. [ExpressivePage]'s route pushes
-/// by fade-forwards; with [rise] the page rises from the bottom edge
-/// instead (the full-screen dialog, whose route drives [animation] on its
-/// springs). The [route] claims and settles the gesture.
+/// The transition of a page that follows the back gesture of Android.
 class ExpressivePredictiveBackTransition extends StatefulWidget {
-  /// A transition of [child] on [route], driven by [animation].
+  /// The transition of [child].
   const ExpressivePredictiveBackTransition({
     required this.route,
     required this.animation,
@@ -528,17 +467,16 @@ class ExpressivePredictiveBackTransition extends StatefulWidget {
     super.key,
   });
 
-  /// The route the transition belongs to.
+  /// The route.
   final ExpressivePredictiveBackRoute<dynamic> route;
 
-  /// The route's own animation.
+  /// The animation of the route.
   final Animation<double> animation;
 
-  /// Whether the page rises from the bottom edge (1 − [animation] of its
-  /// height) rather than fade-forwards.
+  /// Whether the page comes from the bottom.
   final bool rise;
 
-  /// The page the transition moves.
+  /// The page.
   final Widget child;
 
   @override
@@ -669,10 +607,7 @@ class _PredictiveBackTransitionState
   );
 }
 
-/// A page route's own page in a fade-forwards push and pop, for a route
-/// that is not an [ExpressivePage] (whose page moves in an
-/// [ExpressivePredictiveBackTransition]): it travels 96dp and fades in
-/// (`activity_open_enter`), and back out on the pop (`activity_close_exit`).
+/// The transition of a page with another route.
 class _FadeForwardsIn extends StatefulWidget {
   const _FadeForwardsIn({required this.animation, required this.child});
 
@@ -747,9 +682,7 @@ class _FadeForwardsInState extends State<_FadeForwardsIn> {
   );
 }
 
-/// The page beneath a fade-forwards push: it travels 96dp against the push
-/// at full opacity (`activity_open_exit`), and home again on the pop
-/// (`activity_close_enter`).
+/// The transition of the page below one that opens or closes.
 class _FadeForwardsBeneath extends StatefulWidget {
   const _FadeForwardsBeneath({required this.animation, required this.child});
 

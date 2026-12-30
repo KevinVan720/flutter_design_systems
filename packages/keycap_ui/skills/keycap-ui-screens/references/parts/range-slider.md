@@ -15,15 +15,15 @@ A range slider sets a lowest and a highest value on one track.
 
 - `required RawRangeValues values`: The range.
 - `required ValueChanged<RawRangeValues>? onChanged`: Called as it changes; null turns it off.
-- `double min = 0`: The least value.
+- `double min = 0`: The smallest value.
 - `double max = 1`: The most.
 - `int? divisions`: How many steps the track has; smooth when null.
-- `double minGap = 0`: The least space between the keys.
+- `double minGap = 0`: The smallest distance between the two values.
 - `String? startLabel`: The lower key's name, for a screen reader.
 - `String? endLabel`: The upper key's.
 - `String Function(double)? valueText`: A value as text, for a screen reader.
-- `ValueChanged<RawRangeValues>? onChangeStart`: Called as a drag starts.
-- `ValueChanged<RawRangeValues>? onChangeEnd`: Called as it ends.
+- `ValueChanged<RawRangeValues>? onChangeStart`: Called when a drag begins.
+- `ValueChanged<RawRangeValues>? onChangeEnd`: Called when a drag ends.
 
 ## Choose a price range
 

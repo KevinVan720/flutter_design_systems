@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -8,38 +10,34 @@ import '../../parts/face.dart';
 import '../../internal/in_field.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
+import '../button/button.dart';
 import '../pressable/pressable.dart';
 
-/// How large a [FrostedIconButton] stands, a step of the theme's
-/// [FrostedControlHeights] at its density: [regular] is the medium disc of a
-/// top bar (back, the bell, its glyph 18), [small] the small one of a sheet's
-/// head (close, its glyph 16), a search's clear and a month's steps, [large]
-/// the large one. [diameter] is the step at standard density in the look's
-/// own scale.
+/// The sizes of a [FrostedIconButton], from the theme's
+/// [FrostedControlHeights]. [diameter] is the size at standard density.
 enum FrostedIconButtonSize {
-  /// The medium disc of a top bar (44 at standard density), its glyph 18.
+  /// The medium height, 44 at standard density, for a top bar.
   regular(44, FrostedChromeMetrics.roundGlyph),
 
-  /// The small disc of a sheet's head (32 at standard density), its glyph 16.
+  /// The small height, 32 at standard density, for the header of a sheet.
   small(
     FrostedChromeMetrics.roundButtonSmall,
     FrostedChromeMetrics.roundGlyphSmall,
   ),
 
-  /// The large disc (48 at standard density).
+  /// The large height, 48 at standard density.
   large(FrostedChromeMetrics.stepper, FrostedChromeMetrics.roundGlyph);
 
   const FrostedIconButtonSize(this.diameter, this.glyph);
 
-  /// How wide the disc is at standard density in the look's own scale; the
-  /// disc stands at the theme's step ([FrostedControlHeights]) at its density.
+  /// The width at standard density with the default heights.
   final double diameter;
 
-  /// The glyph's size.
+  /// The size of the icon.
   final double glyph;
 
-  /// The disc's diameter at [context]: this step of the theme's
-  /// [FrostedControlHeights] at its density.
+  /// The width at [context], with the heights and the density of the theme
+  /// there.
   double of(BuildContext context) {
     final t = FrostedTheme.of(context);
     final steps = t.controlHeights.atDensity(t.density);
@@ -51,19 +49,18 @@ enum FrostedIconButtonSize {
   }
 }
 
-/// A round button of the brighter glass wearing one glyph in the text colour, its rim
-/// of light along the top and its hairline edge: back, close, the bell. A
-/// screen reader hears it as a button named [semanticLabel]; a null [onPressed] draws
-/// it at the disabled share and inert. A toggle (bold, a favourite) says
-/// whether it is on through [selected]: on, the disc stays glass, a little
-/// clearer, with a dot printed under its glyph; null is a plain act. It lays
-/// out at its disc and takes taps over the platform's touch target round it.
+/// A round button with an icon, on glass. With null as [onPressed] it is
+/// disabled.
+///
+/// With [selected] it can be on, as for a favourite, and then has a dot below
+/// its icon. The tap target is larger than the button, and a screen reader
+/// reads [semanticLabel].
 ///
 /// ```dart
 /// FrostedIconButton(Icon(FrostedGlyphs.chevronLeft), semanticLabel: 'Back to Home', onPressed: () => Navigator.of(context).maybePop())
 /// ```
 class FrostedIconButton extends StatelessWidget {
-  /// Creates a [FrostedIconButton].
+  /// A button with an [icon].
   const FrostedIconButton(
     this.icon, {
     required this.semanticLabel,
@@ -77,13 +74,13 @@ class FrostedIconButton extends StatelessWidget {
     super.key,
   });
 
-  /// The glyph, from the Lucide set the system draws with.
+  /// The icon.
   final Widget icon;
 
-  /// What a screen reader says.
+  /// Its name for a screen reader.
   final String semanticLabel;
 
-  /// What a press does; null draws the button inert.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// {@macro frosted.focusNode}
@@ -92,21 +89,17 @@ class FrostedIconButton extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// Whether a toggle is on; null for a plain act.
+  /// Whether it is on; null for a button that can't be.
   final bool? selected;
 
-  /// How large the disc stands.
+  /// Its size.
   final FrostedIconButtonSize size;
 
-  /// Whether the dot of something unread stands at its top right (the bell
-  /// with unread notifications).
+  /// Whether it has the dot for something unread.
   final bool badge;
 
-  /// This icon button's own style, over
-  /// `FrostedThemeData.components.iconButton`: its fill, foreground (the
-  /// glyph), edge colour or a whole side (drawn inside the disc in place of
-  /// the hairline ring outside it), overlay, shape, minimum size and icon
-  /// size, each per state (selected while [selected] is true).
+  /// Its style, over [FrostedComponentThemes.iconButton], also in the state
+  /// `selected`.
   ///
   /// ```dart
   /// FrostedIconButton(
@@ -123,7 +116,8 @@ class FrostedIconButton extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Doesn't use `iconColor`, `padding` and `textStyle`. Also uses `overlay`.
+  /// Doesn't use `iconColor`, `padding` and `textStyle`. Also uses
+  /// `overlayColor`.
   final FrostedStyle? style;
 
   @override
@@ -193,14 +187,13 @@ class FrostedIconButton extends StatelessWidget {
   }
 }
 
-/// An icon button's disc as [FrostedIconButton] draws it in [states], with
-/// no press of its own: for a part whose behaviour presses it (a number
-/// field's steps). A [diameter] draws the disc at that size instead of
-/// [size]'s, the glyph keeping [size]'s. Kept back from the package's barrel.
+/// Draws an icon button in [states], for a component that handles the press
+/// itself. A [diameter] replaces the width of [size], but not its icon. For
+/// Frosted's own components.
 ///
-/// [style] reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-/// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-/// `iconSize`, `depth` and `shadows`.
+/// The [style] uses only `backgroundColor`, `foregroundColor`, `sideColor`,
+/// `overlayColor`, `side`, `shape`, `borderRadius`, `corners`, `minimumSize`,
+/// `maximumSize`, `fixedSize`, `iconSize`, `depth` and `shadows`.
 Widget frostedIconButtonSurface(
   BuildContext context,
   Widget icon, {
@@ -302,9 +295,8 @@ Widget frostedIconButtonSurface(
   return disc;
 }
 
-/// The glyph of a round [diameter] across, its [glyph] box centred, cut clear
-/// of the bell's dot (top 9, 10 in from the end: the right, or the left when
-/// [rtl]) by the dot's ring when [badge].
+/// The icon of a button, with a hole round the dot for something unread when it
+/// has a [badge].
 Widget _cutForDot(
   bool badge,
   bool rtl,
@@ -336,19 +328,17 @@ Widget _cutForDot(
   );
 }
 
-/// The dot of something unread: 7 across in the coral; the bell's unread mark.
-/// Whatever it stands over is cut clear of it by 2 (a gap is cut, never
-/// painted), as the bell's glyph is.
+/// The dot for something unread.
 ///
 /// ```dart
 /// FrostedBadgeDot()
 /// ```
 class FrostedBadgeDot extends StatelessWidget {
-  /// Creates a [FrostedBadgeDot].
+  /// The dot for something unread.
   const FrostedBadgeDot({this.style, super.key});
 
-  /// This part's style, over the theme's `components.mark`: a plate
-  /// round the part, its text and glyphs ([FrostedStyled]).
+  /// Its style, over [FrostedComponentThemes.mark], for the surface round it,
+  /// its text and its icons.
   final FrostedStyle? style;
 
   @override
@@ -379,4 +369,27 @@ class FrostedBadgeDot extends StatelessWidget {
       DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
     );
   }
+}
+
+/// The space after [button] at the end of a field [field] high: `end` is the
+/// same as above it. A round button is at the end of the area that can be
+/// pressed, which has `air` before it. Null for a widget without a surface of
+/// its own. Not exported.
+({double end, double air})? frostedFieldEnd(
+  BuildContext context,
+  Widget? button,
+  double field,
+) {
+  final own = switch (button) {
+    FrostedIconButton(:final size) => size.of(context),
+    _ => frostedButtonHeight(context, button),
+  };
+  if (own == null) return null;
+  final face = math.min(own, field - 8);
+  return (
+    end: (field - face) / 2,
+    air: button is FrostedIconButton
+        ? math.max(0, FrostedBreakpoints.hitTargetOf(context) - face)
+        : 0,
+  );
 }

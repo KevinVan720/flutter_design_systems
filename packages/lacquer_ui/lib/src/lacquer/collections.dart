@@ -1,7 +1,5 @@
-/// Lacquer's collections: a data table on a lacquer card, a scroll area with
-/// a brass thumb, a split view, a carousel in a stringed frame, a list put
-/// in order by hand, a row with actions under it, pull to refresh and a
-/// tree.
+/// The data table, scroll area, split view, carousel, reorderable list, swipe
+/// actions, pull to refresh and the tree.
 library;
 
 import 'dart:math' as math;
@@ -24,9 +22,7 @@ import 'theme.dart';
 import 'wide_focus.dart';
 import 'wayfinding.dart' show LacquerPageDots, LacquerPagination;
 
-/// A row's plate in a lacquer list: bare at rest, a faint polish under the
-/// pointer, the chosen one a step apart ([LacquerColors.chosen]), keyboard
-/// focus as the brass end lines.
+/// The background of a row in a table or a tree, [chosen] from 0 to 1.
 LacquerPlate _rowPlate(
   LacquerThemeData theme,
   LacquerStateValues v,
@@ -54,8 +50,7 @@ LacquerPlate _rowPlate(
   );
 }
 
-/// A lacquer card with no ornament: the quiet frame a table or a list
-/// stands in.
+/// A card without decoration, for a table or a list.
 Widget _quietCard(
   LacquerThemeData theme,
   Widget child, {
@@ -103,9 +98,10 @@ Widget _hairline(LacquerThemeData theme, {double indent = 0}) => Padding(
   ),
 );
 
-/// A column of a [LacquerDataTable]: its share of the width in [flex].
+/// A column of a [LacquerDataTable].
 class LacquerDataColumn<R> extends RawDataColumn<R> {
-  /// A column [id] headed [label].
+  /// A column with the heading [label]. It can be sorted when it has a
+  /// [sortKey].
   const LacquerDataColumn({
     required super.id,
     required super.label,
@@ -114,12 +110,12 @@ class LacquerDataColumn<R> extends RawDataColumn<R> {
     this.flex = 1,
   });
 
-  /// Its share of the table's width.
+  /// Its share of the width of the table.
   final int flex;
 }
 
-/// The rows, sort, filter, page and selection of a [LacquerDataTable]; the
-/// caller makes it and disposes it.
+/// The rows of a [LacquerDataTable], with their sorting, filter, page and
+/// selection. Dispose it yourself.
 class LacquerTableController<R> extends RawDataTableController<R> {
   /// A controller over [rows] in [columns].
   LacquerTableController({
@@ -131,12 +127,10 @@ class LacquerTableController<R> extends RawDataTableController<R> {
   });
 }
 
-/// A data table on a quiet lacquer card: headings in tracked capitals that
-/// sort on a tap (the sorted one in the text colour with its arrow in brass), rows
-/// between hairlines that polish under the pointer and stand a step apart
-/// when chosen, and pages under it when there are many. Narrower than its
-/// text needs (large text on a phone), it scrolls sideways rather than cut
-/// a heading or break a word.
+/// A table whose rows can be sorted, selected, filtered and paged. With
+/// [detailBuilder] a row opens to show more.
+///
+/// When it is too narrow for its text, it scrolls to the side.
 ///
 /// ```dart
 /// LacquerDataTable<({String title, int pages})>(
@@ -146,7 +140,7 @@ class LacquerTableController<R> extends RawDataTableController<R> {
 /// )
 /// ```
 class LacquerDataTable<R> extends StatelessWidget {
-  /// A table over [controller]'s rows.
+  /// A table with the rows of [controller].
   const LacquerDataTable({
     super.key,
     required this.controller,
@@ -158,12 +152,13 @@ class LacquerDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows and their state.
+  /// The rows and columns, with their sorting, selection and page.
   final LacquerTableController<R> controller;
 
-  /// A cell: the row and the column's id. A [Text] is set in the table's
-  /// text (and measured for the columns' widths); any other widget is laid
-  /// out as given.
+  /// Builds a cell.
+  ///
+  /// A [Text] has the style of the table, and the columns are made wide enough
+  /// for it.
   ///
   /// ```dart
   /// LacquerDataTable<String>(controller: table, cellBuilder: (context, title, column) => Text(column == 'title' ? title : '${title.length}'))
@@ -171,31 +166,24 @@ class LacquerDataTable<R> extends StatelessWidget {
   final Widget Function(BuildContext context, R row, String columnId)
   cellBuilder;
 
-  /// Whether rows can be chosen.
+  /// Whether rows can be selected.
   final bool selectable;
 
   /// Called with a row on Enter, or when it is pressed if rows can't be
   /// selected.
   final ValueChanged<R>? onActivate;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. The [controller] knows which rows are open.
+  /// Builds what a row shows below it when it is opened; null for a row that
+  /// can't be opened.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// What it shows when no row matches; null: "No results".
+  /// Shown when there is no row; "No results" in the app's language when null.
   final Widget? empty;
 
-  /// Overrides, over [LacquerThemeData.dataTableStyle] and then
-  /// [LacquerThemeData.tableStyle]: `foreground` the cells' text, `textStyle`
-  /// over their typeface, `padding` round each cell and `iconColor` the sorted
-  /// column's arrow.
+  /// Its style, over [LacquerThemeData.dataTableStyle], then
+  /// [LacquerThemeData.tableStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Doesn't use `fill` and `iconSize`. Also uses `iconColor`.
+  /// Doesn't use `backgroundColor` and `iconSize`. Also uses `iconColor`.
   final LacquerStyle? style;
 
   static const double _box = 48;
@@ -675,10 +663,9 @@ class _RowChevronState extends State<_RowChevron> {
   }
 }
 
-/// A scroll area: its own scroll bar, a slim brass thumb on a hairline
-/// track, shown while it scrolls or the pointer is near; it takes the keys
-/// (arrows, Page Up and Down) once focused, the brass end lines showing
-/// then.
+/// A scroll view with a scroll bar that can be dragged.
+///
+/// The arrow keys, Page Up and Page Down scroll it while it has the focus.
 ///
 /// ```dart
 /// LacquerScrollArea(
@@ -687,7 +674,7 @@ class _RowChevronState extends State<_RowChevron> {
 /// )
 /// ```
 class LacquerScrollArea extends StatelessWidget {
-  /// A scroll area over [child], driven by [controller].
+  /// A scroll bar for [child].
   const LacquerScrollArea({
     super.key,
     required this.controller,
@@ -697,26 +684,23 @@ class LacquerScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// The scroll it follows; [child]'s scroll view must take it too.
+  /// The controller of [child]. Give the scroll view the same one.
   final ScrollController controller;
 
-  /// The scrolling content.
+  /// The scroll view.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// The direction it scrolls in.
   final Axis axis;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides: `fill` the brass thumb at its states (hovered, pressed), `edge`
-  /// the track's hairline.
+  /// Its style. The theme has none for it.
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `padding` the space inside it; and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `foreground`, `textStyle` and `iconSize`. Also uses `edge`.
+  /// `backgroundColor` is for the bar that is dragged, `sideColor` for the line
+  /// below it. Doesn't use `foregroundColor`, `textStyle` and `iconSize`. Also
+  /// uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -812,15 +796,14 @@ class LacquerScrollArea extends StatelessWidget {
   }
 }
 
-/// Two panes and a hairline between them that a drag, or the arrows once
-/// focused, moves; a brass grip rises on the line under the pointer, the
-/// keys or a finger.
+/// Two panes with a line between them that can be dragged, or moved with the
+/// arrow keys.
 ///
 /// ```dart
 /// LacquerSplitView(first: const Text('Shelves'), second: const Text('Poetry'))
 /// ```
 class LacquerSplitView extends StatelessWidget {
-  /// [first] and [second] side by side (or one over the other).
+  /// Two panes, side by side or below each other.
   const LacquerSplitView({
     super.key,
     required this.first,
@@ -834,38 +817,35 @@ class LacquerSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// The start (or top) pane.
+  /// The pane at the start, or at the top.
   final Widget first;
 
-  /// The end (or bottom) pane.
+  /// The pane at the end, or at the bottom.
   final Widget second;
 
-  /// Which way the panes lie.
+  /// Whether the panes are side by side or below each other.
   final Axis axis;
 
-  /// The first pane's share at first.
+  /// The share of the first pane at the beginning, from 0 to 1.
   final double initialFraction;
 
-  /// The first pane's least extent.
+  /// The least width of the first pane, or its least height.
   final double minFirst;
 
-  /// The second pane's least extent.
+  /// The least width of the second pane, or its least height.
   final double minSecond;
 
-  /// The first pane's share as it moves.
+  /// Called with the first pane's new share.
   final ValueChanged<double>? onChanged;
 
-  /// What a screen reader calls the line; null: "Resize".
+  /// The name of the line for a screen reader; "Resize" in the app's language
+  /// when null.
   final String? semanticLabel;
 
-  /// Overrides: `edge` the hairline between the panes, `fill` the brass grip at
-  /// its states (hovered, focused, pressed).
+  /// Its style. The theme has none for it.
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `padding` the space inside it; and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `foreground`, `textStyle` and `iconSize`. Also uses `edge`.
+  /// `sideColor` is for the line, `backgroundColor` for its handle. Doesn't use
+  /// `foregroundColor`, `textStyle` and `iconSize`. Also uses `sideColor`.
   final LacquerStyle? style;
 
   static const double _reach = 16;
@@ -1000,8 +980,8 @@ class LacquerSplitView extends StatelessWidget {
   }
 }
 
-/// A carousel: slides in a frame strung with brass, turned by a swipe, the
-/// keys beside the dots under it, or the arrows once focused.
+/// Slides, such as pictures or cards, that are turned with a swipe, with the
+/// buttons and marks below, or with the arrow keys.
 ///
 /// ```dart
 /// LacquerCarousel(
@@ -1010,7 +990,7 @@ class LacquerSplitView extends StatelessWidget {
 /// )
 /// ```
 class LacquerCarousel extends StatelessWidget {
-  /// A carousel of [itemCount] slides.
+  /// A carousel with [itemCount] slides.
   const LacquerCarousel({
     super.key,
     required this.itemCount,
@@ -1022,25 +1002,19 @@ class LacquerCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// How many slides.
+  /// The number of slides.
   final int itemCount;
 
   /// Builds a slide.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// The frame's shape.
+  /// The width of a slide divided by its height.
   final double aspectRatio;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page. The caller disposes it, as a [PageController].
-  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
-  /// app's own.
+  /// Turns the slides from outside; null creates one. Dispose it yourself.
   ///
   /// ```dart
   /// LacquerCarousel(
@@ -1051,16 +1025,12 @@ class LacquerCarousel extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// A slide turned to.
+  /// Called with the index of the slide when it changes.
   final ValueChanged<int>? onPageChanged;
 
-  /// Overrides for its frame: `side` the brass string, `shape` (as given),
-  /// `borderRadius` or `corners` its outline and `fill` the background behind a
-  /// slide.
+  /// Its style, for the frame round a slide. The theme has none for it.
   ///
-  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`.
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -1153,9 +1123,10 @@ class LacquerCarousel extends StatelessWidget {
   }
 }
 
-/// A list put in order by hand: rows on a quiet lacquer card, each with a
-/// grip at its start; a drag lifts a row off the card and sets it down
-/// elsewhere, and the keys move it up or down (said as it moves).
+/// A list whose rows the user can put in another order, with the handle of a
+/// row or with the arrow keys.
+///
+/// It doesn't change your list: do that in [onReorder].
 ///
 /// ```dart
 /// LacquerReorderableList<String>(
@@ -1177,31 +1148,25 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, in order.
+  /// The items, in their order.
   final List<T> items;
 
-  /// A row moved: its index `from`, and the index it now stands before,
-  /// `to`.
+  /// Called when a row is moved, with its index `from` and the index `to` that
+  /// it is now before.
   final void Function(int from, int to) onReorder;
 
-  /// A row's content, after its grip.
+  /// Builds the content of a row, after its handle.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// What a screen reader calls a row.
+  /// The name of a row for a screen reader.
   final String Function(T item) labelOf;
 
   /// Whether it sizes to its rows (inside another scroll).
   final bool shrinkWrap;
 
-  /// Overrides: `foreground` and `textStyle` the rows' text, `iconColor` the
-  /// grips; for the row a drag holds, `fill` its panel, `side` its border and
-  /// `shadows` its lift (at full lift).
+  /// Its style. The theme has none for it.
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `padding` the space inside it; `iconSize` its glyphs; `depth`
-  /// its shadow (1 the design, 0 none); and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
+  /// `backgroundColor`, `side` and `shadows` are for the row that is dragged.
   /// Also uses `iconColor`, `depth` and `shadows`.
   final LacquerStyle? style;
 
@@ -1324,10 +1289,10 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
-/// One action under a [LacquerSwipeRow].
+/// An action of a [LacquerSwipeRow].
 @immutable
 class LacquerSwipeAction {
-  /// An action named [label] that does [onPressed].
+  /// An action labelled [label].
   const LacquerSwipeAction({
     required this.label,
     required this.onPressed,
@@ -1335,25 +1300,27 @@ class LacquerSwipeAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// What it does.
+  /// Called when pressed.
   final VoidCallback onPressed;
 
-  /// Its glyph, over the text.
+  /// An icon above the label.
   final Widget? icon;
 
-  /// Whether it destroys something: a plate in the danger red.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of errors.
   final bool isDestructiveAction;
 
   @override
   String toString() => 'LacquerSwipeAction($label)';
 }
 
-/// A row with actions under it: a swipe slides the row aside and shows
-/// them as lacquer plates (the danger red for one that destroys); a long
-/// swipe takes the last; a scroll of the list closes it.
+/// A row with actions behind it, which a swipe to the side shows; a long swipe
+/// calls the outermost one right away.
+///
+/// Not everybody finds them, so put them in another place too.
 ///
 /// ```dart
 /// LacquerSwipeRow(
@@ -1368,7 +1335,7 @@ class LacquerSwipeAction {
 /// )
 /// ```
 class LacquerSwipeRow extends StatelessWidget {
-  /// [child] with [startActions] and [endActions] under it.
+  /// [child] with actions behind it.
   const LacquerSwipeRow({
     super.key,
     required this.child,
@@ -1380,21 +1347,17 @@ class LacquerSwipeRow extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// The actions a swipe toward the end shows.
+  /// The actions that a swipe toward the end shows.
   final List<LacquerSwipeAction> startActions;
 
-  /// The actions a swipe toward the start shows.
+  /// The actions that a swipe toward the start shows.
   final List<LacquerSwipeAction> endActions;
 
-  /// Overrides for each action's plate at its states: `fill` and `foreground`
-  /// (an action that is not destructive; a destructive one keeps the danger
-  /// red), `edge` the border, `shape`, `borderRadius` or `corners` the outline and
-  /// `textStyle` over the text's typeface.
+  /// The style of its actions. The theme has none for them.
   ///
-  /// Also `padding` the space inside it; and `iconSize` its glyphs.
-  ///
-  /// Doesn't use `side`, `minimumSize`, `maximumSize` and `fixedSize`. Also
-  /// uses `edge`.
+  /// An action with [LacquerSwipeAction.isDestructiveAction] keeps its own
+  /// colours. Doesn't use `side`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -1501,9 +1464,7 @@ class LacquerSwipeRow extends StatelessWidget {
   }
 }
 
-/// Pull to refresh: pulled past its mark a raised lacquer disc turns its
-/// arrow and takes a brass border; let go, the brass ticks turn until
-/// [onRefresh] ends, then a brass check shows.
+/// Loads a list again when it is pulled down from its top.
 ///
 /// ```dart
 /// LacquerPullToRefresh(
@@ -1520,21 +1481,16 @@ class LacquerPullToRefresh extends StatelessWidget {
     this.style,
   });
 
-  /// Fetches again.
+  /// Loads the list again. The spinner shows until it completes.
   final Future<void> Function() onRefresh;
 
-  /// The scrolling content.
+  /// The scroll view.
   final Widget child;
 
-  /// Overrides for the disc that comes down: `fill` its lacquer, `edge` its border
-  /// once armed, `iconColor` the glyph once armed.
+  /// The style of the disc with the spinner. The theme has none for it.
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `iconSize` its glyphs; and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `foreground`, `padding` and `textStyle`. Also uses `iconColor`
-  /// and `edge`.
+  /// Doesn't use `foregroundColor`, `padding` and `textStyle`. Also uses
+  /// `iconColor` and `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -1612,10 +1568,10 @@ class LacquerPullToRefresh extends StatelessWidget {
   }
 }
 
-/// The nodes of a [LacquerTree], which open, and which is chosen; the
-/// caller makes it and disposes it.
+/// The items of a [LacquerTree], and which of them are open and selected.
+/// Dispose it yourself.
 class LacquerTreeController<T extends Object> extends RawTreeController<T> {
-  /// A controller over [roots], each node's children by [childrenOf].
+  /// A controller with [roots], whose children [childrenOf] gives.
   LacquerTreeController({
     required super.roots,
     required super.childrenOf,
@@ -1623,15 +1579,16 @@ class LacquerTreeController<T extends Object> extends RawTreeController<T> {
   });
 }
 
-/// A tree: nested rows with hairlines down their depth, a chevron that
-/// opens a node, the chosen row a step apart. The arrows walk it; Right and
-/// Left open and close a node.
+/// A list of items inside items, such as folders and files, which can be opened
+/// and closed.
+///
+/// The arrow keys move through it. Right opens an item and Left closes it.
 ///
 /// ```dart
 /// LacquerTree<String>(controller: controller, labelOf: (node) => node)
 /// ```
 class LacquerTree<T extends Object> extends StatelessWidget {
-  /// A tree over [controller]'s nodes.
+  /// A tree of the items in [controller].
   const LacquerTree({
     super.key,
     required this.controller,
@@ -1643,40 +1600,33 @@ class LacquerTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes and their state.
+  /// The items, and which of them are open and selected.
   final LacquerTreeController<T> controller;
 
-  /// A node's text: what a screen reader says and typing a letter finds;
-  /// drawn as the row's [Text] unless [labelBuilder] gives one.
+  /// The text of an item. A screen reader reads it, and typing finds it.
   final String Function(T node) labelOf;
 
-  /// A node's own widget in its row, in the row's text; null: [labelOf]'s
-  /// text.
+  /// Builds an item's label, in place of the text of [labelOf].
   ///
   /// ```dart
   /// LacquerTree<String>(controller: shelves, labelOf: (shelf) => shelf, labelBuilder: (context, shelf) => Text.rich(TextSpan(text: shelf)))
   /// ```
   final Widget Function(BuildContext context, T node)? labelBuilder;
 
-  /// A node's glyph.
+  /// The icon of an item; null for none.
   final Widget? Function(T node)? iconOf;
 
-  /// A node opened (Enter, or a tap on a leaf).
+  /// Called with an item when the user presses Enter on it, or presses one
+  /// without children.
   final ValueChanged<T>? onActivate;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.treeStyle], at each row's states
-  /// (selected when chosen): `foreground` the text and the glyph, `textStyle`
-  /// over the text's typeface, `iconColor` the chevron and `edge` the depth's
-  /// hairlines.
+  /// Its style, over [LacquerThemeData.treeStyle].
   ///
-  /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Uses only `foreground`, `iconColor`, `edge`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Uses only `foregroundColor`, `iconColor`, `sideColor`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override

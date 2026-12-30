@@ -1,6 +1,4 @@
-/// Lacquer's slider and progress bar: the slider a slim brass line with a
-/// polished bar up to its stepped brass thumb; the progress bar a channel of
-/// sunk lacquer strung with brass, a polished brass fill.
+/// The slider, the range slider and the progress bar.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,15 +12,16 @@ import 'spring_value.dart';
 import 'states.dart';
 import 'theme.dart';
 
-/// A slider: a stepped brass thumb (a Deco lozenge, an ebony eye at its
-/// heart) riding a slim brass line, a polished bar up to it. Drag the knob or tap the band; the arrows step it. Keyboard
-/// focus inlays two ebony lines on the thumb's surface.
+/// A slider.
+///
+/// The arrow keys move it by one of its [divisions], or by a hundredth without
+/// them.
 ///
 /// ```dart
 /// LacquerSlider(value: size, min: 12, max: 24, divisions: 6, semanticLabel: 'Text size', onChanged: (v) => setState(() => size = v))
 /// ```
 class LacquerSlider extends StatefulWidget {
-  /// A slider at [value].
+  /// A slider from [min] to [max], at [value].
   const LacquerSlider({
     super.key,
     required this.value,
@@ -39,51 +38,46 @@ class LacquerSlider extends StatefulWidget {
     this.mouseCursor,
   }) : assert(min < max);
 
-  /// Where the knob is.
+  /// The value.
   final double value;
 
-  /// Called as it moves; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The most.
+  /// The highest value.
   final double max;
 
-  /// How many steps; smooth when null.
+  /// The number of steps; when null, any value can be chosen.
   final int? divisions;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The value as text, for a screen reader.
+  /// Writes the value for a screen reader; as a percentage when null.
   final String Function(double value)? valueText;
 
-  /// Called as a drag starts.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as it ends.
+  /// Called with the value when a drag ends, such as to save it.
   final ValueChanged<double>? onChangeEnd;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides, over [LacquerThemeData.sliderStyle]: `fill` the polished
-  /// bar up to the knob, `edge` the line still to go and its stops,
-  /// `foreground` the turned knob's metal.
+  /// Its style, over [LacquerThemeData.sliderStyle].
   ///
-  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Uses only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final LacquerStyle? style;
 
-  /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the track, a grab over the
-  /// thumb, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor.
+  ///
+  /// A [WidgetStateMouseCursor] can differ while the slider is dragged or
+  /// disabled. When null, it is a hand, which grabs over the knob.
   final MouseCursor? mouseCursor;
 
   @override
@@ -369,7 +363,7 @@ class _KnobPainter extends CustomPainter {
   final bool enabled;
   final TextDirection direction;
 
-  /// The theme's [LacquerMetrics.knob].
+  /// The size of the knob, as [LacquerMetrics.knob].
   final double knob;
 
   @override
@@ -411,15 +405,14 @@ class _KnobPainter extends CustomPainter {
 /// A range's two ends.
 typedef LacquerRangeValues = RawRangeValues;
 
-/// A range slider: two stepped brass thumbs on one slim brass line, a
-/// polished bar between them. They never cross; a press on the band moves
-/// the nearer. The arrows step the thumb the keys are on.
+/// A slider with two knobs, to choose a range. The arrow keys move the knob
+/// that has the focus.
 ///
 /// ```dart
 /// LacquerRangeSlider(values: const LacquerRangeValues(120, 300), min: 0, max: 600, divisions: 12, onChanged: setPages)
 /// ```
 class LacquerRangeSlider extends StatelessWidget {
-  /// A range slider over [values].
+  /// A slider with [values].
   const LacquerRangeSlider({
     super.key,
     required this.values,
@@ -436,48 +429,46 @@ class LacquerRangeSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max);
 
-  /// The range's two ends.
+  /// The start and the end of the range.
   final LacquerRangeValues values;
 
-  /// Called with the new range as a thumb moves; null turns it off.
+  /// Called with the new range while it changes; null disables it.
   final ValueChanged<LacquerRangeValues>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The most.
+  /// The highest value.
   final double max;
 
-  /// How many steps; smooth when null.
+  /// The number of steps; when null, any value can be chosen.
   final int? divisions;
 
-  /// How near the two ends may come.
+  /// The least distance between the two values.
   final double minGap;
 
-  /// Called as a drag starts.
+  /// Called with the range when the user starts to change it.
   final ValueChanged<LacquerRangeValues>? onChangeStart;
 
-  /// Called as it ends.
+  /// Called with the range when a drag ends, such as to save it.
   final ValueChanged<LacquerRangeValues>? onChangeEnd;
 
-  /// How a screen reader says each end; by default a whole percentage of
-  /// the range.
+  /// Writes a value for a screen reader; as a percentage of the range when
+  /// null.
   final String Function(double value)? valueText;
 
-  /// The lower thumb's name to a screen reader; null: the text's own.
+  /// The name of the lower knob for a screen reader; one in the app's language
+  /// when null.
   final String? startLabel;
 
-  /// The upper thumb's name to a screen reader.
+  /// The name of the upper knob for a screen reader; one in the app's language
+  /// when null.
   final String? endLabel;
 
-  /// Overrides, over [LacquerThemeData.sliderStyle]: `fill` the polished
-  /// bar between the thumbs, `edge` the line beside it and its stops,
-  /// `foreground` the turned thumbs' metal.
+  /// Its style, over [LacquerThemeData.sliderStyle].
   ///
-  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Uses only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final LacquerStyle? style;
 
   @override
@@ -606,14 +597,13 @@ class _RangeBandPainter extends CustomPainter {
       old.trim != trim;
 }
 
-/// A progress bar: a channel of sunk lacquer strung with brass along both
-/// edges, a polished brass bar growing along it. With no [value] a short bar travels it.
+/// A progress bar. Without a [value] it shows that something is under way.
 ///
 /// ```dart
 /// const LacquerProgressBar(value: 0.62, semanticLabel: 'Page 188 of 304')
 /// ```
 class LacquerProgressBar extends StatefulWidget {
-  /// A progress bar at [value] (0 to 1); null: it waits.
+  /// A bar at [value].
   const LacquerProgressBar({
     super.key,
     this.value,
@@ -621,19 +611,16 @@ class LacquerProgressBar extends StatefulWidget {
     this.style,
   });
 
-  /// How far along, 0 to 1; null while unknown.
+  /// How far it is, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// What it measures, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.progressStyle]: `fill` the polished
-  /// bar, `edge` the strings along the channel and its caps.
+  /// Its style, over [LacquerThemeData.progressStyle].
   ///
-  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Uses only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final LacquerStyle? style;
 
   /// Its height.

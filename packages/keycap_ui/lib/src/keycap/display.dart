@@ -1,9 +1,4 @@
-/// Keycap's display parts: things read, never pressed. [KeycapAvatar] and
-/// [KeycapAvatarGroup] (a person as a flat tile of modifier plastic, their
-/// initials printed on it), [KeycapBadge] (a count printed on a small
-/// accent tab), [KeycapTag] (a word printed in a small well),
-/// [KeycapMedia] (a picture set in a well) and [KeycapDescriptionList]
-/// (terms and their values).
+/// Keycap's avatar, badge, tag, picture and description list.
 library;
 
 import 'dart:math' as math;
@@ -45,10 +40,7 @@ String _initials(String name, Locale? locale) {
   ].join();
 }
 
-/// A person: a flat tile of modifier plastic, their initials printed on
-/// it, or their picture ([image]) set in it. Its corners are a quarter of
-/// its size, as a key's are of its height. It grows with the reader's text
-/// size up to twice [size], its initials with it.
+/// An avatar: the picture of a person, or their initials if there is none.
 ///
 /// ```dart
 /// const KeycapAvatar(name: 'Rosa Ines Vidal')
@@ -64,25 +56,21 @@ class KeycapAvatar extends StatelessWidget {
     this.maxTextScale = 2,
   });
 
-  /// The most the reader's text size grows the avatar, its initials with it.
-  /// Null lets it grow in full.
+  /// The most it grows with the device's text size, as a multiple; null has no limit.
   final double? maxTextScale;
 
-  /// A picture of them; the initials show while it loads, if it fails and
-  /// when there is none.
+  /// The picture. The initials show if it is null, while it loads, and if it can't be loaded.
   final ImageProvider? image;
 
-  /// The person's name: its initials are printed, and a screen reader hears
-  /// it.
+  /// The person's name, for the initials and for a screen reader.
   final String name;
 
-  /// Its side.
+  /// The width and height.
   final double size;
 
-  /// Overrides, over [KeycapThemeData.avatarStyle]: [RawStyle.backgroundColor] the
-  /// tile, [RawStyle.foregroundColor] the initials.
+  /// The style; it overrides [KeycapThemeData.avatarStyle].
   ///
-  /// Doesn't use `edge`, `overlay`, `padding`, `depth` and `shadows`.
+  /// Doesn't use `sideColor`, `overlayColor`, `padding`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -167,15 +155,13 @@ class KeycapAvatar extends StatelessWidget {
   }
 }
 
-/// A few people at once: their tiles overlapping, each set off from the
-/// next by a ring of the case, and a last tile counting the rest. A screen
-/// reader hears the names and how many more.
+/// The avatars of several people in one group, with the number of those that aren't shown.
 ///
 /// ```dart
 /// const KeycapAvatarGroup(names: ['Rosa Vidal', 'Tomas Berg', 'Ana Lu', 'Kofi Mensah'], max: 3)
 /// ```
 class KeycapAvatarGroup extends StatelessWidget {
-  /// A group of [names].
+  /// A group with an avatar for each of [names].
   const KeycapAvatarGroup({
     super.key,
     required this.names,
@@ -185,23 +171,21 @@ class KeycapAvatarGroup extends StatelessWidget {
     this.maxTextScale = 2,
   });
 
-  /// The most the reader's text size grows each surface. Null lets them grow
-  /// in full.
+  /// The most the avatars grow with the user's text size, as a multiple; null has no limit.
   final double? maxTextScale;
 
-  /// Overrides for each avatar, over [KeycapThemeData.avatarStyle]: as
-  /// [KeycapAvatar.style]; [RawStyle.sideColor] the ring between avatars.
+  /// The style; it overrides [KeycapThemeData.avatarStyle]. `sideColor` is for the line round each avatar.
   ///
-  /// Doesn't use `overlay`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
-  /// The people.
+  /// The names of the people, in order.
   final List<String> names;
 
-  /// The most tiles shown before the count.
+  /// How many avatars show at most.
   final int max;
 
-  /// A tile's side.
+  /// The width and height of an avatar.
   final double size;
 
   @override
@@ -328,15 +312,14 @@ class KeycapAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A count printed on a small tab of accent plastic, set at a glyph's
-/// corner or a row's end: unread notes, a sync waiting. [KeycapBadge.dot]
-/// is the tab alone. Past 99 it reads "99+".
+/// A small number in the accent colour, such as for unread messages. Above 99 it shows "99+". For one without a number,
+/// use [KeycapBadge.dot].
 ///
 /// ```dart
 /// const KeycapBadge(count: 3, semanticLabel: '3 unsynced')
 /// ```
 class KeycapBadge extends StatelessWidget {
-  /// A badge reading [count].
+  /// A badge with [count].
   const KeycapBadge({
     super.key,
     required int this.count,
@@ -344,20 +327,19 @@ class KeycapBadge extends StatelessWidget {
     this.style,
   });
 
-  /// A badge with no figure: something new.
+  /// A small dot without a number, for something new.
   const KeycapBadge.dot({super.key, this.semanticLabel, this.style})
     : count = null;
 
-  /// The figure; none for a dot.
+  /// The number; null for a dot.
   final int? count;
 
-  /// What a screen reader hears; the figure when null.
+  /// The name for a screen reader, such as "3 new"; null reads the number.
   final String? semanticLabel;
 
-  /// Overrides, over [KeycapThemeData.tagStyle]: [RawStyle.backgroundColor] the
-  /// tab, [RawStyle.foregroundColor] the figure.
+  /// The style; it overrides [KeycapThemeData.tagStyle].
   ///
-  /// Doesn't use `edge`, `overlay`, `depth` and `shadows`.
+  /// Doesn't use `sideColor`, `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -445,32 +427,26 @@ class KeycapBadge extends StatelessWidget {
   }
 }
 
-/// A word printed in a small well cut into the case: a note's state
-/// ("Draft", "Shared"), a label on a row. Read, never pressed (a word that
-/// is pressed is a [KeycapChip]). [tone] sets its text colour.
+/// A small label for a state or a category. It can't be pressed; for one that can, use a [KeycapChip].
 ///
 /// ```dart
 /// const KeycapTag(Text('Draft'))
 /// ```
 class KeycapTag extends StatelessWidget {
-  /// A tag reading [label].
+  /// A tag with [label].
   const KeycapTag(this.label, {super.key, this.tone, this.icon, this.style});
 
-  /// Its word: a [Text], or any widget laid out as given.
+  /// The text, usually a [Text].
   final Widget label;
 
-  /// Its text colour; the text colour when null. A warning prints in the text colour
-  /// too, so it carries the warning glyph when [icon] is null.
+  /// What it means, which decides the colour of its text; null uses the usual text colour.
   final KeycapTone? tone;
 
-  /// A glyph before the word; a warning's own when null.
+  /// An icon before the text; null shows one only for a warning.
   final Widget? icon;
 
-  /// Overrides, over [KeycapThemeData.tagStyle]: [RawStyle.foregroundColor]
-  /// its text colour, [RawStyle.backgroundColor] its background.
-  ///
-  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// The style; it overrides [KeycapThemeData.tagStyle]. Uses only `backgroundColor`, `foregroundColor`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
   @override
@@ -552,15 +528,13 @@ class KeycapTag extends StatelessWidget {
   }
 }
 
-/// A picture set in a well: the app's [image], inset so its
-/// corners run concentric with the well's; [placeholder] on the background
-/// until it loads (or when there is none).
+/// A picture in a recessed frame.
 ///
 /// ```dart
 /// const KeycapMedia(image: AssetImage('assets/garden.jpg'), semanticLabel: 'Sketch of the garden beds')
 /// ```
 class KeycapMedia extends StatelessWidget {
-  /// A picture.
+  /// The picture [image].
   const KeycapMedia({
     super.key,
     required this.semanticLabel,
@@ -570,25 +544,21 @@ class KeycapMedia extends StatelessWidget {
     this.style,
   });
 
-  /// The picture; [placeholder] shows while it loads, if it fails and when
-  /// there is none.
+  /// The picture. The [placeholder] shows if it is null, while it loads, and if it can't be loaded.
   final ImageProvider? image;
 
-  /// Overrides, over [KeycapThemeData.mediaStyle]: [RawStyle.backgroundColor] the
-  /// well's background, [RawStyle.sideColor] its border, [RawStyle.padding] the inset
-  /// round the picture.
-  ///
-  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding` and `iconSize`.
+  /// The style; it overrides [KeycapThemeData.mediaStyle]. It is for the frame, and `padding` is the space between it
+  /// and the picture. Uses only `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners`, `padding`
+  /// and `iconSize`.
   final KeycapStyle? style;
 
   /// What the picture shows, for a screen reader.
   final String semanticLabel;
 
-  /// Its width over its height.
+  /// The width divided by the height.
   final double aspectRatio;
 
-  /// What shows until it loads (a glyph).
+  /// A widget in place of the picture; null leaves the frame empty.
   final Widget? placeholder;
 
   @override
@@ -664,10 +634,8 @@ class KeycapMedia extends StatelessWidget {
   }
 }
 
-/// Terms and their values (a note's details: created, edited, words),
-/// each term in the muted text colour over its value below 600 wide, beside it
-/// from 600, the pairs divided by hairlines. A screen reader hears each
-/// pair as one.
+/// A list of terms with their values, such as for an order or a device. The values are beside the terms, or below them
+/// in a window under 600 wide.
 ///
 /// ```dart
 /// const KeycapDescriptionList(items: [(term: Text('Created'), value: Text('12 March')), (term: Text('Words'), value: Text('1,204'))])
@@ -676,13 +644,11 @@ class KeycapDescriptionList extends StatelessWidget {
   /// A list of [items].
   const KeycapDescriptionList({super.key, required this.items, this.style});
 
-  /// The pairs.
+  /// The terms with their values, in order.
   final List<({Widget term, Widget value})> items;
 
-  /// Overrides, over [KeycapThemeData.tableStyle].
-  ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// The style; it overrides [KeycapThemeData.tableStyle]. Uses only `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override

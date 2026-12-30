@@ -27,19 +27,19 @@ import 'strong.dart';
 import 'style.dart';
 import 'text_theme.dart';
 
-/// Where a phone's bar with an app's places stands.
+/// Where the navigation bar of a phone is.
 ///
 /// {@category Theme}
 enum HyperBarPlace {
-  /// Over the page, clear of its sides and its foot.
+  /// Above the page, with space around it.
   floating,
 
-  /// At the page's foot, from side to side.
+  /// At the bottom of the page, from side to side.
   fixed,
 }
 
-/// Hyper's theme: its colours, its type, its feel, and one look for each
-/// kind of part.
+/// The theme of HyperOS: its colours, its text styles, its [feel], its density,
+/// and a style for each kind of component.
 ///
 /// ```dart
 /// HyperApp(
@@ -56,7 +56,7 @@ enum HyperBarPlace {
 /// {@category Theme}
 @immutable
 class HyperThemeData with Diagnosticable {
-  /// Every value given.
+  /// A theme with all values.
   HyperThemeData({
     required this.colors,
     required this.textTheme,
@@ -137,7 +137,9 @@ class HyperThemeData with Diagnosticable {
     this.boardStyle,
   }) : glyphs = glyphs ?? hyperGlyphs;
 
-  /// The dark look: dark grey cards on a black page.
+  /// The dark theme. [feel] has the accent colour and the corners, [bar] says
+  /// where the navigation bar of a phone is, and [typeface] is a font of your
+  /// own in place of Reddit Sans.
   factory HyperThemeData.dark({
     HyperFeel feel = HyperFeel.standard,
     RawDensity density = RawDensity.standard,
@@ -295,7 +297,7 @@ class HyperThemeData with Diagnosticable {
     boardStyle: boardStyle,
   );
 
-  /// The light look: white cards on a pale grey page.
+  /// The light theme, with the same values as [HyperThemeData.dark].
   factory HyperThemeData.light({
     HyperFeel feel = HyperFeel.standard,
     RawDensity density = RawDensity.standard,
@@ -453,247 +455,248 @@ class HyperThemeData with Diagnosticable {
     boardStyle: boardStyle,
   );
 
-  /// The greys and inks.
+  /// The colours without the light.
   final HyperColors colors;
 
-  /// The type.
+  /// The text styles.
   final HyperTextTheme textTheme;
 
-  /// The look's feel; a value left null is [HyperFeel.standard]'s.
+  /// The corners, the shadows, the glass and what a press does; a value that is
+  /// null is that of [HyperFeel.standard].
   final HyperFeel feel;
 
-  /// How tight controls and rows stand.
+  /// The height of the components.
   final RawDensity density;
 
-  /// Whether a phone's bar floats over the page or stands at its foot.
+  /// Where the navigation bar of a phone is.
   final HyperBarPlace bar;
 
-  /// The glyphs ui_core's parts draw.
+  /// The icons that ui_core's widgets show.
   final RawGlyphs glyphs;
 
-  /// Every [HyperButton]'s look.
+  /// The default style of every [HyperButton].
   final HyperStyle? buttonStyle;
 
-  /// Every [HyperIconButton]'s look.
+  /// The default style of every [HyperIconButton].
   final HyperStyle? iconButtonStyle;
 
-  /// Every [HyperTextField]'s look.
+  /// The default style of every [HyperTextField].
   final HyperStyle? textFieldStyle;
 
-  /// Every [HyperCheckbox]'s look.
+  /// The default style of every [HyperCheckbox].
   final HyperStyle? checkboxStyle;
 
-  /// Every [HyperRadio]'s look.
+  /// The default style of every [HyperRadio].
   final HyperStyle? radioStyle;
 
-  /// Every [HyperSwitch]'s look.
+  /// The default style of every [HyperSwitch].
   final HyperStyle? switchStyle;
 
-  /// Every [HyperSlider]'s look.
+  /// The default style of every [HyperSlider].
   final HyperStyle? sliderStyle;
 
-  /// Every [HyperSelect]'s field.
+  /// The default style of the field of every [HyperSelect].
   final HyperStyle? selectStyle;
 
-  /// Every menu's look: a [HyperMenu]'s and a [HyperSelect]'s.
+  /// The default style of every menu, of [HyperMenu] and [HyperSelect].
   final HyperStyle? menuStyle;
 
-  /// Every [HyperTabBar]'s look.
+  /// The default style of every [HyperTabBar].
   final HyperStyle? tabStyle;
 
-  /// Every [HyperSegmentedButton]'s look.
+  /// The default style of every [HyperSegmentedButton].
   final HyperStyle? segmentedStyle;
 
-  /// Every [HyperChip]'s look.
+  /// The default style of every [HyperChip].
   final HyperStyle? chipStyle;
 
-  /// Every [HyperCard]'s look.
+  /// The default style of every [HyperCard].
   final HyperStyle? cardStyle;
 
-  /// Every [HyperListTile]'s look.
+  /// The default style of every [HyperListTile].
   final HyperStyle? listTileStyle;
 
-  /// Every [HyperDialog]'s look.
+  /// The default style of every [HyperDialog].
   final HyperStyle? dialogStyle;
 
-  /// Every toast's look.
+  /// The default style of every toast.
   final HyperStyle? toastStyle;
 
-  /// Every [HyperProgressBar]'s and [HyperSpinner]'s look.
+  /// The default style of [HyperProgressBar] and [HyperSpinner].
   final HyperStyle? progressStyle;
 
-  /// Every [HyperScaffold]'s places.
+  /// The default style of the navigation of every [HyperScaffold].
   final HyperStyle? navigationStyle;
 
-  /// Every [HyperAvatar]'s look.
+  /// The default style of every [HyperAvatar].
   final HyperStyle? avatarStyle;
 
-  /// How every [HyperSwap] moves: its [RawStyle.motion].
+  /// The default style of every [HyperSwap]. Uses only [RawStyle.motion].
   final HyperStyle? swapStyle;
 
-  /// How the rows of every [HyperAnimatedRows] move: its [RawStyle.motion].
+  /// The default style of every [HyperAnimatedRows]. Uses only
+  /// [RawStyle.motion].
   final HyperStyle? animatedRowsStyle;
 
-  /// How the digits of every [HyperCounter] move: its [RawStyle.motion].
+  /// The default style of every [HyperCounter]. Uses only [RawStyle.motion].
   final HyperStyle? counterStyle;
 
-  /// Every [HyperArrivingText]'s look.
+  /// The default style of every [HyperArrivingText].
   final HyperStyle? arrivingTextStyle;
 
-  /// The look of every [HyperFollowEnd]'s button.
+  /// The default style of the button of every [HyperFollowEnd].
   final HyperStyle? followEndStyle;
 
-  /// Every [HyperWorkMark]'s look.
+  /// The default style of every [HyperWorkMark].
   final HyperStyle? workMarkStyle;
 
-  /// Every [HyperCodeBlock]'s look.
+  /// The default style of every [HyperCodeBlock].
   final HyperStyle? codeBlockStyle;
 
-  /// Every [HyperSoundBars]' look.
+  /// The default style of every [HyperSoundBars].
   final HyperStyle? soundBarsStyle;
 
-  /// Every [HyperSlideToConfirm]'s and [HyperHoldToConfirm]'s look.
+  /// The default style of [HyperSlideToConfirm] and [HyperHoldToConfirm].
   final HyperStyle? confirmStyle;
 
-  /// The list of every [HyperMentions], over [menuStyle], and its pieces'
-  /// accent.
+  /// The default style of every [HyperMentions], over [menuStyle].
   final HyperStyle? mentionsStyle;
 
-  /// The buttons of every image viewer ([showHyperImageViewer]).
+  /// The default style of the buttons in the image viewer
+  /// ([showHyperImageViewer]).
   final HyperStyle? imageViewerStyle;
 
-  /// The cards of every [HyperBoard].
+  /// The default style of the cards of every [HyperBoard].
   final HyperStyle? boardStyle;
 
-  /// Every [HyperDisclosure]'s and [HyperAccordion]'s look.
+  /// The default style of [HyperDisclosure] and [HyperAccordion].
   final HyperStyle? disclosureStyle;
 
-  /// Every [HyperListGroup]'s look.
+  /// The default style of every [HyperListGroup].
   final HyperStyle? listGroupStyle;
 
-  /// Every [HyperSectionHeader]'s words.
+  /// The default style of every [HyperSectionHeader].
   final HyperStyle? sectionHeaderStyle;
 
-  /// Every [HyperBadge]'s look.
+  /// The default style of every [HyperBadge].
   final HyperStyle? badgeStyle;
 
-  /// Every [HyperTag]'s look.
+  /// The default style of every [HyperTag].
   final HyperStyle? tagStyle;
 
-  /// Every [HyperMedia]'s frame.
+  /// The default style of every [HyperMedia].
   final HyperStyle? mediaStyle;
 
-  /// Every [HyperDescriptionList]'s words.
+  /// The default style of every [HyperDescriptionList].
   final HyperStyle? descriptionListStyle;
 
-  /// Every [HyperTimeline]'s look.
+  /// The default style of every [HyperTimeline].
   final HyperStyle? timelineStyle;
 
-  /// Every [HyperTable]'s look.
+  /// The default style of every [HyperTable].
   final HyperStyle? tableStyle;
 
-  /// Every [HyperDataTable]'s look.
+  /// The default style of every [HyperDataTable].
   final HyperStyle? dataTableStyle;
 
-  /// Every [HyperTree]'s rows.
+  /// The default style of every [HyperTree].
   final HyperStyle? treeStyle;
 
-  /// Every [HyperReorderableList]'s look.
+  /// The default style of every [HyperReorderableList].
   final HyperStyle? reorderableListStyle;
 
-  /// Every [HyperSwipeActions]' look.
+  /// The default style of every [HyperSwipeActions].
   final HyperStyle? swipeActionsStyle;
 
-  /// Every [HyperRefreshIndicator]'s look.
+  /// The default style of every [HyperRefreshIndicator].
   final HyperStyle? refreshIndicatorStyle;
 
-  /// Every [HyperScrollArea]'s bar.
+  /// The default style of every [HyperScrollArea].
   final HyperStyle? scrollAreaStyle;
 
-  /// Every [HyperSplitView]'s divider.
+  /// The default style of every [HyperSplitView].
   final HyperStyle? splitViewStyle;
 
-  /// Every [HyperCarousel]'s look.
+  /// The default style of every [HyperCarousel].
   final HyperStyle? carouselStyle;
 
-  /// Every [HyperChatBubble]'s look.
+  /// The default style of every [HyperChatBubble].
   final HyperStyle? chatBubbleStyle;
 
-  /// Every [HyperStatusView]'s look.
+  /// The default style of every [HyperStatusView].
   final HyperStyle? statusViewStyle;
 
-  /// Every [HyperSkeleton]'s look.
+  /// The default style of every [HyperSkeleton].
   final HyperStyle? skeletonStyle;
 
-  /// Every [HyperMeter]'s look.
+  /// The default style of every [HyperMeter].
   final HyperStyle? meterStyle;
 
-  /// Every chart's look, and a [HyperGauge]'s, a [HyperHeatmap]'s and
-  /// a [HyperSparkline]'s.
+  /// The default style of every chart, and of [HyperGauge], [HyperHeatmap] and
+  /// [HyperSparkline].
   final HyperStyle? chartStyle;
 
-  /// Every [HyperStat]'s look.
+  /// The default style of every [HyperStat].
   final HyperStyle? statStyle;
 
-  /// Every [HyperFloatingActionButton]'s look.
+  /// The default style of every [HyperFloatingActionButton].
   final HyperStyle? floatingActionButtonStyle;
 
-  /// Every [HyperLink]'s and [HyperBreadcrumb]'s words.
+  /// The default style of [HyperLink] and [HyperBreadcrumb].
   final HyperStyle? linkStyle;
 
-  /// Every [HyperToggleGroup]'s look.
+  /// The default style of every [HyperToggleGroup].
   final HyperStyle? toggleGroupStyle;
 
-  /// Every [HyperToolbar]'s bar.
+  /// The default style of every [HyperToolbar].
   final HyperStyle? toolbarStyle;
 
-  /// Every [HyperAppBar]'s bar.
+  /// The default style of every [HyperAppBar].
   final HyperStyle? appBarStyle;
 
-  /// Every [HyperPagination]'s look.
+  /// The default style of every [HyperPagination].
   final HyperStyle? paginationStyle;
 
-  /// Every [HyperPageDots]' look.
+  /// The default style of every [HyperPageDots].
   final HyperStyle? pageDotsStyle;
 
-  /// Every [HyperStepProgress]' look.
+  /// The default style of every [HyperStepProgress].
   final HyperStyle? stepProgressStyle;
 
-  /// Every [HyperTooltip]'s look.
+  /// The default style of every [HyperTooltip].
   final HyperStyle? tooltipStyle;
 
-  /// Every [HyperPopover]'s, [HyperHoverCard]'s and [HyperTour]'s
-  /// card.
+  /// The default style of [HyperPopover], [HyperHoverCard] and [HyperTour].
   final HyperStyle? popoverStyle;
 
-  /// Every sheet's look: a [HyperSheet]'s, a [HyperSideSheet]'s and a
-  /// [HyperActionSheet]'s.
+  /// The default style of [HyperSheet], [HyperSideSheet] and
+  /// [HyperActionSheet].
   final HyperStyle? sheetStyle;
 
-  /// Every [HyperBanner]'s look.
+  /// The default style of every [HyperBanner].
   final HyperStyle? bannerStyle;
 
-  /// Every [HyperCommandPalette]'s look.
+  /// The default style of every [HyperCommandPalette].
   final HyperStyle? commandPaletteStyle;
 
-  /// Every [HyperCalendar]'s look, in the date pickers too.
+  /// The default style of every [HyperCalendar].
   final HyperStyle? calendarStyle;
 
-  /// Every [HyperRulerPicker]'s, [HyperDialPicker]'s and
-  /// [HyperWheelPicker]'s look.
+  /// The default style of [HyperRulerPicker], [HyperDialPicker] and
+  /// [HyperWheelPicker].
   final HyperStyle? pickerStyle;
 
-  /// Every [HyperRating]'s look.
+  /// The default style of every [HyperRating].
   final HyperStyle? ratingStyle;
 
-  /// Every [HyperFileUpload]'s look.
+  /// The default style of every [HyperFileUpload].
   final HyperStyle? fileUploadStyle;
 
-  /// Whether this is the dark look.
+  /// Whether it is a dark theme.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed. New [colors] with no [textTheme]
-  /// recolour the text and keep its sizes, weights and typeface.
+  /// A copy with the given values replaced. New [colors] without a [textTheme]
+  /// change only the colours of the text.
   HyperThemeData copyWith({
     HyperColors? colors,
     HyperTextTheme? textTheme,
@@ -857,16 +860,15 @@ class HyperThemeData with Diagnosticable {
     fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
   );
 
-  /// This on a page with a ground of its own, as `HyperScene` sets it: the
-  /// colours are [HyperColors.scene]'s for [shade], and the words follow them.
-  /// Without a shade the ground is a picture and the look stays as it is, only
-  /// that dialogs, menus and bars are glass ([HyperColors.onPicture]).
+  /// This theme for a page with a picture or a colour behind it, as
+  /// `HyperScene` sets it: with the colours of [HyperColors.scene] for [shade].
+  /// Without a [shade] only dialogs, menus and bars change, to glass
+  /// ([HyperColors.onPicture]).
   HyperThemeData onScene(Color? shade) => copyWith(
     colors: shade == null ? colors.onPicture : HyperColors.scene(shade),
   );
 
-  /// Between [a] and [b] by [t]: colours, type, the feel and the parts' styles blend; the
-  /// rest switches at the middle.
+  /// Between [a] and [b] at [t].
   static HyperThemeData lerp(HyperThemeData a, HyperThemeData b, double t) {
     if (identical(a, b)) return a;
     final near = t < 0.5 ? a : b;
@@ -1056,23 +1058,22 @@ class HyperThemeData with Diagnosticable {
   }
 }
 
-/// Gives a subtree Hyper's theme.
+/// Sets the theme of HyperOS for [child].
 ///
 /// {@category Theme}
 class HyperTheme extends StatelessWidget {
-  /// The look in [data] for [child].
+  /// The theme [data] for [child].
   const HyperTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final HyperThemeData data;
 
-  /// What wears it.
+  /// What has this theme.
   final Widget child;
 
-  /// The least targets of Hyper's parts: 44 by 44 for a finger, 24
-  /// by 24 for a pointer. A part drawn smaller takes a tap over that much round
-  /// it. [HyperTheme] declares them unless a `RawTapTargetScope` over it
-  /// declares the app's own:
+  /// The smallest size that can be pressed: 44 by 44 for a finger, 24 by 24 for
+  /// a mouse. What is drawn smaller can be pressed around it too. For another
+  /// size, put a `RawTapTargetScope` above the [HyperTheme]:
   ///
   /// ```dart
   /// RawTapTargetScope(targets: RawTapTargets.material, child: HyperApp(home: home))
@@ -1081,15 +1082,15 @@ class HyperTheme extends StatelessWidget {
 
   static final HyperThemeData _fallback = HyperThemeData.light();
 
-  /// The theme above [context], or the light one when there is none.
+  /// The nearest theme, or the light one if there is none.
   static HyperThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
-  /// The theme above [context], or null.
+  /// The nearest theme, or null.
   static HyperThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_HyperScope>()?.data;
 
-  /// [glyph] as the theme in [context] draws it.
+  /// The icon that the theme of [context] has for [glyph].
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
       of(context).glyphs.build(context, glyph);
 

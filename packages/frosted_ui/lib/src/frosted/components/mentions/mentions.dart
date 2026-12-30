@@ -16,22 +16,19 @@ import '../../theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after @,
-/// something to insert after /.
+/// Adds mentions and commands to the text field in [child]: people after @, or something to insert after /.
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes it
-/// for this word. What is chosen is one piece of the text: coloured on a round
-/// tint, taken by one Backspace, copied as its words.
+/// A sign of one of the [triggers] opens a list, and what is typed after it filters the list. The arrow keys move
+/// through it, Enter, Tab or a press selects, and Escape closes it.
 ///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// What was selected is one coloured piece of the text, which Backspace removes as a whole. Give the field a
+/// [RawMentionsController], whose `mentions` are these pieces.
 ///
 /// ```dart
 /// FrostedMentions(triggers: [RawMentionTrigger('@', label: 'People', options: people)], child: FrostedTextArea(labelText: 'Comment', controller: comment))
 /// ```
 class FrostedMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Mentions for the text field in [child].
   const FrostedMentions({
     super.key,
     required this.triggers,
@@ -40,20 +37,18 @@ class FrostedMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs with what each offers.
   final List<RawMentionTrigger> triggers;
 
-  /// A piece's hue, for its words and the tint under them; null: periwinkle.
+  /// The colour of a mention; null uses a blue.
   final FrostedHue Function(RawMention mention)? hueOf;
 
-  /// Holds the field.
+  /// The text field, or what contains it.
   final Widget child;
 
-  /// The list's style, over the theme's `components.mentions`: its panel's
-  /// fill, edge or side, outline, shadows, depth and space, its text and
-  /// glyphs ([FrostedStyled.isSurface]).
+  /// The style of the list, over [FrostedComponentThemes.mentions], for its surface, its text and its icons.
   ///
-  /// Also uses `overlay`.
+  /// Also uses `overlayColor`.
   final FrostedStyle? style;
 
   @override

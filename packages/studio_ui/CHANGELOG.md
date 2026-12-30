@@ -7,6 +7,11 @@
 - The skill `studio-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the navigation bar, down to the bottom of the screen. They ended above
+  the dimmed bar.
+
 ### Fixed
 
 - The arrows of a `StudioBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
@@ -28,6 +33,8 @@
   on an LCD is darker.
 - A `StudioIconButton` or a `StudioButton` in a `StudioTextField` or a `StudioInputGroup` leaves the window's edge free,
   4 px over and under it. It filled the window from edge to edge.
+- The space after such a button is the same as above it, 4 px, for a finger and for a mouse, right to left too. It was
+  12 to 14.
 - The third line of a chart can be told from the glass of every display, an LCD's too.
 - A `StudioPaletteSwatch` shows a palette's second colour as the metal. It showed the last one, which is another in a
   palette of three or four colours.

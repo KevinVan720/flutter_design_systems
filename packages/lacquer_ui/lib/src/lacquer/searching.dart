@@ -1,4 +1,4 @@
-/// What a list of options says while its search runs, and when it failed.
+/// What a list of options shows while it searches, and when the search failed.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -8,7 +8,7 @@ import 'feedback.dart' show LacquerSpinner;
 import 'text_field.dart' show LacquerMenuRow;
 import 'theme.dart';
 
-/// A search on its way: the spinner and its word.
+/// The line for a search that is running.
 Widget lacquerSearching(BuildContext context) {
   final theme = LacquerTheme.of(context);
   return Padding(
@@ -28,8 +28,7 @@ Widget lacquerSearching(BuildContext context) {
   );
 }
 
-/// A search that failed: what happened, and Try again as an option row, lit
-/// while the keys are on it (the focus stays in the field).
+/// The line for a search that failed, with "Try again" as an option.
 Widget lacquerSearchFailed(BuildContext context, RawSearchError error) {
   final theme = LacquerTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);

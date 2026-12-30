@@ -732,10 +732,14 @@ Future<T?> showTermSheet<T>({
       builder: (context, details) {
         final grid = context.termGrid;
         final dialog = details.isDialog;
-        // The sheet's ground runs edge to edge and down to the foot of
-        // its room, so nothing of the screen shows in a margin beside it;
-        // half a line under the top of the screen stays clear. A dialog's
-        // ground is its pane's.
+        // The sheet's ground runs edge to edge and down to the screen's
+        // bottom, so nothing of the screen shows in a margin beside it; half
+        // a line under the top of the screen stays clear. A dialog's ground
+        // is its pane's.
+        final system = MediaQuery.paddingOf(context).bottom;
+        // The handle a phone is swiped with lies under the pane's frame; a
+        // system's own buttons are taller, and the pane stands on them.
+        final below = system > 40 ? system : 16.0;
         Widget sheet = LayoutBuilder(
           builder: (context, room) => Align(
             alignment: Alignment.bottomCenter,
@@ -751,6 +755,7 @@ Future<T?> showTermSheet<T>({
                 color: TermTheme.of(context).background,
                 child: SafeArea(
                   top: false,
+                  bottom: dialog,
                   child: Padding(
                     padding: dialog
                         ? EdgeInsets.zero
@@ -758,7 +763,7 @@ Future<T?> showTermSheet<T>({
                             grid.cellWidth,
                             grid.lineHeight * 0.5,
                             grid.cellWidth,
-                            grid.lineHeight * 0.5,
+                            below,
                           ),
                     child: Builder(builder: builder),
                   ),
@@ -809,6 +814,7 @@ class _TermSheetRoute<T> extends RawBottomSheetRoute<T> {
     required TermMotion motion,
   }) : super(
          useSafeArea: true,
+         coversNavigationBar: true,
          enableDrag: false,
          motion: RawMotion.spring(
            dampingRatio: motion.surface.dampingRatio,

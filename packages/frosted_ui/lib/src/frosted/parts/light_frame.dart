@@ -7,13 +7,11 @@ import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
 import 'plain_web.dart';
 
-/// The box one light is laid over: the app below a host. A page's backdrop
-/// under it ([FrostedAnchoredLight]) paints the part of that one light that
-/// falls in its own box, so pages standing side by side (a list beside its
-/// detail, a page beside the navigation) show one continuous light, never
-/// two meeting in a straight seam.
+/// The area over which the light of a page is drawn once, so that two pages
+/// side by side, each with a [FrostedAnchoredLight], show one picture without a
+/// seam.
 class FrostedLightFrame extends SingleChildRenderObjectWidget {
-  /// The frame round [child].
+  /// An area for the light behind [child].
   const FrostedLightFrame({super.child, super.key});
 
   @override
@@ -44,16 +42,14 @@ class _RenderLightFrame extends RenderProxyBox implements RawPaintsNothing {
   }
 }
 
-/// A light that is soft all over ([paint]: gradients as wide as the window),
-/// with nothing sharp in it but its [paintDetail]. A [FrostedAnchoredLight]
-/// draws the soft part once for a size and keeps it as a picture; the page
-/// over it moves without the gradients being worked out again (on the web it is
-/// painted as any other).
+/// The painter of a soft light. [FrostedAnchoredLight] keeps it as a picture
+/// for each size, so that the page can scroll over it quickly. What is sharp
+/// goes into [paintDetail].
 abstract class FrostedWashPainter extends CustomPainter {
-  /// A const constructor for the lights' own.
+  /// Lets the painters below it be const.
   const FrostedWashPainter();
 
-  /// What is drawn sharp over the light (the stars of a night sky).
+  /// Draws what is sharp over the light, as the stars of a night sky.
   void paintDetail(Canvas canvas, Size size) {}
 }
 
@@ -67,8 +63,8 @@ class _KeptWashes {
   final List<(FrostedWashPainter, ui.Image)> _pictures = [];
   (Size, double)? _at;
 
-  /// Paints [wash] over [size] from its picture. The pictures of all but the
-  /// [shown] go.
+  /// Draws [wash] over [size] from its picture, and discards the pictures of
+  /// all others that aren't [shown].
   void paint(
     Canvas canvas,
     Size size,
@@ -132,22 +128,18 @@ class _KeptWashes {
   }
 }
 
-/// A backdrop's light, laid over the nearest [FrostedLightFrame] and painted
-/// within its own box: [painter] (or [decoration]) drawn at the frame's size
-/// from the frame's corner. Where it stands is taken from layout, not from a
-/// transition's movement, so a page sliding in carries its part of the
-/// light with it. With no frame above it (or a sliver between them) it lays
-/// the light over its own box.
+/// The light behind a page: its part of the one over the nearest
+/// [FrostedLightFrame]. When a page slides in, its light moves with it. Without
+/// a frame it draws the light over its own area.
 class FrostedAnchoredLight extends LeafRenderObjectWidget {
-  /// A light drawn by [painter] or [decoration] (one of them).
+  /// A light from a [painter] or a [decoration].
   const FrostedAnchoredLight({this.painter, this.decoration, super.key})
     : assert((painter == null) != (decoration == null));
 
-  /// The light, painted at the frame's size.
+  /// The painter of the light, which draws at the size of the frame.
   final CustomPainter? painter;
 
-  /// The light as a decoration (an image backdrop), painted at the frame's
-  /// size.
+  /// The light as a decoration, as for a picture, at the size of the frame.
   final Decoration? decoration;
 
   @override
@@ -253,10 +245,7 @@ class _RenderAnchoredLight extends RenderBox {
   @override
   bool hitTestSelf(Offset position) => false;
 
-  /// Where this box stands in its frame, by the offsets layout gave each box
-  /// between them (a proxy's child stands at its corner); null when
-  /// something other than a box stands between (a sliver), or there is no
-  /// frame.
+  /// Where this box is in its frame; null without a frame or in a sliver.
   Offset? _place() {
     final frame = _frame;
     if (frame == null || !frame.hasSize) return null;

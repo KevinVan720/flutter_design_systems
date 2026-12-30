@@ -1,4 +1,4 @@
-/// Dot and count badges for icons and navigation destinations.
+/// Badges for icons and destinations, and tags.
 library;
 
 import 'dart:math' as math;
@@ -20,15 +20,10 @@ import '../parts/style_layers.dart';
 import 'feedback.dart' show ExpressiveTone;
 import '../parts/child_widgets.dart';
 
-/// A badge (Compose `Badge`): a 6dp error-coloured dot, or with a [label]
-/// a 16dp-tall pill of `labelSmall` text in `onError` — a count, "999+",
-/// "New".
-///
-/// Give it a [child] to stand it on the child's top end corner, as
-/// Flutter's `Badge` does; a navigation item or a tab takes one as its
-/// `badge`.
+/// A small red dot, or a short [label] such as a number, at the corner of
+/// [child] or alone.
 class ExpressiveBadge extends StatelessWidget {
-  /// A dot, or with [label] a count badge.
+  /// A dot, or a badge with [label].
   const ExpressiveBadge({
     this.label,
     this.semanticLabel,
@@ -39,8 +34,8 @@ class ExpressiveBadge extends StatelessWidget {
        _count = null,
        _max = defaultMax;
 
-  /// A count badge: [count], or `"$max+"` above [max] (Material's guidance:
-  /// up to four characters, "999+").
+  /// A badge with the number [count]. Above [max] it shows that number and a
+  /// plus.
   const ExpressiveBadge.count(
     int count, {
     int max = defaultMax,
@@ -54,34 +49,28 @@ class ExpressiveBadge extends StatelessWidget {
        _count = count,
        _max = max;
 
-  /// A count badge's text: the count, or `"$max+"` above its max. Null for
-  /// a dot or a [label] badge. The badge writes it in the reader's digits.
+  /// The number as text; null for a dot or a badge with a [label].
   final String? countLabel;
 
   final int? _count;
   final int _max;
 
-  /// Stateful visual overrides before the badge theme.
+  /// Its style, over [ExpressiveThemeData.badgeTheme].
   ///
   /// Also uses `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// What the badge stands on (Compose's `BadgedBox` anchor): the box is
-  /// the child's size; a dot stands 6dp in from the end edge and 6dp down
-  /// from the top, a count badge 12dp in and 14dp down from its bottom —
-  /// over the edge, as Material draws it. The badge paints over the child
-  /// and is not hit-tested; the child keeps the target. Null draws the
-  /// badge alone.
+  /// What the badge is on; null shows the badge alone.
   final Widget? child;
 
-  /// The largest count shown as itself: above it, "999+".
+  /// The largest number that is shown as it is.
   static const int defaultMax = 999;
 
-  /// The count or short label; null draws the dot.
+  /// The label; null for a dot.
   final Widget? label;
 
-  /// What a screen reader says for the badge ("3 new messages"); the label
-  /// alone when null. Compose's samples set it on the badge's semantics.
+  /// What a screen reader reads, such as "3 new messages"; when null, the
+  /// label.
   final String? semanticLabel;
 
   @override
@@ -204,17 +193,14 @@ class ExpressiveBadge extends StatelessWidget {
   }
 }
 
-/// A short label on a thing — New, Fixed, a kind — that does nothing when
-/// pressed: a chip's height, corners and type in a tonal container, no
-/// outline and no press. Material has no tag; an assist chip that took no
-/// action would read as one that is broken, so the tag is its own part.
-/// Long words stay on one line with an ellipsis; their full label is spoken.
+/// A small label for a fact about something, such as "New". It can't be
+/// pressed; for that use an `ExpressiveChip`.
 ///
 /// ```dart
 /// ExpressiveTag(Text('New'), tone: ExpressiveTone.primary)
 /// ```
 class ExpressiveTag extends StatelessWidget {
-  /// A tag saying [label].
+  /// A tag labelled [label].
   const ExpressiveTag(
     this.label, {
     this.tone = ExpressiveTone.neutral,
@@ -223,16 +209,16 @@ class ExpressiveTag extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the badge theme.
+  /// Its style, over [ExpressiveThemeData.badgeTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The text.
+  /// The label.
   final Widget label;
 
-  /// The roles it is drawn in.
+  /// Its colour.
   final ExpressiveTone tone;
 
-  /// A glyph before the text (one of `ExpressiveSymbols`); none when null.
+  /// An icon before the label.
   final Widget? icon;
 
   @override

@@ -5,10 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/opening.dart';
 import 'theme.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. Each digit that changes closes to the line through its middle and
-/// opens again as the new one. A screen reader hears the value it lands on
-/// alone. Under Reduce Motion it changes in place.
+/// A number that animates when it changes, such as a balance or a score.
 ///
 /// ```dart
 /// const LacquerCounter(value: 1204)
@@ -27,20 +24,19 @@ class LacquerCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, with a unit for instance; as Dart writes it when null.
   final String Function(num value)? format;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// How long each digit that changes waits after the one before it, from the
-  /// start of the number; zero: all change together.
+  /// How much later each digit that changes starts than the one before it. With
+  /// zero they change together.
   final Duration stagger;
 
-  /// This part's style, over [LacquerThemeData.counterStyle].
+  /// Its style, over [LacquerThemeData.counterStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final LacquerStyle? style;
 
   @override

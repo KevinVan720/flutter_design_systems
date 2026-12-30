@@ -31,21 +31,19 @@ export 'package:ui_core/ui_core.dart'
 // A groove's height, the floor left round its knob, a held key's height and its least width.
 const double _groove = 54, _rim = 5, _key = 48, _holdWidth = 176;
 
-/// Slide to confirm: a raised knob in a groove, for a step that should never happen by accident, like paying. The knob
-/// goes with the finger or the mouse and the groove's floor behind it turns the pigment; a shallow seat is pressed where
-/// it ends. There it confirms; let go before, it goes back.
+/// Slide to confirm, for a step that shouldn't happen by accident, such as a payment. The user drags a knob to the end
+/// of its track. If they let go earlier, it goes back.
 ///
-/// [onConfirm] may return a Future: the knob shows the work, then a check, or it goes back when it fails. Done stays
-/// done; to start again, give it a new key.
+/// [onConfirm] can return a Future: the knob shows that it is working and then a check mark, or goes back if it fails.
+/// Once done it stays done; give it a new key to start again.
 ///
-/// Without sliding: press the knob, then the seat at the end, which shows a check. With the keyboard, the arrow keys and
-/// End move the knob and Enter confirms at the end. In a right-to-left page it runs to the left.
+/// Without dragging: press the knob, then the end of the track. With the keyboard, use the arrow keys and Enter.
 ///
 /// ```dart
 /// NeumorphicSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class NeumorphicSlideToConfirm extends StatelessWidget {
-  /// A groove that says [label] and calls [onConfirm] at its end.
+  /// A slider with [label] that calls [onConfirm] at the end.
   const NeumorphicSlideToConfirm({
     super.key,
     required this.label,
@@ -60,26 +58,25 @@ class NeumorphicSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the groove: what sliding does.
+  /// The text on the track, which says what it does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs, it can't be slid again.
+  /// Called at the end; null disables it. While its Future runs, it can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; null says "Working" in the user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null says "Done" in the user's language.
   final String? doneLabel;
 
-  /// The glyph on the knob; null: an arrow.
+  /// The icon on the knob; null shows an arrow.
   final Widget? icon;
 
-  /// Whether it deletes something: its words and the knob's glyph are in the danger text colour. The material never is:
-  /// the floor behind the knob is dark, not the pigment.
+  /// Whether it destroys something. Its text and icon are then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -88,8 +85,8 @@ class NeumorphicSlideToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.confirmStyle]: `fill` the floor behind the knob,
-  /// `foreground` the words still ahead of it.
+  /// The style; it overrides [NeumorphicThemeData.confirmStyle]. `backgroundColor` is for the track behind the knob,
+  /// and `foregroundColor` for the text.
   ///
   /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final NeumorphicStyle? style;
@@ -297,20 +294,17 @@ class NeumorphicSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a raised key that goes in under the finger and fills from its start while it is held, for a step that
-/// should never happen by accident, like deleting. Full, it confirms. Let go before, it runs back and says to keep
-/// holding.
+/// Hold to confirm, for a step that shouldn't happen by accident, such as deleting. The user holds the button, Enter or
+/// Space until it is full. A screen reader gets two steps instead.
 ///
-/// [onConfirm] may return a Future: the key shows the work, then a check, or says that it failed. Done stays done; to
-/// start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its place.
+/// [onConfirm] can return a Future: the button shows that it is working and then a check mark, or says that it failed.
+/// Once done it stays done; give it a new key to start again.
 ///
 /// ```dart
 /// NeumorphicHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class NeumorphicHoldToConfirm extends StatelessWidget {
-  /// A key that says [label] and calls [onConfirm] once it is full.
+  /// A button with [label] that calls [onConfirm] when it has been held long enough.
   const NeumorphicHoldToConfirm({
     super.key,
     required this.label,
@@ -326,28 +320,28 @@ class NeumorphicHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the key: what holding does.
+  /// The text on the button, which says what it does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns runs, it can't be held again.
+  /// Called when it has been held long enough; null disables it. While its Future runs, it can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; null says "Working" in the user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null says "Done" in the user's language.
   final String? doneLabel;
 
-  /// The glyph before the words; null: none, or a warning where it deletes something.
+  /// An icon before the text; null shows none, or a warning with [isDestructiveAction].
   final Widget? icon;
 
-  /// Whether it deletes something: its glyph and words are in the danger text colour, and so is what fills the key.
+  /// Whether it destroys something. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -356,8 +350,8 @@ class NeumorphicHoldToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The part's own style, over the theme's [NeumorphicThemeData.confirmStyle]: `fill` what fills the key,
-  /// `foreground` its glyph and words until it is full.
+  /// The style; it overrides [NeumorphicThemeData.confirmStyle]. `backgroundColor` is for the colour that fills it, and
+  /// `foregroundColor` for the icon and the text.
   ///
   /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final NeumorphicStyle? style;
@@ -531,7 +525,7 @@ class NeumorphicHoldToConfirm extends StatelessWidget {
 TextStyle _wordsOf(NeumorphicThemeData t, RawStyleOf look) =>
     t.textTheme.title.merge(look.textStyle);
 
-/// How far a part has swollen under a pointer, risen for the keys and gone in, each 0 to 1.
+/// How much it is raised by a hovering mouse and by the keyboard focus, and how far it is pressed in, each from 0 to 1.
 typedef _Depth = ({double swell, double lift, double down});
 
 class _DepthTween extends Tween<_Depth> {
@@ -747,7 +741,7 @@ class _SlidePainter extends CustomPainter {
     required this.direction,
   });
 
-  /// Whether it paints the knob, which lies over the words, or the groove under them.
+  /// Whether it draws the knob, above the text, or the track, below it.
   final bool carries;
 
   final NeumorphicColors colors;

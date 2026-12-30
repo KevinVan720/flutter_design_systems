@@ -17,13 +17,13 @@ A pie or donut chart shows how a whole is divided.
 - `required String semanticLabel`: What the chart shows, for a screen reader.
 - `double size = 180`: The diameter of the ring.
 - `Widget? center`: The content in the middle of the ring.
-- `bool legend = true`: Whether the names of the slices stand beside the ring, or under it where there is no room.
+- `bool legend = true`: Whether the names of the slices are shown, beside the ring or below it.
 - `OneChartValueFormat? valueFormat`: How the value of the picked part is written.
-- `int? highlighted`: The slice that stands out while none is picked.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `OneChartInteraction interaction = OneChartInteraction.tapAndDrag`: Which touches and clicks pick a slice.
+- `int? highlighted`: The slice that stands out while no other is chosen.
+- `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
+- `OneChartInteraction interaction = OneChartInteraction.tapAndDrag`: Which touches and clicks choose a slice.
 - `ValueChanged<int?>? onActiveSliceChanged`: Called with the picked part.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
+- `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

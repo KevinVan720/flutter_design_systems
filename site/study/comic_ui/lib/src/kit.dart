@@ -606,7 +606,7 @@ class _ComicKit extends StudioKit {
                 mainAxisSize: MainAxisSize.min,
                 spacing: ComicSpace.tight,
                 children: [
-                  Text(label, style: t.type.meta),
+                  Flexible(child: Text(label, style: t.type.meta)),
                   Icon(
                     open
                         ? LucideIcons.chevronDown

@@ -1,13 +1,9 @@
 import 'package:flutter/widgets.dart';
 
-/// Stretches a [RadialGradient] of `radius: 1` into a CSS ellipse: one
-/// [rx] of the box's width across and [ry] of its height down, round the
-/// point [cx], [cy] (fractions of the box) that the gradient's `center`
-/// names too. CSS sizes a radial's ellipse by the box's sides; Flutter
-/// draws a circle of the shortest side, so this scales that circle round its
-/// centre.
+/// Turns a [RadialGradient] with a radius of 1 into an oval as in CSS, [rx]
+/// wide and [ry] high as shares of the box, round the point [cx], [cy].
 class FrostedEllipse extends GradientTransform {
-  /// Creates a [FrostedEllipse].
+  /// An oval of [rx] and [ry].
   const FrostedEllipse({
     required this.rx,
     required this.ry,
@@ -15,19 +11,19 @@ class FrostedEllipse extends GradientTransform {
     required this.cy,
   });
 
-  /// How far the ellipse reaches across, a fraction of the box's width.
+  /// Its reach to the sides, as a share of the width.
   final double rx;
 
-  /// How far the ellipse reaches down, a fraction of the box's height.
+  /// Its reach up and down, as a share of the height.
   final double ry;
 
-  /// The centre across, a fraction of the width.
+  /// Its middle, as a share of the width.
   final double cx;
 
-  /// The centre down, a fraction of the height.
+  /// Its middle, as a share of the height.
   final double cy;
 
-  /// The gradient centre this ellipse is drawn round, as an [Alignment].
+  /// Its middle as an [Alignment], for the `center` of the gradient.
   Alignment get center => Alignment(cx * 2 - 1, cy * 2 - 1);
 
   @override
