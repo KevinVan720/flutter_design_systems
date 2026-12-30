@@ -107,7 +107,7 @@ class _Cheeks extends CustomPainter {
       canvas.drawRect(
         rect,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
             colors: [

@@ -1297,7 +1297,7 @@ class StudioMedia extends StatelessWidget {
                   const IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
+                        gradient: RawLinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.center,
                           colors: [Color(0x1FFFFFFF), Color(0x00FFFFFF)],

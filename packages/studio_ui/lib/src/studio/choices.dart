@@ -1293,7 +1293,7 @@ class _SwitchPainter extends CustomPainter {
       canvas.drawRRect(
         rr.deflate(1),
         Paint()
-          ..shader = ui.Gradient.linear(
+          ..shader = RawGradient.linear(
             litRect.topCenter,
             litRect.bottomCenter,
             [

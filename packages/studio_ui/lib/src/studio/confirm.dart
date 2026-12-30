@@ -653,7 +653,7 @@ class _Light extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: RawBoxDecoration(
       borderRadius: BorderRadius.circular(radius),
-      gradient: LinearGradient(
+      gradient: RawLinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [

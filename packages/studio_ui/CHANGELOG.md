@@ -33,6 +33,8 @@
   palette of three or four colours.
 - In a browser the first change of page of a visit no longer stops while a program is compiled for what is drawn in a
   rounded clip: every clip takes the same one now (`RawClipRRect` of ui_core 3.22.0).
+- In a browser the gradients of keys, wells and displays are compiled sooner when a visit begins (`RawGradient` of
+  ui_core 3.22.0). They look the same.
 
 ## 5.8.1
 

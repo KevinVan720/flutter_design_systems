@@ -2,7 +2,6 @@
 library;
 
 import 'dart:async' show scheduleMicrotask;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -665,7 +664,7 @@ class _BezelRimPainter extends CustomPainter {
       Radius.circular(radius + _bezelRim),
     );
     final metal = Paint()
-      ..shader = ui.Gradient.linear(
+      ..shader = RawGradient.linear(
         Offset.zero,
         Offset(0, size.height),
         night

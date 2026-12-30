@@ -3,7 +3,6 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -916,7 +915,7 @@ class _KnobPainter extends CustomPainter {
       canvas.drawPath(
         outline,
         Paint()
-          ..shader = ui.Gradient.linear(
+          ..shader = RawGradient.linear(
             centre.translate(0, -r),
             centre.translate(0, r),
             [c.key, c.keyLow],
@@ -944,7 +943,7 @@ class _KnobPainter extends CustomPainter {
         centre,
         r,
         Paint()
-          ..shader = ui.Gradient.linear(
+          ..shader = RawGradient.linear(
             centre.translate(0, -r),
             centre.translate(0, r),
             [
@@ -983,7 +982,7 @@ class _KnobPainter extends CustomPainter {
         centre,
         cap,
         Paint()
-          ..shader = ui.Gradient.linear(
+          ..shader = RawGradient.linear(
             centre.translate(0, -cap),
             centre.translate(0, cap),
             [c.key, c.keyLow],
@@ -1010,7 +1009,7 @@ class _KnobPainter extends CustomPainter {
       centre,
       top,
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           centre.translate(0, -r),
           centre.translate(0, r),
           [
@@ -1114,7 +1113,7 @@ class _KnobPainter extends CustomPainter {
       centre,
       base,
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           centre.translate(0, -base),
           centre.translate(0, base),
           [c.keyLow, Color.lerp(c.keyLow, c.shadow, 0.3)!],
@@ -1143,7 +1142,7 @@ class _KnobPainter extends CustomPainter {
     canvas.translate(centre.dx, centre.dy);
     canvas.rotate(turn);
     final shown = Paint()
-      ..shader = ui.Gradient.linear(Offset(0, -r * 0.3), Offset(0, r * 0.3), [
+      ..shader = RawGradient.linear(Offset(0, -r * 0.3), Offset(0, r * 0.3), [
         Color.lerp(c.key, const Color(0xFFFFFFFF), 0.15 - 0.1 * grip)!,
         Color.lerp(c.keyLow, c.shadow, 0.15 * grip)!,
       ]);

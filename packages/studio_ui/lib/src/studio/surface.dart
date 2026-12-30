@@ -805,7 +805,7 @@ class _Outline {
       ..translate(at.dx, at.dy);
     draw(
       _soft.shift(-at),
-      ui.Gradient.linear(
+      RawGradient.linear(
         Offset(0, fade.top - at.dy),
         Offset(0, fade.foot - at.dy),
         fade.colors,
@@ -1080,7 +1080,7 @@ void _paintSocket(Canvas canvas, _Outline rest, StudioLight light) {
   cut.draw(
     canvas,
     Paint()
-      ..shader = ui.Gradient.linear(
+      ..shader = RawGradient.linear(
         cut.outerRect.topCenter,
         cut.outerRect.bottomCenter,
         [Color.lerp(floor, light.colors.slot, 0.5)!, floor],
@@ -1141,7 +1141,7 @@ void _gapLight(
         .draw(
           canvas,
           Paint()
-            ..shader = ui.Gradient.linear(cut.topCenter, cut.bottomCenter, [
+            ..shader = RawGradient.linear(cut.topCenter, cut.bottomCenter, [
               color.withValues(alpha: 0),
               color.withValues(alpha: color.a * 0.12),
               color,
@@ -1228,7 +1228,7 @@ void _backLight(Canvas canvas, _Outline body, Color color) {
   canvas.drawRect(
     box,
     Paint()
-      ..shader = ui.Gradient.linear(box.topCenter, box.bottomCenter, [
+      ..shader = RawGradient.linear(box.topCenter, box.bottomCenter, [
         color.withValues(alpha: color.a * 0.08),
         color.withValues(alpha: color.a * 0.3),
       ]),
@@ -1236,7 +1236,7 @@ void _backLight(Canvas canvas, _Outline body, Color color) {
   canvas.drawRect(
     foot,
     Paint()
-      ..shader = ui.Gradient.linear(
+      ..shader = RawGradient.linear(
         foot.topCenter,
         foot.bottomCenter,
         [
@@ -1436,7 +1436,7 @@ void _paintBody(
         body.draw(
           canvas,
           Paint()
-            ..shader = ui.Gradient.linear(
+            ..shader = RawGradient.linear(
               body.outerRect.topCenter,
               body.outerRect.topCenter + Offset(0, reach),
               [
@@ -1464,7 +1464,7 @@ void _paintBody(
             Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = s
-              ..shader = ui.Gradient.linear(
+              ..shader = RawGradient.linear(
                 body.outerRect.topCenter,
                 body.outerRect.bottomCenter,
                 [
@@ -1515,7 +1515,7 @@ void _fill(Canvas canvas, _Outline body, Color top, Color low) {
   body.draw(
     canvas,
     Paint()
-      ..shader = ui.Gradient.linear(
+      ..shader = RawGradient.linear(
         body.outerRect.topCenter,
         body.outerRect.bottomCenter,
         [top, low],
@@ -1563,7 +1563,7 @@ void _skirt(
   canvas.drawRect(
     box,
     Paint()
-      ..shader = LinearGradient(
+      ..shader = RawLinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
@@ -1598,7 +1598,7 @@ void _skirt(
     canvas.drawRRect(
       dish,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [low, top],
@@ -2262,7 +2262,7 @@ class _LampPainter extends CustomPainter {
       c,
       r,
       Paint()
-        ..shader = ui.Gradient.radial(
+        ..shader = RawGradient.radial(
           c.translate(0, -r * 0.25),
           r,
           night
@@ -2319,7 +2319,7 @@ class _LampPainter extends CustomPainter {
       c,
       r,
       Paint()
-        ..shader = ui.Gradient.radial(
+        ..shader = RawGradient.radial(
           c.translate(-r * 0.12, -r * 0.2),
           r,
           [
@@ -2401,7 +2401,7 @@ class _LampPainter extends CustomPainter {
     canvas.drawPath(
       outline,
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           box.topCenter,
           box.bottomCenter,
           night
@@ -2448,7 +2448,7 @@ class _LampPainter extends CustomPainter {
     canvas.drawPath(
       outline,
       Paint()
-        ..shader = ui.Gradient.radial(
+        ..shader = RawGradient.radial(
           c.translate(-r * 0.12, -r * 0.2),
           math.max(box.width, box.height) / 2,
           [
