@@ -11,13 +11,13 @@ import '../theme/colors.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded. A level meter: columns of blocks, full as far as they were heard
-/// and thin after that; the newest column of a recording is red. It plays and
-/// records nothing itself: give it the [levels] and where the player stands,
-/// and put the play button and the time beside it. A press, a drag, the arrow
-/// keys (a second) and the page keys (five) move through it when [onSeek] is
-/// given; a screen reader hears the time and the length.
+/// Sound shown as bars, for a voice message to play or one being recorded. The
+/// part that was played is lit.
+///
+/// It plays and records nothing itself. Give it the [levels] and the player's
+/// position, and put a play button and the time beside it. With [onSeek], a
+/// press, a drag, the arrow keys (one second) and the page keys (five) move
+/// through the sound. A screen reader says the position and the length.
 ///
 /// ```dart
 /// PixelSoundBars(
@@ -27,7 +27,7 @@ import '../theme/theme.dart';
 /// )
 /// ```
 class PixelSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// The bars of a sound with [levels].
   const PixelSoundBars({
     super.key,
     required this.levels,
@@ -38,8 +38,7 @@ class PixelSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// The bars of a sound that is being recorded, with the current [level].
   const PixelSoundBars.recording(
     double this.level, {
     super.key,
@@ -50,30 +49,29 @@ class PixelSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud the sound is, from its start to its end, each from 0 to 1. Any
+  /// number of values fits.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// The current position of the player.
   final Duration position;
 
-  /// The whole length.
+  /// The length of the sound.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the new position; null means it can't be changed.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud the sound is now, from 0 to 1.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; "Voice message" or "Recording" in the app's
+  /// language when null.
   final String? semanticLabel;
 
-  /// This part's style, over [PixelThemeData.soundBarsStyle]:
-  /// [PixelStyleSlots.ramp] or `fill` the blocks that were heard,
-  /// `edge` the others.
+  /// Its style, over [PixelThemeData.soundBarsStyle].
   ///
-  /// Reads only `fill` and `edge`.
+  /// Uses only `backgroundColor`, `sideColor` and `slots`.
   final PixelStyle? style;
 
   @override

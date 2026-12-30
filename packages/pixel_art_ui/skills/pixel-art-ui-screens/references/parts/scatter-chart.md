@@ -17,10 +17,10 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `required String semanticLabel`: What a screen reader calls the chart.
 - `int height = 80`: The chart's height, in art pixels.
 - `PixelChartValueFormat? valueFormat`: Writes the y values with their unit (" kg").
-- `String Function(double)? formatX`: How its x values are written, along the foot and for the picked point.
-- `String? semanticSummary`: The data in a sentence for a screen reader, in place of its own.
+- `String Function(double)? formatX`: Writes a value of x; when null, a number in the app's language.
+- `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
 - `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: What a tap or a drag does; tapOnly leaves drags to a list that scrolls.
-- `String? emptyLabel`: What the plot says with nothing to show.
+- `String? emptyLabel`: Shown when there are no points; "No results" in the app's language when null.
 - `ValueChanged<PixelChartPoint?>? onActivePointChanged`: Called with the point picked, or null.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
@@ -29,9 +29,9 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `PixelScatterSeries(label, points, …)`
 
-- `String label`: Its name, in the legend and the readout.
-- `List<(double, double)> points`: Its points: an x and a y each.
-- `PixelRamp? ramp`: Its colour; the theme's series colours in turn when null.
+- `String label`: The name, below the chart and beside a picked point.
+- `List<(double, double)> points`: The points, each with an x and a y.
+- `PixelRamp? ramp`: The colours; when null, the next ones of the theme.
 
 ## Compare pets' age and weight
 

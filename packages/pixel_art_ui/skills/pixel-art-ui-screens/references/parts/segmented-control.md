@@ -17,16 +17,16 @@ A segmented control is a row of short options, one of which is always on.
 - `required List<PixelToggleOption<T>> options`: The segments.
 - `required T? value`: The one chosen.
 - `required ValueChanged<T>? onChanged`: Called with the new choice; null turns the row off.
-- `bool expanded = false`: Whether it fills the width it is given, its choices sharing it: equally while that holds every choice's words on a line, by what each needs after that.
+- `bool expanded = false`: Whether it fills the width.
 - `String? semanticLabel`: The row's name, for a screen reader.
 
 ## Its pieces
 
 `PixelToggleOption<T>(…)`
 
-- `required T value`: The value it stands for.
-- `required String label`: Its words; its name to a screen reader when only its glyph shows.
-- `Widget? icon`: A glyph before its words: usually a `PixelIcon`.
+- `required T value`: The value.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
 - `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`PixelGapY`](page.md).

@@ -19,11 +19,10 @@ import 'focus.dart';
 import 'kit.dart';
 import 'localizations.dart';
 
-/// A scroll view with Pixel's scroll bar: a sunken track and a raised
-/// thumb that a drag moves; a press on the track pages. The area is a tab
-/// stop, so the arrows, Page Up and Page Down scroll it.
+/// A scroll view with a scroll bar that can be dragged.
 ///
-/// [child] must scroll with [controller].
+/// The arrow keys, Page Up, Page Down, Home and End scroll it while it has the
+/// focus.
 ///
 /// ```dart
 /// PixelScrollArea(
@@ -34,7 +33,7 @@ import 'localizations.dart';
 ///
 /// {@category Containers}
 class PixelScrollArea extends StatelessWidget {
-  /// [child] with a scroll bar along [axis].
+  /// A scroll bar for [child].
   const PixelScrollArea({
     super.key,
     required this.controller,
@@ -46,7 +45,7 @@ class PixelScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// The scroll view's controller.
+  /// The controller of [child]. Give it the same one.
   final ScrollController controller;
 
   /// The scroll view.
@@ -55,21 +54,18 @@ class PixelScrollArea extends StatelessWidget {
   /// The direction it scrolls in.
   final Axis axis;
 
-  /// Whether the bar shows while nothing scrolls. A pixel bar does not
-  /// fade: it is there or it is not.
+  /// Whether the bar is always shown, not only while it scrolls.
   final bool alwaysShown;
 
-  /// Whether the area is a tab stop.
+  /// Whether it can get the keyboard's focus.
   final bool focusable;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.scrollAreaStyle], for the thumb's
-  /// state: its face (`backgroundColor`, or a whole `PixelStyleSlots.ramp`)
-  /// and its outline (`sideColor`).
+  /// Its style, over [PixelThemeData.scrollAreaStyle].
   ///
-  /// Reads only `backgroundColor`, `sideColor` and `slots`.
+  /// Uses only `backgroundColor`, `sideColor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -145,10 +141,9 @@ class PixelScrollArea extends StatelessWidget {
   }
 }
 
-/// Two panes and a divider a drag moves: a dotted rule with a grip. The
-/// divider is a tab stop: the arrows move it, Enter folds the first pane
-/// away and brings it back; under a pointer or a drag it turns the fill
-/// colour.
+/// Two panes with a divider that can be dragged or moved with the arrow keys.
+///
+/// Enter on the divider hides the first pane, and shows it again.
 ///
 /// ```dart
 /// PixelSplitView(first: const Folders(), second: const Notes())
@@ -156,7 +151,7 @@ class PixelScrollArea extends StatelessWidget {
 ///
 /// {@category Containers}
 class PixelSplitView extends StatefulWidget {
-  /// [first] and [second], split along [axis].
+  /// Two panes, side by side or below each other.
   const PixelSplitView({
     super.key,
     required this.first,
@@ -171,37 +166,37 @@ class PixelSplitView extends StatefulWidget {
     this.style,
   });
 
-  /// The first pane (the start side, or the top).
+  /// The pane at the start or at the top.
   final Widget first;
 
   /// The second pane.
   final Widget second;
 
-  /// Side by side or stacked.
+  /// Whether the panes are side by side or below each other.
   final Axis axis;
 
-  /// The first pane's share, when the caller keeps it.
+  /// The share of the first pane, from 0 to 1; when null, the widget keeps it
+  /// itself.
   final double? fraction;
 
-  /// Where a view that keeps its own share starts.
+  /// The share of the first pane at the beginning, when [fraction] is null.
   final double initialFraction;
 
-  /// Called with the new share.
+  /// Called with the first pane's new share.
   final ValueChanged<double>? onChanged;
 
-  /// The first pane's least extent.
+  /// The least width of the first pane, or its least height.
   final double minFirst;
 
-  /// The second pane's least extent.
+  /// The least width of the second pane, or its least height.
   final double minSecond;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.splitViewStyle], for the divider's
-  /// state: its rule (`sideColor`) and its grip (`foregroundColor`).
+  /// Its style, over [PixelThemeData.splitViewStyle].
   ///
-  /// Reads only `sideColor` and `foregroundColor`.
+  /// Uses only `sideColor` and `foregroundColor`.
   final PixelStyle? style;
 
   @override
@@ -300,15 +295,13 @@ class _PixelSplitViewState extends State<PixelSplitView> {
   }
 }
 
-/// Turns a [PixelCarousel] from outside.
+/// Turns the pages of a [PixelCarousel] from outside.
 ///
 /// {@category Containers}
 typedef PixelCarouselController = RawCarouselController;
 
-/// Slides in a sunken frame, turned by a swipe, the arrow keys, or the two
-/// arrow keys under it; square pips between them show which slide is up
-/// and go to one on a press. Slides step across in four frames (at once
-/// under Reduce Motion).
+/// Pages, such as pictures or cards, that are turned with a swipe, with the
+/// buttons and dots below, or with the arrow keys.
 ///
 /// ```dart
 /// PixelCarousel(
@@ -335,41 +328,42 @@ class PixelCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// How many slides.
+  /// The number of slides.
   final int itemCount;
 
   /// Builds a slide.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Turns it from outside.
+  /// Turns the pages from outside; null creates one.
   final PixelCarouselController? controller;
 
-  /// The slide it starts on.
+  /// The page shown at first. With a [controller], leave it at 0.
   final int initialPage;
 
-  /// The frame's width over its height.
+  /// The width divided by the height.
   final double aspectRatio;
 
-  /// Whether the last slide turns on to the first.
+  /// Whether the first page follows the last.
   final bool loop;
 
-  /// How long each slide stays when it plays by itself; null: it does not.
+  /// The time after which it turns by itself; null for never. It waits while
+  /// the pointer or the focus is on it, and never turns when the user asked for
+  /// less motion.
   final Duration? autoplayInterval;
 
-  /// Called with the slide shown.
+  /// Called with the index of the page when it changes.
   final ValueChanged<int>? onPageChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the arrows and pips show under the frame.
+  /// Whether the buttons and dots are shown below it.
   final bool showControls;
 
-  /// Overrides, over [PixelThemeData.carouselStyle]: the frame's outline
-  /// (`sideColor`), its corners (`corners`) and the lit pip
-  /// (`foregroundColor`).
+  /// Its style, over [PixelThemeData.carouselStyle].
   ///
-  /// Reads only `sideColor`, `corners` and `foregroundColor`.
+  /// Uses only `sideColor`, `corners` and `slots` for the frame, and
+  /// `foregroundColor` for the dot of the current page.
   final PixelStyle? style;
 
   @override
@@ -523,17 +517,18 @@ class _ArtAspect extends StatelessWidget {
   }
 }
 
-/// How far an entry of a [PixelTimeline] has come.
+/// Whether an entry of a [PixelTimeline] is done, happening now or still to
+/// come.
 ///
 /// {@category Containers}
 enum PixelTimelineStatus {
-  /// Over: its gem is filled, its line whole.
+  /// It is done, with a check mark.
   done,
 
-  /// Now: its gem is in the fill colour.
+  /// It is happening now, in the main colour.
   current,
 
-  /// To come: an empty socket on a dotted line.
+  /// It is still to come, with an empty circle.
   upcoming,
 }
 
@@ -542,7 +537,7 @@ enum PixelTimelineStatus {
 /// {@category Containers}
 @immutable
 class PixelTimelineEntry {
-  /// An entry reading [title].
+  /// An entry with [title].
   const PixelTimelineEntry({
     required this.title,
     this.subtitle,
@@ -552,29 +547,27 @@ class PixelTimelineEntry {
     this.mark,
   });
 
-  /// Its words.
+  /// The title.
   final String title;
 
-  /// Words under the title.
+  /// A line under the title.
   final String? subtitle;
 
-  /// When, at the title's end, or under the title where both do not fit on
-  /// its line.
+  /// The time or the date.
   final String? time;
 
-  /// How far it has come.
+  /// The status, which sets the mark.
   final PixelTimelineStatus status;
 
-  /// More under its words (a card, a picture).
+  /// Something below the text, such as a card or a picture.
   final Widget? child;
 
-  /// A small mark in the gem's place, 20 across at the reader's normal text
-  /// size: a `PixelWorkMark`. [status] draws no gem then.
+  /// A mark of your own in place of the usual one, 20 wide at the normal text
+  /// size, such as a `PixelWorkMark`.
   final Widget? mark;
 }
 
-/// Events down a line: a gem for each, whole line between those that are
-/// over, dotted toward those to come. A screen reader hears a list.
+/// A list of events in the order of time, such as the history of an order.
 ///
 /// ```dart
 /// PixelTimeline(entries: const [
@@ -589,15 +582,13 @@ class PixelTimeline extends StatelessWidget {
   /// A timeline of [entries].
   const PixelTimeline({super.key, required this.entries, this.style});
 
-  /// The events, first to last.
+  /// The entries, in order.
   final List<PixelTimelineEntry> entries;
 
-  /// Overrides, over [PixelThemeData.timelineStyle]: the gems' face
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the line
-  /// (`sideColor`) and the titles (`foregroundColor`, `textStyle`).
+  /// Its style, over [PixelThemeData.timelineStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `textStyle` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `textStyle`
+  /// and `slots`.
   final PixelStyle? style;
 
   @override
@@ -774,8 +765,8 @@ Widget _marked(
         ],
       );
 
-/// Avatars overlapping in a row, the first on top; past [max], a disc that
-/// counts the rest.
+/// The avatars of several people, partly on top of each other, with "+3" for
+/// the rest.
 ///
 /// ```dart
 /// PixelAvatarGroup(max: 3, semanticLabel: 'Five people', children: const [
@@ -786,7 +777,7 @@ Widget _marked(
 /// {@category Containers}
 
 class PixelAvatarGroup extends StatelessWidget {
-  /// [children] overlapping by [overlap] art pixels.
+  /// A group of [children].
   const PixelAvatarGroup({
     super.key,
     required this.children,
@@ -797,28 +788,26 @@ class PixelAvatarGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The avatars: usually [PixelAvatar]s of one size.
+  /// The avatars. Give each of them the same size as [size].
   final List<Widget> children;
 
-  /// The most shown before a count stands for the rest; null: all.
+  /// How many are shown; the rest are counted. Null shows all.
   final int? max;
 
-  /// The art pixels each covers of the one before.
+  /// How many art pixels of each are covered by the one before it. They are
+  /// fewer when letters would be covered.
   final int overlap;
 
-  /// The count disc's size in art pixels: the avatars' own `size`, so that it
-  /// is as wide as they are at every text size.
+  /// The size of the avatars in art pixels. The count has it too.
   final int size;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.avatarStyle]: the count disc's face
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`) and its figure
-  /// (`foregroundColor`, `textStyle`).
+  /// Its style, over [PixelThemeData.avatarStyle]: that of the count.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `textStyle` and
-  /// `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `textStyle`
+  /// and `slots`.
   final PixelStyle? style;
 
   @override
@@ -994,32 +983,32 @@ class _RenderOverlap extends RenderShiftedBox {
   }
 }
 
-/// The colour a [PixelBadge] takes.
+/// The colour of a [PixelBadge].
 ///
 /// {@category Containers}
 enum PixelBadgeTone {
-  /// The fill colour.
+  /// The main colour.
   fill,
 
-  /// The key colour: quiet.
+  /// The colour of a secondary button, for something less important.
   neutral,
 
-  /// Good news.
+  /// Success.
   success,
 
-  /// Take care.
+  /// A warning.
   warning,
 
-  /// Something is wrong, or a count that wants attention.
+  /// An error, or a count that needs attention.
   danger,
 
-  /// For your information.
+  /// Information.
   info,
 }
 
-/// A small label or count: a stepped tag in a palette colour. Alone it is
-/// a status tag (New, 12, Beta); round a [child] it pins to the child's
-/// top end corner (a bell's unread count), and with no [label] it is a dot.
+/// A small label or a count, such as of unread messages.
+///
+/// With a [child] it is at its corner. Without a [label] it is a dot.
 ///
 /// ```dart
 /// PixelBadge(label: '3', semanticLabel: '3 unread', child: const PixelIcon(PixelIcons.bell))
@@ -1027,7 +1016,7 @@ enum PixelBadgeTone {
 ///
 /// {@category Containers}
 class PixelBadge extends StatelessWidget {
-  /// A badge reading [label].
+  /// A badge with [label].
   const PixelBadge({
     super.key,
     this.label,
@@ -1038,27 +1027,24 @@ class PixelBadge extends StatelessWidget {
     this.style,
   });
 
-  /// Its words or count; null for a dot.
+  /// The label; null for a dot.
   final String? label;
 
-  /// What it pins to; null for a badge alone.
+  /// What it is at the corner of; null for a badge by itself.
   final Widget? child;
 
-  /// Its colour.
+  /// The colour.
   final PixelBadgeTone tone;
 
-  /// A glyph before its words.
+  /// An icon before the label.
   final PixelIconData? icon;
 
-  /// What a screen reader says for it.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.badgeStyle]: its face
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its words
-  /// (`foregroundColor`, `textStyle`), its outline (`sideColor`) and its
-  /// corners (`corners`).
+  /// Its style, over [PixelThemeData.badgeStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
   /// `corners`, `textStyle` and `slots`.
   final PixelStyle? style;
 
@@ -1151,10 +1137,7 @@ class PixelBadge extends StatelessWidget {
   }
 }
 
-/// A picture in a frame: a sunken well round [child], cut to its stepped
-/// corners, with a caption under it. With no [child] it is a dithered
-/// placeholder with a glyph (the picture is still loading, or there is
-/// none).
+/// A picture in a frame, with a caption. While there is none, it shows an icon.
 ///
 /// ```dart
 /// PixelMedia(aspectRatio: 4 / 3, caption: const Text('The studio, May'), semanticLabel: 'A desk by a window', child: photo)
@@ -1162,7 +1145,7 @@ class PixelBadge extends StatelessWidget {
 ///
 /// {@category Containers}
 class PixelMedia extends StatelessWidget {
-  /// [child] framed.
+  /// A frame for [child].
   const PixelMedia({
     super.key,
     this.child,
@@ -1173,26 +1156,25 @@ class PixelMedia extends StatelessWidget {
     this.style,
   });
 
-  /// The picture; null for the placeholder.
+  /// The picture; null while there is none.
   final Widget? child;
 
-  /// The frame's width over its height; null: the child's own.
+  /// The width divided by the height; that of the picture when null.
   final double? aspectRatio;
 
-  /// Words under the frame.
+  /// A text under the picture.
   final Widget? caption;
 
-  /// The placeholder's glyph.
+  /// The icon while there is no picture.
   final PixelIconData placeholderIcon;
 
-  /// What a screen reader says the picture shows.
+  /// What the picture shows, for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.mediaStyle]: the frame's outline
-  /// (`sideColor`) and corners (`corners`) and the caption
-  /// (`foregroundColor`, `textStyle`).
+  /// Its style, over [PixelThemeData.mediaStyle].
   ///
-  /// Reads only `sideColor`, `corners`, `foregroundColor` and `textStyle`.
+  /// Uses only `sideColor`, `corners` and `slots` for the frame, and
+  /// `foregroundColor` and `textStyle` for the caption.
   final PixelStyle? style;
 
   @override
@@ -1255,24 +1237,24 @@ class PixelMedia extends StatelessWidget {
   }
 }
 
-/// One term of a [PixelDescriptionList] and what it comes to.
+/// A row of a [PixelDescriptionList]: a term and its value.
 ///
 /// {@category Containers}
 @immutable
 class PixelDescription {
-  /// [term] and its [details].
+  /// The value [details] for [term].
   const PixelDescription(this.term, this.details);
 
-  /// The name (Status, Owner).
+  /// The term, such as "Status".
   final String term;
 
-  /// What it comes to: usually a [Text].
+  /// The value, such as a [Text].
   final Widget details;
 }
 
-/// Terms and what they come to (Status: Open; Owner: Maya), each pair on a
-/// dotted rule: side by side while there is room, the term over its
-/// details when [stacked] or when the list is narrow.
+/// Terms with their values, such as the details of an order.
+///
+/// They are side by side, or below each other in a narrow list.
 ///
 /// ```dart
 /// PixelDescriptionList(items: const [
@@ -1293,24 +1275,22 @@ class PixelDescriptionList extends StatelessWidget {
     this.style,
   });
 
-  /// The pairs, in order.
+  /// The rows, in order.
   final List<PixelDescription> items;
 
-  /// Whether each term sits over its details; null: when the list is
+  /// Whether the values are always below their terms; when null, only in a list
   /// narrower than 120 art pixels.
   final bool? stacked;
 
-  /// The terms' share of the width, side by side.
+  /// The names' share of the width, when side by side.
   final int termFlex;
 
-  /// The details' share of the width, side by side.
+  /// The details' share of the width, when side by side.
   final int detailsFlex;
 
-  /// Overrides, over [PixelThemeData.descriptionListStyle]: the details'
-  /// words (`foregroundColor`, `textStyle`), the rules (`sideColor`) and
-  /// each pair's room (`padding`, 3 by 2 art pixels of its own).
+  /// Its style, over [PixelThemeData.descriptionListStyle].
   ///
-  /// Reads only `foregroundColor`, `sideColor`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `padding` and `textStyle`.
   final PixelStyle? style;
 
   @override

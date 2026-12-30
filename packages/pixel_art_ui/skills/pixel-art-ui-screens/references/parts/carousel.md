@@ -17,10 +17,10 @@ A carousel shows a short series of items that people move through sideways.
 - `required int itemCount`: How many slides.
 - `required IndexedWidgetBuilder itemBuilder`: Builds a slide.
 - `PixelCarouselController? controller`: Turns the carousel from your own keys and reads the slide in view, as a PageController does for a PageView.
-- `int initialPage = 0`: The slide it starts on.
+- `int initialPage = 0`: The page shown at first.
 - `double aspectRatio = 16 / 9`: The frame's width over its height.
 - `bool loop = false`: Whether the last slide turns to the first.
-- `Duration? autoplayInterval`: How long each slide stays when it plays by itself; null: it does not.
+- `Duration? autoplayInterval`: The time after which it turns by itself; null for never.
 - `ValueChanged<int>? onPageChanged`: Called with each new slide.
 - `String? semanticLabel`: Its name, for a screen reader.
 - `bool showControls = true`: Whether the arrow keys and pips show under it.

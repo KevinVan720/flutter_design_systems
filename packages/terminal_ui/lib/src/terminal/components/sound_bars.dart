@@ -7,22 +7,18 @@ import '../primitives/control.dart';
 import '../style.dart';
 import '../theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([TermSoundBars.recording]). Block cells, `▁▂▃▄▅▆▇█`, lit a cell at
-/// a
-/// time as they are heard.
+/// Sound as bars, for a voice message or, with [TermSoundBars.recording], while
+/// one is recorded.
 ///
-/// It plays and records nothing itself: give it the [levels] and where the
-/// player stands, and put the play button and the time beside it. A press, a
-/// drag, the arrow keys (a second) and the page keys (five) move through it
-/// when [onSeek] is given; a screen reader hears the time and the length.
+/// It doesn't play or record: give it the [levels] and where your player is,
+/// and put the play button beside it.
 ///
 /// ```dart
 /// TermSoundBars(levels: const [.2, .7, .4], position: const Duration(seconds:
 /// 4), duration: const Duration(seconds: 21))
 /// ```
 class TermSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// The bars of a sound that is played.
   const TermSoundBars({
     super.key,
     required this.levels,
@@ -33,8 +29,7 @@ class TermSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// The bars while a sound is recorded, [level] loud now.
   const TermSoundBars.recording(
     double this.level, {
     super.key,
@@ -45,30 +40,28 @@ class TermSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud the sound is from its start to its end, each from 0 to 1.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// Where the player is.
   final Duration position;
 
-  /// The whole length.
+  /// How long the sound is.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with where to play from; null: one can't move in it.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud it is now, from 0 to 1, while recording.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; null takes one in the app's language.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's
-  /// [TermComponentThemes.soundBars]: `backgroundColor` the cells heard,
-  /// `foregroundColor` those still to come.
+  /// Its style, over [TermComponentThemes.soundBars]. `backgroundColor` is what
+  /// was played, `foregroundColor` the rest.
   ///
-  /// Reads only `backgroundColor` and `foregroundColor`.
+  /// Uses only `backgroundColor` and `foregroundColor`.
   final TermStyle? style;
 
   @override

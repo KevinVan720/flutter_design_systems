@@ -13,21 +13,14 @@ import '../theme/theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. A small sprite: three dots in a box wait, a coin turns while it
-/// works, two bars are a pause. The block with the question mark needs its
-/// reader, a tick in a full box is done and a cross in a cracked one has
-/// failed.
-///
-/// Under Reduce Motion the coin stands still and a new state is there at once.
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// A small icon for the state of a task: waiting, running, paused, done, failed
+/// or waiting for the user.
 ///
 /// ```dart
 /// const PixelWorkMark(state: RawWorkState.working)
 /// ```
 class PixelWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for [state].
   const PixelWorkMark({
     super.key,
     required this.state,
@@ -36,21 +29,20 @@ class PixelWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height. It grows with the user's text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// The name for a screen reader; the state in words when null, nothing when
+  /// empty.
   final String? semanticLabel;
 
-  /// This part's style, over [PixelThemeData.workMarkStyle]: `foreground` the
-  /// dots and the bars, [PixelStyleSlots.ramp] the coin and the block that
-  /// asks.
+  /// Its style, over [PixelThemeData.workMarkStyle].
   ///
-  /// Reads only `fill`, `foreground` and `motion`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `slots` and
+  /// `motion`.
   final PixelStyle? style;
 
   @override

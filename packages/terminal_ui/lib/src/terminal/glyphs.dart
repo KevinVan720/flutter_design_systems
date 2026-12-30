@@ -1,20 +1,14 @@
-/// Terminal's glyphs by role: the characters its parts draw for a check, a
-/// cross, a chevron, a disclosure's state, a step, a sort. Strings, set in
-/// the grid's cells as any text is; [TermGlyphs.raw] gives them to a
-/// ui_core part as [RawGlyphs].
+/// The characters that stand for icons.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The characters Terminal's parts draw by role, on [TermThemeData.glyphs].
+/// The characters that Terminal's components show as icons, such as `✓`; it is
+/// [TermThemeData.glyphs].
 ///
-/// Each is a string set in the grid's cells: one cell for each of
-/// Terminal's own, more for a wider one (a part's cell box grows with it).
-/// Roles that point along the line are given as they read left to right;
-/// a part picks the other of the pair right to left ([chevronStart] and
-/// [chevronEnd], [back] and [forward], [collapsed] and [collapsedRtl]).
+/// Give those that point somewhere as they are read from left to right.
 ///
 /// ```dart
 /// TermThemeData.dark().copyWith(
@@ -23,7 +17,7 @@ import 'package:ui_core/ui_core.dart';
 /// ```
 @immutable
 class TermGlyphs with Diagnosticable {
-  /// Terminal's glyphs, each role replaceable.
+  /// Terminal's characters, with the given ones replaced.
   const TermGlyphs({
     this.check = '✓',
     this.checkbox = 'x',
@@ -50,83 +44,79 @@ class TermGlyphs with Diagnosticable {
     this.warning = '!',
   });
 
-  /// Terminal's own.
+  /// Terminal's characters.
   static const TermGlyphs standard = TermGlyphs();
 
-  /// Done, chosen, healthy: a chosen chip, a done step, a success.
+  /// Done or chosen.
   final String check;
 
-  /// A checkbox's mark, on: `[x]`, a table row's too.
+  /// The mark of a checked checkbox.
   final String checkbox;
 
-  /// A checkbox's mark neither on nor off: `[-]`, a table's header when some
-  /// rows are chosen.
+  /// The mark of a partly checked checkbox.
   final String checkboxMixed;
 
-  /// Failed, wrong: a field's error, a failed step, a danger mark.
+  /// Failed or wrong.
   final String cross;
 
-  /// Dismiss: a chip's remove.
+  /// To remove something, such as a tag.
   final String close;
 
-  /// Pages left out between two shown, a cut that goes on.
+  /// That something is left out, such as pages between two others.
   final String more;
 
-  /// A select's, a split button's and a picker's opener.
+  /// That a control opens a list.
   final String dropdown;
 
-  /// A disclosure or a tree row open: pointing down at what it shows.
+  /// A section or a row of a tree that is open.
   final String expanded;
 
-  /// A disclosure or a tree row closed, left to right: pointing along the
-  /// line.
+  /// A section or a row of a tree that is closed.
   final String collapsed;
 
-  /// [collapsed] right to left.
+  /// [collapsed] from right to left.
   final String collapsedRtl;
 
-  /// A previous page or month: a chevron to the start, as it reads left to
-  /// right.
+  /// To the previous page or month.
   final String chevronStart;
 
-  /// A next page or month, a submenu, the palette's current command: a
-  /// chevron to the end, as it reads left to right.
+  /// To the next page or month, and for what opens a submenu.
   final String chevronEnd;
 
-  /// A top bar's back, as it reads left to right.
+  /// To the previous screen, in a top bar.
   final String back;
 
-  /// [back]'s mirror: an arrow to the end.
+  /// [back] from right to left.
   final String forward;
 
-  /// More above, a pull let go to refresh.
+  /// Up.
   final String up;
 
-  /// More below, a pull to refresh.
+  /// Down.
   final String down;
 
-  /// A column sorted up.
+  /// A column sorted from the least value.
   final String sortAscending;
 
-  /// A column sorted down.
+  /// A column sorted from the greatest value.
   final String sortDescending;
 
-  /// The current step, the current page's dot, a chart legend's mark.
+  /// The current step or page.
   final String filled;
 
-  /// A step not reached yet, another page's dot.
+  /// A step that is still to come, or another page.
   final String hollow;
 
-  /// A neutral note.
+  /// A message without a special meaning.
   final String dot;
 
-  /// An informing note.
+  /// Information.
   final String info;
 
   /// A warning.
   final String warning;
 
-  /// These glyphs with the given roles replaced.
+  /// A copy with the given values replaced.
   TermGlyphs copyWith({
     String? check,
     String? checkbox,
@@ -177,8 +167,7 @@ class TermGlyphs with Diagnosticable {
     warning: warning ?? this.warning,
   );
 
-  /// These glyphs as ui_core's [RawGlyphs], for a ui_core part in the look:
-  /// each role's characters at the icon size, in [style].
+  /// The same characters as [RawGlyphs], for a component made with ui_core.
   RawGlyphs raw({TextStyle? style}) => RawGlyphs.text({
     RawGlyph.back: back,
     RawGlyph.forward: forward,

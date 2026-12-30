@@ -15,14 +15,16 @@
   the words. It was 2 px lower.
 - With a finger the figures of a time and a date stand together, as under a pointer: 8:30, not 8 : 30. A press beside
   them goes to the nearest.
-- A chosen `CivicIconButton` keeps its blue under a pointer and a press, with the veil over it. The veil took the
-  blue's place, and in dark mode the glyph was lost as it was chosen.
+- A chosen `CivicIconButton` stays blue under a pointer and while it is pressed. The highlight took the blue's place,
+  and in dark mode the icon could not be seen.
 - In dark mode the part of a date or a time that takes the typing can be read as the yellow comes.
 - The examples of `CivicMentions` and `CivicToolbar` compile. Each gave a part an argument it does not have.
 - The tabs of a `CivicTabBar` may go while the strip still runs from a fling. In a debug build that was the error "Build
   scheduled during frame."
 - The gap round the marks of a line, area or scatter chart and of a sparkline, between the slices of a pie chart and
   in the stripes of a pattern shows the card or the colour the chart stands on, where it had the page's colour.
+- A `CivicCard` with a `url` alone looks like the link it is, under the pointer and with the focus too.
+- A screen reader hears that a `CivicCheckbox` in a form field with an error is wrong.
 - In a browser the page no longer stands still for about a second at the first menu of a visit, while the engine
   compiled seven programs for its shadow. The shadow of a menu, a list, a sheet, a dialog, a card or a toast is drawn
   without a blur now (`RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0) and looks the same.

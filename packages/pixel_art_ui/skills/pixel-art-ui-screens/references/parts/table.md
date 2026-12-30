@@ -24,8 +24,8 @@ A table sets the same facts of several items side by side.
 `PixelTableColumn(label, …)`
 
 - `String label`: Its heading.
-- `int flex = 1`: Its share of the table's width.
-- `bool numeric = false`: Whether it holds numbers: set at the end.
+- `int flex = 1`: Its share of the width.
+- `bool numeric = false`: Whether it holds numbers, which are aligned at the end.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

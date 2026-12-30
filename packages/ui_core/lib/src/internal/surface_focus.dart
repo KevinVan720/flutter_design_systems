@@ -56,8 +56,8 @@ class RawSurfaceFocus extends InheritedWidget {
   /// Whether the pointer moved last, not the keyboard.
   final ValueNotifier<bool> byPointer;
 
-  /// Handles the keys pressed while the surface itself has the focus, such as
-  /// to find an item by its first letters.
+  /// Handles a key pressed while the surface itself has the focus, such as to
+  /// find an item by its first letters.
   final ValueNotifier<FocusOnKeyEventCallback?> onKey;
 
   /// The nearest surface, or null.

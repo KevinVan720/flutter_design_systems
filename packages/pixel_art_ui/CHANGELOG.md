@@ -19,6 +19,8 @@
 - The list of a `PixelSelect` stands clear of the brackets round a select that has the focus, and a list that opens
   upwards keeps the same gap.
 - A `PixelIconButton` in a `PixelTextField` stands 2 art pixels from the field's edge. It was joined to its lines.
+- A screen reader hears what a `PixelDialog` is called as it opens: its `semanticLabel`, or its title.
+- `PixelIcons.sliders` shows sliders. It was drawn as a clock.
 
 ## 5.7.2
 

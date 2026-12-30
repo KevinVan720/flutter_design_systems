@@ -16,15 +16,15 @@ A description list sets labels and their values in pairs.
 
 - `required List<PixelDescription> items`: The pairs: a name and what it comes to.
 - `bool? stacked`: Whether each name stands over its value; by the width when null.
-- `int termFlex = 2`: The terms' share of the width, side by side.
-- `int detailsFlex = 3`: The details' share of the width, side by side.
+- `int termFlex = 2`: The names' share of the width, when side by side.
+- `int detailsFlex = 3`: The details' share of the width, when side by side.
 
 ## Its pieces
 
 `PixelDescription(term, details)`
 
-- `String term`: The name (Status, Owner).
-- `Widget details`: What it comes to: usually a `Text`.
+- `String term`: The term, such as "Status".
+- `Widget details`: The value, such as a `Text`.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

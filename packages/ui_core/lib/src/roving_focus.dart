@@ -69,11 +69,11 @@ class RawRovingFocusGroup extends StatefulWidget {
   /// The text direction for Left and Right; null uses the [Directionality].
   final TextDirection? textDirection;
 
-  /// The keys and what they do; null uses [defaultShortcuts].
+  /// The shortcuts and what they do; null uses [defaultShortcuts].
   final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// The keys of a group: the arrow keys of [orientation], and Home and End
-  /// with [homeAndEnd]. Right to left, Left and Right change places.
+  /// The shortcuts of a group: the arrow keys of [orientation], and Home and
+  /// End with [homeAndEnd]. Right to left, Left and Right change places.
   static Map<ShortcutActivator, Intent> defaultShortcuts({
     Axis? orientation,
     bool homeAndEnd = true,

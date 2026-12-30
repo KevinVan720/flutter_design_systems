@@ -1,5 +1,4 @@
-/// Choosing: `[x]` a checkbox, `(•)` a radio, `[ ■]` a switch, each with
-/// its label on the same line.
+/// Checkboxes, radio buttons and switches.
 library;
 
 import 'dart:math' as math;
@@ -21,14 +20,7 @@ import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 
-/// The surface of a choice: three cells (bracket, mark, bracket) then, with a
-/// label, a space and the text. Shared by the checkbox and the radio.
-///
-/// An error is a `✗` in the danger colour a cell after the text (after the
-/// box, without them), and the brackets in the danger colour while the choice
-/// can still be changed. The `✗` stays when the choice is disabled, its
-/// brackets and text gone dim, so a locked box still says what is wrong
-/// with it. A screen reader hears the error from the control's state.
+/// A checkbox or a radio button with its label.
 class _ChoiceFace extends StatelessWidget {
   const _ChoiceFace({
     required this.shape,
@@ -53,7 +45,7 @@ class _ChoiceFace extends StatelessWidget {
   final TermStyle? style;
   final TermStyle? themed;
 
-  /// Cells after the label, outside the cursor.
+  /// What is after the label.
   final Widget? trailing;
 
   @override
@@ -172,14 +164,7 @@ class _ChoiceFace extends StatelessWidget {
   }
 }
 
-/// A checkbox, `[x]`, with its [label] after it on the same line when given
-/// (the whole line is then its target, as a terminal's form toggles one).
-///
-/// [value] true draws `x` in the accent, false nothing, null (with
-/// [tristate]) `-`. The mark springs in and out; a press fills the box in
-/// inverse video; the keyboard's focus is the cursor over the line, the
-/// box's brackets and mark and the label cut out of it; under the pointer
-/// the brackets take the accent. [onChanged] null disables it.
+/// A checkbox, with or without a label.
 ///
 /// ```dart
 /// TermCheckbox(
@@ -188,11 +173,8 @@ class _ChoiceFace extends StatelessWidget {
 ///   onChanged: (value) => setState(() => autoMerge = value!),
 /// )
 /// ```
-///
-/// Reads [TermStyle]'s `fill` (the press), `foreground` (the label), `edge`
-/// (the brackets) and `textStyle`.
 class TermCheckbox extends StatelessWidget {
-  /// A checkbox showing [value].
+  /// A checkbox, checked if [value].
   const TermCheckbox({
     super.key,
     required this.value,
@@ -206,24 +188,23 @@ class TermCheckbox extends StatelessWidget {
     this.style,
   }) : assert(tristate || value != null);
 
-  /// Checked, unchecked, or (with [tristate]) mixed.
+  /// Whether it is checked; null, with [tristate], for one that is partly
+  /// checked.
   final bool? value;
 
-  /// Called with the next value; null disables the checkbox.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// The text after the box, or null for the box alone.
+  /// The text after it; null for only the box.
   final Widget? label;
 
-  /// What a screen reader calls it in place of [label]: for a control
-  /// whose text stands elsewhere on the line, such as a config file's key.
+  /// The name for a screen reader, in place of the [label].
   final String? semanticLabel;
 
-  /// Whether null is a value (mixed).
+  /// Whether [value] can be null, for a checkbox that is partly checked.
   final bool tristate;
 
-  /// Whether it shows an error (a required box left empty): a `✗` in the
-  /// danger colour after it, and its brackets in that text colour while it is enabled.
+  /// Whether it is shown as wrong.
   final bool isError;
 
   /// {@macro term.focusNode}
@@ -232,9 +213,8 @@ class TermCheckbox extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermComponentThemes.checkbox]: `fill`
-  /// (the mark), `edge` (the brackets), `foreground` and `textStyle` (the
-  /// label's colour and weight).
+  /// Its style, over [TermComponentThemes.checkbox]. `backgroundColor` is that
+  /// of the mark, `sideColor` that of the brackets.
   ///
   /// Doesn't use `padding` and `alignment`. Also uses `iconSize` and
   /// `tapTargetSize`.
@@ -321,15 +301,11 @@ class TermCheckbox extends StatelessWidget {
   }
 }
 
-/// A radio button, `(•)`, with its [label] after it on the same line when
-/// given, and its [trailing] cells after that. Under the pointer its brackets take the accent; the keyboard's
-/// focus is the cursor.
+/// A radio button, with or without a label.
 ///
-/// Radios of one choice stand in Flutter's [RadioGroup], which holds the
-/// choice, with ui_core's [RawRadioGroupTraversal] round them: Tab stops
-/// once, on the chosen radio (the first that can be chosen while none is),
-/// and the arrows move and choose, round the ends and past a radio turned
-/// off, Left and Right swapped right to left.
+/// Put several into Flutter's [RadioGroup], which keeps the choice, with a
+/// [RawRadioGroupTraversal] in it for the arrow keys. One with a [groupValue]
+/// or [onChanged] of its own needs no group.
 ///
 /// ```dart
 /// RadioGroup<String>(
@@ -346,14 +322,8 @@ class TermCheckbox extends StatelessWidget {
 ///   ),
 /// )
 /// ```
-///
-/// A radio given [groupValue] or [onChanged] holds its choice itself, a Tab
-/// stop of its own, as a radio outside a group does.
-///
-/// Reads [TermStyle]'s `fill`, `foreground`, `edge` and `textStyle`, as
-/// [TermCheckbox] does.
 class TermRadio<T> extends StatelessWidget {
-  /// The radio for [value].
+  /// A radio button for [value].
   const TermRadio({
     super.key,
     required this.value,
@@ -369,28 +339,24 @@ class TermRadio<T> extends StatelessWidget {
     this.isError = false,
   });
 
-  /// The value this radio stands for.
+  /// The value it stands for.
   final T value;
 
-  /// The chosen value, for a radio that holds its own choice: this radio is
-  /// chosen when it equals [value]. Leave it out inside a [RadioGroup],
-  /// which holds the choice.
+  /// The chosen value, for a radio button without a [RadioGroup].
   final T? groupValue;
 
-  /// Called with [value] when chosen, for a radio that holds its own
-  /// choice; null disables it. Leave it out inside a [RadioGroup], which is
-  /// told instead.
+  /// Called with [value] when it is chosen, for a radio button without a
+  /// [RadioGroup]; null disables it.
   final ValueChanged<T?>? onChanged;
 
-  /// Whether it can be chosen. Null: inside a [RadioGroup] it can; holding
-  /// its own choice, while [onChanged] is set.
+  /// Whether it can be chosen; null: it can in a [RadioGroup], or if it has an
+  /// [onChanged].
   final bool? enabled;
 
-  /// The text after the radio, or null.
+  /// The text after it; null for only the button.
   final Widget? label;
 
-  /// What a screen reader calls it in place of [label]: for a control
-  /// whose text stands elsewhere on the line, such as a config file's key.
+  /// The name for a screen reader, in place of the [label].
   final String? semanticLabel;
 
   /// {@macro term.focusNode}
@@ -399,24 +365,18 @@ class TermRadio<T> extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermComponentThemes.radio]: `fill` (the
-  /// dot), `edge` (the round brackets), `foreground` and `textStyle` (the
-  /// label's colour and weight).
+  /// Its style, over [TermComponentThemes.radio]. `backgroundColor` is that of
+  /// the dot, `sideColor` that of the brackets.
   ///
   /// Doesn't use `padding` and `alignment`. Also uses `iconSize` and
   /// `tapTargetSize`.
   final TermStyle? style;
 
-  /// Cells after the [label], one cell between, outside the cursor (a
-  /// palette's colour, `██` in its text colour): what the label names, seen. A
-  /// screen reader hears the label alone, so they add nothing to the
-  /// radio's name.
+  /// What is after the [label], such as a colour. A screen reader doesn't read
+  /// it.
   final Widget? trailing;
 
-  /// Whether the choice shows an error (one left unmade), as
-  /// [TermCheckbox.isError]: a `✗` in the danger colour after it, its
-  /// brackets in that colour while it is enabled, and heard as invalid. A
-  /// field round it in error (a `RawInputDecorator`) turns it the same.
+  /// Whether it is shown as wrong.
   final bool isError;
 
   @override
@@ -605,10 +565,7 @@ class _Dot extends CustomPainter {
   bool shouldRepaint(_Dot old) => old.color != color || old.amount != amount;
 }
 
-/// A switch, `[■ ]` off and `[ ■]` on: a block that slides between the two
-/// cells inside its brackets, dim at the start when off and in the accent at
-/// the end when on, so it reads without colour. With a [label], the text
-/// follows it on the line. Under the pointer its brackets take the accent.
+/// A switch, for a setting that takes effect at once.
 ///
 /// ```dart
 /// TermSwitch(
@@ -617,11 +574,8 @@ class _Dot extends CustomPainter {
 ///   onChanged: (value) => setState(() => notify = value),
 /// )
 /// ```
-///
-/// Reads [TermStyle]'s `fill` (the block), `foreground` (the label), `edge`
-/// (the brackets) and `textStyle`.
 class TermSwitch extends StatelessWidget {
-  /// A switch showing [value].
+  /// A switch, on if [value].
   const TermSwitch({
     super.key,
     required this.value,
@@ -633,17 +587,16 @@ class TermSwitch extends StatelessWidget {
     this.style,
   });
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Called with the next value; null disables the switch.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The text after the switch, or null for the switch alone.
+  /// The text after it; null for only the switch.
   final Widget? label;
 
-  /// What a screen reader calls it in place of [label]: for a control
-  /// whose text stands elsewhere on the line, such as a config file's key.
+  /// The name for a screen reader, in place of the [label].
   final String? semanticLabel;
 
   /// {@macro term.focusNode}
@@ -652,9 +605,8 @@ class TermSwitch extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermComponentThemes.switchTheme]: `fill` (the
-  /// on side), `edge` (the brackets), `foreground` and `textStyle` (the
-  /// label's colour and weight).
+  /// Its style, over [TermComponentThemes.switchTheme]. `backgroundColor` is
+  /// that of the knob, `sideColor` that of the brackets.
   ///
   /// Doesn't use `padding` and `alignment`. Also uses `iconSize` and
   /// `tapTargetSize`.
@@ -832,10 +784,10 @@ class _Thumb extends CustomPainter {
   final double press;
   final TextDirection direction;
 
-  /// The app's outline: the block takes it too.
+  /// The outline that the style gives.
   final ShapeBorder? shape;
 
-  /// The block's height (the app's `iconSize`), or 1.25 em.
+  /// The height of the knob.
   final double? block;
 
   @override
@@ -881,15 +833,10 @@ class _Thumb extends CustomPainter {
       old.block != block;
 }
 
-/// A palette as a settings choice shows it: a little screen three cells
-/// wide and a line tall in the palette's own background, its accent standing in
-/// the middle cell as the cursor's block, the whole edged by a frame in the
-/// text colour the row's text takes, so it stands apart from any background in light and
-/// dark mode, the palette's own included.
+/// A small picture of a palette, for a list to choose from, such as after a
+/// [TermRadio].
 ///
-/// One line tall, it sits after a [TermRadio]'s text (its `trailing`) or
-/// at the end of a [TermListTile]. The row's text names the palette, so the
-/// swatch says nothing to a screen reader.
+/// A screen reader skips it.
 ///
 /// ```dart
 /// TermRadio<String>(
@@ -901,16 +848,14 @@ class _Thumb extends CustomPainter {
 /// )
 /// ```
 class TermPaletteSwatch extends StatelessWidget {
-  /// The swatch of [palette]: [TermThemeData.defaultPalette] or an app's
-  /// own.
+  /// A picture of [palette].
   const TermPaletteSwatch({super.key, required this.palette, this.brightness});
 
-  /// The palette it shows: its first swatch is the accent, its second (if
-  /// any) the background.
+  /// The palette: its first colour is the accent colour, its second one the
+  /// background.
   final RawNamedPalette palette;
 
-  /// Which of the palette's two modes it shows, light or dark; null: the
-  /// theme's [TermThemeData.brightness], the one the app would take.
+  /// Whether it shows the light or the dark colours; null follows the theme.
   final Brightness? brightness;
 
   @override

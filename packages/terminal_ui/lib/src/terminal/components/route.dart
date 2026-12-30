@@ -1,6 +1,4 @@
-/// How one screen gives way to the next: the screen clears at once and the
-/// new one comes up where it will stay, in a very short fade, as a terminal
-/// clears and redraws. Nothing slides in from elsewhere.
+/// The page transition.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -9,12 +7,10 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import 'page_ground.dart';
 
-/// The platform builders for Terminal page transitions. A route fades in
-/// on push and cuts back on pop. On iOS it also supports swiping back
-/// from the leading edge.
+/// Terminal's page transitions for each platform, for the
+/// `PageTransitionsTheme` of a `MaterialApp`.
 ///
-/// Set this map on the app's `PageTransitionsTheme` so routes pushed by
-/// its navigator use Terminal's transitions.
+/// On iOS one can also swipe back.
 ///
 /// ```dart
 /// MaterialApp(
@@ -40,16 +36,10 @@ const Map<TargetPlatform, PageTransitionsBuilder> termPageTransitions = {
   TargetPlatform.windows: TermPageTransitionsBuilder(),
 };
 
-/// Terminal's screen change, for a `PageTransitionsTheme`: the screen
-/// clears to the theme's background at once, the new one's content fades up
-/// in place over the theme's [TermMotion.screen] (a cut at zero; a builder
-/// runs Terminal's own length at most, a [TermPageRoute] the theme's), and
-/// going back is a cut. Under Reduce Motion both are cuts.
-///
-/// [termPageTransitions] gives it for every platform, the map an app puts
-/// in its own theme.
+/// Terminal's page transition, a very short fade. For all platforms at once,
+/// use [termPageTransitions].
 class TermPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// Terminal's screen change.
+  /// Terminal's page transition.
   const TermPageTransitionsBuilder();
 
   @override
@@ -74,9 +64,7 @@ class TermPageTransitionsBuilder extends PageTransitionsBuilder {
   );
 }
 
-/// A full screen pushed with Terminal's screen change
-/// ([TermPageTransitionsBuilder]), whatever the app's theme says; on iOS a
-/// swipe from the leading edge takes it back ([termPageTransitions]).
+/// A route to a page, with Terminal's transition.
 ///
 /// ```dart
 /// Navigator.of(context).push(
@@ -84,7 +72,7 @@ class TermPageTransitionsBuilder extends PageTransitionsBuilder {
 /// );
 /// ```
 class TermPageRoute<T> extends PageRoute<T> {
-  /// A screen built by [builder].
+  /// A route to the page that [builder] builds.
   TermPageRoute({
     required this.builder,
     super.settings,
@@ -92,7 +80,7 @@ class TermPageRoute<T> extends PageRoute<T> {
     super.fullscreenDialog,
   });
 
-  /// Builds the screen.
+  /// Builds the page.
   final WidgetBuilder builder;
 
   @override
@@ -161,7 +149,7 @@ class _TermScreenChange extends StatelessWidget {
   final Animation<double> animation;
   final Animation<double> secondaryAnimation;
 
-  /// How long the route's animation runs.
+  /// How long the transition takes.
   final Duration run;
   final Widget child;
 

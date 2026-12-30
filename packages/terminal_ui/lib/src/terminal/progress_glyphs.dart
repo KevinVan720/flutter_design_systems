@@ -1,10 +1,9 @@
-/// What Terminal's spinner and bars are drawn in: [TermSpinnerFrames] and [TermBarGlyphs].
+/// The characters of a spinner and of progress bars.
 library;
 
 import 'package:flutter/foundation.dart';
 
-/// The frames a [TermSpinner] steps through, one cell each, and how long each shows. A braille frame (U+2800 to
-/// U+28FF) is painted as its dots, so every platform shows the same; any other is set in the theme's font.
+/// The characters that a [TermSpinner] shows one after the other; it is [TermThemeData.spinner].
 ///
 /// ```dart
 /// final theme = TermThemeData.dark().copyWith(spinner: TermSpinnerFrames.line);
@@ -12,13 +11,13 @@ import 'package:flutter/foundation.dart';
 /// ```
 @immutable
 class TermSpinnerFrames with Diagnosticable {
-  /// [frames], each for [interval].
+  /// Shows each of [frames] for [interval].
   const TermSpinnerFrames(
     this.frames, {
     this.interval = const Duration(milliseconds: 80),
   });
 
-  /// A dot running round a braille cell, `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`: Terminal's own.
+  /// A dot that runs around, which Terminal uses without another set.
   static const braille = TermSpinnerFrames([
     '⠋',
     '⠙',
@@ -32,7 +31,7 @@ class TermSpinnerFrames with Diagnosticable {
     '⠏',
   ]);
 
-  /// A gap running round a full braille cell, `⣾⣽⣻⢿⡿⣟⣯⣷`.
+  /// A gap that runs around.
   static const dots = TermSpinnerFrames([
     '⣾',
     '⣽',
@@ -44,7 +43,7 @@ class TermSpinnerFrames with Diagnosticable {
     '⣷',
   ]);
 
-  /// The classic line, `| / - \\`.
+  /// A turning line, `| / - \\`.
   static const line = TermSpinnerFrames([
     '|',
     '/',
@@ -52,7 +51,7 @@ class TermSpinnerFrames with Diagnosticable {
     r'\',
   ], interval: Duration(milliseconds: 130));
 
-  /// A dot that swells and shrinks, `· • ● •`.
+  /// A dot that grows and shrinks.
   static const pulse = TermSpinnerFrames([
     '·',
     '•',
@@ -60,13 +59,13 @@ class TermSpinnerFrames with Diagnosticable {
     '•',
   ], interval: Duration(milliseconds: 160));
 
-  /// The frames, in order; at least one.
+  /// The characters; at least one.
   final List<String> frames;
 
-  /// How long each frame shows.
+  /// How long each one is shown.
   final Duration interval;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   TermSpinnerFrames copyWith({List<String>? frames, Duration? interval}) =>
       TermSpinnerFrames(
         frames ?? this.frames,
@@ -91,9 +90,7 @@ class TermSpinnerFrames with Diagnosticable {
   }
 }
 
-/// What a progress bar and a meter are drawn in: Terminal's painted blocks (eighths of a cell, `█▉▊▋▌▍▎▏`, the
-/// cells left dotted), or a [full] glyph for each filled cell, an [empty] one for each cell left and, between them,
-/// the [partials] from least to most. A braille glyph is painted as its dots.
+/// The characters of a progress bar and a meter, or drawn blocks; it is [TermThemeData.bars].
 ///
 /// ```dart
 /// final theme = TermThemeData.dark().copyWith(bars: TermBarGlyphs.shades);
@@ -101,7 +98,7 @@ class TermSpinnerFrames with Diagnosticable {
 /// ```
 @immutable
 class TermBarGlyphs with Diagnosticable {
-  /// [full], [empty] and [partials] of your own.
+  /// Characters of your own.
   const TermBarGlyphs({
     required String this.full,
     required String this.empty,
@@ -113,7 +110,7 @@ class TermBarGlyphs with Diagnosticable {
       empty = null,
       partials = const [];
 
-  /// Painted blocks in eighths of a cell, a dot in each cell left: Terminal's own.
+  /// Drawn blocks, which Terminal uses without another set.
   static const blocks = TermBarGlyphs._blocks();
 
   /// `████░░░░`.
@@ -122,7 +119,7 @@ class TermBarGlyphs with Diagnosticable {
   /// `####....`.
   static const ascii = TermBarGlyphs(full: '#', empty: '.');
 
-  /// `⣿⣿⣿⣦⣀⣀⣀`: braille, a cell filling dot by dot.
+  /// `⣿⣿⣿⣦⣀⣀⣀`.
   static const braille = TermBarGlyphs(
     full: '⣿',
     empty: '⣀',
@@ -132,19 +129,19 @@ class TermBarGlyphs with Diagnosticable {
   /// `●●●●○○○○`.
   static const dots = TermBarGlyphs(full: '●', empty: '○');
 
-  /// A filled cell's glyph; null for the painted [blocks].
+  /// The character for what is done; null for drawn blocks.
   final String? full;
 
-  /// A cell left's glyph; null for the painted [blocks].
+  /// The character for what is left; null for drawn blocks.
   final String? empty;
 
-  /// The glyphs of a cell part filled, from least to most.
+  /// The characters for a cell that is partly done, from the least to the most.
   final List<String> partials;
 
-  /// Whether this is the painted [blocks].
+  /// Whether it is [blocks].
   bool get isPainted => full == null;
 
-  /// A copy with the given glyphs replaced.
+  /// A copy with the given values replaced.
   TermBarGlyphs copyWith({
     String? full,
     String? empty,

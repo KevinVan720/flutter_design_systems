@@ -31,9 +31,9 @@ bool fluent2KeepsBorder(Fluent2StyleOf look) => fluent2KeepsSignal(
   (s) => (s.side?.color, s.sideColor),
 );
 
-/// A component's border: the style's `side`, or else its `edge`, or else [own],
-/// at [width]. For an error or for disabled, the colour can stay [own]; see
-/// [fluent2KeepsBorder].
+/// A component's border: the style's `side`, or else its `sideColor`, or else
+/// [own], at [width]. For an error or for disabled, the colour can stay [own];
+/// see [fluent2KeepsBorder].
 BorderSide fluent2StateBorder(Fluent2StyleOf look, Color own, double width) {
   final side = look.side;
   if (fluent2KeepsBorder(look)) {

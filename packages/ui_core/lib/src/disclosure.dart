@@ -551,7 +551,7 @@ class RawAccordion<T> extends StatefulWidget {
   /// Whether Home and End go to the first and the last header.
   final bool homeAndEnd;
 
-  /// The keys that move between the headers. Null uses
+  /// The shortcuts that move between the headers. Null uses
   /// [RawRovingFocusGroup.defaultShortcuts]; an empty map turns them off.
   final Map<ShortcutActivator, Intent>? shortcuts;
 

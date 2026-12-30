@@ -6,10 +6,7 @@ import '../primitives/typed.dart';
 import '../style.dart';
 import '../theme.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. It counts there through the numbers between, a frame at a
-/// time, as a terminal prints a count. A screen reader hears the
-/// value it lands on alone. Under Reduce Motion it changes in place.
+/// A number that counts to its new value.
 ///
 /// ```dart
 /// const TermCounter(value: 1204)
@@ -27,17 +24,15 @@ class TermCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, with a unit for example; null writes it as Dart does.
   final String Function(num value)? format;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over the theme's
-  /// [TermComponentThemes.counter].
+  /// Its style, over [TermComponentThemes.counter].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final TermStyle? style;
 
   // The frames of one count.

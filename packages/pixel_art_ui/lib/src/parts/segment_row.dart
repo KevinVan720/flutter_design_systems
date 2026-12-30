@@ -5,12 +5,10 @@ import 'package:flutter/widgets.dart';
 
 import '../grid/grid.dart';
 
-/// [children] side by side in whole art pixels, as a segmented control lays
-/// its choices. While every child stands on a line they share the width
-/// equally ([expanded]) or take their own. Too little room for that gives
-/// each the width its words need, then wraps them, every child as tall as the
-/// tallest; where a word is wider than its share they stack, one to a row. So
-/// no choice's words are ever cut, nor a name in Chinese signs taken apart.
+/// The buttons of a segmented button in a row, sized in whole art pixels.
+///
+/// Without space for a line, their labels wrap. When that isn't enough, the
+/// buttons are below each other.
 class PixelSegmentRow extends MultiChildRenderObjectWidget {
   /// A row of [children].
   const PixelSegmentRow({
@@ -19,7 +17,7 @@ class PixelSegmentRow extends MultiChildRenderObjectWidget {
     required super.children,
   });
 
-  /// Whether the row fills the width it is given.
+  /// Whether it fills the width.
   final bool expanded;
 
   @override
@@ -45,19 +43,19 @@ class PixelSegmentRow extends MultiChildRenderObjectWidget {
 /// The parent data of a [RenderPixelSegmentRow]'s children.
 class PixelSegmentRowParentData extends ContainerBoxParentData<RenderBox> {}
 
-/// [PixelSegmentRow]'s render object.
+/// The render object of a [PixelSegmentRow].
 class RenderPixelSegmentRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, PixelSegmentRowParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, PixelSegmentRowParentData> {
-  /// Lays its children out on [grid].
+  /// Lays out its children on [grid].
   RenderPixelSegmentRow({
     required this._grid,
     required this._textDirection,
     required this._expanded,
   });
 
-  /// The grid its children's edges land on.
+  /// The grid.
   PixelGrid get grid => _grid;
   PixelGrid _grid;
   set grid(PixelGrid value) {
@@ -66,7 +64,7 @@ class RenderPixelSegmentRow extends RenderBox
     markNeedsLayout();
   }
 
-  /// Which side the first child stands on.
+  /// The text direction, which says at which side the first child is.
   TextDirection get textDirection => _textDirection;
   TextDirection _textDirection;
   set textDirection(TextDirection value) {
@@ -75,7 +73,7 @@ class RenderPixelSegmentRow extends RenderBox
     markNeedsLayout();
   }
 
-  /// Whether it fills the width it is given.
+  /// Whether it fills the width.
   bool get expanded => _expanded;
   bool _expanded;
   set expanded(bool value) {

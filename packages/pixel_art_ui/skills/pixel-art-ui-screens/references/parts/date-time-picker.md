@@ -20,13 +20,13 @@ A date-time picker takes a day and a time as one answer.
 - `String? labelText`: The field's name: Call starts.
 - `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: Help under it: Calls last 30 minutes.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
-- `bool required = false`: Whether a moment is required: a star after the label, and said.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `bool required = false`: Whether it must be filled in.
 - `DateTime? currentDate`: Today, marked in the calendar.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen, such as only weekdays; null allows them all.
 - `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; as the platform says when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `PixelStyle? calendarStyle`: Overrides for the calendar, as `PixelCalendar.style` reads them; its window takes `PixelThemeData.popoverStyle`.
+- `PixelStyle? calendarStyle`: The style of the calendar, as in `PixelCalendar.style`.
 
 ## Schedule a call
 

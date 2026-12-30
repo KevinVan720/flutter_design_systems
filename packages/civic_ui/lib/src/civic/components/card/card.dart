@@ -99,7 +99,7 @@ class CivicCard extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf([style, t.cardStyle], states);
-    final link = onPressed != null;
+    final link = onPressed != null || url != null;
     // A bordered card (the style's side) stands on its edge, not its fill.
     final shape = civicShape(
       t,

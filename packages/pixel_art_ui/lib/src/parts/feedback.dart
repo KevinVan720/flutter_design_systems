@@ -14,21 +14,21 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// What a [PixelBanner] or a [PixelStatusView] is about: its colour and its
-/// glyph.
+/// What a [PixelBanner] or a [PixelStatusView] means, which gives it its colour
+/// and its icon.
 ///
 /// {@category Feedback}
 enum PixelTone {
-  /// For your information.
+  /// Information.
   info,
 
-  /// It went well.
+  /// A success; green.
   success,
 
-  /// Take care.
+  /// A warning.
   warning,
 
-  /// It went wrong.
+  /// An error.
   danger,
 }
 
@@ -46,9 +46,10 @@ PixelIconData _toneIcon(PixelTone tone) => switch (tone) {
   PixelTone.danger => PixelIcons.error,
 };
 
-/// A message across the top of a page or a section: a window with a stripe
-/// and a glyph in its tone's colour, a title, words, and actions at its
-/// end. It stays until dismissed; a screen reader hears it when it shows.
+/// A message that stays on the page until it is dismissed, with an icon for its
+/// tone and [actions].
+///
+/// A screen reader reads it when it appears.
 ///
 /// ```dart
 /// PixelBanner(
@@ -61,7 +62,7 @@ PixelIconData _toneIcon(PixelTone tone) => switch (tone) {
 ///
 /// {@category Feedback}
 class PixelBanner extends StatelessWidget {
-  /// A banner reading [message].
+  /// A banner with [message].
   const PixelBanner({
     super.key,
     required this.message,
@@ -73,31 +74,28 @@ class PixelBanner extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The text.
   final Widget message;
 
-  /// A line over the words.
+  /// The title.
   final Widget? title;
 
-  /// What it is about.
+  /// What it means, which gives it its colour and its icon.
   final PixelTone tone;
 
-  /// Its glyph; the tone's when null.
+  /// The icon; the tone's when null.
   final PixelIconData? icon;
 
-  /// Buttons at its end, under the words when the banner is narrow.
+  /// Buttons at the end, or below the text when there is little space.
   final List<Widget> actions;
 
-  /// Shows a close key that calls this.
+  /// Called when its close button is pressed; null shows no button.
   final VoidCallback? onDismiss;
 
-  /// Overrides, over [PixelThemeData.bannerStyle]: its face
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its words
-  /// (`foregroundColor`, `textStyle`), its outline (`sideColor`), its
-  /// corners (`corners`) and its room (`padding`).
+  /// Its style, over [PixelThemeData.bannerStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `corners`, `padding`, `textStyle` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `corners`,
+  /// `padding`, `textStyle` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -243,10 +241,8 @@ class PixelBanner extends StatelessWidget {
   }
 }
 
-/// A stand-in for what is still loading: a dithered block the size of the
-/// thing to come, with a brighter band stepping across it eight frames a
-/// pass (still under Reduce Motion). Give one of a group a [semanticLabel]
-/// ("Loading tasks"); the rest say nothing.
+/// A placeholder for content that is loading. With Reduce Motion on, it stands
+/// still.
 ///
 /// ```dart
 /// const PixelSkeleton(width: 80, height: 8, semanticLabel: 'Loading')
@@ -254,8 +250,7 @@ class PixelBanner extends StatelessWidget {
 ///
 /// {@category Feedback}
 class PixelSkeleton extends StatefulWidget {
-  /// A block [width] by [height] art pixels; a null [width] fills the
-  /// room.
+  /// A placeholder of [width] by [height] art pixels.
   const PixelSkeleton({
     super.key,
     this.width,
@@ -264,7 +259,7 @@ class PixelSkeleton extends StatefulWidget {
     this.style,
   }) : circle = false;
 
-  /// A line of text's stand-in.
+  /// A placeholder for a line of text.
   const PixelSkeleton.text({
     super.key,
     this.width,
@@ -273,7 +268,7 @@ class PixelSkeleton extends StatefulWidget {
   }) : height = 6,
        circle = false;
 
-  /// A disc [size] art pixels across (an avatar's stand-in).
+  /// A placeholder for an avatar: a circle [size] art pixels wide.
   const PixelSkeleton.circle({
     super.key,
     int size = 20,
@@ -283,24 +278,22 @@ class PixelSkeleton extends StatefulWidget {
        height = size,
        circle = true;
 
-  /// Its width in art pixels; null fills the width it is given (80 in a [Row],
-  /// which gives none).
+  /// The width in art pixels; null fills the space, or is 80 in a [Row].
   final int? width;
 
-  /// Its height in art pixels.
+  /// The height in art pixels.
   final int height;
 
-  /// Whether it is a disc.
+  /// Whether it is a circle.
   final bool circle;
 
-  /// What a screen reader says for it; null says nothing.
+  /// The name for a screen reader, such as "Loading tasks"; null for none. In a
+  /// group, name only one.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.skeletonStyle]: its dither
-  /// (`backgroundColor`), the band that crosses it (`foregroundColor`) and
-  /// its corners (`corners`).
+  /// Its style, over [PixelThemeData.skeletonStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor` and `corners`.
+  /// Uses only `backgroundColor`, `foregroundColor` and `corners`.
   final PixelStyle? style;
 
   @override
@@ -391,9 +384,7 @@ class _PixelSkeletonState extends State<PixelSkeleton>
   }
 }
 
-/// A whole area's state when it has nothing to show: empty, failed,
-/// offline, done. A glyph in a sunken disc, a title, words under it and
-/// actions; a screen reader hears the title as a heading.
+/// A page or a panel without content: it says why, and what the user can do.
 ///
 /// ```dart
 /// PixelStatusView(
@@ -406,7 +397,7 @@ class _PixelSkeletonState extends State<PixelSkeleton>
 ///
 /// {@category Feedback}
 class PixelStatusView extends StatelessWidget {
-  /// A status reading [title].
+  /// A view with [title].
   const PixelStatusView({
     super.key,
     required this.title,
@@ -418,31 +409,28 @@ class PixelStatusView extends StatelessWidget {
     this.style,
   });
 
-  /// What happened, in a few words.
+  /// The title.
   final Widget title;
 
   /// What to do about it.
   final Widget? message;
 
-  /// Its glyph; the [tone]'s when null, none when both are.
+  /// The icon; that of the [tone] when null. Without both there is none.
   final PixelIconData? icon;
 
-  /// Colours the glyph (a failure in danger, a success in success); null
-  /// keeps it quiet.
+  /// What it means, which gives the icon its colour; null for grey.
   final PixelTone? tone;
 
-  /// Buttons under the words.
+  /// The buttons, in order.
   final List<Widget> actions;
 
-  /// Whether it sits in a small place (a card, a list): a smaller glyph
-  /// and title.
+  /// Whether it is smaller, such as for a card.
   final bool compact;
 
-  /// Overrides, over [PixelThemeData.statusViewStyle]: the title
-  /// (`foregroundColor`, `textStyle`), the glyph (`iconColor`) and its
-  /// room (`padding`).
+  /// Its style, over [PixelThemeData.statusViewStyle].
   ///
-  /// Reads only `foregroundColor`, `iconColor`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `iconColor`, `padding`, `textStyle` and
+  /// `slots`.
   final PixelStyle? style;
 
   @override

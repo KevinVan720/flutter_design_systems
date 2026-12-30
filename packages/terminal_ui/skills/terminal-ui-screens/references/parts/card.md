@@ -14,15 +14,15 @@ A card holds one subject and its actions, apart from the rest of the page.
 `TermPane(…)`
 
 - `Widget? title`: The main heading or row label.
-- `Widget? trailing`: The text cuts into the top line at the end, dim: a count, a branch, a state.
-- `Color? trailingColor`: The colour of `trailing` where it is a state to see at a glance (a run `failed` in the danger colour); null: dim.
-- `Widget? footer`: The text cuts into the bottom line at the start, dim: the keys that work here, a note.
-- `bool? focused`: Whether the line is doubled; null: while focus is inside the pane.
-- `bool raised = false`: Whether the pane floats over the screen (a dialog, a menu, a toast): filled with the theme's surface.
+- `Widget? trailing`: A second text at the end of the top, such as a number.
+- `Color? trailingColor`: The colour of `trailing`; null takes that of secondary text.
+- `Widget? footer`: A text in the bottom of the frame.
+- `bool? focused`: Whether the line is double; null makes it so while something inside has the focus.
+- `bool raised = false`: Whether it has the background of something over the page, such as a menu.
 - `EdgeInsetsGeometry? padding`: Sets the space inside the component.
 - `required Widget child`: Supplies the contents of the component.
 
-`TermPane.list(…)`: A frame round `children`, rows that run from line to line inside it: a list's rows, each holding its own one-cell inset. Also takes `required List<Widget> children`. Without `padding`, `child`.
+`TermPane.list(…)`: A frame around rows, such as `TermListTile`s, without padding. Also takes `required List<Widget> children`. Without `padding`, `child`.
 
 Used with it: [`TermButton`](button.md).
 

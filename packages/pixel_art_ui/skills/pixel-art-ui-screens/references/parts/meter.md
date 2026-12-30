@@ -14,15 +14,15 @@ A meter shows how much of a limited amount is in use.
 `PixelMeter(…)`
 
 - `required double value`: How full, from min to max (0 to 1 by default).
-- `double min = 0`: The least it can be.
-- `double max = 1`: The most it can be.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
 - `double? low`: Under this the bar warns; never when null.
 - `double? high`: Past this the bar turns to the danger colour; never when null.
 - `double? optimum`: Where the reading is best: it decides which side of low and high is good.
 - `String? semanticLabel`: What it measures, for a screen reader.
 - `String? semanticValue`: The reading as words.
 
-`PixelMeter.parts(…)`: A meter of several `parts` of one whole, like what fills a disk: the track's blocks lit in each part's colour, and under it a line for each with its name and its value. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
+`PixelMeter.parts(…)`: A meter of several `parts`, each in its own colour, with a name and an amount below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 

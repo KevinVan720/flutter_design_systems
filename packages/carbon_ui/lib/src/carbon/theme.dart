@@ -584,7 +584,9 @@ class CarbonTextTheme with Diagnosticable {
   }
 }
 
-/// Carbon's spacing, by its own names: `spacing-05` is [spacing05].
+/// Carbon's spacing, by its own names: `spacing-05` is [spacing05]. The steps
+/// are 2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96 and 160, as in
+/// `@carbon/layout`. [pageMargin] is the space beside a page's content.
 ///
 /// {@category Theme}
 abstract final class CarbonSpacing {

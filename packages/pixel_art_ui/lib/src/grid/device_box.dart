@@ -7,25 +7,13 @@ import 'package:flutter/widgets.dart';
 import '../theme/fonts.dart';
 import 'grid.dart';
 
-/// Lays its [child] out and paints it in device pixels, from an origin on the
-/// art grid, so text inside (a `Text`, a `RichText`, an `EditableText`)
-/// is set and drawn without a fraction left for the rasterizer to round.
+/// A box that lays out its [child] in device pixels, so that a text in it is
+/// sharp on Pixel's grid.
 ///
-/// Inside, layout units are device pixels: the box gives its child its
-/// constraints times the device pixel ratio, scales the text by the ratio
-/// (the text styles stay in logical pixels), and shows the child at its size
-/// over the ratio, made up to whole art pixels. A pixel face at a size where
-/// one font pixel is a whole number of art pixels then puts every glyph,
-/// caret, selection box and underline on the device grid.
+/// [PixelText] is a [Text] in such a box, and enough for most texts. Use this
+/// one for another widget with text, such as a [RichText].
 ///
-/// A pixel face set so large that a renderer would draw its glyphs as
-/// shapes (anti-aliased at their edges) is set at a whole fraction of its
-/// size and shown that many times larger, each pixel copied (no smoothing):
-/// the same glyphs, still on the grid.
-///
-/// It holds text, not layout: a padding or a box inside would be measured in
-/// device pixels. Every Pixel part sets its words in one; [PixelText] is a
-/// `Text` in one.
+/// Put only text in it: a padding or a size inside would be in device pixels.
 ///
 /// ```dart
 /// PixelDeviceBox(child: Text('Saved', style: PixelTheme.of(context).textTheme.body))
@@ -33,7 +21,7 @@ import 'grid.dart';
 ///
 /// {@category Grid}
 class PixelDeviceBox extends StatelessWidget {
-  /// Sets [child] in device pixels.
+  /// A box for the text [child].
   const PixelDeviceBox({
     super.key,
     this.alignment = AlignmentDirectional.topStart,
@@ -41,25 +29,23 @@ class PixelDeviceBox extends StatelessWidget {
     required this.child,
   });
 
-  /// Where the child sits when the box is given more room than it takes
-  /// (moved by whole art pixels).
+  /// Where the text is when the box is larger.
   final AlignmentGeometry alignment;
 
-  /// The largest style the text is set in, when it is not the ambient
-  /// `DefaultTextStyle`: it decides whether glyphs are set smaller and shown
-  /// larger.
+  /// The style of the text, or the largest one of several, over the
+  /// [DefaultTextStyle].
   final TextStyle? style;
 
   /// The text.
   final Widget child;
 
-  /// Glyphs of a pixel face are set from the glyph atlas up to this many
-  /// device pixels an em; past it, smaller and shown larger.
+  /// The largest font size, in device pixels, at which letters are drawn
+  /// directly. Larger ones are drawn small and then enlarged, so that their
+  /// edges stay sharp.
   static const int largestGlyph = 128;
 
-  /// How many times larger than set the glyphs of [style] are shown at
-  /// [devicePixelRatio]: 1, or a whole divisor of a font pixel's device
-  /// pixels that keeps the set size at most [largestGlyph].
+  /// How many times letters in [style] are enlarged at [devicePixelRatio]; 1
+  /// when they aren't.
   static int blockScale(TextStyle? style, double devicePixelRatio) {
     final size = style?.fontSize;
     final face = PixelFace.ofFamily(style?.fontFamily);
@@ -365,10 +351,8 @@ class _RenderDeviceBox extends RenderProxyBox {
   }
 }
 
-/// A run of text set in device pixels: a [Text] in a [PixelDeviceBox].
-///
-/// Use it wherever a `Text` stands in a Pixel screen: with a Pixel text
-/// style each glyph's pixels are whole art pixels at any density.
+/// A [Text] whose letters are sharp on Pixel's grid. Use it in place of a
+/// [Text] everywhere in an app in Pixel.
 ///
 /// ```dart
 /// PixelText('3 books left', style: PixelTheme.of(context).textTheme.label)
@@ -376,7 +360,7 @@ class _RenderDeviceBox extends RenderProxyBox {
 ///
 /// {@category Text}
 class PixelText extends StatelessWidget {
-  /// Sets [data].
+  /// The text [data].
   const PixelText(
     String this.data, {
     super.key,
@@ -390,7 +374,7 @@ class PixelText extends StatelessWidget {
     this.fit = false,
   }) : textSpan = null;
 
-  /// Sets [textSpan].
+  /// A text in several styles, as [Text.rich] is.
   const PixelText.rich(
     InlineSpan this.textSpan, {
     super.key,
@@ -404,38 +388,38 @@ class PixelText extends StatelessWidget {
     this.fit = false,
   }) : data = null;
 
-  /// The words; null for [PixelText.rich].
+  /// The text; null with [PixelText.rich].
   final String? data;
 
-  /// The spans; null for [PixelText].
+  /// The spans; null with [PixelText.new].
   final InlineSpan? textSpan;
 
-  /// Its style, over the ambient `DefaultTextStyle`.
+  /// The style, over the [DefaultTextStyle].
   final TextStyle? style;
 
-  /// How lines align. Center and end also place the text in a wider box.
+  /// How the lines are aligned. In a wider box, the text is also placed there.
   final TextAlign? textAlign;
 
-  /// Its direction; the ambient one when null.
+  /// The direction of the text; when null, that of the text around it.
   final TextDirection? textDirection;
 
-  /// Whether lines wrap.
+  /// Whether long lines wrap.
   final bool? softWrap;
 
-  /// What an overflow shows.
+  /// What happens to text that doesn't fit.
   final TextOverflow? overflow;
 
-  /// The most lines it takes.
+  /// The most lines; null for no limit.
   final int? maxLines;
 
-  /// What a screen reader says in its place.
+  /// What a screen reader reads instead of the text.
   final String? semanticsLabel;
 
-  /// Whether the text keeps to one line by stepping down, a whole art pixel
-  /// a font pixel at a time, until it fits the width it is given: a figure
-  /// such as a timer at large text sizes. Pixel type is never scaled by a
-  /// fraction. Text still too wide at its smallest step wraps onto the lines it
-  /// needs, so a figure is never cut to a wrong one.
+  /// Whether the text becomes smaller until it fits on one line, such as a
+  /// timer with large text.
+  ///
+  /// The size changes in steps, so that the letters stay sharp. A text that is
+  /// too wide at the smallest size wraps.
   final bool fit;
 
   @override
@@ -520,8 +504,8 @@ class PixelText extends StatelessWidget {
   }
 }
 
-/// How many of its [whole] font-pixel steps a text [width] wide keeps to
-/// fit [maxWidth], at least one.
+/// How many of [whole] steps of size a text [width] wide keeps to fit into
+/// [maxWidth]; at least one.
 int _fitSteps(double width, int whole, double maxWidth) {
   var k = whole;
   while (k > 1 && width * k / whole > maxWidth + 1e-6) {
@@ -530,11 +514,11 @@ int _fitSteps(double width, int whole, double maxWidth) {
   return k;
 }
 
-/// The one size at which each of [texts] keeps to a line [maxWidth] wide:
-/// [style]'s own, stepped down a font pixel at a time as [PixelText.fit]
-/// steps, until the longest fits. Names that stand side by side, as a
-/// navigation bar's do, take it and step down together. Null when [style]
-/// is in no Pixel face.
+/// The size at which each of [texts] fits on one line of [maxWidth], so that
+/// labels beside each other have the same size.
+///
+/// It is never larger than that of [style]. Null when [style] isn't in one of
+/// Pixel's typefaces.
 double? pixelFitSize(
   BuildContext context,
   Iterable<String> texts,
@@ -560,6 +544,6 @@ double? pixelFitSize(
   return step * _fitSteps(widest, whole, maxWidth);
 }
 
-/// The whole of [value] in art pixels of [grid], at least [least].
+/// [value] rounded up to whole art pixels, and at least [least] of them.
 double pixelAtLeast(PixelGrid grid, double value, int least) =>
     math.max(grid.ceilExtent(value), grid.art(least));

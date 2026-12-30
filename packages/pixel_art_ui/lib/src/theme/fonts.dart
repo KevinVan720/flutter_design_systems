@@ -3,29 +3,24 @@ import 'dart:ui' show Locale;
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Pixel's typefaces, or null when the app bundles
-/// them itself.
+/// The package with Pixel's typefaces; null when the app has them itself.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? pixelFontPackage = 'pixel_art_ui';
 
-/// [family] under the name Flutter registers it by:
-/// `packages/pixel_art_ui/Pixel Art 10` from the package.
+/// [family] as Flutter registers it: `packages/pixel_art_ui/Pixel Art 10` from
+/// the package. A test that loads the font itself uses this name.
 String pixelRegisteredFamily(
   String family, {
   String? package = pixelFontPackage,
 }) => package == null ? family : 'packages/$package/$family';
 
-/// One of Pixel's pixel faces: its family, the font pixels of its em, cap
-/// height, ascent and descent, the line pitch it is set on (and its tight
-/// one, for labels), and the Unifont grid that draws what it lacks.
-///
-/// Every pitch keeps the leading (line less ascent and descent) even, so the
-/// baseline falls on a whole font pixel.
+/// One of Pixel's two typefaces, with its measures in font pixels: the squares
+/// its letters are made of.
 ///
 /// {@category Text}
 @immutable
 class PixelFace {
-  /// A face of these metrics, in font pixels.
+  /// A typeface with these measures.
   const PixelFace({
     required this.family,
     required this.em,
@@ -37,7 +32,7 @@ class PixelFace {
     required this.unifont,
   });
 
-  /// Fusion Pixel's 10-pixel proportional face: body, labels, captions.
+  /// The typeface for body text and labels, 10 font pixels in size.
   static const PixelFace ten = PixelFace(
     family: 'Pixel Art 10',
     em: 10,
@@ -49,7 +44,7 @@ class PixelFace {
     unifont: 'Pixel Art Unifont 10',
   );
 
-  /// Fusion Pixel's 12-pixel proportional face: titles, display.
+  /// The typeface for titles, 12 font pixels in size.
   static const PixelFace twelve = PixelFace(
     family: 'Pixel Art 12',
     em: 12,
@@ -61,34 +56,35 @@ class PixelFace {
     unifont: 'Pixel Art Unifont 12',
   );
 
-  /// Both faces, smaller first: the ladder text climbs as it scales.
+  /// Both typefaces, the smaller one first.
   static const List<PixelFace> values = [ten, twelve];
 
-  /// Its family name.
+  /// The name of the family.
   final String family;
 
-  /// Font pixels an em.
+  /// The font size.
   final int em;
 
-  /// Cap height in font pixels.
+  /// The height of a capital letter.
   final int cap;
 
-  /// Ascent in font pixels.
+  /// The height above the baseline.
   final int ascent;
 
-  /// Descent in font pixels.
+  /// The depth below the baseline.
   final int descent;
 
-  /// The pitch it is set on, in font pixels.
+  /// The line height.
   final int line;
 
-  /// The tight pitch for one-line labels, in font pixels.
+  /// The line height of a label on one line.
   final int tightLine;
 
-  /// The Unifont grid for its marks, Hebrew, Arabic and Thai.
+  /// The font for letters it doesn't have, such as Hebrew, Arabic and Thai.
   final String unifont;
 
-  /// The face whose registered family is [family], if one is.
+  /// The typeface that Flutter knows as [family]; null when it isn't one of
+  /// Pixel's.
   static PixelFace? ofFamily(String? family) {
     if (family == null) return null;
     for (final face in values) {
@@ -100,18 +96,19 @@ class PixelFace {
     return null;
   }
 
-  /// The family its text falls back to first: Unifont's grid, for the marks,
-  /// Hebrew, Arabic and Thai it lacks. Past it come a style's own fallbacks
-  /// (an app's face for Chinese, Japanese or Korean, say; see
-  /// [PixelTextTheme.apply]), then the platform's fonts.
+  /// The fonts for letters it doesn't have: [unifont], with Hebrew, Arabic and
+  /// Thai.
+  ///
+  /// For Chinese, Japanese or Korean, give a font of your own to
+  /// [PixelTextTheme.apply].
   List<String> get fallback => [pixelRegisteredFamily(unifont)];
 
   @override
   String toString() => 'PixelFace($family)';
 }
 
-/// Whether [locale]'s script stands taller than Latin in its pixel face
-/// (Arabic, Hebrew, Thai from Unifont): its lines take more room.
+/// Whether the letters of [locale]'s language are taller than Latin ones, such
+/// as Arabic or Thai. Its lines are then higher.
 bool pixelTallScript(Locale? locale) => const {
   'ar',
   'fa',
@@ -123,8 +120,7 @@ bool pixelTallScript(Locale? locale) => const {
   'th',
 }.contains(locale?.languageCode);
 
-/// The family code is set in: Fusion Pixel's 10-pixel monospaced face, Latin
-/// alone. It stands on [PixelFace.ten]'s lines.
+/// The typeface for code, with Latin letters only.
 const String pixelCodeFontFamily = 'Pixel Art Mono 10';
 
 const Map<String, String> _files = {
@@ -135,17 +131,15 @@ const Map<String, String> _files = {
   'Pixel Art Unifont 12': 'PixelArtUnifont12.ttf',
 };
 
-/// Loads the typefaces Pixel bundles into a widget test.
-///
-/// An app needs no call: Flutter registers a package's fonts as it starts.
-/// `flutter_test` draws text in its test font until a test loads them:
+/// Loads Pixel's typefaces in a widget test, which otherwise draws its test
+/// font.
 ///
 /// ```dart
 /// setUpAll(pixelLoadFonts);
 /// ```
 ///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
+/// An app doesn't need it: Flutter loads a package's fonts by itself. A file
+/// that can't be loaded is reported, and the others still load.
 Future<void> pixelLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: file) in _files.entries)
     pixelRegisteredFamily(family): [

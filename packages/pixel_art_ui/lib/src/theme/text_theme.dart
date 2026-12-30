@@ -19,17 +19,14 @@ TextStyle _style(PixelFace face, int scale, {bool tight = false}) {
   );
 }
 
-/// Pixel's type: pixel faces at whole multiples of their pixels.
+/// Pixel's text styles, in six roles.
 ///
-/// Each style is given for a pixel of 2 logical pixels, and drawn on the
-/// theme's ([PixelThemeData.pixelSize]): the body is
-/// the 10-pixel face at 20 (one font pixel an art pixel), a title the
-/// 12-pixel face at 24. `PixelTheme.of` hands them out made for the view:
-/// sized so a font pixel is a whole number of device pixels, and climbed to
-/// the face and multiple nearest the reader's text size (the 10-pixel face
-/// becomes the 12-pixel one at 130 %, the 10 at twice its pixels at 200 %).
-/// A style in a typeface that is not a pixel face (an app's own body font)
-/// scales as usual.
+/// The sizes here are for art pixels of 2 logical pixels. [PixelTheme.of] gives
+/// them in the size for the screen and for the user's text size, in steps of
+/// whole pixels, so that the letters stay sharp.
+///
+/// A style in a typeface of your own can have any size. Give yours to
+/// [PixelThemeData.textTheme].
 ///
 /// ```dart
 /// Text('Due today', style: PixelTheme.of(context).textTheme.label)
@@ -38,7 +35,7 @@ TextStyle _style(PixelFace face, int scale, {bool tight = false}) {
 /// {@category Text}
 @immutable
 class PixelTextTheme with Diagnosticable {
-  /// A text theme of the given styles.
+  /// Text styles with every value given.
   const PixelTextTheme({
     required this.display,
     required this.headline,
@@ -48,8 +45,7 @@ class PixelTextTheme with Diagnosticable {
     required this.caption,
   });
 
-  /// Pixel's own: Fusion Pixel's 12-pixel face for display and titles, its
-  /// 10-pixel face for the rest.
+  /// Pixel's own text styles.
   factory PixelTextTheme.standard() => PixelTextTheme(
     display: _style(PixelFace.twelve, 2),
     headline: _style(PixelFace.ten, 2),
@@ -59,8 +55,8 @@ class PixelTextTheme with Diagnosticable {
     caption: _style(PixelFace.ten, 1, tight: true),
   );
 
-  /// Every style in [family], an app's own typeface: Pixel's shapes and grid
-  /// stay, its words read in a smooth face.
+  /// Text styles in [family], a typeface of your own. It doesn't have to be a
+  /// pixel font.
   factory PixelTextTheme.plain(String family, {String? package}) {
     TextStyle plain(double size, double line, [FontWeight? weight]) =>
         TextStyle(
@@ -83,25 +79,25 @@ class PixelTextTheme with Diagnosticable {
     );
   }
 
-  /// The largest words: a figure, a screen's one headline.
+  /// The largest text, such as the headline of a page or a large number.
   final TextStyle display;
 
-  /// A screen's title.
+  /// The title of a page.
   final TextStyle headline;
 
-  /// A window's or a section's title.
+  /// The title of a dialog or a section.
   final TextStyle title;
 
   /// Running text.
   final TextStyle body;
 
-  /// Controls' words: buttons, tabs, fields.
+  /// The text of buttons, tabs and other controls.
   final TextStyle label;
 
-  /// Small print: help, captions, counts.
+  /// Small text, such as a help text, a caption or a count.
   final TextStyle caption;
 
-  /// A copy with the given styles.
+  /// A copy with the given styles replaced.
   PixelTextTheme copyWith({
     TextStyle? display,
     TextStyle? headline,
@@ -118,11 +114,8 @@ class PixelTextTheme with Diagnosticable {
     caption: caption ?? this.caption,
   );
 
-  /// Each style with [color], and with [fontFamilyFallback] as its fallback
-  /// families, as Flutter's `TextTheme.apply` gives them: an app's faces for
-  /// the scripts Pixel's faces do not draw, such as Chinese, Japanese or
-  /// Korean. A pixel face falls back to its own Unifont grid first, then to
-  /// these, then to the platform's fonts.
+  /// A copy with [color], and with [fontFamilyFallback] as the fonts for
+  /// letters that Pixel's don't have, such as Chinese, Japanese or Korean ones.
   ///
   /// ```dart
   /// PixelThemeData.light().copyWith(
@@ -144,8 +137,8 @@ class PixelTextTheme with Diagnosticable {
     );
   }
 
-  /// The theme made for [grid] at [textScale] and [locale]: pixel faces at a
-  /// whole number of device pixels a font pixel, climbed with the text size.
+  /// The styles in the size for [grid], [textScale] and [locale], as
+  /// [PixelTheme.of] gives them.
   PixelTextTheme resolve(PixelGrid grid, double textScale, {Locale? locale}) {
     final tall = pixelTallScript(locale);
     TextStyle one(TextStyle s) => _resolve(s, grid, textScale, locale, tall);
@@ -218,7 +211,7 @@ class PixelTextTheme with Diagnosticable {
     for (final face in PixelFace.values) ...face.fallback,
   };
 
-  /// [a] until half way, then [b].
+  /// [a] up to the middle, then [b].
   static PixelTextTheme lerp(PixelTextTheme a, PixelTextTheme b, double t) =>
       t < 0.5 ? a : b;
 

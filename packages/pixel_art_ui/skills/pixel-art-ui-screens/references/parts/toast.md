@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showPixelToast(context, message, …)` gives `RawToastController`: Shows a toast at the foot of the screen: `message` (under a `title`), with an `actionLabel` button calling `onAction`.
+`showPixelToast(context, message, …)` gives `RawToastController`: Shows `message` at the bottom of the screen for `duration`, with an optional button `actionLabel` that calls `onAction`.
 
 - `BuildContext context`: A context under a `PixelToaster` (`PixelApp` puts one over the app).
 - `Widget message`: What the toast says: usually a `Text`.

@@ -20,13 +20,13 @@ A date range picker takes a first and a last day.
 - `String? labelText`: What it asks for, over it.
 - `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: The help text under it.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
-- `bool required = false`: Whether a span is required: a star after the label, and said.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `bool required = false`: Whether it must be filled in.
 - `DateTime? currentDate`: Today; the clock's when null.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 - `bool clearable = false`: Whether a Clear key stands under the calendar while a span is chosen.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `PixelStyle? calendarStyle`: Overrides for the calendar it opens, as `PixelCalendar.style` reads them; its window takes `PixelThemeData.popoverStyle`.
+- `PixelStyle? calendarStyle`: The style of the calendar, as in `PixelCalendar.style`.
 
 ## Its pieces
 

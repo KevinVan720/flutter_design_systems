@@ -1,5 +1,4 @@
-/// Bars printed across the page, as on the paper of a line printer:
-/// [TermPagePattern] (`TermPageGround` draws it).
+/// Bars across the page.
 library;
 
 import 'dart:ui' as ui;
@@ -7,10 +6,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Bars printed on the page's ground, as on a line printer's paper: each [lines] lines of the grid high, [gap] lines
-/// apart, in a [color] of its own. They are part of the page: they move with it as it scrolls, and what stands over
-/// the page (a menu, a dialog, a filled row) covers them. None by default. `TermPageGround` draws them, and with it
-/// [TermHost], [TermApp], [TermPageRoute] and [TermScaffold].
+/// Bars across the background of a page, as on printer paper; it is [TermThemeData.pagePattern].
+///
+/// They scroll with the page. There are none by default.
 ///
 /// ```dart
 /// final theme = TermThemeData.light().copyWith(
@@ -19,27 +17,27 @@ import 'package:flutter/widgets.dart';
 /// ```
 @immutable
 class TermPagePattern with Diagnosticable {
-  /// Bars of [color], [lines] lines high and [gap] lines apart.
+  /// Bars of [color].
   const TermPagePattern({required this.color, this.lines = 1, this.gap = 2})
     : assert(lines > 0, 'a bar is higher than nothing'),
       assert(gap >= 0, 'bars do not overlap');
 
-  /// A plain page: Terminal's own.
+  /// No bars.
   static const none = TermPagePattern(color: Color(0x00000000));
 
-  /// The bars' colour, over the page's own ground. The page's words stand on it: pick one they read on.
+  /// The colour of the bars. The page's text must still be easy to read on it.
   final Color color;
 
-  /// How high a bar is, in lines of the grid.
+  /// The height of a bar, in lines of the grid.
   final double lines;
 
-  /// The plain page between two bars, in lines of the grid; the page begins with it.
+  /// The space between two bars, in lines of the grid.
   final double gap;
 
-  /// Whether nothing is drawn.
+  /// Whether there are no bars.
   bool get isNone => color.a == 0;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   TermPagePattern copyWith({Color? color, double? lines, double? gap}) =>
       TermPagePattern(
         color: color ?? this.color,
@@ -47,7 +45,7 @@ class TermPagePattern with Diagnosticable {
         gap: gap ?? this.gap,
       );
 
-  /// Between [a] and [b] at [t]: bars fade in and out in their place.
+  /// Between [a] and [b] at [t].
   static TermPagePattern lerp(TermPagePattern a, TermPagePattern b, double t) {
     if (a.isNone && b.isNone) return t < 0.5 ? a : b;
     if (a.isNone) {

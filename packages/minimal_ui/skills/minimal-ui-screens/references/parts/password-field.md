@@ -14,13 +14,13 @@ A password field hides what is typed into it, and shows it when asked.
 `MinimalPasswordField(…)`
 
 - `String? labelText`: Identifies the password even when the entry is concealed.
-- `Widget? label`: Has no effect yet; use `labelText`.
+- `Widget? label`: Custom label content.
 - `String? hintText`: Shown while it is empty.
-- `Widget? hint`: Has no effect yet; use `hintText`.
+- `Widget? hint`: Custom hint content.
 - `String? helperText`: The help text under it, such as the rules for a new password.
-- `Widget? helper`: Has no effect yet; use `helperText`.
+- `Widget? helper`: Custom helper content.
 - `String? errorText`: The error text under it.
-- `Widget? error`: Has no effect yet; use `errorText`.
+- `Widget? error`: Custom error content; the border turns red.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool enabled = true`: Whether it can be used.

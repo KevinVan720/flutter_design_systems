@@ -20,8 +20,8 @@
 - The shadow of a card, a menu, a sheet or a dialog, and the pool of polish round a focused key, cost a phone's
   browser less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled.
   They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
-- The channel round the points of a line or area chart, between the slices of a pie chart and round a sparkline's end
-  shows the card or the colour the chart stands on, where it had the page's colour.
+- The gap round the points of a line or area chart, between the slices of a pie chart and round a sparkline's end shows
+  the card or the colour the chart stands on, where it had the page's colour.
 
 ## 5.10.1
 

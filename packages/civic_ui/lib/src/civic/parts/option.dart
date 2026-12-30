@@ -73,12 +73,13 @@ class CivicOptionRow extends StatelessWidget {
   /// Whether only one of its group can be selected.
   final bool inMutuallyExclusiveGroup;
 
-  /// Whether its group has an error.
+  /// Whether its group has an error; a screen reader says so.
   final bool isError;
 
   @override
   Widget build(BuildContext context) => RawButton(
     onPressed: onPressed,
+    isError: isError,
     focusNode: focusNode,
     autofocus: autofocus,
     role: inMutuallyExclusiveGroup

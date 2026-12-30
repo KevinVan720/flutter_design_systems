@@ -586,8 +586,8 @@ abstract class RawWidgetsLocalizations {
   /// and macOS, "Select all" on other platforms).
   String get selectAllButtonLabel => _onApple ? 'Select All' : 'Select all';
 
-  /// The label of a menu item that looks up the selected text in a dictionary,
-  /// on iOS ("Look Up").
+  /// The label of a menu item that shows a dictionary's entry for the selected
+  /// text, on iOS ("Look Up").
   String get lookUpButtonLabel => 'Look Up';
 
   /// The label of a menu item that searches the web for the selected text, on
@@ -679,6 +679,10 @@ abstract class RawWidgetsLocalizations {
   /// ("M"). [weekday] is [DateTime.monday] to [DateTime.sunday].
   String formatNarrowWeekday(int weekday) =>
       const <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'][weekday - 1];
+
+  /// The full name of [weekday], where [DateTime.monday] is 1: "Monday".
+  String formatWeekday(int weekday) =>
+      DefaultRawWidgetsLocalizations._weekdays[weekday - 1];
 
   /// The state of a task or a step ("Working").
   String workStateLabel(RawWorkState state) => switch (state) {
@@ -1069,6 +1073,9 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String formatNarrowWeekday(int weekday) => _narrowWeekdays[weekday - 1];
+
+  @override
+  String formatWeekday(int weekday) => _weekdays[weekday - 1];
 
   @override
   String workStateLabel(RawWorkState state) => switch (state) {
@@ -2210,6 +2217,9 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String formatNarrowWeekday(int weekday) => _data.narrowWeekdays[weekday % 7];
+
+  @override
+  String formatWeekday(int weekday) => _data.standaloneWeekdays[weekday % 7];
 
   @override
   String formProblemsMessage(int count) =>

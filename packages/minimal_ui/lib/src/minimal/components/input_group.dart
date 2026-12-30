@@ -495,25 +495,29 @@ class MinimalPasswordField extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// Has no effect yet; use [labelText].
+  /// Custom label content. A screen reader reads [labelText], or else the text
+  /// in it.
   final Widget? label;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Has no effect yet; use [hintText].
+  /// Custom hint content. A screen reader reads [hintText], or else the text in
+  /// it.
   final Widget? hint;
 
   /// The help text under it, such as the rules for a new password.
   final String? helperText;
 
-  /// Has no effect yet; use [helperText].
+  /// Custom helper content. A screen reader reads [helperText], or else the
+  /// text in it.
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// Has no effect yet; use [errorText].
+  /// Custom error content; the border turns red. A screen reader reads
+  /// [errorText], or else the text in it.
   final Widget? error;
 
   /// The text; null creates a controller.
@@ -627,9 +631,13 @@ class _MinimalPasswordFieldState extends State<MinimalPasswordField> {
       hideLabel: words.hidePassword,
       builder: (context, password) => MinimalTextField(
         labelText: widget.labelText,
+        label: widget.label,
         hintText: widget.hintText,
+        hint: widget.hint,
         helperText: widget.helperText,
+        helper: widget.helper,
         errorText: widget.errorText,
+        error: widget.error,
         controller: widget.controller,
         focusNode: _focus,
         enabled: widget.enabled,

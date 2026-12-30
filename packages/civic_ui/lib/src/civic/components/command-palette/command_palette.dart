@@ -28,8 +28,9 @@ export 'package:ui_core/ui_core.dart' show RawCommand;
 /// );
 /// ```
 ///
-/// [style] is over [CivicThemeData.commandPaletteStyle] and uses only `fill`, `foreground`, `edge`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `shadows`.
+/// [style] is over [CivicThemeData.commandPaletteStyle] and uses only `backgroundColor`, `foregroundColor`,
+/// `sideColor`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`
+/// and `shadows`.
 Future<void> showCivicCommandPalette({
   required BuildContext context,
   required List<RawCommand> commands,

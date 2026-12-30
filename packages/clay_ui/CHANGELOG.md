@@ -30,6 +30,7 @@
 - A `ClayIconButton` or a `ClayButton` in a `ClayTextField` or a `ClayInputGroup` leaves the field's edge free, 4 px
   over and under it. It was 2 px from it, or on it.
 - At 200 % text size a `ClayTagInput` grows as a `ClayTextField` does, 72 high under a finger. It stayed 48.
+- A `ClayDatePicker` and a `ClayDateRangePicker` show a `hint` given as a widget. They left it out.
 - In a browser the page stands still for less time when a visit begins: the engine compiled a program for each kind of
   soft shadow. The shadow of a part of clay, the light on its upper edge and the shade along its lower one are drawn
   without a blur now (`paintBoxShadow` and `paintInnerShadow` of ui_core 3.22.0), and so are those of a slider's ball and

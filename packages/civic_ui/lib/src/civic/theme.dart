@@ -19,8 +19,8 @@ export 'knobs.dart' hide civicSpringOf;
 /// own `style` first, then from its style in [CivicThemeData], then from
 /// Civic's defaults.
 ///
-/// A component uses `fill`, `foreground`, `edge`, `side`, `shape`,
-/// `borderRadius`, `padding`, `corners`, `minimumSize`, `maximumSize`,
+/// A component uses `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+/// `shape`, `borderRadius`, `padding`, `corners`, `minimumSize`, `maximumSize`,
 /// `fixedSize`, `textStyle`, `iconSize` and `shadows`. Where it is different,
 /// its `style` says so. Of `shape`, `borderRadius` and `corners` the first that
 /// is set counts.

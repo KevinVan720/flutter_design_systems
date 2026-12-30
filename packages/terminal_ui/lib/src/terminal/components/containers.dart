@@ -1,7 +1,5 @@
-/// What holds and lays out content: a disclosure, tables, a divider, a
-/// scroll area with its bar, a split view, a list you reorder, a pull to
-/// refresh, a tree, a timeline, avatars, a picture in a frame and a list
-/// of terms.
+/// Sections, tables, dividers, scroll bars, trees, timelines, avatars, pictures
+/// and lists.
 library;
 
 import 'dart:math' as math;
@@ -29,8 +27,7 @@ const _clear = Color(0x00000000);
 bool _touch(BuildContext context) =>
     RawTapTargets.of(context).inputOn() == RawInput.touch;
 
-/// A line of rule in [color], [stroke] thick, across the middle of
-/// whatever box it is given.
+/// A line across the middle of its box.
 class _Rule extends StatelessWidget {
   const _Rule({required this.color, required this.stroke, this.axis});
 
@@ -69,20 +66,15 @@ class _Rule extends StatelessWidget {
   }
 }
 
-/// A part that opens to show more: `▸ title` (`title ◂` right to left),
-/// pressed `▾ title` with
-/// [child] revealed under it from its top line, a short reveal with no
-/// bounce (none under Reduce Motion). A screen reader hears it expanded or
-/// not, and the open [child] as a region named by the title. In a
-/// [TermAccordion] its [value] makes it one of the accordion's sections.
+/// A title that opens and closes what is below it.
 ///
-/// Built on ui_core's RawDisclosure.
+/// Several of them go into a [TermAccordion].
 ///
 /// ```dart
 /// TermDisclosure(title: Text('environment'), child: Text('NODE_ENV=production'))
 /// ```
 class TermDisclosure extends StatefulWidget {
-  /// A disclosure titled [title] over [child].
+  /// A section with [title] and [child].
   const TermDisclosure({
     super.key,
     required this.title,
@@ -97,30 +89,28 @@ class TermDisclosure extends StatefulWidget {
   /// Its title.
   final Widget title;
 
-  /// What it shows open.
+  /// What is shown while it is open.
   final Widget child;
 
-  /// Whether it starts open.
+  /// Whether it begins open.
   final bool initiallyExpanded;
 
-  /// Called with each open or close.
+  /// Called with whether it is open when that changes.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Overrides, over the theme's [TermComponentThemes.disclosure]:
-  /// `foreground` (the title) and `edge` (the marker).
+  /// Its style, over [TermComponentThemes.disclosure]. `sideColor` is the
+  /// colour of the arrow.
   ///
-  /// Doesn't use `fill`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `alignment`. Also uses `iconSize` and `tapTargetSize`.
+  /// Doesn't use `backgroundColor`, `side`, `shape`, `borderRadius`, `corners`
+  /// and `alignment`. Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
-  /// Which section of a [TermAccordion] it is: the accordion keeps its open
-  /// state by this value. Null: it keeps its own, and still joins the
-  /// accordion's arrow keys.
+  /// What a [TermAccordion] knows this section by; null keeps it out of the
+  /// accordion's open sections.
   final Object? value;
 
-  /// The title's level as a heading (1 to 6), as the page's outline places
-  /// it; a [TermAccordion]'s sections take the accordion's. Given, or in an
-  /// accordion, a screen reader hears the title as a heading too.
+  /// The level of the title as a heading for a screen reader, from 1 to 6; null
+  /// takes that of the [TermAccordion].
   final int? headingLevel;
 
   @override
@@ -282,24 +272,16 @@ class _TermDisclosureState extends State<TermDisclosure> {
   }
 }
 
-/// Disclosures one under another, as a program's help prints its sections:
-/// `▸ Delivery times`, `▾ Returns` and what it says. Several may be open
-/// at once ([multiple], the default) or one ([multiple] false), the open one
-/// shutting on its own press unless [collapsible] is false.
+/// Several [TermDisclosure]s below each other.
 ///
-/// Give each [TermDisclosure] a `value`: the accordion keeps which are
-/// open, from [initiallyExpanded], or the page does with [expanded] and
-/// [onExpansionChanged]. Each title is a tab stop; with one focused, Up and
-/// Down move to the previous and next title, Home and End to the first and
-/// last, wrapping at the ends. A screen reader hears each title as a
-/// heading (at [headingLevel]), expanded or collapsed. Built on ui_core's
-/// RawAccordion.
+/// Give each one a `value`. If [multiple] is false, opening one closes the
+/// other.
 ///
 /// ```dart
 /// TermAccordion<String>(multiple: false, children: const [TermDisclosure(value: 'env', title: Text('environment'), child: Text('NODE_ENV=production')), TermDisclosure(value: 'logs', title: Text('logs'), child: Text('3 warnings'))])
 /// ```
 class TermAccordion<T> extends StatelessWidget {
-  /// An accordion of [children], usually [TermDisclosure]s.
+  /// An accordion with [children].
   const TermAccordion({
     super.key,
     required this.children,
@@ -311,28 +293,26 @@ class TermAccordion<T> extends StatelessWidget {
     this.headingLevel,
   });
 
-  /// The sections, top to bottom.
+  /// The sections.
   final List<Widget> children;
 
-  /// The values of the open sections, when the page holds them; null keeps
-  /// them here, from [initiallyExpanded].
+  /// The open sections, if you keep them yourself; null leaves that to the
+  /// accordion.
   final Set<T>? expanded;
 
-  /// The sections open on first build, when the page does not hold them.
+  /// The sections that begin open, for an accordion without [expanded].
   final Set<T> initiallyExpanded;
 
-  /// Told the open sections' values as a person opens or shuts one.
+  /// Called with the open sections when one is opened or closed.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether several sections may be open at once. Defaults to true.
+  /// Whether several can be open at once.
   final bool multiple;
 
-  /// Whether the open section of a one-open accordion ([multiple] false)
-  /// shuts on its own press. Defaults to true.
+  /// Whether the only open section can be closed.
   final bool collapsible;
 
-  /// The sections' level as headings, 1 to 6; a disclosure's own
-  /// `headingLevel` wins.
+  /// The level of all titles as headings for a screen reader, from 1 to 6.
   final int? headingLevel;
 
   @override
@@ -400,17 +380,16 @@ class _TermAccordionScope extends InheritedWidget {
 /// A column of a [TermTable].
 @immutable
 class TermColumn {
-  /// A column headed [label], [cols] cells wide (null: a share of what is
-  /// left); [numeric] lines its numbers up at the end.
+  /// A column called [label].
   const TermColumn({required this.label, this.cols, this.numeric = false});
 
   /// Its heading.
   final String label;
 
-  /// Its width in cells, or null for an equal share of the rest.
+  /// Its width in cells; null shares what is left.
   final int? cols;
 
-  /// Whether it holds numbers.
+  /// Whether it has numbers, which are aligned at the end.
   final bool numeric;
 }
 
@@ -426,10 +405,9 @@ Widget _cell(TermGrid grid, int? cols, bool numeric, Widget child) {
       : SizedBox(width: grid.cols(cols), child: aligned);
 }
 
-/// A table as a command prints one: the headings dim over a rule, the
-/// columns two cells apart, numbers lined up at the end, each row one
-/// line. When every column has its width and they don't fit, it scrolls
-/// sideways rather than wrap.
+/// A table that is only read.
+///
+/// To sort, to select or to page, use a [TermDataTable].
 ///
 /// ```dart
 /// TermTable(
@@ -438,7 +416,7 @@ Widget _cell(TermGrid grid, int? cols, bool numeric, Widget child) {
 /// )
 /// ```
 class TermTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table of [rows].
   const TermTable({
     super.key,
     required this.columns,
@@ -450,18 +428,16 @@ class TermTable extends StatelessWidget {
   /// The columns.
   final List<TermColumn> columns;
 
-  /// The rows, a widget per column.
+  /// The rows, with a widget for each column.
   final List<List<Widget>> rows;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermComponentThemes.table]: `foreground`
-  /// (the cells) and `edge` (the rule under the headings). `shape`,
-  /// `borderRadius` and `corners` don't apply: a table's rules run between
-  /// its rows; it has no outline.
+  /// Its style, over [TermComponentThemes.table]. `sideColor` is the colour of
+  /// the line below the headings.
   ///
-  /// Doesn't use `fill`, `padding` and `mouseCursor`.
+  /// Doesn't use `backgroundColor`, `padding` and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -564,13 +540,10 @@ class TermTable extends StatelessWidget {
   }
 }
 
-/// A table you work in, on [RawDataTable]: headings that sort when
-/// pressed (`↑` or `↓` beside the one sorted, after its text or before
-/// them over numbers), rows that select with a press or Space (`[x]` in
-/// the first column) and open with Enter, the arrows moving a `>` down the
-/// rows, one tab stop for them all. The page's rows come from the
-/// [controller]: its filter, sort and page. With [detailBuilder] a row has
-/// something inside, and a `▸` at its start opens it.
+/// A table that can be sorted, filtered and paged, and whose rows can be
+/// selected.
+///
+/// You make its [controller] and dispose it.
 ///
 /// ```dart
 /// TermDataTable<Map<String, String>>(
@@ -580,7 +553,7 @@ class TermTable extends StatelessWidget {
 /// )
 /// ```
 class TermDataTable<R> extends StatelessWidget {
-  /// A table of [controller]'s page.
+  /// A table of the rows of [controller].
   const TermDataTable({
     super.key,
     required this.controller,
@@ -592,34 +565,30 @@ class TermDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, the columns and the view of them. The caller makes it,
-  /// keeps it and disposes it.
+  /// The rows and the columns, and how they are sorted, filtered and paged.
   final RawDataTableController<R> controller;
 
-  /// A cell's text.
+  /// Builds a cell.
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)
   cellBuilder;
 
-  /// Columns' widths in cells, by column id; a column without one takes a
-  /// share of the rest. A column is never given fewer cells than its heading
-  /// and, if it sorts, its arrow take, so sorting it cuts neither.
+  /// The width of a column in cells, by its id; the others share what is left.
+  /// A column is never narrower than its heading.
   final Map<String, int> widths;
 
-  /// Whether rows select.
+  /// Whether rows can be selected.
   final bool selectable;
 
-  /// A row's Enter, or its press when the table does not select.
+  /// Called with a row when Enter is pressed on it, or when it is pressed and
+  /// [selectable] is false.
   final ValueChanged<R>? onActivate;
 
-  /// What is inside a row; null for a row with nothing inside. A `▸` at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. The [controller] knows which rows are open.
+  /// Builds what is shown below a row when it is opened; null for a row that
+  /// can't be opened.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Overrides, over the theme's [TermComponentThemes.table]: `fill` (a
-  /// selected row), `foreground` (the cells) and `edge` (the rule under
-  /// the headings). `shape`, `borderRadius` and `corners` don't apply: a
-  /// table's rules run between its rows; it has no outline.
+  /// Its style, over [TermComponentThemes.table]. `backgroundColor` is that of
+  /// a selected row, `sideColor` that of the line below the headings.
   final TermStyle? style;
 
   @override
@@ -1062,8 +1031,7 @@ class _DetailRule extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// The shade a selected row sits on: the rule's colour, faint, over the
-/// background.
+/// The background of a selected row.
 Color termRowShade(TermThemeData theme) => Color(
   // On whole 8-bit channels, as the screen draws it, so the words measured
   // on it read on the shade the screen shows.
@@ -1073,33 +1041,32 @@ Color termRowShade(TermThemeData theme) => Color(
   ).toARGB32(),
 );
 
-/// A rule across the line (or down it, [TermDivider.vertical]), at the
-/// theme's stroke; with [label], `label ──────`.
+/// A line across the page, with or without a label.
 ///
 /// ```dart
 /// const TermDivider(label: Text('older'))
 /// ```
 class TermDivider extends StatelessWidget {
-  /// A rule across the line.
+  /// A line across the page.
   const TermDivider({super.key, this.label, this.style})
     : axis = Axis.horizontal;
 
-  /// A rule down a cell's middle, for between columns.
+  /// A vertical line, for between two columns.
   const TermDivider.vertical({super.key, this.style})
     : axis = Axis.vertical,
       label = null;
 
-  /// Which way it runs.
+  /// Its direction.
   final Axis axis;
 
-  /// Dim text at its start, or null.
+  /// The text at its start.
   final Widget? label;
 
-  /// Overrides, over the theme's [TermComponentThemes.divider]: `edge` (the
-  /// rule) and `foreground` (its label).
+  /// Its style, over [TermComponentThemes.divider]. `sideColor` is the colour
+  /// of the line.
   ///
-  /// Doesn't use `fill`, `borderRadius`, `corners`, `padding`, `alignment` and
-  /// `mouseCursor`. Also uses `iconSize`.
+  /// Doesn't use `backgroundColor`, `borderRadius`, `corners`, `padding`,
+  /// `alignment` and `mouseCursor`. Also uses `iconSize`.
   final TermStyle? style;
 
   @override
@@ -1142,12 +1109,9 @@ class TermDivider extends StatelessWidget {
   }
 }
 
-/// [child], a scroll view on [controller], with a bar one cell wide down
-/// its end: a light rule for the track, a block for the thumb, lit in the
-/// accent while held; it shows while scrolling and under a pointer, and
-/// steps off rather than fade. The keyboard's focus is the cursor on the
-/// bar: its cells in the accent the length of the area, the track's rule cut
-/// out of them and, where the thumb is, a heavy one.
+/// A scroll view with its own scroll bar.
+///
+/// Give [child] the same [controller].
 ///
 /// ```dart
 /// TermScrollArea(
@@ -1156,7 +1120,7 @@ class TermDivider extends StatelessWidget {
 /// )
 /// ```
 class TermScrollArea extends StatelessWidget {
-  /// A scroll area round [child].
+  /// A scroll bar for [child].
   const TermScrollArea({
     super.key,
     required this.controller,
@@ -1167,29 +1131,26 @@ class TermScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// The scroll view's controller.
+  /// The scroll controller of [child].
   final ScrollController controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// Whether it scrolls down or sideways.
   final Axis axis;
 
-  /// When the bar shows.
+  /// When the scroll bar is shown.
   final RawScrollbarVisibility visibility;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermComponentThemes.scrollbar]: `fill`
-  /// (the thumb) and `edge` (the track).
+  /// Its style, over [TermComponentThemes.scrollbar]. `backgroundColor` is that
+  /// of the thumb, `sideColor` that of the line behind it.
   ///
-  /// `mouseCursor` doesn't apply: the bar is Flutter's scroll bar, which keeps the arrow
-  /// over its thumb.
-  ///
-  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `alignment`.
+  /// Uses only `backgroundColor`, `sideColor`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `alignment`.
   final TermStyle? style;
 
   @override
@@ -1302,10 +1263,7 @@ class _ScrollAreaKeys extends InheritedWidget {
   bool updateShouldNotify(_ScrollAreaKeys old) => old.on != on;
 }
 
-/// [child], a vertical scroll view, given whole lines of the height it is
-/// offered (what is left over stays empty under it) and brought to rest on
-/// a whole line after every scroll, so its edges cut between lines, never
-/// through one, as a terminal's window does.
+/// Makes a vertical scroll view stop on whole lines, so that none is cut.
 ///
 /// ```dart
 /// TermWholeLines(child: ListView(children: lines))
@@ -1344,15 +1302,13 @@ class TermWholeLines extends StatelessWidget {
   }
 }
 
-/// Two panes split by a rule you drag, a cell wide: the rule turns heavy
-/// and takes the accent while held, focused or under a pointer; the
-/// arrows move it a step, as tmux resizes a pane.
+/// Two panes with a line between them that can be dragged.
 ///
 /// ```dart
 /// TermSplitView(first: files, second: preview, initialFraction: 0.3)
 /// ```
 class TermSplitView extends StatelessWidget {
-  /// [first] and [second], side by side (or stacked, [axis] vertical).
+  /// [first] and [second] beside each other.
   const TermSplitView({
     super.key,
     required this.first,
@@ -1367,38 +1323,39 @@ class TermSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// The first pane: the start (or top).
+  /// What is at the start, or at the top.
   final Widget first;
 
-  /// The second pane.
+  /// What is at the end, or at the bottom.
   final Widget second;
 
-  /// Side by side, or stacked.
+  /// Whether they are side by side or below each other.
   final Axis axis;
 
-  /// The first pane's share, when the app holds it.
+  /// The share of [first], if you keep it yourself; null leaves that to the
+  /// view.
   final double? fraction;
 
-  /// Its share at first, when the view holds it.
+  /// The share of [first] that it begins with, for a view without [fraction].
   final double initialFraction;
 
-  /// Called with each new share.
+  /// Called with the new share of [first].
   final ValueChanged<double>? onChanged;
 
-  /// The least the first pane may have, in pixels.
+  /// The least size of [first], in logical pixels.
   final double minFirst;
 
-  /// The least the second may have.
+  /// The least size of [second], in logical pixels.
   final double minSecond;
 
-  /// The name for a screen reader.
+  /// The name of the line for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermComponentThemes.splitView]: `edge`
-  /// (the rule) and `fill` (the rule while held).
+  /// Its style, over [TermComponentThemes.splitView]. `sideColor` is the colour
+  /// of the line, `backgroundColor` its colour while it is dragged.
   ///
-  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment` and `mouseCursor`.
+  /// Uses only `backgroundColor`, `sideColor`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment` and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -1452,10 +1409,7 @@ class TermSplitView extends StatelessWidget {
   }
 }
 
-/// A list you put in order: each row a `≡` handle and its text; drag the
-/// handle (or long-press the row on a phone), or use the row's move up and
-/// move down actions. The row on the move is drawn raised, framed in the
-/// accent.
+/// A list whose rows can be dragged into another order.
 ///
 /// ```dart
 /// TermReorderableList<String>(
@@ -1465,7 +1419,7 @@ class TermSplitView extends StatelessWidget {
 /// )
 /// ```
 class TermReorderableList<T extends Object> extends StatelessWidget {
-  /// A list of [items] in order.
+  /// A list of [items].
   const TermReorderableList({
     super.key,
     required this.items,
@@ -1477,26 +1431,27 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The items, in order.
+  /// The items.
   final List<T> items;
 
-  /// Called with an item's move.
+  /// Called when the item at `from` was moved to `to`; both are counted before
+  /// the move.
   final void Function(int from, int to) onReorder;
 
-  /// An item's text, and what a screen reader calls it.
+  /// The text of an item, and its name for a screen reader.
   final String Function(T item) labelOf;
 
-  /// An item's row after its handle; null: its text.
+  /// Builds the row of an item, after its handle; null shows its text.
   final Widget Function(BuildContext context, T item)? itemBuilder;
 
-  /// Tells items apart across moves.
+  /// What tells one item from the others; null takes the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Whether the list is only as tall as its items.
+  /// Whether the list is only as high as its rows.
   final bool shrinkWrap;
 
-  /// Overrides, over the theme's [TermComponentThemes.listTile]: `fill` (the
-  /// row on the move), `foreground` (the text) and `edge` (its frame).
+  /// Its style, over [TermComponentThemes.listTile]. `backgroundColor` and
+  /// `sideColor` are those of the row that is dragged.
   ///
   /// Doesn't use `padding` and `alignment`.
   final TermStyle? style;
@@ -1609,15 +1564,13 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A scroll view refreshed by a pull: one line over the list says what
-/// the pull will do (`↓ pull to refresh`, `↑ let go to refresh`), then the
-/// spinner while it works and `✓ up to date` once done.
+/// Loads a list again when it is pulled down from its top.
 ///
 /// ```dart
 /// TermPullToRefresh(onRefresh: reload, child: ListView(children: rows))
 /// ```
 class TermPullToRefresh extends StatelessWidget {
-  /// [child], refreshed by [onRefresh].
+  /// Lets [child] be pulled down.
   const TermPullToRefresh({
     super.key,
     required this.onRefresh,
@@ -1625,19 +1578,15 @@ class TermPullToRefresh extends StatelessWidget {
     this.style,
   });
 
-  /// Refreshes; the line shows until it completes.
+  /// Loads the list; the line above it is shown until it is done.
   final Future<void> Function() onRefresh;
 
   /// The scroll view.
   final Widget child;
 
-  /// Overrides, over the theme's [TermComponentThemes.spinner]:
-  /// `foreground` (the spinner and the text).
+  /// Its style, over [TermComponentThemes.spinner].
   ///
-  /// `mouseCursor` doesn't apply: it answers a drag of the list under it, not a pointer
-  /// over it.
-  ///
-  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// Uses only `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `alignment` and `textStyle`.
   final TermStyle? style;
 
@@ -1719,16 +1668,15 @@ class TermPullToRefresh extends StatelessWidget {
   }
 }
 
-/// A tree as `tree` prints one: `├─` and `└─` before each node, `│`
-/// carrying each open branch down, `▸` or `▾` on a node with children;
-/// the keyboard's row under the cursor, the chosen in bold accent. The
-/// arrows walk it (→ opens, ← closes or climbs), Enter opens a leaf.
+/// A tree, such as of folders and files.
+///
+/// You make its [controller] and dispose it.
 ///
 /// ```dart
 /// TermTree<String>(controller: tree, labelOf: (path) => path.split('/').last)
 /// ```
 class TermTree<T extends Object> extends StatelessWidget {
-  /// A tree of [controller]'s nodes.
+  /// A tree of the entries of [controller].
   const TermTree({
     super.key,
     required this.controller,
@@ -1739,29 +1687,25 @@ class TermTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes, which are open and which chosen. The caller makes it,
-  /// keeps it and disposes it.
+  /// The entries, and which are open and selected.
   final RawTreeController<T> controller;
 
-  /// A node's text.
+  /// The name of an entry.
   final String Function(T node) labelOf;
 
-  /// A node's row after its disclosure, in place of [labelOf]'s text: an
-  /// icon and text, a count. Given the row's states (focused, pressed,
-  /// selected); its default text style is the row's text's, on one line.
-  /// [labelOf] still names the node for a screen reader and the typed
-  /// letters.
+  /// Builds what is shown for an entry in place of its name, such as an icon
+  /// with a text. A screen reader still reads the name.
   final Widget Function(BuildContext context, T node, Set<WidgetState> states)?
   labelBuilder;
 
-  /// A leaf's Enter or press.
+  /// Called with an entry without children when it is pressed.
   final ValueChanged<T>? onActivate;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermComponentThemes.tree]: `fill` (the
-  /// keyboard's row), `foreground` (the names) and `edge` (the guides).
+  /// Its style, over [TermComponentThemes.tree]. `backgroundColor` is that of
+  /// the row with the focus, `sideColor` that of the lines of the tree.
   ///
   /// Doesn't use `side`, `shape`, `borderRadius`, `corners` and `padding`.
   final TermStyle? style;
@@ -1929,26 +1873,22 @@ class TermTree<T extends Object> extends StatelessWidget {
   }
 }
 
-/// One indent of a tree row's guides.
+/// The lines before a row of a tree.
 enum _Guide {
-  /// Nothing: the ancestor there was its parent's last.
+  /// None.
   none,
 
-  /// A line on down, past this row (`│`).
+  /// A line that goes on, `│`.
   line,
 
-  /// The row's branch, its siblings after it (`├─`).
+  /// A branch, `├─`.
   branch,
 
-  /// The row's branch, the last of its siblings (`└─`).
+  /// The last branch, `└─`.
   lastBranch,
 }
 
-/// A tree row's guides, drawn as a box line is, the row's whole height: two
-/// cells an indent, the line down the middle of the first, a branch turning
-/// from it to the row's disclosure. A row two lines tall (under a finger)
-/// keeps its lines joined to the next row's; right to left the branch turns
-/// the other way.
+/// Paints the lines before a row of a tree.
 class _TreeGuides extends CustomPainter {
   _TreeGuides({
     required this.marks,
@@ -2002,10 +1942,10 @@ class _TreeGuides extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// One entry of a [TermTimeline].
+/// An entry of a [TermTimeline].
 @immutable
 class TermTimelineEntry {
-  /// An entry titled [title] at [time].
+  /// An entry that says [title].
   const TermTimelineEntry({
     required this.title,
     this.time,
@@ -2017,23 +1957,21 @@ class TermTimelineEntry {
   /// What happened.
   final Widget title;
 
-  /// When, as the app writes it (`14:02`, `2m ago`).
+  /// When it was, as text.
   final String? time;
 
-  /// More, dim, under the title.
+  /// The text below the title.
   final String? detail;
 
-  /// Its mark: the tone's glyph in its text colour.
+  /// What it means, which sets its mark and its colour.
   final TermTone tone;
 
-  /// A mark of one cell in place of the [tone]'s: a `TermWorkMark`. What it
-  /// says is read with the entry.
+  /// A mark of your own, one cell wide, such as a `TermWorkMark`; null shows
+  /// the one of [tone].
   final Widget? mark;
 }
 
-/// What happened, in order: the time dim at the start, each entry's mark
-/// (`✓`, `✗`, `!`, `·`) in its tone's colour on a rule that runs down to the
-/// next, the title and its detail after.
+/// What happened, in order.
 ///
 /// ```dart
 /// TermTimeline(entries: const [
@@ -2042,17 +1980,17 @@ class TermTimelineEntry {
 /// ])
 /// ```
 class TermTimeline extends StatelessWidget {
-  /// A timeline of [entries].
+  /// The [entries] below each other.
   const TermTimeline({super.key, required this.entries, this.style});
 
-  /// The entries, oldest first (or as the app orders them).
+  /// The entries.
   final List<TermTimelineEntry> entries;
 
-  /// Overrides, over the theme's [TermComponentThemes.timeline]:
-  /// `foreground` (the titles) and `edge` (the rule between marks).
+  /// Its style, over [TermComponentThemes.timeline]. `sideColor` is the colour
+  /// of the line between the marks.
   ///
-  /// Doesn't use `fill`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `mouseCursor`.
+  /// Doesn't use `backgroundColor`, `side`, `shape`, `borderRadius`, `corners`
+  /// and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -2194,28 +2132,25 @@ String _initials(String name, Locale? locale) {
   ].join();
 }
 
-/// Someone, as their initials in bold on a block of colour picked from
-/// the palette by their name (the same name, the same colour), a cell
-/// either side: ` AL `. [lines] 2 makes it two lines tall for a profile.
+/// A person's initials on a coloured background, which comes from the name.
 ///
 /// ```dart
 /// TermAvatar(name: 'Ada Lovelace')
 /// ```
 class TermAvatar extends StatelessWidget {
-  /// [name]'s avatar.
+  /// The avatar of [name].
   const TermAvatar({super.key, required this.name, this.lines = 1, this.style})
     : assert(lines >= 1, 'An avatar is a line or more.');
 
-  /// Whose it is.
+  /// The person's name.
   final String name;
 
-  /// Its height in lines: one, two for a profile, or more.
+  /// Its height, in lines of the grid.
   final int lines;
 
-  /// Overrides, over the theme's [TermComponentThemes.avatar]: `fill` (the
-  /// block) and `foreground` (the initials).
+  /// Its style, over [TermComponentThemes.avatar].
   ///
-  /// Doesn't use `edge`, `padding`, `alignment` and `mouseCursor`.
+  /// Doesn't use `sideColor`, `padding`, `alignment` and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -2266,7 +2201,7 @@ class TermAvatar extends StatelessWidget {
   }
 }
 
-/// A few people side by side, a cell apart, and `+3` for the rest.
+/// Several avatars side by side, with a number for the rest.
 ///
 /// ```dart
 /// TermAvatarGroup(names: const ['Ada Lovelace', 'Alan Turing', 'Grace Hopper'])
@@ -2281,19 +2216,18 @@ class TermAvatarGroup extends StatelessWidget {
     this.style,
   });
 
-  /// Who.
+  /// The names.
   final List<String> names;
 
-  /// The most shown; the rest are counted.
+  /// The most avatars that are shown.
   final int max;
 
-  /// What a screen reader hears for the group, in place of its names.
+  /// The name for a screen reader; null reads the names.
   final String? semanticLabel;
 
-  /// Overrides for each avatar, over the theme's
-  /// [TermComponentThemes.avatar].
+  /// Its style, over [TermComponentThemes.avatar]. It is that of each avatar.
   ///
-  /// Doesn't use `edge`, `padding`, `alignment` and `mouseCursor`.
+  /// Doesn't use `sideColor`, `padding`, `alignment` and `mouseCursor`.
   final TermStyle? style;
 
   // Its width with [n] avatars shown: each four cells (or the app's size)
@@ -2361,22 +2295,19 @@ class TermAvatarGroup extends StatelessWidget {
   }
 }
 
-/// [group]'s width with as many avatars as it shows at most, as a list row
-/// reads it to place the group.
+/// The width of [group].
 double termAvatarGroupWidth(BuildContext context, TermAvatarGroup group) =>
     group.names.isEmpty
     ? 0
     : group._across(context, math.min(group.max, group.names.length));
 
-/// A picture in a box-drawn frame, whole cells wide and [lines] tall,
-/// [caption] set into the top line; until it loads (or if it can't), a
-/// shade with its [alt] text dim in the middle.
+/// A picture in a frame.
 ///
 /// ```dart
 /// TermMedia(image: NetworkImage(url), alt: 'the deploy graph', lines: 10)
 /// ```
 class TermMedia extends StatelessWidget {
-  /// A picture from [image]; null shows the shade with [alt].
+  /// A picture of [image].
   const TermMedia({
     super.key,
     this.image,
@@ -2387,25 +2318,23 @@ class TermMedia extends StatelessWidget {
     this.style,
   });
 
-  /// The picture, such as an `AssetImage` or a `NetworkImage`; null shows the shade.
+  /// The picture; null shows [alt].
   final ImageProvider? image;
 
-  /// What it shows, as text: for a screen reader, and shown until it
-  /// loads.
+  /// What it shows: for a screen reader, and as text until it is loaded.
   final String alt;
 
-  /// Words set into the frame's top line, or null.
+  /// The text in the top of the frame.
   final String? caption;
 
-  /// Its height in lines, the frame's included.
+  /// Its height in lines of the grid, with the frame.
   final int lines;
 
   /// How it fills the frame.
   final BoxFit fit;
 
-  /// Overrides, over the theme's [TermComponentThemes.media]: `fill` (the
-  /// shade before it loads), `edge` (the frame) and `foreground` (the alt
-  /// text).
+  /// Its style, over [TermComponentThemes.media]. `backgroundColor` is shown
+  /// until the picture is loaded, `sideColor` is the colour of the frame.
   ///
   /// Doesn't use `side`, `shape`, `borderRadius`, `corners` and `mouseCursor`.
   final TermStyle? style;
@@ -2510,9 +2439,7 @@ class TermMedia extends StatelessWidget {
   }
 }
 
-/// Terms and their values, as `key: value` pairs print: the terms dim in
-/// a column as wide as the longest, a dotted leader to each value; on a
-/// narrow screen, each value under its term.
+/// A list of names with their values, such as the details of an account.
 ///
 /// ```dart
 /// TermDescriptionList(items: const [('branch', 'main'), ('commit', '4f2a91c')])
@@ -2521,14 +2448,14 @@ class TermDescriptionList extends StatelessWidget {
   /// A list of [items].
   const TermDescriptionList({super.key, required this.items, this.style});
 
-  /// Each term and its value.
+  /// Each name with its value.
   final List<(String, String)> items;
 
-  /// Overrides, over the theme's [TermComponentThemes.descriptionList]:
-  /// `foreground` (the values) and `edge` (the leaders).
+  /// Its style, over [TermComponentThemes.descriptionList]. `sideColor` is the
+  /// colour of the dots.
   ///
-  /// Doesn't use `fill`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `mouseCursor`.
+  /// Doesn't use `backgroundColor`, `side`, `shape`, `borderRadius`, `corners`
+  /// and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -2634,8 +2561,7 @@ class TermDescriptionList extends StatelessWidget {
   }
 }
 
-/// The inverse-video block behind a pressed title: [reach] past its words on
-/// each side, as the keyboard's cursor stands.
+/// Paints the background of a title while it is pressed.
 class _TermPressBlock extends CustomPainter {
   const _TermPressBlock(this.color, this.reach);
 

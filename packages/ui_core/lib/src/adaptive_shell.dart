@@ -546,7 +546,7 @@ class RawAdaptiveShell extends StatefulWidget {
   /// The first page of each destination; null with [body].
   final List<WidgetBuilder>? branches;
 
-  /// The keys of the navigators, one for each destination, to open a page from
+  /// Keys for the navigators, one for each destination, to open a page from
   /// outside. Null creates them.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 

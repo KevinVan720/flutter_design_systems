@@ -14,13 +14,13 @@ A one-time code field takes a code of a known length, with a place for each char
 `PixelOtpField(…)`
 
 - `int length = 6`: How many figures the code has, a well each.
-- `RawOtpController? controller`: Holds the figures; the field keeps its own when null.
+- `RawOtpController? controller`: The controller; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `ValueChanged<String>? onChanged`: Called as the code changes.
 - `ValueChanged<String>? onCompleted`: Called once every well holds a figure.
-- `String? labelText`: The words over the wells.
-- `String? helperText`: Help under the wells.
-- `String? errorText`: What is wrong with the code, under the wells.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool obscureText = false`: Whether the figures show as blocks.
 - `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

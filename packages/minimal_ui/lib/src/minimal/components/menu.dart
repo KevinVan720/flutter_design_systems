@@ -154,8 +154,7 @@ class MinimalMenu extends StatefulWidget {
   /// Whether a [MinimalMenu.button] has the height of a small button.
   final bool small;
 
-  /// The style of the menu, over [MinimalComponentThemes.menu]. `textStyle` and
-  /// `iconSize` only count with [MinimalMenuTrigger.longPress].
+  /// The style of the menu, over [MinimalComponentThemes.menu].
   ///
   /// Doesn't use `foregroundColor`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
@@ -987,6 +986,7 @@ class _MenuSurfaceState extends State<_MenuSurface> {
                   },
                   child: _MenuAction(
                     shape: rowShape,
+                    style: widget.style,
                     item: item,
                     choosing: choosing,
                     focusNode: _items[i],
@@ -1010,6 +1010,7 @@ class _MenuAction extends StatelessWidget {
   const _MenuAction({
     required this.item,
     required this.shape,
+    required this.style,
     required this.choosing,
     required this.focusNode,
     required this.place,
@@ -1019,6 +1020,7 @@ class _MenuAction extends StatelessWidget {
 
   final MinimalMenuItem item;
   final OutlinedBorder shape;
+  final MinimalStyle? style;
   final bool choosing;
   final FocusNode focusNode;
   final bool place;
@@ -1057,6 +1059,11 @@ class _MenuAction extends StatelessWidget {
                       !states.contains(WidgetState.pressed)
                 ? t.mutedForeground
                 : t.foreground;
+            final so = RawStyleOf([style, t.components.menu], states);
+            final type = so.text(
+              item.selected ? t.bodySmall.medium : t.bodySmall,
+              ink,
+            );
             return Container(
               constraints: BoxConstraints(minHeight: rowHeight),
               decoration: minimalFrame(shape, fill: place ? t.muted : null),
@@ -1079,7 +1086,7 @@ class _MenuAction extends StatelessWidget {
                     if (icon != null) ...[
                       minimalGlyph(
                         icon,
-                        size: MinimalIconSize.i16,
+                        size: so.iconSize ?? MinimalIconSize.i16,
                         color: item.isDestructiveAction
                             ? t.destructiveText
                             : t.mutedForeground,
@@ -1091,11 +1098,7 @@ class _MenuAction extends StatelessWidget {
                         final Text words => minimalCapLabel(
                           minimalText(
                             words,
-                            style:
-                                (item.selected
-                                        ? t.bodySmall.medium
-                                        : t.bodySmall)
-                                    .c(ink),
+                            style: type,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             semanticsLabel: item.label,
@@ -1103,9 +1106,7 @@ class _MenuAction extends StatelessWidget {
                         ),
                         final words? => minimalText(
                           words,
-                          style:
-                              (item.selected ? t.bodySmall.medium : t.bodySmall)
-                                  .c(ink),
+                          style: type,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           semanticsLabel: item.label,
@@ -1113,11 +1114,7 @@ class _MenuAction extends StatelessWidget {
                         null => minimalCapLabel(
                           Text(
                             item.label,
-                            style:
-                                (item.selected
-                                        ? t.bodySmall.medium
-                                        : t.bodySmall)
-                                    .c(ink),
+                            style: type,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),

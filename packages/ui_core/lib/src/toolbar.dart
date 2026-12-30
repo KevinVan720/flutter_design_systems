@@ -79,7 +79,7 @@ class RawToolbar extends StatefulWidget {
   /// The text direction for Left and Right; null uses the [Directionality].
   final TextDirection? textDirection;
 
-  /// The keys and what they do; null uses
+  /// The shortcuts and what they do; null uses
   /// [RawRovingFocusGroup.defaultShortcuts].
   final Map<ShortcutActivator, Intent>? shortcuts;
 

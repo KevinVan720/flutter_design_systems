@@ -1,5 +1,4 @@
-/// Text typed over a place cell by cell: the cursor writes the new cells and
-/// the old ones stand until it reaches them.
+/// A text that is typed over an old one.
 library;
 
 import 'dart:math' as math;
@@ -12,8 +11,7 @@ import '../grid.dart';
 import '../theme.dart';
 import 'control.dart';
 
-/// The time a change is typed in, whatever its length: a steady hand, none
-/// under Reduce Motion.
+/// How long typing takes. It takes no time if the device asks for less motion.
 RawMotion termTypingOf(BuildContext context) => rawReduceMotionOf(context)
     ? RawMotion.none
     : const RawMotion.timed(
@@ -21,10 +19,9 @@ RawMotion termTypingOf(BuildContext context) => rawReduceMotionOf(context)
         curve: Curves.linear,
       );
 
-/// [child] with the cells written so far, in the order they are read, and the
-/// cursor on the next one. Going, the cursor takes them back.
+/// Shows [child] as if it were being typed.
 class TermTyped extends StatelessWidget {
-  /// [child], written as far as [presence].
+  /// Shows as much of [child] as [presence] says.
   const TermTyped({
     super.key,
     required this.presence,
@@ -34,19 +31,19 @@ class TermTyped extends StatelessWidget {
     required this.child,
   });
 
-  /// How much is written.
+  /// How much is shown, from 0 to 1.
   final Animation<double> presence;
 
-  /// Whether this is what the cursor writes, else what it writes over.
+  /// Whether it is the new text, and not the old one.
   final bool ahead;
 
-  /// How much a newer text has written over this one, 0 to 1.
+  /// How much of it a newer text covers, from 0 to 1.
   final ValueGetter<double>? covered;
 
-  /// The cells the cursor runs through; null: the child's own.
+  /// The size the cursor moves through; null takes that of [child].
   final ValueGetter<Size>? room;
 
-  /// What is written.
+  /// What is typed.
   final Widget child;
 
   @override

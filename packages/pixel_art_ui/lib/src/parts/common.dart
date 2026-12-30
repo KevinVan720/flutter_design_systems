@@ -8,7 +8,7 @@ import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 
-/// A key's state from a part's widget states.
+/// How a button is drawn in [states]. [latched] is for a toggle that is on.
 PixelKeyState pixelKeyState(Set<WidgetState> states, {bool latched = false}) {
   if (states.contains(WidgetState.disabled)) return PixelKeyState.disabled;
   if (states.contains(WidgetState.pressed)) return PixelKeyState.pressed;
@@ -19,8 +19,8 @@ PixelKeyState pixelKeyState(Set<WidgetState> states, {bool latched = false}) {
   return PixelKeyState.rest;
 }
 
-/// A pressable part's cursor: the click hand, the arrow when off, unless a
-/// layer of [layers] gives its own for the states.
+/// The mouse cursor for something that can be pressed: a hand, or an arrow when
+/// it is disabled, unless one of [layers] sets another.
 WidgetStateMouseCursor pixelPressCursor(List<PixelStyle?> layers) =>
     WidgetStateMouseCursor.resolveWith(
       (states) => PixelStyleOf(layers, states).cursor(
@@ -30,8 +30,8 @@ WidgetStateMouseCursor pixelPressCursor(List<PixelStyle?> layers) =>
       ),
     );
 
-/// [steps] (start, top, end, bottom, in art pixels) as left, top, right and
-/// bottom for [direction].
+/// A padding of [start], [top], [end] and [bottom] art pixels, as left, top,
+/// right and bottom for [direction].
 PixelInsets pixelInsetsFor(
   TextDirection direction,
   int start,
@@ -42,8 +42,7 @@ PixelInsets pixelInsetsFor(
     ? (left: end, top: top, right: start, bottom: bottom)
     : (left: start, top: top, right: end, bottom: bottom);
 
-/// A control's [room] at the theme's density: a pixel more or less above and
-/// below for each step down, and on either side for each step across.
+/// The padding [room], changed by the theme's [PixelThemeData.density].
 PixelInsets pixelRoom(PixelThemeData theme, PixelInsets room) {
   final x = theme.density.horizontal.round();
   final y = theme.density.vertical.round();
@@ -56,12 +55,13 @@ PixelInsets pixelRoom(PixelThemeData theme, PixelInsets room) {
   );
 }
 
-/// A control's least height [art] at the theme's density.
+/// The smallest height of a control, [art] art pixels, changed by the theme's
+/// [PixelThemeData.density].
 int pixelLeast(PixelThemeData theme, int art) =>
     math.max(0, art + 2 * theme.density.vertical.round());
 
-/// A key's face over its band, in art pixels, with words in [style] (the
-/// theme's label when null) in it.
+/// The height of a button's surface in art pixels, with a label in [style], or
+/// in the theme's label style when null.
 int pixelKeyFace(
   BuildContext context,
   PixelThemeData theme, [
@@ -71,14 +71,11 @@ int pixelKeyFace(
   math.max(18, pixelLineArt(context, style ?? theme.textTheme.label) + 6),
 );
 
-/// A part's words: [child] set in [style] and [color] in device pixels, on
-/// one line unless [maxLines] says otherwise.
+/// A label: [child] in [style] and [color], on one line unless [maxLines] says
+/// otherwise.
 ///
-/// Only words (a [Text] or a [RichText]) go in a [PixelDeviceBox]. Any other
-/// child (a dialog's form: radios, a button) is laid out as it is, with
-/// [style] and [color] for the words it has: measured in device pixels, its
-/// gaps would shrink and its parts' own labels would show at a fraction of
-/// their size.
+/// A [Text] or a [RichText] is placed in a [PixelDeviceBox]; any other widget
+/// only gets the style and the colour.
 Widget pixelLabel(
   Widget child, {
   required TextStyle style,
@@ -102,9 +99,8 @@ Widget pixelLabel(
         );
 }
 
-/// [child] level with the first line of words in [style] beside it: at
-/// least one line tall, [child] centred in it, so a glyph or a box next to
-/// words that wrap stays with their first line.
+/// Places [child] in the middle of the first line of a text in [style] beside
+/// it, such as an icon beside a label that wraps.
 Widget pixelFirstLine(BuildContext context, TextStyle style, Widget child) {
   final height = PixelGrid.of(context).art(pixelLineArt(context, style));
   return ConstrainedBox(
@@ -113,12 +109,12 @@ Widget pixelFirstLine(BuildContext context, TextStyle style, Widget child) {
   );
 }
 
-/// A gap of [n] art pixels across.
+/// A space of [n] art pixels between things in a row.
 class PixelGapX extends StatelessWidget {
-  /// [n] art pixels.
+  /// A space of [n] art pixels.
   const PixelGapX(this.n, {super.key});
 
-  /// The art pixels.
+  /// The width in art pixels.
   final int n;
 
   @override
@@ -126,12 +122,12 @@ class PixelGapX extends StatelessWidget {
       SizedBox(width: PixelGrid.of(context).art(n));
 }
 
-/// A gap of [n] art pixels down.
+/// A space of [n] art pixels between things in a column.
 class PixelGapY extends StatelessWidget {
-  /// [n] art pixels.
+  /// A space of [n] art pixels.
   const PixelGapY(this.n, {super.key});
 
-  /// The art pixels.
+  /// The height in art pixels.
   final int n;
 
   @override
@@ -139,11 +135,11 @@ class PixelGapY extends StatelessWidget {
       SizedBox(height: PixelGrid.of(context).art(n));
 }
 
-/// What an avatar whose disc is [disc] shows of its [initials] in [style], and
-/// how wide that is: letters that would touch the disc's edge show as one. It
-/// goes by the widest pair, so that all discs of one size have as many letters,
-/// a narrow IP as a wide MR. [count]: a figure after a row of avatars, which
-/// goes by itself.
+/// The letters of [initials] that an avatar [disc] art pixels wide shows, and
+/// their width.
+///
+/// Avatars of the same size all show two letters or all show one. [count] is
+/// for the number after a group of avatars.
 (String, double) pixelAvatarLetters(
   PixelGrid grid,
   int disc,
@@ -173,17 +169,17 @@ class PixelGapY extends StatelessWidget {
   return (first, widthOf(first));
 }
 
-/// The disc of an avatar of [size], and of the count after a row of them:
-/// one size for one [size], whatever the letters. Up to 20 it is twice as
-/// wide as its type, so it grows as [style], the letters', does at a reader's
-/// text size; a bigger one has the room for them.
+/// The width in art pixels of an avatar of [size], and of the number after a
+/// group of them.
+///
+/// Up to 20 it grows with the text in [style].
 int pixelAvatarDisc(PixelGrid grid, int size, TextStyle style) {
   final type = grid.ceil(style.fontSize ?? 20);
   final disc = math.max(size, (math.min(size, 20) * type / 10).round());
   return disc.isOdd == size.isOdd ? disc : disc + 1;
 }
 
-/// The height of one line of [style], in whole art pixels.
+/// The height of a line in [style], in whole art pixels.
 int pixelLineArt(BuildContext context, TextStyle style) {
   final line = TextPainter(
     text: TextSpan(text: 'X', style: style),
@@ -195,17 +191,16 @@ int pixelLineArt(BuildContext context, TextStyle style) {
   return PixelGrid.of(context).floor(height);
 }
 
-/// The ink a part's fill sets for what stands on it: a chosen row's fill
-/// gives its own words' colour, so a flat key at rest on it (a glyph alone,
-/// no plate) reads on the fill as the words do. Not exported.
+/// Gives the components in [child] a colour that fits the coloured background
+/// behind them, such as that of a selected row. Not exported.
 class PixelOnFill extends InheritedWidget {
-  /// Gives [ink] to the flat keys in [child].
+  /// Gives [ink] to the components in [child].
   const PixelOnFill({super.key, required this.ink, required super.child});
 
-  /// The words' colour on the fill.
+  /// The colour of the text on that background.
   final Color ink;
 
-  /// The ink of the fill [context] stands on, or null on none.
+  /// The colour for the background behind [context]; null when there is none.
   static Color? inkOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<PixelOnFill>()?.ink;
 

@@ -10,13 +10,13 @@
 ### Fixed
 
 - A button of a `WeButtonGroup` gets a quiet grey under a pointer, as every button does. It had none.
-- In the dark the row the arrow keys are at is greyer than a row under a pointer, as it is in the light. Both had one
-  grey.
+- In dark mode the row the arrow keys are on is greyer than a row under a pointer, as in light mode. Both had one grey.
 - A place of a slim `WeNavigationRail`, and of the one a `WeScaffold` brings, gets a quiet grey under a pointer, as a
   place of an extended one does. It had none.
 - A short step of a `WeBreadcrumb` is easier to press: a tap beside its word reaches it.
 - In a `WeCommandPalette` the grey of the last row keeps to the round corners. It ran out past them.
-- The marks of a `WeDialPicker` are as dark as the long ones of a `WeRulerPicker`. In the dark they were hardly seen.
+- The marks of a `WeDialPicker` are as dark as the long ones of a `WeRulerPicker`. In dark mode they could hardly be
+  seen.
 - At 200 % text size a `WeDateField`, a `WeTimeField` and a `WeTagInput` grow as a `WeTextField` does, to 80. They were
   56 to 76.
 - In a browser the first menu of a visit opens sooner: the engine compiled a program for its soft shadow, while the page

@@ -260,7 +260,8 @@ class RawBoard<T extends Object> extends StatefulWidget {
   /// The columns, in reading order.
   final List<RawBoardColumn<T>> columns;
 
-  /// Returns the name of a card, for a screen reader.
+  /// Returns the name of a card, for a screen reader: "Picked up, Order paper, To
+  /// do, 2 of 5".
   final String Function(T item) labelOf;
 
   /// Builds a card.
@@ -1091,7 +1092,13 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     });
     _driveLift(1);
     final words = _words;
-    _say([words.boardPickedUpLabel, _where(from)].join(words.listSeparator));
+    _say(
+      [
+        words.boardPickedUpLabel,
+        widget.labelOf(item),
+        _where(from),
+      ].join(words.listSeparator),
+    );
   }
 
   // Moves a card that is picked up with the keyboard.
@@ -1174,7 +1181,12 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
                   final place = _placeOf(key);
                   if (place != null && place != from) {
                     _reveal(place);
-                    _say(_where(place));
+                    _say(
+                      [
+                        widget.labelOf(item),
+                        _where(place),
+                      ].join(words.listSeparator),
+                    );
                   }
                 })
                 ..ensureVisualUpdate();

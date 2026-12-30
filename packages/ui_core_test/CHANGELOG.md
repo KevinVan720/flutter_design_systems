@@ -7,9 +7,9 @@
   to the figures before as after. A time or date field is as high as a text field, and its first figure starts where the
   words of one do. The steps of a breadcrumb stand on one line, with the arrows in the middle of their capitals, and a tap
   beside a short one reaches it. It needs ui_core 3.22.0.
-- `message_in_view.dart` with `testMessageInView`: a message that grows at the foot of a page stays whole in view, with
-  the button that sends it, from one line to six, on a phone and on a computer, at 200 % text size too. A field that fails
-  it wants a `RawWholeInView` round it, from ui_core 3.22.0.
+- `message_in_view.dart` with `testMessageInView`: a message that grows at the bottom of a page stays whole in view,
+  with the button that sends it, from one line to six, on a phone and on a computer, at 200 % text size too. A field
+  that fails it wants a `RawWholeInView` round it, from ui_core 3.22.0.
 - `DesignTapTargetGuideline` in `guidelines.dart`: Flutter's `MinimumTapTargetGuideline` for screens with typed dates and
   times too. The parts of one are as wide as their figures and share one target, so the field is held to the size and its
   parts are left out.

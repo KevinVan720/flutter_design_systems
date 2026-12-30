@@ -642,6 +642,16 @@ class _SpectrumDateRangePickerState extends State<SpectrumDateRangePicker> {
     widget.onChanged?.call(SpectrumDateRange(start: start, end: end));
   }
 
+  // The two days under the picker's own name for a screen reader, if it has one.
+  static Widget _named(String? name, Widget days) => name == null
+      ? days
+      : Semantics(
+          container: true,
+          explicitChildNodes: true,
+          label: name,
+          child: days,
+        );
+
   @override
   Widget build(BuildContext context) {
     final own = SpectrumFormScope.sizeOf(context, widget.size);
@@ -681,34 +691,37 @@ class _SpectrumDateRangePickerState extends State<SpectrumDateRangePicker> {
                 },
         ),
         // Both days on one line, or under one another where that is too long.
-        child: RawWrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            _days(
-              look,
-              value: _start,
-              onChanged: change == null
-                  ? null
-                  : (day) => _typed(start: day, end: _end),
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
-              semanticLabel: words.dateRangeStartLabel,
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: ExcludeSemantics(child: look.literal(context, '–')),
-            ),
-            _days(
-              look,
-              value: _end,
-              onChanged: change == null
-                  ? null
-                  : (day) => _typed(start: _start, end: day),
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
-              semanticLabel: words.dateRangeEndLabel,
-            ),
-          ],
+        child: _named(
+          widget.semanticLabel,
+          RawWrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _days(
+                look,
+                value: _start,
+                onChanged: change == null
+                    ? null
+                    : (day) => _typed(start: day, end: _end),
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+                semanticLabel: words.dateRangeStartLabel,
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: ExcludeSemantics(child: look.literal(context, '–')),
+              ),
+              _days(
+                look,
+                value: _end,
+                onChanged: change == null
+                    ? null
+                    : (day) => _typed(start: _start, end: day),
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+                semanticLabel: words.dateRangeEndLabel,
+              ),
+            ],
+          ),
         ),
       ),
     );

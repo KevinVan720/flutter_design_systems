@@ -1,6 +1,4 @@
-/// Numbers drawn in the grid: a sparkline of eighth-blocks, bars of
-/// blocks, and line and area charts plotted in braille dots, two across
-/// and four down a cell, as a terminal's monitors plot them.
+/// Charts.
 library;
 
 import 'dart:math' as math;
@@ -19,9 +17,7 @@ import '../theme.dart';
 import '../localizations.dart';
 import 'containers.dart' show TermDisclosure, TermTable;
 
-/// [v] as a chart writes it, in the reader's digits and separators as the
-/// number field writes its value: whole where it is whole or ten and over,
-/// else to a tenth ("2.5", "1,482"; Arabic's "٢٫٥", German's "2,5").
+/// A number in the app's language, with one decimal below ten.
 String _num(RawWidgetsLocalizations l, double v) => l.formatDecimal(
   v,
   fractionDigits: v == v.roundToDouble() || v.abs() >= 10 ? 0 : 1,
@@ -53,14 +49,13 @@ double _at(List<double> values, double t) {
   return values[i] + (values[i + 1] - values[i]) * f;
 }
 
-/// A trend in one line: a block per cell, its height in eighths of the
-/// line (`▁▂▃▅▇`), the last value's cell in the accent.
+/// A small bar chart in one line, for a trend.
 ///
 /// ```dart
 /// TermSparkline(values: const [3, 5, 4, 8, 6, 9], semanticLabel: 'build time, last 6 runs')
 /// ```
 class TermSparkline extends StatelessWidget {
-  /// A sparkline of [values].
+  /// A bar for each of [values].
   const TermSparkline({
     super.key,
     required this.values,
@@ -69,20 +64,20 @@ class TermSparkline extends StatelessWidget {
     this.style,
   });
 
-  /// The values, oldest first.
+  /// The values, the oldest first.
   final List<double> values;
 
-  /// Its width in cells; null: a cell per value.
+  /// Its width in cells; null gives each value a cell.
   final int? cols;
 
-  /// What it shows; a screen reader hears it with the first, last, least
-  /// and most values.
+  /// What it shows, as the name for a screen reader, which reads the values
+  /// after it.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermComponentThemes.chart]: `foreground`
-  /// (the blocks).
+  /// Its style, over [TermComponentThemes.chart]. `foregroundColor` is the
+  /// colour of the bars.
   ///
-  /// Reads only `foreground`.
+  /// Uses only `foregroundColor`.
   final TermStyle? style;
 
   @override
@@ -173,15 +168,13 @@ class _SparkPainter extends CustomPainter {
       old.grid != grid;
 }
 
-/// Bars across the screen, one a line, as a terminal charts disk use: the
-/// label, a bar of blocks to the eighth of a cell with dots for the cells
-/// left, the value at the end.
+/// A bar chart with a label and a value on each line.
 ///
 /// ```dart
 /// TermBarChart(bars: const [('api', 42), ('web', 18), ('worker', 7)], unit: 'min')
 /// ```
 class TermBarChart extends StatelessWidget {
-  /// A bar per entry of [bars].
+  /// A bar for each of [bars].
   const TermBarChart({
     super.key,
     required this.bars,
@@ -194,38 +187,34 @@ class TermBarChart extends StatelessWidget {
     this.interaction = RawChartInteraction.tapOnly,
   });
 
-  /// Each bar's label and value.
+  /// The label and the value of each bar.
   final List<(String, double)> bars;
 
-  /// The value a full bar stands for; null: the largest.
+  /// The value of a full bar; null takes the largest one.
   final double? max;
 
-  /// The values' unit, after each.
+  /// The unit after each value.
   final String? unit;
 
-  /// What the chart shows.
+  /// What it shows, as the name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermComponentThemes.chart]: `foreground`
-  /// (the blocks) and `edge` (the dots left).
+  /// Its style, over [TermComponentThemes.chart]. `foregroundColor` is the
+  /// colour of the bars, `sideColor` that of the dots after them.
   ///
-  /// Uses only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment` and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment` and `textStyle`.
   final TermStyle? style;
 
-  /// Whether a disclosure under the chart opens its values as a table for
-  /// anyone; without it a screen reader's "Show data table" still opens it.
+  /// Whether there is a button below the chart that opens its values as a
+  /// table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The heading of the table's first column, the one that names each bar
-  /// (`service`); blank when null.
+  /// The heading of the first column of that table; null shows none.
   final String? labelHeader;
 
-  /// Which touches and clicks pick a bar. Defaults to
-  /// [RawChartInteraction.tapOnly]: a tap picks and holds one, and a drag goes
-  /// on to the page, which scrolls through the bars as through any lines;
-  /// [RawChartInteraction.tapAndDrag] scrubs them with a vertical drag. A
-  /// mouse's hover, the keys and a screen reader pick in every mode.
+  /// Whether a finger picks a bar by a tap only, or by dragging too. If it does
+  /// by dragging, the page doesn't scroll there.
   final RawChartInteraction interaction;
 
   // The names and the values grow with the reader's text to 1.3 times its
@@ -397,10 +386,7 @@ class TermBarChart extends StatelessWidget {
   }
 }
 
-/// A chart with its values as a table under it, in a [TermDisclosure]
-/// titled "Show data table": shown when [toggle] asks for it or a screen
-/// reader's action opened it. The chart stays the column's first child
-/// either way, so opening the table keeps the point it was on.
+/// A chart with its values as a table below it.
 class _WithTable extends StatefulWidget {
   const _WithTable({
     required this.chart,
@@ -462,9 +448,7 @@ class _WithTableState extends State<_WithTable> {
   );
 }
 
-/// A cell of a chart's table, as [TermTable] sets one: a line of the grid
-/// each, the heads bold and dim over a rule, figures at the column's end,
-/// two cells between columns.
+/// A cell of that table, drawn as in a [TermTable].
 Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   final theme = TermTheme.of(context);
   final grid = context.termGrid;
@@ -496,19 +480,19 @@ Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   );
 }
 
-/// One line of a [TermLineChart] or [TermAreaChart].
+/// A line of a [TermLineChart] or a [TermAreaChart].
 @immutable
 class TermSeries {
-  /// A series called [label] through [values].
+  /// A line called [label] through [values].
   const TermSeries({required this.label, required this.values, this.color});
 
-  /// Its name, in the key.
+  /// Its name in the legend.
   final String label;
 
-  /// Its values, evenly spaced, oldest first.
+  /// Its values, the oldest first.
   final List<double> values;
 
-  /// Its text colour; null: the next of the palette's colours, the accent first.
+  /// Its colour; null takes the next one of the palette.
   final Color? color;
 }
 
@@ -526,19 +510,9 @@ List<Color> _inks(TermThemeData theme, List<TermSeries> series) {
   ];
 }
 
-/// A line chart plotted in braille dots, two across and four down each
-/// cell: the most and least values dim at the start, a rule along the
-/// foot, [xLabels] under it, and a key of each series' `●` and name.
+/// A line chart, drawn in dots.
 ///
-/// The behaviour is ui_core's [RawChart]: a pointer over the plot picks
-/// the point nearest it along the foot (a finger scrubs, a tap holds), and
-/// the keys pick too (one tab stop: Left and Right along a series, Up and
-/// Down between series, Home and End, Escape), the point's column shaded
-/// and its value written over the plot; while the keys are on it the
-/// cursor stands on the column of its scale, the most and least values cut
-/// out of it, as a terminal's gutter lights the current line. A screen reader hears [semanticLabel] and the data in a
-/// sentence, or the point picked, and steps through the points. A change of
-/// data springs from the old line to the new.
+/// A mouse, a finger or the arrow keys pick a point and show its value.
 ///
 /// ```dart
 /// TermLineChart(
@@ -573,43 +547,39 @@ class TermLineChart extends StatelessWidget {
     this.labelHeader,
   }) : fill = true;
 
-  /// The series.
+  /// The lines.
   final List<TermSeries> series;
 
-  /// The plot's height in lines.
+  /// Its height, in lines of the grid.
   final int lines;
 
-  /// The value at the foot; null: the least (an area's: 0).
+  /// The value at the bottom; null takes the least one, and 0 in an area chart.
   final double? min;
 
-  /// The value at the top; null: the most.
+  /// The value at the top; null takes the greatest one.
   final double? max;
 
-  /// The text under the foot's start and end.
+  /// The labels below the start and the end.
   final (String, String)? xLabels;
 
-  /// What it shows; a screen reader hears it, then the data in a sentence.
-  /// Null: the series' names.
+  /// What it shows, as the name for a screen reader; null reads the names of
+  /// the lines.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermComponentThemes.chart]: `edge` (the
-  /// axes); each series keeps its text colour. `side`, `shape`, `borderRadius` and
-  /// `corners` don't apply: a chart's plot stands on the page's cells, with
-  /// no outline round it; its axes take `edge`. `textStyle` doesn't apply:
-  /// its figures stand on the plot's lines, a cell each.
+  /// Its style, over [TermComponentThemes.chart]. `sideColor` is the colour of
+  /// the axes.
   ///
-  /// Doesn't use `fill`, `foreground` and `mouseCursor`.
+  /// Doesn't use `backgroundColor`, `foregroundColor` and `mouseCursor`.
   final TermStyle? style;
 
-  /// Whether the dots under each line are filled.
+  /// Whether the area below each line is filled.
   final bool fill;
 
-  /// Whether a disclosure under the chart opens its values as a table for
-  /// anyone; without it a screen reader's "Show data table" still opens it.
+  /// Whether there is a button below the chart that opens its values as a
+  /// table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The heading of the table's first column, the one that names each
-  /// point (`day`); blank when null.
+  /// The heading of the first column of that table; null shows none.
   final String? labelHeader;
 
   @override
@@ -921,9 +891,7 @@ class TermLineChart extends StatelessWidget {
   }
 }
 
-/// An area chart: a [TermLineChart] with the dots under each line filled
-/// in its text colour, faint, the line itself solid; the foot is 0 unless [min]
-/// says otherwise.
+/// A line chart whose area below each line is filled.
 ///
 /// ```dart
 /// TermAreaChart(series: const [TermSeries(label: 'requests', values: [4, 9, 7, 12, 10])])
@@ -943,40 +911,36 @@ class TermAreaChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The series.
+  /// The lines.
   final List<TermSeries> series;
 
-  /// The plot's height in lines.
+  /// Its height, in lines of the grid.
   final int lines;
 
-  /// The value at the foot; null: 0.
+  /// The value at the bottom; null takes 0.
   final double? min;
 
-  /// The value at the top; null: the most.
+  /// The value at the top; null takes the greatest one.
   final double? max;
 
-  /// The text under the foot's start and end.
+  /// The labels below the start and the end.
   final (String, String)? xLabels;
 
-  /// What it shows.
+  /// What it shows, as the name for a screen reader; null reads the names of
+  /// the lines.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermComponentThemes.chart]: `edge` (the
-  /// axes). `side`, `shape`, `borderRadius` and `corners` don't apply: a
-  /// chart's plot stands on the page's cells, with no outline round it; its
-  /// axes take `edge`. `textStyle` doesn't apply: its figures stand on the
-  /// plot's lines, a cell each.
+  /// Its style, over [TermComponentThemes.chart]. `sideColor` is the colour of
+  /// the axes.
   ///
-  /// Doesn't use `fill`, `foreground` and `mouseCursor`.
+  /// Doesn't use `backgroundColor`, `foregroundColor` and `mouseCursor`.
   final TermStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether there is a button below the chart that opens its values as a
+  /// table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of that table; null shows none.
   final String? labelHeader;
 
   @override

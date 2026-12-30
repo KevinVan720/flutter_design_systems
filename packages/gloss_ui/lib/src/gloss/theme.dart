@@ -19,12 +19,12 @@ export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 /// the component's `style:`, then from its style in [GlossThemeData], then from
 /// Gloss's default.
 ///
-/// `fill` is the middle colour of the glossy surface, `foreground` the text and
-/// icons, `edge` the border. Components use `fill`, `foreground`, `iconColor`,
-/// `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-/// `minimumSize`, `maximumSize`, `fixedSize`, `alignment`, `textStyle`,
-/// `iconSize`, `mouseCursor`, `depth`, `shadows` and `tapTargetSize`; where one
-/// uses others, its `style` says so.
+/// `backgroundColor` is the middle colour of the glossy surface,
+/// `foregroundColor` the text and icons, `sideColor` the border. Components use
+/// `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`, `side`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+/// `shadows` and `tapTargetSize`; where one uses others, its `style` says so.
 ///
 /// ```dart
 /// final roomy = GlossStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));

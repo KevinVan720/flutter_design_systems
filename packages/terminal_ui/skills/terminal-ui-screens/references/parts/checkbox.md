@@ -16,9 +16,9 @@ A checkbox answers one question with yes or no.
 - `required bool? value`: Whether a receipt is requested.
 - `required ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
 - `Widget? label`: Names the choice.
-- `String? semanticLabel`: What a screen reader calls it in place of `label`: for a control whose text stands elsewhere on the line, such as a config file's key.
-- `bool tristate = false`: Whether null is a value (mixed).
-- `bool isError = false`: Whether it shows an error (a required box left empty): a `✗` in the danger colour after it, and its brackets in that text colour while it is enabled.
+- `String? semanticLabel`: The name for a screen reader, in place of the `label`.
+- `bool tristate = false`: Whether `value` can be null, for a checkbox that is partly checked.
+- `bool isError = false`: Whether it is shown as wrong.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

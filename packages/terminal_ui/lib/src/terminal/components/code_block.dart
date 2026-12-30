@@ -13,23 +13,16 @@ import 'swap.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([TermCodeBlock.lines]). It stands in a pane, its name in the frame and a
-/// copy button
-/// under it.
+/// Code to read and to copy.
 ///
-/// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
-/// A line a change adds or
-/// takes away stands on its colour behind a `+` or a `−`, and a screen
-/// reader hears which. The copy leaves out the numbers, the signs and the
-/// lines taken away. Colouring the language is the app's, through
-/// [RawCodeLine.span].
+/// [TermCodeBlock.lines] shows a change. The colours of the code are yours to
+/// set, in [RawCodeLine.span].
 ///
 /// ```dart
 /// TermCodeBlock('flutter pub add ui_core', label: 'Terminal')
 /// ```
 class TermCodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// A block of [code].
   TermCodeBlock(
     String code, {
     super.key,
@@ -44,7 +37,7 @@ class TermCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// A block of lines, such as a change or code in colours.
   const TermCodeBlock.lines(
     this.lines, {
     super.key,
@@ -59,41 +52,39 @@ class TermCodeBlock extends StatelessWidget {
     this.style,
   });
 
-  /// The lines, in order.
+  /// The lines.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// The title, such as the name of the file.
   final String? label;
 
-  /// Whether the lines are numbered.
+  /// Whether the lines have numbers.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether long lines wrap, instead of scrolling.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The direction of the lines; null is from left to right. Set it for text
+  /// that isn't code.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether there is a button to copy it. A copy leaves out numbers, signs and
+  /// removed lines.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after the code was copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The label of the copy button; null takes one in the app's language.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// `RawWidgetsLocalizations.copiedLabel`.
+  /// The label of the copy button right after it was pressed; null takes one in
+  /// the app's language.
   final String? copiedLabel;
 
-  /// This part's style, over the theme's
-  /// [TermComponentThemes.codeBlock]: `backgroundColor` the panel, `textStyle`
-  /// the code.
+  /// Its style, over [TermComponentThemes.codeBlock].
   ///
-  /// Reads only `backgroundColor` and `textStyle`.
+  /// Uses only `backgroundColor` and `textStyle`.
   final TermStyle? style;
 
   @override

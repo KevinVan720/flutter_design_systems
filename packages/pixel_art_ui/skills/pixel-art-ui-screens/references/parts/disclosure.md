@@ -17,12 +17,12 @@ A disclosure hides a detail under a line that opens it.
 - `required Widget child`: What unrolls under it.
 - `Widget? leading`: A glyph before the title.
 - `Widget? trailing`: A value or a key at the end of its row.
-- `Object? value`: What names it to a `PixelAccordion` round it.
-- `bool? expanded`: Whether it is open, when the caller keeps that; null: it keeps its own.
-- `bool initiallyExpanded = false`: Whether it starts open, when it keeps its own state.
+- `Object? value`: The value that stands for it in a `PixelAccordion`.
+- `bool? expanded`: Whether it is open; when null, it keeps this itself.
+- `bool initiallyExpanded = false`: Whether it is open at first, when `expanded` is null.
 - `ValueChanged<bool>? onExpansionChanged`: Called with its new state.
-- `bool enabled = true`: Whether it can be toggled.
-- `bool maintainState = false`: Whether the body keeps its state while closed.
+- `bool enabled = true`: Whether it can be opened and closed.
+- `bool maintainState = false`: Whether `child` keeps its state while it is hidden.
 
 ## Read pickup instructions
 

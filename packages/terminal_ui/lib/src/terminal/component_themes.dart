@@ -1,4 +1,4 @@
-/// Every part's theme in one place: [TermComponentThemes], which [TermThemeData.components] carries and lerps.
+/// The styles of all components.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -7,10 +7,9 @@ import 'package:ui_core/ui_core.dart';
 import 'style.dart';
 import 'theme.dart';
 
-/// Every part's style, as `ThemeData` holds Material's component themes: what [TermThemeData.components] carries.
-/// A part reads its own `style:` first, then its slot here, then the theme-wide settings (the grid, the font, the
-/// palette's roles), then Terminal's own. A null slot, or one that resolves to null for the part's states, falls
-/// through.
+/// The styles of all components, for the whole app; it is [TermThemeData.components].
+///
+/// A component takes a value from its own `style` first, then from here, then from the rest of the theme.
 ///
 /// ```dart
 /// final theme = TermThemeData.dark().copyWith(
@@ -21,7 +20,7 @@ import 'theme.dart';
 /// ```
 @immutable
 class TermComponentThemes with Diagnosticable {
-  /// All empty: Terminal's own throughout.
+  /// The given styles; the others stay Terminal's.
   const TermComponentThemes({
     this.button,
     this.filledButton,
@@ -96,223 +95,222 @@ class TermComponentThemes with Diagnosticable {
     this.chart,
   });
 
-  /// The style of [TermButton] (bracketed), under each one's own `style:`. Reads fill (the press), foreground, edge (the brackets), textStyle.
+  /// The style of every [TermButton] with brackets.
   final TermStyle? button;
 
-  /// The style of [TermButton.filled], the screen's primary action, under each one's own `style:`. Reads fill, foreground, edge, textStyle.
+  /// The style of every [TermButton.filled].
   final TermStyle? filledButton;
 
-  /// The style of either button with `isDestructiveAction`, over its kind's slot, under each one's own `style:`. Reads fill, foreground, edge, textStyle.
+  /// The style of every button that deletes something, over the one of its kind.
   final TermStyle? destructiveButton;
 
-  /// The style of [TermIconButton], and the steppers of a [TermNumberField], under each one's own `style:`. Reads fill, foreground, edge, textStyle.
+  /// The style of every [TermIconButton], and of the buttons of a [TermNumberField].
   final TermStyle? iconButton;
 
-  /// The style of [TermLink], under each one's own `style:`. Reads fill (focus and press), foreground.
+  /// The style of every [TermLink].
   final TermStyle? link;
 
-  /// The style of [TermToggleGroup], under each one's own `style:`. Reads fill (the chosen cells), foreground, edge (the brackets).
+  /// The style of every [TermToggleGroup].
   final TermStyle? toggleGroup;
 
-  /// The style of [TermSplitButton]'s two halves, under each one's own `style:`. Reads fill, foreground, edge, textStyle.
+  /// The style of every [TermSplitButton].
   final TermStyle? splitButton;
 
-  /// The style of [TermChip], under each one's own `style:`. Reads fill (chosen), foreground, edge (the round brackets).
+  /// The style of every [TermChip].
   final TermStyle? chip;
 
-  /// The style of [TermTag], and a [TermTagInput]'s tags, under each one's own `style:`. Reads fill (the background), foreground.
+  /// The style of every [TermTag], and of the tags in a [TermTagInput].
   final TermStyle? tag;
 
-  /// The style of [TermBadge], under each one's own `style:`. Reads fill (the block), foreground.
+  /// The style of every [TermBadge].
   final TermStyle? badge;
 
-  /// The style of [TermKey], under each one's own `style:`. Reads foreground, edge.
+  /// The style of every [TermKey].
   final TermStyle? key;
 
-  /// The style of [TermTextField], the fields of [TermPasswordField], [TermCombobox], [TermTagInput] and [TermTimeField], and [TermFileField]'s frame, under each one's own `style:`. Reads edge (the frame), foreground (the text typed), textStyle.
+  /// The style of every [TermTextField] and of the other fields that are typed in, such as [TermCombobox]; also of
+  /// [TermFileField].
   final TermStyle? textField;
 
-  /// The style of [TermSelect], and the fields of [TermDatePicker] and [TermDateRangePicker], under each one's own `style:`. Reads edge, foreground, textStyle.
+  /// The style of every [TermSelect], and of the fields of the date pickers.
   final TermStyle? select;
 
-  /// The style of [TermCheckbox], under each one's own `style:`. Reads fill (the mark), foreground (the label), edge (the brackets).
+  /// The style of every [TermCheckbox].
   final TermStyle? checkbox;
 
-  /// The style of [TermRadio], under each one's own `style:`. Reads fill, foreground, edge.
+  /// The style of every [TermRadio].
   final TermStyle? radio;
 
-  /// The style of [TermSwitch], under each one's own `style:`. Reads fill (the on side), foreground, edge.
+  /// The style of every [TermSwitch].
   final TermStyle? switchTheme;
 
-  /// The style of [TermSlider] and [TermRangeSlider], under each one's own `style:`. Reads fill (the heavy part), foreground (the block), edge (the rule).
+  /// The style of every [TermSlider] and [TermRangeSlider].
   final TermStyle? slider;
 
-  /// The style of [TermRating], under each one's own `style:`. Reads fill (the marks given), foreground (the marks left), edge (the focus brackets).
+  /// The style of every [TermRating].
   final TermStyle? rating;
 
-  /// The style of [TermOtpField], under each one's own `style:`. Reads foreground (the characters), edge (the brackets).
+  /// The style of every [TermOtpField].
   final TermStyle? otpField;
 
-  /// The style of [TermCalendar], and the calendars of the date pickers, under each one's own `style:`. Reads fill (a chosen day), foreground (the days), edge (the keyboard's day).
+  /// The style of every [TermCalendar], also in a date picker.
   final TermStyle? calendar;
 
-  /// The style of [TermColorPicker], under each one's own `style:`. Reads edge (the frames and the ring), foreground (the hex).
+  /// The style of every [TermColorPicker].
   final TermStyle? colorPicker;
 
-  /// The style of [TermTopBar], under each one's own `style:`. Reads fill (the background), foreground (the title), edge (the rule under it).
+  /// The style of every [TermTopBar].
   final TermStyle? topBar;
 
-  /// The style of [TermTabBar], under each one's own `style:`. Reads fill (the current tab), foreground, edge.
+  /// The style of every [TermTabBar].
   final TermStyle? tabBar;
 
-  /// The style of [TermNavigationBar], under each one's own `style:`. Reads fill (the current item), foreground, edge (the rule over it).
+  /// The style of every [TermNavigationBar].
   final TermStyle? navigationBar;
 
-  /// The style of [TermSideBar] and [TermNavigationRail], under each one's own `style:`. Reads fill (the current item), foreground, edge (the rule beside it).
+  /// The style of every [TermSideBar] and [TermNavigationRail].
   final TermStyle? sideBar;
 
-  /// The style of [TermStatusLine], under each one's own `style:`. Reads fill (the background), foreground.
+  /// The style of every [TermStatusLine].
   final TermStyle? statusLine;
 
-  /// The style of [TermBreadcrumb], under each one's own `style:`. Reads foreground (the path), edge (the separators).
+  /// The style of every [TermBreadcrumb].
   final TermStyle? breadcrumb;
 
-  /// The style of [TermPagination] and [TermPageDots], under each one's own `style:`. Reads fill (the current page), foreground.
+  /// The style of every [TermPagination] and [TermPageDots].
   final TermStyle? pagination;
 
-  /// The style of [TermSteps], under each one's own `style:`. Reads fill (the current step's mark), foreground, edge (the rule between).
+  /// The style of every [TermSteps].
   final TermStyle? steps;
 
-  /// The style of [TermMenuBar]'s titles, under each one's own `style:`. Reads fill (an open title), foreground.
+  /// The style of the titles in every [TermMenuBar].
   final TermStyle? menuBar;
 
-  /// The style of [TermPane], and every part drawn in one, under each one's own `style:`. Reads fill (the background), foreground (the title), edge (the box lines).
+  /// The style of every [TermPane], and of the components that are drawn in one.
   final TermStyle? pane;
 
-  /// The style of [TermListTile], and [TermReorderableList]'s rows, under each one's own `style:`. Reads fill (selected, pressed), foreground, edge.
+  /// The style of every [TermListTile], and of the rows of a [TermReorderableList].
   final TermStyle? listTile;
 
-  /// The style of [TermSectionHeader], under each one's own `style:`. Reads foreground, edge (the rule).
+  /// The style of every [TermSectionHeader].
   final TermStyle? sectionHeader;
 
-  /// The style of [TermDisclosure], under each one's own `style:`. Reads foreground (the title), edge (the marker).
+  /// The style of every [TermDisclosure].
   final TermStyle? disclosure;
 
-  /// The style of [TermTable] and [TermDataTable], under each one's own `style:`. Reads fill (a selected row), foreground, edge (the rules).
+  /// The style of every [TermTable] and [TermDataTable].
   final TermStyle? table;
 
-  /// The style of [TermTree], under each one's own `style:`. Reads fill (the keyboard's row), foreground, edge (the guides).
+  /// The style of every [TermTree].
   final TermStyle? tree;
 
-  /// The style of [TermTimeline], under each one's own `style:`. Reads foreground, edge (the line and its marks).
+  /// The style of every [TermTimeline].
   final TermStyle? timeline;
 
-  /// The style of [TermAvatar] and [TermAvatarGroup], under each one's own `style:`. Reads fill (the block), foreground (the initials).
+  /// The style of every [TermAvatar] and [TermAvatarGroup].
   final TermStyle? avatar;
 
-  /// The style of [TermDivider], under each one's own `style:`. Reads edge (the rule), foreground (its label).
+  /// The style of every [TermDivider].
   final TermStyle? divider;
 
-  /// The style of [TermScrollArea]'s bar, under each one's own `style:`. Reads fill (the thumb), edge (the track).
+  /// The style of the scroll bar of every [TermScrollArea].
   final TermStyle? scrollbar;
 
-  /// The style of [TermSplitView]'s divider, under each one's own `style:`. Reads edge (the rule), fill (the grip while held).
+  /// The style of the divider of every [TermSplitView].
   final TermStyle? splitView;
 
-  /// The style of [TermDescriptionList], under each one's own `style:`. Reads foreground (the values), edge (the leaders).
+  /// The style of every [TermDescriptionList].
   final TermStyle? descriptionList;
 
-  /// The style of [TermEmptyState] and [TermStatusView], under each one's own `style:`. Reads foreground (the title), edge (the glyph).
+  /// The style of every [TermEmptyState] and [TermStatusView].
   final TermStyle? emptyState;
 
-  /// The style of [TermMedia], under each one's own `style:`. Reads fill (the shade before it loads), edge (the frame), foreground (the alt text).
+  /// The style of every [TermMedia].
   final TermStyle? media;
 
-  /// The style of every menu's rows: [TermSelect]'s, [TermSplitButton]'s, [TermCombobox]'s, [TermMenu]'s, [TermMenuBar]'s, [TermActionSheet]'s and [TermCommandPalette]'s, under each one's own `style:`. Reads fill (the highlighted row), foreground.
+  /// The style of the rows of every menu and list of options, such as those of a [TermSelect] or a
+  /// [TermCommandPalette].
   final TermStyle? menu;
 
-  /// The style of [TermDialog] and [TermConfirmDialog], under each one's own `style:`. Reads fill (the background), foreground (the title), edge (the box lines).
+  /// The style of every [TermDialog] and [TermConfirmDialog].
   final TermStyle? dialog;
 
-  /// The style of [TermSheet], [TermSideSheet] and [TermActionSheet], under each one's own `style:`. Reads fill, foreground, edge.
+  /// The style of every [TermSheet], [TermSideSheet] and [TermActionSheet].
   final TermStyle? sheet;
 
-  /// The style of [TermPopover] and [TermHoverCard], under each one's own `style:`. Reads fill, foreground, edge.
+  /// The style of every [TermPopover] and [TermHoverCard].
   final TermStyle? popover;
 
-  /// The style of [TermTooltip], under each one's own `style:`. Reads fill (the background), foreground.
+  /// The style of every [TermTooltip].
   final TermStyle? tooltip;
 
-  /// The style of [TermButtonGroup], under its own `style:`: a frame round
-  /// the buttons and the space inside it.
+  /// The style of every [TermButtonGroup].
   final TermStyle? buttonGroup;
 
-  /// The style of [TermCaret], under its own `style:`: its text colour, size and
-  /// a block's outline.
+  /// The style of every [TermCaret].
   final TermStyle? caret;
 
-  /// The style of [TermContextMenu], under its own `style:` and over
-  /// [menu]: its rows and its raised pane.
+  /// The style of every [TermContextMenu], over [menu].
   final TermStyle? contextMenu;
 
-  /// The style of [TermToast], under each one's own `style:`. Reads fill, foreground, edge.
+  /// The style of every [TermToast].
   final TermStyle? toast;
 
-  /// The style of [TermBanner], under each one's own `style:`. Reads fill (the background), edge (the bar).
+  /// The style of every [TermBanner].
   final TermStyle? banner;
 
-  /// The style of [TermProgressBar], under each one's own `style:`. Reads fill (the blocks), edge (the dots left).
+  /// The style of every [TermProgressBar].
   final TermStyle? progress;
 
-  /// The style of [TermSpinner], and [TermPullToRefresh]'s line, under each one's own `style:`. Reads foreground (the dots).
+  /// The style of every [TermSpinner], and of a [TermPullToRefresh].
   final TermStyle? spinner;
 
-  /// The style of [TermMeter], under each one's own `style:`. Reads fill (the blocks, over the tone), edge (the dots left).
+  /// The style of every [TermMeter].
   final TermStyle? meter;
 
-  /// The style of [TermSkeleton], under each one's own `style:`. Reads fill (the shade).
+  /// The style of every [TermSkeleton].
   final TermStyle? skeleton;
 
-  /// The style of [TermAnimatedRows], under each one's own `style:`. Reads motion.
+  /// The style of every [TermAnimatedRows].
   final TermStyle? animatedRows;
 
-  /// The style of [TermArrivingText], under each one's own `style:`. Reads motion.
+  /// The style of every [TermArrivingText].
   final TermStyle? arrivingText;
 
-  /// The style of [TermCodeBlock], under each one's own `style:`. Reads fill (the panel), textStyle (the code).
+  /// The style of every [TermCodeBlock].
   final TermStyle? codeBlock;
 
-  /// The style of [TermCounter], under each one's own `style:`. Reads motion.
+  /// The style of every [TermCounter].
   final TermStyle? counter;
 
-  /// The style of [TermFollowEnd], under each one's own `style:`. Reads motion.
+  /// The style of every [TermFollowEnd].
   final TermStyle? followEnd;
 
-  /// The style of [TermSoundBars], under each one's own `style:`. Reads fill (the cells heard), foreground (those still to come).
+  /// The style of every [TermSoundBars].
   final TermStyle? soundBars;
 
-  /// The style of [TermSwap], under each one's own `style:`. Reads motion.
+  /// The style of every [TermSwap].
   final TermStyle? swap;
 
-  /// The style of [TermWorkMark], under each one's own `style:`. Reads foreground (the sign), motion.
+  /// The style of every [TermWorkMark].
   final TermStyle? workMark;
 
-  /// The style of [TermSlideToConfirm] and [TermHoldToConfirm], under each one's own `style:`. Reads fill (the cells filled), foreground (the words), edge (the frame or the brackets), textStyle.
+  /// The style of every [TermSlideToConfirm] and [TermHoldToConfirm].
   final TermStyle? confirm;
 
-  /// The style of [TermMentions]' list, under each one's own `style:`: its pane's fill, edge, padding, textStyle and outline.
+  /// The style of the list of every [TermMentions].
   final TermStyle? mentions;
 
-  /// The style of the status line under the images of [showTermImageViewer], and of the one a [TermThumbnail] shows under the pointer and the keyboard. Reads fill, foreground, textStyle.
+  /// The style of the line below the pictures of [showTermImageViewer], and of the label of a [TermThumbnail].
   final TermStyle? imageViewer;
 
-  /// The style of a [TermBoard]'s cards, under each one's own `style:`, at each of their states. Reads fill, foreground, edge (the frame), padding, textStyle.
+  /// The style of the cards of every [TermBoard].
   final TermStyle? board;
 
-  /// The style of [TermSparkline], [TermBarChart], [TermLineChart] and [TermAreaChart], under each one's own `style:`. Reads foreground (the marks), edge (the axes).
+  /// The style of every chart: [TermSparkline], [TermBarChart], [TermLineChart] and [TermAreaChart].
   final TermStyle? chart;
 
-  /// A copy with the given slots replaced.
+  /// A copy with the given values replaced.
   TermComponentThemes copyWith({
     TermStyle? button,
     TermStyle? filledButton,
@@ -459,7 +457,7 @@ class TermComponentThemes with Diagnosticable {
     chart: chart ?? this.chart,
   );
 
-  /// Each slot from [a] to [b] at [t], state by state.
+  /// Between [a] and [b] at [t].
   static TermComponentThemes lerp(
     TermComponentThemes a,
     TermComponentThemes b,

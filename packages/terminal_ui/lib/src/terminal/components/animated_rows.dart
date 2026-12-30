@@ -6,23 +6,17 @@ import '../primitives/typed.dart';
 import '../style.dart';
 import '../theme.dart';
 
-/// A column of rows that follows its [items]: give it the new list and what
-/// came, went and moved is worked out from the one before. The
-/// cursor types a new row in and takes back one that goes, a line at a time,
-/// and rows in a new order step to their places by whole lines.
-/// Changed half way, each row goes on from where it is. Under Reduce Motion
-/// every row stands in its place at once.
+/// A column whose rows are animated when [items] changes.
 ///
-/// A row on its way out takes no taps and isn't read; if it held the focus,
-/// the next row takes it. Every row is built, so it is for some hundred rows;
-/// a longer list is a `ListView`'s.
+/// Give it the new list: it finds out itself which rows are new, gone or moved.
+/// It builds every row, so use a `ListView` for more than a few hundred.
 ///
 /// ```dart
 /// TermAnimatedRows<String>(items: tasks, itemBuilder: (context, task) =>
 /// Text(task))
 /// ```
 class TermAnimatedRows<T> extends StatelessWidget {
-  /// Rows of [items], first at the top.
+  /// A row for each of [items].
   const TermAnimatedRows({
     super.key,
     required this.items,
@@ -32,23 +26,21 @@ class TermAnimatedRows<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The items, in order.
+  /// The items.
   final List<T> items;
 
-  /// Builds an item's row.
+  /// Builds the row of an item.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// What tells an item from the others, the same from list to list; null:
-  /// the item itself.
+  /// What tells one item from the others; null takes the item itself.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows, in whole lines to stay on the grid.
+  /// The space between two rows, in lines of the grid.
   final double spacing;
 
-  /// This part's style, over the theme's
-  /// [TermComponentThemes.animatedRows].
+  /// Its style, over [TermComponentThemes.animatedRows].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final TermStyle? style;
 
   @override

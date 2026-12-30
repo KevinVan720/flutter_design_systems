@@ -22,10 +22,10 @@ A button group joins a few buttons that act on the same thing.
 
 `PixelButtonGroupItem(…)`
 
-- `required String label`: Its words; with `PixelButtonGroup.iconsOnly`, its name to a screen reader.
-- `required VoidCallback? onPressed`: What a press does; null turns it off.
-- `Widget? icon`: A glyph before its words: usually a `PixelIcon`.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `Widget? icon`: An icon before the label.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 Used with it: [`PixelGapY`](page.md), [`PixelIcon`](drawn-in-pixels.md).
 

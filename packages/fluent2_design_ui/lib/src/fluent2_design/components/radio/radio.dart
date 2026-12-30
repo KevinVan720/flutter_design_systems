@@ -61,8 +61,9 @@ class _RadioScope extends InheritedWidget {
 
 /// An option of a [Fluent2RadioGroup]; it doesn't work outside one.
 ///
-/// In its [style], `edge` is the ring, `foreground` the dot, `fill` the inside
-/// of the ring, `minimumSize` the size of the ring and `textStyle` the label.
+/// In its [style], `sideColor` is the ring, `foregroundColor` the dot,
+/// `backgroundColor` the inside of the ring, `minimumSize` the size of the ring
+/// and `textStyle` the label.
 ///
 /// ```dart
 /// Fluent2Radio('weekly', Text('Weekly digest'))
