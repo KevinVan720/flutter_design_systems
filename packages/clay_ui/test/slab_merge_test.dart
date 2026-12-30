@@ -20,17 +20,24 @@ class _Probe extends StatelessWidget {
   }
 }
 
-// The radius of a chosen row's plate (its first clay surface).
+// A chosen row's plate: its first clay surface.
+Finder _plateOf(Finder row) =>
+    find.descendant(of: row, matching: find.byType(AnimatedClaySurface)).first;
+
+// The radius of a chosen row's plate.
 double _plate(WidgetTester tester) => tester
-    .widgetList<AnimatedClaySurface>(
-      find.descendant(
-        of: find.byType(ClayListTile),
-        matching: find.byType(AnimatedClaySurface),
-      ),
-    )
-    .first
+    .widget<AnimatedClaySurface>(_plateOf(find.byType(ClayListTile)))
     .decoration
     .radius;
+
+// The radius of a plate that keeps to a slab of [radius]: the slab's, less as
+// far as the plate stands in.
+Matcher _kept(WidgetTester tester, double radius) {
+  final row = find.byType(ClayListTile);
+  final inset = tester.getRect(_plateOf(row)).left - tester.getRect(row).left;
+  expect(inset, greaterThanOrEqualTo(ClayListTile.plateInset));
+  return moreOrLessEquals(radius - inset);
+}
 
 // The clay surfaces a disclosure draws: one more when it has a slab of its
 // own.
@@ -91,8 +98,37 @@ void main() {
       final bare = _plate(tester);
       await tester.pumpWidget(_app(ClaySlabCorner(radius: 40, child: _row())));
       await tester.pumpAndSettle();
-      expect(_plate(tester), 40 - ClayListTile.plateInset);
+      expect(_plate(tester), _kept(tester, 40));
       expect(_plate(tester), isNot(bare));
+    });
+
+    testWidgets('rows of one line and of two share an edge', (tester) async {
+      for (final radius in const [24.0, 40.0]) {
+        await tester.pumpWidget(
+          _app(
+            ClaySlabCorner(
+              radius: radius,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _row(),
+                  ClayListTile(
+                    title: const Text('Bluetooth'),
+                    subtitle: const Text('Headphones'),
+                    selected: true,
+                    onTap: () {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final rows = find.byType(ClayListTile);
+        final one = tester.getRect(_plateOf(rows.first));
+        final two = tester.getRect(_plateOf(rows.last));
+        expect((two.left, two.right), (one.left, one.right));
+      }
     });
 
     testWidgets('as on a group of the same corner', (tester) async {
@@ -134,7 +170,7 @@ void main() {
     }
 
     testWidgets('a row keeps to the slab by default', (tester) async {
-      expect(await rowOnSlab(tester), 40 - ClayListTile.plateInset);
+      expect(await rowOnSlab(tester), _kept(tester, 40));
     });
 
     testWidgets('a scope round one row: its own corners', (tester) async {
@@ -149,7 +185,7 @@ void main() {
           tester,
           merges: const ClayMerges(byKind: {ClayListTile: ClayMerge.separate}),
         ),
-        isNot(40 - ClayListTile.plateInset),
+        isNot(_kept(tester, 40)),
       );
       expect(
         await rowOnSlab(
@@ -158,7 +194,7 @@ void main() {
             byKind: {ClayDisclosure: ClayMerge.separate},
           ),
         ),
-        40 - ClayListTile.plateInset,
+        _kept(tester, 40),
       );
     });
 
@@ -168,7 +204,7 @@ void main() {
           tester,
           merges: const ClayMerges(fallback: ClayMerge.separate),
         ),
-        isNot(40 - ClayListTile.plateInset),
+        isNot(_kept(tester, 40)),
       );
     });
 
@@ -179,7 +215,7 @@ void main() {
           merges: const ClayMerges(fallback: ClayMerge.separate),
           scope: ClayMerge.merge,
         ),
-        40 - ClayListTile.plateInset,
+        _kept(tester, 40),
       );
     });
 
