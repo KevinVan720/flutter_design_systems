@@ -11,6 +11,7 @@ hologram_ui
 hyper_design_ui
 keycap_ui
 ledger_ui
+material_expressive_ui
 minimal_ui
 neumorphism_ui
 northern_lights_ui
