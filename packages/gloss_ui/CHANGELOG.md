@@ -19,6 +19,9 @@
 - A `GlossSearchField` is a stop of its own for a screen reader. Words that stood beside it were read as part of its
   name.
 - The examples of `GlossMentions` and `GlossListTile.leadingSize` compile.
+- The shadows of buttons and pills and the shade along a gel's rim cost a phone's browser less: the engine blurred
+  each in passes of its own, again in every frame, also while a page only scrolled. They are drawn without a blur
+  (`paintSoftShadow` of ui_core 3.22.0) and look the same.
 
 ## 5.8.1
 
