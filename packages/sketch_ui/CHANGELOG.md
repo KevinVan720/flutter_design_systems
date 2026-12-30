@@ -1,3 +1,10 @@
+## 5.8.1
+
+### Fixed
+
+- A card in a `SketchBoard` shows that the keyboard is on it by its line, gone over in the accent as a field's is. It had a
+  short squiggle under one corner, in the gap to the next card.
+
 ## 5.8.0
 
 ### Added
