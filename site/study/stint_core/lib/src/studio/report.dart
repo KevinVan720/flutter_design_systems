@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawStatGroup;
 
 import '../../stint_core.dart';
 import 'faces.dart';
@@ -39,17 +40,19 @@ class WeekReport extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: kit.apart(16),
       children: [
-        kit.figures(context, [
-          total(w.people, [for (final person in team) person.id]),
-          total(w.agentsTitle, [for (final agent in agents) agent.id]),
-          // On a phone it stands with the tasks that didn't hold theirs.
-          if (measured.isNotEmpty && !context.isPhone)
-            StudioFigure(
-              w.withinEstimate,
-              value: w.countOf(c.withinEstimate, measured.length),
-              note: w.finishedTasks,
-            ),
-        ]),
+        RawStatGroup(
+          child: kit.figures(context, [
+            total(w.people, [for (final person in team) person.id]),
+            total(w.agentsTitle, [for (final agent in agents) agent.id]),
+            // On a phone it stands with the tasks that didn't hold theirs.
+            if (measured.isNotEmpty && !context.isPhone)
+              StudioFigure(
+                w.withinEstimate,
+                value: w.countOf(c.withinEstimate, measured.length),
+                note: w.finishedTasks,
+              ),
+          ]),
+        ),
         _WhoAndWhat(week),
         _TookLonger(wide: wide),
       ],

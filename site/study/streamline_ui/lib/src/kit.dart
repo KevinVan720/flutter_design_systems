@@ -1350,53 +1350,30 @@ class _StreamlineKit extends StudioKit {
 
   @override
   Widget figures(BuildContext context, List<StudioFigure> figures) {
-    final w = context.words, look = context.look;
-    String said(StudioFigure figure) =>
-        figure.value ?? w.duration(figure.minutes!);
-    return LayoutBuilder(
-      builder: (context, box) {
-        // All the windows letter alike, as large as the longest figure can be.
-        final across = math.min(figures.length, (box.maxWidth + 12) ~/ 162);
-        final room = (box.maxWidth - 12 * (across - 1)) / across - 2 * 14 - 34;
-        final display = look.textTheme.display;
-        final widest = [
-          for (final figure in figures)
-            textWidth(context, said(figure), display),
-        ].reduce(math.max);
-        return StreamlineTheme(
-          data: look.copyWith(
-            textTheme: look.textTheme.copyWith(
-              display: display.copyWith(
-                fontSize: display.fontSize! * (room / widest).clamp(.5, 1.0),
-              ),
+    final w = context.words;
+    return StintColumns(
+      minWidth: 150,
+      spacing: 12,
+      children: [
+        for (final figure in figures)
+          StreamlineCard(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+            child: StreamlineStat(
+              label: figure.label,
+              value: figure.value ?? w.duration(figure.minutes!),
+              change: figure.change == 0
+                  ? null
+                  : w.duration(figure.change.abs()),
+              trend: figure.change == 0
+                  ? null
+                  : figure.change > 0
+                  ? StreamlineStatTrend.up
+                  : StreamlineStatTrend.down,
+              comparison: figure.change == 0 ? null : figure.beside,
+              footnote: figure.change == 0 ? figure.note : null,
             ),
           ),
-          child: StintColumns(
-            minWidth: 150,
-            spacing: 12,
-            children: [
-              for (final figure in figures)
-                StreamlineCard(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
-                  child: StreamlineStat(
-                    label: figure.label,
-                    value: said(figure),
-                    change: figure.change == 0
-                        ? null
-                        : w.duration(figure.change.abs()),
-                    trend: figure.change == 0
-                        ? null
-                        : figure.change > 0
-                        ? StreamlineStatTrend.up
-                        : StreamlineStatTrend.down,
-                    comparison: figure.change == 0 ? null : figure.beside,
-                    footnote: figure.change == 0 ? figure.note : null,
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
+      ],
     );
   }
 

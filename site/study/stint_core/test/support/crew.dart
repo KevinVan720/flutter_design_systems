@@ -8,6 +8,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart' show RawFollowEnd, RawMotion;
 
+import 'figures.dart';
 import 'screen.dart';
 
 /// Walks what people and agents do together in Stint: a question answered, a
@@ -225,6 +226,39 @@ void checkCrew({
       before = top();
     }
     await letWork(tester);
+  });
+
+  testWidgets('figures beside each other are of one size', (tester) async {
+    for (final language in ['en', 'es', 'zh', 'ar']) {
+      final said = StintWords(
+        StintLaunch.fromUri(Uri.parse('?lang=$language')).language,
+      );
+      final kept = await studio.open(
+        tester,
+        'page=report&lang=$language',
+        width: phone,
+      );
+      final model = StintController(kept)..data = kept.snapshot;
+      final week = tester.widget<WeekReport>(find.byType(WeekReport)).week;
+      String hours(Iterable<String> who) => said.duration(
+        who
+            .expand((id) => model.crew.byProject(id, week: week))
+            .fold(0, (sum, project) => sum + project.$2),
+      );
+      final high = [
+        for (final figure in [
+          hours([for (final person in team) person.id]),
+          hours([for (final agent in agents) agent.id]),
+        ])
+          drawnHigh(tester, figure).first,
+      ];
+      model.dispose();
+      expect(
+        high.last,
+        moreOrLessEquals(high.first, epsilon: .1),
+        reason: '$language: $high',
+      );
+    }
   });
 
   for (final language in ['ar', 'zh', 'es']) {

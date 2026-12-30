@@ -1253,8 +1253,8 @@ class _ComicKit extends StudioKit {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
+                  RawStatValue(
+                    fit: true,
                     child: Text(
                       figure.value ?? w.duration(figure.minutes!),
                       maxLines: 1,

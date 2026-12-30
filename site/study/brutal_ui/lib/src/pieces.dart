@@ -149,9 +149,8 @@ class _Figure extends StatelessWidget {
         children: [
           Text(label, style: text.name),
           const SizedBox(height: BrutalSpacing.tight),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
+          RawStatValue(
+            fit: true,
             child: Text(
               value,
               maxLines: 1,
