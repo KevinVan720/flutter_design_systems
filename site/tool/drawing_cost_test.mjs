@@ -63,8 +63,8 @@ const TYPED_IN = {passes: 5};
 const COSTLY = {
   // The two blurs in its head and those of its round buttons are of different widths, and share no picture.
   hyper: {scrolled: {passes: 20}},
-  // Flutter's own bars, which blur what is behind each by itself.
-  cupertino: {scrolled: {screens: 3}, 'typed in': {passes: 12}},
+  // Flutter's own bar over a conversation, which blurs what is behind it.
+  cupertino: {'typed in': {passes: 12}},
   // Its glass bends what is behind it. An iPhone Air draws 60 frames a second at 12 passes.
   liquid_glass: {'typed in': {passes: 9}},
   // The glow of its screen, which is the point of it: the whole window is blurred for each frame.
@@ -99,14 +99,14 @@ const PROGRAMS = {
   civic: [2, 3],
   clay: [21, 23],
   comic: [7, 11],
-  cupertino: [10, 10],
+  cupertino: [4, 4],
   cyberdeck: [4, 5],
   fluent2: [3, 3],
   frosted: [27, 36],
-  gloss: [14, 17],
+  gloss: [3, 3],
   hologram: [4, 4],
   hyper: [24, 42],
-  keycap: [8, 10],
+  keycap: [2, 2],
   lacquer: [5, 6],
   ledger: [6, 6],
   // It draws ahead by a clock of its own, which no finger stops: 11 to 19 and 23 to 30 are counted, four at a time.
@@ -120,7 +120,7 @@ const PROGRAMS = {
   one_ui: [5, 6],
   pixel_art: [3, 3],
   polariscope: [7, 7],
-  retro_desktop: [4, 7],
+  retro_desktop: [4, 4],
   sketch: [5, 5],
   spectrum: [4, 4],
   streamline: [5, 6],
