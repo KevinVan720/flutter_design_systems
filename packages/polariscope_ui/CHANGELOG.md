@@ -7,6 +7,9 @@
 
 ### Changed
 
+- On the web the first page stands about half as long: the look's program is built in a frame of its own before the page
+  shows, and what the parts draw beside it only on a touch, soon after the page stands. Both were built before it, some
+  of it twice.
 - A page takes about half of the graphics chip's time it took: a plate at rest with nothing on it takes a short way
   through the look's one program, and the long way leaves out what a part doesn't show. The parts look as before.
 
