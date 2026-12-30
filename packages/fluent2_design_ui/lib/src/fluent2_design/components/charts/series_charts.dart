@@ -908,7 +908,7 @@ class Fluent2PieChart extends StatefulWidget {
   /// Shown in the middle while no slice is picked.
   final Widget? center;
 
-  /// The background it is on; the surface colour when null.
+  /// Has no effect: what the chart is on shows through the gaps between the slices.
   final Color? background;
 
   /// Its style, over [Fluent2ComponentThemes.charts], around the whole component; see [Fluent2Styled].

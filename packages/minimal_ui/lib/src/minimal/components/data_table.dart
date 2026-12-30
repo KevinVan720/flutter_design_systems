@@ -131,7 +131,8 @@ class MinimalDataTable<R> extends StatefulWidget {
   /// Whether rows can be selected.
   final bool selectable;
 
-  /// Called with the selected rows when their number changes.
+  /// Called with the selected rows when they change, also because one of them
+  /// is no longer in [rows].
   final ValueChanged<List<R>>? onSelectionChanged;
 
   /// Called with the row on Enter, or on a press when it isn't [selectable].
@@ -227,26 +228,49 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
         ..query = widget.query
         ..addListener(_changed);
 
+  // Whether the table is being given other rows or columns, while the app builds.
+  bool _updating = false;
+
   void _changed() {
-    final count = _table.selectedCount;
-    if (count != _selected) {
-      _selected = count;
-      widget.onSelectionChanged?.call(_table.selectedRows);
-    }
+    if (_updating) return;
+    _tell();
     setState(() {});
+  }
+
+  // Tells the app which rows are selected. A press selects rows or deselects
+  // some, never both, so their number says whether they are others.
+  void _tell() {
+    final count = _table.selectedCount;
+    if (count == _selected) return;
+    _selected = count;
+    widget.onSelectionChanged?.call(_table.selectedRows);
   }
 
   @override
   void didUpdateWidget(MinimalDataTable<R> old) {
     super.didUpdateWidget(old);
+    _updating = true;
     if (old.columns.length != widget.columns.length) {
+      final key = widget.rowKey ?? (R row) => row as Object;
+      final selected = {for (final row in _table.selectedRows) key(row)};
       _table.dispose();
       _table = _make();
-      return;
+      for (final row in widget.rows) {
+        if (selected.contains(key(row))) _table.toggle(row);
+      }
+    } else {
+      if (!identical(old.rows, widget.rows)) _table.rows = widget.rows;
+      if (old.pageSize != widget.pageSize) _table.pageSize = widget.pageSize;
+      _table.query = widget.query;
     }
-    if (!identical(old.rows, widget.rows)) _table.rows = widget.rows;
-    if (old.pageSize != widget.pageSize) _table.pageSize = widget.pageSize;
-    _table.query = widget.query;
+    _updating = false;
+    if (_table.selectedCount != _selected) {
+      // The app is building, and may not be asked to build again before that is
+      // done.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _tell();
+      });
+    }
   }
 
   @override

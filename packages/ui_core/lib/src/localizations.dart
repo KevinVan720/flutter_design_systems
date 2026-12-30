@@ -680,6 +680,10 @@ abstract class RawWidgetsLocalizations {
   String formatNarrowWeekday(int weekday) =>
       const <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'][weekday - 1];
 
+  /// The full name of [weekday], where [DateTime.monday] is 1: "Monday".
+  String formatWeekday(int weekday) =>
+      DefaultRawWidgetsLocalizations._weekdays[weekday - 1];
+
   /// The state of a task or a step ("Working").
   String workStateLabel(RawWorkState state) => switch (state) {
     RawWorkState.waiting => 'Waiting',
@@ -1069,6 +1073,9 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String formatNarrowWeekday(int weekday) => _narrowWeekdays[weekday - 1];
+
+  @override
+  String formatWeekday(int weekday) => _weekdays[weekday - 1];
 
   @override
   String workStateLabel(RawWorkState state) => switch (state) {
@@ -2210,6 +2217,9 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String formatNarrowWeekday(int weekday) => _data.narrowWeekdays[weekday % 7];
+
+  @override
+  String formatWeekday(int weekday) => _data.standaloneWeekdays[weekday % 7];
 
   @override
   String formProblemsMessage(int count) =>

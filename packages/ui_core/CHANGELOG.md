@@ -43,6 +43,7 @@
 - `clipOut` leaves marks out of what is painted next, so that a point cut free of a line shows what the chart stands
   on, without a layer. `RawPieChartDetails.slicePath` is the outline of a slice, its gap to the next one as wide at the
   rim as at the middle.
+- `RawWidgetsLocalizations.formatWeekday` gives the full name of a day of the week, in every language.
 
 ### Changed
 
@@ -73,6 +74,8 @@
   the hint's first letter. Centred words stand in the very middle there.
 - With `RawCombobox.focusedByKeysOnly` a list that opens as one types marks its value too, where that is what Enter
   takes. Nothing was marked there.
+- A `RawBoard` tells a screen reader the name of the card that is picked up or moved, from `labelOf`: "Picked up, Order
+  paper, To do, 2 of 5".
 
 ## 3.21.0
 

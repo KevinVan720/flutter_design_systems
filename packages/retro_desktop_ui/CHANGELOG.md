@@ -7,6 +7,10 @@
 - The skill `retro-desktop-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks
   like the package's.
 
+### Deprecated
+
+- `RetroDesktopRadioGroup.rowSegmentWidth`: it never had an effect.
+
 ### Fixed
 
 - The marks of a `RetroDesktopBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had

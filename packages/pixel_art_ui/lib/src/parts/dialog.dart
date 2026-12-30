@@ -54,7 +54,7 @@ class PixelDialog extends StatelessWidget {
   /// Its buttons, the main one last.
   final List<Widget> actions;
 
-  /// What a screen reader calls it, when the title is not enough.
+  /// What a screen reader calls it: [title]'s words when null.
   final String? semanticLabel;
 
   /// Overrides, over [PixelThemeData.dialogStyle]: the window
@@ -83,7 +83,7 @@ class PixelDialog extends StatelessWidget {
     final lines = math.min(3, math.min(room.top, room.bottom));
     final widest = look.maximumSize?.width;
     final words = content;
-    return ConstrainedBox(
+    final Widget window = ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: widest == null || widest.isInfinite
             ? grid.art(200)
@@ -138,6 +138,7 @@ class PixelDialog extends StatelessWidget {
               children: [
                 Semantics(
                   header: true,
+                  namesRoute: semanticLabel == null,
                   child: pixelLabel(
                     title,
                     style: look.text(theme.textTheme.title),
@@ -160,6 +161,14 @@ class PixelDialog extends StatelessWidget {
         ),
       ),
     );
+    return semanticLabel == null
+        ? window
+        : Semantics(
+            namesRoute: true,
+            explicitChildNodes: true,
+            label: semanticLabel,
+            child: window,
+          );
   }
 
   @override

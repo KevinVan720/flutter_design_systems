@@ -6,6 +6,7 @@
   own tile, so the longer figure was the smaller one.
 - The skill `minimal-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
+- `MinimalDatePicker.selectable` says which days can be chosen, as `MinimalDateTimePicker.selectable` does.
 
 ### Fixed
 
@@ -27,6 +28,16 @@
   the row by their capitals, as in a `MinimalMenu`. They were 1.5 px higher.
 - A picked point in a line or area chart is open, and so are the gaps of a pie chart: they show the card or the colour
   the chart stands on, where they had the card's colour of the theme. `fill` in the chart's style still sets one.
+- A `MinimalPasswordField` shows the `label`, `hint`, `helper` and `error` it is given as widgets. It left them out.
+- The calendar of a `MinimalDateTimePicker` keeps to its `selectable`: a day that is ruled out is faint and can't be
+  chosen.
+- When a chosen row of a `MinimalDataTable` is no longer in its `rows`, `onSelectionChanged` is called once the page is
+  built. It was called while the app was building, which is an error in Flutter if the app then calls `setState`. The
+  chosen rows also stay chosen when a column is added.
+- Two actions of a `MinimalSplitButton` may have the same label. The last one stood in the menu twice.
+- The rows of a `MinimalMenu` that a tap opens take `textStyle` and `iconSize` from its style, as those of a long press
+  do.
+- `MinimalFormat.weekday` and `MinimalLocalizations.weekdays` are in the language of the app. They were in English.
 
 ## 5.8.1
 

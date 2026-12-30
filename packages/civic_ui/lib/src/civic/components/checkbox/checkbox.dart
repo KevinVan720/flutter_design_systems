@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawInputDecorator;
 
 import '../../parts/option.dart';
 import '../../theme.dart';
@@ -69,6 +70,7 @@ class CivicCheckbox extends StatelessWidget {
       },
       round: false,
       checked: value,
+      isError: RawInputDecorator.isErrorOf(context),
       labelText: labelText,
       helperText: helperText,
       focusNode: focusNode,

@@ -49,7 +49,7 @@ class MinimalSplitButton extends StatelessWidget {
   /// Called when the button is pressed; null disables it, but not the menu.
   final VoidCallback? onPressed;
 
-  /// The items of the menu. No two can have the same label.
+  /// The items of the menu.
   final List<MinimalMenuItem> actions;
 
   /// The variant, as [MinimalButton.variant].
@@ -114,7 +114,6 @@ class MinimalSplitButton extends StatelessWidget {
     };
     final own = t.density.height(height);
     final h = minimalGrownHeight(context, own);
-    final byLabel = {for (final a in actions) a.label: a};
     final ground = minimalBackgroundColor(context);
     final action = onPressed;
     final menu = actions;
@@ -198,6 +197,7 @@ class MinimalSplitButton extends StatelessWidget {
             label: a.label,
             onPressed: a.onPressed,
             checked: a.selected ? true : null,
+            data: a,
           ),
       ],
       layoutBuilder: (context, mainHalf, toggle) {
@@ -249,7 +249,7 @@ class MinimalSplitButton extends StatelessWidget {
         return half(part, states, open);
       },
       itemBuilder: (context, action, states) {
-        final item = byLabel[action.label]!;
+        final item = action.data! as MinimalMenuItem;
         final keys = item.shortcut;
         return MinimalKitRow(
           states: states,

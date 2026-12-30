@@ -23,6 +23,8 @@
   scheduled during frame."
 - The gap round the marks of a line, area or scatter chart and of a sparkline, between the slices of a pie chart and
   in the stripes of a pattern shows the card or the colour the chart stands on, where it had the page's colour.
+- A `CivicCard` with a `url` alone looks like the link it is, under the pointer and with the focus too.
+- A screen reader hears that a `CivicCheckbox` in a form field with an error is wrong.
 
 ## 5.9.1
 
