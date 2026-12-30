@@ -17,6 +17,9 @@
   The caret stands at the field's edge there, and the words begin where the hint did.
 - The numbers of a `ComicPagination` and the words of a `ComicSegmentedButton` turn as the yellow comes to them. They
   turned before it was there, dark on the dark ground in dark mode.
+- The lists of a `ComicCombobox` and a `ComicMultiSelect` are a `ComicSelect`'s: the pointer's row is shaded, and the
+  keys' row has a print inside its outline. Both had a bar at their start. A list that opens upwards keeps the same gap
+  of paper from its field as one that opens downwards.
 
 ## 5.11.1
 

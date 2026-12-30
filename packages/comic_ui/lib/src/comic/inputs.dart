@@ -19,6 +19,7 @@ import 'parts/lamp_line.dart';
 import 'parts/list_open.dart';
 import 'parts/lettering.dart' show comicCalendarScaleMost, comicDisplayFor;
 import 'parts/named_ranges.dart';
+import 'parts/option_row.dart';
 import 'parts/pop.dart';
 import 'parts/track.dart';
 import 'editing.dart';
@@ -1061,6 +1062,7 @@ class _ComicMultiSelectState<T extends Object>
           isOptionEnabled: widget.isOptionEnabled,
           // Keyboard and pointer share one active option.
           highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           focusNode: focus,
           semanticLabel: widget.labelText,
           deleteLabel: words.delete,
@@ -1068,11 +1070,8 @@ class _ComicMultiSelectState<T extends Object>
           surfaceBuilder: (_, list) =>
               comicListOnLiftedField(context, ComicRaisedFrame(child: list)),
           // Its options' words start on the field's words.
-          optionBuilder: (context, option, states) => ComicMenuRowBox(
-            states: states,
-            label: Text(_words(option)),
-            start: comicFieldListTextStart(t),
-          ),
+          optionBuilder: (context, option, states) =>
+              comicFieldOption(context, Text(_words(option)), states),
           tagBuilder: (context, value, tag) => _ComicTag(
             shape: tagShape,
             label: _words(value),

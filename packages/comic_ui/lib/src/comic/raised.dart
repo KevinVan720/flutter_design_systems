@@ -15,6 +15,7 @@ import 'balloons.dart';
 import 'controls.dart';
 import 'parts/menu_open.dart';
 import 'parts/menu_rows.dart' show comicIconColumn;
+import 'parts/option_row.dart';
 import 'parts/pop.dart';
 import 'frames.dart';
 import 'localizations.dart';
@@ -1229,105 +1230,21 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
                 // lifted over the next would cover it.
                 tint: false,
                 ring: false,
-                builder: (context, states) {
-                  final lit = _active == i && states.enabled;
-                  final keys = states.focused && states.enabled && !_pointer;
-                  final chosen = widget.items[i].selected;
-                  final ink = chosen
-                      ? t.colors.onCaption
-                      : states.enabled
-                      ? t.colors.text
-                      : t.colors.textSecondary;
-                  // A row is at least the touch target tall, so the target never centres a shorter row off the
-                  // menu's inset (the row's corner stays concentric with the rim).
-                  final face = ComicHighlight(
-                    states: {
-                      if (lit) WidgetState.hovered,
-                      if (lit && states.pressed) WidgetState.pressed,
-                    },
-                    shape: row,
-                    ring: false,
-                    tintColor: chosen ? t.colors.onCaption : null,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: comicTargetOf(context),
-                      ),
-                      child: ComicStateDecoration(
-                        decoration: ShapeDecoration(
-                          shape: row.copyWith(
-                            side:
-                                comicDisabledRowSide(t, look.at(states)) ??
-                                row.side,
-                          ),
-                          color: chosen ? t.colors.caption : t.colors.card,
-                        ),
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.fromSTEB(
-                            start,
-                            12,
-                            12,
-                            12,
-                          ),
-                          child: IconTheme.merge(
-                            data: IconThemeData(color: ink),
-                            child: Row(
-                              children: [
-                                if (comicIconColumn(widget.items[i].icon, [
-                                      for (final item in widget.items)
-                                        item.icon,
-                                    ])
-                                    case final icon?) ...[
-                                  ComicGlyphBox(
-                                    icon,
-                                    size: look.iconSize ?? 20,
-                                  ),
-                                  const SizedBox(width: ComicSpace.close),
-                                ],
-                                Expanded(
-                                  child: ComicCapLabel(
-                                    child: comicText(
-                                      widget.items[i].labelWidget ??
-                                          Text(widget.items[i].label),
-                                      t.type.body.copyWith(color: ink),
-                                    ),
-                                  ),
-                                ),
-                                // The current option's mark beside its fill, so it reads without its colour too.
-                                if (chosen) ...[
-                                  const SizedBox(width: ComicSpace.close),
-                                  ExcludeSemantics(
-                                    child: ComicGlyph(
-                                      RawGlyph.check,
-                                      size: look.iconSize ?? 20,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                  // Rows stand edge to edge, so the keys' row pops inside itself: a hard print along its bottom and
-                  // end, as a tree's row does. On the chosen row's yellow a band of the card's colour keeps it apart.
-                  return Stack(
-                    children: [
-                      face,
-                      Positioned.fill(
-                        child: ComicPopInside(
-                          child: ComicHighlight(
-                            states: keys ? _keysRow : const <WidgetState>{},
-                            shape: row,
-                            tint: false,
-                            ringGap: t.colors.card,
-                            child: const SizedBox.expand(),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
+                builder: (context, states) => ComicOptionRow(
+                  label:
+                      widget.items[i].labelWidget ??
+                      Text(widget.items[i].label),
+                  icon: comicIconColumn(widget.items[i].icon, [
+                    for (final item in widget.items) item.icon,
+                  ]),
+                  chosen: widget.items[i].selected,
+                  lit: _active == i && states.enabled,
+                  keyed: states.focused && states.enabled && !_pointer,
+                  states: states,
+                  start: start,
+                  shape: row,
+                  look: look,
+                ),
               ),
             ),
         ],
@@ -1336,9 +1253,6 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
   }
 }
 
-/// The states of the menu row the keyboard stands on, for its print.
-const Set<WidgetState> _keysRow = {WidgetState.focused};
-
 class _AnchorLayout extends SingleChildLayoutDelegate {
   const _AnchorLayout(
     this.anchor,
@@ -1346,9 +1260,13 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
     this.tooltip = false,
     this.matchAnchorWidth = false,
     this.align = RawPopoverAlign.start,
+    this.print = 0,
   });
   final Rect anchor;
   final TextDirection direction;
+
+  // How far its print reaches under it: above its anchor it stands as far off as below, print and all.
+  final double print;
   final bool tooltip;
   final bool matchAnchorWidth;
   final RawPopoverAlign align;
@@ -1370,9 +1288,9 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
         : (direction == TextDirection.rtl) == (align == RawPopoverAlign.start)
         ? anchor.right - childSize.width
         : anchor.left;
-    var y = anchor.bottom + 6;
+    var y = anchor.bottom + _menuGap;
     if (y + childSize.height > size.height - 8) {
-      y = anchor.top - childSize.height - 6;
+      y = anchor.top - childSize.height - _menuGap - print;
     }
     return Offset(
       x.clamp(8, math.max(8, size.width - childSize.width - 8)),
@@ -1386,8 +1304,12 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
       direction != old.direction ||
       tooltip != old.tooltip ||
       align != old.align ||
+      print != old.print ||
       matchAnchorWidth != old.matchAnchorWidth;
 }
+
+// The paper between a control and the menu or the list it opens.
+const double _menuGap = 6;
 
 // The keys that open a menu: one is down while a menu opens from the keyboard (a press runs on the key's down).
 final _openingKeys = <LogicalKeyboardKey>{
@@ -1441,6 +1363,7 @@ Future<T?> showComicMenu<T>(
           Directionality.of(context),
           matchAnchorWidth: matchAnchorWidth,
           align: align,
+          print: comicRaisedPlate * ComicTheme.of(context).depth,
         ),
         // The menu scrolls inside its own rim when the window is short: its frame stays whole.
         child: ComicMenu<T>._raised(
@@ -3387,6 +3310,7 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
       // The pointer's row and the keys' wear the same dots: one place, the pointer moving it, so two rows never read
       // as two current options.
       highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       onSelected: _take,
       semanticLabel: widget.labelText,
       fieldBuilder: (context, field) => ComicListOpen(
@@ -3412,27 +3336,24 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
       ),
       // Its options' words start on the field's words. ui_core marks the value selected; Comic prints the chosen option yellow and checked while the field holds its
       // words, so the face takes the keys' and the pointer's states alone.
-      optionBuilder: (context, option, states) => ComicMenuRowBox(
-        states: states.difference(const {WidgetState.selected}),
-        label: Text(_words(option)),
-        checked: _chosen(option),
-        start: comicFieldListTextStart(ComicTheme.of(context), widget.style),
+      optionBuilder: (context, option, states) => comicFieldOption(
+        context,
+        Text(_words(option)),
+        states,
+        chosen: _chosen(option),
+        style: widget.style,
       ),
       // The list starts on the field's face, which the focus lifts toward the start.
-      // Two panels, a gutter of paper between them: the list stands a plate's depth clear of the focused field's
-      // print, which it touched, the two prints doubling at the end and notching the corner.
+      // Two panels, a gutter of paper between them, as a select's, and never less than clears the focused field's print:
+      // the two prints touching would double at the end and notch the corner.
       surfaceBuilder: (_, list) => comicListOnLiftedField(
         context,
         Padding(
           padding: EdgeInsets.only(
-            // Opened below: the field's print, then a plate's depth of paper.
-            top:
-                ComicTheme.of(context).focus.width +
-                comicRaisedPlate * ComicTheme.of(context).depth,
-            // Opened above: the list's own print, a plate's depth of paper, then the field's lift.
-            bottom:
-                (2 * comicRaisedPlate + comicFocusLift) *
-                ComicTheme.of(context).depth,
+            // Opened below.
+            top: math.max(_menuGap, ComicTheme.of(context).focus.width + 3),
+            // Opened above: the list's own print, then the paper.
+            bottom: _menuGap + comicRaisedPlate * ComicTheme.of(context).depth,
           ),
           child: ComicRaisedFrame(style: widget.style, child: list),
         ),
