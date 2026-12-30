@@ -32,11 +32,6 @@
 - At 200 % text size a `SpectrumTagInput` is as high as a `SpectrumTextField`. It was 6 px higher.
 
 ## 1.1.1
-- A `SpectrumTextField` that grows with its lines is as high with one of them as the other fields. It was 4 px higher.
-  So is a `SpectrumTagInput` under a finger; it was 2 px higher.
-- A `SpectrumActionButton` in a `SpectrumTextField` leaves the field's edge free, 4 px over and under it. It covered the
-  edge.
-- At 200 % text size a `SpectrumTagInput` is as high as a `SpectrumTextField`. It was 6 px higher.
 
 ### Fixed
 
