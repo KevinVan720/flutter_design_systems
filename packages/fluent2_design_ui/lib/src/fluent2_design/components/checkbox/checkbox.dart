@@ -284,7 +284,7 @@ class _Indicator extends StatelessWidget {
 /// A box that the user checks and unchecks, with a [label] beside it. For something that takes effect at once, use
 /// [Fluent2Switch]. For several boxes under one question, use [Fluent2CheckboxGroup].
 ///
-/// In its [style], `foreground` is the check mark, `iconSize` its size, `minimumSize` the size of the box and
+/// In its [style], `foregroundColor` is the check mark, `iconSize` its size, `minimumSize` the size of the box and
 /// `textStyle` the label.
 ///
 /// ```dart

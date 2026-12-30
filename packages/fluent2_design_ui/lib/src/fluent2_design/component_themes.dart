@@ -15,19 +15,20 @@ export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 ///
 /// | property | what it sets |
 /// |---|---|
-/// | [fill] | the background colour |
-/// | [foreground] | the colour of text and icons |
-/// | [edge] | the border's colour, at Fluent's width |
-/// | [overlay] | a colour over the background while hovered, focused or pressed |
-/// | [side] | the whole border, colour and width; it wins over [edge] |
+/// | [backgroundColor] | the background colour |
+/// | [foregroundColor] | the colour of text and icons |
+/// | [sideColor] | the border's colour, at Fluent's width |
+/// | [overlayColor] | a colour over the background while hovered, focused or pressed |
+/// | [side] | the whole border, colour and width; it wins over [sideColor] |
 /// | [shape] | the outline, from the corner scale or any [OutlinedBorder] |
 /// | [padding] | the space between the border and the content |
 /// | [minimumSize] | the least size of the surface; the tap target can be larger |
-/// | [textStyle] | the text's style, merged over Fluent's; its colour comes from [foreground] |
+/// | [textStyle] | the text's style, merged over Fluent's; its colour comes from [foregroundColor] |
 /// | [iconSize] | an icon's size |
 ///
-/// A component uses `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-/// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`. Where it uses others, its `style` says so.
+/// A component uses `backgroundColor`, `foregroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners`,
+/// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`. Where it uses
+/// others, its `style` says so.
 ///
 /// This is ui_core's [RawStyle], which all our design systems share.
 ///

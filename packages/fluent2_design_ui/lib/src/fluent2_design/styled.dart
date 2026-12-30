@@ -372,8 +372,8 @@ double fluent2CornerOf(OutlinedBorder? shape, double height, double fallback) =>
       _ => fallback,
     };
 
-/// The border of a component: its style's `side`, or else the style's `edge` (or [fallback]) at the width [own], the
-/// theme's thin stroke when null.
+/// The border of a component: its style's `side`, or else the style's `sideColor` (or [fallback]) at the width [own],
+/// the theme's thin stroke when null.
 ///
 /// ```dart
 /// final look = Fluent2StyleOf([style, theme.cardTheme], const {});
@@ -445,13 +445,13 @@ class Fluent2PartContentStyle extends InheritedWidget {
 ///
 /// | property | what it sets |
 /// |---|---|
-/// | `fill` | a background under the whole component |
-/// | `side`, `edge` | the background's border (`edge` at the theme's thin stroke) |
+/// | `backgroundColor` | a background under the whole component |
+/// | `side`, `sideColor` | the background's border (`sideColor` at the theme's thin stroke) |
 /// | `shape`, `borderRadius`, `corners` | the background's outline, square unless given |
 /// | `padding` | the space between the background and the component |
 /// | `minimumSize`, `maximumSize`, `fixedSize` | the size of the whole component, as for a Material button |
 /// | `tapTargetSize` | the least tap area of each control inside, never under the platform's minimum |
-/// | `foreground`, `textStyle`, `iconSize` | the component's text and icons |
+/// | `foregroundColor`, `textStyle`, `iconSize` | the component's text and icons |
 ///
 /// With empty layers it changes nothing.
 ///

@@ -37,8 +37,8 @@ Color _scrim(CivicThemeData t) => t.isDark
 /// );
 /// ```
 ///
-/// [style] is over [CivicThemeData.sheetStyle] and uses only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
-/// `corners`, `padding`, `textStyle` and `shadows`.
+/// [style] is over [CivicThemeData.sheetStyle] and uses only `backgroundColor`, `foregroundColor`, `sideColor`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `textStyle` and `shadows`.
 Future<T?> showCivicBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -104,7 +104,8 @@ Future<T?> showCivicBottomSheet<T>({
 /// );
 /// ```
 ///
-/// [style] is over [CivicThemeData.sheetStyle] and uses only `fill`, `foreground`, `edge`, `padding` and `textStyle`.
+/// [style] is over [CivicThemeData.sheetStyle] and uses only `backgroundColor`, `foregroundColor`, `sideColor`,
+/// `padding` and `textStyle`.
 Future<T?> showCivicSideSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -203,8 +204,8 @@ class CivicActionSheetAction<T> {
 /// );
 /// ```
 ///
-/// [style] is over [CivicThemeData.sheetStyle] and uses only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
-/// `corners`, `padding`, `textStyle` and `shadows`.
+/// [style] is over [CivicThemeData.sheetStyle] and uses only `backgroundColor`, `foregroundColor`, `sideColor`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `textStyle` and `shadows`.
 Future<T?> showCivicActionSheet<T>({
   required BuildContext context,
   required List<CivicActionSheetAction<T>> actions,
