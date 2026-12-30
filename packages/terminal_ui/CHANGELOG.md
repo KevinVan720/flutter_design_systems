@@ -24,6 +24,7 @@
 - A hint of two lines, in large text, no longer holds a field that grows two lines high once something is written.
 - A `TermTextField` tells a screen reader, and a browser, the frame it draws. It told them half a line more over it and
   under it, so that a field at the foot of a page counted as covered by a phone's keyboard.
+- The example of `TermSlideToConfirm` compiles.
 
 ## 5.11.0
 

@@ -41,7 +41,7 @@ class TermGrid with Diagnosticable {
       ? this
       : TermGrid._(fontSize, lineHeight, face.advance, face);
 
-  // The face [forFace] set, or null for Terminal's own.
+  // The face [forFont] set, or null for Terminal's own.
   final TermFont? _face;
 
   /// The size of every word, in logical pixels.
