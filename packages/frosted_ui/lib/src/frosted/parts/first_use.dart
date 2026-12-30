@@ -64,6 +64,15 @@ class FrostedFirstUse extends StatelessWidget {
         _Scene(oval: oval, child: _OnCard(thing)),
         _Scene(oval: oval, child: _OnCard(thing, cut: true)),
       ],
+    const _Scene(over: _Glass(FrostedMaterial.well, round: 14)),
+    // The wider a blur, the longer its program: a sheet's grows as it comes in.
+    for (final formed in [1.0, .6, .35, .2, .1, .05])
+      _Scene(over: _Glass(FrostedMaterial.slab, round: 24, formed: formed)),
+    for (final dimmed in [1.0, .2]) ...[
+      _Scene(dimmed: dimmed, over: _nothing),
+      _Scene(dimmed: dimmed, over: const _Glass(FrostedMaterial.slab)),
+    ],
+    // The dearest and the rarest last.
     for (final face in [FrostedCardVariant.rim, FrostedCardVariant.record])
       for (final oval in [false, true]) ...[
         _Scene(
@@ -76,18 +85,18 @@ class FrostedFirstUse extends StatelessWidget {
           child: _OnCard(_nothing, face: face),
         ),
       ],
-    for (final oval in [false, true])
+    for (final oval in [false, true]) ...[
       _Scene(
         oval: oval,
-        child: const _OnCard(_Field(), face: FrostedCardVariant.record),
+        over: _nothing,
+        child: const Center(child: _Field()),
       ),
-    const _Scene(over: _Glass(FrostedMaterial.well, round: 14)),
-    // The wider a blur, the longer its program: a sheet's grows as it comes in.
-    for (final formed in [1.0, .6, .35, .2, .1, .05])
-      _Scene(over: _Glass(FrostedMaterial.slab, round: 24, formed: formed)),
-    for (final dimmed in [1.0, .2]) ...[
-      _Scene(dimmed: dimmed, over: _nothing),
-      _Scene(dimmed: dimmed, over: const _Glass(FrostedMaterial.slab)),
+      for (final over in const [_nothing, _Glass(FrostedMaterial.bar)])
+        _Scene(
+          oval: oval,
+          over: over,
+          child: const _OnCard(_Field(), face: FrostedCardVariant.record),
+        ),
     ],
   ];
 
