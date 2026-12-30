@@ -51,4 +51,39 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('the head of a page keeps its points as the page scrolls', (
+    tester,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      OneApp(
+        home: OneScaffold(
+          destinations: const [
+            OneDestination(icon: OneIcon(OneIcons.home), label: 'Today'),
+            OneDestination(icon: OneIcon(OneIcons.check), label: 'Tasks'),
+          ],
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+          body: CustomScrollView(
+            controller: scroll,
+            slivers: const [
+              OneSliverAppBar(title: Text('Today')),
+              SliverToBoxAdapter(child: SizedBox(height: 3000)),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    scroll.jumpTo(400);
+    await tester.pumpAndSettle();
+    expect(
+      await tester.runDesignCheck(
+        const DesignBlurCheck(label: 'One', mostOnWeb: 0),
+      ),
+      hasNoDesignProblems,
+    );
+  });
 }
