@@ -11,6 +11,8 @@
   is square round a square key, and as far from a cut corner as from the sides. Round a square key it had round
   corners. A `StudioFloatingKey`'s shadow has its shape, too; it was a circle's.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- The `suffix` of a `StudioTextField` with several lines, a send button say, keeps to the last line. It stayed at
+  the top while the field grew.
 - An empty `StudioCheckbox` can be seen in dark mode wherever it stands: its cap is a step paler than a button's. On a
   sheet or a card it had the panel's own tone.
 
