@@ -21,6 +21,8 @@
   keyboard. The first press landed on the value itself, as if it had done nothing.
 - A figure too long for its place in a `PolariscopeStat` steps down whole, as in the other design systems. It broke into
   two lines.
+- The gap round a point in a line, area or scatter chart, and round the end of a sparkline, shows the plate or the
+  colour the chart stands on, where it had the page's colour.
 
 ## 5.8.0
 

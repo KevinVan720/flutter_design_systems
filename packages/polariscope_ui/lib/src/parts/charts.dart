@@ -322,6 +322,17 @@ class _Legend extends StatelessWidget {
 
 enum _Mark { line, area, bar, scatter }
 
+/// A dot at a point of a chart, and the room it is given in what is under it.
+class _Dot {
+  const _Dot(this.at, this.ink, this.r);
+
+  final Offset at;
+  final Color ink;
+  final double r;
+
+  Path get room => Path()..addOval(Rect.fromCircle(center: at, radius: r + 2));
+}
+
 /// The axes and the marks of a line, area, bar or scatter chart.
 class _Painter extends CustomPainter {
   _Painter({
@@ -349,6 +360,15 @@ class _Painter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final dots = switch (mark) {
+      _Mark.line || _Mark.area => _dotsOnLines(),
+      _Mark.scatter => _dotsAlone(),
+      _Mark.bar => const <_Dot>[],
+    };
+    final all = (Offset.zero & size).inflate(8);
+    // The points are cut free of the lines, down to what the chart stands on.
+    canvas.save();
+    clipOut(canvas, all, [for (final dot in dots) dot.room]);
     _axes(canvas);
     switch (mark) {
       case _Mark.line || _Mark.area:
@@ -356,8 +376,81 @@ class _Painter extends CustomPainter {
       case _Mark.bar:
         _bars(canvas);
       case _Mark.scatter:
-        _dots(canvas);
     }
+    canvas.restore();
+    for (final (i, dot) in dots.indexed) {
+      // Where two are close, the later one is cut free of the other.
+      final over = [
+        for (final next in dots.skip(i + 1))
+          if ((next.at - dot.at).distance < next.r + 2 + dot.r) next.room,
+      ];
+      canvas.save();
+      clipOut(canvas, all, over);
+      canvas
+        ..drawCircle(dot.at, dot.r, Paint()..color = dot.ink)
+        ..restore();
+    }
+    // Keyboard focus on the picked mark: a ring in the ink.
+    if (_picked case final at? when _focused && mark != _Mark.bar) {
+      canvas.drawCircle(
+        at,
+        mark == _Mark.scatter ? 11 : 10,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = colors.ink,
+      );
+    }
+  }
+
+  /// Where the picked point is; null without one.
+  Offset? get _picked {
+    final a = details.active;
+    return a == null ? null : _at(details.series[a.series].points[a.index]);
+  }
+
+  Offset? _at(RawChartPoint p) => switch (p.y) {
+    final y? => Offset(details.x.map(p.x), details.y.map(y)),
+    _ => null,
+  };
+
+  /// The dots on the lines: at each point where they stand apart, at one between
+  /// two gaps, and larger where the pointer is.
+  List<_Dot> _dotsOnLines() {
+    final d = details, a = d.active;
+    final n = d.series.fold(0, (m, s) => math.max(m, s.points.length));
+    final dotted = n > 1 && d.plotArea.width / (n - 1) >= 22;
+    final still = <_Dot>[], picked = <_Dot>[];
+    for (final (i, s) in d.series.indexed) {
+      final ink = inks[i % inks.length];
+      for (final (j, p) in s.points.indexed) {
+        final at = _at(p);
+        if (at == null) continue;
+        bool open(int j) =>
+            j < 0 || j >= s.points.length || s.points[j].y == null;
+        if (a != null && a.index == j) {
+          picked.add(_Dot(at, ink, 5));
+        } else if (dotted || open(j - 1) && open(j + 1)) {
+          still.add(_Dot(at, ink, 3));
+        }
+      }
+    }
+    return [...still, ...picked];
+  }
+
+  /// A scatter chart's dots, the picked one larger.
+  List<_Dot> _dotsAlone() {
+    final a = details.active;
+    return [
+      for (final (i, s) in details.series.indexed)
+        for (final (j, p) in s.points.indexed)
+          if (_at(p) case final at?)
+            _Dot(
+              at,
+              inks[i % inks.length],
+              a != null && a.series == i && a.index == j ? 5.5 : 4,
+            ),
+    ];
   }
 
   void _axes(Canvas canvas) {
@@ -449,18 +542,10 @@ class _Painter extends CustomPainter {
     }
   }
 
-  void _dot(Canvas canvas, Offset at, Color ink, {double r = 3.5}) {
-    canvas
-      ..drawCircle(at, r + 2, Paint()..color = colors.stage)
-      ..drawCircle(at, r, Paint()..color = ink);
-  }
-
   void _lines(Canvas canvas, {required bool filled}) {
     final d = details;
     final plot = d.plotArea;
     final base = _base;
-    final n = d.series.fold(0, (m, s) => math.max(m, s.points.length));
-    final dotted = n > 1 && plot.width / (n - 1) >= 22;
     for (final (i, s) in d.series.indexed) {
       final ink = inks[i % inks.length];
       final runs = <List<Offset>>[[]];
@@ -495,11 +580,6 @@ class _Painter extends CustomPainter {
             ..strokeCap = StrokeCap.round
             ..color = ink,
         );
-        if (run.length == 1 || dotted) {
-          for (final o in run) {
-            _dot(canvas, o, ink, r: 3);
-          }
-        }
       }
     }
     final a = details.active;
@@ -512,25 +592,7 @@ class _Painter extends CustomPainter {
         ..color = colors.inkFaint
         ..strokeWidth = 1,
     );
-    for (final (i, s) in d.series.indexed) {
-      if (a.index >= s.points.length) continue;
-      final y = s.points[a.index].y;
-      if (y == null) continue;
-      final at = Offset(d.x.map(s.points[a.index].x), d.y.map(y));
-      _dot(canvas, at, inks[i % inks.length], r: 5);
-      if (_focused && i == a.series) _ring(canvas, at, 10);
-    }
   }
-
-  /// Keyboard focus on a picked mark: a ring in the ink.
-  void _ring(Canvas canvas, Offset at, double r) => canvas.drawCircle(
-    at,
-    r,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = colors.ink,
-  );
 
   void _bars(Canvas canvas) {
     final d = details;
@@ -578,22 +640,6 @@ class _Painter extends CustomPainter {
               ..color = colors.ink,
           );
         }
-      }
-    }
-  }
-
-  void _dots(Canvas canvas) {
-    final d = details;
-    final a = details.active;
-    for (final (i, s) in d.series.indexed) {
-      final ink = inks[i % inks.length];
-      for (final (j, p) in s.points.indexed) {
-        final y = p.y;
-        if (y == null) continue;
-        final at = Offset(d.x.map(p.x), d.y.map(y));
-        final on = a != null && a.series == i && a.index == j;
-        _dot(canvas, at, ink, r: on ? 5.5 : 4);
-        if (on && _focused) _ring(canvas, at, 11);
       }
     }
   }
@@ -1132,7 +1178,6 @@ class PolariscopeSparkline extends StatelessWidget {
           painter: _Spark(
             values: values,
             ink: color ?? c.key,
-            stage: groundOf(context),
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
         ),
@@ -1148,16 +1193,10 @@ class PolariscopeSparkline extends StatelessWidget {
 }
 
 class _Spark extends CustomPainter {
-  _Spark({
-    required this.values,
-    required this.ink,
-    required this.stage,
-    required this.rtl,
-  });
+  _Spark({required this.values, required this.ink, required this.rtl});
 
   final List<double?> values;
   final Color ink;
-  final Color stage;
   final bool rtl;
 
   @override
@@ -1189,6 +1228,12 @@ class _Spark extends CustomPainter {
       open = true;
       last = o;
     }
+    canvas.save();
+    // The last point is cut free of the line, on whatever the words stand on.
+    clipOut(canvas, (Offset.zero & size).inflate(1), [
+      if (last case final last?)
+        Path()..addOval(Rect.fromCircle(center: last, radius: 4.5)),
+    ]);
     canvas.drawPath(
       path,
       Paint()
@@ -1198,19 +1243,13 @@ class _Spark extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..color = ink,
     );
-    if (last != null) {
-      canvas
-        ..drawCircle(last, 4.5, Paint()..color = stage)
-        ..drawCircle(last, 3, Paint()..color = ink);
-    }
+    canvas.restore();
+    if (last != null) canvas.drawCircle(last, 3, Paint()..color = ink);
   }
 
   @override
   bool shouldRepaint(_Spark old) =>
-      !listEquals(old.values, values) ||
-      old.ink != ink ||
-      old.stage != stage ||
-      old.rtl != rtl;
+      !listEquals(old.values, values) || old.ink != ink || old.rtl != rtl;
 }
 
 /// Shares of a whole: arcs printed in the series' inks round a moulded
