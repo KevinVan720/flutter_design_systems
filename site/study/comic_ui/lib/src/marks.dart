@@ -365,24 +365,31 @@ class _Heading extends StatelessWidget {
   final Widget? end;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.baseline,
-    textBaseline: TextBaseline.alphabetic,
-    spacing: ComicSpace.near,
-    children: [
-      Expanded(
-        child: Semantics(
-          header: true,
-          child: Text(title, style: _lettered(context, title, 24)),
-        ),
-      ),
-      if (end case final end?)
-        DefaultTextStyle.merge(
-          style: context.kit.text(context).quiet,
-          child: end,
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final name = Semantics(
+      header: true,
+      child: Text(title, style: _lettered(context, title, 24)),
+    );
+    final end = this.end == null
+        ? null
+        : DefaultTextStyle.merge(
+            style: context.kit.text(context).quiet,
+            child: this.end!,
+          );
+    // Large text sets the end below a title whose words need the row.
+    if (largeText(context)) {
+      return RawBesideOrUnder(spacing: ComicSpace.near, end: end, child: name);
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      spacing: ComicSpace.near,
+      children: [
+        Expanded(child: name),
+        ?end,
+      ],
+    );
+  }
 }
 
 /// Round parts whose titles stand on the page itself, over their panel or,

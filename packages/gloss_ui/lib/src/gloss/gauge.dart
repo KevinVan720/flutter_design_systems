@@ -332,7 +332,7 @@ class _GaugePainter extends CustomPainter {
       ..drawPath(
         gel,
         Paint()
-          ..shader = RadialGradient(
+          ..shader = RawRadialGradient(
             colors: [fill.bottom, fill.middle, fill.top],
             stops: [inner / outer, radius / outer, 1],
           ).createShader(ring),
@@ -341,7 +341,7 @@ class _GaugePainter extends CustomPainter {
       ..drawPath(
         gel,
         Paint()
-          ..shader = RadialGradient(
+          ..shader = RawRadialGradient(
             colors: [fill.glow, fill.glow.withValues(alpha: 0)],
             stops: [inner / outer, (inner + w * 0.45) / outer],
           ).createShader(ring),

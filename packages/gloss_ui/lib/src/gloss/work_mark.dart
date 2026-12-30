@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -253,7 +252,7 @@ class _BeadPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = width
-          ..shader = ui.Gradient.linear(ring.topCenter, ring.bottomCenter, [
+          ..shader = RawGradient.linear(ring.topCenter, ring.bottomCenter, [
             Color.lerp(c.well, c.wellShade, light ? .35 : .5)!,
             Color.lerp(c.well, c.lip, light ? .45 : .8)!,
           ]),
@@ -261,22 +260,26 @@ class _BeadPainter extends CustomPainter {
     const sweep = math.pi * .62;
     final start = (details.turn == 0 ? .33 : details.turn) * 2 * math.pi;
     final gel = drop ?? (light ? c.jade : c.jadeTop);
+    // The canvas turns, not the gradient: a browser keeps each different one.
     canvas
+      ..save()
+      ..translate(box.center.dx, box.center.dy)
+      ..rotate(start)
       ..drawArc(
-        ring,
-        start,
+        ring.shift(-box.center),
+        0,
         sweep,
         false,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = width * .82
-          ..shader = SweepGradient(
+          ..shader = RawSweepGradient(
             endAngle: sweep,
-            transform: GradientRotation(start),
             colors: [gel.withValues(alpha: 0), gel, gel],
             stops: const [0, .7, 1],
-          ).createShader(ring),
+          ).createShader(ring.shift(-box.center)),
       )
+      ..restore()
       ..drawCircle(
         box.center + Offset.fromDirection(start + sweep, r),
         width * .41,

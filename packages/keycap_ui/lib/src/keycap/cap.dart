@@ -847,7 +847,7 @@ class _CapPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: _cutEdge(seat.edge, seat.shade, seat.lip, seat.depth),
@@ -933,7 +933,7 @@ class _CapPainter extends CustomPainter {
       canvas.drawRect(
         front,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
@@ -953,7 +953,7 @@ class _CapPainter extends CustomPainter {
         canvas.drawRect(
           cut,
           Paint()
-            ..shader = LinearGradient(
+            ..shader = RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
@@ -1031,7 +1031,7 @@ class _CapPainter extends CustomPainter {
         ..close(),
       Paint()
         ..shader =
-            LinearGradient(
+            RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               // Darkened in the front's own opacity: a clear cap (a place
@@ -1067,7 +1067,7 @@ class _CapPainter extends CustomPainter {
           KeycapDish.cylindrical => _cylinder(f, dark, faceRect),
           // A bowl: deepest a little behind its middle, lit round its rim,
           // stretched along a wide or tall face so it fits the face whole.
-          KeycapDish.spherical => RadialGradient(
+          KeycapDish.spherical => RawRadialGradient(
             center: const Alignment(0, -0.3),
             radius: 0.9,
             transform: const _AlongFace(),
@@ -1086,7 +1086,7 @@ class _CapPainter extends CustomPainter {
             ],
             stops: const [0, 0.55, 1],
           ).createShader(faceRect),
-          KeycapDish.flat => LinearGradient(
+          KeycapDish.flat => RawLinearGradient(
             colors: [f.top, f.top],
           ).createShader(faceRect),
         },
@@ -1119,7 +1119,7 @@ class _CapPainter extends CustomPainter {
         draw(
           top,
           Paint()
-            ..shader = LinearGradient(
+            ..shader = RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
@@ -1171,7 +1171,7 @@ class _CapPainter extends CustomPainter {
   // Keycap's own dish, scooped across: shaded under the back rim, lighter
   // toward the front where it turns up to the light.
   static Shader _cylinder(KeycapCapDecoration f, bool dark, Rect faceRect) =>
-      LinearGradient(
+      RawLinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
@@ -1691,7 +1691,7 @@ class _WellPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = edgeWidth
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: _cutEdge(look.edge, look.shade, look.lip, look.depth),

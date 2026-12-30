@@ -20,7 +20,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - `String? caption`: Words under the frame.
 - `StreamlineIconData placeholderIcon = StreamlineIcons.grid`: Shown while there is no `child`.
 - `String? semanticLabel`: What the picture shows, for a screen reader.
-- `Clip clipBehavior = Clip.antiAlias`: How the picture is cut at the round corners.
+- `Clip clipBehavior = Clip.antiAlias`: How the picture is cut to the bezel's round corners; `Clip.none` for one that is round by itself.
 
 ## Its pieces
 

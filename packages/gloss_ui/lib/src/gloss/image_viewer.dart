@@ -173,7 +173,7 @@ class _Sheen extends StatelessWidget {
         color: Color.fromRGBO(0, 0, 0, pressed ? 0.16 : 0),
         gradient: pressed
             ? null
-            : LinearGradient(
+            : RawLinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.center,
                 colors: [
