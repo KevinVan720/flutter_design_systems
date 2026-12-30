@@ -1253,13 +1253,18 @@ class ComicTextField extends StatelessWidget {
         ? null
         // A note box's hint wraps over its lines, as its words would; a one-line field's ends in an ellipsis. At
         // rest it stands where a select's value does. While the caret shows it moves in past the caret (its 1 pt
-        // gap and width) and a letter's space, so an empty field's caret stands clear of its first letter.
+        // gap and width) and a letter's space, so an empty field's caret stands clear of its first letter. Right to
+        // left the caret is past the edge already, and the hint moves in by the letter's space alone.
         : ExcludeSemantics(
             child: AnimatedPadding(
               duration: ComicMotion.of(context).state,
               curve: ComicMotion.of(context).standard,
               padding: EdgeInsetsDirectional.only(
-                start: effectiveFocus.hasFocus ? _caretWidth + 3 : 0,
+                start: !effectiveFocus.hasFocus
+                    ? 0
+                    : Directionality.of(context) == TextDirection.rtl
+                    ? 3
+                    : _caretWidth + 3,
               ),
               child: Text(
                 hintText!,
