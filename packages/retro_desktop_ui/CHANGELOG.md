@@ -26,6 +26,9 @@
 - Under a pointer a `RetroDesktopDateField` and a `RetroDesktopTimeField` are drawn as high as a
   `RetroDesktopTextField`. They were 2 px lower. At 200 % text size a `RetroDesktopSelect` is as high as the other
   fields under a finger; it was 4 px higher.
+- In a browser the first swipe over a page with cards doesn't stand still any more. What stands in a card with square
+  corners was cut along a soft edge, and the browser had to prepare that for each kind of thing in it: words, boxes,
+  circles. The cut lies on whole pixels now, as the card does.
 
 ## 5.10.0
 
