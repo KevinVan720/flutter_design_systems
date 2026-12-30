@@ -124,21 +124,8 @@ class _Inlay extends StatelessWidget {
     final dark = context.isDark;
     return SizedBox.square(
       dimension: size,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(_along(context, size * .28)),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.lerp(color, const Color(0xFFFFFFFF), .16)!,
-              Color.lerp(color, const Color(0xFF000000), .10)!,
-            ],
-          ),
-          boxShadow: const [
-            BoxShadow(color: Color(0x40000000), offset: Offset(0, 1)),
-          ],
-        ),
+      child: StreamlinePaint(
+        painter: _InlayPainter(color, _along(context, size * .28)),
         child: Center(
           child: StreamlineIcon(
             icon,
@@ -149,6 +136,41 @@ class _Inlay extends StatelessWidget {
       ),
     );
   }
+}
+
+class _InlayPainter extends CustomPainter {
+  const _InlayPainter(this.color, this.corner);
+
+  final Color color;
+  final double corner;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final tile = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(corner),
+    );
+    StreamlineCanvas(canvas)
+      ..shadow(
+        tile,
+        const BoxShadow(color: Color(0x40000000), offset: Offset(0, 1)),
+      )
+      ..box(
+        tile,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.lerp(color, const Color(0xFFFFFFFF), .16)!,
+            Color.lerp(color, const Color(0xFF000000), .10)!,
+          ],
+        ),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_InlayPainter old) =>
+      color != old.color || corner != old.corner;
 }
 
 /// A project's sign in the enamel of its line.
@@ -225,38 +247,60 @@ class _Lamp extends StatelessWidget {
   final bool lit, glows;
 
   @override
-  Widget build(BuildContext context) {
-    final glass = lit
-        ? color
-        : Color.lerp(color, const Color(0xFF10141A), .74)!;
-    return AnimatedContainer(
-      duration: rawReduceMotionOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 260),
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: lit ? 1 : 0),
+    duration: rawReduceMotionOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 260),
+    builder: (context, lit, _) => StreamlinePaint(
+      size: Size.square(size),
+      painter: _LampPainter(color, lit, glows ? .55 * lit : 0),
+    ),
+  );
+}
+
+class _LampPainter extends CustomPainter {
+  const _LampPainter(this.color, this.lit, this.glow);
+
+  final Color color;
+
+  /// How far it is lit, and how strong its glow is.
+  final double lit, glow;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final glass = Color.lerp(color, const Color(0xFF10141A), .74 * (1 - lit))!;
+    final lamp = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(size.width / 2),
+    );
+    StreamlineCanvas(canvas)
+      ..shadow(
+        lamp,
+        BoxShadow(
+          color: color.withValues(alpha: glow),
+          blurRadius: size.width * .7,
+          spreadRadius: size.width * .08,
+        ),
+      )
+      ..box(
+        lamp,
         gradient: RadialGradient(
           center: const Alignment(-.3, -.4),
           radius: .95,
           colors: [
-            Color.lerp(glass, const Color(0xFFFFFFFF), lit ? .55 : .12)!,
+            Color.lerp(glass, const Color(0xFFFFFFFF), .12 + .43 * lit)!,
             glass,
             Color.lerp(glass, const Color(0xFF000000), .22)!,
           ],
           stops: const [0, .55, 1],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: lit && glows ? .55 : 0),
-            blurRadius: size * .7,
-            spreadRadius: size * .08,
-          ),
-        ],
-      ),
-    );
+      );
   }
+
+  @override
+  bool shouldRepaint(_LampPainter old) =>
+      color != old.color || lit != old.lit || glow != old.glow;
 }
 
 /// A dark or pale window let into a plate.
@@ -669,10 +713,10 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plate = StreamlineCard(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: 18),
       // Its room hears a press beside a sign that ends on the edge.
       child: StintRoom(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
         child: _On(_Ground.card, child: child),
       ),
     );
@@ -879,19 +923,31 @@ class _Glass extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     width: width,
     height: height,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(_along(context, 6)),
-        gradient: LinearGradient(
-          colors: [
-            Color.lerp(color, const Color(0xFF000000), .12)!,
-            Color.lerp(color, const Color(0xFFFFFFFF), .3)!,
-            color,
-            Color.lerp(color, const Color(0xFF000000), .12)!,
-          ],
-          stops: const [0, .35, .6, 1],
-        ),
-      ),
+    child: StreamlinePaint(painter: _GlassPainter(color, _along(context, 6))),
+  );
+}
+
+class _GlassPainter extends CustomPainter {
+  const _GlassPainter(this.color, this.corner);
+
+  final Color color;
+  final double corner;
+
+  @override
+  void paint(Canvas canvas, Size size) => StreamlineCanvas(canvas).box(
+    RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(corner)),
+    gradient: LinearGradient(
+      colors: [
+        Color.lerp(color, const Color(0xFF000000), .12)!,
+        Color.lerp(color, const Color(0xFFFFFFFF), .3)!,
+        color,
+        Color.lerp(color, const Color(0xFF000000), .12)!,
+      ],
+      stops: const [0, .35, .6, 1],
     ),
   );
+
+  @override
+  bool shouldRepaint(_GlassPainter old) =>
+      color != old.color || corner != old.corner;
 }

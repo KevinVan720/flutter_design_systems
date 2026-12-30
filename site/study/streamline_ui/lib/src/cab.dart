@@ -69,30 +69,35 @@ class _Speedometer extends StatelessWidget {
                 child: ExcludeSemantics(
                   child: StreamlineMedia(
                     porthole: true,
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0, end: spent / full),
-                      duration: rawReduceMotionOf(context)
-                          ? Duration.zero
-                          : const Duration(milliseconds: 900),
-                      curve: Curves.easeOutCubic,
-                      builder: (context, at, _) => CustomPaint(
-                        painter: _DialPainter(
-                          at: at,
-                          estimate: estimate / full,
-                          marks: full ~/ step,
-                          figures: [
-                            for (var i = 0; i <= full ~/ step; i++)
-                              step >= 60
-                                  ? w.number(i * step ~/ 60)
-                                  : w.number(i * step),
-                          ],
-                          legend: step >= 60
-                              ? w.durationParts(60).last.text.trim()
-                              : w.minutes,
-                          style: style,
-                          scaler: TextScaler.noScaling,
-                          colors: context.colors,
-                          dark: context.isDark,
+                    clipBehavior: Clip.none,
+                    child: StreamlinePaint(
+                      painter: _DialPainter(
+                        estimate: estimate / full,
+                        marks: full ~/ step,
+                        figures: [
+                          for (var i = 0; i <= full ~/ step; i++)
+                            step >= 60
+                                ? w.number(i * step ~/ 60)
+                                : w.number(i * step),
+                        ],
+                        legend: step >= 60
+                            ? w.durationParts(60).last.text.trim()
+                            : w.minutes,
+                        style: style,
+                        scaler: TextScaler.noScaling,
+                        colors: context.colors,
+                        dark: context.isDark,
+                      ),
+                      child: RepaintBoundary(
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: spent / full),
+                          duration: rawReduceMotionOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 900),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, at, _) => StreamlinePaint(
+                            painter: _NeedlePainter(at, context.colors),
+                          ),
                         ),
                       ),
                     ),
@@ -117,9 +122,9 @@ class _Speedometer extends StatelessWidget {
   }
 }
 
+/// The dial's face: its scale and what it counts.
 class _DialPainter extends CustomPainter {
   const _DialPainter({
-    required this.at,
     required this.estimate,
     required this.marks,
     required this.figures,
@@ -130,8 +135,8 @@ class _DialPainter extends CustomPainter {
     required this.dark,
   });
 
-  /// Where the needle stands and the red begins, of the whole scale.
-  final double at, estimate;
+  /// Where the red begins, of the whole scale.
+  final double estimate;
   final int marks;
   final List<String> figures;
 
@@ -150,23 +155,22 @@ class _DialPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final o = size.center(Offset.zero), r = size.shortestSide / 2;
-    final face = Rect.fromCircle(center: o, radius: r);
-    canvas.drawCircle(
-      o,
-      r,
-      Paint()
-        ..shader = RadialGradient(
+    canvas
+      ..save()
+      ..translate(o.dx, o.dy);
+    final dial = StreamlineCanvas(canvas)
+      ..circle(
+        Offset.zero,
+        r,
+        gradient: RadialGradient(
           colors: [
             Color.lerp(colors.dial, const Color(0xFFFFFFFF), dark ? .06 : .35)!,
             colors.dial,
             Color.lerp(colors.dial, colors.ink, dark ? .02 : .1)!,
           ],
           stops: const [0, .62, 1],
-        ).createShader(face),
-    );
-    canvas
-      ..save()
-      ..translate(o.dx, o.dy);
+        ),
+      );
     final ring = r * .9;
     final red = Paint()
       ..color = colors.red
@@ -182,13 +186,12 @@ class _DialPainter extends CustomPainter {
     // Five strokes to a figure's.
     for (var i = 0; i <= marks * 5; i++) {
       final angle = _start + _sweep * i / (marks * 5), long = i % 5 == 0;
-      canvas.drawLine(
+      dial.line(
         _at(angle, ring),
         _at(angle, ring - r * (long ? .12 : .07)),
-        Paint()
-          ..color = colors.ink.withValues(alpha: long ? 1 : .6)
-          ..strokeWidth = r * (long ? .02 : .011)
-          ..strokeCap = StrokeCap.round,
+        color: colors.ink.withValues(alpha: long ? 1 : .6),
+        width: r * (long ? .02 : .011),
+        cap: StrokeCap.round,
       );
     }
     for (final (i, figure) in figures.indexed) {
@@ -215,68 +218,122 @@ class _DialPainter extends CustomPainter {
     )..layout();
     counts.paint(canvas, Offset(-counts.width / 2, -r * .36));
     counts.dispose();
-    // The needle over its shadow, a tail behind the hub.
-    final angle = _start + _sweep * at.clamp(0.0, 1.0);
-    final across = angle + math.pi / 2;
-    final needle = Path()
-      ..moveTo(_at(angle, ring - r * .1).dx, _at(angle, ring - r * .1).dy)
-      ..lineTo(_at(across, r * .035).dx, _at(across, r * .035).dy)
-      ..lineTo(
-        (_at(angle, -r * .2) + _at(across, r * .02)).dx,
-        (_at(angle, -r * .2) + _at(across, r * .02)).dy,
-      )
-      ..lineTo(
-        (_at(angle, -r * .2) - _at(across, r * .02)).dx,
-        (_at(angle, -r * .2) - _at(across, r * .02)).dy,
-      )
-      ..lineTo(-_at(across, r * .035).dx, -_at(across, r * .035).dy)
-      ..close();
-    canvas
-      ..drawPath(
-        needle.shift(Offset(0, r * .025)),
-        Paint()
-          ..color = const Color(0x55000000)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * .015),
-      )
-      ..drawPath(needle, Paint()..color = colors.accent);
-    final hub = Rect.fromCircle(center: Offset.zero, radius: r * .1);
-    canvas
-      ..drawCircle(
-        Offset(0, r * .02),
-        r * .11,
-        Paint()
-          ..color = const Color(0x59000000)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * .02),
-      )
-      ..drawCircle(
-        Offset.zero,
-        r * .1,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFDFEFF),
-              Color(0xFFAEB9C4),
-              Color(0xFF4A5560),
-              Color(0xFFC9D2DA),
-            ],
-            stops: [0, .45, .55, 1],
-          ).createShader(hub),
-      )
-      ..drawCircle(Offset.zero, r * .035, Paint()..color = colors.well)
-      ..restore();
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(_DialPainter old) =>
-      at != old.at ||
       estimate != old.estimate ||
       marks != old.marks ||
       !listEquals(figures, old.figures) ||
       legend != old.legend ||
       style != old.style ||
       colors != old.colors;
+}
+
+/// The needle over its shadow, a tail behind the hub it turns on.
+class _NeedlePainter extends CustomPainter {
+  const _NeedlePainter(this.at, this.colors);
+
+  /// Where it stands, of the whole scale.
+  final double at;
+  final StreamlineColors colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.shortestSide / 2;
+    final angle =
+        _DialPainter._start + _DialPainter._sweep * at.clamp(0.0, 1.0);
+    // The needle as it lies along the scale's start, from its tail to its tip.
+    final needle = Rect.fromLTRB(-r * .2, -r * .035, r * .8, r * .035);
+    canvas
+      ..save()
+      ..translate(size.width / 2, size.height / 2 + r * .025)
+      ..rotate(angle);
+    paintSoftShadow(
+      canvas,
+      RRect.fromRectAndRadius(needle, Radius.zero),
+      shape: const _Needle(),
+      color: const Color(0x55000000),
+      sigma: r * .015,
+    );
+    canvas
+      ..restore()
+      ..save()
+      ..translate(size.width / 2, size.height / 2)
+      ..save()
+      ..rotate(angle)
+      ..drawPath(
+        const _Needle().getOuterPath(needle),
+        Paint()..color = colors.accent,
+      )
+      ..restore();
+    final hub = RRect.fromRectAndRadius(
+      Rect.fromCircle(center: Offset.zero, radius: r * .1),
+      Radius.circular(r * .1),
+    );
+    StreamlineCanvas(canvas)
+      ..shadow(
+        hub,
+        BoxShadow(
+          color: const Color(0x59000000),
+          offset: Offset(0, r * .02),
+          spreadRadius: r * .01,
+          blurRadius: r * .027,
+        ),
+      )
+      ..box(
+        hub,
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFFFDFEFF),
+            Color(0xFFAEB9C4),
+            Color(0xFF4A5560),
+            Color(0xFFC9D2DA),
+          ],
+          stops: [0, .45, .55, 1],
+        ),
+      )
+      ..circle(Offset.zero, r * .035, color: colors.well);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_NeedlePainter old) =>
+      at != old.at || colors != old.colors;
+}
+
+/// The needle's outline: widest where the hub is, a fifth of the way along.
+class _Needle extends ShapeBorder {
+  const _Needle();
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    final Rect(:left, :right, :top, :bottom, :width) = rect;
+    final middle = rect.center.dy, tail = rect.height * 2 / 7;
+    return Path()
+      ..moveTo(right, middle)
+      ..lineTo(left + width * .2, bottom)
+      ..lineTo(left, middle + tail)
+      ..lineTo(left, middle - tail)
+      ..lineTo(left + width * .2, top)
+      ..close();
+  }
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
 }
 
 /// How long this run has lasted, behind glass and lit while it runs.
@@ -425,12 +482,8 @@ class _Signal extends StatelessWidget {
             spacing: 12,
             children: [
               // Its two lamps in their black housing.
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: const Color(0xFF14181E),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFF59636E)),
-                ),
+              StreamlinePaint(
+                painter: const _HousingPainter(),
                 child: Padding(
                   padding: const EdgeInsets.all(5),
                   child: Row(
@@ -474,6 +527,25 @@ class _Signal extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The black housing of two lamps, a bright line round it.
+class _HousingPainter extends CustomPainter {
+  const _HousingPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final housing = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(20),
+    );
+    StreamlineCanvas(canvas)
+      ..box(housing.deflate(.5), color: const Color(0xFF14181E))
+      ..box(housing.deflate(.5), color: const Color(0xFF59636E), stroke: 1);
+  }
+
+  @override
+  bool shouldRepaint(_HousingPainter old) => false;
 }
 
 /// Who is at work now, on a station's black board: the task, who has it and

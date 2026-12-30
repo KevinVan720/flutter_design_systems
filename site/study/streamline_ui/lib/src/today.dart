@@ -298,20 +298,16 @@ class _Train extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: lit ? c.accent : c.slot,
-        border: Border.all(color: const Color(0xFFC3CCD5), width: 2),
-        boxShadow: [
+    return SizedBox.square(
+      dimension: size,
+      child: StreamlinePaint(
+        painter: _TrainPainter(
+          lit ? c.accent : c.slot,
           BoxShadow(
             color: lit ? c.lamp.withValues(alpha: .6) : const Color(0x33000000),
             blurRadius: lit ? 10 : 3,
           ),
-        ],
-      ),
-      child: SizedBox.square(
-        dimension: size,
+        ),
         child: Center(
           child: StreamlineIcon(
             _Glyphs.train,
@@ -322,6 +318,31 @@ class _Train extends StatelessWidget {
       ),
     );
   }
+}
+
+class _TrainPainter extends CustomPainter {
+  const _TrainPainter(this.color, this.light);
+
+  final Color color;
+
+  /// What falls on the line round it.
+  final BoxShadow light;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final front = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(size.width / 2),
+    );
+    StreamlineCanvas(canvas)
+      ..shadow(front, light)
+      ..box(front.deflate(1), color: color)
+      ..box(front.deflate(1), color: const Color(0xFFC3CCD5), stroke: 2);
+  }
+
+  @override
+  bool shouldRepaint(_TrainPainter old) =>
+      color != old.color || light != old.light;
 }
 
 /// A stop on the line: its mark on the rail, the task beside it.
