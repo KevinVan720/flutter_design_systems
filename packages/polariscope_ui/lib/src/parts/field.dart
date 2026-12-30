@@ -17,24 +17,16 @@ import '../theme/style.dart';
 import 'common.dart';
 import 'editing.dart';
 
-/// Where a field's text starts, with or without an error notch cut into
-/// its start edge: the notch's stress gathers before it, so the text never
-/// moves when an error comes or goes.
+/// The space before the text of a field, with and without an error.
 const double kFieldNotchRoom = 14;
 
-/// How far the plastic round a window cut through a plate shows its
-/// stress, outside the window's box.
+/// How far the bands around a field in a card reach past the field.
 const double kFieldWindowRim = 12;
 
-/// A control's frame: its [labelText] above it, and a [helperText] or an
-/// [errorText] below it, the error behind the error glyph in the danger
-/// colour. The label names the control to a screen reader, the help or
-/// error is read as its hint (invalid while in error), and a tap on the
-/// label focuses it. [required] adds a star.
+/// A label, a help text and an error text for a control that has none, such as
+/// a slider or your own.
 ///
-/// Polariscope's fields draw their own frame; this is for a control of an
-/// app's own, or one with no label of its own (a slider, a segmented
-/// button).
+/// Polariscope's fields already have them.
 ///
 /// ```dart
 /// PolariscopeField(labelText: 'Volume', child: PolariscopeSlider(value: volume, onChanged: setVolume))
@@ -42,7 +34,7 @@ const double kFieldWindowRim = 12;
 ///
 /// {@category Inputs}
 class PolariscopeField extends StatelessWidget {
-  /// [child] with its label, help and error.
+  /// [child] with a label, a help text and an error text.
   const PolariscopeField({
     super.key,
     required this.child,
@@ -58,26 +50,28 @@ class PolariscopeField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// What the control is: above it, and its name to a screen reader.
+  /// The label above it, which is also its name for a screen reader.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, below it, with the error glyph.
+  /// The error text, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether an answer is required: marked with a star and said.
+  /// Whether it must be filled in. The label then has a star.
   final bool required;
 
-  /// Whether the control takes input: its label fades when not.
+  /// Whether the label and texts look enabled. Disable the control itself too.
+  /// When false, no error shows.
   final bool enabled;
 
-  /// The control's focus node, so a tap on the label focuses it.
+  /// The focus node of the control. A press on the label then gives it the
+  /// focus.
   final FocusNode? focusNode;
 
-  /// Whether the control is one node that takes the label as its name
-  /// (see ui_core's `RawInputDecorator`).
+  /// Whether a screen reader reads the label and the control as one. See
+  /// `RawInputDecorator.mergeSemantics`.
   final bool? mergeSemantics;
 
   @override
@@ -156,17 +150,17 @@ class PolariscopeField extends StatelessWidget {
   }
 }
 
-/// [PolariscopeField] under the name it had before 5.0.0, its parameters
-/// under their old names: [label] is `labelText`, [window] is `child`.
+/// The old name of [PolariscopeField]: its [label] is `labelText` there, and
+/// its [window] is `child`.
 ///
-/// `dart fix --apply` moves a caller to [PolariscopeField].
+/// `dart fix --apply` replaces it.
 ///
 /// {@category Inputs}
 @Deprecated(
   'Use PolariscopeField. This was deprecated in polariscope_ui 5.0.0.',
 )
 class FieldFrame extends StatelessWidget {
-  /// A frame of [window] under [label], over [errorText] or [helperText].
+  /// A field frame around [window].
   const FieldFrame({
     super.key,
     required this.label,
@@ -177,7 +171,7 @@ class FieldFrame extends StatelessWidget {
     this.focusNode,
   });
 
-  /// The words above the control.
+  /// The label above the control.
   final String? label;
 
   /// The control.
@@ -206,11 +200,9 @@ class FieldFrame extends StatelessWidget {
   );
 }
 
-/// The pane a field's text shows through: clear plastic set into the page,
-/// its stress inside its outline (an error notch cuts in from the start).
+/// The box of a field, around its text.
 class FieldWindow extends StatelessWidget {
-  /// A pane round [child]; its text starts [kFieldNotchRoom] in, with or
-  /// without an error.
+  /// The box around [child].
   const FieldWindow({
     super.key,
     required this.focused,
@@ -222,27 +214,27 @@ class FieldWindow extends StatelessWidget {
     this.kind,
   });
 
-  /// Whether it has the focus: shown when it came from a key, or always for
-  /// a field typed into ([typing]).
+  /// Whether it has the focus. A field that isn't for [typing] shows it only
+  /// after a key.
   final bool focused;
 
-  /// Whether text is typed into it: its focus shows however it came.
+  /// Whether text is typed in it. It then always shows the focus.
   final bool typing;
 
-  /// Whether it takes input; annealed when not.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether an error notch is cut into its start edge.
+  /// Whether it has an error.
   final bool error;
 
-  /// What shows through the pane.
+  /// What is in the box.
   final Widget child;
 
-  /// Its least height.
+  /// The least height.
   final double minHeight;
 
-  /// The kind of field, as the theme's
-  /// [PolariscopeThemeData.merges] names it: its widget type.
+  /// The type of the field, such as `PolariscopeTextField`, which
+  /// [PolariscopeThemeData.merges] uses.
   final Object? kind;
 
   @override
@@ -321,8 +313,7 @@ class FieldWindow extends StatelessWidget {
   }
 }
 
-/// A text field: a window cut through the plastic. Editing turns the
-/// analyser; an error cuts a notch into its edge, where the stress gathers.
+/// A text field with a label above it and a help or error text below.
 ///
 /// ```dart
 /// PolariscopeTextField(label: 'Title', hintText: 'What are you working on?')
@@ -330,7 +321,7 @@ class FieldWindow extends StatelessWidget {
 ///
 /// {@category Inputs}
 class PolariscopeTextField extends StatelessWidget {
-  /// A field editing [controller]'s text.
+  /// A text field.
   const PolariscopeTextField({
     super.key,
     this.controller,
@@ -361,17 +352,16 @@ class PolariscopeTextField extends StatelessWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, above it.
+  /// The label above it.
   final String? label;
 
-  /// The field's name for a screen reader when it has no [label] (a search
-  /// field's "Search"), said on the entry's own node before its hint.
+  /// The name for a screen reader, when there is no [label].
   final String? semanticLabel;
 
   /// Shown while it is empty.
@@ -380,73 +370,76 @@ class PolariscopeTextField extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it; puts it in error.
+  /// The error text under it; null when there is no error.
   final String? errorText;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be selected but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// Whether it hides what is typed (a password).
+  /// Whether the text is hidden, as a password is.
   final bool obscureText;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard it asks for.
+  /// The kind of keyboard to show, such as one for numbers.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// What the button for done on an on-screen keyboard says and does.
   final TextInputAction? textInputAction;
 
-  /// How it capitalises.
+  /// How text is capitalised while typing.
   final TextCapitalization textCapitalization;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called on the keyboard's action.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// The most lines it shows.
+  /// The most lines it grows to; null for no limit.
   final int? maxLines;
 
-  /// The fewest lines it shows. With 1 a field for several lines begins as one
-  /// and grows; unless given, such a field has room for three from the start.
+  /// The fewest lines it shows. When null, a field with more than one of
+  /// [maxLines] has space for three.
   final int? minLines;
 
-  /// The most characters it takes.
+  /// The most characters; null for no limit.
   final int? maxLength;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small key beside it takes it.
-  /// Null: none.
+  /// How the text could go on: the whole text, with what is typed at its
+  /// beginning.
+  ///
+  /// The rest is shown after the caret. Tab takes all of it, Alt (Ctrl on
+  /// Windows) with the arrow key one word, and Escape hides it. A phone shows a
+  /// button.
   final String? suggestion;
 
-  /// Formatters of what is typed.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// What autofill may put in it.
+  /// What autofill can fill in.
   final Iterable<String> autofillHints;
 
   /// An icon before the text.
   final Widget? leading;
 
-  /// A control after the text (a clear button, a unit).
+  /// Something after the text, such as a button to clear it or a unit.
   final Widget? trailing;
 
-  /// The menu over a selection: [PolariscopeTextSelectionMenu] unless
-  /// given; null for none.
+  /// Builds the menu for selected text; null for none.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
-  /// Its style over [PolariscopeThemeData.textFieldStyle]: `backgroundColor`
-  /// (its pane), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `minimumSize` (its height), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.textFieldStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `minimumSize`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `minimumSize` sets the height.
   final PolariscopeStyle? style;
 
   @override
@@ -661,34 +654,33 @@ class _TakeKey extends StatelessWidget {
   }
 }
 
-/// One choice of a [PolariscopeSelect].
+/// An option of a [PolariscopeSelect].
 ///
 /// {@category Inputs}
 @immutable
 class PolariscopeSelectItem<T> {
-  /// A choice of [value] reading [label].
+  /// The option [value], with [label].
   const PolariscopeSelectItem({
     required this.value,
     required this.label,
     this.enabled = true,
   });
 
-  /// What choosing it gives.
+  /// The value.
   final T value;
 
-  /// Its words.
+  /// The label.
   final String label;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A select: a window like a text field's showing the choice; pressed, a
-/// plate of the choices opens under it.
+/// A field that opens a list of options to choose one from.
 ///
 /// {@category Inputs}
 class PolariscopeSelect<T extends Object> extends StatelessWidget {
-  /// A select of [items] with [value] chosen.
+  /// A select with [items] and [value] chosen.
   const PolariscopeSelect({
     super.key,
     required this.items,
@@ -703,19 +695,19 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// The choices.
+  /// The options, in order.
   final List<PolariscopeSelectItem<T>> items;
 
   /// The chosen value.
   final T? value;
 
-  /// Called with the choice; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Its name, above it.
+  /// The label above it.
   final String? label;
 
-  /// Shown while nothing is chosen.
+  /// Shown while nothing is selected.
   final String? hintText;
 
   /// The help text under it.
@@ -729,13 +721,15 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
 
   String _label(T v) => items.firstWhere((i) => i.value == v).label;
 
-  /// Its style over [PolariscopeThemeData.selectStyle]: `backgroundColor` (its
-  /// pane), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `minimumSize` (its height), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.selectStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `minimumSize`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `minimumSize` sets the height.
   final PolariscopeStyle? style;
 
-  /// The list's style over [PolariscopeThemeData.menuStyle].
+  /// The style of its list, over [PolariscopeThemeData.menuStyle].
   final PolariscopeStyle? menuStyle;
 
   @override
@@ -833,13 +827,11 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A menu's plate: a select's list, a context menu.
+/// The panel of an open menu, around its rows.
 ///
 /// {@category Inputs}
 class PolariscopeMenuSurface extends StatelessWidget {
-  /// A plate holding [child], set down with [animation]: it drops the last
-  /// few percent from its anchor, unloaded until a pointer is on it (no
-  /// fade: the material keeps its one program).
+  /// A panel with [child].
   const PolariscopeMenuSurface({
     super.key,
     required this.child,
@@ -847,15 +839,16 @@ class PolariscopeMenuSurface extends StatelessWidget {
     this.style,
   });
 
-  /// The menu's items.
+  /// The rows.
   final Widget child;
 
-  /// Its opening, or null when shown at once.
+  /// The animation of the popover that opens it.
   final Animation<double>? animation;
 
-  /// Its style over [PolariscopeThemeData.menuStyle]: `backgroundColor` (its
-  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
-  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.menuStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -891,12 +884,11 @@ class PolariscopeMenuSurface extends StatelessWidget {
   }
 }
 
-/// A row of a menu: hovered or reached by the keyboard, it is lit, and in a
-/// list that opens so is the row Enter chooses; the chosen one carries a check.
+/// A row in a menu.
 ///
 /// {@category Inputs}
 class PolariscopeMenuItem extends StatelessWidget {
-  /// A row reading [label] in [states].
+  /// A row with [label].
   const PolariscopeMenuItem({
     super.key,
     required this.label,
@@ -910,32 +902,32 @@ class PolariscopeMenuItem extends StatelessWidget {
     this.destructive = false,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// What it draws in place of [label], in the row's ink; null: [label].
+  /// Shown instead of [label].
   final Widget? labelWidget;
 
-  /// Its states from the menu.
+  /// Its states, from the button that it is in.
   final Set<WidgetState> states;
 
-  /// Whether it is checked: a check mark at the end.
+  /// Whether it has a check mark.
   final bool chosen;
 
-  /// Whether it is the selected option of a choice (a select's value):
-  /// printed in the key ink, as every selected item is.
+  /// Whether it is the chosen option, which gives it the colour of a selection.
   final bool selected;
 
-  /// An icon before the words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The keys that do it too, as words (`Ctrl+S`), at the end.
+  /// Its keyboard shortcut, shown at the end (⌘D).
   final String? shortcut;
 
-  /// Whether it opens a submenu: a chevron at the end.
+  /// Whether it opens a submenu, shown by an arrow at its end.
   final bool submenu;
 
-  /// Whether it destroys something: its words in the danger ink.
+  /// Whether the action destroys something. The text then has the colour of
+  /// errors.
   final bool destructive;
 
   @override
@@ -1026,8 +1018,7 @@ class PolariscopeMenuItem extends StatelessWidget {
   }
 }
 
-/// A menu row's words on its face, [ground], in relief: their halo is of the face
-/// as the focus tint leaves it.
+/// The content of a menu row, on a background of [ground].
 class _RowRelief extends StatelessWidget {
   const _RowRelief({
     required this.ground,

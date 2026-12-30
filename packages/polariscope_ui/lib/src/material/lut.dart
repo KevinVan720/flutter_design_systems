@@ -1,27 +1,26 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-/// The retardation the colour table spans, in nanometres (about six orders).
+/// The largest value in the table of colours, in nanometres.
 const double kPolariscopeMaxRetardation = 3300;
 
-/// Columns of the colour table: retardation steps from 0 to
+/// The number of columns in the table of colours, from 0 to
 /// [kPolariscopeMaxRetardation].
 const int kPolariscopeLutWidth = 1024;
 
-/// Rows of the colour table: row j averages a window of 2^j columns, so dense
-/// fringes fade to their mean colour instead of aliasing.
+/// The number of rows in the table of colours. Each row is smoother than the
+/// one before, for bands that are too narrow to show.
 const int kPolariscopeLutRows = 8;
 
-/// The rows of the table as uploaded, a power of two: its own, then the
-/// resting colours', then none.
+/// The number of rows in the table as the graphics card gets it, which has to
+/// be a power of two.
 const int kPolariscopeLutTable = 16;
 
-/// The Michel-Levy interference colours seen through crossed polarisers.
+/// The colours of clear plastic between two polarising filters, by how much the
+/// plastic is pressed.
 ///
-/// For each retardation G the transmitted spectrum is the lamp's times
-/// sin²(πG/λ); the colour is that spectrum through the CIE 1931 observer (a
-/// multi-lobe Gaussian fit), in linear sRGB, normalised to the lamp's white.
-/// The lamp is a 6504 K black body.
+/// They are computed from the light of a lamp, as in the chart of Michel and
+/// Levy.
 class MichelLevyTable {
   MichelLevyTable._(this._linear);
 
@@ -30,9 +29,10 @@ class MichelLevyTable {
 
   final Float32List _linear;
 
-  /// The dark-field colour of retardation [g] nanometres, linear RGB 0..1.
+  /// The colour for [g] nanometres in dark mode, as linear red, green and blue
+  /// from 0 to 1.
   ///
-  /// The light-field colour is its complement, 1 - each channel.
+  /// In light mode it is 1 minus each of them.
   (double, double, double) darkField(double g) {
     final i = (g / kPolariscopeMaxRetardation * (kPolariscopeLutWidth - 1))
         .round()
@@ -40,8 +40,8 @@ class MichelLevyTable {
     return (_linear[i * 3], _linear[i * 3 + 1], _linear[i * 3 + 2]);
   }
 
-  /// The table as RGBA bytes, [kPolariscopeLutWidth] by [kPolariscopeLutRows],
-  /// sRGB encoded: row 0 exact, row j a box average over 2^j columns.
+  /// The table as RGBA bytes, with [kPolariscopeLutWidth] columns and
+  /// [kPolariscopeLutRows] rows.
   Uint8List rgba() {
     const n = kPolariscopeLutWidth;
     final out = Uint8List(n * 4 * kPolariscopeLutRows);

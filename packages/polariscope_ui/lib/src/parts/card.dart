@@ -7,8 +7,7 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'kit.dart';
 
-/// A plate of clear plastic: a card, a panel. Parts resting on it share its
-/// stress, so a press on the plate runs on under them.
+/// A card for content that belongs together.
 ///
 /// ```dart
 /// PolariscopeCard(child: Text('Today'))
@@ -16,7 +15,7 @@ import 'kit.dart';
 ///
 /// {@category Containers}
 class PolariscopeCard extends StatelessWidget {
-  /// A plate holding [child], [padding] inside its edge.
+  /// A card with [child].
   const PolariscopeCard({
     super.key,
     required this.child,
@@ -29,23 +28,23 @@ class PolariscopeCard extends StatelessWidget {
   /// The content.
   final Widget child;
 
-  /// The space between the plate's edge and [child]; its style's, else 16,
-  /// when null.
+  /// The space between its edge and [child]; that of its style when null, or
+  /// else 16.
   EdgeInsetsGeometry get padding => _padding ?? const EdgeInsets.all(16);
 
   final EdgeInsetsGeometry? _padding;
 
-  /// The colour this plate holds at rest, or null for the theme's.
+  /// The bands of colour in it; the theme's when null.
   final PolariscopeBands? bands;
 
-  /// Whether the keyboard's focus is on it: the tint slides over the plate as over
-  /// a key. For a card that an app presses as a whole, in a [RawButton] of its own.
+  /// Whether it shows the keyboard focus, for a card inside a [RawButton] of
+  /// your own.
   final bool focused;
 
-  /// Its style over [PolariscopeThemeData.cardStyle]: `backgroundColor` (its
-  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.cardStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `padding`, and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override

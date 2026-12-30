@@ -15,7 +15,7 @@ An empty state says what belongs in a place that has nothing in it yet.
 - `required Widget title`: What happened, in a few words.
 - `Widget? message`: What to do about it.
 - `Widget? icon`: A glyph in the moulded disc; null: the tone's own.
-- `PolariscopeTone? tone`: The icon's ink; soft ink when null.
+- `PolariscopeTone? tone`: What the status means, which gives the icon its colour; null uses the soft text colour.
 - `List<Widget> actions = const []`: Keys under the message.
 - `bool compact = false`: A smaller disc and heading, for a panel.
 

@@ -27,7 +27,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be chosen.
 - `TextEditingController? controller`: The field's text; the combobox keeps its own when null.
 - `FocusNode? focusNode`: The field's focus node.
-- `PolariscopeStyle? menuStyle`: The list's style over `PolariscopeThemeData.menuStyle`.
+- `PolariscopeStyle? menuStyle`: The style of its list, over `PolariscopeThemeData.menuStyle`.
 
 ## Find a city
 

@@ -8,8 +8,7 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'common.dart';
 
-/// A slider: a pill of plastic with a slot along it and a knob printed at
-/// the value.
+/// A slider, for choosing a value by dragging or with the arrow keys.
 ///
 /// ```dart
 /// PolariscopeSlider(value: v, onChanged: (x) => setState(() => v = x))
@@ -17,7 +16,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class PolariscopeSlider extends StatelessWidget {
-  /// A slider of [value] between [min] and [max].
+  /// A slider from [min] to [max], at [value].
   const PolariscopeSlider({
     super.key,
     required this.value,
@@ -37,28 +36,28 @@ class PolariscopeSlider extends StatelessWidget {
   /// The value.
   final double value;
 
-  /// Called as it changes; null disables it.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The greatest value.
+  /// The highest value.
   final double max;
 
-  /// Steps it snaps to, or null for none.
+  /// The number of steps; when null, any value can be chosen.
   final int? divisions;
 
-  /// Called as a drag starts.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader hears of the value.
+  /// The value as a screen reader reads it.
   final String Function(double value)? semanticFormatterCallback;
 
   /// The focus node; null creates one.
@@ -67,9 +66,11 @@ class PolariscopeSlider extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [PolariscopeThemeData.sliderStyle]: `backgroundColor` (the
-  /// ink of its knob and run) and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.sliderStyle].
+  ///
+  /// Uses `backgroundColor`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the handle and of the filled part.
   final PolariscopeStyle? style;
 
   @override

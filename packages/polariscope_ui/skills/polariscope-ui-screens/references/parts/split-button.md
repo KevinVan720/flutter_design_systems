@@ -19,7 +19,7 @@ A split button joins an action with a menu of its variants.
 - `Widget? icon`: An icon before the words.
 - `String? menuLabel`: What a screen reader hears for the menu key.
 
-`PolariscopeSplitButton.primary(…)`: A split key printed in the key ink: the screen's main action.
+`PolariscopeSplitButton.primary(…)`: A split button in the colour of main buttons, for the most important action of a page.
 
 ## Choose how to save
 

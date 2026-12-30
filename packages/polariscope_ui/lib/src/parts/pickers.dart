@@ -14,13 +14,14 @@ import '../theme/style.dart';
 import 'common.dart';
 import 'kit.dart';
 
-/// A strip of plastic marked like a ruler that slides under a fixed
-/// pointer: dragged, flung, or stepped with the arrow keys. It reads its
-/// value above the strip.
+/// A ruler to drag, for choosing a number such as a weight.
+///
+/// The arrow keys move it by [step], Page Up and Page Down by [majorEvery]
+/// steps.
 ///
 /// {@category Inputs}
 class PolariscopeRulerPicker extends StatelessWidget {
-  /// A ruler from [min] to [max] standing at [value].
+  /// A ruler from [min] to [max], at [value].
   const PolariscopeRulerPicker({
     super.key,
     required this.value,
@@ -36,10 +37,10 @@ class PolariscopeRulerPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The value under the pointer.
+  /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each new value; null disables it.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
   /// The lowest value.
@@ -48,29 +49,32 @@ class PolariscopeRulerPicker extends StatelessWidget {
   /// The highest value.
   final double max;
 
-  /// The value between two marks.
+  /// How much one step changes the value.
   final double step;
 
-  /// Every how many marks a long, numbered one stands.
+  /// How many steps are between two numbers on the ruler.
   final int majorEvery;
 
-  /// How a value reads, above the strip and to a screen reader.
+  /// Writes a value, such as "62.5 kg", also for a screen reader; the number
+  /// when null.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called when a drag starts.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when a drag ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its style over [PolariscopeThemeData.rulerPickerStyle]: `backgroundColor`
-  /// (the ink of its pointer), `foregroundColor` and `textStyle` (its words),
-  /// `sideColor` (its hairlines), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.rulerPickerStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `sideColor`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the pointer.
   final PolariscopeStyle? style;
 
   @override
@@ -196,9 +200,8 @@ class PolariscopeRulerPicker extends StatelessWidget {
   }
 }
 
-/// [child] fading out at both ends of its [axis], so what lies behind it
-/// shows there: clear, clear, full, full, clear, clear at [stops] of its
-/// length.
+/// [child], fading out at both ends of its [axis]. [stops] are the places where
+/// it starts and ends, as fractions of its length.
 class _Faded extends StatelessWidget {
   const _Faded({
     required this.stops,
@@ -262,14 +265,15 @@ class _PointerPainter extends CustomPainter {
   bool shouldRepaint(_PointerPainter old) => old.color != color;
 }
 
-/// A knob turned round an arc of marks: dragged round, or stepped with the
-/// arrow keys. Its value reads in its middle.
+/// A dial to turn, for choosing a number such as a temperature.
+///
+/// The arrow keys move it by [step].
 ///
 /// {@category Inputs}
 class PolariscopeDialPicker extends StatelessWidget {
   static const _tickScale = 1.3;
 
-  /// A dial from [min] to [max] standing at [value].
+  /// A dial from [min] to [max], at [value].
   const PolariscopeDialPicker({
     super.key,
     required this.value,
@@ -286,10 +290,10 @@ class PolariscopeDialPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The value the knob points to.
+  /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each new value; null disables it.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
   /// The lowest value.
@@ -298,32 +302,36 @@ class PolariscopeDialPicker extends StatelessWidget {
   /// The highest value.
   final double max;
 
-  /// How far a key steps it.
+  /// How much one step changes the value.
   final double step;
 
-  /// How many numbered marks the arc carries.
+  /// How many numbers are around the dial, with both ends. A [size] below 150
+  /// shows none.
   final int tickCount;
 
-  /// The dial's width and height.
+  /// The width and height.
   final double size;
 
-  /// How a value reads, in the middle and to a screen reader.
+  /// Writes a value, such as "21.5°", also for a screen reader; the number when
+  /// null.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called when a drag starts.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when a drag ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its style over [PolariscopeThemeData.dialPickerStyle]: `backgroundColor`
-  /// (the ink of its pointer), `foregroundColor` and `textStyle` (its words),
-  /// `sideColor` (its hairlines), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.dialPickerStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `sideColor`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the handle and of the filled part.
   final PolariscopeStyle? style;
 
   @override
@@ -548,13 +556,12 @@ class _DialPainter extends CustomPainter {
       old.fill != fill;
 }
 
-/// A colour chosen on a field of shades for the current hue, a hue strip,
-/// and, with [showAlpha], an opacity strip. Each handle takes the arrow
-/// keys; the colour reads as a hex code under them.
+/// A colour picker: an area for saturation and brightness, a slider for the hue
+/// and one for the opacity, and the colour with its hex code.
 ///
 /// {@category Inputs}
 class PolariscopeColorPicker extends StatefulWidget {
-  /// A picker holding [value].
+  /// A colour picker at [value].
   const PolariscopeColorPicker({
     super.key,
     required this.value,
@@ -569,12 +576,13 @@ class PolariscopeColorPicker extends StatefulWidget {
   /// Called with each new colour.
   final ValueChanged<Color> onChanged;
 
-  /// Whether it offers an opacity strip.
+  /// Whether the opacity can be chosen too.
   final bool showAlpha;
 
-  /// Its style over [PolariscopeThemeData.colorPickerStyle]: `foregroundColor`
-  /// and `textStyle` (its words), `sideColor` (its hairlines), and its own
-  /// light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.colorPickerStyle].
+  ///
+  /// Uses `foregroundColor`, `textStyle` and `sideColor`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -679,8 +687,8 @@ class _ColorPickerState extends State<PolariscopeColorPicker> {
   }
 }
 
-/// Saturation grows rightward in either direction: ui_core's area is not
-/// mirrored right to left, and places its thumb so.
+/// The area for saturation and brightness. It is the same in a right-to-left
+/// language.
 class _ColorArea extends StatelessWidget {
   const _ColorArea({required this.hue});
 
@@ -775,7 +783,7 @@ class _StripPainter extends CustomPainter {
       old.ground != ground;
 }
 
-/// A colour picker's handle: a clear disc with the colour printed inside.
+/// The handle of a colour picker, filled with the colour.
 class _Handle extends StatelessWidget {
   const _Handle({required this.states, required this.color});
 
@@ -810,15 +818,14 @@ class _Handle extends StatelessWidget {
   }
 }
 
-/// A wheel picker's column, as [PolariscopeWheelPicker] takes it.
+/// A column of a [PolariscopeWheelPicker].
 typedef PolariscopeWheelColumn = RawPickerColumn;
 
-/// Drums of choices turned under a lens: flung, dragged, or stepped with the
-/// arrow keys in the column that has focus. Each column is heard on its own.
+/// One or more wheels with options, turned by dragging or with the arrow keys.
 ///
 /// {@category Inputs}
 class PolariscopeWheelPicker extends StatelessWidget {
-  /// Drums of [columns] standing at [selection].
+  /// A picker with [columns], at [selection].
   const PolariscopeWheelPicker({
     super.key,
     required this.columns,
@@ -829,24 +836,25 @@ class PolariscopeWheelPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The drums.
+  /// The columns.
   final List<PolariscopeWheelColumn> columns;
 
-  /// Each drum's chosen index.
+  /// The index of the chosen option in each column.
   final List<int> selection;
 
-  /// Called with each new choice; null disables it.
+  /// Called with the new selection when a column stops; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many items each drum shows.
+  /// How many options of a column are visible.
   final int visibleItemCount;
 
-  /// Its style over [PolariscopeThemeData.wheelPickerStyle]: `foregroundColor`
-  /// and `textStyle` (its words), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.wheelPickerStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override

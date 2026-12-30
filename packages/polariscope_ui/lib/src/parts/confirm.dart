@@ -24,22 +24,15 @@ export 'package:ui_core/ui_core.dart'
 // key that is held.
 const double _track = 52, _rim = 5, _holdWidth = 170;
 
-/// The stress before a knob at the end of its way, and under a finger that has
-/// held a key long enough, in full presses.
+/// How strongly the plastic is pressed when the handle is at the end, and when
+/// the button was held long enough.
 const double _slideForce = 2.0, _holdForce = 2.4;
 
-/// Slide to confirm: a knob printed on a bar of plastic, for a step that should
-/// never happen by accident, like paying. The knob goes with the finger or the
-/// mouse and presses the plastic before it together: the further it goes, the
-/// more bands crowd there. At the end it confirms and the stress lets go; let go
-/// before, it runs back.
+/// A slider that confirms an action when it is moved to the end, such as a
+/// payment.
 ///
-/// [onConfirm] may return a Future: the knob shows the work, then a check, or it
-/// runs back when it fails. Done stays done; to start again, give it a new key.
-///
-/// Without sliding: press the knob, then the place at the end of the bar. With
-/// the keyboard, the arrow keys and End move the knob and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
+/// [onConfirm] can return a `Future`: the slider then shows that it works, and
+/// that it is done or has failed. To use it again, give it a new key.
 ///
 /// ```dart
 /// PolariscopeSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
@@ -47,7 +40,7 @@ const double _slideForce = 2.0, _holdForce = 2.4;
 ///
 /// {@category Inputs}
 class PolariscopeSlideToConfirm extends StatelessWidget {
-  /// A bar that says [label] and calls [onConfirm] at its end.
+  /// A slider with [label].
   const PolariscopeSlideToConfirm({
     super.key,
     required this.label,
@@ -62,26 +55,27 @@ class PolariscopeSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the bar: what sliding does.
+  /// The label, which says what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs, it
-  /// can't be slid again.
+  /// Called at the end; null disables it. It can't be used again while the
+  /// `Future` runs.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] runs; "Working" in the app's language when
+  /// null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// The icon on the knob; null: an arrow.
+  /// The icon on the handle; an arrow when null.
   final Widget? icon;
 
-  /// Whether it deletes something: the knob is printed in the danger ink.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -90,9 +84,12 @@ class PolariscopeSlideToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [PolariscopeThemeData.confirmStyle]: `backgroundColor` (the
-  /// ink of its knob), `foregroundColor` and `textStyle` (its words), and its
-  /// own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.confirmStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor` and `textStyle`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the handle.
   final PolariscopeStyle? style;
 
   @override
@@ -278,17 +275,11 @@ class PolariscopeSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a key of plastic that is loaded further and further while it
-/// is held, for a step that should never happen by accident, like deleting. The
-/// bands spread from the finger until they fill the key, and its outline is drawn
-/// in ink from its start as far as it has come; then it confirms. Let go before,
-/// both draw back and it says to keep holding.
+/// A button that confirms an action when it is held down for a moment, such as
+/// deleting.
 ///
-/// [onConfirm] may return a Future: the key shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// [onConfirm] can return a `Future`: the button then shows that it works, and
+/// that it is done or has failed. To use it again, give it a new key.
 ///
 /// ```dart
 /// PolariscopeHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
@@ -296,7 +287,7 @@ class PolariscopeSlideToConfirm extends StatelessWidget {
 ///
 /// {@category Inputs}
 class PolariscopeHoldToConfirm extends StatelessWidget {
-  /// A key that says [label] and calls [onConfirm] once it is full.
+  /// A button [label] that calls [onConfirm] once it is held long enough.
   const PolariscopeHoldToConfirm({
     super.key,
     required this.label,
@@ -312,29 +303,30 @@ class PolariscopeHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the key: what holding does.
+  /// The label, which says what holding does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when the button is full; null disables it. When it returns a
+  /// [Future], the button shows the work, then a check mark, or that it failed.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] runs; "Working" in the app's language when
+  /// null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it deletes something: its words are in the danger ink.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -343,9 +335,10 @@ class PolariscopeHoldToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [PolariscopeThemeData.confirmStyle]: `foregroundColor` and
-  /// `textStyle` (its words), `borderRadius`, and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.confirmStyle].
+  ///
+  /// Uses `foregroundColor`, `textStyle` and `borderRadius`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override

@@ -6,11 +6,10 @@ import 'package:ui_core/ui_core.dart';
 
 import 'style.dart';
 
-/// The bands of colour Polariscope's plastic holds at rest: the stress left
-/// in each piece as it was moulded, seen in the light.
+/// The bands of colour in the plastic while nobody touches it.
 ///
-/// No setting is below 0. They belong to the theme's effects; one part, or
-/// one kind of part on the theme, takes its own in its style ([asStyle]):
+/// They are part of the theme's effects. One component, or all of a kind, gets
+/// its own with [asStyle]:
 ///
 /// ```dart
 /// PolariscopeThemeData.light(
@@ -21,14 +20,12 @@ import 'style.dart';
 /// PolariscopeButton(style: PolariscopeBands.rich.asStyle(), onPressed: start, child: const Text('Start'))
 /// ```
 ///
-/// Words keep 4.5:1 at every setting: the plastic never takes more colour
-/// than the palette's faintest reading ink stands on. A press shows its load
-/// in the same bands, so they bend toward it and flow back.
+/// Text stays easy to read, however strong they are.
 ///
 /// {@category Theme}
 @immutable
 class PolariscopeBands with Diagnosticable {
-  /// Bands of the given settings; the defaults are Polariscope's own.
+  /// Bands with the given values; the defaults are Polariscope's own.
   const PolariscopeBands({
     this.strength = 0.55,
     this.cover = 0.6,
@@ -43,10 +40,10 @@ class PolariscopeBands with Diagnosticable {
        assert(shift >= 0),
        assert(drift >= 0);
 
-  /// Clear plastic: no colour until it is touched.
+  /// No bands: the plastic is clear until it is touched.
   static const PolariscopeBands none = PolariscopeBands(strength: 0);
 
-  /// For what is read closely: a table, a long list, a form.
+  /// Fainter bands, for what is read closely, such as a table or a form.
   static const PolariscopeBands calm = PolariscopeBands(
     strength: 0.4,
     cover: 0.3,
@@ -55,7 +52,7 @@ class PolariscopeBands with Diagnosticable {
     shift: 0.6,
   );
 
-  /// For a piece that should stand out: full colour over all of it.
+  /// Strong bands everywhere, for a component that should stand out.
   static const PolariscopeBands rich = PolariscopeBands(
     strength: 1,
     cover: 1,
@@ -64,46 +61,43 @@ class PolariscopeBands with Diagnosticable {
     shift: 1.4,
   );
 
-  /// How strong the colour is: 0 for none, 1 for the most words can stand on.
+  /// How strong the colours are, from 0 for none to 1 for the strongest on
+  /// which text is easy to read.
   final double strength;
 
-  /// How much of a piece the colour covers: 0 is a narrow edge, 1 all of it.
-  /// Below 1 the middle stays clear.
+  /// How much of a component the bands cover: 0 is a narrow edge, 1 all of it.
   final double cover;
 
-  /// How wide the bands are, relative to Polariscope's own.
+  /// How wide the bands are; 1 is Polariscope's own width.
   final double width;
 
-  /// How many colours the bands run through, relative to Polariscope's own.
+  /// How many colours follow each other in the bands; 1 is Polariscope's own
+  /// number.
   final double colors;
 
-  /// How far the bands shift as the pointer moves, the page scrolls or a
-  /// window opens, relative to Polariscope's own. Under Reduce Motion they
-  /// never move.
+  /// How far the bands move with the pointer, with scrolling and when a window
+  /// opens; 1 is Polariscope's own. With Reduce Motion on they stay still.
   final double shift;
 
-  /// How fast the bands wander by themselves, like oil on water: 0 is still,
-  /// 1 takes about half a minute from one side to the other, each piece at
-  /// its own pace. [PolariscopeEffects.vivid]'s drift at 1; the other
-  /// presets are still.
+  /// How fast the bands move by themselves: 0 is still, and 1 takes about half
+  /// a minute from one side to the other.
   ///
-  /// What is read closely stays still: charts, tables, fields and long lists.
-  /// So does everything under Reduce Motion. The bands are redrawn about
-  /// twenty times a second, and only while they can be seen; between two
-  /// steps no frame is scheduled, so a widget test's `pumpAndSettle` settles.
+  /// Charts, tables, fields and long lists stay still, and so does everything
+  /// with Reduce Motion on. Of the presets only [PolariscopeEffects.vivid] has
+  /// it. A widget test's `pumpAndSettle` still settles.
   final double drift;
 
-  /// Carries a part's own bands in its style ([asStyle]).
+  /// The place of the bands in a style. [asStyle] fills it.
   static const RawStyleSlot<PolariscopeBands> slot =
       RawStyleSlot<PolariscopeBands>('polariscope.bands', lerp: lerp);
 
-  /// These bands as a part's style. A part with bands of its own is a piece
-  /// of its own: they end at its outline.
+  /// These bands as a style. A component that has it doesn't continue the bands
+  /// of what it is on.
   PolariscopeStyle asStyle() => PolariscopeStyle(
     slots: {slot: WidgetStatePropertyAll<PolariscopeBands>(this)},
   );
 
-  /// A copy with the given settings replaced.
+  /// A copy with the given values replaced.
   PolariscopeBands copyWith({
     double? strength,
     double? cover,
@@ -120,7 +114,7 @@ class PolariscopeBands with Diagnosticable {
     drift: drift ?? this.drift,
   );
 
-  /// Interpolates every setting.
+  /// The bands at [t] between [a] and [b].
   static PolariscopeBands lerp(
     PolariscopeBands a,
     PolariscopeBands b,

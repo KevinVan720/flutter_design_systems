@@ -20,11 +20,11 @@ A timeline lists events in the order they happened.
 `PolariscopeTimelineEntry(…)`
 
 - `required String title`: What happened.
-- `String? subtitle`: A line under it.
-- `String? time`: When, as words ("09:40", "Yesterday"): at the title's end, or under the title where both do not fit on its line.
-- `PolariscopeTimelineStatus status = PolariscopeTimelineStatus.done`: Where it stands.
-- `Widget? child`: More under it (a card, a note).
-- `Widget? mark`: A small mark in the marker's place, 20 across at the reader's normal text size: a `PolariscopeWorkMark`.
+- `String? subtitle`: A line under the title.
+- `String? time`: The time or the date, as text.
+- `PolariscopeTimelineStatus status = PolariscopeTimelineStatus.done`: Its state.
+- `Widget? child`: Something below the text, such as a card.
+- `Widget? mark`: A mark of your own in place of the circle, 20 across at the normal text size, such as a `PolariscopeWorkMark`.
 
 Used with it: [`PolariscopeButton`](button.md).
 

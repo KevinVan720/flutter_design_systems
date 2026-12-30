@@ -3,20 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// An accent dyed into the plastic: tinted transparent resin, not paint, so
-/// the stress still shows through it.
+/// A colour for the plastic, which stays transparent.
 ///
-/// Polariscope's own is [clear]: clear plastic and neutral ink. A dye goes on
-/// the states that carry meaning: the ink of primary actions and selections
-/// (derived from the dye in dark and light mode, its words held at 4.5:1 or
-/// better), a switch that is on and a chosen radio (moulded of the dyed
-/// resin), the focus glow (seen through the dye), a link's underline and a
-/// chart's first series. All light through dyed resin passes the dye, so a
-/// press's fringes come in the dye's own colours, never a light it stops.
-/// Neutral parts stay clear, a selected row stays printed solid in the key
-/// ink, and danger keeps its red.
+/// It shows on main buttons, selections, switches that are on, the focus, links
+/// and the first series of a chart. Everything else stays clear, and errors
+/// stay red.
 ///
-/// [amber] and [blue] are ready; any colour makes one:
+/// Take [amber], [blue] or any colour of your own:
 ///
 /// ```dart
 /// PolariscopeThemeData.light(dye: PolariscopeDye.amber)
@@ -26,33 +19,33 @@ import 'package:flutter/widgets.dart';
 /// {@category Theme}
 @immutable
 class PolariscopeDye with Diagnosticable {
-  /// A dye of [color], the resin's tint.
+  /// Plastic in [color].
   const PolariscopeDye(Color this.color);
 
   const PolariscopeDye._clear() : color = null;
 
-  /// Clear plastic, no dye: Polariscope's own.
+  /// Clear plastic, which is Polariscope's own.
   static const PolariscopeDye clear = PolariscopeDye._clear();
 
-  /// A warm dye: amber resin.
+  /// Amber.
   static const PolariscopeDye amber = PolariscopeDye(Color(0xFFFFA826));
 
-  /// A cool dye: blue resin.
+  /// Blue.
   static const PolariscopeDye blue = PolariscopeDye(Color(0xFF3D8BFF));
 
-  /// The resin's tint, or null for [clear].
+  /// The colour; null for [clear].
   final Color? color;
 
-  /// Whether this is clear plastic.
+  /// Whether the plastic is clear.
   bool get isClear => color == null;
 
   static const Color _dark = Color(0xFF0B0D10);
   static const Color _light = Color(0xFFFFFFFF);
 
-  /// The ink printed in this dye in [brightness] and the words on it, or null
-  /// for [clear]. In dark mode the ink is the dye lifted to a light tone under
-  /// dark words; in light mode a light dye keeps its tone under dark words and
-  /// a darker one deepens until white words read at 4.5:1.
+  /// The colour of main buttons and selections in [brightness], and that of the
+  /// text on them; null for [clear].
+  ///
+  /// It is lighter or darker than [color] where the text needs it.
   (Color ink, Color words)? inkFor(Brightness brightness) {
     final c = color;
     if (c == null) return null;
@@ -70,7 +63,7 @@ class PolariscopeDye with Diagnosticable {
     return (ink, _light);
   }
 
-  /// The least mix of [from] toward [to] for which [ok] holds.
+  /// [from], with as little of [to] in it as [ok] needs.
   static Color _toward(Color from, Color to, bool Function(Color) ok) {
     if (ok(from)) return from;
     var lo = 0.0;
@@ -106,13 +99,14 @@ class PolariscopeDye with Diagnosticable {
   }
 }
 
-/// The hue of [c] in degrees, and whether it has one (enough chroma).
+/// The hue of [c] in degrees, and whether [c] has enough colour for it to
+/// count.
 (double, bool) polariscopeHueOf(Color c) {
   final hsl = HSLColor.fromColor(c);
   return (hsl.hue, hsl.saturation > 0.25 && hsl.lightness > 0.08);
 }
 
-/// Whether two hues lie within [degrees] of each other.
+/// Whether two hues are less than [degrees] apart.
 bool polariscopeHuesNear(double a, double b, [double degrees = 35]) {
   final d = (a - b).abs() % 360;
   return math.min(d, 360 - d) < degrees;

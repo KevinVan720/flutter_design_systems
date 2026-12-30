@@ -35,12 +35,9 @@ bool _reachesItsEdge(Widget key) => switch (key) {
   _ => false,
 };
 
-/// A page's bar on the stage: a way back at its start, the page's [title]
-/// and its [actions] at its end. It is no part of its own: the page's
-/// words and keys stand on the stage.
+/// The bar at the top of a page, with its [title] and [actions].
 ///
-/// On a pushed page the way back is a back key unless [leading] stands
-/// there or [automaticallyImplyLeading] is false.
+/// It has a back button by itself when there is a page to go back to.
 ///
 /// ```dart
 /// PolariscopeAppBar(
@@ -57,7 +54,7 @@ bool _reachesItsEdge(Widget key) => switch (key) {
 ///
 /// {@category Navigation}
 class PolariscopeAppBar extends StatelessWidget {
-  /// A bar titled [title].
+  /// A bar with [title].
   const PolariscopeAppBar({
     super.key,
     this.title,
@@ -68,25 +65,25 @@ class PolariscopeAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name, one line.
+  /// The title of the page.
   final Widget? title;
 
-  /// What stands at the start, over the back key.
+  /// Something before the title, in place of the back button.
   final Widget? leading;
 
-  /// The page's keys, at the end.
+  /// The buttons at the end.
   final List<Widget> actions;
 
-  /// Whether a pushed page gets a back key when [leading] is null.
+  /// Whether it has a back button when there is a page to go back to.
   final bool automaticallyImplyLeading;
 
-  /// The space before the title when nothing stands at the start: a page's
-  /// own margin, so its name lines up with the page under it.
+  /// The space before the title when nothing is before it.
   final double titleSpacing;
 
-  /// Its style over [PolariscopeThemeData.appBarStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.appBarStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -165,8 +162,7 @@ class PolariscopeAppBar extends StatelessWidget {
   }
 }
 
-/// The plate a navigation bar or rail is moulded as: its places in a row or
-/// a column, the current one printed in the key ink and sliding to the next.
+/// The panel of a navigation bar or rail, with its destinations.
 class _Plate extends StatelessWidget {
   const _Plate({
     required this.places,
@@ -181,14 +177,13 @@ class _Plate extends StatelessWidget {
   final int selected;
   final bool vertical;
 
-  /// Whether the places are the rows of a side list, which a mouse loads as it
-  /// does every row.
+  /// Whether the destinations are the rows of a sidebar.
   final bool rows;
 
-  /// A place's height in a column; the plate's height in a row.
+  /// The height of a destination in a column, or of the panel in a row.
   final double extent;
 
-  /// The place keyboard focus is on, or null.
+  /// The destination that has the keyboard focus, or null.
   final int? focused;
 
   static const double pad = 6;
@@ -259,12 +254,12 @@ class _Plate extends StatelessWidget {
   }
 }
 
-/// How much taller a place grows with the text, over its height at 100%.
+/// How much a destination grows with the text size.
 double _growth(BuildContext context, double size, double factor) =>
     (MediaQuery.textScalerOf(context).scale(size) - size) * factor;
 
-/// One place's face: its icon over its name in a bar or a narrow rail, or
-/// beside it in a wide rail.
+/// The content of a destination: its icon with its label below, or beside it
+/// when [wide].
 Widget _placeFace(
   BuildContext context,
   PolariscopeDestination d, {
@@ -368,8 +363,7 @@ Widget _placeFace(
   return SizedBox.expand(child: face);
 }
 
-/// A place's height in a rail: icon over name when narrow, one line when
-/// [wide]; both grow with the text.
+/// The height of a destination in a rail.
 double _railExtent(BuildContext context, bool wide) {
   final t = PolariscopeTheme.of(context).textTheme;
   return wide
@@ -377,10 +371,10 @@ double _railExtent(BuildContext context, bool wide) {
       : 62 + _growth(context, t.caption.fontSize ?? 12, 1.4);
 }
 
-/// The app's places down its side, on a tablet or a desktop: a plate of
-/// places with the current one printed in the key ink, its icon over its
-/// name, or beside it when [extended] (a sidebar). [header] stands above
-/// the plate, [action] between them and [footer] at the foot.
+/// The navigation at the side of a tablet or a desktop, with an icon and a
+/// label for each destination.
+///
+/// With [extended] the labels are beside the icons, as in a sidebar.
 ///
 /// ```dart
 /// PolariscopeNavigationRail(
@@ -402,7 +396,7 @@ double _railExtent(BuildContext context, bool wide) {
 ///
 /// {@category Navigation}
 class PolariscopeNavigationRail extends StatefulWidget {
-  /// A rail of [destinations] showing [selectedIndex].
+  /// A rail with [destinations].
   const PolariscopeNavigationRail({
     super.key,
     required this.destinations,
@@ -415,33 +409,36 @@ class PolariscopeNavigationRail extends StatefulWidget {
     this.style,
   });
 
-  /// The places, top to bottom.
+  /// The destinations, in order.
   final List<PolariscopeDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen; null disables the rail.
+  /// Called with the index of the pressed destination; null disables all of
+  /// them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Whether names stand beside the icons (a sidebar), rather than under
-  /// them.
+  /// Whether the labels are beside the icons, as in a sidebar.
   final bool extended;
 
-  /// Above the places: the app's name.
+  /// Something above the destinations, such as the name of the app.
   final Widget? header;
 
-  /// Between the header and the places: the page's main action.
+  /// Something between [header] and the destinations, such as a button for the
+  /// app's main action.
   final Widget? action;
 
-  /// At the foot.
+  /// Something at the bottom, such as an account.
   final Widget? footer;
 
-  /// Its style over [PolariscopeThemeData.navigationStyle]: `backgroundColor`
-  /// (its plate), `foregroundColor` and `textStyle` (its words),
-  /// `backgroundColor` for [WidgetState.selected] (the ink of the chosen one),
-  /// and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.navigationStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor` and `textStyle`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` for [WidgetState.selected] is the colour of the selected
+  /// destination.
   final PolariscopeStyle? style;
 
   @override
@@ -526,8 +523,7 @@ class _RailState extends State<PolariscopeNavigationRail> {
   }
 }
 
-/// A rail's column: header, action, the plate of places, the footer at the
-/// foot.
+/// The column of a rail or a sidebar.
 class _RailColumn extends StatelessWidget {
   const _RailColumn({
     required this.wide,
@@ -609,12 +605,14 @@ class _RailColumn extends StatelessWidget {
   }
 }
 
-/// An app's frame: its places in a navigation bar on a phone, a rail on a
-/// tablet and a sidebar on a desktop (by [modeForWidth]), round the current
-/// [body]. [PolariscopeScaffold.branches] keeps a navigator for each place.
+/// An app's navigation around its pages: a bar at the bottom on a phone, a rail
+/// at the side on a tablet and a sidebar on a desktop.
 ///
-/// While a phone's keyboard is up the page ends at its top. The bar stays
-/// where it is, under the keyboard.
+/// With [PolariscopeScaffold.branches] each destination keeps its own pages
+/// open.
+///
+/// While a phone's keyboard is open, the page ends above it. The bar stays
+/// where it is, behind the keyboard.
 ///
 /// ```dart
 /// PolariscopeScaffold(
@@ -636,7 +634,7 @@ class _RailColumn extends StatelessWidget {
 ///
 /// {@category Navigation}
 class PolariscopeScaffold extends StatefulWidget {
-  /// A frame round [body].
+  /// Navigation around [body].
   const PolariscopeScaffold({
     super.key,
     required this.destinations,
@@ -653,8 +651,8 @@ class PolariscopeScaffold extends StatefulWidget {
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination;
 
-  /// A frame keeping one navigator for each place, built by [branches]:
-  /// pushing inside a place keeps the other places where they were.
+  /// Navigation in which each destination keeps its own pages open. [branches]
+  /// builds the first page of each.
   const PolariscopeScaffold.branches({
     super.key,
     required this.destinations,
@@ -671,53 +669,59 @@ class PolariscopeScaffold extends StatefulWidget {
     this.style,
   }) : body = null;
 
-  /// The frame for a window [width] wide: a bar under 600, a rail under
-  /// 1024, a sidebar from there.
+  /// The navigation for a window of [width]: a bar below 600, a rail below
+  /// 1024, and a sidebar from there on.
   static RawNavigationMode modeFor(double width) => width < 600
       ? RawNavigationMode.bar
       : width < 1024
       ? RawNavigationMode.rail
       : RawNavigationMode.sidebar;
 
-  /// The app's places.
+  /// The destinations, in order.
   final List<PolariscopeDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The current place's page.
+  /// The page's content.
   final Widget? body;
 
-  /// A page for each place, each in a navigator of its own.
+  /// Builds the first page of each destination.
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators' keys, when the app pushes into them.
+  /// A key for the navigator of each destination, to open pages from outside
+  /// it.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// What the back key does at a place's first page.
+  /// Where going back leads from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// The app's name, above the places in a sidebar.
+  /// Something above the destinations, such as the name of the app. Only a
+  /// sidebar shows it.
   final Widget? header;
 
-  /// The main action, above the places in a rail or a sidebar.
+  /// The app's main action, above the destinations. A rail and a sidebar show
+  /// it, the bar doesn't.
   final Widget? action;
 
-  /// At the foot of a sidebar.
+  /// Something at the bottom, such as an account. Only a sidebar shows it.
   final Widget? footer;
 
-  /// Whether the places show (a full-screen task can hide them).
+  /// Whether the navigation is shown.
   final bool showNavigation;
 
-  /// Which frame a window's width gets.
+  /// The kind of navigation for a width of the window; [modeFor] unless you set
+  /// it.
   final RawNavigationModeForWidth modeForWidth;
 
-  /// Its style over [PolariscopeThemeData.scaffoldStyle]: that of its
-  /// navigation, as [PolariscopeNavigationRail.style]; the pages keep the
-  /// app's.
+  /// The style of the navigation, over [PolariscopeThemeData.scaffoldStyle] and
+  /// [PolariscopeThemeData.navigationStyle].
+  ///
+  /// Uses the same as [PolariscopeNavigationRail.style]. The pages don't
+  /// change.
   final PolariscopeStyle? style;
 
   @override
@@ -851,23 +855,22 @@ class _ScaffoldState extends State<PolariscopeScaffold> {
   }
 }
 
-/// One step of a [PolariscopeBreadcrumb]: a place and how to go back to it.
+/// A page in a [PolariscopeBreadcrumb].
 ///
 /// {@category Navigation}
 @immutable
 class PolariscopeCrumb {
-  /// A crumb reading [label]; [onPressed] goes there (null on the last).
+  /// A page with [label].
   const PolariscopeCrumb({required this.label, this.onPressed});
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// Goes back to it.
+  /// Called when pressed; null for the current page, which is no link.
   final VoidCallback? onPressed;
 }
 
-/// Where a page sits: its parents as links, then the page itself, apart by
-/// chevrons that turn with the reading direction.
+/// The path from the first page to the current one, with a link to each page.
 ///
 /// ```dart
 /// PolariscopeBreadcrumb(
@@ -880,7 +883,7 @@ class PolariscopeCrumb {
 ///
 /// {@category Navigation}
 class PolariscopeBreadcrumb extends StatelessWidget {
-  /// A trail of [crumbs], the current page last.
+  /// A breadcrumb with [crumbs].
   const PolariscopeBreadcrumb({
     super.key,
     required this.crumbs,
@@ -888,15 +891,16 @@ class PolariscopeBreadcrumb extends StatelessWidget {
     this.style,
   });
 
-  /// The places, the current page last.
+  /// The pages, from the top one to the current one.
   final List<PolariscopeCrumb> crumbs;
 
-  /// What a screen reader calls the trail.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.breadcrumbStyle]: `foregroundColor`
-  /// and `textStyle` (its words), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.breadcrumbStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -982,7 +986,7 @@ class PolariscopeBreadcrumb extends StatelessWidget {
   }
 }
 
-/// A link's words, underlined while the pointer, a finger or the keyboard is
+/// The text of a link, underlined while the pointer, a finger or the focus is
 /// on it.
 class _Underlined extends StatelessWidget {
   const _Underlined({
@@ -1010,9 +1014,9 @@ class _Underlined extends StatelessWidget {
   );
 }
 
-/// Pages of a long list: the previous and next keys round the page numbers,
-/// the current one printed in the key ink, far pages folded into an
-/// ellipsis.
+/// Buttons for the pages of a long list, and for the previous and the next one.
+///
+/// Without space for all pages it leaves some out.
 ///
 /// ```dart
 /// PolariscopePagination(
@@ -1024,7 +1028,7 @@ class _Underlined extends StatelessWidget {
 ///
 /// {@category Navigation}
 class PolariscopePagination extends StatelessWidget {
-  /// Page [page] (from 0) of [count]; it reads from 1.
+  /// Buttons for [count] pages.
   const PolariscopePagination({
     super.key,
     required this.page,
@@ -1034,22 +1038,24 @@ class PolariscopePagination extends StatelessWidget {
     this.style,
   });
 
-  /// The current page, from 0.
+  /// The current page; the first is 0.
   final int page;
 
   /// How many pages there are.
   final int count;
 
-  /// Called with the page chosen; null disables it.
+  /// Called with the page to open; null disables it.
   final ValueChanged<int>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.paginationStyle]: `backgroundColor`
-  /// (the ink of the page shown), `foregroundColor` and `textStyle` (its
-  /// words), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.paginationStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor` and `textStyle`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the current page.
   final PolariscopeStyle? style;
 
   @override
@@ -1168,9 +1174,7 @@ class PolariscopePagination extends StatelessWidget {
     );
   }
 
-  /// The roomiest window whose row fits in [width]: the two arrows, a key
-  /// [key] wide for each page shown, a fold for each gap, and the gaps
-  /// between them.
+  /// The most pages that fit in [width], with buttons [key] wide.
   static RawPageWindow _windowFor(
     double width,
     double key,
@@ -1199,16 +1203,15 @@ class PolariscopePagination extends StatelessWidget {
 
 const double _kPageGap = 6;
 
-/// A fold's width: the room for a gap's ellipsis.
+/// The width of the dots for pages that are left out.
 const double _kFold = 32;
 
 List<RawPageItem> _currentOnly(int page, int count) => [
   if (count > 0) RawPageItem.page(page),
 ];
 
-/// Progress through a task's steps: a disc for each step on a moulded bar,
-/// the steps done printed with a check, the current one pinned, the ones to
-/// come clear.
+/// The steps of a task, with those that are done, the current one and those to
+/// come.
 ///
 /// ```dart
 /// const PolariscopeStepProgress(
@@ -1219,7 +1222,7 @@ List<RawPageItem> _currentOnly(int page, int count) => [
 ///
 /// {@category Navigation}
 class PolariscopeStepProgress extends StatelessWidget {
-  /// [steps], at [current] (from 0).
+  /// Progress through [steps], at [currentStep] (from 0).
   const PolariscopeStepProgress({
     super.key,
     required this.steps,
@@ -1227,16 +1230,18 @@ class PolariscopeStepProgress extends StatelessWidget {
     this.style,
   });
 
-  /// The steps' names, in order.
+  /// The names of the steps, in order.
   final List<String> steps;
 
-  /// The step under way, from 0; [steps].length when all are done.
+  /// The index of the current step; the length of [steps] when all are done.
   final int current;
 
-  /// Its style over [PolariscopeThemeData.stepProgressStyle]: `backgroundColor`
-  /// (the ink of the steps done), `foregroundColor` and `textStyle` (its
-  /// words), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.stepProgressStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor` and `textStyle`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the steps that are done.
   final PolariscopeStyle? style;
 
   @override
@@ -1361,7 +1366,7 @@ class PolariscopeStepProgress extends StatelessWidget {
   }
 }
 
-/// The bar between two step discs: printed once the step before is done.
+/// The line between two steps.
 class _Link extends StatelessWidget {
   const _Link({required this.done});
 
@@ -1380,12 +1385,12 @@ class _Link extends StatelessWidget {
   }
 }
 
-/// A command for a [PolariscopeCommandPalette].
+/// A command of a [PolariscopeCommandPalette].
 ///
 /// {@category Navigation}
 @immutable
 class PolariscopeCommand {
-  /// A command reading [label] that does [onPressed].
+  /// A command with [label].
   const PolariscopeCommand({
     required this.label,
     this.onPressed,
@@ -1395,13 +1400,13 @@ class PolariscopeCommand {
     this.shortcut,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// What it does; null disables it.
+  /// Called when the command is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before the words.
+  /// An icon before the label.
   final Widget? icon;
 
   /// The heading it is listed under.
@@ -1410,7 +1415,7 @@ class PolariscopeCommand {
   /// Other words that find it.
   final List<String> keywords;
 
-  /// The keys that do it too, as words.
+  /// The keyboard shortcut to show at the end. It doesn't create the shortcut.
   final String? shortcut;
 
   RawCommand _raw() => RawCommand(
@@ -1424,8 +1429,9 @@ class PolariscopeCommand {
   );
 }
 
-/// Every command a search away: a field over the commands that match it,
-/// grouped under their headings, on a raised plate. Show it with
+/// A search field over a list of commands, in groups.
+///
+/// The arrow keys move through them and Enter runs one. Open it with
 /// [showPolariscopeCommandPalette].
 ///
 /// {@category Navigation}
@@ -1442,17 +1448,17 @@ class PolariscopeCommandPalette extends StatelessWidget {
   /// The commands.
   final List<PolariscopeCommand> commands;
 
-  /// The field's hint; the platform's word for search when null.
+  /// Shown while the field is empty; "Search" in the app's language when null.
   final String? hintText;
 
-  /// Takes the command chosen; when null, the command runs its own
+  /// Called with the chosen command. When null, the command calls its own
   /// [PolariscopeCommand.onPressed].
   final ValueChanged<PolariscopeCommand>? onSelected;
 
-  /// Its style over [PolariscopeThemeData.commandPaletteStyle]:
-  /// `backgroundColor` (its plate), `foregroundColor` and `textStyle` (its
-  /// words), `borderRadius`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.commandPaletteStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -1522,9 +1528,10 @@ class PolariscopeCommandPalette extends StatelessWidget {
   }
 }
 
-/// Shows a [PolariscopeCommandPalette] of [commands] over the page, near its
-/// top; Escape or a press outside closes it. The chosen command runs once
-/// the palette has closed and focus is back where it was.
+/// Opens a [PolariscopeCommandPalette] with [commands] over the page.
+///
+/// Escape or a press outside closes it. The chosen command runs after it has
+/// closed.
 ///
 /// {@category Navigation}
 Future<void> showPolariscopeCommandPalette(

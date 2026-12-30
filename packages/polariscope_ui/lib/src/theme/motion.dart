@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-/// How fast Polariscope's plastic answers.
+/// How fast the plastic answers a press.
+///
+/// With Reduce Motion on, changes happen at once, whatever is set here.
 ///
 /// ```dart
 /// PolariscopeThemeData.dark().copyWith(
@@ -8,24 +10,22 @@ import 'package:flutter/foundation.dart';
 /// )
 /// ```
 ///
-/// Under Reduce Motion every change is immediate, whatever is given here.
-///
 /// {@category Theme}
 @immutable
 class PolariscopeMotion with Diagnosticable {
-  /// Motion of the given lengths; the defaults are Polariscope's own.
+  /// Motion with the given durations; the defaults are Polariscope's own.
   const PolariscopeMotion({
     this.press = const Duration(milliseconds: 100),
     this.release = const Duration(milliseconds: 250),
   });
 
-  /// How long the rings take to spread from a finger or a pointer.
+  /// How long the rings of colour take to grow under a press.
   final Duration press;
 
-  /// How long they take to draw back once it lifts.
+  /// How long they take to disappear after it.
   final Duration release;
 
-  /// A copy with the given lengths replaced.
+  /// A copy with the given values replaced.
   PolariscopeMotion copyWith({Duration? press, Duration? release}) =>
       PolariscopeMotion(
         press: press ?? this.press,
