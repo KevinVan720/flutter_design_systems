@@ -225,6 +225,30 @@ void checkPhone({
     }, variant: phone);
   }
 
+  testWidgets('the lowest field of a task comes over a phone\'s keyboard', (
+    tester,
+  ) async {
+    await open(tester, 'detail');
+    final field = find
+        .descendant(
+          of: find.byType(UnderViews),
+          matching: find.byType(EditableText),
+        )
+        .last;
+    // Its first line at the screen's foot, where the thumb is.
+    final page = Scrollable.of(tester.element(field), axis: Axis.vertical);
+    final low = page.position.pixels + tester.getRect(field).top - 790;
+    page.position.jumpTo(low.clamp(0, page.position.maxScrollExtent));
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getTopLeft(field) + const Offset(20, 8));
+    await raise(tester);
+    final words = tester.state<EditableTextState>(field).renderEditable;
+    final caret = words.getLocalRectForCaret(words.selection!.extent);
+    final foot = words.localToGlobal(caret.bottomLeft).dy;
+    expect(foot, lessThanOrEqualTo(874 - keyboard));
+    expect(foot, greaterThan(top));
+  }, variant: phone);
+
   testWidgets('Add entry keeps clear of the status bar over a keyboard', (
     tester,
   ) async {

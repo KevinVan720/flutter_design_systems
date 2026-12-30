@@ -626,6 +626,15 @@ abstract class StudioKit {
   double atFoot(BuildContext context, {required bool footer}) =>
       footer ? 0 : MediaQuery.paddingOf(context).bottom;
 
+  /// What scrolls to the foot of a page under its views, the [child] with [padding]
+  /// round it. A look whose page runs on under the keyboard ends it there, so that
+  /// a field in it is brought over the keyboard.
+  Widget scroller(
+    BuildContext context, {
+    required EdgeInsets padding,
+    required Widget child,
+  }) => SingleChildScrollView(padding: padding, child: child);
+
   /// A [list] that scrolls under something that stays over it: a phone's tasks
   /// under their stages.
   Widget under(BuildContext context, Widget list) => list;
