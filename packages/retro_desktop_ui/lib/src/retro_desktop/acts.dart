@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 
 import 'component_themes.dart';
+import 'controls.dart' show RetroDesktopIconButton, RetroDesktopPopupButton;
 import 'parts/face.dart';
 import 'press.dart';
 import 'theme.dart';
@@ -14,7 +15,11 @@ import 'package:ui_core/ui_core.dart' show RawGlyph;
 
 import 'glyphs.dart';
 import 'parts/layout.dart'
-    show retroDesktopButtonFill, retroDesktopHugs, retroDesktopOwnSize;
+    show
+        RetroDesktopReach,
+        retroDesktopButtonFill,
+        retroDesktopHugs,
+        retroDesktopOwnSize;
 import 'parts/caps.dart';
 import 'tokens.dart';
 import 'parts/common.dart' show retroDesktopOutdent;
@@ -867,4 +872,32 @@ class RetroDesktopLink extends StatelessWidget {
         ),
       );
   }
+}
+
+/// The space after [child] at the end of a field that is [high] inside its
+/// border: the same as above it, when it is a button with a surface of its own.
+/// Null for any other widget. Not exported.
+double? retroDesktopFieldEnd(BuildContext context, Widget? child, double high) {
+  final (small, square) = switch (child) {
+    RetroDesktopButton(_text: false, :final size) => (
+      size == RetroDesktopButtonSize.small,
+      false,
+    ),
+    RetroDesktopIconButton(:final size) => (
+      size == RetroDesktopButtonSize.small,
+      true,
+    ),
+    RetroDesktopPopupButton() => (false, false),
+    _ => (null, false),
+  };
+  if (small == null) return null;
+  final face = small
+      ? retroDesktopSmallButtonSurfaceHeight(context)
+      : retroDesktopButtonSurfaceHeight(context);
+  // The area that can be pressed is wider than a square button and has a part
+  // of the space.
+  final wide = square
+      ? math.max(face, RetroDesktopReach.minimumSize(context).width)
+      : face;
+  return math.max(0, (high - wide) / 2);
 }

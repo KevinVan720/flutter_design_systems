@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'in_field.dart';
+import 'button.dart';
 import 'shared/control_light.dart';
 import 'material.dart';
 import 'theme.dart';
@@ -492,8 +493,16 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
                 ),
                 if (widget.trailing != null)
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: ApplianceSpacing.medium,
+                    padding: EdgeInsetsDirectional.only(
+                      end: applianceHasFace(widget.trailing)
+                          ? ApplianceInField.endOf(
+                              height,
+                              theme.controlHeight,
+                              target: widget.trailing is ApplianceIconButton
+                                  ? RawTapTargets.of(context).sizeOn().width
+                                  : 0,
+                            )
+                          : ApplianceSpacing.medium,
                     ),
                     child: beside(
                       DefaultTextStyle(

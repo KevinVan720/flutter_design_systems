@@ -214,11 +214,13 @@ class KeycapButton extends StatelessWidget {
       builder: (context, states, _) {
         final layered = RawStyleOf([style, _themed(theme)], states);
         final strength = row ?? keycapStrengthOf(theme, layered);
-        final height = KeycapMetrics.grown(
+        final height = KeycapInField.heightOf(
           context,
-          layered.minimumSize?.height ??
-              KeycapInField.heightOf(context, keycapHeight(theme, strength)),
-          theme.textTheme.label,
+          KeycapMetrics.grown(
+            context,
+            layered.minimumSize?.height ?? keycapHeight(theme, strength),
+            theme.textTheme.label,
+          ),
         );
         final walls = keycapWalls(theme, theme.controlHeight, strength);
         final dir = Directionality.of(context);
@@ -1223,3 +1225,11 @@ class KeycapStateTones extends RawStateTones {
   @override
   Color? overlay(Color foreground, Set<WidgetState> states) => null;
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool keycapHasFace(Widget? child) => switch (child) {
+  KeycapButton(:final _kind) => _kind != _ButtonKind.text,
+  KeycapIconButton() => true,
+  _ => false,
+};

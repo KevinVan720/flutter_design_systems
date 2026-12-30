@@ -58,12 +58,17 @@ void main() {
     },
   );
   testFieldHeight(
+    faces: const {KeycapCap},
     loadFonts: () => loadFontManifest(package: 'keycap_ui'),
     app: (child) => KeycapApp(home: child),
     fields: {
       'text field': () => KeycapTextField(controller: _words('')),
       'text field with a sign': () =>
           KeycapTextField(controller: _words('Hall'), trailing: _sign),
+      'text field with a button of words': () => KeycapTextField(
+        controller: _words('Hall'),
+        trailing: KeycapButton(onPressed: () {}, child: const Text('Go')),
+      ),
       'text field with a button': () => KeycapTextField(
         controller: _words('Hall'),
         trailing: KeycapIconButton(

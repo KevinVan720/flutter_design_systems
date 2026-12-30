@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawCorner, RawPaintsNothing;
 
 import '../../chrome_metrics.dart';
+import '../../internal/in_field.dart';
 import '../../parts/act_row.dart';
 import '../../parts/words.dart';
 import '../../parts/cap.dart';
@@ -190,22 +191,25 @@ class FrostedButton extends StatelessWidget {
     // Large text grows the pill by its words' extra line: at 200% the words
     // filled a 44 pill to its rim. A style's size sets the pill's height
     // (FrostedStyleLayers.heightOr).
-    final height = frostedGrownHeight(
+    final height = FrostedInField.heightOf(
       context,
-      // The theme's scale at its density: small, medium or large.
-      layers.heightOr(
-        small
-            ? steps.small
-            : wide
-            ? steps.large
-            : steps.medium,
-      ),
-      t.textTheme.labelLarge.at(
-        small
-            ? FrostedChromeMetrics.buttonSmallFontSize
-            : wide
-            ? FrostedChromeMetrics.buttonWideFontSize
-            : t.textTheme.labelLarge.fontSize!,
+      frostedGrownHeight(
+        context,
+        // The theme's scale at its density: small, medium or large.
+        layers.heightOr(
+          small
+              ? steps.small
+              : wide
+              ? steps.large
+              : steps.medium,
+        ),
+        t.textTheme.labelLarge.at(
+          small
+              ? FrostedChromeMetrics.buttonSmallFontSize
+              : wide
+              ? FrostedChromeMetrics.buttonWideFontSize
+              : t.textTheme.labelLarge.fontSize!,
+        ),
       ),
     );
     final inset = t.density
@@ -464,6 +468,15 @@ class FrostedButton extends StatelessWidget {
         },
       );
       face = s.sized(face);
+      // In a field it is only as high as the field has room for, also when its
+      // style has a larger size.
+      final most = FrostedInField.heightOf(context, double.infinity);
+      if (most.isFinite) {
+        face = ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: most),
+          child: face,
+        );
+      }
       // The faint glass is the ink act's own off state, drawn at full
       // strength so its word stays readable.
       face = FrostedDim(off: !enabled && !faint, child: face);
@@ -1340,4 +1353,20 @@ class _RenderSetAsWide extends RenderShiftedBox
     _measure.dispose();
     super.dispose();
   }
+}
+
+/// The height of [child] when it is a text button with a surface of its own;
+/// null for any other widget. Not exported.
+double? frostedButtonHeight(BuildContext context, Widget? child) {
+  if (child is! FrostedButton || child._face == _Face.quiet) return null;
+  final t = context.frostedTheme;
+  final steps = t.controlHeights.atDensity(t.density);
+  return FrostedStyleLayers(
+    child.style,
+    t.components.button,
+    const <WidgetState>{},
+    t,
+  ).heightOr(
+    child.size == FrostedButtonSize.small ? steps.small : steps.medium,
+  );
 }

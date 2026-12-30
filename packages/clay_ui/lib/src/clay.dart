@@ -27,7 +27,7 @@ export 'clay/animated_rows.dart';
 export 'clay/app.dart';
 export 'clay/arriving_text.dart';
 export 'clay/board.dart';
-export 'clay/button.dart' hide ClayButtonSurface, ClayPressDepth;
+export 'clay/button.dart' hide ClayButtonSurface, ClayPressDepth, clayHasFace;
 export 'clay/charts.dart' hide claySeriesColor, claySliceColor;
 export 'clay/chat.dart';
 export 'clay/gauge.dart';

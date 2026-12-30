@@ -53,7 +53,7 @@ export 'retro_desktop/moves.dart';
 export 'retro_desktop/pickers.dart';
 export 'retro_desktop/entries.dart';
 export 'retro_desktop/raised.dart';
-export 'retro_desktop/acts.dart';
+export 'retro_desktop/acts.dart' hide retroDesktopFieldEnd;
 export 'retro_desktop/tokens.dart';
 export 'retro_desktop/shapes.dart';
 export 'retro_desktop/desk.dart';

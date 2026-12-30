@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
 import 'in_field.dart';
+import 'button.dart';
 import 'shared/corners.dart';
 import 'shared/error_rims.dart';
 import 'shared/pointed_well.dart';
@@ -597,11 +598,21 @@ class _ClayTextFieldState extends State<ClayTextField> {
                       ),
                     ),
                     // The suffix's words end where the field's words would: its
-                    // inset from the edge matches theirs from the start.
+                    // inset from the edge matches theirs from the start. The
+                    // space after a button with a surface is the same as above
+                    // it.
                     if (widget.suffix != null)
                       Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: ClayMetrics.fieldInset,
+                        padding: EdgeInsetsDirectional.only(
+                          end: clayHasFace(widget.suffix)
+                              ? ClayInField.endOf(
+                                  sized.minHeight,
+                                  theme.controlHeight - 4,
+                                  target: widget.suffix is ClayIconButton
+                                      ? RawTapTargets.of(context).sizeOn().width
+                                      : 0,
+                                )
+                              : ClayMetrics.fieldInset,
                         ),
                         child: beside(
                           DefaultTextStyle(

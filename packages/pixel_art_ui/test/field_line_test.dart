@@ -57,12 +57,17 @@ void main() {
   );
   // A tag input has its tags on a line over the words.
   testFieldHeight(
+    faces: const {PixelPaint},
     loadFonts: () => loadFontManifest(package: 'pixel_art_ui'),
     app: (child) => PixelApp(home: child),
     fields: {
       'text field': () => PixelTextField(controller: _words('')),
       'text field with a sign': () =>
           PixelTextField(controller: _words('Hall'), trailing: _sign),
+      'text field with a button of words': () => PixelTextField(
+        controller: _words('Hall'),
+        trailing: PixelButton(onPressed: () {}, child: const Text('Go')),
+      ),
       'text field with a button': () => PixelTextField(
         controller: _words('Hall'),
         trailing: PixelIconButton(

@@ -30,7 +30,7 @@ export 'keycap/animated_rows.dart';
 export 'keycap/app.dart';
 export 'keycap/arriving_text.dart';
 export 'keycap/board.dart';
-export 'keycap/button.dart';
+export 'keycap/button.dart' hide keycapHasFace;
 export 'keycap/cap.dart'
     hide
         keycapCaps,

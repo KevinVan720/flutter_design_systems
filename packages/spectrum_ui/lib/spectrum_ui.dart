@@ -23,7 +23,7 @@ export 'src/icons/icons.dart'
         SpectrumIllustrations;
 export 'src/page_route.dart';
 export 'src/parts/action_bar.dart';
-export 'src/parts/action_button.dart' hide spectrumToolBox;
+export 'src/parts/action_button.dart' hide spectrumHasFace, spectrumToolBox;
 export 'src/parts/action_group.dart' hide SpectrumToolSpot;
 export 'src/parts/action_sheet.dart';
 export 'src/parts/animated_rows.dart';

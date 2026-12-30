@@ -8,7 +8,7 @@ library;
 export 'package:ui_core/ui_core.dart';
 
 export 'clay_ui.dart';
-export 'src/clay/button.dart';
+export 'src/clay/button.dart' hide clayHasFace;
 export 'src/clay/charts.dart';
 export 'src/clay/choices.dart';
 export 'src/clay/fonts.dart';

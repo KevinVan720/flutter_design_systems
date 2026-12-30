@@ -776,8 +776,16 @@ class _ClayInputGroupState extends State<ClayInputGroup>
                 ),
                 if (widget.trailing != null)
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: ClaySpacing.tight,
+                    padding: EdgeInsetsDirectional.only(
+                      end: clayHasFace(widget.trailing)
+                          ? ClayInField.endOf(
+                              clayGrownHeight(context, theme.controlHeight),
+                              theme.controlHeight - 4,
+                              target: widget.trailing is ClayIconButton
+                                  ? RawTapTargets.of(context).sizeOn().width
+                                  : 0,
+                            )
+                          : ClaySpacing.tight,
                     ),
                     child: beside(widget.trailing!),
                   ),

@@ -15,6 +15,7 @@ import '../theme/fonts.dart';
 import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'button.dart';
 import 'common.dart';
 import 'editing.dart';
 import 'field.dart';
@@ -424,6 +425,26 @@ class _PixelTextFieldState extends State<PixelTextField> {
           least.$2,
           room.top + room.bottom + pixelLineArt(context, style),
         );
+        // The same space after a button with a surface as above it.
+        final band = theme.relief.band;
+        final faced = pixelHasFace(end);
+        final face = math.min(pixelKeyFace(context, theme), well - 4 - band);
+        final after = !faced
+            ? null
+            : math.max(
+                0.0,
+                (well - band - face) ~/ 2 * u -
+                    // The area that can be pressed has a part of this space.
+                    (end is PixelIconButton
+                        ? math.max(
+                            0,
+                            (RawTapTargets.of(context).sizeOn().width -
+                                    face * u) /
+                                2,
+                          )
+                        : 0),
+              );
+        final rtl = Directionality.of(context) == TextDirection.rtl;
         // The well's room above and below what it holds.
         Widget inRoom(Widget child) => Padding(
           padding: EdgeInsets.only(top: room.top * u, bottom: room.bottom * u),
@@ -444,8 +465,8 @@ class _PixelTextFieldState extends State<PixelTextField> {
             ),
             child: Padding(
               padding: EdgeInsets.only(
-                left: room.left * u,
-                right: room.right * u,
+                left: rtl ? after ?? room.left * u : room.left * u,
+                right: rtl ? room.right * u : after ?? room.right * u,
               ),
               // One line: its glyphs centred beside it; more: those before the
               // words on the first, what stands at the end on the last.
@@ -508,7 +529,7 @@ class _PixelTextFieldState extends State<PixelTextField> {
                         widthFactor: 1,
                         heightFactor: 1,
                         child: PixelInField(
-                          most: well - 4 - theme.relief.band,
+                          most: well - 4 - band,
                           child: IconTheme.merge(
                             data: IconThemeData(color: glyphInk),
                             child: end,
