@@ -40,6 +40,15 @@ Color _fill(WidgetTester tester, Finder word) {
 
 void main() {
   final pieces = <String, (Widget Function(bool on), String)>{
+    'a button that stays on': (
+      (on) => OneIconButton(
+        icon: const Text('B'),
+        semanticLabel: 'Bold',
+        isSelected: on,
+        onPressed: () {},
+      ),
+      'B',
+    ),
     'a step': (
       (on) => OneStepProgress(
         steps: const ['Route', 'Pay'],

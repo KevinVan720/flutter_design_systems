@@ -13,8 +13,8 @@
   width of a tap target round it, which moved them away. It is as high to press as before.
 - The strokes of a date are as close to a day or a month of one figure as to one of two, and the first figure starts
   where the words of a `OneTextField` do. A press beside the figures goes to the nearest.
-- The number of a step in a `OneStepProgress` can be read as the step is reached. In light mode it was gone while its
-  circle filled.
+- The number of a step in a `OneStepProgress` can be read as the step is reached, and the sign or the letter of a
+  `OneIconButton` as it is switched on. In light mode they were gone while the blue came.
 
 ## 1.0.2
 

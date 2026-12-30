@@ -561,7 +561,8 @@ class OneIconButton extends StatelessWidget {
         final button = part.surface(
           face,
           sinks: true,
-          child: ConstrainedBox(
+          foreground: ink,
+          builder: (context, ink) => ConstrainedBox(
             constraints: BoxConstraints(
               minWidth: size.width,
               minHeight: size.height,
