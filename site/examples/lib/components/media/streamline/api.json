@@ -6,6 +6,7 @@
     "caption": "Words under the frame.",
     "placeholderIcon": "Shown while there is no `child`.",
     "semanticLabel": "What the picture shows, for a screen reader.",
-    "porthole": "Whether the picture sits in a round porthole bezel rather than a rounded frame."
+    "porthole": "Whether the picture sits in a round porthole bezel rather than a rounded frame.",
+    "clipBehavior": "How the picture is cut to the bezel's round corners; `Clip.none` for one that is round by itself."
   }
 }
