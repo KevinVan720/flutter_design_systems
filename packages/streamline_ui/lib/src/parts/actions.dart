@@ -335,7 +335,7 @@ class StreamlineFloatingActionButton extends StatelessWidget {
               paint: (cv, s, v) {
                 final key = m.frame(
                   cv,
-                  m.end(Offset.zero & s, most: keyCorner(s.height)),
+                  m.key(Offset.zero & s, most: keyCorner(s.height)),
                   4,
                   false,
                   focus: v.focus,

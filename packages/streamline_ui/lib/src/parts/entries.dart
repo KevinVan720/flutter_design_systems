@@ -302,7 +302,7 @@ class StreamlineFieldButton extends StatelessWidget {
           // held in while [selected].
           paint: (c, s, v) => m.catalin(
             c,
-            m.frame(c, m.end(Offset.zero & s), 2.6, true, focus: v.focus),
+            m.frame(c, m.key(Offset.zero & s), 2.6, true, focus: v.focus),
             m.colors.neutral,
             v,
             latch: v.on,
@@ -791,7 +791,7 @@ class _StepKey extends StatelessWidget {
         paint: (cv, s, v) {
           final face = m.frame(
             cv,
-            m.end(Offset.zero & s),
+            m.key(Offset.zero & s),
             2.6,
             true,
             focus: v.focus,
