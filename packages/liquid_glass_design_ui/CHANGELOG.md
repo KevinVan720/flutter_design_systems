@@ -29,6 +29,8 @@
   not the words, and on a `GlassFileDrop` it takes the place of the dashes.
 - **On an iPhone and an iPad the ring lies on nothing a part draws at its edge**: the lines of a `GlassRulerPicker`, the parts of a
   `GlassMeter.parts`, the eye of a password, the words of a link. On a `GlassPicker` it is as wide as the band under the chosen row.
+- **The line of a `GlassStepProgress` goes from circle to circle** whatever the steps are called: it stopped where a name under it began. A step's
+  number stands in the middle of its circle.
 - **A word narrower than its button in a bar stands in its middle**, a B for bold for one: in a `GlassButtonGroup` it stood some points towards the
   start, off the middle of the mark that shows it is on.
 - **`GlassPageDots` can be reached with the keyboard while a screen reader is on**, on the web too, and show it.

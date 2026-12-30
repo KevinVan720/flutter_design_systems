@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
         RawButton,
+        RawCapCenter,
         RawChartFormat,
         RawMeter,
         RawMeterPart,
@@ -1511,26 +1512,39 @@ class _GlassStepProgressState extends State<GlassStepProgress>
     super.dispose();
   }
 
+  // How far a step's name goes past its circle, on both sides together.
+  double _beyond(
+    BuildContext context,
+    int step, {
+    FontWeight weight = FontWeight.w600,
+  }) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: widget.steps[step],
+        style: DefaultTextStyle.of(context).style.merge(
+          TextStyle(
+            fontSize: Sizes.of(context).note,
+            height: 1.3,
+            fontWeight: weight,
+          ),
+        ),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final beyond = math.max(0.0, painter.width - _stepCircle(context));
+    painter.dispose();
+    return beyond;
+  }
+
   // Whether every step's name fits under its circle in [width].
   bool _named(BuildContext context, double width) {
     if (!width.isFinite) return true;
-    final style = DefaultTextStyle.of(context).style.merge(
-      TextStyle(
-        fontSize: Sizes.of(context).note,
-        height: 1.3,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-    var used = _stepGap * (widget.steps.length - 1);
-    for (final name in widget.steps) {
-      final painter = TextPainter(
-        text: TextSpan(text: name, style: style),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      used += math.max(_stepCircle(context), painter.width);
-      painter.dispose();
+    final count = widget.steps.length;
+    var used = _stepGap * (count - 1) + _stepCircle(context) * count;
+    for (var i = 0; i < count; i++) {
+      used += _beyond(context, i);
     }
     return used <= width;
   }
@@ -1553,6 +1567,17 @@ class _GlassStepProgressState extends State<GlassStepProgress>
           return LayoutBuilder(
             builder: (context, room) {
               final named = _named(context, room.maxWidth);
+              // A step is as wide as its name, and the line goes on over it to the circle.
+              double over(int step) => named
+                  ? _beyond(
+                          context,
+                          step,
+                          weight: step == now
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ) /
+                        2
+                  : 0;
               final row = <Widget>[];
               for (var i = 0; i < steps.length; i++) {
                 if (i > 0) {
@@ -1564,18 +1589,29 @@ class _GlassStepProgressState extends State<GlassStepProgress>
                         ),
                         child: SizedBox(
                           height: _stepLine,
-                          // Painted again as the accent runs, never built again: a build inside the layout builder would lay out and
-                          // paint the page around it, and every glass on the page would capture it again.
-                          child: RepaintBoundary(
-                            child: CustomPaint(
-                              painter: _BarPainter(
-                                _Along(_eased, () => _at, i - 1),
-                                track,
-                                accent,
-                                Directionality.of(context),
-                                round: false,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              PositionedDirectional(
+                                start: -over(i - 1),
+                                end: -over(i),
+                                top: 0,
+                                bottom: 0,
+                                // Painted again as the accent runs, never built again: a build inside the layout builder would lay out and
+                                // paint the page around it, and every glass on the page would capture it again.
+                                child: RepaintBoundary(
+                                  child: CustomPaint(
+                                    painter: _BarPainter(
+                                      _Along(_eased, () => _at, i - 1),
+                                      track,
+                                      accent,
+                                      Directionality.of(context),
+                                      round: false,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
                       ),
@@ -1687,14 +1723,16 @@ class _StepState extends State<_Step> with TickerProviderStateMixin, Hovers {
               size: Size.square(across * 12 / 28),
               painter: const _StepTick(),
             )
-          : Text(
-              RawWidgetsLocalizations.of(context).formatDecimal(w.index + 1),
-              textScaler: TextScaler.noScaling,
-              style: TextStyle(
-                fontSize: small,
-                height: 1,
-                fontWeight: FontWeight.w600,
-                color: w.here ? w.accent : w.second,
+          : RawCapCenter(
+              child: Text(
+                RawWidgetsLocalizations.of(context).formatDecimal(w.index + 1),
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontSize: small,
+                  height: 1,
+                  fontWeight: FontWeight.w600,
+                  color: w.here ? w.accent : w.second,
+                ),
               ),
             ),
     );
