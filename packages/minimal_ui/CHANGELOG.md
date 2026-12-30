@@ -14,6 +14,8 @@
   round, as with a `shape`. Its corners inside the strip kept Minimal's own, so a pill had two different ends.
 - The boxes of a `MinimalInputOtp` keep their width where the text fields' style gives a least height alone,
   `Size(0, 32)`. They were 0 wide.
+- In a low window the calendar of a `MinimalDatePicker` and a `MinimalDateTimePicker` stays whole, over its field where it
+  has to. It shrank and scrolled, and the buttons at its foot were cut off.
 - In a theme without motion a field's error line and the side of a `MinimalAppShell` no longer report an error in a debug
   build as they come and go.
 
