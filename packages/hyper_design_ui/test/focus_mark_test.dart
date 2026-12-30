@@ -1,5 +1,7 @@
 // Whoever has only a keyboard sees where they are: each part shows that it has
 // the focus, whole, in light and dark mode.
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -43,6 +45,30 @@ void main() {
     )) {
       testWidgets('$name, $mode', (tester) => check(tester, part(), isDark));
     }
+
+    testWidgets(
+      "a table's heading is as dark with the focus as under a pointer, "
+      '$mode',
+      (tester) async {
+        final theme = isDark ? HyperThemeData.dark() : HyperThemeData.light();
+        await tester.pumpWidget(
+          HyperApp(theme: theme, home: everyPart['data table']!()),
+        );
+        Color? heading() => tester
+            .renderObject<RenderParagraph>(find.text('Paper'))
+            .text
+            .style
+            ?.color;
+        expect(heading(), theme.colors.label);
+        // The first stop is the box for all rows.
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump(const Duration(seconds: 1));
+        expect(heading(), theme.colors.ink);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 1));
+      },
+    );
 
     testWidgets('the first card of a column that scrolls, $mode', (tester) {
       return check(

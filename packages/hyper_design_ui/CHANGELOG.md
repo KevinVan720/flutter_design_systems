@@ -19,6 +19,8 @@
 - A `HyperCombobox` has the sign of a `HyperSelect`, the two arrows, as both open a list. It had one arrow.
 - A `HyperSwitch` keeps its round ends in a theme with smaller corners.
 - Two people of one colour in a `HyperAvatarGroup` have a thin gap between them. They ran into one shape.
+- The heading of a column in a `HyperDataTable` is as dark with the keyboard's focus as under a pointer. It stayed pale
+  on a darker grey.
 - The arrow after a short word in a `HyperBreadcrumb` stands in the middle between two words on a phone, too.
 - The arrow, the calendar, the clock and the button at the ends of fields end in one line. They were up to 6 apart.
 - A field whose style takes the line away (`side: BorderSide.none`) has none with the focus or an error either, for a

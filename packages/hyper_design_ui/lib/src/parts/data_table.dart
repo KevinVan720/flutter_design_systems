@@ -314,7 +314,7 @@ class HyperDataTable<R> extends StatelessWidget {
     TextStyle head,
   ) {
     final c = part.colors;
-    final ink = sort != null || part.isOver ? c.ink : c.label;
+    final ink = sort != null || part.isOver || part.isFocused ? c.ink : c.label;
     final words = Padding(
       // The words stand over the cells' own, the face a little round them.
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
