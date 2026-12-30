@@ -473,19 +473,27 @@ class _Switch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.clayTheme;
+    final theme = context.clayTheme, corners = theme.shapeScheme.corners;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       heightFactor: 1,
       child: ClaySurface(
         decoration: ClaySurfaceDecoration.well(
           theme.colors,
-          radius: theme.shapeScheme.corners.medium,
+          radius: corners.medium,
         ),
         child: Padding(
           padding: const EdgeInsets.all(_inset),
           child: ClayTabBar(
             style: ClayStyle(
+              // Where round ends are held, the chosen piece nests in its trough.
+              shape: corners.fullMaxRadius == null
+                  ? null
+                  : WidgetStatePropertyAll(
+                      corners
+                          .copyWith(medium: math.max(0, corners.medium - _inset))
+                          .border(RawCorner.medium),
+                    ),
               maximumSize: WidgetStatePropertyAll(
                 Size(double.infinity, theme.controlHeight - 2 * _inset),
               ),

@@ -144,7 +144,9 @@ class _Timer extends StatelessWidget {
             ).copyWith(elevation: 1.4)
           : _pressedFlat(colors, corner),
       child: Padding(
-        padding: const EdgeInsets.all(ClaySpacing.large),
+        padding:
+            const EdgeInsets.all(ClaySpacing.large) +
+            EdgeInsets.only(bottom: active ? claySeamUnder(context) : 0),
         child: LayoutBuilder(
           builder: (context, box) {
             final words = Column(
