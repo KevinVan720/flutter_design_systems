@@ -24,8 +24,8 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `AntSwipeButton(…)`
 
-- `required String label`: Its name (and its screen reader action's).
-- `required VoidCallback onPressed`: Runs it.
+- `required String label`: The label, also the name for a screen reader.
+- `required VoidCallback onPressed`: Called when it is pressed, and by a full swipe when it is at the edge.
 - `bool primary = false`: Whether it has the primary colour; otherwise it is grey.
 - `AntHue? hue`: Another colour.
 - `bool danger = false`
