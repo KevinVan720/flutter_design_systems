@@ -177,10 +177,10 @@ void main() {
         onChanged: (_) {},
       ),
     );
-    // As far as `readsAtAGlance` asks (2 % by 25 levels), but for five pixels
-    // that lie on that line: the shade on the face is no longer drawn through a
-    // clip, and this renderer rounds it by one level.
-    expect(checkbox.strong, greaterThan(1.9), reason: '$checkbox');
+    // As far as `readsAtAGlance` asks (2 % by 25 levels), but for a few pixels
+    // that lie on that line: the shade on the face is drawn from a net of points
+    // and not blurred, which is a level or two off here and there.
+    expect(checkbox.strong, greaterThan(1.8), reason: '$checkbox');
     expect(checkbox.most, greaterThan(50), reason: '$checkbox');
     // The same key and the same travel: the shade moves as far, over a
     // disc's share of the square's pixels (pi / 4), which is all that sets
