@@ -1,15 +1,15 @@
 {
   "widget": "MinimalButton",
-  "parameters": {
-    "child": "The widget shown on the control.",
-    "onPressed": "Runs the action. Pass null to disable it.",
-    "variant": "Primary, secondary, ghost or destructive.",
-    "size": "Selects the small, medium or large size.",
-    "icon": "Adds an icon to the component.",
-    "expand": "Allows the control to fill the available width.",
-    "busy": "Suppresses activation while the action is in progress.",
-    "style": "Overrides the component’s themed appearance.",
-    "focusNode": "Supplies the FocusNode owned by the caller.",
-    "autofocus": "Requests keyboard focus when the control first appears."
-  }
+  "parameters": [
+    "child",
+    "onPressed",
+    "variant",
+    "size",
+    "icon",
+    "expand",
+    "busy",
+    "style",
+    "focusNode",
+    "autofocus"
+  ]
 }

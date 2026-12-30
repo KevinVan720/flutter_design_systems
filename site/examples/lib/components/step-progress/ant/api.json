@@ -1,12 +1,14 @@
 {
   "widget": "AntSteps",
-  "parameters": {
-    "steps": "The steps, in order.",
-    "current": "The step under way; the first is 0. As many as there are steps: all are done.",
-    "onChanged": "Called with a step that is pressed; null: they only show.",
-    "direction": "Beside one another, or under one another.",
-    "titleBelow": "Whether the names stand under the discs and not beside them; on a phone they always do.",
-    "small": "Whether the discs and the names are small."
-  },
+  "parameters": [
+    "steps",
+    {
+      "current": "The index of the current step, from 0; the number of steps when all are done."
+    },
+    "onChanged",
+    "direction",
+    "titleBelow",
+    "small"
+  ],
   "keyboardNote": "Finished steps have a check."
 }

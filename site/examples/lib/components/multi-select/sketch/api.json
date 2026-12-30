@@ -1,16 +1,16 @@
 {
   "widget": "SketchTagInput",
-  "parameters": {
-    "values": "The tags.",
-    "onChanged": "Called with the new tags.",
-    "options": "What it offers.",
-    "onCreate": "Makes a tag of typed text; null takes options only.",
-    "displayStringForOption": "A tag's label.",
-    "labelText": "The label above it.",
-    "hintText": "Text shown while no text is typed.",
-    "helperText": "Help under it.",
-    "errorText": "What is wrong, under it.",
-    "maxTags": "The most tags it takes.",
-    "focusNode": "Its focus node."
-  }
+  "parameters": [
+    "values",
+    "onChanged",
+    "options",
+    "onCreate",
+    "displayStringForOption",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "maxTags",
+    "focusNode"
+  ]
 }

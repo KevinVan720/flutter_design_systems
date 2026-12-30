@@ -1,14 +1,14 @@
 {
   "widget": "WeStat",
-  "parameters": {
-    "label": "What it counts.",
-    "value": "The figure in words.",
-    "change": "How much it moved, without a sign: the arrow and the sign come from `trend`.",
-    "trend": "Which way it moved.",
-    "increaseIsPositive": "Whether more is good: false for costs, faults, waiting.",
-    "comparison": "What it moved against.",
-    "footnote": "A note under it.",
-    "history": "Its last values, the oldest first, drawn as a line.",
-    "historySummary": "What the line says, for a screen reader."
-  }
+  "parameters": [
+    "label",
+    "value",
+    "change",
+    "trend",
+    "increaseIsPositive",
+    "comparison",
+    "footnote",
+    "history",
+    "historySummary"
+  ]
 }

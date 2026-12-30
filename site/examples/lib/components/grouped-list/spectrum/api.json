@@ -1,16 +1,16 @@
 {
   "widget": "SpectrumList",
-  "parameters": {
-    "children": "The rows, usually `SpectrumListTile`s.",
-    "quiet": "Whether there is no frame round the rows.",
-    "semanticLabel": "The name of the list, for a screen reader."
-  },
+  "parameters": [
+    "children",
+    "quiet",
+    "semanticLabel"
+  ],
   "also": [
     {
       "widget": "SpectrumSectionHeader",
-      "parameters": {
-        "title": "The title above the list."
-      }
+      "parameters": [
+        "title"
+      ]
     }
   ]
 }

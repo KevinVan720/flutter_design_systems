@@ -1,9 +1,9 @@
 {
   "widget": "HyperSpinner",
-  "parameters": {
-    "size": "The diameter of the ring.",
-    "semanticLabel": "What is in progress, for a screen reader.",
-    "style": "`foregroundColor` is the colour of the ring."
-  },
+  "parameters": [
+    "size",
+    "semanticLabel",
+    "style"
+  ],
   "keyboardNote": "A dot goes round in the ring. With Reduce Motion it stays in one place."
 }

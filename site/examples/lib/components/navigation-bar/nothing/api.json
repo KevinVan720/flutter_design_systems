@@ -1,9 +1,9 @@
 {
   "widget": "NothingNavigationBar",
-  "parameters": {
-    "destinations": "The pages to switch between, each with an icon and a label.",
-    "selectedIndex": "The index of the page shown.",
-    "onDestinationSelected": "Called with the index of the chosen page."
-  },
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected"
+  ],
   "keyboardNote": "The bar shows icons only. A screen reader reads each label. The disc glides to the item you choose."
 }

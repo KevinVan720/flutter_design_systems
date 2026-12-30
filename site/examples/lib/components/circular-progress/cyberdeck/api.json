@@ -1,9 +1,9 @@
 {
   "widget": "CyberdeckSpinner",
-  "parameters": {
-    "size": "Outer square side in logical pixels.",
-    "color": "Segment colour; defaults to `CyberdeckColors.fill` in the dark theme or `CyberdeckColors.fillEdge` in the light theme.",
-    "semanticLabel": "Screen-reader label; defaults to localized loading text.",
-    "style": "Overrides, over `CyberdeckThemeData.progressStyle`."
-  }
+  "parameters": [
+    "size",
+    "color",
+    "semanticLabel",
+    "style"
+  ]
 }

@@ -1,11 +1,11 @@
 {
   "widget": "HyperTextField",
-  "parameters": {
-    "trailing": "The unit after the number, here `kg`.",
-    "leading": "An icon or text before the input.",
-    "labelText": "The label above the field.",
-    "keyboardType": "The keyboard a phone shows, here numbers with a decimal point.",
-    "onChanged": "Called with the text as it changes.",
-    "style": "The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type."
-  }
+  "parameters": [
+    "trailing",
+    "leading",
+    "labelText",
+    "keyboardType",
+    "onChanged",
+    "style"
+  ]
 }

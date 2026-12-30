@@ -1,8 +1,10 @@
 {
   "widget": "GlossColorPicker",
-  "parameters": {
-    "value": "The current colour.",
-    "onChanged": "Receives the chosen colour.",
-    "showAlpha": "Includes a control for opacity."
-  }
+  "parameters": [
+    "value",
+    {
+      "onChanged": "Called with the chosen colour."
+    },
+    "showAlpha"
+  ]
 }

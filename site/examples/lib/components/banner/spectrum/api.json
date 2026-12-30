@@ -1,13 +1,13 @@
 {
   "widget": "SpectrumInlineAlert",
-  "parameters": {
-    "message": "The text of the banner.",
-    "title": "A heading above the text.",
-    "tone": "What kind of message it is: neutral, informative, positive, notice or negative. It sets the icon and the colour.",
-    "icon": "An icon to show instead of the tone's own.",
-    "actions": "Buttons under the text.",
-    "onDismiss": "Called when the close button is pressed. Null hides the button.",
-    "fillStyle": "With a line round it, pale, or filled."
-  },
+  "parameters": [
+    "message",
+    "title",
+    "tone",
+    "icon",
+    "actions",
+    "onDismiss",
+    "fillStyle"
+  ],
   "keyboardNote": "A screen reader says a negative alert by itself when it appears."
 }

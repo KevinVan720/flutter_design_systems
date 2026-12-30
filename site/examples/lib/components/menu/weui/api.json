@@ -1,9 +1,9 @@
 {
   "widget": "WeMenu",
-  "parameters": {
-    "entries": "The rows, in order. `checked` marks the one in force.",
-    "builder": "Draws what opens it.",
-    "semanticLabel": "What a screen reader calls the menu."
-  },
+  "parameters": [
+    "entries",
+    "builder",
+    "semanticLabel"
+  ],
   "keyboardNote": "Move through the items with the arrow keys, press Enter to choose one and Escape to close the menu."
 }

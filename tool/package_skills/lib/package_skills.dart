@@ -2,6 +2,7 @@
 library;
 
 export 'src/check.dart';
+export 'src/comments.dart';
 export 'src/library.dart';
 export 'src/look_page.dart';
 export 'src/skill.dart';

@@ -1,10 +1,10 @@
 {
   "widget": "WeThumbnail",
-  "parameters": {
-    "images": "The images the viewer turns through.",
-    "index": "Which of them this is.",
-    "child": "Your own small picture, in place of the image's.",
-    "onPressed": "What a press does; null: it opens the viewer.",
-    "semanticLabel": "What a screen reader says; null: the image's title."
-  }
+  "parameters": [
+    "images",
+    "index",
+    "child",
+    "onPressed",
+    "semanticLabel"
+  ]
 }

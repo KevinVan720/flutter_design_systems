@@ -1,10 +1,10 @@
 {
   "widget": "ExpressiveStatusView",
-  "parameters": {
-    "title": "Heading that describes the failure.",
-    "message": "Explains the failure.",
-    "onRetry": "Handles the retry action.",
-    "actionLabel": "The label on the recovery action.",
-    "retryLabel": "The label on the retry action."
-  }
+  "parameters": [
+    "title",
+    "message",
+    "onRetry",
+    "actionLabel",
+    "retryLabel"
+  ]
 }

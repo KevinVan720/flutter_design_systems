@@ -1,10 +1,10 @@
 {
   "widget": "OneTree",
-  "parameters": {
-    "controller": "Holds the items and which of them are open.",
-    "labelOf": "The text of an item.",
-    "iconOf": "The icon of an item. Null shows none.",
-    "onActivate": "Called when an item is opened with Enter, or when an item without children is tapped.",
-    "semanticLabel": "The name of the tree, for a screen reader."
-  }
+  "parameters": [
+    "controller",
+    "labelOf",
+    "iconOf",
+    "onActivate",
+    "semanticLabel"
+  ]
 }

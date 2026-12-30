@@ -4,5 +4,13 @@
   "title": "Command palette",
   "examples": {
     "find-command": "Find a note command"
+  },
+  "parameters": {
+    "context": "A context inside the app, below its navigator.",
+    "commands": "The commands to search.",
+    "hintText": "The hint in the empty search field.",
+    "emptyText": "The text when nothing is found.",
+    "semanticLabel": "The name of the palette for a screen reader.",
+    "style": "The style of the palette, over the theme's."
   }
 }

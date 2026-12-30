@@ -1,18 +1,18 @@
 {
   "widget": "Fluent2Tag",
-  "parameters": {
-    "label": "The tag's label.",
-    "secondary": "A second line under the label (the medium size only).",
-    "icon": "An icon before the label.",
-    "avatar": "Places an avatar alongside the tag’s label.",
-    "appearance": "Selects the component’s visual treatment.",
-    "size": "Selects the size of the component.",
-    "shape": "Chooses the outline of the component.",
-    "onDeleted": "Runs when the reader removes the tag.",
-    "enabled": "False draws the disabled style (a dismissible tag goes inert).",
-    "deleteLabel": "Names the remove action for assistive technology.",
-    "style": "Overrides the component’s themed appearance for this instance.",
-    "focusNode": "Supplies a focus node owned and disposed by the caller.",
-    "autofocus": "Requests focus when the control first appears."
-  }
+  "parameters": [
+    "label",
+    "secondary",
+    "icon",
+    "avatar",
+    "appearance",
+    "size",
+    "shape",
+    "onDeleted",
+    "enabled",
+    "deleteLabel",
+    "style",
+    "focusNode",
+    "autofocus"
+  ]
 }

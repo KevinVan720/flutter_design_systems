@@ -1,10 +1,10 @@
 {
   "widget": "CyberdeckCarousel",
-  "parameters": {
-    "itemCount": "Number of slides.",
-    "itemBuilder": "Builds each slide.",
-    "height": "Viewport height.",
-    "semanticLabel": "Screen-reader label.",
-    "controller": "Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView."
-  }
+  "parameters": [
+    "itemCount",
+    "itemBuilder",
+    "height",
+    "semanticLabel",
+    "controller"
+  ]
 }

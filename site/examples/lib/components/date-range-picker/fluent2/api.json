@@ -1,8 +1,8 @@
 {
   "widget": "Fluent2DateRangePicker",
-  "parameters": {
-    "controller": "Tracks the visible month, available dates and selected interval.",
-    "months": "Number of months to display.",
-    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
-  }
+  "parameters": [
+    "controller",
+    "months",
+    "namedRanges"
+  ]
 }

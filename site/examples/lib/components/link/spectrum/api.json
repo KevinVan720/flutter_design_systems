@@ -1,10 +1,10 @@
 {
   "widget": "SpectrumLink",
-  "parameters": {
-    "onPressed": "Called when the link is pressed. Null disables it.",
-    "child": "The text of the link, usually a `Text`.",
-    "focusNode": "The focus node of the link.",
-    "autofocus": "Whether it takes the focus when it appears.",
-    "semanticLabel": "What a screen reader reads instead of the text."
-  }
+  "parameters": [
+    "onPressed",
+    "child",
+    "focusNode",
+    "autofocus",
+    "semanticLabel"
+  ]
 }

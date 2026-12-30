@@ -1,13 +1,13 @@
 {
   "widget": "AntProgress",
-  "parameters": {
-    "value": "How far it has come, 0 to 1; null when nobody knows.",
-    "success": "The share of the whole that is done for good, 0 to 1: green, from the start.",
-    "status": "How it stands; `AntProgressStatus.success` once it is full when null.",
-    "showInfo": "Whether the share stands beside it, or in it; on a computer when null.",
-    "steps": "How many pieces a bar is cut in.",
-    "thickness": "How thick the line is; by its size when null.",
-    "size": "How large it is.",
-    "semanticLabel": "What a screen reader calls it; the localized \"Loading\" when null."
-  }
+  "parameters": [
+    "value",
+    "success",
+    "status",
+    "showInfo",
+    "steps",
+    "thickness",
+    "size",
+    "semanticLabel"
+  ]
 }

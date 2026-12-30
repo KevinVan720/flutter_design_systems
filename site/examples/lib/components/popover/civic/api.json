@@ -1,12 +1,12 @@
 {
   "widget": "CivicPopover",
-  "parameters": {
-    "builder": "Builds what opens the popover, given its anchor.",
-    "content": "What the popover says.",
-    "title": "Names the popover, as its heading.",
-    "semanticLabel": "Names it for a screen reader where there is no title.",
-    "side": "Which side of the anchor it opens on.",
-    "width": "Its width where there is room."
-  },
+  "parameters": [
+    "builder",
+    "content",
+    "title",
+    "semanticLabel",
+    "side",
+    "width"
+  ],
   "keyboardNote": "Enter or Space opens it with the focus inside; Escape closes it and the focus goes back to Sharing details."
 }

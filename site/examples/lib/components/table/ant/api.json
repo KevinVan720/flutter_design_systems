@@ -1,10 +1,10 @@
 {
   "widget": "AntTable",
-  "parameters": {
-    "columns": "The columns.",
-    "rows": "The rows, each with a cell for every column.",
-    "size": "How much room the cells leave; the most when null, and on a phone the middle one.",
-    "bordered": "Whether lines stand between the columns and round it all.",
-    "semanticLabel": "What a screen reader calls it."
-  }
+  "parameters": [
+    "columns",
+    "rows",
+    "size",
+    "bordered",
+    "semanticLabel"
+  ]
 }

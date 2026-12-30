@@ -1,10 +1,12 @@
 {
   "widget": "showRetroDesktopSnackBar",
-  "parameters": {
-    "message": "Text in the notice window.",
-    "duration": "How long the notice stays open.",
-    "onAction": "Handles an optional notice action.",
-    "title": "Optional heading for the notice."
-  },
+  "parameters": [
+    "message",
+    {
+      "duration": "How long the toast stays: by default 5 seconds, or 10 with a button."
+    },
+    "onAction",
+    "title"
+  ],
   "keyboardNote": "Retro Desktop shows one notice window at a time. Saving again replaces the previous confirmation."
 }

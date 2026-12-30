@@ -1,14 +1,14 @@
 {
   "widget": "AuroraSlider",
-  "parameters": {
-    "value": "The current value.",
-    "onChanged": "Called with the new value as the knob moves. Null disables the slider.",
-    "min": "The lowest value.",
-    "max": "The highest value.",
-    "divisions": "The number of steps. Null allows any value.",
-    "semanticLabel": "The name of the slider, for a screen reader.",
-    "semanticFormatterCallback": "How a screen reader says a value. By default as a percentage.",
-    "label": "The value as text. It shows above the knob while you drag, and a screen reader reads it."
-  },
+  "parameters": [
+    "value",
+    "onChanged",
+    "min",
+    "max",
+    "divisions",
+    "semanticLabel",
+    "semanticFormatterCallback",
+    "label"
+  ],
   "keyboardNote": "The track is coloured up to the knob."
 }

@@ -353,7 +353,7 @@ void renderDirectories() {
       ${reference == null ? lookFacts(id, e.value) : ''}
       ${reference == null ? addHtml(id, package, skillOf(id)) : ''}
       ${lookWordsHtml(id)}
-      ${reference == null ? lookPartsHtml(e.value) : ''}
+      ${reference == null ? lookPartsHtml(id, e.value) : ''}
       <section class="directory-section"><h2>Components in $name</h2>${componentDirectory('../../', look: id)}</section>''',
     );
   }
@@ -554,14 +554,14 @@ ${shipped ? '' : '<details><summary>Copy palette definitions</summary><button ty
 $themeSettings''';
 }
 
-/// The classes of [look] beyond the components that every look has, a line
-/// each; empty where it has none.
-String lookPartsHtml(Json look) {
+/// The classes of the look [id] beyond the components that every look has, a
+/// line each; empty where it has none.
+String lookPartsHtml(String id, Json look) {
   final package = look['package'] as String;
   final parts = [
     for (final MapEntry(key: name, value: page)
         in (look['parts'] as Map).entries)
-      '<li><a href="https://pub.dev/documentation/$package/latest/$page"><code>${escape(name as String)}</code></a>: ${escape((look['partLines'] as Map)[name] as String)}</li>',
+      '<li><a href="https://pub.dev/documentation/$package/latest/$page"><code>${escape(name as String)}</code></a>: ${inlineCode(ownLine(id, name))}</li>',
   ].join();
   return parts.isEmpty
       ? ''

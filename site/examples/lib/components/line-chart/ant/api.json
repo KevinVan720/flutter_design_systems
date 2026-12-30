@@ -1,13 +1,13 @@
 {
   "widget": "AntLineChart",
-  "parameters": {
-    "series": "The data, each series in order along x.",
-    "categories": "The names of the x values, where these are categories: a point's x is then its category's place, from 0.",
-    "semanticLabel": "The chart's name for a screen reader, which then says what the data shows.",
-    "valueFormat": "How values are written, on the axis, over a picked point and for a screen reader.",
-    "yIncludesZero": "Whether the scale of the values begins at 0.",
-    "height": "How high it is, without its legend.",
-    "onActivePointChanged": "Called with the picked point, or null when it is let go."
-  },
+  "parameters": [
+    "series",
+    "categories",
+    "semanticLabel",
+    "valueFormat",
+    "yIncludesZero",
+    "height",
+    "onActivePointChanged"
+  ],
   "keyboardNote": "Point at the chart to pick a point and read its value. The arrow keys move from point to point."
 }

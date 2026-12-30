@@ -1,9 +1,9 @@
 {
   "widget": "HyperColorPicker",
-  "parameters": {
-    "value": "The current colour.",
-    "onChanged": "Called with the new colour as it changes.",
-    "showAlpha": "Whether to show a strip for the opacity.",
-    "style": "The text style, and with `iconColor` the colour of the rings you drag."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "showAlpha",
+    "style"
+  ]
 }

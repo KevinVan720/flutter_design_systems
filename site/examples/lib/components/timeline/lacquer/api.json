@@ -1,6 +1,6 @@
 {
   "widget": "LacquerTimeline",
-  "parameters": {
-    "entries": "The moments."
-  }
+  "parameters": [
+    "entries"
+  ]
 }

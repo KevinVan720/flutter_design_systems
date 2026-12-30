@@ -1,15 +1,15 @@
 {
   "widget": "SketchDateRangePicker",
-  "parameters": {
-    "value": "The chosen span; null shows `hintText`.",
-    "onChanged": "Called with the span chosen; null turns the field off.",
-    "firstDate": "The first day it offers.",
-    "lastDate": "The last day it offers.",
-    "labelText": "What it asks for, over it.",
-    "hintText": "Text shown while no span is chosen.",
-    "helperText": "Help under it.",
-    "errorText": "What is wrong, under it.",
-    "currentDate": "Today; null: the clock's.",
-    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "firstDate",
+    "lastDate",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "currentDate",
+    "namedRanges"
+  ]
 }

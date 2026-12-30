@@ -1,11 +1,11 @@
 {
   "widget": "HyperStatusView",
-  "parameters": {
-    "title": "What happened, in a few words.",
-    "message": "What to do next.",
-    "icon": "The icon above the title. By default it follows the tone.",
-    "actions": "Buttons under the message.",
-    "compact": "Whether to use a smaller icon and title, for a small panel.",
-    "style": "The colour of the icon, the text style of the title and the padding."
-  }
+  "parameters": [
+    "title",
+    "message",
+    "icon",
+    "actions",
+    "compact",
+    "style"
+  ]
 }

@@ -4,5 +4,15 @@
   "title": "Toast or snackbar",
   "examples": {
     "confirm-save": "Confirm a save"
+  },
+  "parameters": {
+    "context": "A context inside the app.",
+    "message": "The text of the toast.",
+    "title": "A title above the text.",
+    "actionLabel": "The label of the button, such as \"Undo\".",
+    "onAction": "Called when the button is pressed.",
+    "duration": "How long the toast stays: by default 4 seconds, or 10 with a button.",
+    "persist": "Whether the toast stays until it is closed.",
+    "semanticLabel": "What a screen reader reads instead of the text."
   }
 }

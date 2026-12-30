@@ -1,10 +1,10 @@
 {
   "widget": "LacquerCommandPalette",
-  "parameters": {
-    "commands": "The commands it searches.",
-    "onSelected": "A command run (after its own `LacquerCommand.onPressed`).",
-    "hintText": "What the empty field says; null: \"Search\".",
-    "empty": "The widget shown when there are no results.",
-    "autofocus": "Whether the field takes the focus once built."
-  }
+  "parameters": [
+    "commands",
+    "onSelected",
+    "hintText",
+    "empty",
+    "autofocus"
+  ]
 }

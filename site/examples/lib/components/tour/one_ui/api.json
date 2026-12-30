@@ -1,12 +1,12 @@
 {
   "widget": "OneTour",
-  "parameters": {
-    "steps": "The steps. Each `OneTourStep` has a title, a text and the key of the widget it explains. Without a key it shows in the middle of the screen.",
-    "step": "The current step. Null hides the tour.",
-    "onStepChanged": "Called with the next step, or null when the tour ends.",
-    "child": "The page the tour explains.",
-    "onFinish": "Called after the last step.",
-    "onSkip": "Called when someone skips the tour."
-  },
+  "parameters": [
+    "steps",
+    "step",
+    "onStepChanged",
+    "child",
+    "onFinish",
+    "onSkip"
+  ],
   "keyboardNote": "The page is dimmed except for the part being explained. Next, Back, Skip and Escape move through the tour."
 }

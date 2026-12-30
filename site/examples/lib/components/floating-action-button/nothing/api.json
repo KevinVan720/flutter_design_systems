@@ -1,11 +1,11 @@
 {
   "widget": "NothingFloatingActionButton",
-  "parameters": {
-    "icon": "The icon on the button.",
-    "onPressed": "Called when the button is pressed. Null disables it.",
-    "semanticLabel": "The name of the action for a screen reader, when there is no label.",
-    "label": "The text beside the icon.",
-    "accent": "Whether the button has the accent colour instead of black, or white on a dark page."
-  },
+  "parameters": [
+    "icon",
+    "onPressed",
+    "semanticLabel",
+    "label",
+    "accent"
+  ],
   "keyboardNote": "This is the main action of the page: black on a light page, white on a dark one."
 }

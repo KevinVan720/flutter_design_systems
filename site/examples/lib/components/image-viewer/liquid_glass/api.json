@@ -1,12 +1,14 @@
 {
   "widget": "GlassThumbnail",
   "keyboardNote": "A tap takes the bars away and leaves the picture alone on black. `showGlassImageViewer` opens the viewer from a button of your own and takes your own buttons for its bar.",
-  "parameters": {
-    "images": "The pictures the viewer turns through, from an ImageProvider or a builder.",
-    "index": "Which of them this small picture shows.",
-    "child": "Your own small picture, in place of the image’s.",
-    "onPressed": "What a press does; null opens the viewer.",
-    "cornerRadius": "How round its corners are; the picture leaves with them and comes back to them.",
-    "semanticLabel": "What a screen reader says; null reads the picture’s title."
-  }
+  "parameters": [
+    "images",
+    {
+      "index": "Which of the images this small picture shows."
+    },
+    "child",
+    "onPressed",
+    "cornerRadius",
+    "semanticLabel"
+  ]
 }

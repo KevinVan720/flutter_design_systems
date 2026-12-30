@@ -1,16 +1,16 @@
 {
   "widget": "AntRangeSlider",
-  "parameters": {
-    "values": "Where the two handles stand.",
-    "onChanged": "Called while one is dragged; null turns it off.",
-    "min": "Its least value.",
-    "max": "Its largest value.",
-    "divisions": "How many steps it has; any value when null.",
-    "minGap": "The least there is between the two.",
-    "marks": "Words under some of its values, each with a dot on the line.",
-    "startLabel": "What a screen reader calls the first handle.",
-    "endLabel": "What a screen reader calls the second one.",
-    "tooltip": "What a handle's bubble says for a value; the number when null.",
-    "semanticFormatterCallback": "What a screen reader says for a value; the bubble's words when null."
-  }
+  "parameters": [
+    "values",
+    "onChanged",
+    "min",
+    "max",
+    "divisions",
+    "minGap",
+    "marks",
+    "startLabel",
+    "endLabel",
+    "tooltip",
+    "semanticFormatterCallback"
+  ]
 }

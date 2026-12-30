@@ -1,14 +1,14 @@
 {
   "widget": "AntTimePicker",
-  "parameters": {
-    "value": "The time; null while the field is not filled.",
-    "onChanged": "Called with the time once it is whole, or null when a part is taken away; null turns the field off.",
-    "showSeconds": "Whether it has seconds.",
-    "minuteStep": "How many minutes one row of the list is from the next.",
-    "alwaysUse24HourFormat": "Whether the hours go to 24; as the device has it when null.",
-    "labelText": "Its name, over it.",
-    "helperText": "A line of help under it.",
-    "errorText": "What is wrong, in place of `helperText`.",
-    "semanticLabel": "What a screen reader calls it, where no `labelText` shows a name."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "showSeconds",
+    "minuteStep",
+    "alwaysUse24HourFormat",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ]
 }

@@ -1,8 +1,8 @@
 {
   "widget": "ExpressiveColorPicker",
-  "parameters": {
-    "value": "The current colour.",
-    "onChanged": "Receives the chosen colour.",
-    "showAlpha": "Includes a control for opacity."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "showAlpha"
+  ]
 }

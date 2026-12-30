@@ -1,10 +1,10 @@
 {
   "widget": "SpectrumTable",
-  "parameters": {
-    "columns": "The columns. Each `SpectrumTableColumn` has a label.",
-    "rows": "The rows, with one widget for each column.",
-    "semanticLabel": "The name of the table, for a screen reader.",
-    "density": "How much room the rows have.",
-    "quiet": "Whether there is no frame round the table."
-  }
+  "parameters": [
+    "columns",
+    "rows",
+    "semanticLabel",
+    "density",
+    "quiet"
+  ]
 }

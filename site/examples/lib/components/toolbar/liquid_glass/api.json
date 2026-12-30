@@ -1,9 +1,13 @@
 {
   "widget": "GlassToolbar",
-  "parameters": {
-    "children": "Its groups, words and spacers, in reading order.",
-    "semanticLabel": "What a screen reader calls it.",
-    "GlassButtonGroup": "A group of buttons on one piece of glass.",
-    "GlassBarSpacer": "Room that grows, to push the groups on either side of it apart."
-  }
+  "parameters": [
+    {
+      "children": "The groups of buttons, texts and spacers, in reading order."
+    },
+    "semanticLabel",
+    {
+      "GlassButtonGroup": "Buttons on one piece of glass."
+    },
+    "GlassBarSpacer"
+  ]
 }

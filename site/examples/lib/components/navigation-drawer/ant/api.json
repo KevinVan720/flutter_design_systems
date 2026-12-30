@@ -1,27 +1,27 @@
 {
   "widget": "AntSider",
-  "parameters": {
-    "child": "The menu.",
-    "collapsed": "Whether it is drawn in.",
-    "onCollapsed": "Called with whether it is to be drawn in: a bar at its foot when given.",
-    "width": "How wide it is.",
-    "dark": "Whether its words are white, in a light app too. When null, its ground says it.",
-    "header": "What stands over the menu and does not scroll: the app's sign.",
-    "footer": "What stands under the menu and does not scroll."
-  },
+  "parameters": [
+    "child",
+    "collapsed",
+    "onCollapsed",
+    "width",
+    "dark",
+    "header",
+    "footer"
+  ],
   "keyboardNote": "Give it to the `sider` of an `AntLayout`, which shows it in a wide window.",
   "also": [
     {
       "widget": "AntMenu",
-      "parameters": {
-        "items": "The places, in order.",
-        "value": "The one that shows; null for none.",
-        "onChanged": "Called with the place chosen; null turns the menu off.",
-        "mode": "How it lies.",
-        "collapsed": "Whether only its icons show, in a column 80 wide. A name opens its places beside it then.",
-        "dark": "Whether its words are white. When null, it goes with the `AntSider` round it.",
-        "initiallyOpen": "The names whose places show at first; those over `value` when null."
-      }
+      "parameters": [
+        "items",
+        "value",
+        "onChanged",
+        "mode",
+        "collapsed",
+        "dark",
+        "initiallyOpen"
+      ]
     }
   ]
 }

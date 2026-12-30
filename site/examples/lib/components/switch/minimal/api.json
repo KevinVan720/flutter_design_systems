@@ -1,8 +1,8 @@
 {
   "widget": "MinimalSwitch",
-  "parameters": {
-    "label": "Names the setting in both states.",
-    "value": "Whether reminders are on.",
-    "onChanged": "Applies the new setting immediately."
-  }
+  "parameters": [
+    "label",
+    "value",
+    "onChanged"
+  ]
 }

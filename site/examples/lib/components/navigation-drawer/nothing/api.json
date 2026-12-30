@@ -1,12 +1,12 @@
 {
   "widget": "NothingNavigationRail",
-  "parameters": {
-    "extended": "Set to true to show the labels beside the icons.",
-    "destinations": "The pages to switch between, each with an icon and a label.",
-    "selectedIndex": "The index of the page shown.",
-    "onDestinationSelected": "Called with the index of the chosen page.",
-    "header": "The app's name, above the items.",
-    "footer": "Content at the bottom of the drawer."
-  },
+  "parameters": [
+    "extended",
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "header",
+    "footer"
+  ],
   "keyboardNote": "In this design system the drawer is the navigation rail with `extended: true`. `NothingScaffold` shows it in a wide window."
 }

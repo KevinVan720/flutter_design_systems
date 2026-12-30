@@ -101,7 +101,7 @@ void componentText(
       for (final (i, part) in apiParts(entry).indexed) ...[
         i == 0 ? '## Parameters' : '## Parameters of ${part['widget']}',
         [
-          for (final p in (part['parameters'] as Json).entries)
+          for (final p in parametersOf(id, component, part).entries)
             '- `${p.key}`: ${p.value}',
         ].join('\n'),
         'API: [${part['widget']}](${apiReference(look, part)})',
@@ -224,7 +224,7 @@ void lookText(String id) {
       '## More in $name',
       [
         for (final part in (look['parts'] as Json).entries)
-          '- [${part.key}](https://pub.dev/documentation/$package/latest/${part.value}): ${(look['partLines'] as Json)[part.key]}',
+          '- [${part.key}](https://pub.dev/documentation/$package/latest/${part.value}): ${ownLine(id, part.key)}',
       ].join('\n'),
     ],
   ]);

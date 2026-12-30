@@ -1,8 +1,8 @@
 {
   "widget": "ComicSkeleton",
-  "parameters": {
-    "width": "Width of one placeholder line.",
-    "height": "Thickness of that line.",
-    "semanticLabel": "Supplies a description of the loading state."
-  }
+  "parameters": [
+    "width",
+    "height",
+    "semanticLabel"
+  ]
 }

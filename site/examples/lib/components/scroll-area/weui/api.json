@@ -1,11 +1,11 @@
 {
   "widget": "WeScrollArea",
-  "parameters": {
-    "controller": "What `child` scrolls on; give it the same one.",
-    "child": "The scroll view.",
-    "axis": "Which way it scrolls.",
-    "alwaysShown": "Whether the bar shows at rest too.",
-    "focusable": "Whether the keyboard reaches the area itself.",
-    "semanticLabel": "What a screen reader calls it."
-  }
+  "parameters": [
+    "controller",
+    "child",
+    "axis",
+    "alwaysShown",
+    "focusable",
+    "semanticLabel"
+  ]
 }

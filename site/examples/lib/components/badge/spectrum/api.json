@@ -1,20 +1,20 @@
 {
   "widget": "SpectrumNotificationBadge",
-  "parameters": {
-    "count": "The number to show. Null shows a dot.",
-    "child": "The widget the badge sits on, at its top corner.",
-    "size": "How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.",
-    "semanticLabel": "What a screen reader says for the badge."
-  },
+  "parameters": [
+    "count",
+    "child",
+    "size",
+    "semanticLabel"
+  ],
   "also": [
     {
       "widget": "SpectrumBadge",
-      "parameters": {
-        "child": "The word, usually a `Text`.",
-        "tone": "What kind of message it is: neutral, informative, positive, notice or negative.",
-        "fillStyle": "Filled, pale, or with an outline.",
-        "icon": "An icon before the word."
-      }
+      "parameters": [
+        "child",
+        "tone",
+        "fillStyle",
+        "icon"
+      ]
     }
   ]
 }

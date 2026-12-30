@@ -1,28 +1,30 @@
 {
   "widget": "AntBadge",
-  "parameters": {
-    "count": "How many.",
-    "overflowCount": "The most it says; more is this with a plus.",
-    "showZero": "Whether it shows a 0.",
-    "child": "What it stands on.",
-    "hue": "Its colour in place of red, or of what `status` says.",
-    "size": "How large the figure is: 14 high when small, else 20.",
-    "semanticLabel": "What a screen reader says for the figure or the dot."
-  },
+  "parameters": [
+    "count",
+    "overflowCount",
+    "showZero",
+    "child",
+    "hue",
+    "size",
+    "semanticLabel"
+  ],
   "also": [
     {
       "widget": "AntBadge.dot",
-      "parameters": {
-        "shows": "Whether the dot shows.",
-        "child": "What it stands on."
-      }
+      "parameters": [
+        {
+          "shows": "Whether the dot is shown."
+        },
+        "child"
+      ]
     },
     {
       "widget": "AntBadge.status",
-      "parameters": {
-        "status": "How something stands, for a dot with words.",
-        "label": "The words beside that dot."
-      }
+      "parameters": [
+        "status",
+        "label"
+      ]
     }
   ]
 }

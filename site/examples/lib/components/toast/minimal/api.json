@@ -1,8 +1,8 @@
 {
   "widget": "showMinimalSnackBar",
-  "parameters": {
-    "message": "The confirmation shown after a save.",
-    "actionLabel": "Text for an optional action.",
-    "onAction": "Handles that action."
-  }
+  "parameters": [
+    "message",
+    "actionLabel",
+    "onAction"
+  ]
 }

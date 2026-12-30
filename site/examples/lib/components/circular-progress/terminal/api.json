@@ -1,7 +1,7 @@
 {
   "widget": "TermSpinner",
-  "parameters": {
-    "semanticLabel": "Names the operation while it is running.",
-    "color": "Overrides the spinner’s colour."
-  }
+  "parameters": [
+    "semanticLabel",
+    "color"
+  ]
 }

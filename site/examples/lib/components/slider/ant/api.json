@@ -1,16 +1,16 @@
 {
   "widget": "AntSlider",
-  "parameters": {
-    "value": "Where it stands.",
-    "onChanged": "Called while it is dragged; null turns it off.",
-    "min": "Its least value.",
-    "max": "Its largest value.",
-    "divisions": "How many steps it has; any value when null.",
-    "marks": "Words under some of its values, each with a dot on the line.",
-    "showTicks": "Whether each of the `divisions` has a dot on the line.",
-    "fillFrom": "Where the filled part starts; at `min` when null. For a value that goes both ways, such as an exposure, give it the middle.",
-    "tooltip": "What the bubble says for a value; the number when null.",
-    "semanticLabel": "What a screen reader calls it.",
-    "semanticFormatterCallback": "What a screen reader says for a value; the bubble's words when null."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "min",
+    "max",
+    "divisions",
+    "marks",
+    "showTicks",
+    "fillFrom",
+    "tooltip",
+    "semanticLabel",
+    "semanticFormatterCallback"
+  ]
 }

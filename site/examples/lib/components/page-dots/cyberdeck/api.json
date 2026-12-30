@@ -1,8 +1,8 @@
 {
   "widget": "CyberdeckPageDots",
-  "parameters": {
-    "count": "Total page count.",
-    "selectedIndex": "Active zero-based index.",
-    "onChanged": "Optional tap callback to jump directly to a page."
-  }
+  "parameters": [
+    "count",
+    "selectedIndex",
+    "onChanged"
+  ]
 }

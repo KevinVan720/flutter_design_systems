@@ -1,8 +1,8 @@
 {
   "widget": "AuroraMenuBar",
-  "parameters": {
-    "menus": "The menus. Each is an `AuroraMenuEntry` whose `children` are its items; an item can have a `shortcut` or `isDestructiveAction`.",
-    "semanticLabel": "The name of the bar, for a screen reader."
-  },
+  "parameters": [
+    "menus",
+    "semanticLabel"
+  ],
   "keyboardNote": "The arrow keys move along the bar and through an open menu."
 }

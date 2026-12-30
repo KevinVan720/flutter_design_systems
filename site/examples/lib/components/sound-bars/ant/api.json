@@ -1,11 +1,11 @@
 {
   "widget": "AntSoundBars",
-  "parameters": {
-    "levels": "How loud it is through its length, 0 to 1, as many as there are.",
-    "position": "Where the player stands.",
-    "duration": "The whole length.",
-    "onSeek": "Told where to play from; null: it can't be moved through.",
-    "semanticLabel": "What a screen reader calls it; null: a voice message or a recording, in the reader's language."
-  },
+  "parameters": [
+    "levels",
+    "position",
+    "duration",
+    "onSeek",
+    "semanticLabel"
+  ],
   "keyboardNote": "The part that has played is in the main colour."
 }

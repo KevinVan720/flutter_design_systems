@@ -1,9 +1,9 @@
 {
   "widget": "NothingTag",
-  "parameters": {
-    "label": "The text of the tag.",
-    "tone": "The kind of tag: neutral, success, warning or danger.",
-    "icon": "An icon before the text.",
-    "active": "Whether something is going on now. An active tag is filled."
-  }
+  "parameters": [
+    "label",
+    "tone",
+    "icon",
+    "active"
+  ]
 }

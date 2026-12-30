@@ -1,11 +1,11 @@
 {
   "widget": "CivicPieChart",
-  "parameters": {
-    "title": "Names the chart, as its heading and its table’s caption.",
-    "slices": "Each share’s name and amount.",
-    "summary": "What the chart shows, as text, above it.",
-    "valueHeader": "Names the table’s amount column.",
-    "shareHeader": "Names the table’s percentage column."
-  },
+  "parameters": [
+    "title",
+    "slices",
+    "summary",
+    "valueHeader",
+    "shareHeader"
+  ],
   "keyboardNote": "Tab reaches the chart; the arrow keys step from share to share, each read with its amount and percentage."
 }

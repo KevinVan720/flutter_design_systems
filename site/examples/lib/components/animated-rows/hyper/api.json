@@ -1,10 +1,10 @@
 {
   "widget": "HyperAnimatedRows",
-  "parameters": {
-    "items": "The rows as they are now, in order.",
-    "itemBuilder": "Builds a row.",
-    "keyOf": "What identifies a row, when the items themselves do not.",
-    "spacing": "The space between rows.",
-    "style": "Only its `motion` counts: how rows come, go and change places."
-  }
+  "parameters": [
+    "items",
+    "itemBuilder",
+    "keyOf",
+    "spacing",
+    "style"
+  ]
 }

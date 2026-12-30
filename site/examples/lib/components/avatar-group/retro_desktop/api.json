@@ -1,8 +1,8 @@
 {
   "widget": "RetroDesktopAvatarGroup",
-  "parameters": {
-    "children": "The child widgets in reading order.",
-    "spacing": "Space between adjacent items in logical pixels."
-  },
+  "parameters": [
+    "children",
+    "spacing"
+  ],
   "keyboardNote": "Retro Desktop places every supplied avatar side by side. Adding Kim shows a third avatar."
 }

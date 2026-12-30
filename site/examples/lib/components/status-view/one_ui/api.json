@@ -1,11 +1,11 @@
 {
   "widget": "OneStatusView",
-  "parameters": {
-    "tone": "The kind of message: neutral, success, warning or danger. It sets the icon and its colour.",
-    "title": "What happened, in a few words.",
-    "message": "What to do next.",
-    "actions": "Buttons under the message.",
-    "icon": "The icon above the title. By default it follows the tone.",
-    "compact": "Whether to use a smaller icon and title, for a small panel."
-  }
+  "parameters": [
+    "tone",
+    "title",
+    "message",
+    "actions",
+    "icon",
+    "compact"
+  ]
 }

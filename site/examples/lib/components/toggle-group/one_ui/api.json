@@ -1,13 +1,13 @@
 {
   "widget": "OneToggleGroup",
-  "parameters": {
-    "options": "The toggles, in reading order. Each is an `OneSegment`.",
-    "selected": "The values that are on.",
-    "onSelectionChanged": "Called with the values that are on after a press. Null disables the group.",
-    "multiSelectionEnabled": "Whether several can be on at once.",
-    "emptySelectionAllowed": "Whether all of them can be off.",
-    "iconsOnly": "Whether to show only the icons. A screen reader still reads the labels.",
-    "expand": "Whether the toggles share the whole width.",
-    "semanticLabel": "The name of the group, for a screen reader."
-  }
+  "parameters": [
+    "options",
+    "selected",
+    "onSelectionChanged",
+    "multiSelectionEnabled",
+    "emptySelectionAllowed",
+    "iconsOnly",
+    "expand",
+    "semanticLabel"
+  ]
 }

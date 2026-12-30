@@ -1,6 +1,6 @@
 {
   "widget": "WeTimeline",
-  "parameters": {
-    "entries": "What happens, from the top."
-  }
+  "parameters": [
+    "entries"
+  ]
 }

@@ -1,9 +1,9 @@
 {
   "widget": "WeListGroup",
-  "parameters": {
-    "children": "The rows, from the top.",
-    "header": "The group's name, over the rows.",
-    "footer": "A note under the rows.",
-    "inset": "Whether it is a block with round corners rather than white from edge to edge; when null, by the window's width."
-  }
+  "parameters": [
+    "children",
+    "header",
+    "footer",
+    "inset"
+  ]
 }

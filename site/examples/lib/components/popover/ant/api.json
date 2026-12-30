@@ -1,12 +1,12 @@
 {
   "widget": "AntPopover",
-  "parameters": {
-    "builder": "Builds the button.",
-    "content": "Builds what is on it; `close` closes it.",
-    "title": "A short name at its top.",
-    "placement": "Where it stands; across the button where there is no room.",
-    "width": "How wide it is at most.",
-    "arrow": "Whether an arrow points at the button.",
-    "semanticLabel": "Its name for a screen reader, where the `title` is not enough."
-  }
+  "parameters": [
+    "builder",
+    "content",
+    "title",
+    "placement",
+    "width",
+    "arrow",
+    "semanticLabel"
+  ]
 }

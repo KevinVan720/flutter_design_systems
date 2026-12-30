@@ -1,9 +1,9 @@
 {
   "widget": "AntEmpty",
-  "parameters": {
-    "description": "The line under the picture; the localized \"No results\" when null.",
-    "image": "Which picture stands there.",
-    "picture": "A picture of the app's own, in place of `image`.",
-    "child": "What to do about it, under the words: a button."
-  }
+  "parameters": [
+    "description",
+    "image",
+    "picture",
+    "child"
+  ]
 }

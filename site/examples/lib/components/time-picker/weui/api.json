@@ -1,14 +1,14 @@
 {
   "widget": "WeTimeField",
-  "parameters": {
-    "value": "The time; null while the field is not filled.",
-    "onChanged": "Called with the time once it is whole, or null when a part is taken away; null turns the field off.",
-    "labelText": "Its name, before what is in it.",
-    "helperText": "A line of help under it.",
-    "errorText": "What is wrong, in place of `helperText`.",
-    "showSeconds": "Whether it has seconds.",
-    "alwaysUse24HourFormat": "Whether the hours go to 24; as the device has it when null.",
-    "semanticLabel": "Its name for a screen reader, where no `labelText` shows one.",
-    "required": "Whether it has to be filled in."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "labelText",
+    "helperText",
+    "errorText",
+    "showSeconds",
+    "alwaysUse24HourFormat",
+    "semanticLabel",
+    "required"
+  ]
 }

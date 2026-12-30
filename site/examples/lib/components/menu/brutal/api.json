@@ -1,9 +1,9 @@
 {
   "widget": "BrutalMenu",
-  "parameters": {
-    "items": "The commands available in the menu. `checked` marks the one in force.",
-    "builder": "Builds the menu trigger.",
-    "semanticLabel": "Names the open menu.",
-    "alignEnd": "Aligns the menu to the trigger’s reading end."
-  }
+  "parameters": [
+    "items",
+    "builder",
+    "semanticLabel",
+    "alignEnd"
+  ]
 }

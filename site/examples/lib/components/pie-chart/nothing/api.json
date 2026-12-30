@@ -1,17 +1,17 @@
 {
   "widget": "NothingDonutChart",
-  "parameters": {
-    "slices": "The parts. Each `NothingPieSlice` has a label and a value.",
-    "semanticLabel": "What the chart shows, for a screen reader.",
-    "center": "The content in the middle of the ring.",
-    "size": "The diameter of the ring.",
-    "valueFormat": "How the value of the picked part is written.",
-    "onActiveSliceChanged": "Called with the picked part.",
-    "legend": "Whether the names of the parts stand beside the ring, or under it on a narrow screen.",
-    "highlighted": "The part that stands out while no other is picked.",
-    "interaction": "Which presses pick a part. A pointer over a part and the arrow keys always do.",
-    "semanticSummary": "What a screen reader reads for the whole chart.",
-    "onShowTable": "Called when a screen reader asks for the data as a table."
-  },
+  "parameters": [
+    "slices",
+    "semanticLabel",
+    "center",
+    "size",
+    "valueFormat",
+    "onActiveSliceChanged",
+    "legend",
+    "highlighted",
+    "interaction",
+    "semanticSummary",
+    "onShowTable"
+  ],
   "keyboardNote": "Point at a part to read its name and its share in the middle. The other parts turn faint."
 }

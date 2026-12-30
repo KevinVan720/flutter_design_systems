@@ -1,13 +1,13 @@
 {
   "widget": "LacquerRating",
-  "parameters": {
-    "value": "How many stars are given.",
-    "onChanged": "Called with a new rating; null turns it off.",
-    "itemCount": "How many stars there are.",
-    "allowHalf": "Whether half a star can be given.",
-    "readOnly": "Whether it only shows a rating.",
-    "size": "A star's size; each sits in a finger-sized square.",
-    "semanticLabel": "Its name to a screen reader; null: \"Rating\".",
-    "focusNode": "Supplies a focus node owned and disposed by the caller."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "itemCount",
+    "allowHalf",
+    "readOnly",
+    "size",
+    "semanticLabel",
+    "focusNode"
+  ]
 }

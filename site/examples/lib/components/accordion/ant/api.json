@@ -1,14 +1,14 @@
 {
   "widget": "AntCollapse",
-  "parameters": {
-    "panels": "The panels.",
-    "expanded": "The open ones; its own state when null.",
-    "initiallyExpanded": "The ones open at first, where `expanded` is null.",
-    "onExpansionChanged": "Called with the ones that are to be open.",
-    "accordion": "Whether one closes when another opens.",
-    "bordered": "Whether a line is round it and each open panel is white.",
-    "ghost": "Whether it has no ground and no lines at all.",
-    "arrowAtEnd": "Whether the arrow stands at the title's end; on a phone it always does.",
-    "size": "How large it is on a computer."
-  }
+  "parameters": [
+    "panels",
+    "expanded",
+    "initiallyExpanded",
+    "onExpansionChanged",
+    "accordion",
+    "bordered",
+    "ghost",
+    "arrowAtEnd",
+    "size"
+  ]
 }

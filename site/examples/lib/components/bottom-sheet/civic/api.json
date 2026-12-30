@@ -1,11 +1,11 @@
 {
   "widget": "showCivicBottomSheet",
-  "parameters": {
-    "context": "Where the sheet is raised from.",
-    "builder": "Builds what the sheet holds.",
-    "title": "Names the sheet, as its heading.",
-    "actions": "Buttons at the sheet’s foot.",
-    "snapSizes": "The heights the sheet rests at, as shares of the screen.",
-    "isDismissible": "Whether a tap on the scrim closes it."
-  }
+  "parameters": [
+    "context",
+    "builder",
+    "title",
+    "actions",
+    "snapSizes",
+    "isDismissible"
+  ]
 }

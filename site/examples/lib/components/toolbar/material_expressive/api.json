@@ -1,9 +1,9 @@
 {
   "widget": "ExpressiveFloatingToolbar",
-  "parameters": {
-    "semanticLabel": "Names the toolbar for assistive technology.",
-    "children": "Bold, Italic and Underline toggles and Clear formatting, in reading order.",
-    "direction": "Along a row, or down a column."
-  },
+  "parameters": [
+    "semanticLabel",
+    "children",
+    "axis"
+  ],
   "keyboardNote": "The bold, italic and underline keys are Expressive icon toggle buttons; the floating toolbar is one Tab stop."
 }

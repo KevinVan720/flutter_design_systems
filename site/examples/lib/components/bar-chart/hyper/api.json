@@ -1,12 +1,12 @@
 {
   "widget": "HyperBarChart",
-  "parameters": {
-    "series": "The data. Each `HyperChartSeries` has a label and its points.",
-    "categories": "The labels along the horizontal axis, one for each column.",
-    "semanticLabel": "What the chart shows, for a screen reader.",
-    "valueFormat": "How values are written on the axis and above the picked column.",
-    "height": "The height of the chart.",
-    "onActivePointChanged": "Called with the picked column as the pointer or the arrow keys move."
-  },
+  "parameters": [
+    "series",
+    "categories",
+    "semanticLabel",
+    "valueFormat",
+    "height",
+    "onActivePointChanged"
+  ],
   "keyboardNote": "Point at a column to see its value above it; the others turn grey. The arrow keys move from column to column."
 }

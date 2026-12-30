@@ -1,9 +1,9 @@
 {
   "widget": "AuroraSparkline",
-  "parameters": {
-    "values": "The values, oldest first. Null leaves a gap.",
-    "semanticLabel": "What the line shows, for a screen reader, such as its trend.",
-    "width": "The width of the line.",
-    "height": "The height of the line."
-  }
+  "parameters": [
+    "values",
+    "semanticLabel",
+    "width",
+    "height"
+  ]
 }

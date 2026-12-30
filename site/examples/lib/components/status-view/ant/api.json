@@ -1,11 +1,11 @@
 {
   "widget": "AntResult",
-  "parameters": {
-    "title": "What happened.",
-    "subtitle": "More about it.",
-    "status": "How it ended; `AntStatus.processing` is only something to know, blue.",
-    "icon": "A sign or a picture of its own, in place of the status's.",
-    "actions": "Where to go from here: buttons.",
-    "child": "More, on a grey ground under it all."
-  }
+  "parameters": [
+    "title",
+    "subtitle",
+    "status",
+    "icon",
+    "actions",
+    "child"
+  ]
 }

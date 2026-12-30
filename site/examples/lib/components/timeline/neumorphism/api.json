@@ -1,7 +1,7 @@
 {
   "widget": "NeumorphicTimeline",
-  "parameters": {
-    "stops": "The stops, in order.",
-    "semanticLabel": "What a screen reader calls the whole."
-  }
+  "parameters": [
+    "stops",
+    "semanticLabel"
+  ]
 }

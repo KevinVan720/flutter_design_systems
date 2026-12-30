@@ -1,14 +1,16 @@
 {
   "widget": "NothingButton",
-  "parameters": {
-    "onPressed": "Called when the button is pressed. Null disables it.",
-    "child": "The label, usually a `Text`.",
-    "icon": "An icon before the label, usually a `NothingIcon`.",
-    "onLongPress": "Called when the button is held down.",
-    "isDestructiveAction": "Whether the action deletes or ends something. The label turns red.",
-    "loading": "Whether the action is still running. Dots take the label's place, and presses are ignored.",
-    "expand": "Whether the button fills the width, a little taller, for buttons under each other in a dialog.",
-    "semanticLabel": "What a screen reader reads instead of the label."
-  },
+  "parameters": [
+    "onPressed",
+    "child",
+    "icon",
+    "onLongPress",
+    "isDestructiveAction",
+    {
+      "loading": "Whether the action is still running. Presses are then ignored."
+    },
+    "expand",
+    "semanticLabel"
+  ],
   "keyboardNote": "`NothingButton.primary` is for the main action. `NothingButton.accent` has the accent colour and is for the one thing that matters on a page. `NothingButton.soft` has a quiet fill, for a second wide button in a dialog. `NothingButton.text` has no edge."
 }

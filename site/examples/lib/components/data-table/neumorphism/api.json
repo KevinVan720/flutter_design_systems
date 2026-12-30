@@ -1,11 +1,11 @@
 {
   "widget": "NeumorphicDataTable",
-  "parameters": {
-    "controller": "The rows, columns, sort, selection and page.",
-    "cell": "A cell's text.",
-    "selectable": "Whether the rows have checks.",
-    "onActivate": "Called by Enter or a double press on a row.",
-    "semanticLabel": "What a screen reader calls the table.",
-    "detailBuilder": "Builds what opens below a row."
-  }
+  "parameters": [
+    "controller",
+    "cell",
+    "selectable",
+    "onActivate",
+    "semanticLabel",
+    "detailBuilder"
+  ]
 }

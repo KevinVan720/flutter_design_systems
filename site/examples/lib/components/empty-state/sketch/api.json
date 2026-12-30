@@ -1,10 +1,10 @@
 {
   "widget": "SketchStatusView",
-  "parameters": {
-    "status": "What it says.",
-    "title": "Its title.",
-    "message": "More text under it.",
-    "icon": "Its icon; null: the status's own.",
-    "actions": "Buttons under it."
-  }
+  "parameters": [
+    "status",
+    "title",
+    "message",
+    "icon",
+    "actions"
+  ]
 }

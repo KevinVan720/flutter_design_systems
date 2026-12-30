@@ -1,8 +1,8 @@
 {
   "widget": "SpectrumAvatar",
-  "parameters": {
-    "initials": "Up to three characters: two initials, or a count such as `+12`.",
-    "size": "The diameter of the avatar.",
-    "semanticLabel": "The person's name, for a screen reader."
-  }
+  "parameters": [
+    "initials",
+    "size",
+    "semanticLabel"
+  ]
 }

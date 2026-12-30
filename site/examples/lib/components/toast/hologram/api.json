@@ -1,14 +1,16 @@
 {
   "widget": "showHologramToast",
-  "parameters": {
-    "context": "Where it shows: under a `HologramToaster`, which `HologramApp` puts round every page.",
-    "message": "Its words.",
-    "title": "A line over the words.",
-    "actionLabel": "The words of its one action.",
-    "onAction": "What the action does.",
-    "tone": "A status its light speaks in.",
-    "duration": "How long it stays; longer with an action.",
-    "persist": "Whether it stays until it is closed."
-  },
+  "parameters": [
+    "context",
+    "message",
+    "title",
+    "actionLabel",
+    "onAction",
+    {
+      "tone": "The status, which sets the colour and the icon."
+    },
+    "duration",
+    "persist"
+  ],
   "keyboardNote": "A screen reader hears the toast as it comes; hovering or focusing it holds it."
 }

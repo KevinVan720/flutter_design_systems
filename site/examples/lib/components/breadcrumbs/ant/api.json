@@ -1,9 +1,9 @@
 {
   "widget": "AntBreadcrumb",
-  "parameters": {
-    "items": "The steps, the first page first.",
-    "separator": "What stands between two steps; a slash when null.",
-    "semanticLabel": "What a screen reader calls it."
-  },
+  "parameters": [
+    "items",
+    "separator",
+    "semanticLabel"
+  ],
   "keyboardNote": "A step with a `menu` opens a list of the pages beside it."
 }

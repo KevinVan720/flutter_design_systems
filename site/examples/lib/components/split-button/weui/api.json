@@ -1,11 +1,11 @@
 {
   "widget": "WeSplitButton",
-  "parameters": {
-    "label": "The words.",
-    "onPressed": "Called on a press on the words; null turns them off.",
-    "actions": "What the arrow opens.",
-    "icon": "An icon before the words.",
-    "menuLabel": "What a screen reader says for the arrow.",
-    "menuStyle": "The menu's look over `WeThemeData.menuStyle`."
-  }
+  "parameters": [
+    "label",
+    "onPressed",
+    "actions",
+    "icon",
+    "menuLabel",
+    "menuStyle"
+  ]
 }

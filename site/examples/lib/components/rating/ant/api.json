@@ -1,12 +1,12 @@
 {
   "widget": "AntRate",
-  "parameters": {
-    "value": "How many stars are filled; a part of one shows too, as in an average.",
-    "onChanged": "Called with the new number; null: it only shows `value`.",
-    "count": "How many stars there are.",
-    "allowHalf": "Whether half a star can be given.",
-    "size": "How large a star is.",
-    "icon": "What stands in a star's place, such as a heart.",
-    "semanticLabel": "Its name for a screen reader; \"Rating\" in the reader's language when null."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "count",
+    "allowHalf",
+    "size",
+    "icon",
+    "semanticLabel"
+  ]
 }

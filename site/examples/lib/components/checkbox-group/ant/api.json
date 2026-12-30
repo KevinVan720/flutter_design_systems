@@ -1,16 +1,16 @@
 {
   "widget": "AntCheckboxGroup",
-  "parameters": {
-    "options": "The choices, in order.",
-    "labelOf": "Each choice's words.",
-    "value": "What is on.",
-    "onChanged": "Called with what is on after a press; null turns the group off.",
-    "isEnabled": "Whether a choice can be made; all can when null.",
-    "direction": "Along the page, or down it.",
-    "labelText": "The group's name over it.",
-    "helperText": "A line under it.",
-    "errorText": "What is wrong, under it in place of `helperText`.",
-    "required": "Whether at least one has to be on.",
-    "selectAllLabel": "The words of a check box over the others that turns all on or off."
-  }
+  "parameters": [
+    "options",
+    "labelOf",
+    "value",
+    "onChanged",
+    "isEnabled",
+    "direction",
+    "labelText",
+    "helperText",
+    "errorText",
+    "required",
+    "selectAllLabel"
+  ]
 }

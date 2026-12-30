@@ -1,10 +1,10 @@
 {
   "widget": "MinimalDateRangePicker",
-  "parameters": {
-    "value": "Selected arrival and departure dates.",
-    "firstDate": "First available day.",
-    "lastDate": "Last available day.",
-    "onChanged": "Receives the chosen interval.",
-    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
-  }
+  "parameters": [
+    "value",
+    "firstDate",
+    "lastDate",
+    "onChanged",
+    "namedRanges"
+  ]
 }

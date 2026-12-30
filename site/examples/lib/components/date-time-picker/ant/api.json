@@ -1,14 +1,14 @@
 {
   "widget": "AntDatePicker",
-  "parameters": {
-    "showTime": "Whether a time belongs to the day; it is chosen beside the calendar.",
-    "value": "The day; null while the field is not filled.",
-    "onChanged": "Called with the day, or null when a part of it is taken away; null turns the field off.",
-    "firstDate": "The first day that can be chosen.",
-    "lastDate": "The last day that can be chosen.",
-    "labelText": "Its name, over it.",
-    "helperText": "A line of help under it.",
-    "alwaysUse24HourFormat": "Whether the hours go to 24; as the device has it when null."
-  },
+  "parameters": [
+    "showTime",
+    "value",
+    "onChanged",
+    "firstDate",
+    "lastDate",
+    "labelText",
+    "helperText",
+    "alwaysUse24HourFormat"
+  ],
   "keyboardNote": "The time is chosen beside the calendar, on a phone on wheels of its own."
 }

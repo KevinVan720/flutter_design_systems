@@ -6,9 +6,10 @@ version it has installed.
 
 A skill has three sources:
 
-- **The documentation.** `site/examples/lib/components` says which part a look has, what it is for, what to use instead,
-  what its parameters mean and how code uses it. The constructors come from the package itself. From these the script
-  writes the list of parts, a file for each part and the table of which part to use.
+- **The documentation and the package.** `site/examples/lib/components` says which part a look has, what it is for, what
+  to use instead and how code uses it. The constructors come from the package itself, and what a parameter means from its
+  comments, as on the documentation's pages (`lib/src/comments.dart` reads them for both). From these the script writes
+  the list of parts, a file for each part and the table of which part to use.
 - **The look's own page**, `looks/<look>.md`: setting up, a page to start from, the rules that make a screen that look
   and not another, and the choices only it has.
 - **Its page on drawing**, `drawing/<look>.md`: how an app paints a widget of its own so that it looks as if it came with

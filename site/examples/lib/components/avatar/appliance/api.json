@@ -1,9 +1,9 @@
 {
   "widget": "ApplianceAvatar",
-  "parameters": {
-    "name": "Names the person and supplies the fallback initials where supported.",
-    "image": "Supplies the image provider for the picture.",
-    "size": "Its diameter.",
-    "style": "Its style, over ApplianceThemeData.avatarStyle."
-  }
+  "parameters": [
+    "name",
+    "image",
+    "size",
+    "style"
+  ]
 }

@@ -1,9 +1,9 @@
 {
   "widget": "ClayTagInput",
-  "parameters": {
-    "labelText": "The label above the field.",
-    "options": "Suggestions, filtered by the text typed.",
-    "values": "The tags.",
-    "onChanged": "The new tags; a disabled input ignores it."
-  }
+  "parameters": [
+    "labelText",
+    "options",
+    "values",
+    "onChanged"
+  ]
 }

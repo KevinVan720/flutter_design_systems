@@ -1,9 +1,9 @@
 {
   "widget": "LedgerDivider",
-  "parameters": {
-    "label": "The text the rule breaks for.",
-    "strong": "Whether it is the strong rule.",
-    "total": "Whether it is the double rule over a sum.",
-    "vertical": "Whether it is vertical, between columns."
-  }
+  "parameters": [
+    "label",
+    "strong",
+    "total",
+    "vertical"
+  ]
 }

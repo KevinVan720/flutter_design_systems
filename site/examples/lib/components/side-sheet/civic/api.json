@@ -1,12 +1,12 @@
 {
   "widget": "showCivicSideSheet",
-  "parameters": {
-    "context": "Where the sheet is raised from.",
-    "builder": "Builds what the sheet holds.",
-    "title": "Names the sheet, as its heading.",
-    "actions": "Buttons at the sheet’s foot.",
-    "edge": "Which edge it comes from; the end is the reading direction’s.",
-    "width": "Its width where there is room."
-  },
+  "parameters": [
+    "context",
+    "builder",
+    "title",
+    "actions",
+    "edge",
+    "width"
+  ],
   "keyboardNote": "The focus moves into the sheet as it opens; Escape or Close shuts it and the focus goes back to File details."
 }

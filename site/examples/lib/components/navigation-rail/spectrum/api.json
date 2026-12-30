@@ -1,12 +1,12 @@
 {
   "widget": "SpectrumSideNavigation",
-  "parameters": {
-    "destinations": "The pages to switch between, each with an icon and a label.",
-    "selectedIndex": "The index of the page shown.",
-    "onDestinationSelected": "Called with the index of the chosen page.",
-    "header": "Content above the items.",
-    "footer": "Content at the bottom of the rail.",
-    "isCollapsed": "Set to true to show only the icons."
-  },
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "header",
+    "footer",
+    "isCollapsed"
+  ],
   "keyboardNote": "The rail is the side navigation without its names. Rest the pointer on an icon, or tab to it, to read its name."
 }

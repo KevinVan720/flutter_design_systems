@@ -1,7 +1,7 @@
 {
   "widget": "CivicSkeleton",
-  "parameters": {
-    "child": "The shapes standing in for what is loading (CivicSkeletonBlock, CivicSkeletonText).",
-    "semanticLabel": "Says what is loading, to a screen reader."
-  }
+  "parameters": [
+    "child",
+    "semanticLabel"
+  ]
 }

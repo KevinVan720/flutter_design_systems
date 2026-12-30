@@ -1,4 +1,7 @@
 {
   "widget": "CyberdeckDivider",
-  "parameters": {}
+  "parameters": [
+    "label",
+    "style"
+  ]
 }

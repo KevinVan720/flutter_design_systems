@@ -1,10 +1,10 @@
 {
   "widget": "AntDivider",
-  "parameters": {
-    "child": "The words in it.",
-    "align": "Where `child` stands.",
-    "dashed": "Whether the line is dashed.",
-    "plain": "Whether `child` looks like running text and not like a heading.",
-    "size": "How much room it has over and under it: 8, 16 or 24."
-  }
+  "parameters": [
+    "child",
+    "align",
+    "dashed",
+    "plain",
+    "size"
+  ]
 }

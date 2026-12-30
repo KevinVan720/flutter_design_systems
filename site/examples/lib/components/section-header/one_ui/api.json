@@ -1,4 +1,9 @@
 {
   "widget": "OneSectionHeader",
-  "parameters": {}
+  "parameters": [
+    "title",
+    "trailing",
+    "dotted",
+    "style"
+  ]
 }
