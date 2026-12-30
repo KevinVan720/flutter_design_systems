@@ -2,18 +2,18 @@
 // copied-out top bar or tab bar still reads the places the package's own scope holds.
 import 'package:flutter/widgets.dart';
 
-/// The app, as its chrome names it.
+/// The name of an app, for the bars around its pages.
 class ComicBrand {
-  /// Creates a [ComicBrand].
+  /// An app with [name].
   const ComicBrand({required this.name});
 
-  /// The displayed name of this record or person.
+  /// The name.
   final String name;
 }
 
-/// One application destination, with its labels, glyph and activation callback.
+/// A destination of an app, for the navigation.
 class ComicNavItem {
-  /// Creates a [ComicNavItem].
+  /// A destination with [icon] and [label].
   const ComicNavItem({
     this.labelWidget,
     required this.label,
@@ -26,34 +26,35 @@ class ComicNavItem {
     this.badgeLabel,
   });
 
-  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  /// The label as a widget, shown in place of [label]. A screen reader still
+  /// reads [label].
   final Widget? labelWidget;
 
-  /// The destination's name in the masthead, the rail and the drawer.
+  /// The label in the rail, in the drawer and at the top of a desktop.
   ///
   /// {@template comic.label}
-  /// The text drawn for it, which a screen reader reads as it is.
+  /// The label, also the name for a screen reader.
   /// {@endtemplate}
   final String label;
 
-  /// The destination's shorter name under its icon in the tab bar.
+  /// A shorter label for the bar at the bottom of a phone.
   final String short;
 
-  /// Its icon (an [Icon] or any widget), drawn at the place's glyph size in its colour.
+  /// The icon.
   final Widget icon;
 
-  /// Its icon while it is the place shown; null keeps [icon].
+  /// The icon while it is selected; [icon] when null.
   final Widget? selectedIcon;
 
   /// {@macro comic.onPressed}
   final VoidCallback? onPressed;
 
-  /// The key assigned to the destination’s tap target.
+  /// The key of its button.
   final Key? key;
 
-  /// The count printed on the destination, or an empty string for a dot; null prints none.
+  /// A number on the icon, or an empty text for a dot; null for none.
   final String? badge;
 
-  /// What a screen reader hears for the badge, spoken with the destination.
+  /// The number for a screen reader, such as "3 new".
   final String? badgeLabel;
 }

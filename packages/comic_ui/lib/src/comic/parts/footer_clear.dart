@@ -2,27 +2,21 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// Where a `ComicScaffold`'s footer (or `ComicAppShell`'s tab bar) stands, so that a snack bar or a toast
-/// raised from its page stands above the footer rather than over it, as a
-/// `Scaffold` keeps a snackbar above its footer. The raised parts live in
-/// the navigator's overlay, out of reach of ui_core's
-/// `RawToasterKeepClear`, so the page tells them where its footer is.
+/// Tells snack bars and toasts where the bar at the bottom of a page is, so
+/// that they stay above it.
 class ComicFooterClear extends InheritedWidget {
-  /// Marks [footer] as the footer of the page under [child].
+  /// [footer] is the bar at the bottom of the page in [child].
   const ComicFooterClear({
     super.key,
     required this.footer,
     required super.child,
   });
 
-  /// The footer's box (no box while the page has no footer).
+  /// The key of the bar.
   final GlobalKey footer;
 
-  /// How far above [overlay]'s foot a part raised from [context] stands to
-  /// clear the footers round it (its page's, the app shell's tab bar): the
-  /// most any of them covers there, less the screen's safe inset the raised
-  /// part keeps already. 0 without a footer, or with one outside [overlay]
-  /// (a tab bar under a branch's own navigator).
+  /// How far above the bottom of [overlay] something must be so that it doesn't
+  /// cover the bars at [context]; 0 without a bar.
   static double of(BuildContext context, OverlayState overlay) {
     final host = overlay.context.findRenderObject();
     if (host is! RenderBox || !host.attached || !host.hasSize) return 0;

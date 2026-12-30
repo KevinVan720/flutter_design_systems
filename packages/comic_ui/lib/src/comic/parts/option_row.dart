@@ -17,8 +17,7 @@ import 'glyph_box.dart';
 import 'pop.dart';
 import 'style_guard.dart';
 
-/// An option of a combobox's or a tag input's list, reading [label] in the [states] ui_core gives it: hovered under the
-/// pointer, focused where the keys went.
+/// An option in the list of a combobox or a tag input.
 Widget comicFieldOption(
   BuildContext context,
   Widget label,
@@ -44,8 +43,8 @@ Widget comicFieldOption(
   );
 }
 
-/// An option's row: the caption's yellow and a check where it is [chosen], a shade where the pointer or the keys are
-/// on it ([lit]), and a print inside its outline where the keys are ([keyed]).
+/// A row in the list of a select, a combobox or a tag input; the chosen one has
+/// a check mark.
 class ComicOptionRow extends StatelessWidget {
   /// A row reading [label].
   const ComicOptionRow({
@@ -61,31 +60,31 @@ class ComicOptionRow extends StatelessWidget {
     this.icon,
   });
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
-  /// A glyph before them.
+  /// An icon before [label].
   final Widget? icon;
 
-  /// Whether it is the value.
+  /// Whether it is chosen.
   final bool chosen;
 
-  /// Whether the pointer or the keys are on it.
+  /// Whether it is highlighted, by the pointer or the keyboard.
   final bool lit;
 
-  /// Whether the keys are.
+  /// Whether it is highlighted by the keyboard.
   final bool keyed;
 
-  /// Its states.
+  /// The current states.
   final Set<WidgetState> states;
 
-  /// Where its words start inside it.
+  /// The distance from its start to the label.
   final double start;
 
-  /// The list's look.
+  /// The style of the list.
   final RawStyleOf look;
 
-  /// Its outline, concentric with the list's.
+  /// The shape of its background.
   final OutlinedBorder shape;
 
   @override

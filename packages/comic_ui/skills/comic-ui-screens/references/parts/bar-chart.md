@@ -17,27 +17,27 @@ A bar chart compares amounts by the length of their bars.
 - `required String semanticLabel`: Names the chart and period.
 - `required List<ComicChartSeries> series`: The series name and ordered measurements.
 - `List<String> labels = const []`: A label for each position along the horizontal axis.
-- `ComicChartBand? band`: See `ComicChart.band`.
-- `String? summary`: See `ComicChart.summary`.
+- `ComicChartBand? band`: A range behind the values.
+- `String? summary`: A sentence for a screen reader, in place of all the values.
 - `double height = 180`: Sets the plot height.
 - `RawChartValueFormat? valueFormat`: How the readings are written: a RawChartValueFormat (suffix, decimals), in the reader's digits.
-- `bool loading = false`: See `ComicChart.loading`.
-- `String? empty`: See `ComicChart.empty`.
-- `bool showTableToggle = false`: See `ComicChart.showTableToggle`.
-- `String? labelHeader`: See `ComicChart.labelHeader`.
+- `bool loading = false`: Whether the values are still loading.
+- `String? empty`: The text when there are no values; "Nothing to show yet" in the app's language when null.
+- `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
+- `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 
 ## Its pieces
 
 `ComicChartBand(low, high, …)`
 
-- `double low`: The band's low limit, inclusive.
-- `double high`: The band's high limit, inclusive.
-- `String? label`: Legend text.
+- `double low`: The lowest value.
+- `double high`: The highest value.
+- `String? label`: The text in the legend.
 
 `ComicChartSeries(label, values)`
 
-- `String label`: Its legend and accessible name.
-- `List<double?> values`: Values in point order; null is a gap.
+- `String label`: The name, for the legend and a screen reader.
+- `List<double?> values`: The values, one for each label of the chart; null leaves a gap.
 
 Used with it: [`ComicButton`](button.md).
 

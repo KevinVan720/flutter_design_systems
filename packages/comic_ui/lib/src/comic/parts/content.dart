@@ -3,16 +3,19 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show upperCaseFor;
 
-/// The text [child] spells: a Text's own, a rich Text's plain text, or null for any other widget.
+/// The text of [slot] when it is a [Text]; else null.
 String? comicTextOf(Widget? child) => switch (child) {
   Text(data: final data?) => data,
   Text(textSpan: final span?) => span.toPlainText(),
   _ => null,
 };
 
-/// [child] set in [style]. A Text keeps its text as the part sets them (in [capitals], those of the language in force
-/// there, or as [transform] sets them) with the part's line rules under the Text's own, and a screen reader hears the
-/// text as written; any other widget is laid out as given under [style] and the same rules.
+/// [child] with [style] and the other settings of a [Text], where it has none
+/// of its own.
+///
+/// A widget that isn't a [Text] gets them as its default text style. With
+/// [capitals] the text is in capital letters, but a screen reader reads it as
+/// it is written.
 Widget comicText(
   Widget child,
   TextStyle? style, {
@@ -73,6 +76,6 @@ Widget comicText(
   );
 }
 
-/// Words in capitals, as Comic letters its titles, tabs and captions: [locale]'s capitals ([upperCaseFor]).
+/// [words] in capital letters, as the language of [locale] writes them.
 String comicUpper(String words, [Locale? locale]) =>
     upperCaseFor(words, locale);

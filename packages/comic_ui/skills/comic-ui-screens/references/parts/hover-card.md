@@ -16,10 +16,10 @@ A hover card previews what is behind a name while someone points at it.
 - `required Widget child`: The named link that anchors the preview.
 - `required Widget card`: Supplies the profile information shown on hover.
 - `RawPopoverSide side = RawPopoverSide.below`: Chooses the preferred side of the anchor.
-- `RawPopoverAlign align = RawPopoverAlign.start`: How it lines up with `child`.
+- `RawPopoverAlign align = RawPopoverAlign.start`: How it is aligned with `child`.
 - `double width = 280`: Maximum width of the preview.
-- `String? semanticLabel`: What a screen reader calls the card.
-- `MenuController? controller`: Opens and closes the card from outside: a tap on `child` opens it on a phone, where no pointer rests; null keeps one of its own.
+- `String? semanticLabel`: The name of the card for a screen reader.
+- `MenuController? controller`: Opens and closes it from outside, as for a tap on a phone; null creates one.
 
 Used with it: [`ComicLink`](link.md).
 

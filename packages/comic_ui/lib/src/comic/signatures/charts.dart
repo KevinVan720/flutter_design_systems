@@ -37,15 +37,15 @@ import '../parts/chart_table.dart';
 import '../parts/corners.dart';
 import '../parts/pop.dart';
 
-/// Which colour fills a bar. `dots` the group's halftone, `lead` the lamp with drama dots, `you` the flat act.
+/// The colour of a [ComicBar].
 enum ComicBarFill {
-  /// Halftone dots on the secondary tint.
+  /// A pattern in the second colour.
   dots,
 
-  /// The emphasized solid colour.
+  /// The yellow of captions, for the one in front.
   leading,
 
-  /// The viewer's action color.
+  /// The accent colour, for the current user.
   currentUser,
 }
 
@@ -132,16 +132,16 @@ class _BarPainter extends CustomPainter {
       o.edge != edge;
 }
 
-/// A bar in a box: its fill true to [value] of [of], its dots on whole device pixels. [height] up from 18. It takes the width it's
-/// given. A zero value is a bare track; a value past the whole fills it. Words go beside it, not on it, unless a `ComicStamp`:
-/// give it a [label] and it stands under its own head, the label at the start and its [figure] (the value if left out)
-/// at the end, read together.
+/// A bar that shows how much [value] is of [of].
+///
+/// It is as wide as it can be. With a [label], the label and the value are
+/// above it.
 ///
 /// ```dart
 /// ComicBar(value: 5, of: 6, fill: ComicBarFill.leading, label: 'Pages drawn', figure: '5 of 6')
 /// ```
 class ComicBar extends StatelessWidget {
-  /// Creates a [ComicBar].
+  /// A bar for [value].
   const ComicBar({
     super.key,
     this.style,
@@ -154,30 +154,30 @@ class ComicBar extends StatelessWidget {
     this.figure,
   });
 
-  /// This bar's style, over [ComicComponentThemes.chartStyle]: fill (the track), side or edge (the border), text style and foreground (the label and count).
+  /// Its style, over [ComicComponentThemes.chartStyle].
   ///
   /// Doesn't use `shape`, `borderRadius`, `corners` and `padding`.
   final ComicStyle? style;
 
-  /// What the bar measures, in its head at the start.
+  /// The label above it.
   final String? label;
 
-  /// The figure in its head at the end; the value if left out. Shown only with a [label].
+  /// The text of the value, shown only with a [label]; the number when null.
   final String? figure;
 
-  /// The current value represented by the control or record.
+  /// The value. From 0 down the bar is empty, and from [of] up it is full.
   final num value;
 
-  /// The total used to normalize the displayed value.
+  /// The whole, which fills the bar.
   final num of;
 
-  /// The fill treatment used by this figure.
+  /// The colour of the bar.
   final ComicBarFill fill;
 
-  /// The allocated height in logical pixels.
+  /// The height, in logical pixels.
   final double height;
 
-  /// A word on it: stands just past the fill, or inside it if the track has no space.
+  /// A short text on the bar, shown as a [ComicStamp].
   final String? stamp;
   @override
   Widget build(BuildContext context) {
@@ -312,9 +312,9 @@ class ComicBar extends StatelessWidget {
   }
 }
 
-/// A row of a bar list: a head or a word, a name, its bar, its figure.
+/// A row of a [ComicBarList].
 class ComicBarEntry {
-  /// Creates a [ComicBarEntry].
+  /// A row with [label] and [value].
   const ComicBarEntry(
     this.label,
     this.value, {
@@ -328,33 +328,32 @@ class ComicBarEntry {
   /// {@macro comic.label}
   final String label;
 
-  /// The current value represented by the control or record.
+  /// The value.
   final num value;
 
-  /// A small thing right after the label, as a star after a score.
+  /// Something small after the label, such as a star.
   final Widget? suffix;
 
-  /// The figure's words; the value if left out.
+  /// The text of the value; the number when null.
   final String? figure;
 
-  /// A `ComicPerson(size: 28)`, usually.
+  /// Something before the label, usually a small [ComicPerson].
   final Widget? leading;
 
-  /// Marks content that belongs to the current viewer.
+  /// Whether it belongs to the current user, which gives it the accent colour.
   final bool isCurrentUser;
 
-  /// Whether this entry receives the leading emphasis.
+  /// Whether it is the one in front, which gives it the yellow of captions.
   final bool isLeading;
 }
 
-/// A ranked list of bars on one scale: a roll call, a rating's spread, the top of anything. [of] is the whole; the largest if
-/// left out. An empty list draws nothing.
+/// Bars below each other on one scale, such as for a ranking.
 ///
 /// ```dart
 /// ComicBarList(of: 27, entries: const [ComicBarEntry('Sam', 25), ComicBarEntry('You', 24, isCurrentUser: true)])
 /// ```
 class ComicBarList extends StatelessWidget {
-  /// Creates a [ComicBarList].
+  /// A list with [entries].
   const ComicBarList({
     super.key,
     this.style,
@@ -363,18 +362,18 @@ class ComicBarList extends StatelessWidget {
     this.labelWidth,
   }) : assert(of == null || of > 0, 'a bar list\'s total is more than nothing');
 
-  /// This bar list's style, over [ComicComponentThemes.chartStyle]: handed to each bar; text style and foreground (its text).
+  /// Its style, over [ComicComponentThemes.chartStyle].
   ///
   /// Doesn't use `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
-  /// The entries displayed in order.
+  /// The rows, in order.
   final List<ComicBarEntry> entries;
 
-  /// The total used to normalize the displayed value.
+  /// The whole, which fills a bar; the largest value when null.
   final num? of;
 
-  /// The names' column: 52 on a phone and 60 on a desktop unless you set it.
+  /// The width of the labels; when null, 52 on a phone and 60 on a desktop.
   final double? labelWidth;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -515,9 +514,9 @@ class ComicBarList extends StatelessWidget {
   }
 }
 
-/// One option of a [ComicTally].
+/// An answer in a [ComicTally].
 class ComicVote {
-  /// Creates a [ComicVote].
+  /// An answer with [label] and [count].
   const ComicVote(
     this.label, {
     required this.count,
@@ -530,30 +529,30 @@ class ComicVote {
   /// {@macro comic.label}
   final String label;
 
-  /// Secondary explanatory text.
+  /// A quieter text beside the label, or below it when it is long.
   final String? note;
 
-  /// An optional stamped label beside the chart.
+  /// A short text on its bar.
   final String? stamp;
 
-  /// The count printed in the main figure.
+  /// How many chose it.
   final int count;
 
-  /// People displayed beside this content.
+  /// The people who chose it.
   final List<ComicPerson> people;
 
-  /// In front: its count pops off a burst, and its bar takes the lamp.
+  /// Whether it is in front. Its number and its bar are then highlighted.
   final bool isLeading;
 }
 
-/// A question said out loud, its options with bars true to their counts and the people behind them, and who's still to answer.
-/// Stands in a panel. [of] is how many could answer. It reads for any vote, ranking or tally of people.
+/// The result of a vote: a question, a bar for each answer, and who hasn't
+/// answered yet.
 ///
 /// ```dart
 /// ComicTally(question: 'Which weekend?', subtitle: '5 of 6 voted', of: 6, options: const [ComicVote('The first', count: 5, isLeading: true, stamp: 'Leads'), ComicVote('The second', count: 2)], waiting: 'Waiting on one', yours: 'You picked 1')
 /// ```
 class ComicTally extends StatelessWidget {
-  /// Creates a [ComicTally].
+  /// A result with [options].
   const ComicTally({
     super.key,
     this.style,
@@ -567,37 +566,34 @@ class ComicTally extends StatelessWidget {
     this.yoursIcon,
   }) : assert(of >= 0, 'a tally\'s total is never below nothing');
 
-  /// This tally's style, over [ComicComponentThemes.chartStyle]: side or edge (the rule above the total), text style and foreground (its text).
+  /// Its style, over [ComicComponentThemes.chartStyle].
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
-  ///
-  /// `padding` doesn't apply: its marks fill the space they're given, with no frame to keep space in.
-  ///
-  /// Doesn't use `fill`.
+  /// Doesn't use `backgroundColor`, `shape`, `borderRadius`, `corners` and
+  /// `padding`.
   final ComicStyle? style;
 
-  /// The question heading the tally.
+  /// The question.
   final String? question;
 
-  /// Secondary information printed with the entry.
+  /// A quieter text below the question.
   final String? subtitle;
 
-  /// The number of people who have not answered.
+  /// A text about who hasn't answered yet.
   final String? waiting;
 
-  /// The viewer's response or share.
+  /// The answer of the current user.
   final String? yours;
 
-  /// The total used to normalize the displayed value.
+  /// How many could answer. A bar is full when all of them chose the answer.
   final int of;
 
-  /// Choices available to the user.
+  /// The answers.
   final List<ComicVote> options;
 
-  /// People who have not answered yet.
+  /// The people who haven't answered yet.
   final List<ComicPerson> waitingPeople;
 
-  /// The glyph identifying the viewer's response.
+  /// An icon before [yours].
   final Widget? yoursIcon;
   @override
   Widget build(BuildContext context) {
@@ -860,9 +856,9 @@ class _Option extends StatelessWidget {
   }
 }
 
-/// One source of a [ComicFlow].
+/// An amount in a [ComicFlow].
 class ComicFlowFrom {
-  /// Creates a [ComicFlowFrom].
+  /// [amount] from [name].
   const ComicFlowFrom(
     this.name,
     this.amount, {
@@ -871,19 +867,19 @@ class ComicFlowFrom {
     this.isCurrentUser = false,
   });
 
-  /// The displayed name of this record or person.
+  /// The name of where it comes from.
   final String name;
 
-  /// The amount represented by this entry.
+  /// The amount.
   final num amount;
 
-  /// How the amount reads; the number if left out.
+  /// The text of the amount; the number when null.
   final String? figure;
 
-  /// The person associated with this content.
+  /// A picture of the person it comes from.
   final ComicPerson? person;
 
-  /// Marks content that belongs to the current viewer.
+  /// Whether it comes from the current user, which gives it the accent colour.
   final bool isCurrentUser;
 }
 
@@ -938,15 +934,14 @@ class _FlowArt extends CustomPainter {
       !listEquals(o.mine, mine);
 }
 
-/// Many amounts flowing into one, as ribbons drawn to scale: each ribbon's width is its amount, and they stack to the total, so
-/// a reader sees who gives most. It can be money, hours or tonnes: each [ComicFlowFrom.figure]'s words are yours. It keeps to any width, and any
-/// number of rows scales to its height limit. No rows draws nothing.
+/// Several amounts that go into one, as bands whose widths show the amounts. It
+/// can be money, hours or anything else.
 ///
 /// ```dart
 /// ComicFlow(into: 'Sam', intoPerson: const ComicPerson(initials: 'SD', size: 64), intoFigure: '+€317', from: const [ComicFlowFrom('You', 19, figure: '€19', isCurrentUser: true), ComicFlowFrom('Alex', 133, figure: '€133')])
 /// ```
 class ComicFlow extends StatelessWidget {
-  /// Creates a [ComicFlow].
+  /// A chart of [from] going into [into].
   const ComicFlow({
     super.key,
     this.style,
@@ -957,24 +952,26 @@ class ComicFlow extends StatelessWidget {
     this.perUnit,
   });
 
-  /// This flow's style, over [ComicComponentThemes.chartStyle]: side or edge (the colour line), text style and foreground (its text).
+  /// Its style, over [ComicComponentThemes.chartStyle].
   ///
-  /// Doesn't use `fill`, `shape`, `borderRadius`, `corners` and `padding`.
+  /// Doesn't use `backgroundColor`, `shape`, `borderRadius`, `corners` and
+  /// `padding`.
   final ComicStyle? style;
 
-  /// The sources represented by the flow.
+  /// The amounts, in order.
   final List<ComicFlowFrom> from;
 
-  /// The flow's destination label.
+  /// The name of what they go into.
   final String into;
 
-  /// The figure printed at the flow's destination.
+  /// The total, as text.
   final String? intoFigure;
 
-  /// The person displayed at the flow's destination.
+  /// A picture of the person they go to.
   final ComicPerson? intoPerson;
 
-  /// Pixels per unit of amount, if you want them exact; else the largest stack is held near 165 tall.
+  /// The logical pixels for an amount of 1. When null, all the bands together
+  /// are 165 high.
   final double? perUnit;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -1208,27 +1205,27 @@ class _ThreeCells extends StatelessWidget {
   );
 }
 
-/// Which colour fills a share: `lamp` paid or done, `dots` an estimate, `denseDots` a heavier one, `dramaDots` the odd one out.
+/// The colour and the pattern of a [ComicShare].
 enum ComicShareFill {
-  /// The warm narration fill.
+  /// The yellow of captions.
   lamp,
 
-  /// Halftone dots on the secondary tint.
+  /// Dots in the second colour.
   dots,
 
-  /// A denser halftone pattern.
+  /// Larger dots in the second colour.
   denseDots,
 
-  /// The dramatic colour in halftone dots.
+  /// Dots in [ComicColors.drama].
   dramaDots,
 
-  /// The app's own colour, printed solid.
+  /// The accent colour.
   primary,
 }
 
-/// One part of a [ComicShares].
+/// A share of a [ComicShares].
 class ComicShare {
-  /// Creates a [ComicShare].
+  /// A share with [label] and [amount].
   const ComicShare(
     this.label,
     this.amount, {
@@ -1240,16 +1237,16 @@ class ComicShare {
   /// {@macro comic.label}
   final String label;
 
-  /// The amount represented by this entry.
+  /// The amount.
   final num amount;
 
-  /// The primary printed figure.
+  /// The text of the amount; when null, [ComicShares.formatValue] writes it.
   final String? figure;
 
-  /// Secondary explanatory text.
+  /// A quieter text below the label.
   final String? note;
 
-  /// Its fill. Left out, it takes the next one by order, so parts never look alike by accident.
+  /// The colour and the pattern. When null, the shares take them in turn.
   final ComicShareFill? fill;
 
   @override
@@ -1406,16 +1403,16 @@ class _SwatchPainter extends CustomPainter {
       o.ink != ink || o.c != c || o.dpr != dpr || o.screen != screen;
 }
 
-/// A whole split into parts: a stacked bar true to its amounts, a scale of what's done against what's left, and a key with each
-/// part's words. The first part is what the scale marks as done. A budget, a schedule, a storage meter. No parts draws nothing.
+/// A bar of shares that make a whole, such as a budget, with a legend below it.
 ///
-/// A pointer, a finger or the arrow keys pick a part: it comes off the strip, and [onActivePartChanged] hears of it.
+/// The pointer, a touch or the arrow keys pick a share, and
+/// [onActivePartChanged] is called with it.
 ///
 /// ```dart
 /// ComicShares(stamp: 'Paid', parts: const [ComicShare('Rent', 540, figure: '€540', fill: ComicShareFill.lamp), ComicShare('Food', 156, figure: '€156')])
 /// ```
 class ComicShares extends StatelessWidget {
-  /// Creates a [ComicShares].
+  /// A bar of [parts].
   const ComicShares({
     super.key,
     this.style,
@@ -1431,42 +1428,43 @@ class ComicShares extends StatelessWidget {
     this.scaleNote,
   });
 
-  /// This shares's style, over [ComicComponentThemes.chartStyle]: text style and foreground (its text).
+  /// Its style, over [ComicComponentThemes.chartStyle].
   ///
-  /// `side`, `shape`, `borderRadius`, `corners` and `padding` don't apply: its shares are a printed strip, drawn to the space it's given, with no frame.
-  ///
-  /// Doesn't use `fill` and `edge`.
+  /// Doesn't use `backgroundColor`, `sideColor`, `side`, `shape`,
+  /// `borderRadius`, `corners` and `padding`.
   final ComicStyle? style;
 
-  /// The parts represented by the chart.
+  /// The shares, in order.
   final List<ComicShare> parts;
 
-  /// What the whole holds; null: the parts' sum. What no part takes is free.
+  /// The whole; the sum of [parts] when null. What is left over stays empty.
   final double? total;
 
-  /// The name of what is free, as a last line of the key; null: it stays plain paper without a line.
+  /// The name of what is left over, for the legend; null leaves it out.
   final String? freeLabel;
 
-  /// An amount in words, where a part gives no [ComicShare.figure]: '61.5 GB'. Null: the number as it is.
+  /// Writes an amount whose part has no [ComicShare.figure]; as a plain number
+  /// when null.
   final String Function(double value)? formatValue;
 
-  /// Called with the part a pointer, a finger or the arrow keys pick, the free part as the one after the last; null when
-  /// none is.
+  /// Called with the index of the picked share, or null. What is left over
+  /// comes after the last share.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// What a screen reader calls it; null: the chart's own words.
+  /// The name for a screen reader; [stamp] and the texts of the scale when
+  /// null.
   final String? semanticLabel;
 
-  /// A word stamped over the bar's first part.
+  /// A short text on the first share.
   final String? stamp;
 
-  /// The text under the bar's start, if it wants a scale.
+  /// The text below the start of the bar.
   final String? scaleStart;
 
-  /// The text under the bar's end, if it wants a scale.
+  /// The text below the end of the bar.
   final String? scaleEnd;
 
-  /// The text under the bar's middle, if it wants a scale.
+  /// The text below the middle of the bar.
   final String? scaleNote;
 
   // An amount in the part's own figure, where it gives one.
@@ -1739,19 +1737,19 @@ class _KeyRow extends StatelessWidget {
   }
 }
 
-/// One column of [ComicUnits].
+/// A column of a [ComicUnits].
 class ComicUnitColumn {
-  /// Creates a [ComicUnitColumn].
+  /// A column with [label] and [count] boxes.
   const ComicUnitColumn(this.label, this.count, {this.now = false})
     : assert(count >= 0, 'a column\'s count is never below nothing');
 
   /// {@macro comic.label}
   final String label;
 
-  /// The count printed in the main figure.
+  /// The number of boxes.
   final int count;
 
-  /// The current one: highlighted by the lamp.
+  /// Whether it is the current one, such as this month. It is then highlighted.
   final bool now;
 }
 
@@ -1786,23 +1784,25 @@ class _UnitPainter extends CustomPainter {
       o.screen != screen;
 }
 
-/// Counts drawn as stacks of little drawn boxes, one a thing: how many plans a month, how many cups a day. Up to about 14 columns
-/// at 390. The stacks scale so the tallest fits. An empty list draws nothing.
+/// Columns of small boxes, one box for each thing, such as the books read in
+/// each month.
+///
+/// On a phone there is space for about 14 columns.
 ///
 /// ```dart
 /// ComicUnits(const [ComicUnitColumn('Oct', 2), ComicUnitColumn('Nov', 3, now: true)])
 /// ```
 class ComicUnits extends StatelessWidget {
-  /// Creates a [ComicUnits].
+  /// A chart of [columns].
   const ComicUnits(this.columns, {super.key, this.style});
 
-  /// This chart's style, over [ComicComponentThemes.chartStyle]: side or edge (the colour line), text style and
-  /// foreground (its text).
+  /// Its style, over [ComicComponentThemes.chartStyle].
   ///
-  /// Doesn't use `fill`, `shape`, `borderRadius`, `corners` and `padding`.
+  /// Doesn't use `backgroundColor`, `shape`, `borderRadius`, `corners` and
+  /// `padding`.
   final ComicStyle? style;
 
-  /// The number or specification of columns in the layout.
+  /// The columns, in order.
   final List<ComicUnitColumn> columns;
   @override
   Widget build(BuildContext context) {
@@ -1918,19 +1918,19 @@ class ComicUnits extends StatelessWidget {
 
 /// A slice of a [ComicPieChart].
 class ComicSlice {
-  /// Creates a [ComicSlice].
+  /// A slice with [label] and [amount].
   const ComicSlice(this.label, this.amount, {this.figure, this.share});
 
   /// {@macro comic.label}
   final String label;
 
-  /// The amount represented by this entry.
+  /// The amount.
   final num amount;
 
-  /// The primary printed figure.
+  /// The text of the amount; the number when null.
   final String? figure;
 
-  /// The amount or share represented by this entry.
+  /// Its share as text, such as "25%".
   final String? share;
 
   @override
@@ -1951,15 +1951,13 @@ class _PiePainter extends CustomPainter {
   final ComicColors c;
   final double dpr;
 
-  /// Each slice's start and sweep, as the chart under the pie picks them;
-  /// null: clockwise from twelve.
+  /// The start and the size of each slice; when null, they start at the top.
   final List<(double, double)>? angles;
 
-  /// The slice pulled out: the picked one, else the first.
+  /// The index of the slice that is moved out; the first when null.
   final int? at;
 
-  /// How the slice the keys are on pops; null while their focus doesn't
-  /// show.
+  /// How a slice with the keyboard focus looks; null for none.
   final ComicKeysMark? keys;
 
   @override
@@ -2053,16 +2051,16 @@ class _PiePainter extends CustomPainter {
       o.keys != keys;
 }
 
-/// A drawn pie with its first slice pulled out, a figure in the middle, and a key of what each slice is. A pointer, a
-/// finger or the arrow keys pick a slice: it pulls out in the first's place and reads in the middle; under the keys it
-/// pops. A screen reader hears the pie as one chart, each slice in turn. It keeps its size and
-/// stands at its column's start on a phone. Four slices read best; up to six get their own colours. All zero draws an empty ring.
+/// A pie chart with a text in the middle and a legend.
+///
+/// The pointer, a touch or the arrow keys pick a slice and show its value in
+/// the middle. Up to six slices have colours of their own.
 ///
 /// ```dart
 /// ComicPieChart(centre: '417', unit: 'kcal', slices: const [ComicSlice('Carbs', 200, figure: '200', share: '48%'), ComicSlice('Fat', 99, figure: '99', share: '24%')])
 /// ```
 class ComicPieChart extends StatelessWidget {
-  /// Creates a [ComicPieChart].
+  /// A pie chart of [slices].
   const ComicPieChart({
     super.key,
     this.style,
@@ -2074,28 +2072,27 @@ class ComicPieChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// This pie chart's style, over [ComicComponentThemes.chartStyle]: fill (the plate), side or edge (the colour line), text style and foreground (its text).
+  /// Its style, over [ComicComponentThemes.chartStyle].
   final ComicStyle? style;
 
-  /// The slices represented by the pie.
+  /// The slices.
   final List<ComicSlice> slices;
 
-  /// Content displayed at the center of the figure.
+  /// The text in the middle, such as the total.
   final String? centre;
 
-  /// The unit printed beside the value.
+  /// A smaller text below [centre], such as the unit.
   final String? unit;
 
-  /// The pie's name, for a screen reader; null: [centre] and [unit].
+  /// The name for a screen reader; [centre] and [unit] when null.
   final String? semanticLabel;
 
-  /// Whether a "Show data table" disclosure under the pie opens its slices
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the slices are: "Category");
-  /// none when null.
+  /// The heading of the table's first column, such as "Category"; null for
+  /// none.
   final String? labelHeader;
 
   String get _name =>
@@ -2402,16 +2399,15 @@ class ComicPieChart extends StatelessWidget {
   }
 }
 
-/// A span of time or a run of steps, each block as wide as its amount, numbered in the lettering: a timeline. The [long] block
-/// wears the lamp. Under each amount its own number, unless you give [labels]. A block too narrow for its number with space
-/// both sides leaves it out of the bar, to the key under the bar and its scale: its swatch, its number and its amount, in order. A number is
-/// never squeezed, laid over a rule or left loose under the bar. No parts draws nothing.
+/// Steps or times in a row, each as wide as its amount.
+///
+/// When a step has no space for its label, the label is below the bar.
 ///
 /// ```dart
 /// ComicSegments(const [8, 5, 2, 5, 45, 5], long: 4)
 /// ```
 class ComicSegments extends StatelessWidget {
-  /// Creates a [ComicSegments].
+  /// A bar with a step for each of [amounts].
   const ComicSegments(
     this.amounts, {
     super.key,
@@ -2423,31 +2419,31 @@ class ComicSegments extends StatelessWidget {
     this.scaleNote,
   });
 
-  /// This segments's style, over [ComicComponentThemes.chartStyle]: fill (the inactive segments), side or edge (the colour line), text style and foreground (its scale).
+  /// Its style, over [ComicComponentThemes.chartStyle].
   final ComicStyle? style;
 
-  /// The amounts represented in order.
+  /// The amounts, in order.
   final List<num> amounts;
 
-  /// Uses the wider form of the composition.
+  /// The index of the step to highlight, usually the longest; null for none.
   final int? long;
 
-  /// Labels corresponding to the displayed entries.
+  /// The labels of the steps; when null, their numbers, starting with 1.
   final List<String>? labels;
 
-  /// The text under its start.
+  /// The text below the start of the bar.
   final String? scaleStart;
 
-  /// The text under its end.
+  /// The text below the end of the bar.
   final String? scaleEnd;
 
-  /// The text under its middle.
+  /// The text below the middle of the bar.
   final String? scaleNote;
 
-  /// The space a number keeps from the rules each side of it, in the bar.
+  /// The space on each side of a label in the bar.
   static const double labelPadding = 4;
 
-  /// The rule between two blocks.
+  /// The width of the line between two steps.
   static const double _rule = 2.5;
 
   String _label(BuildContext context, int i) =>
@@ -2686,7 +2682,7 @@ class ComicSegments extends StatelessWidget {
   }
 }
 
-/// One block of a [ComicSegments], with its number only when the number fits with space.
+/// A step of a [ComicSegments].
 class _Segment extends StatelessWidget {
   const _Segment({
     required this.lit,
@@ -2747,14 +2743,16 @@ class _CellPainter extends CustomPainter {
       o.fill != fill || o.dot != dot || o.dpr != dpr || o.screen != screen;
 }
 
-/// Progress cell by cell: [completed] highlighted, [started] dotted, the rest empty, of [total]. Eight to twenty read best. It takes its column's
-/// width.
+/// Progress in steps, as a row of cells: [completed] cells are filled, and
+/// [started] cells after them have a pattern.
+///
+/// It is best for 8 to 20 steps.
 ///
 /// ```dart
 /// ComicProgressCells(total: 8, completed: 4, started: 2)
 /// ```
 class ComicProgressCells extends StatelessWidget {
-  /// Creates a [ComicProgressCells].
+  /// A row with [total] cells.
   const ComicProgressCells({
     super.key,
     this.style,
@@ -2763,18 +2761,19 @@ class ComicProgressCells extends StatelessWidget {
     this.started = 0,
   });
 
-  /// This progress cells's style, over [ComicComponentThemes.progressStyle]: fill (the cells done), side or edge (their borders), shape.
+  /// Its style, over [ComicComponentThemes.progressStyle].
   ///
-  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
   final ComicStyle? style;
 
-  /// The total represented by the composition.
+  /// The number of cells.
   final int total;
 
-  /// Whether the step or task is complete.
+  /// The number of steps that are done.
   final int completed;
 
-  /// Whether this step has begun.
+  /// The number of steps that are started but not done.
   final int started;
   @override
   Widget build(BuildContext context) {

@@ -3,14 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// An announcement's words and its actions, laid as a Material SnackBar lays its message and action.
+/// A message with its buttons beside it.
 ///
-/// The actions stand at the end of the text's line while the text fits beside them on one line, or while the actions
-/// take no more than [actionOverflowThreshold] of the width (the text then wraps beside them). Past that the actions
-/// stand on a line of their own under the text, [runGap] below them, as wide as the text. On the text's line the
-/// two stand [gap] apart, on one baseline; beside several lines of text the actions stand in their middle.
+/// Without space for both on one line, the buttons go below, unless they take
+/// no more than [actionOverflowThreshold] of the width.
 class ComicMessageLine extends MultiChildRenderObjectWidget {
-  /// Lays out [message] and [actions].
+  /// [message] with [actions].
   ComicMessageLine({
     super.key,
     required Widget message,
@@ -21,13 +19,14 @@ class ComicMessageLine extends MultiChildRenderObjectWidget {
   }) : assert(actionOverflowThreshold >= 0 && actionOverflowThreshold <= 1),
        super(children: [message, actions]);
 
-  /// The space between the text and the actions on one line.
+  /// The space between the message and the buttons beside it.
   final double gap;
 
-  /// The space between the text and the actions under them.
+  /// The space between the message and the buttons below it.
   final double runGap;
 
-  /// The share of the width the actions may take and still stand on the text's line when the text wraps.
+  /// The share of the width, from 0 to 1, up to which the buttons stay beside a
+  /// message of several lines.
   final double actionOverflowThreshold;
 
   @override
@@ -50,7 +49,7 @@ class ComicMessageLine extends MultiChildRenderObjectWidget {
     ..textDirection = Directionality.of(context);
 }
 
-/// The parent data of a [RenderComicMessageLine]'s two children.
+/// The parent data of a [RenderComicMessageLine].
 class ComicMessageLineParentData extends ContainerBoxParentData<RenderBox> {}
 
 /// The render object of [ComicMessageLine].
@@ -58,7 +57,7 @@ class RenderComicMessageLine extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, ComicMessageLineParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, ComicMessageLineParentData> {
-  /// Lays out an announcement's words and actions: [gap] apart on one line, [runGap] apart one under the other.
+  /// Creates a [RenderComicMessageLine].
   RenderComicMessageLine(
     this._gap,
     this._runGap,

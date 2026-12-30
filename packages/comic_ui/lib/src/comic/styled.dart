@@ -11,9 +11,8 @@ import 'press.dart' show comicDisabledScreen, comicDisabledFillScreen;
 import 'theme.dart';
 import 'parts/style_guard.dart' show ComicAnsweredSide;
 
-/// The concentric shape inside [shape], with each corner reduced by [inset]: a rounded, bevelled, continuous or
-/// superellipse rectangle keeps its kind with each radius less [inset] (never below square), so what stands nested in a
-/// frame follows an app's outline. Circles and capsules remain circles and capsules in their smaller bounds.
+/// [shape] made smaller by [inset] on all sides, for something inside it. Its
+/// corners become less round by the same amount.
 ///
 /// ```dart
 /// comicInsetShape(theme.shapes.medium, 3)
@@ -55,9 +54,8 @@ OutlinedBorder comicInsetShape(OutlinedBorder shape, double inset) {
   };
 }
 
-/// [shape] with no corner above [most]: a rounded rectangle's corners are
-/// reduced by the same inset, so the result stays concentric with [shape];
-/// other shapes are returned as they are.
+/// [shape] with corners of at most [most]. Shapes other than a rounded
+/// rectangle stay as they are.
 ///
 /// ```dart
 /// comicCappedShape(theme.shapes.small, 7)
@@ -74,8 +72,8 @@ OutlinedBorder comicCappedShape(OutlinedBorder shape, double most) {
   return largest <= most ? shape : comicInsetShape(shape, largest - most);
 }
 
-/// The concentric shape [gap] outside [shape], for a mark round a part: each rounded corner grows by [gap], a square corner
-/// stays square, and circles and capsules stay circles and capsules in their larger bounds.
+/// [shape] made larger by [gap] on all sides, for a line around it. Round
+/// corners grow by the same amount, square ones stay square.
 ///
 /// ```dart
 /// comicOutsetShape(theme.shapes.small, theme.focus.gap)
@@ -104,9 +102,8 @@ OutlinedBorder comicOutsetShape(OutlinedBorder shape, double gap) {
   return shape;
 }
 
-/// Builds [builder] with [shape], easing to each new shape over the motion's state duration (a cut under Reduce
-/// Motion). Flutter interpolates the border and its corner sizes. A null shape builds at once with
-/// null: the part draws its own.
+/// Builds [builder] with [shape] and animates it when it changes. With Reduce
+/// Motion on, it changes at once.
 ///
 /// ```dart
 /// AnimatedComicShape(
@@ -117,17 +114,17 @@ OutlinedBorder comicOutsetShape(OutlinedBorder shape, double gap) {
 /// )
 /// ```
 class AnimatedComicShape extends StatelessWidget {
-  /// Eases to [shape] whenever it changes.
+  /// Animates to [shape] whenever it changes.
   const AnimatedComicShape({
     super.key,
     required this.shape,
     required this.builder,
   });
 
-  /// The shape to ease to.
+  /// The current shape; when null, [builder] gets null.
   final OutlinedBorder? shape;
 
-  /// What draws the shape, given the shape at this frame.
+  /// Builds the widget with the shape at this moment.
   final Widget Function(BuildContext context, OutlinedBorder? shape) builder;
 
   @override
@@ -167,19 +164,17 @@ class _ShapeTween extends Tween<ShapeBorder?> {
   ShapeBorder? lerp(double t) => ShapeBorder.lerp(begin, end, t);
 }
 
-/// A styled part's layers for its states: its own `style:`, then its component theme. Each getter is the first layer's
-/// value for the states, or null, so the part goes on to the theme-wide knobs and its own default.
+/// Resolves a component's styles for its states: the first style that sets a
+/// value wins, and null means that none does. This is ui_core's [RawStyleOf].
 ///
 /// ```dart
 /// final look = ComicStyleOf([style, ComicTheme.of(context).components.chipStyle], states);
 /// final fill = look.backgroundColor ?? colors.card;
 /// ```
-///
-/// An alias for [RawStyleOf].
 typedef ComicStyleOf = RawStyleOf;
 
-/// The border a styled part draws: [RawStyleOf.side] when set, else [RawStyleOf.sideColor] (or [fallback]) at the theme's
-/// regular stroke.
+/// The line around a component: the one of its style, or a line in [fallback]
+/// with the theme's width.
 ///
 /// ```dart
 /// final look = ComicStyleOf([style, theme.components.cardStyle], const {});
@@ -192,7 +187,8 @@ BorderSide comicBorderSide(
   double own = 2.5,
 ]) => _comicBorderSide(theme, look, fallback, own, comicDisabledScreen);
 
-/// The border of a filled action. Disabled, its line fades like the fill beneath it.
+/// The line around a filled button. When the button is disabled, it is as pale
+/// as the button.
 BorderSide comicFilledBorderSide(
   ComicThemeData theme,
   ComicStyleOf look,
@@ -231,7 +227,8 @@ BorderSide _comicBorderSide(
   return geometry.copyWith(color: explicit ?? danger);
 }
 
-/// The border on a disabled row when an app asks for one, in [color] (else the secondary text colour).
+/// The line around a disabled row, in [color] or that of quiet text; null when
+/// the style sets no line.
 BorderSide? comicDisabledRowSide(
   ComicThemeData theme,
   ComicStyleOf look, {
@@ -244,9 +241,11 @@ BorderSide? comicDisabledRowSide(
   return comicBorderSide(theme, look, color ?? theme.colors.textSecondary);
 }
 
-/// Extra inset that keeps a rectangular content box clear of a rounded corner.
-/// Border dimensions reserve its stroke; this reserves the curved corner area.
-/// For a circle or capsule, pass the smaller side of its content bounds.
+/// The extra space that keeps something rectangular away from a round corner of
+/// [shape].
+///
+/// For a circle or a stadium, pass the shorter side of the content as
+/// [shortestSide].
 double comicCornerInset(
   OutlinedBorder? shape,
   TextDirection direction, {

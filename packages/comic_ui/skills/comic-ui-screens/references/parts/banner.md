@@ -17,11 +17,11 @@ A banner is a message in the page that stays while it matters.
 - `Widget message`: Explanation of what the connection change means.
 - `Widget? title`: Heading that names the condition.
 - `ComicTone tone = ComicTone.info`: Chooses the notice’s visual emphasis.
-- `Widget? action`: Optional action below the text.
+- `Widget? action`: A button to act on it.
 - `VoidCallback? onDismiss`: Handles the notice’s dismiss action.
-- `String? dismissLabel`: Overrides the localized dismiss label.
-- `bool live = false`: Announces changes as they arrive.
-- `Widget? leading`: Optional replacement for the tone's mark.
+- `String? dismissLabel`: The close button's name for a screen reader; "Dismiss" in the app's language when null.
+- `bool live = false`: Whether a screen reader reads it when it appears or changes.
+- `Widget? leading`: Something in place of the icon.
 
 ## Its pieces
 

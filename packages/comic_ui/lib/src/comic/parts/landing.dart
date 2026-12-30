@@ -4,12 +4,13 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// How large something of [size] stands when it has landed as far as [there]: too large by a sixth at first, and by no
-/// more than a few pixels when it is wide.
+/// The scale of something of [size] that has arrived as far as [there]: a
+/// little too large at first.
 double comicLandingScale(double there, Size size) =>
     1 + (1 - there) * math.min(.3, 12 / math.max(1, size.longestSide));
 
-/// [child] on its way down onto the page, as far as [presence]; with [cutAway] it is gone at once.
+/// Moves [child] to its place, as far as [presence] says. With [cutAway] it is
+/// gone at once.
 class ComicLanding extends SingleChildRenderObjectWidget {
   /// Creates a [ComicLanding].
   const ComicLanding({
@@ -21,16 +22,16 @@ class ComicLanding extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How far it has come, from 0 to 1.
   final Animation<double> presence;
 
-  /// How it settles: past its size and back, as something that hits the page does.
+  /// The curve of the movement.
   final Curve curve;
 
-  /// Whether it is the one that goes.
+  /// Whether it goes and doesn't come.
   final bool cutAway;
 
-  /// How far below its place it comes from, in its own heights.
+  /// How far below its place it starts, as a share of its height.
   final double from;
 
   @override

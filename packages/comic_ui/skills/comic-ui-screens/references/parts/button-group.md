@@ -20,12 +20,12 @@ A button group joins a few buttons that act on the same thing.
 
 `ComicButtonGroupItem(label, …)`
 
-- `String label`: Its text, and its name for a screen reader.
-- `Widget? labelWidget`: The label as a widget, drawn in its place: a `Text` is lettered as the string is; any other widget is laid out as given.
-- `Widget? icon`: An optional glyph before the text.
-- `VoidCallback? onPressed`: Called when pressed; null disables this one.
-- `bool iconOnly = false`: Shows the glyph alone (give it an `icon`).
-- `bool? selected`: Whether the action stays on (bold, italic): on (true) it takes the toggle group's chosen fill and a screen reader hears it selected; off (false) it stands plain.
+- `String label`: The label.
+- `Widget? labelWidget`: The label as a widget, shown in place of `label`.
+- `Widget? icon`: An icon before the label.
+- `VoidCallback? onPressed`: Called when pressed; null disables this button.
+- `bool iconOnly = false`: Whether only the `icon` shows.
+- `bool? selected`: Whether the button stays down: true or false for one that toggles, null for a plain button.
 
 ## Adjust zoom
 

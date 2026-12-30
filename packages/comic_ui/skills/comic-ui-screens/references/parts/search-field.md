@@ -15,16 +15,16 @@ A search field narrows a list to what matches the words typed into it.
 `ComicSearchField(…)`
 
 - `required String hintText`: Prompt shown before a query is entered.
-- `TextEditingController? controller`: The caller's controller; otherwise this widget owns one.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
-- `ValueChanged<String>? onSubmitted`: Receives keyboard submission.
-- `String? clearLabel`: Overrides the localized clear action label.
-- `String? name`: Accessible name, independent from the placeholder.
-- `bool enabled = true`: Whether editing is available.
-- `FocusNode? focusNode`: Caller-owned focus and initial focus request.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for search on an on-screen keyboard.
+- `String? clearLabel`: The clear button's name for a screen reader; one in the app's language when null.
+- `String? name`: The name for a screen reader, when `hintText` doesn't say enough.
+- `bool enabled = true`: Whether it can be used.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `VoidCallback? onEditingComplete`: Editor traversal and semantic decorator.
-- `Widget Function(Widget)? decorate`: Wraps the editable input with application-specific content.
+- `VoidCallback? onEditingComplete`: Called when the user presses Enter, before `onSubmitted`.
+- `Widget Function(Widget)? decorate`: Puts a widget of yours around the text input.
 
 ## Find a title
 

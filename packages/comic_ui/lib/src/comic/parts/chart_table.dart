@@ -9,9 +9,7 @@ import '../theme.dart';
 import 'pop.dart' show comicFocusLift;
 import 'style_guard.dart';
 
-/// A cell of a chart's table as a `ComicTable` letters its cells: headings
-/// in the title face, the rest in the body face, a rule under each row,
-/// figures at the end.
+/// A cell of a chart's table.
 Widget comicChartTableCell(
   BuildContext context,
   RawChartTableCellDetails cell,
@@ -43,11 +41,11 @@ Widget comicChartTableCell(
   );
 }
 
-/// How the mark the keys are on pops: lifted by [lift] off a print of
-/// [ink] at [print], or ringed in [ring], [width] wide.
+/// How a value in a chart looks while it has the keyboard focus: with a solid
+/// shadow or a ring.
 @immutable
 class ComicKeysMark {
-  /// A mark popped as given.
+  /// Creates a [ComicKeysMark].
   const ComicKeysMark({
     required this.lift,
     required this.print,
@@ -56,7 +54,7 @@ class ComicKeysMark {
     required this.width,
   });
 
-  /// The mark the keys are on as the theme pops its stops.
+  /// The mark that shows the focus as the theme does.
   factory ComicKeysMark.of(BuildContext context) {
     final t = ComicTheme.of(context);
     final ring = t.focusForm == ComicFocusForm.ring;
@@ -85,22 +83,22 @@ class ComicKeysMark {
     );
   }
 
-  /// How far the mark lifts.
+  /// How far the value moves.
   final Offset lift;
 
-  /// Where its print stands, from where it was.
+  /// The distance of the shadow.
   final Offset print;
 
-  /// The print's ink.
+  /// The colour of the shadow.
   final Color ink;
 
-  /// The ring's colour where the theme rings its stops; null where they pop.
+  /// The colour of the ring; null when the theme uses the shadow.
   final Color? ring;
 
-  /// The ring's width.
+  /// The width of the ring.
   final double width;
 
-  /// A ring round [around], when the theme rings its stops.
+  /// Paints the ring around [around], when there is one.
   void paintRing(Canvas canvas, Rect around) {
     final ring = this.ring;
     if (ring == null) return;
@@ -126,11 +124,9 @@ class ComicKeysMark {
   int get hashCode => Object.hash(lift, print, ink, ring, width);
 }
 
-/// A chart and, on request, its readings as a table under it: a screen
-/// reader's "Show data table" opens it, and with [toggle] a disclosure under
-/// the chart opens and closes it for anyone.
+/// A chart that can show its values as a table below it.
 class ComicChartTableFrame extends StatefulWidget {
-  /// Frames [chart], handing it the way to open [table].
+  /// [chart] with [table] below it.
   const ComicChartTableFrame({
     super.key,
     required this.chart,
@@ -144,7 +140,7 @@ class ComicChartTableFrame extends StatefulWidget {
   /// The table.
   final Widget Function() table;
 
-  /// Whether the disclosure shows before anyone asks for the table.
+  /// Whether there is a button to open the table.
   final bool toggle;
 
   @override
@@ -183,9 +179,9 @@ class _ComicChartTableFrameState extends State<ComicChartTableFrame> {
   );
 }
 
-/// The "Show data table" disclosure, holding [table] across.
+/// A title that opens the [table] of a chart below it.
 class ComicChartTableDisclosure extends StatelessWidget {
-  /// A disclosure of [table], open as [open] says.
+  /// A title for [table], which shows while [open] is true.
   const ComicChartTableDisclosure({
     super.key,
     required this.open,
@@ -196,7 +192,7 @@ class ComicChartTableDisclosure extends StatelessWidget {
   /// Whether it is open.
   final bool open;
 
-  /// Called as it opens or closes.
+  /// Called with the new state when the user opens or closes it.
   final ValueChanged<bool> onChanged;
 
   /// The table.

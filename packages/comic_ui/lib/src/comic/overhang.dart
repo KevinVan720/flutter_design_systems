@@ -3,12 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Stands [child] past its room by [start] and [end] on the two sides: it is
-/// laid out that much wider and drawn that far out, while it takes only its
-/// room in the layout. A row's lit plate bleeds past the keyline this way,
-/// its words padded back onto it.
+/// Makes [child] wider than the space it takes, at its start and at its end.
 class ComicOverhang extends SingleChildRenderObjectWidget {
-  /// [child] standing [start] and [end] past its room.
+  /// [child], wider by [start] and [end].
   const ComicOverhang({
     super.key,
     required this.start,
@@ -16,10 +13,10 @@ class ComicOverhang extends SingleChildRenderObjectWidget {
     super.child,
   });
 
-  /// How far it stands past the reading start.
+  /// How much wider it is at the start.
   final double start;
 
-  /// How far it stands past the reading end.
+  /// How much wider it is at the end.
   final double end;
 
   @override
@@ -49,9 +46,9 @@ class ComicOverhang extends SingleChildRenderObjectWidget {
   }
 }
 
-/// The render box of a [ComicOverhang].
+/// The render object of a [ComicOverhang].
 class RenderComicOverhang extends RenderShiftedBox {
-  /// A box standing its child [start] and [end] past its room.
+  /// Creates a [RenderComicOverhang].
   RenderComicOverhang({
     required this._start,
     required this._end,

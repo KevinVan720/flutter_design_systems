@@ -1,16 +1,15 @@
 import 'package:flutter/widgets.dart';
 
-/// Tells the one pressable below it, the key that holds a part's value (a
-/// file upload's choose key), that the value is wrong: it says it is invalid
-/// as a checkbox in error does. Other keys of a part in error stay neutral.
+/// Tells the button below it that its value is wrong, so that a screen reader
+/// can say it.
 class ComicValueError extends InheritedWidget {
-  /// Marks the pressable in [child] as in error when [error].
+  /// The value of the button in [child] is wrong while [error] is true.
   const ComicValueError({super.key, required this.error, required super.child});
 
-  /// Whether the value the key holds is wrong.
+  /// Whether the value is wrong.
   final bool error;
 
-  /// Whether a [ComicValueError] above [context] says the value is wrong.
+  /// Whether the value at [context] is wrong.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ComicValueError>()?.error ??
       false;

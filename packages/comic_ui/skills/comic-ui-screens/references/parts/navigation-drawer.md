@@ -17,10 +17,10 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<ComicNavItem> destinations`: The destinations in reading order.
 - `int selectedIndex = 0`: Zero-based index of the visible page.
 - `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? header`: Optional content above the destinations.
-- `Widget? footer`: Optional content below the destinations.
-- `String? semanticLabel`: Overrides the localized navigation label.
-- `double width = 304`: How wide it stands where its parent leaves the width open, beside the page in a `Row`; a parent that bounds the width (a sheet, a sized column) sets it instead.
+- `Widget? header`: Something above the destinations, such as the name of the app.
+- `Widget? footer`: Something below the destinations, such as an account.
+- `String? semanticLabel`: The name for a screen reader; "Main" in the app's language when null.
+- `double width = 304`: The width beside a page.
 
 Used with it: [`ComicNavItem`](page.md).
 

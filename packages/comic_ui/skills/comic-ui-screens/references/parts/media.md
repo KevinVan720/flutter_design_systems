@@ -15,7 +15,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 `ComicMedia(…)`
 
 - `ImageProvider<Object>? image`: The picture, such as an AssetImage or a NetworkImage; null shows the placeholder alone.
-- `Widget? placeholder`: What stands in until `image` loads, and in its place if it never does or is null.
+- `Widget? placeholder`: What shows until the picture has loaded; dots when null.
 - `double aspect = 4 / 3`: The width divided by the height of the picture.
 - `String? semanticLabel`: Describes the picture to a screen reader.
 - `BoxFit fit = BoxFit.cover`: How the image or drawing fits its allocated bounds.

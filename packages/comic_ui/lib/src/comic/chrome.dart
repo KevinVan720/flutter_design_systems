@@ -44,7 +44,7 @@ class _NavTap extends StatelessWidget {
   final bool on;
   final Widget? child;
 
-  /// A part that puts the press's marks on its own indicator ([ComicHighlight]).
+  /// Builds an item that shows hover and press itself.
   final Widget Function(BuildContext, Set<WidgetState>)? builder;
   final VoidCallback? onPressed;
   @override
@@ -61,7 +61,7 @@ class _NavTap extends StatelessWidget {
   );
 }
 
-/// The app's name as a logo: lettered in the lamp with an outline and a hard double drop.
+/// The name of an app, in large yellow letters with an outline.
 ///
 /// ```dart
 /// ComicLogo('Saucepot!')
@@ -70,12 +70,12 @@ class ComicLogo extends StatelessWidget {
   /// Creates a [ComicLogo].
   const ComicLogo(this.name, {super.key, this.style});
 
-  /// This part's style, over [ComicComponentThemes.captionStyle]: fill (the plate the name is lettered on).
+  /// Its style, over [ComicComponentThemes.captionStyle].
   ///
-  /// Reads only `fill` and `padding`.
+  /// Uses only `backgroundColor` and `padding`.
   final ComicStyle? style;
 
-  /// The displayed name of this record or person.
+  /// The name.
   final String name;
   @override
   Widget build(BuildContext context) {
@@ -111,13 +111,13 @@ class ComicLogo extends StatelessWidget {
   }
 }
 
-/// A group's chip for a bar: its overlapping heads and its name in the lettering, and a arrow if it opens a switcher.
+/// A button with a group's avatars and its name, such as to change the group.
 ///
 /// ```dart
 /// ComicGroupChip('The Six', people: const [ComicPerson(initials: 'AB', size: 26)], onPressed: () {})
 /// ```
 class ComicGroupChip extends StatelessWidget {
-  /// Creates a [ComicGroupChip].
+  /// A chip with [name].
   const ComicGroupChip(
     this.name, {
     super.key,
@@ -128,21 +128,20 @@ class ComicGroupChip extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// This group chip's style, over [ComicComponentThemes.chipStyle]: text style and foreground (its name and mark).
+  /// Its style, over [ComicComponentThemes.chipStyle].
   ///
-  /// `side` doesn't apply: the chip has no border; its press and focus take its shape.
-  ///
-  /// Doesn't use `fill`, `edge` and `padding`. Also uses `tapTargetSize`.
+  /// Doesn't use `backgroundColor`, `sideColor`, `padding` and `side`. Also
+  /// uses `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The displayed name of this record or person.
+  /// The name of the group.
   final String name;
 
-  /// People displayed beside this content.
+  /// The people in the group.
   final List<ComicPerson> people;
 
   /// {@template comic.onPressed}
-  /// Called when activated; null disables the action.
+  /// Called when pressed; null disables it.
   /// {@endtemplate}
   final VoidCallback? onPressed;
 
@@ -252,15 +251,15 @@ class _NavLink extends StatelessWidget {
   );
 }
 
-/// The phone's tab bar: the current tab in a lamp's square, the app-level act a small balloon rising from the middle.
-/// An app takes [ComicAppShell], which paints this bar on a phone and the masthead on a desktop and gives the places
-/// their tabs, their keys and their selected state; the bar alone is a row of buttons for a frame of the app's own.
+/// The navigation bar at the bottom of a phone.
+///
+/// [ComicAppShell] shows one by itself. Use this only in a layout of your own.
 ///
 /// ```dart
 /// ComicNavigationBar(destinations: const [ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.house))], selectedIndex: 0, onDestinationSelected: select)
 /// ```
 class ComicNavigationBar extends StatelessWidget {
-  /// Creates a [ComicNavigationBar].
+  /// A bar with [destinations].
   const ComicNavigationBar({
     super.key,
     this.style,
@@ -270,24 +269,23 @@ class ComicNavigationBar extends StatelessWidget {
     this.action,
   });
 
-  /// This navigation bar's style, over [ComicComponentThemes.navigationBarStyle]: fill (the bar), side or edge (its top rule), padding.
+  /// Its style, over [ComicComponentThemes.navigationBarStyle].
   ///
-  /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
-  ///
-  /// Doesn't use `foreground` and `textStyle`. Also uses `shadows`.
+  /// Doesn't use `foregroundColor`, `textStyle` and `depth`. Also uses
+  /// `shadows`.
   final ComicStyle? style;
 
-  /// Items displayed in their supplied order.
+  /// The destinations, in order.
   final List<ComicNavItem> destinations;
 
   /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Selects a destination by its position. When absent, each item's
-  /// `onPressed` handles navigation. When present, only this callback runs.
+  /// Called with the index of the pressed destination, in place of its own
+  /// `onPressed`.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// The app's one act, a balloon rising from the bar's middle.
+  /// The app's main action, in the middle of the bar.
   final ComicAppAction? action;
   @override
   Widget build(BuildContext context) {
@@ -450,15 +448,17 @@ class _TabAct extends StatelessWidget {
 // shell's glyph slot carries a blank.
 const Widget _drawnByThePlace = SizedBox.shrink();
 
-/// The app's one act beside its places (add, write, capture): a key in the act's colour in the middle of the phone's tab
-/// bar, at the rail's head, and a button at the masthead's end on a desktop. [accent] fills it with the act's colour; off, it is a plain square.
+/// The main action of an app, such as to add something.
+///
+/// [ComicAppShell] shows it in the middle of the bar on a phone, at the top of
+/// the rail, and at the end of the top bar on a desktop.
 ///
 /// ```dart
 /// ComicAppAction(icon: Icon(ComicGlyphs.plus), label: 'Add', onPressed: add)
 /// ```
 @immutable
 class ComicAppAction with Diagnosticable {
-  /// An act wearing [icon], called [label].
+  /// An action with [icon] and [label].
   const ComicAppAction({
     this.labelWidget,
     required this.icon,
@@ -468,22 +468,23 @@ class ComicAppAction with Diagnosticable {
     this.key,
   });
 
-  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  /// The label as a widget, shown in place of [label]. A screen reader still
+  /// reads [label].
   final Widget? labelWidget;
 
-  /// Its glyph.
+  /// The icon.
   final Widget icon;
 
-  /// Its text: under it in the tab bar, beside its glyph on a desktop, and its name to a screen reader.
+  /// The label, under the icon on a phone and beside it on a desktop.
   final String label;
 
-  /// Called when it is pressed.
+  /// Called when pressed.
   final VoidCallback onPressed;
 
-  /// Whether it wears the act's colour (the app's standing invitation); false: a plain square.
+  /// Whether it is filled with the accent colour.
   final bool accent;
 
-  /// The key on its button.
+  /// The key of the button.
   final Key? key;
 
   @override
@@ -503,24 +504,16 @@ class ComicAppAction with Diagnosticable {
   }
 }
 
-/// The app's frame: its places and its pages, at every width, through ui_core's `RawAdaptiveShell`. On a phone (under
-/// 600 wide) the places stand in the tab bar at the foot, the [action] a key in the act's colour in its middle; on a
-/// tablet or a narrow window they stand in a rail of glyphs down the start, the act at its head; on a desktop (from
-/// [comicDeskWidth] wide) they are the masthead's links across the top, the app's [brand] at its start and the act at
-/// its end, and each page's own bar stands under it with its way back and its actions. [modeForWidth] moves those
-/// widths. A screen reader hears the places as tabs; the arrows move along them, Enter or Space chooses one, and F6
-/// moves to the page. Toasts keep clear of the tab bar and the masthead.
+/// The navigation of an app around its pages: a bar at the bottom of a phone, a
+/// rail at the side below [comicDeskWidth], and links at the top of a desktop.
 ///
-/// [ComicAppShell.branches] keeps a stack of pages for each place: a page pushed on one
-/// (`Navigator.of(context).push`) keeps the masthead or the rail beside it while the tab bar steps away, and back pops it.
-/// [ComicAppShell] stands round the app's own [body] (an `IndexedStack`, a router's shell), and [showNavigation]
-/// hides its tab bar.
+/// Use [ComicAppShell.branches] to give each destination its own pages.
 ///
 /// ```dart
 /// ComicAppShell.branches(destinations: const [ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.house)), ComicNavItem(label: 'Alerts', short: 'Alerts', icon: Icon(ComicGlyphs.bell))], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const Text('Home'), (context) => const Text('Alerts')])
 /// ```
 class ComicAppShell extends StatefulWidget {
-  /// The app's places round its own [body].
+  /// The navigation around [body].
   const ComicAppShell({
     super.key,
     required this.destinations,
@@ -536,7 +529,8 @@ class ComicAppShell extends StatefulWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// The app's places, each with a stack of pages of its own, starting on its [branches] page.
+  /// The navigation, with pages of its own for each destination. The first one
+  /// is built by [branches].
   const ComicAppShell.branches({
     super.key,
     required this.destinations,
@@ -552,54 +546,51 @@ class ComicAppShell extends StatefulWidget {
     this.showNavigation = true,
   }) : body = null;
 
-  /// Comic's places for a shell [width] wide: the tab bar on a phone (under 600), a rail of glyphs down the start
-  /// from there (a tablet, a narrow window: a tab bar that wide would spread a few words over the screen), and the
-  /// masthead from [comicDeskWidth].
+  /// The navigation for a width: a bar below 600, a rail below
+  /// [comicDeskWidth], and links at the top from there on.
   static RawNavigationMode modeFor(double width) => width < 600
       ? RawNavigationMode.bar
       : width < comicDeskWidth
       ? RawNavigationMode.rail
       : RawNavigationMode.top;
 
-  /// The app's places, in order. Each one's `label` names it in the masthead and to a screen reader, its `short`
-  /// under its glyph in the tab bar; [onDestinationSelected] chooses it (its own `onPressed` is not called).
+  /// The destinations, in order.
   final List<ComicNavItem> destinations;
 
-  /// The place shown.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The app's own pages ([ComicAppShell]); null for [ComicAppShell.branches].
+  /// The page; null with [ComicAppShell.branches].
   final Widget? body;
 
-  /// Each place's first page ([ComicAppShell.branches]); null round a [body].
+  /// Builds the first page of each destination; null with a [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators, to push onto one from outside it (a notification opening a page).
+  /// The keys of the destinations' navigators, to open a page from outside;
+  /// null creates them.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place's first page.
+  /// Where back goes from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether the tab bar steps away while a page is pushed over a place's first page; the masthead stays.
+  /// Whether a pushed page hides the bottom bar on a phone.
   final bool hideBarOnPush;
 
-  /// The app's name. From [comicDeskWidth] it is lettered at the masthead's start (and at a sidebar's head, where
-  /// [modeForWidth] gives one). On a phone or a tablet it stands on the bar of a page whose [ComicAppBar] has no
-  /// `title` or `logo`: a titled page letters its own title there, as Material's `AppBar` does, so an app whose first
-  /// pages are titled shows its name only on a desktop.
+  /// The name of the app, at the start of the top bar on a desktop.
+  ///
+  /// On a phone only a page without a title shows it.
   final String? brand;
 
-  /// The app's one act.
+  /// The app's main action.
   final ComicAppAction? action;
 
-  /// How the places show for the shell's width: [modeFor] by default. A sidebar shows them as
-  /// [ComicNavigationDrawer] draws them, a rail as [ComicNavigationRail] does.
+  /// Chooses the navigation for the width; [modeFor] by default.
   final RawNavigationModeForWidth modeForWidth;
 
-  /// Whether the tab bar shows: false while a page of the app's own covers a place's first page.
+  /// Whether the navigation bar of a phone shows.
   final bool showNavigation;
 
   @override
@@ -1009,18 +1000,16 @@ class _ShellSide extends StatelessWidget {
   }
 }
 
-/// A page: the top bar, then the page's column on newsprint with its gutter. It holds the screen's one burst (see
-/// `ComicBurst`). [body] is usually `ComicSections(children: [...])`. A place's first page under `ComicAppShell` gives its
-/// `ComicAppBar(title: ...)` too: a phone letters it in the bar, a desktop sets it at the head of the column under the
-/// masthead.
+/// A page: a [topBar], a [body], and a [footer] for its button.
 ///
-/// While a phone's keyboard is up the page and its footer stand over it.
+/// The body scrolls, has the page's margins and is at most [maxWidth] wide.
+/// While a phone's keyboard is open, the page ends above it.
 ///
 /// ```dart
 /// ComicScaffold(topBar: ComicAppBar(title: Text('Your stay')), body: ComicSections(children: [ComicTier(children: [a, b])]))
 /// ```
 class ComicScaffold extends StatelessWidget {
-  /// Creates a [ComicScaffold].
+  /// A page with [body].
   const ComicScaffold({
     super.key,
     this.style,
@@ -1033,40 +1022,37 @@ class ComicScaffold extends StatelessWidget {
     this.scrollController,
   });
 
-  /// This scaffold's style, over [ComicComponentThemes.scaffoldStyle]: fill (the page's background), padding (the page's inset), side or edge (the footer's rule).
+  /// Its style, over [ComicComponentThemes.scaffoldStyle].
   ///
-  /// `depth` doesn't apply: its footer band stands flat in the page, with no plate to scale.
-  ///
-  /// Doesn't use `foreground` and `textStyle`. Also uses `shadows`.
+  /// Doesn't use `foregroundColor`, `textStyle` and `depth`. Also uses
+  /// `shadows`.
   final ComicStyle? style;
 
-  /// The widest a page's content stands on a desktop: [maxWidth]'s default, a column that reads, from a list to a
-  /// form.
+  /// The default of [maxWidth], for text, lists and forms.
   static const double readableWidth = 880;
 
-  /// The main content of the page or section.
+  /// The page's content.
   final Widget body;
 
-  /// Usually `ComicAppBar`: a pushed page's way back and title.
+  /// The bar at the top, usually a `ComicAppBar`.
   final Widget? topBar;
 
-  /// What stands fixed at a pushed page's foot (the one action): as wide as the page on a phone, from 600 wide as wide as
-  /// its words, at the end of the page's column.
+  /// Something that stays at the bottom, such as the main button. In a wide
+  /// window it is at the end.
   final Widget? footer;
 
-  /// False: [body] takes the height left and scrolls itself.
+  /// Whether [body] scrolls. Set it to false for one that scrolls by itself.
   final bool scroll;
 
-  /// [body] takes the page's whole width, with no column and no inset.
+  /// Whether [body] fills the page, without margins.
   final bool fullBleed;
 
-  /// The widest the page's content stands, inside its gutters: on a wide window its column keeps the masthead's start
-  /// keyline and ends here, and the page's title, its actions and its footer's act end with it. A phone's page is
-  /// narrower than this and takes its whole width. 640 suits a form; [double.infinity] takes the desktop's whole frame
-  /// for a board of panels side by side.
+  /// The most the content can be wide.
+  ///
+  /// 640 is good for a form, and [double.infinity] uses the whole window.
   final double maxWidth;
 
-  /// The caller-owned scroll controller.
+  /// The scroll controller of the page. Dispose it yourself.
   final ScrollController? scrollController;
   @override
   Widget build(BuildContext context) {
@@ -1289,7 +1275,7 @@ class ComicScaffold extends StatelessWidget {
   }
 }
 
-/// A page's tiers and heads, one under another on the page's gutter: 16 on a desktop, 10 on a phone.
+/// The sections of a page, below each other with the usual space between them.
 ///
 /// ```dart
 /// ComicSections(children: [ComicTier(children: [a, b]), const ComicSectionHeader(Text('Coming up')), ComicTier(children: [c, d, e])])
@@ -1298,7 +1284,7 @@ class ComicSections extends StatelessWidget {
   /// Creates a [ComicSections].
   const ComicSections({super.key, required this.children});
 
-  /// Child widgets in their display order.
+  /// The sections.
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => ComicColumn(
@@ -1307,7 +1293,9 @@ class ComicSections extends StatelessWidget {
   );
 }
 
-/// The way out of a pushed page or a sheet: a square arrow, or a cross.
+/// The button that goes back, or that closes a sheet.
+///
+/// [ComicAppBar] has one by itself.
 ///
 /// ```dart
 /// ComicBackButton(onPressed: () => Navigator.of(context).maybePop())
@@ -1324,17 +1312,17 @@ class ComicBackButton extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// This back button's style, over [ComicComponentThemes.iconButtonStyle]: handed to its [ComicIconButton], which reads it over its part theme.
+  /// Its style, over [ComicComponentThemes.iconButtonStyle].
   ///
-  /// `padding` doesn't apply: it is an icon button, its glyph on the middle of its square.
-  ///
-  /// Also uses `iconColor`, `overlay`, `iconSize` and `tapTargetSize`.
+  /// Doesn't use `padding`. Also uses `iconColor`, `overlayColor`, `iconSize`
+  /// and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// Overrides the localized back or close label.
+  /// The name for a screen reader; "Back" or "Close" in the app's language when
+  /// null.
   final String? semanticLabel;
 
-  /// Uses the close action instead of a back arrow.
+  /// Whether it is a cross instead of an arrow.
   final bool close;
 
   /// {@macro comic.onPressed}
@@ -1398,17 +1386,17 @@ class ComicBackButton extends StatelessWidget {
   }
 }
 
-/// A page's top bar: the route's way out, the app's name or the page's title in the lettering, the app's places on a desktop, and
-/// the page's own [actions] at its end. A page never authors its own back or close: leave [leading] unset, or pass [autoLeading]
-/// to key it. On a desktop the title moves to the head of the page's column, and in a [ComicScaffold] under
-/// [ComicAppShell]'s masthead its way back and its actions join it there. [logo] stands in place of the logo, such as a
-/// `ComicGroupChip`.
+/// The bar at the top of a page, with its [title] and [actions]. It has a back
+/// button by itself, or a close button in a sheet.
+///
+/// On a desktop with a [ComicAppShell], the title and the actions are at the
+/// top of the page instead.
 ///
 /// ```dart
 /// ComicAppBar(title: Text('The plan'), leading: ComicAppBar.autoLeading(context, key: const ValueKey('back')), actions: [ComicIconButton(Icon(ComicGlyphs.share2), semanticLabel: 'Share')])
 /// ```
 class ComicAppBar extends StatelessWidget {
-  /// Creates a [ComicAppBar].
+  /// A bar with [title].
   const ComicAppBar({
     super.key,
     this.style,
@@ -1418,28 +1406,25 @@ class ComicAppBar extends StatelessWidget {
     this.actions = const [],
   });
 
-  /// This app bar's style, over [ComicComponentThemes.appBarStyle]: fill (the bar), side or edge (its foot rule), foreground and textStyle (the title), padding (the space at its ends).
+  /// Its style, over [ComicComponentThemes.appBarStyle].
   ///
-  /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
-  ///
-  /// `iconSize` doesn't apply: its actions are icon buttons, each sized by its own style (`iconButtonStyle`).
-  ///
-  /// Also uses `shadows`.
+  /// Doesn't use `depth` and `iconSize`. Also uses `shadows`.
   final ComicStyle? style;
 
-  /// The primary heading.
+  /// The title of the page.
   final Widget? title;
 
-  /// Content before the main words.
+  /// Something before the title, in place of the back button.
   final Widget? leading;
 
-  /// An optional caller-supplied graphic.
+  /// Something in place of the title, such as a `ComicGroupChip`.
   final Widget? logo;
 
-  /// Actions displayed in order.
+  /// The buttons at the end.
   final List<Widget> actions;
 
-  /// The route's own exit: the way back on a pushed page, the close on a sheet, nothing on a root.
+  /// The back or close button for the current route; null on the first page of
+  /// a destination.
   static Widget? autoLeading(BuildContext context, {Key? key}) {
     final register = RawRoutePresentation.of(context);
     if (register == RawRoutePresentation.root) return null;
@@ -1665,9 +1650,9 @@ class _NoPicturePainter extends CustomPainter {
       o.fill != fill || o.line != line || o.small != small;
 }
 
-/// A picture, in a square contour. Until it loads, or if it never does, a screen of dots a step off the panel and an empty
-/// burst on them ([placeholder] stands in for them): in dark mode that stays dark, so a shelf of them isn't a wall of light blocks. It takes the
-/// width it's given and sets its height by [aspect].
+/// A picture with an outline, as wide as the space for it.
+///
+/// Until it has loaded, or when it can't, it shows the [placeholder].
 ///
 /// ```dart
 /// ComicMedia(image: AssetImage('images/first.png'), aspect: 1, semanticLabel: 'First piece')
@@ -1686,32 +1671,30 @@ class ComicMedia extends StatelessWidget {
     this.bare = false,
   });
 
-  /// This media's own style (it has no part theme): `fill` is the background shown until the picture loads, `side` the
-  /// contour's line, and `shape`, `borderRadius` or `corners` its outline (the medium step unless given).
+  /// Its style.
   ///
-  /// Doesn't use `foreground`, `edge`, `padding` and `textStyle`.
+  /// Doesn't use `foregroundColor`, `sideColor`, `padding` and `textStyle`.
   final ComicStyle? style;
 
-  /// The picture, such as an `AssetImage` or a `NetworkImage`; null shows [placeholder] alone.
+  /// The picture; null shows the [placeholder].
   final ImageProvider? image;
 
-  /// What stands in until [image] loads, and in its place if it never does or is null. Null draws a screen of dots and
-  /// an empty burst.
+  /// What shows until the picture has loaded; dots when null.
   final Widget? placeholder;
 
   /// The width divided by the height of the picture.
   final double aspect;
 
-  /// What a screen reader calls the picture; null leaves it out as decoration.
+  /// What the picture shows, for a screen reader.
   final String? semanticLabel;
 
-  /// How the image or drawing fits its allocated bounds.
+  /// How the picture fills the frame.
   final BoxFit fit;
 
-  /// Only for a thumbnail in a row: 48 to 96. Anywhere else it takes the width it's given.
+  /// The width, for a small picture in a row; null fills the space.
   final double? width;
 
-  /// No contour of its own: it stands against a panel's, with a rule under it.
+  /// Whether it has only a line below, for a picture at the top of a panel.
   final bool bare;
   @override
   Widget build(BuildContext context) {
@@ -1801,8 +1784,10 @@ class ComicMedia extends StatelessWidget {
   }
 }
 
-/// A picture over its text, bleeding to its panel's contour: one piece of a collection, a place, a person. Lay them out in a
-/// `ComicTier`.
+/// A panel with a picture above its [title], for one of several things, such as
+/// a place.
+///
+/// Put several in a `ComicTier`.
 ///
 /// ```dart
 /// ComicPictureCard(image: AssetImage('images/first.png'), title: Text('First piece'), subtitle: Text('Kind A'), trailing: const ComicTag(Text('New')), onPressed: () {})
@@ -1824,27 +1809,28 @@ class ComicPictureCard extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The picture, such as an `AssetImage` or a `NetworkImage`.
+  /// The picture; null shows the [placeholder].
   final ImageProvider? image;
 
-  /// What stands in until [image] loads, and in its place if it never does or is null ([ComicMedia.placeholder]).
+  /// What shows until the picture has loaded; dots when null.
   final Widget? placeholder;
 
-  /// Appearance above the shared card component theme.
+  /// Its style, over [ComicComponentThemes.panelStyle], then
+  /// [ComicComponentThemes.cardStyle].
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The primary heading.
+  /// The title.
   final Widget title;
 
-  /// Secondary information printed with the entry.
+  /// The text below the title.
   final Widget? subtitle;
 
-  /// A number that belongs to the piece, in the lettering.
+  /// A number, such as a price.
   final Widget? figure;
 
-  /// A `ComicTag`.
+  /// Something beside the number, such as a `ComicTag`.
   final Widget? trailing;
 
   /// The width divided by the height of the picture.
@@ -1946,7 +1932,7 @@ class ComicPictureCard extends StatelessWidget {
   }
 }
 
-/// While a page's data is on its way: a thought with three dots in it.
+/// A page that is loading: a balloon with three dots.
 ///
 /// ```dart
 /// ComicLoadingState(semanticLabel: 'Loading issue')
@@ -1955,12 +1941,12 @@ class ComicLoadingState extends StatelessWidget {
   /// Creates a [ComicLoadingState].
   const ComicLoadingState({super.key, this.style, this.semanticLabel});
 
-  /// This loading state's style, over [ComicComponentThemes.emptyStateStyle]: padding, foreground and textStyle (the thought's dots).
+  /// Its style, over [ComicComponentThemes.emptyStateStyle].
   ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final ComicStyle? style;
 
-  /// Overrides the localized loading announcement.
+  /// The text for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
   @override
   Widget build(BuildContext context) {
@@ -2007,13 +1993,13 @@ class ComicLoadingState extends StatelessWidget {
   }
 }
 
-/// When a page's data could not load: what happened, and a way to try again.
+/// A page that failed to load, with a button to try again.
 ///
 /// ```dart
 /// ComicErrorState(title: Text('Could not load'), message: Text('Check your connection.'), onRetry: () {})
 /// ```
 class ComicErrorState extends StatelessWidget {
-  /// Creates a [ComicErrorState].
+  /// A page with the error [title].
   const ComicErrorState({
     super.key,
     this.style,
@@ -2024,24 +2010,25 @@ class ComicErrorState extends StatelessWidget {
     this.action,
   });
 
-  /// This error state's style, over [ComicComponentThemes.emptyStateStyle]: as [ComicEmptyState] reads it.
+  /// Its style, over [ComicComponentThemes.emptyStateStyle].
   ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
-  /// The primary heading.
+  /// What went wrong.
   final Widget title;
 
-  /// Supporting message displayed below the main heading.
+  /// What to do about it.
   final Widget? message;
 
-  /// Repeats the failed operation.
+  /// Called by the button to try again; null leaves the button out.
   final VoidCallback? onRetry;
 
-  /// An application action in place of the retry button.
+  /// A button of your own, in place of the one to try again.
   final Widget? action;
 
-  /// Overrides the localized retry action.
+  /// The label of the button; "Try again" in the app's language when null.
   final String? retryLabel;
   @override
   Widget build(BuildContext context) => Center(

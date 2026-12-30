@@ -6,7 +6,8 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Marks [child] as drawn inside a row that takes the press; `comicTargetOf` reads it as no reach.
+/// Tells [child] that the row around it is pressed, so that it needs no tap
+/// area of its own.
 class ComicRowMark extends InheritedWidget {
   /// Creates a [ComicRowMark].
   const ComicRowMark({super.key, required super.child});
@@ -19,11 +20,8 @@ class ComicRowMark extends InheritedWidget {
   bool updateShouldNotify(ComicRowMark oldWidget) => false;
 }
 
-/// Stands [child] [margin] outward on each side and takes no space for it: the space a press keeps round a part with no
-/// surface at rest (a radio row's sides, a quiet button's start) is painted only (its tint and ring), while the part
-/// starts on its column's edge. A tap and a screen reader reach the box it takes, never the space: the area a tap
-/// reaches is the box a screen reader outlines. With [inwardWhenHeld], a parent holding it at a set width (a stretching column) keeps the space inside,
-/// so a stretched button's words stay centred in the space it is given.
+/// Paints [child] up to [margin] beyond its place on each side. It takes no
+/// space for that, and a press counts only in its place.
 class ComicOutward extends SingleChildRenderObjectWidget {
   /// Creates a [ComicOutward].
   const ComicOutward({
@@ -33,10 +31,10 @@ class ComicOutward extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  /// How far [child] stands out on each side.
+  /// How far it goes beyond its place on each side.
   final EdgeInsetsGeometry margin;
 
-  /// Whether a set width keeps the side margins inside.
+  /// Whether it stays inside at the sides when its parent sets the width.
   final bool inwardWhenHeld;
 
   @override
@@ -53,12 +51,12 @@ class ComicOutward extends SingleChildRenderObjectWidget {
     ..inwardWhenHeld = inwardWhenHeld;
 }
 
-/// The render box of a [ComicOutward].
+/// The render object of a [ComicOutward].
 class RenderComicOutward extends RenderShiftedBox {
   /// Creates a [RenderComicOutward].
   RenderComicOutward(this._margin) : super(null);
 
-  /// How far the child stands out on each side.
+  /// How far it goes beyond its place on each side.
   EdgeInsets get margin => _margin;
   EdgeInsets _margin;
   set margin(EdgeInsets value) {
@@ -67,7 +65,7 @@ class RenderComicOutward extends RenderShiftedBox {
     markNeedsLayout();
   }
 
-  /// Whether a set width keeps the side margins inside.
+  /// Whether it stays inside at the sides when its parent sets the width.
   bool get inwardWhenHeld => _inwardWhenHeld;
   bool _inwardWhenHeld = false;
   set inwardWhenHeld(bool value) {
@@ -163,13 +161,13 @@ class RenderComicOutward extends RenderShiftedBox {
   Rect? describeSemanticsClip(RenderObject? child) => Offset.zero & size;
 }
 
-/// Marks content cut at its clipping ancestor's edge (a panel's). Comic's focus pop reaches 3 px past a part, inside
-/// the space a part keeps from a panel's edge, so it draws whole there; this no longer changes what is drawn.
+/// Marks content that is cut off at the edge of a panel. It has no effect any
+/// more.
 class ComicRingInClip extends InheritedWidget {
   /// Creates a [ComicRingInClip].
   const ComicRingInClip({super.key, required super.child});
 
-  /// Whether [context] stands inside a [ComicRingInClip].
+  /// Whether [context] is inside a [ComicRingInClip].
   static bool of(BuildContext context) =>
       context.getInheritedWidgetOfExactType<ComicRingInClip>() != null;
 

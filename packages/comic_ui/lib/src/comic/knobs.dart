@@ -10,55 +10,53 @@ import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
 
-/// How compact the controls stand, as Material's `VisualDensity`: each step of [vertical] takes 4 from a control's
-/// height and each step of [horizontal] 2 from its padding at either side, from -4 (tightest) to 4 (roomiest). The tap
-/// target does not move: the smallest target in force ([comicTargetOf]) whatever the density, so a compact part stands
-/// in the same target with space around it.
+/// How high the controls are, as with Flutter's [VisualDensity]: [standard],
+/// [comfortable] or [compact].
 ///
-/// The presets run from the roomiest to the tightest: [standard] (the look's own, no step), [comfortable] (one step in)
-/// and [compact] (two steps in). An app sets one on its host (`ComicHost(density: ComicDensity.compact, ...)`) or on a
-/// theme it builds.
+/// The tap area stays the same at any density. Set one on a `ComicHost` or in a
+/// theme.
 ///
 /// ```dart
 /// final theme = ComicThemeData.offset().copyWith(density: ComicDensity.compact);
 /// ```
 @immutable
 class ComicDensity with Diagnosticable {
-  /// Steps from the look's own: any number, as given (the presets stay between -2 and 0).
+  /// A density with the given steps; 0 is the usual one.
   const ComicDensity({this.horizontal = 0, this.vertical = 0});
 
-  /// The look's own, and the roomiest preset.
+  /// The usual density, which has the most space of the three.
   static const ComicDensity standard = ComicDensity();
 
-  /// One step in: 4 off a control's height, 2 off each side's padding.
+  /// Controls 4 lower, with 2 less padding at each side.
   static const ComicDensity comfortable = ComicDensity(
     horizontal: -1,
     vertical: -1,
   );
 
-  /// Two steps in: 8 off a control's height, 4 off each side's padding.
+  /// Controls 8 lower, with 4 less padding at each side.
   static const ComicDensity compact = ComicDensity(
     horizontal: -2,
     vertical: -2,
   );
 
-  /// The horizontal step, from -4 to 4: each step adds 2 to a control's padding at either side.
+  /// The step for the padding at the sides, from -4 to 4. Each is 2 logical
+  /// pixels.
   final double horizontal;
 
-  /// The vertical step, from -4 to 4: each step adds 4 to a control's height.
+  /// The step for the height, from -4 to 4. Each is 4 logical pixels.
   final double vertical;
 
-  /// What it adds to a control's height: 4 a step.
+  /// What it adds to a control's height.
   double get heightDelta => vertical * 4;
 
-  /// What it adds to a control's padding at either side: 2 a step.
+  /// What it adds to a control's padding at each side.
   double get paddingDelta => horizontal * 2;
 
-  /// [height] at this density, at least [least].
+  /// [height] at this density, not below [least].
   double height(double height, {double least = 16}) =>
       math.max(least, height + heightDelta);
 
-  /// [padding] at this density, its sides at least [least].
+  /// [padding] at this density. It doesn't make a side smaller than [least].
   EdgeInsets padding(EdgeInsets padding, {double least = 4}) {
     if (horizontal == 0 && vertical == 0) return padding;
     double h(double v) => math.max(math.min(least, v), v + paddingDelta);
@@ -71,7 +69,7 @@ class ComicDensity with Diagnosticable {
     );
   }
 
-  /// This with either density axis changed.
+  /// A copy with the given steps replaced.
   ComicDensity copyWith({double? horizontal, double? vertical}) => ComicDensity(
     horizontal: horizontal ?? this.horizontal,
     vertical: vertical ?? this.vertical,
@@ -103,12 +101,12 @@ class ComicDensity with Diagnosticable {
   }
 }
 
-/// The two parts the type is set in, each a ui_core `RawTypeface`: [display] for heads, numerals and the balance (the
-/// look's Bangers), [text] for everything read (the look's Shantell Sans). A part names its family, the package that
-/// bundles it (null for the app's own fonts) and its cap height, which sets its capitals on a control's middle; the
-/// theme puts both in a `RawTypefaceScope`. An app's own fonts work when it declares them in its pubspec and loads them
-/// before the first frame (`RawTypeface.fromAsset` reads the cap height from the file). Sizes follow the platform's
-/// text scaling.
+/// Comic's two typefaces: [display] for titles, buttons and tabs, and [text]
+/// for everything else.
+///
+/// For your own, declare the fonts in your app and load them before the first
+/// frame. `RawTypeface.fromAsset` reads the height of the capital letters,
+/// which puts labels in the middle of a control.
 ///
 /// ```dart
 /// final theme = ComicThemeData.offset().copyWith(
@@ -117,40 +115,41 @@ class ComicDensity with Diagnosticable {
 /// ```
 @immutable
 class ComicTypeface with Diagnosticable {
-  /// The look's typefaces unless named: [display] letters titles, buttons and tabs, [text] sets the rest.
+  /// Two typefaces; [bangers] and [shantellSans] by default.
   const ComicTypeface({this.display = bangers, this.text = shantellSans});
 
-  /// Bangers, bundled with Comic: capitals 0.721 of its size (its OS/2 `sCapHeight` over `unitsPerEm`).
+  /// Bangers, which comes with the package.
   static const RawTypeface bangers = RawTypeface(
     family: 'Bangers',
     package: comicFontPackage,
     capHeight: 0.721,
   );
 
-  /// Shantell Sans, bundled with Comic: capitals 0.700 of its size.
+  /// Shantell Sans, which comes with the package.
   static const RawTypeface shantellSans = RawTypeface(
     family: 'ShantellSans',
     package: comicFontPackage,
     capHeight: 0.700,
   );
 
-  /// The look's: Bangers over Shantell Sans.
+  /// The two that come with the package.
   static const ComicTypeface look = ComicTypeface();
 
-  /// The display typeface: titles, buttons, tabs and lettering. Its cap height centres a control's one-line label.
+  /// The typeface for titles, buttons and tabs.
   final RawTypeface display;
 
-  /// The text typeface: body, fields and rows; a glyph the display typeface lacks comes from it when both share a package.
+  /// The typeface for everything else. It also shows letters that [display]
+  /// doesn't have, when both are from the same package.
   final RawTypeface text;
 
-  /// [display] and [text], for a `RawTypefaceScope`: every label below centres by its own typeface's capitals.
+  /// Both typefaces.
   List<RawTypeface> get typefaces => [display, text];
 
-  /// This with the named typefaces changed.
+  /// A copy with the given typefaces replaced.
   ComicTypeface copyWith({RawTypeface? display, RawTypeface? text}) =>
       ComicTypeface(display: display ?? this.display, text: text ?? this.text);
 
-  /// Between [a] and [b]: the typefaces change at the middle.
+  /// [a] or [b]: it changes halfway.
   static ComicTypeface lerp(ComicTypeface a, ComicTypeface b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -173,44 +172,42 @@ class ComicTypeface with Diagnosticable {
   }
 }
 
-/// Comic's spacing: the space between and around things, on a 4-point grid, so a page's gaps and insets agree. Parts
-/// take theirs from here; the fine steps under the grid ([hair], [fine], [nib]) set a mark against its border. A value
-/// off the grid is an optical one, named where it is used, with its reason.
+/// The sizes of Comic's spaces, for pages that fit its components.
 ///
 /// ```dart
 /// Padding(padding: const EdgeInsets.all(ComicSpace.near), child: Text('Issue 12'))
 /// ```
 abstract final class ComicSpace {
-  /// 1: a hairline's nudge.
+  /// 1 logical pixel.
   static const double hair = 1;
 
-  /// 2: a mark's breath against its neighbour.
+  /// 2 logical pixels.
   static const double fine = 2;
 
-  /// 3: a pen nib, the step between a border and what it holds.
+  /// 3 logical pixels.
   static const double nib = 3;
 
-  /// 4: words against their glyph, a tag's inset.
+  /// 4, such as between an icon and its label.
   static const double tight = 4;
 
-  /// 8: a label over its field, chips beside each other.
+  /// 8, such as between a label and its field.
   static const double close = 8;
 
-  /// 12: a part's inset, items in a list.
+  /// 12, such as between the items of a list.
   static const double near = 12;
 
-  /// 16: a panel's inset, fields side by side.
+  /// 16, such as inside a panel.
   static const double gap = 16;
 
-  /// 20: fields down a form.
+  /// 20, such as between the fields of a form.
   static const double wide = 20;
 
-  /// 24: a raised panel's inset, a desktop page's top.
+  /// 24, such as inside a dialog.
   static const double room = 24;
 
-  /// 32: sections down a page, a desktop page's margin.
+  /// 32, such as between the sections of a page.
   static const double tier = 32;
 
-  /// 40: around an empty state, columns apart.
+  /// 40, such as around the message of an empty page.
   static const double spread = 40;
 }

@@ -7,20 +7,24 @@ import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The strings only Comic's parts say when the caller gives none; the shared ones are `RawWidgetsLocalizations`. English
-/// ships ([ComicLocalizationsEn]); in any other language the parts say English but for the strings ui_core says too (a
-/// retry, a dismiss, a rating, the months and weekdays, a date or time picker's title), which come in that language. A language of your own is a
-/// subclass and a delegate that loads it.
+/// The texts that ui_core's `RawWidgetsLocalizations` doesn't have, in English.
+///
+/// For another language, subclass it and add a
+/// `LocalizationsDelegate<ComicLocalizations>` to the app's
+/// `localizationsDelegates`.
 ///
 /// ```dart
 /// MaterialApp(localizationsDelegates: const [ComicLocalizations.delegate], home: home)
 /// ```
 abstract class ComicLocalizations {
-  /// Const constructor, for subclasses.
+  /// For subclasses.
   const ComicLocalizations();
 
-  /// The strings in force at [context]: the installed delegate's; else English, in another language with the strings
-  /// ui_core shares taken from the `RawWidgetsLocalizations` in force.
+  /// The texts at [context]: your app's, when a delegate loads them, or else
+  /// Comic's own.
+  ///
+  /// In other languages than English, Comic's own are English except for those
+  /// that ui_core has too.
   static ComicLocalizations of(BuildContext context) {
     final installed = Localizations.of<ComicLocalizations>(
       context,
@@ -33,154 +37,152 @@ abstract class ComicLocalizations {
         : _ComicLocalizationsShared(RawWidgetsLocalizations.of(context));
   }
 
-  /// Comic's words for [locale]: English, and in another language English but for the strings ui_core shares, said in
-  /// it (`RawWidgetsLocalizations.forLocale`).
+  /// Comic's own texts for [locale], the same that [of] gives without a
+  /// delegate.
   static ComicLocalizations forLocale(Locale locale) =>
       locale.languageCode == 'en'
       ? const ComicLocalizationsEn()
       : _ComicLocalizationsShared(RawWidgetsLocalizations.forLocale(locale));
 
-  /// Loads Comic's words for any locale ([forLocale]), so an app in any language installs it without Flutter's
-  /// warning that a delegate does not support its locale.
+  /// Loads Comic's own texts for every locale, the same that [of] gives without
+  /// a delegate.
   static const LocalizationsDelegate<ComicLocalizations> delegate =
       _ComicLocalizationsDelegate();
 
-  /// What dismisses a notice or a toast.
+  /// The button that closes a banner or a toast.
   String get dismiss;
 
-  /// The error state's way to try again.
+  /// The button that tries again after an error.
   String get tryAgain;
 
-  /// A message's send button.
+  /// The button that sends a message.
   String get send;
 
-  /// A stepper's two buttons.
+  /// The button of a number field for a smaller number.
   String get less;
 
-  /// A stepper's more button.
+  /// The button of a number field for a larger number.
   String get more;
 
-  /// A select's prompt and a picker's confirming button.
+  /// The hint of a select without a value, and the button that confirms a
+  /// picker.
   String get choose;
 
-  /// A date picker's title. In a language other than English, ui_core's (`RawPickerWords`: Select date, in that
-  /// language).
+  /// The title of a date picker.
   String get chooseDate;
 
-  /// A date range picker's title. In a language other than English, ui_core's (`RawPickerWords`: Select range, in that
-  /// language); a language of your own says its [chooseDate] until it gives this one.
+  /// The title of a date range picker; [chooseDate] unless you override it.
   String get chooseDates => chooseDate;
 
-  /// A time picker's title. In a language other than English, ui_core's (`RawPickerWords`: Select time, in that
-  /// language).
+  /// The title of a time picker.
   String get chooseTime;
 
-  /// The side navigation's and the tabs' names.
+  /// The name of the navigation.
   String get mainNavigation;
 
-  /// The tabs' name.
+  /// The name of the tabs.
   String get tabs;
 
-  /// A chart's average line.
+  /// The average line of a chart.
   String get average;
 
-  /// The text menu's words: cut, copy, paste, select all, delete, look up, search the web, share, scan text.
+  /// "Cut" in the menu of a text field.
   String get cut;
 
-  /// The text menu's Copy.
+  /// "Copy" in the menu of a text field.
   String get copy;
 
-  /// The text menu's Paste.
+  /// "Paste" in the menu of a text field.
   String get paste;
 
-  /// The text menu's Select all.
+  /// "Select all" in the menu of a text field.
   String get selectAll;
 
-  /// The text menu's Delete.
+  /// "Delete" in the menu of a text field.
   String get delete;
 
-  /// The text menu's Look up.
+  /// "Look up" in the menu of a text field.
   String get lookUp;
 
-  /// The text menu's Search the web.
+  /// "Search the web" in the menu of a text field.
   String get searchWeb;
 
-  /// The text menu's Share.
+  /// "Share" in the menu of a text field.
   String get share;
 
-  /// The text menu's Scan text.
+  /// "Scan text" in the menu of a text field.
   String get scanText;
 
-  /// A rating expressed as a count out of a total.
+  /// A rating of [count] out of [total].
   String rating(int count, int total);
 
-  /// What sets a rating of [count] out of [total].
+  /// The name of the star that gives [count] out of [total].
   String rate(int count, int total);
 
-  /// A page's name in a pager: page [page] of [total].
+  /// The name of page [page] of [total].
   String page(int page, int total);
 
-  /// A trail of breadcrumbs, as a screen reader names it.
+  /// The name of a breadcrumb.
   String get breadcrumbs;
 
-  /// A carousel's step back.
+  /// The button for the previous slide.
   String get previous;
 
-  /// A carousel's step on.
+  /// The button for the next slide.
   String get next;
 
-  /// A file drop's invitation.
+  /// The text in the area for files.
   String get dropFiles;
 
-  /// A file drop's button.
+  /// The button that opens a file chooser.
   String get chooseFiles;
 
-  /// What takes [name] off a file list.
+  /// The button that removes the file [name].
   String removeFile(String name);
 
-  /// A chart with no values yet.
+  /// The text of a chart without values.
   String get noData;
 
-  /// The twelve months, January first, and the week's days as two letters, Monday first.
+  /// The months, from January.
   List<String> get months;
 
-  /// The week's days as two letters, Monday first.
+  /// The weekdays with two letters each, from Monday.
   List<String> get weekdaysShort;
 
-  /// A timeline entry that is done.
+  /// An entry of a timeline that is done.
   String get stepDone;
 
-  /// The timeline entry happening now.
+  /// The current entry of a timeline.
   String get stepNow;
 
-  /// A timeline entry still to come.
+  /// An entry of a timeline that is still to come.
   String get stepUpcoming;
 
-  /// A range slider's lower knob, for the slider called [label].
+  /// The first thumb of the range slider [label].
   String rangeFrom(String label);
 
-  /// A range slider's upper knob, for the slider called [label].
+  /// The second thumb of the range slider [label].
   String rangeTo(String label);
 
-  /// A command palette's prompt.
+  /// The hint of a command palette.
   String get searchCommands;
 
-  /// A table row's box.
+  /// The checkbox of a table row.
   String get selectRow;
 
-  /// A table heading's box.
+  /// The checkbox that selects all rows on a page of a table.
   String get selectPage;
 
-  /// The rule between two panes.
+  /// The name of a divider that resizes two areas.
   String get resize;
 
-  /// What a screen reader calls the stack of notices.
+  /// The name of the area with the toasts.
   String get notifications;
 }
 
-/// Comic's English words.
+/// Comic's texts in English.
 class ComicLocalizationsEn extends ComicLocalizations {
-  /// English, as the delegate loads it.
+  /// Creates the English texts.
   const ComicLocalizationsEn();
   @override
   String get dismiss => 'Dismiss';
@@ -291,7 +293,7 @@ class ComicLocalizationsEn extends ComicLocalizations {
   String get notifications => 'Notifications';
 }
 
-/// Comic's English words, but for those ui_core says too, which [_shared] says in its language.
+/// Comic's texts in English, with those that ui_core has in another language.
 class _ComicLocalizationsShared extends ComicLocalizationsEn {
   const _ComicLocalizationsShared(this._shared);
 

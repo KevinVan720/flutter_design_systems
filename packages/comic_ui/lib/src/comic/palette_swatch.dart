@@ -5,17 +5,17 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// One palette's swatch: its colours as they print in light or dark mode, side by side in a square with the theme's
-/// small corner, ruled in [ComicColors.darkModeLine], the contour in light mode and the light line in dark mode, so the
-/// square keeps its edge on the newsprint and on the dark page. It takes an icon's size where it stands, so it goes in
-/// a [ComicRadio]'s `leading`, a menu row's or a list tile's `leading` or a segment's `icon`; a screen reader hears the
-/// name beside it, not the swatch.
+/// The colours of a palette in a small square, for a setting where people
+/// choose one.
+///
+/// It is as large as an icon, so it fits before the label of a [ComicRadio] or
+/// a menu entry.
 ///
 /// ```dart
 /// ComicRadioGroup<String>(labelText: 'Palette', options: [for (final palette in [ComicThemeData.defaultPalette, ...ownPalettes]) ComicRadio(palette.id, palette.label, leading: ComicPaletteSwatch(palette))], groupValue: saved, onChanged: choose)
 /// ```
 class ComicPaletteSwatch extends StatelessWidget {
-  /// [palette]'s swatch, [size] across.
+  /// The swatch of [palette].
   const ComicPaletteSwatch(
     this.palette, {
     super.key,
@@ -24,16 +24,18 @@ class ComicPaletteSwatch extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The palette it shows: [ComicThemeData.defaultPalette] or an app's own.
+  /// The palette.
   final RawNamedPalette palette;
 
-  /// Its width and height; null takes the ambient [IconTheme]'s size, 24 where there is none.
+  /// Its size; that of the [IconTheme], or 24, when null.
   final double? size;
 
-  /// Which issue's colours it shows; null shows the theme's own.
+  /// Whether it shows the colours of light or of dark mode; null follows the
+  /// theme.
   final Brightness? brightness;
 
-  /// What a screen reader hears; null keeps the swatch silent beside the name it stands with.
+  /// The name for a screen reader; null when the palette's name stands beside
+  /// it.
   final String? semanticLabel;
 
   @override
