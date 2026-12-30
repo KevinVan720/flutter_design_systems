@@ -11,8 +11,8 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'row_face.dart';
 
-/// Rows the reader puts in order: by the handle, by a long press on a row, or
-/// with Alt and the arrow keys. The row that is held lies over the others.
+/// A list whose rows can be put in another order: with a handle, with a long
+/// press, or with Alt and the arrow keys.
 ///
 /// ```dart
 /// HyperReorderableList<Stop>(
@@ -25,7 +25,7 @@ import 'row_face.dart';
 ///
 /// {@category Containers}
 class HyperReorderableList<T extends Object> extends StatelessWidget {
-  /// [items] in order, each row from [itemBuilder] or its [labelOf].
+  /// A list of [items], with rows from [itemBuilder] or [labelOf].
   const HyperReorderableList({
     super.key,
     required this.items,
@@ -39,34 +39,33 @@ class HyperReorderableList<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows' items, in order.
+  /// The items in their order.
   final List<T> items;
 
-  /// Called to move the item at `from` to `to`, counted once it has left.
+  /// Called to move the item at `from` to `to`, which counts without that item.
   final void Function(int from, int to) onReorder;
 
-  /// An item's words, for its row and for a screen reader.
+  /// The text of an item, for its row and for a screen reader.
   final String Function(T item) labelOf;
 
-  /// What stands in a row; its [labelOf] when null.
+  /// Builds what is in a row; null shows the [labelOf] text.
   final Widget Function(BuildContext context, T item)? itemBuilder;
 
-  /// What names an item for good; the item itself when null.
+  /// What identifies an item; null takes the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Whether a long press anywhere on a row picks it up.
+  /// Whether a long press on a row picks it up.
   final bool longPressToDrag;
 
-  /// Whether the list is as tall as its rows; else it fills its place and
-  /// scrolls.
+  /// Whether the list is as high as its rows, and doesn't scroll by itself.
   final bool shrinkWrap;
 
-  /// Its scroll position.
+  /// The scroll controller.
   final ScrollController? controller;
 
-  /// Its look over [HyperThemeData.reorderableListStyle]: the feel, the face
-  /// of the row that is held, the words, the handle's colour, the padding and
-  /// the least height of a row, and the cursor.
+  /// Its style, over [HyperThemeData.reorderableListStyle]: the background of
+  /// the row that is moved, the text, the colour of the handle, the space
+  /// inside and the smallest height of a row, and the mouse cursor.
   final HyperStyle? style;
 
   @override

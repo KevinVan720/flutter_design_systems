@@ -18,10 +18,10 @@ A split button joins an action with a menu of its variants.
 - `required List<RawSplitAction> actions`: The other actions, shown in the menu.
 - `Widget? icon`: An icon before the text.
 - `String? menuLabel`: The name of the menu button, for a screen reader.
-- `HyperButtonSize size = HyperButtonSize.large`: How high it is.
-- `HyperStyle? menuStyle`: The menu's look over `HyperThemeData.menuStyle`.
+- `HyperButtonSize size = HyperButtonSize.large`: Its size.
+- `HyperStyle? menuStyle`: The style of the menu, over `HyperThemeData.menuStyle`.
 
-`HyperSplitButton.primary(…)`: The main action, in the accent.
+`HyperSplitButton.primary(…)`: A main button, in the accent colour.
 
 ## Its pieces
 

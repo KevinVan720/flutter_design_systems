@@ -13,16 +13,10 @@ import 'select.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// A list that opens when somebody types a sign in the text field in [child], such as people after `@` or commands
+/// after `/`. What is chosen is one piece of the text, and one Backspace removes it.
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes it
-/// for this word. What is chosen is one piece of the text, in the accent on a pale
-/// tint of it: one Backspace takes it, and it is copied as its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// Give the field a [RawMentionsController], whose `mentions` are these pieces.
 ///
 /// ```dart
 /// HyperMentions(
@@ -39,7 +33,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// {@category Inputs}
 class HyperMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Mentions for the text field in [child].
   const HyperMentions({
     super.key,
     required this.triggers,
@@ -48,19 +42,17 @@ class HyperMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs, and what is offered after each.
   final List<RawMentionTrigger> triggers;
 
-  /// The colour of a piece, to tell people from commands; null: the accent.
+  /// The colour of a mention's text; null takes the accent colour.
   final Color Function(RawMention mention)? colorOf;
 
-  /// The look of the list and the accent of the pieces over
-  /// [HyperThemeData.mentionsStyle], and that over
-  /// [HyperThemeData.menuStyle]: the feel, the face, the words and the
-  /// icons.
+  /// The style of the list, over [HyperThemeData.mentionsStyle] and [HyperThemeData.menuStyle]: the background, the
+  /// text and the icons.
   final HyperStyle? style;
 
-  /// Holds the field.
+  /// What has the text field in it.
   final Widget child;
 
   // The list's width at the reader's normal text size.

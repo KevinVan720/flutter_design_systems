@@ -6,24 +6,20 @@ import 'package:ui_core/ui_core.dart';
 
 enum _Slot { lead, words, end }
 
-/// A row of what leads it, its words and what stands at its end; where the
-/// words and the end have no room side by side (large text, a narrow list),
-/// the end goes under the words. Not exported.
-///
-/// A checkbox, a switch and a key stand in it as they are drawn: the rest of
-/// the area a finger reaches lies over the row's padding and its gaps.
+/// A row with something at its start, a text, and something at its end, which
+/// is below the text where it doesn't fit.
 class HyperRowLayout
     extends SlottedMultiChildRenderObjectWidget<Enum, RenderBox> {
-  /// [words] between [lead] and [end].
+  /// The [words] between [lead] and [end].
   const HyperRowLayout({super.key, this.lead, required this.words, this.end});
 
-  /// What leads the row.
+  /// What is at the start.
   final Widget? lead;
 
-  /// Its words.
+  /// The text.
   final Widget words;
 
-  /// What stands at its end.
+  /// What is at the end.
   final Widget? end;
 
   @override

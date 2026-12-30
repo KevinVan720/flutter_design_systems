@@ -23,15 +23,15 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `bool showChevron = false`: Whether an arrow at the end says that the row opens a page.
 - `bool selected = false`: Whether this is the chosen row.
 - `bool enabled = true`: Whether the row can be used.
-- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `String? semanticLabel`: The name for a screen reader; null reads the text.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
-`HyperListTile.choice(…)`: A row that opens a choice, with what is chosen, `value`, and a double arrow at its end. Also takes `Widget? value`. Without `trailing`, `onLongPress`, `showChevron`, `selected`.
+`HyperListTile.choice(…)`: A row that opens a menu, with the chosen `value` and a double arrow at its end. Also takes `Widget? value`. Without `trailing`, `onLongPress`, `showChevron`, `selected`.
 
-`HyperListTile.link(…)`: A row that does something at once, its words in the accent. Without `onLongPress`, `showChevron`, `selected`.
+`HyperListTile.link(…)`: A row that does something at once, with its text in the accent colour. Without `onLongPress`, `showChevron`, `selected`.
 
-`HyperListTile.hint(…)`: A line that says something about the page under it, on a grey piece of its own and in smaller words: "Finish setting up". Without `subtitle`, `onLongPress`, `selected`, `enabled`.
+`HyperListTile.hint(…)`: A note about the page below it, on a grey background, such as "Finish setting up". Without `subtitle`, `onLongPress`, `selected`, `enabled`.
 
 Used with it: [`HyperListGroup`](grouped-list.md), [`HyperMenu`](menu.md).
 

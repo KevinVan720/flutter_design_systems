@@ -9,13 +9,12 @@ import 'choices.dart' show HyperKnob, hyperKnobOn;
 import 'scroll_area.dart' show HyperFocusFrame, hyperGroundColor;
 import 'slider.dart' show HyperValueTrack;
 
-/// Where the two knobs of a [HyperRangeSlider] stand: its `start` and its
-/// `end`.
+/// The `start` and the `end` of a [HyperRangeSlider].
 ///
 /// {@category Inputs}
 typedef HyperRangeValues = RawRangeValues;
 
-/// A slider with two knobs, for the part between them.
+/// A slider with two knobs, for a range of values.
 ///
 /// ```dart
 /// HyperRangeSlider(
@@ -30,7 +29,7 @@ typedef HyperRangeValues = RawRangeValues;
 ///
 /// {@category Inputs}
 class HyperRangeSlider extends StatelessWidget {
-  /// A slider from the start to the end of [values].
+  /// A slider with the range [values].
   const HyperRangeSlider({
     super.key,
     required this.values,
@@ -47,41 +46,41 @@ class HyperRangeSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is below max');
 
-  /// Where the two knobs stand.
+  /// The chosen range.
   final HyperRangeValues values;
 
-  /// Called with both as one moves; null turns the slider off.
+  /// Called with the new range while a knob moves; null disables it.
   final ValueChanged<HyperRangeValues>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The greatest value.
+  /// The highest value.
   final double max;
 
-  /// How many steps it has; null: none.
+  /// How many steps it has; null for none.
   final int? divisions;
 
-  /// The least room between the two.
+  /// The smallest distance between the two values.
   final double minGap;
 
-  /// The first knob's name for a screen reader.
+  /// The name of the first knob for a screen reader.
   final String? startLabel;
 
-  /// The second knob's name for a screen reader.
+  /// The name of the second knob for a screen reader.
   final String? endLabel;
 
-  /// What a screen reader says for a value.
+  /// What a screen reader reads for a value.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called as a drag begins.
+  /// Called when a drag starts.
   final ValueChanged<HyperRangeValues>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<HyperRangeValues>? onChangeEnd;
 
-  /// Its look over [HyperThemeData.sliderStyle]: the feel, the bar's and
-  /// the knobs' colours.
+  /// Its style, over [HyperThemeData.sliderStyle]: the colours of the bar and
+  /// the knobs.
   final HyperStyle? style;
 
   // A knob with the colour round it, as thick as the bar.

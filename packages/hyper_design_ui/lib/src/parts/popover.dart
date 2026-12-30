@@ -9,9 +9,9 @@ import 'common.dart';
 import 'opening.dart';
 import 'select.dart' show hyperOpeningMotion;
 
-/// The piece a popover, a hover card and a tour's card stand on. Not exported.
+/// The surface of a popover, a hover card or a step of a tour.
 class HyperFloating extends StatelessWidget {
-  /// A piece holding [child].
+  /// A surface with [child].
   const HyperFloating({
     super.key,
     this.info,
@@ -21,17 +21,17 @@ class HyperFloating extends StatelessWidget {
     required this.child,
   });
 
-  /// How open it is, and where it opened from; without it and [animation] it is
-  /// simply there.
+  /// How far it is open, and what opened it; without it and [animation] it is
+  /// always open.
   final RawPopoverInfo? info;
 
-  /// How open it is, where it is no popover: a tour's card.
+  /// How far it is open; null is always open.
   final Animation<double>? animation;
 
-  /// The side of the tour's target it stands on.
+  /// The side of the widget it explains, for the card of a tour.
   final RawPopoverSide? side;
 
-  /// Its look over [HyperThemeData.popoverStyle].
+  /// Its style, over [HyperThemeData.popoverStyle].
   final HyperStyle? style;
 
   /// What is on it.
@@ -83,13 +83,9 @@ const RawPopoverPlacement _placement = RawPopoverPlacement(
   preferredExtent: 240,
 );
 
-/// A piece that opens from a button and holds what the app puts on it: a
-/// filter, a short form, an explanation.
-///
-/// [builder] builds the button and opens the popover with its anchor's
-/// `toggle`. A press outside, Escape or the `close` that [content] is given
-/// close it, and the focus goes back to the button. For a list of actions take
-/// a [HyperMenu].
+/// A small panel that a button opens, for a filter or a short form. [builder]
+/// builds the button and opens the panel with `anchor.toggle`. For a list of
+/// actions, use a [HyperMenu].
 ///
 /// ```dart
 /// HyperPopover(
@@ -104,7 +100,7 @@ const RawPopoverPlacement _placement = RawPopoverPlacement(
 ///
 /// {@category Overlays}
 class HyperPopover extends StatelessWidget {
-  /// A popover of [content] that opens from what [builder] builds.
+  /// A panel with [content] that opens from what [builder] builds.
   const HyperPopover({
     super.key,
     required this.builder,
@@ -118,21 +114,21 @@ class HyperPopover extends StatelessWidget {
   /// Builds the button.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// Builds what is on it; `close` closes it.
+  /// Builds what is on it. Call `close` to close it.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How wide it is at most.
+  /// Its greatest width.
   final double width;
 
-  /// The edge of what opens it that it lines up with: its start, or its end
-  /// where it stands at the end of a page.
+  /// Whether it lines up with the start, the middle or the end of the button.
+  /// Use [RawPopoverAlign.end] for a button at the end of the page.
   final RawPopoverAlign align;
 
-  /// Its look over [HyperThemeData.popoverStyle]: the feel, the face, the
-  /// words, the corner and the padding.
+  /// Its style, over [HyperThemeData.popoverStyle]: the background, the text,
+  /// the corners and the space inside.
   final HyperStyle? style;
 
   @override
@@ -185,10 +181,9 @@ class HyperPopover extends StatelessWidget {
   }
 }
 
-/// A look ahead at what [child] stands for, while a pointer rests on it or it
-/// has keyboard focus: a person's card over their name.
-///
-/// A finger never sees it, so nothing may be found only there.
+/// A preview that opens when the mouse is over [child] or it has the keyboard
+/// focus, such as a profile for a name. It can't be opened with a finger, so
+/// show what is on it elsewhere too.
 ///
 /// ```dart
 /// HyperHoverCard(
@@ -199,7 +194,7 @@ class HyperPopover extends StatelessWidget {
 ///
 /// {@category Overlays}
 class HyperHoverCard extends StatelessWidget {
-  /// [child], with [card] beside it.
+  /// A card for [child], built by [card].
   const HyperHoverCard({
     super.key,
     required this.card,
@@ -211,14 +206,14 @@ class HyperHoverCard extends StatelessWidget {
   /// Builds the card.
   final WidgetBuilder card;
 
-  /// How wide the card is at most.
+  /// The greatest width of the card.
   final double width;
 
-  /// The card's look over [HyperThemeData.popoverStyle]: the face, the words,
-  /// the corner and the padding.
+  /// The style of the card, over [HyperThemeData.popoverStyle]: the background,
+  /// the text, the corners and the space inside.
   final HyperStyle? style;
 
-  /// What the pointer rests on.
+  /// What the card is for.
   final Widget child;
 
   @override

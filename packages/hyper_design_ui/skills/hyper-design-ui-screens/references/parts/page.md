@@ -2,7 +2,7 @@
 
 ## `HyperApp`
 
-The app itself: theme, dark theme, toasts, page motion.
+The whole app, with light and dark mode and toasts.
 
 `HyperApp(…)`
 
@@ -15,16 +15,16 @@ The app itself: theme, dark theme, toasts, page motion.
 - `RouteFactory? onUnknownRoute`: As `WidgetsApp.onUnknownRoute`.
 - `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
 - `List<NavigatorObserver> navigatorObservers = const []`: As `WidgetsApp.navigatorObservers`.
-- `TransitionBuilder? builder`: Builds what stands round every page, inside the theme.
-- `String title = ''`: The app's name, for the system.
-- `GenerateAppTitle? onGenerateTitle`: The app's name in the reader's language, in place of `title`.
-- `Color? color`: The app's colour for the system; the look's blue when null.
-- `HyperThemeData? theme`: The light theme; `HyperThemeData.light` when null.
-- `HyperThemeData? darkTheme`: The dark theme; `HyperThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; null follows the platform.
-- `HyperFeel? feel`: The look's feel in both themes, in place of their own.
-- `Locale? locale`: The language; the system's when null.
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.
+- `TransitionBuilder? builder`: Builds what is around every page, inside the theme.
+- `String title = ''`: The app's name for the system, such as in the list of open apps.
+- `GenerateAppTitle? onGenerateTitle`: The app's name in the app's language, in place of `title`.
+- `Color? color`: The app's colour for the system; null takes the blue of HyperOS.
+- `HyperThemeData? theme`: The light theme; null takes `HyperThemeData.light`.
+- `HyperThemeData? darkTheme`: The dark theme; null takes `HyperThemeData.dark`.
+- `Brightness? brightness`: Whether the app is light or dark; null follows the device.
+- `HyperFeel? feel`: The corners, the glass and the other values of `HyperFeel` for both themes, in place of their own.
+- `Locale? locale`: The language; null takes the device's.
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app, before ui_core's.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
 - `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The languages the app has.
@@ -40,17 +40,17 @@ The app itself: theme, dark theme, toasts, page motion.
 
 ## `HyperSliverPage`
 
-What a page holds under its bar: the margins, the width, room for what floats.
+The content below that bar: one column in the middle, with the margins of the page.
 
 `HyperSliverPage(…)`
 
-- `required Widget sliver`: What the column holds.
-- `double maxWidth = hyperPageWidth`: How wide the column is at most, without its margins.
-- `EdgeInsetsGeometry? padding`: The room around it, in place of the page's margins and the room at its foot.
+- `required Widget sliver`: The content of the column.
+- `double maxWidth = hyperPageWidth`: The largest width of the column, without its margins.
+- `EdgeInsetsGeometry? padding`: The space around it; null takes the page's margins and the space at its bottom.
 
 ## `HyperPageRoute`
 
-Pushes a page.
+Opens a page with the `Navigator`.
 
 `HyperPageRoute<T>(…)`
 
@@ -67,7 +67,7 @@ A page in a router's list.
 
 `HyperPage<T>(…)`
 
-- `required Widget child`: What it shows.
+- `required Widget child`: The content.
 - `bool maintainState = true`: As `ModalRoute.maintainState`.
 - `bool fullscreenDialog = false`: As `PageRoute.fullscreenDialog`.
 - `bool allowSnapshotting = true`: As `TransitionRoute.allowSnapshotting`.
@@ -78,24 +78,24 @@ A page in a router's list.
 
 ## `HyperHost`
 
-The look in a MaterialApp or another app widget, in its builder.
+HyperOS in a MaterialApp or another app widget, in its builder.
 
 `HyperHost(…)`
 
 - `required Widget child`: The app's pages.
-- `HyperThemeData? theme`: The light theme; `HyperThemeData.light` when null.
-- `HyperThemeData? darkTheme`: The dark theme; `HyperThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; null follows the platform.
-- `HyperFeel? feel`: The look's feel in both themes, in place of their own.
+- `HyperThemeData? theme`: The light theme; null takes `HyperThemeData.light`.
+- `HyperThemeData? darkTheme`: The dark theme; null takes `HyperThemeData.dark`.
+- `Brightness? brightness`: Whether it is light or dark; null follows the device.
+- `HyperFeel? feel`: The corners, the glass and the other values of `HyperFeel` for both themes, in place of their own.
 - `ScrollBehavior scrollBehavior = const HyperScrollBehavior()`: How the scroll views in it scroll.
 
 ## `HyperScene`
 
-A page on a picture; all parts on it are glass.
+A page with a picture behind it; all components on it are of glass.
 
 `HyperScene(…)`
 
-- `required HyperBackdrop? backdrop`: The ground; null for the look's plain page.
+- `required HyperBackdrop? backdrop`: What is behind the page; null for a plain one.
 - `required Widget child`: The page.
 
 ## `HyperBackdrop`
@@ -104,23 +104,23 @@ The picture and the deep colour of a HyperScene.
 
 `HyperBackdrop(…)`
 
-- `Color? shade`: A deep colour out of the picture, on which white words are read.
-- `Widget? picture`: What fills the page: an image, a gradient, a painter of the app's own.
+- `Color? shade`: A deep colour from the picture, on which white text can be read.
+- `Widget? picture`: What fills the page: an image, a gradient or a drawing of your own.
 
 ## `HyperFeel`
 
-The accent, the corners, the press, the shadows and the glass, for the app or for one part.
+The accent colour, the corners, the press, the shadows and the glass, for the app or for one component.
 
 `HyperFeel(…)`
 
-- `Color? accent`: What is on, what is chosen and the main action; the theme's `HyperColors.accent` when null.
-- `Color? onAccent`: Words and icons on `accent`; when null, the theme's on its own accent, and on one given here white or black, whichever shows better.
-- `double? corners`: How round the corners are, as a multiple of the look's own: 0 is square.
-- `double? smooth`: How smoothly the corners of buttons, fields, tiles and dialogs run into their sides: 1 as designed, 0 a plain quarter circle.
-- `HyperGive? give`: How a card that is pressed gives way.
-- `double? press`: How much darker (in the dark look, lighter) a part gets under a finger or a pointer, as a multiple of the look's own; 0 leaves it as it is.
-- `double? lift`: How strong the shadows of what floats are, as a multiple of the look's own; 0 for none.
-- `HyperGlass? glass`: The glass of what floats; `HyperGlass.off` makes it solid.
+- `Color? accent`: The accent colour: what is on, what is chosen, and the main button.
+- `Color? onAccent`: Text and icons on `accent`.
+- `double? corners`: The corners, as a multiple of HyperOS's own: 0 is square.
+- `double? smooth`: How smoothly the corners of buttons, fields and dialogs go into their sides: 1 as in HyperOS, 0 for quarter circles.
+- `HyperGive? give`: What a card does when it is pressed.
+- `double? press`: How much a component changes its colour when it is hovered or pressed, as a multiple of HyperOS's own; 0 for not at all.
+- `double? lift`: How strong the shadows are, as a multiple of HyperOS's own; 0 for none.
+- `HyperGlass? glass`: The glass of bars, menus and dialogs; `HyperGlass.off` is for none.
 
 ## Its pieces
 
@@ -128,11 +128,11 @@ The accent, the corners, the press, the shadows and the glass, for the app or fo
 
 `HyperGlass(…)`
 
-- `Color? color`: The colour the glass is tinted with; each piece's own when null.
-- `double? tint`: How much of that colour covers what lies behind: 0 is clear, and from about 2 on nothing shows through.
-- `double? blur`: How far what lies behind is blurred.
-- `double? vividness`: How strong the colours behind it come through; at 0 they are grey.
-- `double? rim`: How bright the thin rim is.
-- `double? light`: How bright the light is that wells up under a finger.
-- `double? bend`: How far the edge of a clear piece bends the picture behind it, as a card does on a page with a picture; 0 for a flat edge.
+- `Color? color`: The colour of the glass; null takes that of each component.
+- `double? tint`: How much of what is behind it that colour covers: 0 is clear, and from about 2 on nothing shows through.
+- `double? blur`: How strongly what is behind it is blurred.
+- `double? vividness`: How strong the colours behind it are; with 0 they are grey.
+- `double? rim`: How bright its thin edge is.
+- `double? light`: How bright the light under a finger is.
+- `double? bend`: How strongly the edge of a card bends the picture behind it; 0 for a flat edge.
 - `double? bendDepth`: How wide that edge is.

@@ -9,7 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One action behind a [HyperSwipeActions]' row.
+/// An action behind the row of a [HyperSwipeActions].
 ///
 /// {@category Containers}
 typedef HyperSwipeAction = RawSwipeAction;
@@ -19,11 +19,8 @@ typedef HyperSwipeAction = RawSwipeAction;
 /// {@category Containers}
 typedef HyperSwipeActionsController = RawSwipeActionsController;
 
-/// A row that slides aside from the actions behind it. The one a long swipe
-/// is about to run is in the accent.
-///
-/// A screen reader and the keyboard reach the actions from the row's own menu
-/// of actions, without a swipe.
+/// A row that is swiped to show actions behind it. A screen reader and a
+/// keyboard reach them without a swipe.
 ///
 /// ```dart
 /// HyperSwipeActions(
@@ -41,7 +38,7 @@ typedef HyperSwipeActionsController = RawSwipeActionsController;
 ///
 /// {@category Containers}
 class HyperSwipeActions extends StatelessWidget {
-  /// [child] with [startActions] and [endActions] behind it.
+  /// The row [child] with [startActions] and [endActions] behind it.
   const HyperSwipeActions({
     super.key,
     required this.child,
@@ -56,24 +53,23 @@ class HyperSwipeActions extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// The actions a swipe towards the reading end shows, from the row's edge.
+  /// The actions at the start, from the edge of the row.
   final List<HyperSwipeAction> startActions;
 
-  /// The actions a swipe towards the reading start shows, from the row's
-  /// edge.
+  /// The actions at the end, from the edge of the row.
   final List<HyperSwipeAction> endActions;
 
-  /// Whether a long swipe runs the outermost action.
+  /// Whether a long swipe calls the outermost action.
   final bool fullSwipe;
 
   /// Opens and closes it from outside.
   final HyperSwipeActionsController? controller;
 
-  /// Called when it opens or closes.
+  /// Called with whether it is open now.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Its look over [HyperThemeData.swipeActionsStyle]: the feel, the
-  /// actions' face, their words and icons, and the corner.
+  /// Its style, over [HyperThemeData.swipeActionsStyle]: the background of the
+  /// actions, their text and icons, and the corners.
   final HyperStyle? style;
 
   @override

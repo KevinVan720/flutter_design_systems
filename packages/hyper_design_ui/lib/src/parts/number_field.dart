@@ -11,8 +11,8 @@ import 'common.dart';
 import 'field.dart';
 import 'well.dart';
 
-/// A field for a number, with a button for one less and one for one more. The
-/// arrow keys change it too, and Page Up and Page Down by more.
+/// A field for a number, with a minus and a plus button. The arrow keys change
+/// it too, and Page Up and Page Down by [pageStep].
 ///
 /// ```dart
 /// HyperNumberField(
@@ -26,7 +26,7 @@ import 'well.dart';
 ///
 /// {@category Inputs}
 class HyperNumberField extends StatelessWidget {
-  /// A field that holds [value].
+  /// A field with the number [value].
   const HyperNumberField({
     super.key,
     required this.value,
@@ -53,28 +53,28 @@ class HyperNumberField extends StatelessWidget {
   /// The number; null while the field is empty.
   final double? value;
 
-  /// Called with the number as it changes; null turns the field off.
+  /// Called with the new number; null disables it.
   final ValueChanged<double?>? onChanged;
 
-  /// The least it can be.
+  /// The lowest number.
   final double? min;
 
-  /// The most it can be.
+  /// The highest number.
   final double? max;
 
-  /// What a button and an arrow key add or take.
+  /// How much a button or an arrow key changes it.
   final double step;
 
-  /// What Page Up and Page Down add or take; ten steps when null.
+  /// How much Page Up and Page Down change it; null is ten [step]s.
   final double? pageStep;
 
-  /// How many digits stand after the point; as many as [step] has when null.
+  /// The number of decimals; null takes as many as [step] has.
   final int? fractionDigits;
 
-  /// What it counts, after the number: km, hours.
+  /// What is after the number, such as "km".
   final String? suffixText;
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -92,20 +92,20 @@ class HyperNumberField extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
   final bool required;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// What a screen reader says for a number, such as "3 copies".
+  /// What a screen reader reads for a number, such as "3 copies".
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Its look over [HyperThemeData.textFieldStyle]: the feel, the
-  /// face, the words, the corner and the padding.
+  /// Its style, over [HyperThemeData.textFieldStyle]: the background, the
+  /// outline, the text, the corners, the space inside and the smallest size.
   final HyperStyle? style;
 
   @override

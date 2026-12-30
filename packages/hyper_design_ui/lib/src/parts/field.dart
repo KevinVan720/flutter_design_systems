@@ -5,16 +5,12 @@ import 'package:ui_core/ui_core.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A control with its name over it, and a line of help or what is wrong under
-/// it.
-///
-/// [HyperTextField] and [HyperSelect] bring their own; use this round
-/// anything else, such as a group of checkboxes. A control inside one with an
-/// [errorText] shows itself as wrong.
+/// A label, a help text and an error text for a control of your own.
+/// [HyperTextField] and [HyperSelect] have theirs.
 ///
 /// {@category Inputs}
 class HyperField extends StatelessWidget {
-  /// [child] with its words.
+  /// A field around [child].
   const HyperField({
     super.key,
     this.labelText,
@@ -27,14 +23,14 @@ class HyperField extends StatelessWidget {
     required this.child,
   });
 
-  /// Its name.
+  /// The label above it.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText]; an empty string marks the
-  /// control without words.
+  /// The error text under it, in place of [helperText]. An empty text only
+  /// marks the control as an error.
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -43,11 +39,11 @@ class HyperField extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus: a tap on the name gives it.
+  /// The focus node of the control. A press on the label focuses it.
   final FocusNode? focusNode;
 
-  /// Whether the name, the control and the help are read as one; decided by
-  /// the control when null.
+  /// Whether a screen reader reads the label, the control and the help text as
+  /// one; null lets the control decide.
   final bool? mergeSemantics;
 
   /// The control.
@@ -76,8 +72,7 @@ class HyperField extends StatelessWidget {
   }
 }
 
-/// Marks under a group's [name], in one line with it; at the start when it has
-/// none.
+/// The options [marks] of a group below its [name].
 Widget hyperUnderName(String? name, Widget marks) => name == null
     ? marks
     : Padding(
@@ -85,7 +80,8 @@ Widget hyperUnderName(String? name, Widget marks) => name == null
         child: marks,
       );
 
-/// [child] with a field's words, drawn as [layers] say.
+/// The label and the texts of a field around [child]. Without [showsLabel] only
+/// a screen reader reads the label.
 Widget hyperField({
   String? labelText,
   String? helperText,

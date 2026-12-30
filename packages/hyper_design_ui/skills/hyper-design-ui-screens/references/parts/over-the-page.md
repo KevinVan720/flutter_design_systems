@@ -2,9 +2,9 @@
 
 ## `showHyperDialog`
 
-Shows a dialog and gives back its answer.
+Opens a dialog and returns what it was closed with.
 
-`showHyperDialog<T>(…)` gives `Future<T?>`: Opens the `HyperDialog` that `builder` builds over a dimmed page, and gives what it is closed with.
+`showHyperDialog<T>(…)` gives `Future<T?>`: Opens the dialog of `builder`, and returns what it was closed with.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`
@@ -14,10 +14,10 @@ Shows a dialog and gives back its answer.
 
 ## `HyperDialog`
 
-The question, its words and its buttons.
+A dialog with a title, a text and buttons.
 
 `HyperDialog(…)`
 
-- `required Widget title`: What it asks.
-- `Widget? content`: What it says about it, or the form.
-- `List<Widget> actions = const []`: Its buttons, the main one last.
+- `required Widget title`: The title.
+- `Widget? content`: The text or the form below the title.
+- `List<Widget> actions = const []`: The buttons, the main one last.

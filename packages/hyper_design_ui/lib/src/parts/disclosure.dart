@@ -16,11 +16,7 @@ import 'list_tile.dart' show HyperRowPlace, hyperRowCorners;
 import 'row_face.dart' show hyperRowHover;
 import 'row_layout.dart';
 
-/// A row that opens what stands under it.
-///
-/// Alone it keeps its own state, or takes [expanded] from the app. In a
-/// `HyperAccordion` it needs a [value], and the accordion says which are
-/// open.
+/// A row that opens and closes what is below it. In a `HyperAccordion` give it a [value].
 ///
 /// ```dart
 /// const HyperDisclosure(
@@ -31,7 +27,7 @@ import 'row_layout.dart';
 ///
 /// {@category Containers}
 class HyperDisclosure extends StatelessWidget {
-  /// A row that says [title] and opens [child].
+  /// A row with [title] that opens [child].
   const HyperDisclosure({
     super.key,
     required this.title,
@@ -48,41 +44,41 @@ class HyperDisclosure extends StatelessWidget {
     this.style,
   });
 
-  /// The row's words.
+  /// The title.
   final Widget title;
 
   /// What it opens.
   final Widget child;
 
-  /// What stands before the words.
+  /// What is before the title.
   final Widget? leading;
 
-  /// What stands after them, before the arrow.
+  /// What is after the title, before the arrow.
   final Widget? trailing;
 
-  /// What the accordion round it calls it.
+  /// What identifies it in an accordion.
   final Object? value;
 
-  /// Whether it is open; its own state when null.
+  /// Whether it is open, if you keep the state yourself; null lets it keep its own.
   final bool? expanded;
 
-  /// Whether it is open at first, while it keeps its own state.
+  /// Whether it is open at first, if you don't give [expanded].
   final bool initiallyExpanded;
 
-  /// Called with whether it opens or closes.
+  /// Called with whether it is open now.
   final ValueChanged<bool>? onExpansionChanged;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The level of the heading its row is, from 1 to 6; none is said when null.
+  /// The level of its heading for a screen reader, from 1 to 6; null for none.
   final int? headingLevel;
 
   /// Whether what it opens keeps its state while it is closed.
   final bool maintainState;
 
-  /// Its look over [HyperThemeData.disclosureStyle]: the row's face, the words, the icons, the corner, the padding,
-  /// the least size and the cursor.
+  /// Its style, over [HyperThemeData.disclosureStyle]: the background of the row, the text, the icons, the corners, the
+  /// space inside, the smallest size and the mouse cursor.
   final HyperStyle? style;
 
   @override

@@ -3,12 +3,11 @@ import 'dart:ui' show Color, lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show ColorProperty;
 
-/// The glass of what floats: bars, menus, dialogs, round buttons over a page,
-/// and the cards of a page with a ground of its own.
+/// The glass of bars, menus, dialogs and round buttons above a page, and of the
+/// cards on a page with a `HyperBackdrop`. All values except [color] are
+/// multiples of HyperOS's own.
 ///
-/// Every value but [color] is a multiple of the look's own, so that one number
-/// changes every glass piece alike. It goes in the same three places as the
-/// other values of `HyperFeel`, and a value left null is the next place's.
+/// Set it in [HyperFeel.glass]. A value that is null comes from the theme.
 ///
 /// ```dart
 /// HyperApp(
@@ -20,7 +19,7 @@ import 'package:flutter/painting.dart' show ColorProperty;
 /// {@category Theme}
 @immutable
 class HyperGlass with Diagnosticable {
-  /// Glass with the values given; the rest are the next place's.
+  /// Glass with the given values.
   const HyperGlass({
     this.color,
     this.tint,
@@ -38,7 +37,7 @@ class HyperGlass with Diagnosticable {
        assert(bend == null || bend >= 0),
        assert(bendDepth == null || bendDepth >= 0);
 
-  /// Hyper as it was designed.
+  /// The glass of HyperOS.
   static const HyperGlass full = HyperGlass(
     tint: 1,
     blur: 1,
@@ -49,7 +48,7 @@ class HyperGlass with Diagnosticable {
     bendDepth: 1,
   );
 
-  /// Milkier, with half a rim, little light and a flat edge.
+  /// Glass that is harder to see through, with a flat edge and little light.
   static const HyperGlass quiet = HyperGlass(
     tint: 1.25,
     blur: 1,
@@ -60,8 +59,8 @@ class HyperGlass with Diagnosticable {
     bendDepth: 1,
   );
 
-  /// None: solid pieces with a shadow. Someone who asks their system for more
-  /// contrast always gets it.
+  /// No glass: one colour with a shadow. The system setting for more contrast
+  /// always gives this.
   static const HyperGlass off = HyperGlass(
     tint: 100,
     blur: 0,
@@ -72,33 +71,33 @@ class HyperGlass with Diagnosticable {
     bendDepth: 1,
   );
 
-  /// The colour the glass is tinted with; each piece's own when null.
+  /// The colour of the glass; null takes that of each component.
   final Color? color;
 
-  /// How much of that colour covers what lies behind: 0 is clear, and from
+  /// How much of what is behind it that colour covers: 0 is clear, and from
   /// about 2 on nothing shows through.
   final double? tint;
 
-  /// How far what lies behind is blurred.
+  /// How strongly what is behind it is blurred.
   final double? blur;
 
-  /// How strong the colours behind it come through; at 0 they are grey.
+  /// How strong the colours behind it are; with 0 they are grey.
   final double? vividness;
 
-  /// How bright the thin rim is.
+  /// How bright its thin edge is.
   final double? rim;
 
-  /// How bright the light is that wells up under a finger.
+  /// How bright the light under a finger is.
   final double? light;
 
-  /// How far the edge of a clear piece bends the picture behind it, as a card
-  /// does on a page with a picture; 0 for a flat edge.
+  /// How strongly the edge of a card bends the picture behind it; 0 for a flat
+  /// edge.
   final double? bend;
 
   /// How wide that edge is.
   final double? bendDepth;
 
-  /// This with [other]'s values over it where [other] gives them.
+  /// A copy with the values that [other] has.
   HyperGlass merge(HyperGlass? other) => other == null
       ? this
       : HyperGlass(
@@ -112,7 +111,7 @@ class HyperGlass with Diagnosticable {
           bendDepth: other.bendDepth ?? bendDepth,
         );
 
-  /// This with the values given changed.
+  /// A copy with the given values replaced.
   HyperGlass copyWith({
     Color? color,
     double? tint,
@@ -133,7 +132,7 @@ class HyperGlass with Diagnosticable {
     bendDepth: bendDepth ?? this.bendDepth,
   );
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static HyperGlass? lerp(HyperGlass? a, HyperGlass? b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1 || a == null || b == null) return t < 0.5 ? a : b;

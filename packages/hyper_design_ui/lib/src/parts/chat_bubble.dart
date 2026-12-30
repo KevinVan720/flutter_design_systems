@@ -12,27 +12,22 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'link.dart';
 
-/// Whose message a [HyperChatBubble] is.
+/// Who sent the message of a [HyperChatBubble].
 ///
 /// {@category Containers}
 typedef HyperChatSide = RawChatSide;
 
-/// Where a [HyperChatBubble] falls among the messages one person sent one
-/// after the other.
+/// Where a [HyperChatBubble] is among several messages of one person.
 ///
 /// {@category Containers}
 typedef HyperChatRunPosition = RawChatRunPosition;
 
-/// What became of a message that was sent.
+/// Whether a message was sent, delivered or read, or failed.
 ///
 /// {@category Containers}
 typedef HyperChatStatus = RawChatStatus;
 
-/// One message of a conversation: yours at the reading end and in a pale
-/// accent.
-///
-/// While yours is on its way it is paler; one that was not sent says how to
-/// send it again.
+/// A message in a chat. Your own are at the end, the others' at the start.
 ///
 /// ```dart
 /// HyperChatBubble(
@@ -45,7 +40,7 @@ typedef HyperChatStatus = RawChatStatus;
 ///
 /// {@category Containers}
 class HyperChatBubble extends StatelessWidget {
-  /// A bubble that says [text], from [side].
+  /// A message with [text], sent from [side].
   const HyperChatBubble({
     super.key,
     required this.side,
@@ -59,32 +54,32 @@ class HyperChatBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Whose message it is.
+  /// Who sent it.
   final HyperChatSide side;
 
-  /// The message.
+  /// The text of the message.
   final String text;
 
-  /// Where it falls among those of its sender.
+  /// Where it is among several messages of one person.
   final HyperChatRunPosition position;
 
-  /// Who sent it, over the first of theirs.
+  /// The name of the sender, above the first of several messages.
   final String? sender;
 
-  /// When, under the last of theirs.
+  /// When it was sent, below the last of several messages.
   final DateTime? time;
 
-  /// What became of a message of yours.
+  /// Whether a message of your own was sent, delivered or read, or failed.
   final HyperChatStatus? status;
 
-  /// Sends it again, when it was not sent.
+  /// Called to send it again, if it failed.
   final VoidCallback? onRetry;
 
-  /// Whether the time counts 24 hours; as the device does when null.
+  /// Whether the time is written with 24 hours; null follows the device.
   final bool? alwaysUse24HourFormat;
 
-  /// Its look over [HyperThemeData.chatBubbleStyle]: the feel, the
-  /// face, the words, the corner and the padding.
+  /// Its style, over [HyperThemeData.chatBubbleStyle]: the background, the
+  /// text, the corners and the space inside.
   final HyperStyle? style;
 
   static const double _inset = 15;

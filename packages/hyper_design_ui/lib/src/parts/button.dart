@@ -11,17 +11,17 @@ import 'common.dart';
 
 enum _Kind { neutral, primary, text }
 
-/// How large a [HyperButton] is.
+/// The size of a [HyperButton].
 ///
 /// {@category Actions}
 enum HyperButtonSize {
-  /// 50 high: the buttons at the foot of a page, a form or a dialog.
+  /// 50 high, for the buttons at the bottom of a page, a form or a dialog.
   large(50, 20, 58, 16, 20),
 
-  /// A pill, 36 high: a button at the top of a page.
+  /// 36 high, for a button at the top of a page.
   medium(36, 19, 82, 18, 20),
 
-  /// A pill, 32 high: a button in a row.
+  /// 32 high, for a button in a row.
   small(32, 14, 0, 16, 18);
 
   const HyperButtonSize(
@@ -32,18 +32,15 @@ enum HyperButtonSize {
     this._icon,
   );
 
-  /// How high it is at the standard density.
+  /// Its height in the standard density.
   final double height;
 
   final double _room, _least, _radius, _icon;
 }
 
-/// A button: a grey face with its words in the middle.
-///
-/// [HyperButton.primary] is the page's main action, in the accent.
-/// [HyperButton.text] is words in the accent without a face. While [loading]
-/// is true a ring turns in it, the button keeps its width and its focus, and a
-/// press does nothing.
+/// A button. Use [HyperButton.primary] once on a page, for its main action, and
+/// [HyperButton.text] for a quieter one. While it is [loading] it can't be
+/// pressed.
 ///
 /// ```dart
 /// HyperButton.primary(
@@ -72,7 +69,7 @@ class HyperButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.neutral;
 
-  /// The main action, in the accent.
+  /// The main button of a page, in the accent colour.
   const HyperButton.primary({
     super.key,
     required this.onPressed,
@@ -89,7 +86,7 @@ class HyperButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.primary;
 
-  /// Words alone, with a face under a pointer, a press or the keyboard.
+  /// A button without a background until it is used.
   const HyperButton.text({
     super.key,
     required this.onPressed,
@@ -108,26 +105,27 @@ class HyperButton extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Called on a press; null turns the button off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The words.
+  /// The label.
   final Widget child;
 
-  /// An icon before them.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: red words, or a red face on the main
-  /// action.
+  /// Whether it deletes something: the label or, on a main button, the
+  /// background is red.
   final bool isDestructiveAction;
 
-  /// Whether its work goes on.
+  /// Whether it is working. It keeps its width and the focus, and can't be
+  /// pressed.
   final bool loading;
 
-  /// How large it is.
+  /// Its size.
   final HyperButtonSize size;
 
   /// The focus node; null creates one.
@@ -136,14 +134,15 @@ class HyperButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the label.
   final String? semanticLabel;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.buttonStyle]: the feel, the face, the
-  /// words, the icon, the corner, the padding, the least size and the cursor.
+  /// Its style, over [HyperThemeData.buttonStyle]: the background, the outline,
+  /// the text, the icon, the corners, the space inside, the smallest size and
+  /// the mouse cursor.
   final HyperStyle? style;
 
   @override
@@ -296,7 +295,8 @@ class HyperButton extends StatelessWidget {
   }
 }
 
-/// The face of what is on or acts first: the accent, or [color]. Not exported.
+/// The surface of what is on or of a main button: in the accent colour, or in
+/// [color].
 HyperFace hyperAccentFace(
   HyperPart part, {
   required double radius,
@@ -311,12 +311,9 @@ HyperFace hyperAccentFace(
   );
 }
 
-/// A round button that holds one icon, 44 wide.
-///
-/// With [isSelected] it is a toggle, in the accent while it is on.
-/// [HyperIconButton.primary] is a main action (send, add) and
-/// [HyperIconButton.plain] shows no face until it is used, as in a bar or a
-/// row.
+/// A round button with an icon. With [isSelected] it can be on or off. Use
+/// [HyperIconButton.primary] for a main action, such as sending, and
+/// [HyperIconButton.plain] in a bar or a row.
 ///
 /// ```dart
 /// HyperIconButton(
@@ -328,7 +325,7 @@ HyperFace hyperAccentFace(
 ///
 /// {@category Actions}
 class HyperIconButton extends StatelessWidget {
-  /// A grey round button.
+  /// A round grey button.
   const HyperIconButton({
     super.key,
     required this.icon,
@@ -342,7 +339,7 @@ class HyperIconButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.neutral;
 
-  /// The main action, in the accent.
+  /// A main button, in the accent colour.
   const HyperIconButton.primary({
     super.key,
     required this.icon,
@@ -356,7 +353,7 @@ class HyperIconButton extends StatelessWidget {
   }) : _kind = _Kind.primary,
        isSelected = null;
 
-  /// The icon alone, with a face under a pointer, a press or the keyboard.
+  /// A button without a background until it is used.
   const HyperIconButton.plain({
     super.key,
     required this.icon,
@@ -375,16 +372,16 @@ class HyperIconButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What it does, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is on, for one that toggles; null for one that acts.
+  /// Whether it is on; null for a button that is never on or off.
   final bool? isSelected;
 
-  /// Whether its work goes on.
+  /// Whether it is working.
   final bool loading;
 
   /// The focus node; null creates one.
@@ -396,8 +393,9 @@ class HyperIconButton extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.iconButtonStyle]: the feel, the face,
-  /// the icon and its size, the corner, the least size and the cursor.
+  /// Its style, over [HyperThemeData.iconButtonStyle]: the background, the
+  /// outline, the icon and its size, the corners, the smallest size and the
+  /// mouse cursor.
   final HyperStyle? style;
 
   @override
@@ -506,16 +504,15 @@ class HyperIconButton extends StatelessWidget {
   }
 }
 
-/// Whether the bar a button stands in lies over a page that has scrolled. Not
-/// exported.
+/// Tells the buttons in a bar whether the page has scrolled below it.
 class HyperBarScope extends InheritedWidget {
   /// Tells [child].
   const HyperBarScope({super.key, required this.isOver, required super.child});
 
-  /// Whether the page has scrolled under it.
+  /// Whether the page has scrolled below it.
   final bool isOver;
 
-  /// Whether the bar round [context] lies over a page, or null outside one.
+  /// The same for the bar around [context]; null outside of a bar.
   static bool? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<HyperBarScope>()?.isOver;
 
@@ -523,8 +520,7 @@ class HyperBarScope extends InheritedWidget {
   bool updateShouldNotify(HyperBarScope old) => isOver != old.isOver;
 }
 
-/// A ring with a dot that runs round in it: work that goes on in a button. Not
-/// exported.
+/// A ring that turns, for work that goes on in a button.
 class HyperTurning extends StatefulWidget {
   /// A ring in [color], [size] wide.
   const HyperTurning({super.key, required this.color, this.size = 20});
@@ -532,7 +528,7 @@ class HyperTurning extends StatefulWidget {
   /// Its colour.
   final Color color;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
   @override

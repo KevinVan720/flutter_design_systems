@@ -9,11 +9,9 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A part of a page on a white card (in the dark look, a dark grey one; on a
-/// page with a ground of its own, one of glass).
-///
-/// With [onTap] the whole card is pressed: it sinks a little and tilts toward
-/// the finger, as [HyperFeel.give] says.
+/// A section of a page, on a card. With [onTap] all of it can be pressed, and
+/// [HyperFeel.give] says what it does then. On a page with a `HyperBackdrop` it
+/// is of glass.
 ///
 /// ```dart
 /// HyperCard(
@@ -24,7 +22,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class HyperCard extends StatelessWidget {
-  /// A card round [child].
+  /// A card around [child].
   const HyperCard({
     super.key,
     required this.child,
@@ -35,13 +33,13 @@ class HyperCard extends StatelessWidget {
     this.style,
   });
 
-  /// What stands on it.
+  /// What is on it.
   final Widget child;
 
-  /// Called on a press on the card; null for one that is not pressed.
+  /// Called when it is pressed; null: it can't be pressed.
   final VoidCallback? onTap;
 
-  /// What a screen reader says in place of what is on it.
+  /// The name for a screen reader, in place of what is on it.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -50,8 +48,8 @@ class HyperCard extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.cardStyle]: the feel, the face, the
-  /// corner, the padding and the cursor.
+  /// Its style, over [HyperThemeData.cardStyle]: the background, the outline,
+  /// the corners, the space inside and the mouse cursor.
   final HyperStyle? style;
 
   @override

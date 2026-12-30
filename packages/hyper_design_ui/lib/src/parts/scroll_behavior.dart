@@ -5,15 +5,12 @@ import '../theme/theme.dart';
 import 'still.dart';
 
 /// How the scroll views of a [HyperApp] scroll: their ends give way like a
-/// spring, a thin grey bar shows while the page moves, and the title bar of a
-/// page answers a tap while the page still glides.
-///
-/// An app with a [ScrollBehavior] of its own extends this one and calls
+/// spring. An app with a [ScrollBehavior] of its own extends this one and calls
 /// `super`.
 ///
 /// {@category App}
 class HyperScrollBehavior extends ScrollBehavior {
-  /// The look's own way to scroll.
+  /// The scrolling of HyperOS.
   const HyperScrollBehavior();
 
   @override

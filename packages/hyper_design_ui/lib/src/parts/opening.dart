@@ -6,10 +6,10 @@ import '../face/fading.dart';
 import '../face/ground.dart';
 import 'common.dart';
 
-/// A piece that stands over the page and grows out of what opened it as
-/// [animation] goes from 0 to 1. Not exported.
+/// Something above the page that opens with [animation]: it grows from the
+/// point [from] to its full size.
 class HyperOpening extends StatelessWidget {
-  /// Opens [child] on a piece with [face].
+  /// Opens [child] on a surface that looks like [face].
   const HyperOpening({
     super.key,
     required this.part,
@@ -20,19 +20,19 @@ class HyperOpening extends StatelessWidget {
     required this.child,
   });
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final HyperPart part;
 
-  /// Its face.
+  /// How it looks when it is open.
   final HyperFace face;
 
-  /// How open it is; always, when null.
+  /// How far it is open; null is always open.
   final Animation<double>? animation;
 
   /// The point it grows from.
   final Alignment from;
 
-  /// How small it is when it begins.
+  /// Its size at the start, as a share of its full size.
   final double least;
 
   /// What is on it.
@@ -70,8 +70,8 @@ class _Arrival extends Animatable<double> {
   double transform(double t) => (t / 0.4).clamp(0.0, 1.0);
 }
 
-/// Where a piece opened as [info] says grows from: the corner next to what
-/// opened it. Not exported.
+/// The point from which something opened with [info] grows: the corner next to
+/// what opened it.
 Alignment hyperGrowsFrom(RawPopoverInfo info, TextDirection direction) {
   final place = info.surfaceRect.value;
   final x = place == null || place.width == 0

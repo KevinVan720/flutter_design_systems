@@ -3,14 +3,10 @@ import 'package:flutter/widgets.dart';
 
 // Not exported.
 
-/// Round a scroll view: lets the bar at the page's top be pressed while the
-/// page glides.
-///
-/// Flutter lets nothing inside a scroll view be pressed then, so that a tap
-/// only stops it. That is right for a row, which goes by under the finger, and
-/// wrong for a bar, which stands still.
+/// Lets the bar at the top of a page be pressed while the page still scrolls.
+/// Flutter itself only stops the scrolling then.
 class HyperStillReach extends SingleChildRenderObjectWidget {
-  /// Round the scroll view that is [child].
+  /// Around the scroll view [child].
   const HyperStillReach({super.key, super.child});
 
   @override
@@ -43,8 +39,8 @@ class _RenderReach extends RenderProxyBox {
       );
 }
 
-/// A sliver of a page that goes down, which stands still while the page
-/// glides and can be pressed then.
+/// A sliver that stays in its place while the page scrolls, and can be pressed
+/// then.
 mixin HyperStill on RenderSliver {
   _RenderReach? _reach;
 

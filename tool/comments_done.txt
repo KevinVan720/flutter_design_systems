@@ -5,6 +5,7 @@ civic_ui
 fluent2_design_ui
 gloss_ui
 hologram_ui
+hyper_design_ui
 ledger_ui
 minimal_ui
 neumorphism_ui

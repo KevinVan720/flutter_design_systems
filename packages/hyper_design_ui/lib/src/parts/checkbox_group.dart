@@ -7,10 +7,8 @@ import '../theme/theme.dart';
 import 'choices.dart';
 import 'field.dart';
 
-/// Checkboxes under one name, with a line of help or what is wrong under them.
-///
-/// With a [selectAllLabel] a checkbox over them turns all on or off; a dash
-/// says that some are.
+/// Several checkboxes with one title, one help text and one error. With
+/// [selectAllLabel] a first one turns all of them on or off.
 ///
 /// ```dart
 /// HyperCheckboxGroup<String>(
@@ -41,40 +39,40 @@ class HyperCheckboxGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The options.
   final List<T> options;
 
-  /// The words of a choice.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// What is on.
+  /// The options that are on.
   final Set<T> value;
 
-  /// Called with what is on after a press; null turns the group off.
+  /// Called with the options that are on; null disables all of them.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether a choice can be used; all can when null.
+  /// Whether an option can be used; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// Under each other, or in lines.
+  /// Whether they are below each other or beside each other.
   final Axis direction;
 
-  /// The group's name.
+  /// The label above it.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Whether at least one has to be on.
+  /// Whether at least one must be on.
   final bool required;
 
-  /// The words of a checkbox over the others that turns all on or off.
+  /// The label of a checkbox that turns all on or off; null shows none.
   final String? selectAllLabel;
 
-  /// Its checkboxes' look over [HyperThemeData.checkboxStyle].
+  /// The style of the checkboxes, over [HyperThemeData.checkboxStyle].
   final HyperStyle? style;
 
   @override

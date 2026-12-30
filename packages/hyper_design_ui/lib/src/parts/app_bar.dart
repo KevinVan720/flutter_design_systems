@@ -19,29 +19,26 @@ import 'button.dart';
 import 'common.dart';
 import 'still.dart';
 
-/// The width from which Hyper lays an app out for a tablet or a desktop: a
-/// list of places at the side in place of a bar at the foot, and no large
-/// titles.
+/// The width from which HyperOS shows an app as on a tablet or a desktop: with
+/// a small bar at the top or a sidebar in place of the bar at the bottom, and
+/// without large titles.
 ///
 /// {@category Navigation}
 const double hyperWideWidth = 760;
 
-/// How wide what a page holds is at most, unless the page asks for another
-/// width: in a wider window it stands in the middle, and the bar's buttons at
-/// its edges.
+/// The largest width of a page's content.
 ///
 /// {@category Navigation}
 const double hyperPageWidth = 1200;
 
-/// The room between a page's sides and what it holds. Not exported.
+/// The space at both sides of a page: 12 on a phone, 24 on a window from 760
+/// wide.
 double hyperPageMargin(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= hyperWideWidth ? 24 : 12;
 
-/// The bar at the top of a page: a way back, the page's name in the middle and
-/// its actions.
-///
-/// It stands still over a page that an app lays out by itself. For a page that
-/// scrolls take a [HyperSliverAppBar], which has the large title.
+/// The bar at the top of a page, with a title and buttons. On a page that was
+/// opened from another one it has a back button. For a large title that gets
+/// smaller when the page scrolls, use a [HyperSliverAppBar].
 ///
 /// ```dart
 /// HyperAppBar(
@@ -71,31 +68,32 @@ class HyperAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title.
   final Widget? title;
 
-  /// What stands before it, in place of the button back.
+  /// What is before the title, in place of the back button.
   final Widget? leading;
 
-  /// Buttons at its end.
+  /// The buttons at the end.
   final List<Widget> actions;
 
-  /// Whether a page that can be left gets a button back.
+  /// Whether it has a back button where one can go back.
   final bool automaticallyImplyLeading;
 
-  /// Whether the title stands in the middle; at the start, and larger, when
-  /// not, as over a list beside a page.
+  /// Whether the title is in the middle. If not, it is at the start and larger,
+  /// as above a list beside a page.
   final bool centerTitle;
 
-  /// Whether the page has scrolled under it: its buttons get a face then.
+  /// Whether the page has scrolled below it. Its buttons have a background
+  /// then.
   final bool isOverPage;
 
-  /// How wide the page's content is at most: the bar's buttons stand at its
-  /// edges.
+  /// The largest width of the page's content: the buttons are at its edges.
   final double maxWidth;
 
-  /// Its look over [HyperThemeData.appBarStyle]: the face, the title's words
-  /// and the padding. Without a face of its own the page fades out under it.
+  /// Its style, over [HyperThemeData.appBarStyle]: the background, the text of
+  /// the title and the space around it. Without a background the page fades out
+  /// below the bar.
   final HyperStyle? style;
 
   @override
@@ -262,19 +260,18 @@ class _Bar extends StatelessWidget {
   }
 }
 
-/// What a page that has scrolled goes under at its bar: it gets fainter step by
-/// step, up to a little past the bar, and no edge is seen. Not exported.
+/// Fades out what is behind a bar when the page has scrolled.
 class HyperBarVeil extends StatelessWidget {
-  /// The veil of the bar that is [part], [shown] from 0 to 1.
+  /// For the bar [part], with the opacity [shown].
   const HyperBarVeil({super.key, required this.part, required this.shown});
 
   /// The bar.
   final HyperPart part;
 
-  /// How much of it is there.
+  /// Its opacity, from 0 to 1.
   final double shown;
 
-  /// How far it reaches past the bar's foot.
+  /// How far it goes on below the bar.
   static const double past = 40;
 
   @override
@@ -355,11 +352,9 @@ Widget _column(BuildContext context, double width, Widget child) => Align(
   ),
 );
 
-/// The bar of a page that scrolls: its name stands large at the head of the
-/// page, and gets small in the bar as the page goes up.
-///
-/// It is the first sliver of a [CustomScrollView]. In a wide window the name is
-/// small from the start.
+/// The bar at the top of a page that scrolls, as the first sliver of a
+/// [CustomScrollView]. The title is large below it, and moves into it when the
+/// page scrolls. On a wide window the title is always in the bar.
 ///
 /// ```dart
 /// CustomScrollView(
@@ -392,42 +387,40 @@ class HyperSliverAppBar extends StatefulWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title.
   final Widget title;
 
-  /// What stands large in its place at the head of the page; [title] when
-  /// null.
+  /// The large title, if it differs from [title].
   final Widget? largeTitle;
 
-  /// A line under the large title.
+  /// A line below the large title.
   final Widget? subtitle;
 
-  /// A field to search the page with, a `HyperSearchField`, under the large
-  /// title. As the page goes up the field folds away first, and the title goes
-  /// after it.
+  /// A field for searching the page, a `HyperSearchField`, below the large
+  /// title. When the page scrolls, the field goes away before the title does.
   final Widget? searchField;
 
-  /// What stands before the title, in place of the button back.
+  /// What is before the title, in place of the back button.
   final Widget? leading;
 
-  /// Buttons at its end.
+  /// The buttons at the end.
   final List<Widget> actions;
 
-  /// Whether a page that can be left gets a button back.
+  /// Whether it has a back button on a page that was opened from another one.
   final bool automaticallyImplyLeading;
 
   /// As [HyperAppBar.centerTitle].
   final bool centerTitle;
 
-  /// Whether the name is large at first; when null, on a phone and not in a
-  /// wide window.
+  /// Whether the title is large at first; null makes it large on a phone only.
   final bool? isLarge;
 
-  /// As [HyperAppBar.maxWidth]; a [HyperSliverPage] under it is as wide.
+  /// The largest width of the page's content, as in [HyperAppBar.maxWidth].
+  /// Give the [HyperSliverPage] below it the same.
   final double maxWidth;
 
-  /// Its look over [HyperThemeData.appBarStyle]: the face, the title's words
-  /// and the padding.
+  /// Its style, over [HyperThemeData.appBarStyle]: the background, the text of
+  /// the title and the space around it.
   final HyperStyle? style;
 
   @override
