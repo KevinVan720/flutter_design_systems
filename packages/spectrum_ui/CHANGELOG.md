@@ -14,6 +14,8 @@
 
 - The arrows of a `SpectrumBreadcrumbs` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as high to press as before.
+- `SpectrumSliverAppBar` without a back button or actions showed its title twice on a phone while the page was at its
+  top. The small one now comes when the large one has gone.
 
 ## 1.1.1
 
