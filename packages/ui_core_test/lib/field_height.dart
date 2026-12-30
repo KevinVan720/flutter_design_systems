@@ -114,24 +114,36 @@ void testFieldHeight({
           name: plain.first,
   };
   if (pairs.isEmpty) return;
-  testWidgets('what lies in a field leaves its edge free', (tester) async {
-    final close = <String>[];
-    for (final MapEntry(key: name, value: plain) in pairs.entries) {
-      Future<_Picture> shot(String name) async =>
-          _picture(tester, await _show(tester, app, fields[name]!, 1));
-      final without = await shot(plain);
-      final box = await _show(tester, app, fields[name]!, 1);
-      final room = math.max(
-        (await _picture(tester, box)).roomAgainst(without),
-        _roomOfParts(box) ?? 0,
-      );
-      if (room < _free - .25) {
-        close.add('$name: ${room.toStringAsFixed(1)}');
-      }
-    }
-    await _clear(tester);
-    expect(close, isEmpty, reason: 'It stands $_free or more from the edge');
-  }, variant: _sizes);
+  for (final letters in const [1.0, 2.0]) {
+    testWidgets(
+      'what lies in a field leaves its edge free${letters == 1 ? '' : ', letters twice as large'}',
+      (tester) async {
+        final close = <String>[];
+        for (final MapEntry(key: name, value: plain) in pairs.entries) {
+          Future<_Picture> shot(String name) async => _picture(
+            tester,
+            await _show(tester, app, fields[name]!, letters),
+          );
+          final without = await shot(plain);
+          final box = await _show(tester, app, fields[name]!, letters);
+          final room = math.max(
+            (await _picture(tester, box)).roomAgainst(without),
+            _roomOfParts(box) ?? 0,
+          );
+          if (room < _free - .25) {
+            close.add('$name: ${room.toStringAsFixed(1)}');
+          }
+        }
+        await _clear(tester);
+        expect(
+          close,
+          isEmpty,
+          reason: 'It stands $_free or more from the edge',
+        );
+      },
+      variant: _sizes,
+    );
+  }
 }
 
 const _free = 4.0;
@@ -213,9 +225,7 @@ Future<_Picture> _picture(
   RenderRepaintBoundary box,
 ) async => (await tester.runAsync(() async {
   final image = await box.toImage(pixelRatio: _ratio);
-  final bytes = (await image.toByteData(
-    format: ui.ImageByteFormat.rawStraightRgba,
-  ))!;
+  final bytes = (await image.toByteData())!;
   final picture = _Picture(image.width, image.height, bytes);
   image.dispose();
   return picture;
@@ -228,13 +238,16 @@ class _Picture {
   final int height;
   final ByteData bytes;
 
-  // Whether a pixel is another colour than in [other], more than a soft shadow
-  // makes it.
+  // Whether a pixel looks another colour than in [other], on a white page or on a
+  // black one, more than a soft shadow makes it.
   bool _apart(_Picture other, int x, int y, int otherY) {
-    for (var c = 0; c < 4; c++) {
-      final here = bytes.getUint8((y * width + x) * 4 + c);
-      final there = other.bytes.getUint8((otherY * other.width + x) * 4 + c);
-      if ((here - there).abs() > 8) return true;
+    final here = (y * width + x) * 4;
+    final there = (otherY * other.width + x) * 4;
+    final clearer = other.bytes.getUint8(there + 3) - bytes.getUint8(here + 3);
+    for (var c = 0; c < 3; c++) {
+      final onBlack =
+          bytes.getUint8(here + c) - other.bytes.getUint8(there + c);
+      if (onBlack.abs() > 8 || (onBlack + clearer).abs() > 8) return true;
     }
     return false;
   }
