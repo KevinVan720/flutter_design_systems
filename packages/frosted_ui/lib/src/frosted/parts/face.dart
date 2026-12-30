@@ -412,6 +412,32 @@ const double _keysShade = .4;
 double _keysOf(double lit) =>
     ((lit - _pointerLit) / (1 - _pointerLit)).clamp(0.0, 1.0);
 
+// The line between [outer] and [inner]. In a browser one of an even width round
+// even corners is drawn as a line: for a box with another cut out of it the engine
+// has a program for each kind of cut, and the page stands still while it is compiled.
+void _drawLine(Canvas canvas, RRect outer, RRect inner, Paint paint) {
+  if (frostedOnWeb) {
+    final box = outer.scaleRadii(), r = box.tlRadius;
+    final wide = inner.left - box.left;
+    if (r.x == r.y &&
+        r.x >= wide &&
+        box.trRadius == r &&
+        box.blRadius == r &&
+        box.brRadius == r &&
+        (inner.top - box.top - wide).abs() < .001 &&
+        (box.right - inner.right - wide).abs() < .001 &&
+        (box.bottom - inner.bottom - wide).abs() < .001) {
+      return canvas.drawRRect(
+        box.deflate(wide / 2),
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = wide,
+      );
+    }
+  }
+  canvas.drawDRRect(outer, inner, paint);
+}
+
 // [shadows], the first on top as in CSS, outside [part] alone. A blur would cost
 // the web's engine passes of its own in every frame, and one more to take the
 // part out of it.
@@ -426,7 +452,7 @@ void _castOutside(
       // A line round the part.
       final line = RawCornerBorder.outsetRRect(part, s.spreadRadius);
       if (s.spreadRadius > 0) {
-        canvas.drawDRRect(line, part, Paint()..color = s.color);
+        _drawLine(canvas, line, part, Paint()..color = s.color);
       }
       continue;
     }
@@ -562,13 +588,12 @@ class _RenderRise extends RenderBox {
         );
     }
     for (final s in shadows.reversed) {
-      if (s.color.a == 0) continue;
-      canvas.drawPath(
-        _outline.getOuterPath(
-          box.shift(s.offset).inflate(s.spreadRadius),
-          textDirection: _textDirection,
-        ),
-        s.toPaint(),
+      paintBoxShadow(
+        canvas,
+        RRect.fromRectXY(box.inflate(s.spreadRadius), 0, 0),
+        s,
+        shape: _outline,
+        textDirection: _textDirection,
       );
     }
     if (cutOut) {
@@ -1042,11 +1067,15 @@ class FrostedGlass extends StatelessWidget {
     final path = cut is RoundedRectangleBorder ? null : cut;
     final outline = path ?? RoundedRectangleBorder(borderRadius: corners);
     Widget clip(Widget child) => path == null
-        ? ClipRRect(borderRadius: corners, child: child)
+        ? RawClipRRect(borderRadius: corners, child: child)
         : ClipPath(
             clipper: ShapeBorderClipper(shape: path, textDirection: direction),
             child: child,
           );
+    // What is laid over a pane is drawn in its shape, where that is a round box.
+    Widget over(CustomPainter painter) => path == null
+        ? CustomPaint(painter: painter)
+        : clip(CustomPaint(painter: painter));
     // As CSS's border box: the edge takes room of its own inside the face.
     final room = edge == null ? padding : padding + edges;
     Widget? inside = child == null
@@ -1229,18 +1258,22 @@ class FrostedGlass extends StatelessWidget {
             Positioned.fill(
               child: formed <= 0
                   ? const SizedBox.expand()
-                  : clip(CustomPaint(painter: _Lift(recipe.floor * formed))),
+                  : over(
+                      _Lift(
+                        recipe.floor * formed,
+                        path == null ? corners : null,
+                      ),
+                    ),
             ),
           // The theme's grain over the blur.
           if (!t.grain.isNone)
             Positioned.fill(
-              child: clip(
-                CustomPaint(
-                  painter: _Grain(
-                    t.grain,
-                    MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
-                    formed,
-                  ),
+              child: over(
+                _Grain(
+                  t.grain,
+                  MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+                  formed,
+                  path == null ? corners : null,
                 ),
               ),
             ),
@@ -1286,13 +1319,18 @@ class _RenderLaid extends RenderOpacity implements RawPaintsNothing {
 /// Lays white over what is behind light glass, so that it is never darker than
 /// [floor].
 class _Lift extends CustomPainter {
-  const _Lift(this.floor);
+  const _Lift(this.floor, this.corners);
 
   final double floor;
 
+  // The pane's, or null: it is cut to another shape.
+  final BorderRadius? corners;
+
   @override
-  void paint(Canvas canvas, Size size) => canvas.drawRect(
+  void paint(Canvas canvas, Size size) => _drawIn(
+    canvas,
     Offset.zero & size,
+    corners,
     Paint()
       // Only where something is behind.
       ..blendMode = BlendMode.srcATop
@@ -1300,8 +1338,14 @@ class _Lift extends CustomPainter {
   );
 
   @override
-  bool shouldRepaint(_Lift oldDelegate) => oldDelegate.floor != floor;
+  bool shouldRepaint(_Lift oldDelegate) =>
+      oldDelegate.floor != floor || oldDelegate.corners != corners;
 }
+
+void _drawIn(Canvas canvas, Rect box, BorderRadius? corners, Paint paint) =>
+    corners == null || corners == BorderRadius.zero
+    ? canvas.drawRect(box, paint)
+    : canvas.drawRRect(corners.toRRect(box), paint);
 
 /// Frost's grain ([FrostedGrain]) over a glass: one tile of speckle, light
 /// and dark, repeated at the grain's scale and laid at its amount. A speck
@@ -1309,7 +1353,7 @@ class _Lift extends CustomPainter {
 /// on a sharp screen as on a coarse one, and a larger speck is smoothed into
 /// a soft grain, as sandblasted glass's is, never a block.
 class _Grain extends CustomPainter {
-  const _Grain(this.grain, this.devicePixelRatio, [this.formed = 1]);
+  const _Grain(this.grain, this.devicePixelRatio, this.formed, this.corners);
 
   final FrostedGrain grain;
 
@@ -1317,6 +1361,9 @@ class _Grain extends CustomPainter {
 
   // How far the frost has formed: the grain lies at that share.
   final double formed;
+
+  // As in [_Lift].
+  final BorderRadius? corners;
 
   static ui.Image? _tile;
 
@@ -1350,8 +1397,10 @@ class _Grain extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final speck = grain.scale <= 0 ? 1.0 : grain.scale;
     final scale = speck / devicePixelRatio;
-    canvas.drawRect(
+    _drawIn(
+      canvas,
       Offset.zero & size,
+      corners,
       Paint()
         ..color = Color.fromRGBO(
           0,
@@ -1373,7 +1422,8 @@ class _Grain extends CustomPainter {
   bool shouldRepaint(_Grain oldDelegate) =>
       oldDelegate.grain != grain ||
       oldDelegate.devicePixelRatio != devicePixelRatio ||
-      oldDelegate.formed != formed;
+      oldDelegate.formed != formed ||
+      oldDelegate.corners != corners;
 }
 
 /// What a surface draws in a state, and what changes smoothly to the next one.
@@ -1599,7 +1649,7 @@ class _FacePainter extends CustomPainter {
   /// the bottom.
   Paint _rim(Color color, Rect rect) => litFromAbove
       ? (Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: rim.angle == 0
                 ? Alignment.topCenter
                 : Alignment(
@@ -1681,32 +1731,42 @@ class _FacePainter extends CustomPainter {
     final inner = edged ? _inside(outer, edges) : outer;
     final dusk = shade;
     if (dusk != null) {
-      _alongEdge(canvas, inner, const Offset(0, 2), Paint()..color = dusk);
+      _alongEdge(canvas, inner, const Offset(0, 2), dusk);
     }
     final light = sheen;
     if (light != null) {
-      _alongEdge(canvas, inner, _toLight, Paint()..color = light);
+      _alongEdge(canvas, inner, _toLight, light);
     }
     final inRing = ring;
     if (inRing != null) {
-      canvas.drawDRRect(inner, inner.deflate(_ringWidth), _rim(inRing, rect));
+      _drawLine(canvas, inner, inner.deflate(_ringWidth), _rim(inRing, rect));
     }
     final line = edge;
     if (line != null) {
-      canvas.drawDRRect(outer, inner, _rim(line, rect));
+      _drawLine(canvas, outer, inner, _rim(line, rect));
     }
   }
 
   // What [face] moved by [by] leaves bare of it: the light or the shade along
   // one edge, between two round boxes and so without an outline of its own.
-  static void _alongEdge(Canvas canvas, RRect face, Offset by, Paint paint) {
+  static void _alongEdge(Canvas canvas, RRect face, Offset by, Color color) {
+    if (frostedOnWeb) {
+      return paintInnerShadow(
+        canvas,
+        face,
+        color: color,
+        sigma: 0,
+        offset: by,
+        clip: true,
+      );
+    }
     canvas
       ..save()
       ..clipRRect(face)
       ..drawDRRect(
         RawCornerBorder.outsetRRect(face, by.distance),
         face.shift(by),
-        paint,
+        Paint()..color = color,
       )
       ..restore();
   }
@@ -1739,12 +1799,12 @@ class _FacePainter extends CustomPainter {
         // A spread grows the cut's corners with its sides, as an RRect's
         // inflate does, so a hard spread line runs concentric to the face.
         final grown = FrostedStyleLayers.around(cut, s.spreadRadius)!;
-        canvas.drawPath(
-          grown.getOuterPath(
-            rect.inflate(s.spreadRadius).shift(s.offset),
-            textDirection: dir,
-          ),
-          s.toPaint(),
+        paintBoxShadow(
+          canvas,
+          RRect.fromRectXY(rect.inflate(s.spreadRadius), 0, 0),
+          s,
+          shape: grown,
+          textDirection: dir,
         );
       }
       canvas.restore();

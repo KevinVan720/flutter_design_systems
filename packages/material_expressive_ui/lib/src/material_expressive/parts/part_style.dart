@@ -210,7 +210,11 @@ class ExpressivePartStyle {
         );
       }
       out = DecoratedBox(
-        decoration: ShapeDecoration(color: ground, shape: face, shadows: raw),
+        decoration: RawShapeDecoration(
+          color: ground,
+          shape: face,
+          shadows: raw,
+        ),
         child: out,
       );
       // An elevation casts in the theme's light under the container.
@@ -298,19 +302,15 @@ class _CastShadow extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     if (dp > 0) {
-      light.paintShadow(
-        canvas,
-        shape.getOuterPath(rect, textDirection: direction),
-        dp,
-      );
+      light.paintShapeShadow(canvas, shape, rect, dp, textDirection: direction);
     }
     for (final shadow in raw) {
-      canvas.drawPath(
-        shape.getOuterPath(
-          rect.shift(shadow.offset).inflate(shadow.spreadRadius),
-          textDirection: direction,
-        ),
-        shadow.toPaint(),
+      paintBoxShadow(
+        canvas,
+        RRect.fromRectXY(rect.inflate(shadow.spreadRadius), 0, 0),
+        shadow,
+        shape: shape,
+        textDirection: direction,
       );
     }
   }

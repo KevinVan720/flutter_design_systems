@@ -146,7 +146,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(ClayGroup),
-          matching: find.byType(ClipRRect),
+          matching: find.byType(RawClipRRect),
         ),
         findsOneWidget,
       );

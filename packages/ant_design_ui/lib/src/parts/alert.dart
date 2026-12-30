@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawClipRRect;
 
 import '../icons/icons.dart';
 import '../surface/face.dart';
@@ -210,7 +211,7 @@ class AntAlert extends StatelessWidget {
     final edge = part.rimOr(line);
     final words = part.text(part.type.base.copyWith(height: 22 / 15), ink);
     final more = description;
-    return ClipRRect(
+    return RawClipRRect(
       borderRadius:
           part.look.borderRadius?.resolve(part.direction) ?? BorderRadius.zero,
       child: DecoratedBox(

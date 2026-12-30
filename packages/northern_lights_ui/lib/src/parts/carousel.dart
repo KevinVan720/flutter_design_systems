@@ -107,7 +107,7 @@ class AuroraCarousel extends StatelessWidget {
       slidePadding: EdgeInsets.symmetric(horizontal: peeks ? 5 : 0),
       clipBehavior: peeks ? Clip.hardEdge : Clip.none,
       itemBuilder: (context, index) => peeks
-          ? ClipRRect(
+          ? RawClipRRect(
               borderRadius: corner(AuroraPart(context, layers, const {})),
               child: itemBuilder(context, index),
             )
@@ -121,7 +121,7 @@ class AuroraCarousel extends StatelessWidget {
           radius: 16,
           child: peeks
               ? viewport
-              : ClipRRect(borderRadius: corner(part), child: viewport),
+              : RawClipRRect(borderRadius: corner(part), child: viewport),
         );
         return LayoutBuilder(
           builder: (context, box) {

@@ -6,6 +6,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawCornerBorder, paintBoxShadow, paintSoftShadow;
 
 import 'color.dart';
 import 'component_themes.dart';
@@ -71,26 +73,96 @@ class ExpressiveElevation {
     double elevationDp, {
     ExpressiveShadowLight? light,
     bool clipUnder = false,
+  }) => _paint(
+    canvas,
+    path.getBounds(),
+    elevationDp,
+    (box, color, sigma) => _blurred(canvas, path, box, color, sigma),
+    light: light,
+    outside: clipUnder ? path : null,
+  );
+
+  /// As [paintShadow], for the outline [shape] has on [rect], read in
+  /// [textDirection], and without a blur, as [paintSoftShadow] draws it: the
+  /// first blur of a visit holds a page in a browser while the engine
+  /// compiles what it takes. The package's own surfaces cast theirs so.
+  void paintShapeShadow(
+    Canvas canvas,
+    ShapeBorder shape,
+    Rect rect,
+    double elevationDp, {
+    TextDirection? textDirection,
+    ExpressiveShadowLight? light,
+    bool clipUnder = false,
   }) {
-    if (elevationDp * depth <= 0) return;
-    final bounds = path.getBounds();
-    if (bounds.isEmpty) return;
-    if (clipUnder) {
+    if (elevationDp * depth <= 0 || rect.isEmpty) return;
+    final round = RawCornerBorder.maybeRRect(
+      shape,
+      rect,
+      textDirection: textDirection,
+    );
+    final path = round != null && !clipUnder
+        ? null
+        : shape.getOuterPath(rect, textDirection: textDirection);
+    _paint(
+      canvas,
+      // A circle fills only the middle of an oblong box.
+      round?.outerRect ?? path!.getBounds(),
+      elevationDp,
+      (box, color, sigma) => paintSoftShadow(
+        canvas,
+        round == null
+            ? RRect.fromRectXY(box, 0, 0)
+            : _stretched(round.scaleRadii(), box),
+        color: color,
+        sigma: sigma,
+        shape: round == null ? _Stretched(shape, rect.size) : null,
+        textDirection: textDirection,
+      ),
+      light: light,
+      outside: clipUnder ? path : null,
+    );
+  }
+
+  // Both layers of what fills [bounds]: [falloff] paints it stretched to a box,
+  // its edge a Gaussian one.
+  void _paint(
+    Canvas canvas,
+    Rect bounds,
+    double elevationDp,
+    void Function(Rect box, Color color, double sigma) falloff, {
+    required ExpressiveShadowLight? light,
+    required Path? outside,
+  }) {
+    if (elevationDp * depth <= 0 || bounds.isEmpty) return;
+    if (outside != null) {
       canvas
         ..save()
         ..clipPath(
           Path()
             ..fillType = PathFillType.evenOdd
             ..addRect(bounds.inflate(bounds.longestSide + 100 * elevationDp))
-            ..addPath(path, Offset.zero),
+            ..addPath(outside, Offset.zero),
         );
-      paintShadow(canvas, path, elevationDp, light: light);
-      canvas.restore();
-      return;
     }
     final lit = light ?? ExpressiveShadowLight._fromCanvas(canvas, bounds);
     final z = elevationDp * depth;
     final alpha = shadowColor.a * ExpressiveAndroidShadowModel.falloffPeak;
+    // [box] grown about its centre: the Gaussian edge is centred [grow] outside
+    // the shape.
+    void layer(Rect box, double grow, double sigma, double strength) {
+      final color = shadowColor.withValues(alpha: alpha * strength);
+      if (color.a <= 0) return;
+      falloff(
+        Rect.fromCenter(
+          center: box.center,
+          width: math.max(0, box.width + grow * 2),
+          height: math.max(0, box.height + grow * 2),
+        ),
+        color,
+        sigma,
+      );
+    }
 
     // Ambient: SkDrawShadowMetrics::AmbientBlurRadius / AmbientRecipAlpha.
     final ambientOutset =
@@ -103,17 +175,11 @@ class ExpressiveElevation {
             z *
                 lit.devicePixelRatio /
                 ExpressiveAndroidShadowModel.ambientHeightDivisor);
-    _paintFalloff(
-      canvas,
-      path,
+    layer(
       bounds,
-      grow:
-          ambientOutset -
-          ExpressiveAndroidShadowModel.falloffCentre * ambientBand,
-      sigma: ExpressiveAndroidShadowModel.falloffSigma * ambientBand,
-      color: shadowColor.withValues(
-        alpha: alpha * ExpressiveAndroidShadowModel.ambientShadowAlpha,
-      ),
+      ambientOutset - ExpressiveAndroidShadowModel.falloffCentre * ambientBand,
+      ExpressiveAndroidShadowModel.falloffSigma * ambientBand,
+      ExpressiveAndroidShadowModel.ambientShadowAlpha,
     );
 
     // Spot: SkDrawShadowMetrics::GetSpotParams.
@@ -126,47 +192,55 @@ class ExpressiveElevation {
       ExpressiveAndroidShadowModel.maxSpotScale,
     );
     final penumbra = lit.radius * zRatio;
-    final spot = path.transform(
-      _scaleTranslate(
-        scale,
-        scale,
-        -zRatio * lit.position.dx,
-        -zRatio * lit.position.dy,
-      ),
-    );
     final band = penumbra * 2;
-    _paintFalloff(
-      canvas,
-      spot,
-      spot.getBounds(),
-      grow: penumbra - ExpressiveAndroidShadowModel.falloffCentre * band,
-      sigma: ExpressiveAndroidShadowModel.falloffSigma * band,
-      color: shadowColor.withValues(
-        alpha: alpha * ExpressiveAndroidShadowModel.spotShadowAlpha,
+    layer(
+      (bounds.topLeft * scale - lit.position * zRatio) & (bounds.size * scale),
+      penumbra - ExpressiveAndroidShadowModel.falloffCentre * band,
+      ExpressiveAndroidShadowModel.falloffSigma * band,
+      ExpressiveAndroidShadowModel.spotShadowAlpha,
+    );
+    if (outside != null) canvas.restore();
+  }
+
+  // [path] stretched to [box], its edge blurred by [sigma].
+  static void _blurred(
+    Canvas canvas,
+    Path path,
+    Rect box,
+    Color color,
+    double sigma,
+  ) {
+    final paint = Paint()..color = color;
+    if (sigma > 0) paint.maskFilter = MaskFilter.blur(BlurStyle.normal, sigma);
+    canvas.drawPath(_onto(path, box), paint);
+  }
+
+  // [path], whatever its bounds are, on [box].
+  static Path _onto(Path path, Rect box) {
+    final from = path.getBounds();
+    if (from.isEmpty) return Path();
+    final sx = box.width / from.width, sy = box.height / from.height;
+    return path.transform(
+      _scaleTranslate(
+        sx,
+        sy,
+        box.left - from.left * sx,
+        box.top - from.top * sy,
       ),
     );
   }
 
-  /// Fills [path] grown by [grow] (about its centre) and blurred by
-  /// [sigma]: a Gaussian edge centred [grow] outside the shape.
-  static void _paintFalloff(
-    Canvas canvas,
-    Path path,
-    Rect bounds, {
-    required double grow,
-    required double sigma,
-    required Color color,
-  }) {
-    if (color.a <= 0) return;
-    final sx = math.max(0.0, bounds.width + grow * 2) / bounds.width;
-    final sy = math.max(0.0, bounds.height + grow * 2) / bounds.height;
-    final centre = bounds.center;
-    final grown = path.transform(
-      _scaleTranslate(sx, sy, centre.dx * (1 - sx), centre.dy * (1 - sy)),
+  // [of] on [box], its corners stretched with it.
+  static RRect _stretched(RRect of, Rect box) {
+    final sx = box.width / of.width, sy = box.height / of.height;
+    Radius corner(Radius r) => Radius.elliptical(r.x * sx, r.y * sy);
+    return RRect.fromRectAndCorners(
+      box,
+      topLeft: corner(of.tlRadius),
+      topRight: corner(of.trRadius),
+      bottomLeft: corner(of.blRadius),
+      bottomRight: corner(of.brRadius),
     );
-    final paint = Paint()..color = color;
-    if (sigma > 0) paint.maskFilter = MaskFilter.blur(BlurStyle.normal, sigma);
-    canvas.drawPath(grown, paint);
   }
 
   static Float64List _scaleTranslate(
@@ -912,19 +986,21 @@ class _RenderSurface extends RenderProxyBox {
     if (shadows != null) {
       // A style's own shadows, drawn as given, as ShapeDecoration draws them.
       for (final shadow in shadows) {
-        canvas.drawPath(
-          _shape.getOuterPath(
-            rect.shift(shadow.offset).inflate(shadow.spreadRadius),
-            textDirection: _textDirection,
-          ),
-          shadow.toPaint(),
+        paintBoxShadow(
+          canvas,
+          RRect.fromRectXY(rect.inflate(shadow.spreadRadius), 0, 0),
+          shadow,
+          shape: _shape,
+          textDirection: _textDirection,
         );
       }
     } else if (_shadowDp > 0) {
-      _elevation.paintShadow(
+      _elevation.paintShapeShadow(
         canvas,
-        path,
+        _shape,
+        rect,
         _shadowDp,
+        textDirection: _textDirection,
         light: _light(offset),
         clipUnder: _fill.a < 1,
       );
@@ -944,3 +1020,44 @@ class _RenderSurface extends RenderProxyBox {
 /// [own] with more or less space above and below for [density]. The sides stay.
 EdgeInsets _keylinePadding(ExpressiveDensity density, EdgeInsets own) =>
     density.padding(own).copyWith(left: own.left, right: own.right);
+
+// The outline [shape] has at [size], stretched to fill any other box: a shadow is
+// its caster's outline grown about the middle, not laid out anew.
+@immutable
+class _Stretched extends ShapeBorder {
+  _Stretched(this.shape, Size size)
+    : size = Size(_even(size.width), _even(size.height));
+
+  final ShapeBorder shape;
+  final Size size;
+
+  // Where it lies on a page leaves less than this in a size.
+  static double _even(double side) => (side * 1024).round() / 1024;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      ExpressiveElevation._onto(
+        shape.getOuterPath(Offset.zero & size, textDirection: textDirection),
+        rect,
+      );
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect, textDirection: textDirection);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Stretched && other.shape == shape && other.size == size;
+
+  @override
+  int get hashCode => Object.hash(shape, size);
+}

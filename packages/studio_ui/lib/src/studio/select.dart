@@ -2,7 +2,6 @@
 library;
 
 import 'dart:async' show scheduleMicrotask;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -613,7 +612,7 @@ class StudioListBezel extends StatelessWidget {
               radius: StudioTheme.of(context).radiusBank,
               foreground: c.onDisplay,
             ),
-            child: ClipRRect(
+            child: RawClipRRect(
               borderRadius: BorderRadius.circular(
                 StudioTheme.of(context).radiusBank,
               ),
@@ -665,7 +664,7 @@ class _BezelRimPainter extends CustomPainter {
       Radius.circular(radius + _bezelRim),
     );
     final metal = Paint()
-      ..shader = ui.Gradient.linear(
+      ..shader = RawGradient.linear(
         Offset.zero,
         Offset(0, size.height),
         night
@@ -682,7 +681,7 @@ class _BezelRimPainter extends CustomPainter {
     // The top edge catches the light: the crescent between the outline and
     // the outline a pixel lower.
     canvas.save();
-    canvas.clipRRect(outline);
+    canvas.clipRRect(RawClipRRect.outlineOf(outline));
     canvas.drawPath(
       Path()
         ..fillType = PathFillType.evenOdd

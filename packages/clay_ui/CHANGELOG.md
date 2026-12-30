@@ -39,6 +39,14 @@
 - At 200 % text size a `ClayTagInput` grows as a `ClayTextField` does, 72 high under a finger. It stayed 48.
 - A `ClayDatePicker` and a `ClayDateRangePicker` show a `hint` given as a widget. They left it out.
 - An `IntrinsicHeight` round a row of `ClayStat`s with a `history` makes them equally high. It threw an error.
+- In a browser the page stands still for less time when a visit begins: the engine compiled a program for each kind of
+  soft shadow. The shadow of a part of clay, the light on its upper edge and the shade along its lower one are drawn
+  without a blur now (`paintBoxShadow` and `paintInnerShadow` of ui_core 3.22.0), and so are those of a slider's ball and
+  of the handles of a selection. They look the same.
+- The dots of a `ClayPageDots` for the other pages are a little darker in light mode and have a contrast of 3:1 on a
+  phone too. It was 2.9:1 there.
+- In a browser the gradients of a picker, a ruler and the focus are compiled sooner (`RawGradient` of ui_core 3.22.0).
+  They look the same.
 
 ## 5.9.1
 

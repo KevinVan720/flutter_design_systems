@@ -19,6 +19,13 @@
 - At 200 % text size an `AntMultiSelect` is as high as an `AntInput`. It was 2 px higher.
 - On a phone the spinner over a picture that `AntUploadPictures` is sending is white. It was grey on its dark layer, and
   with high contrast black, so that nobody saw it.
+- In a browser the page stands still for less time when a visit begins and when the first menu opens: the engine
+  compiled a program for each kind of soft shadow. The shadow of a card, a menu, a drawer, a dialog or a slider's handle
+  is drawn without a blur now (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
+- In a browser the first scroll and the first change of page of a visit compile fewer programs: every rounded clip takes
+  the same one now, wherever it lies (`RawClipRRect` of ui_core 3.22.0).
+- In a browser the gradients of a skeleton, a picker and a heatmap are compiled sooner (`RawGradient` of ui_core
+  3.22.0). They look the same.
 
 ## 1.2.0
 

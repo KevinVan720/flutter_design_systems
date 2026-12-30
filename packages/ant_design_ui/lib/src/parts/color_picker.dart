@@ -498,7 +498,7 @@ Widget _handle(
     child: SizedBox.square(
       dimension: size,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           shape: BoxShape.circle,
           color: color,
           border: Border.all(color: _white, width: 2),
@@ -526,17 +526,17 @@ class _Shades extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // One clip round both, so that no colour shows at the edge of the dark.
-    return ClipRRect(
+    return RawClipRRect(
       borderRadius: corners,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          gradient: RawLinearGradient(
             colors: [_white, HSVColor.fromAHSV(1, hue, 1, 1).toColor()],
           ),
         ),
         child: const DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
+            gradient: RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [Color(0x00000000), Color(0xFF000000)],
@@ -554,7 +554,7 @@ void _paintSquares(Canvas canvas, RRect box, Color pale) {
   const cell = 4.0;
   canvas
     ..save()
-    ..clipRRect(box);
+    ..clipRRect(RawClipRRect.outlineOf(box));
   final paint = Paint()..color = pale;
   for (var x = 0; x * cell < box.width; x++) {
     for (var y = x.isEven ? 0 : 1; y * cell < box.height; y += 2) {
@@ -597,7 +597,7 @@ class _Strip extends CustomPainter {
     canvas.drawRRect(
       strip,
       Paint()
-        ..shader = LinearGradient(colors: along)
+        ..shader = RawLinearGradient(colors: along)
             .createShader(Offset.zero & size),
     );
   }

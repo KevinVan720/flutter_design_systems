@@ -1240,7 +1240,7 @@ class _TabKeysLight extends CustomPainter {
       ..drawRect(
         light,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [color.withValues(alpha: 0), color.withValues(alpha: .6)],

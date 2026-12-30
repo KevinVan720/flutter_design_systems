@@ -175,7 +175,7 @@ class _Travel extends StatelessWidget {
           offset: Offset(way * (room * pull + 96 * on), 0),
           child: Transform.scale(
             scale: 1 - 0.1 * pull,
-            child: ClipRRect(
+            child: RawClipRRect(
               borderRadius: BorderRadius.circular(28 * (pull * 4).clamp(0, 1)),
               child: page,
             ),

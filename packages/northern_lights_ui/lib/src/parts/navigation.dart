@@ -714,7 +714,7 @@ class _GoingOut extends CustomPainter {
       box,
       Paint()
         ..isAntiAlias = false
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [ground.withValues(alpha: 0), ground],

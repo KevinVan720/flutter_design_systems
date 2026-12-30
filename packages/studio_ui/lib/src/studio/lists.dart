@@ -159,7 +159,7 @@ class StudioListGroup extends StatelessWidget {
           // The rows round at the pane's inner wall, not each on its own: a
           // swipe row slides over the glass and its keys stand inside it.
           child: StudioGroupPane(
-            child: ClipRRect(
+            child: RawClipRRect(
               borderRadius: BorderRadius.circular(
                 theme.radiusDisplay - StudioMetrics.recessInset,
               ),

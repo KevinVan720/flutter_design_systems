@@ -88,7 +88,7 @@ Widget _line(String text, TextStyle style, {TextAlign? align}) => Text(
 
 /// A band of light in [color], fading out at both sides, at [angle].
 LinearGradient _band(Color color, List<double> stops, double angle) =>
-    LinearGradient(
+    RawLinearGradient(
       colors: [color.withValues(alpha: 0), color, color.withValues(alpha: 0)],
       stops: stops,
       transform: FrostedCssAngle(angle),
@@ -105,7 +105,7 @@ RadialGradient _radial(
   required double end,
 }) {
   final ellipse = FrostedEllipse(rx: rx, ry: ry, cx: cx, cy: cy);
-  return RadialGradient(
+  return RawRadialGradient(
     center: ellipse.center,
     radius: 1,
     colors: [color, color.withValues(alpha: 0)],

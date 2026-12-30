@@ -20,6 +20,9 @@
   `CarbonTagInput` in a line of 40.
 - The gap round a picked point in a line or area chart, and between the slices of a pie chart, shows the card or the
   colour the chart stands on, where it had the page's colour.
+- In a browser the first menu of a visit opens sooner: the engine compiled a program for its soft shadow, while the page
+  stood still. The shadow of a menu, a popover, a dialog or a slider's handle is drawn without a blur now
+  (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
 
 ## 5.9.1
 

@@ -477,7 +477,7 @@ class AntFloating extends StatelessWidget {
         data: IconThemeData(color: part.iconInk(c.text)),
         child: part.surface(
           face,
-          child: ClipRRect(
+          child: RawClipRRect(
             borderRadius: part.cornersOf(face),
             child: Padding(
               padding: part.padding(padding),

@@ -108,8 +108,8 @@ class StudioThumbnail extends StatelessWidget {
               if (child == null)
                 picture
               else
-                ClipRRect(borderRadius: glass, child: child),
-              ClipRRect(
+                RawClipRRect(borderRadius: glass, child: child),
+              RawClipRRect(
                 borderRadius: glass,
                 child: _Sheen(states: states),
               ),
@@ -167,7 +167,7 @@ class _Sheen extends StatelessWidget {
         color: Color.fromRGBO(0, 0, 0, pressed ? 0.18 : 0),
         gradient: pressed
             ? null
-            : LinearGradient(
+            : RawLinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.center,
                 colors: [

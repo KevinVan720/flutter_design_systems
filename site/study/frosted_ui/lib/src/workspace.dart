@@ -269,7 +269,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                         vertical: 5,
                       ),
                       child: DecoratedBox(
-                        decoration: BoxDecoration(
+                        decoration: RawBoxDecoration(
                           color: theme.glass.fill,
                           borderRadius: BorderRadius.circular(
                             context.cornerOf(18),

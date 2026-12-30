@@ -1,9 +1,9 @@
 // A tooltip's arrow points at its control, also where the screen's edge moved the
 // box aside.
+import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ant_design_ui/ant_design_ui.dart';
 
 void main() {
   for (final direction in TextDirection.values) {

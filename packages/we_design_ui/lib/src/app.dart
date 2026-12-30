@@ -379,21 +379,23 @@ class _WeHostState extends State<WeHost> {
   @override
   Widget build(BuildContext context) {
     final data = _themeIn(context);
-    return ScrollConfiguration(
-      behavior: widget.scrollBehavior,
-      child: WeTheme(
-        data: data,
-        child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: _statusBarOver(data.colors.page),
-          child: ColoredBox(
-            color: data.colors.page,
-            child: RawDrawAhead(
-              pieces: weDrawnAhead,
-              child: WePressPlace(
-                child: WeToaster(
-                  child: FocusTraversalGroup(
-                    policy: _order,
-                    child: widget.child,
+    return RawGradientHost(
+      child: ScrollConfiguration(
+        behavior: widget.scrollBehavior,
+        child: WeTheme(
+          data: data,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: _statusBarOver(data.colors.page),
+            child: ColoredBox(
+              color: data.colors.page,
+              child: RawDrawAhead(
+                pieces: weDrawnAhead,
+                child: WePressPlace(
+                  child: WeToaster(
+                    child: FocusTraversalGroup(
+                      policy: _order,
+                      child: widget.child,
+                    ),
                   ),
                 ),
               ),

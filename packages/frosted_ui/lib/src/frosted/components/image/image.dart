@@ -2,7 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart'
+    show RawLinearGradient, RawRadialGradient, RawCorner, RawClipRRect;
 
 import '../../chrome_metrics.dart';
 import '../../theme.dart';
@@ -74,7 +75,7 @@ class FrostedMedia extends StatelessWidget {
     );
     final duration = FrostedMotion.of(context).base;
     final photo = image;
-    Widget picture = ClipRRect(
+    Widget picture = RawClipRRect(
       borderRadius: corners,
       child: Stack(
         fit: StackFit.expand,
@@ -177,7 +178,7 @@ class _GroundPainter extends CustomPainter {
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [night.colorScheme.background, night.colorScheme.surfaceAlt],
@@ -195,7 +196,7 @@ class _GroundPainter extends CustomPainter {
         at,
         reach,
         Paint()
-          ..shader = RadialGradient(
+          ..shader = RawRadialGradient(
             colors: [
               wash.withValues(alpha: (0.7 * lights.strength).clamp(0.0, 1.0)),
               wash.withValues(alpha: 0),
@@ -221,7 +222,7 @@ class _GroundPainter extends CustomPainter {
         ..strokeWidth = side * 0.16
         ..strokeCap = StrokeCap.round
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, side * 0.08)
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           colors: [
             prism.a.withValues(alpha: 0.55),
             prism.b.withValues(alpha: 0.45),

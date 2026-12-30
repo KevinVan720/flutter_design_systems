@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -939,7 +938,7 @@ class _XYPainter extends CustomPainter {
             ink == null
                 ? frostedAreaPaint(plot.top, floor, chart)
                 : (Paint()
-                    ..shader = ui.Gradient.linear(
+                    ..shader = RawGradient.linear(
                       Offset(0, plot.top),
                       Offset(0, floor),
                       [
@@ -1049,7 +1048,7 @@ class _XYPainter extends CustomPainter {
         canvas.drawRRect(
           rect,
           Paint()
-            ..shader = ui.Gradient.linear(
+            ..shader = RawGradient.linear(
               Offset(left, 0),
               Offset(left + bar, 0),
               [sheen.withValues(alpha: 0), sheen, sheen.withValues(alpha: 0)],
@@ -1675,7 +1674,7 @@ class _SparkPainter extends CustomPainter {
           c == null
               ? frostedAreaPaint(0, size.height, chart)
               : (Paint()
-                  ..shader = ui.Gradient.linear(
+                  ..shader = RawGradient.linear(
                     Offset.zero,
                     Offset(0, size.height),
                     [c.withValues(alpha: .18), c.withValues(alpha: 0)],

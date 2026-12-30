@@ -671,7 +671,7 @@ Widget weSwitchFace(BuildContext context, WePart part, {required bool value}) {
             ],
           ),
           child: DecoratedBox(
-            decoration: BoxDecoration(
+            decoration: RawBoxDecoration(
               color: part.look.iconColor ?? const Color(0xFFFFFFFF),
               shape: BoxShape.circle,
               boxShadow: const [

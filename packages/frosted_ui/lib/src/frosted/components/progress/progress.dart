@@ -372,7 +372,7 @@ class _ArcPainter extends CustomPainter {
     );
     if (sweep <= 0) return;
     // The band runs the arc's length, from its start at the top to its end.
-    final band = SweepGradient(
+    final band = RawSweepGradient(
       colors: arc,
       endAngle: math.pi * 2 * sweep.clamp(.01, 1),
       transform: const GradientRotation(-math.pi / 2),
@@ -620,19 +620,8 @@ class _BoneState extends State<_Bone> with SingleTickerProviderStateMixin {
           final x = -1.5 + 3 * _light.value;
           return ClipPath(
             clipper: ShapeBorderClipper(shape: widget.shape),
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment(x - .6, 0),
-                  end: Alignment(x + .6, 0),
-                  colors: [
-                    widget.light.withValues(alpha: 0),
-                    widget.light.withValues(alpha: .55),
-                    widget.light.withValues(alpha: 0),
-                  ],
-                ),
-              ),
+            child: CustomPaint(
+              foregroundPainter: _MovingLight(widget.light, x),
               child: block,
             ),
           );
@@ -640,4 +629,39 @@ class _BoneState extends State<_Bone> with SingleTickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// A band of light across a skeleton, its middle at [x]: -1 is the left edge, 1 the right.
+class _MovingLight extends CustomPainter {
+  const _MovingLight(this.color, this.x);
+
+  final Color color;
+  final double x;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size, moved = Offset(x * size.width / 2, 0);
+    // The canvas moves and not the gradient, which a browser would keep once for
+    // every place.
+    canvas
+      ..save()
+      ..translate(moved.dx, 0)
+      ..drawRect(
+        box.shift(-moved),
+        Paint()
+          ..shader = RawLinearGradient(
+            begin: const Alignment(-.6, 0),
+            end: const Alignment(.6, 0),
+            colors: [
+              color.withValues(alpha: 0),
+              color.withValues(alpha: .55),
+              color.withValues(alpha: 0),
+            ],
+          ).createShader(box),
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_MovingLight old) => old.color != color || old.x != x;
 }

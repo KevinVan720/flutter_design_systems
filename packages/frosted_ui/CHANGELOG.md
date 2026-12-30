@@ -48,6 +48,16 @@
   edge.
 - With a style for text fields that has a `minimumSize`, a `FrostedInputGroup` is as high as a `FrostedTextField`; with
   one that has a `side`, so is a `FrostedTextField` that grows with its lines. They were 4 and 2 px higher.
+- In a browser the engine compiled a program for each kind of soft shadow it met for the first time, while the page
+  stood still. The shadow of a pane in a shape of your own, of a tip and of a row that is dragged, and the glow of the
+  lights behind a page, of a heatmap's chosen day and of a meter's bar are drawn without a blur now (`paintBoxShadow` of
+  ui_core 3.22.0) and look the same.
+- In a browser a page of glass opens with half as many programs of the graphics chip to compile, and the first scroll,
+  the first menu and the first change of page of a visit need almost none. The page stands still while one is compiled. A
+  rim is drawn as a line and the light along an edge without a clip, every pane is cut and blurred in one way wherever it
+  lies, and what was drawn ahead for the other ways is no longer.
+- In a browser the gradients of glass, rims and charts are compiled sooner when a visit begins (`RawGradient` of ui_core
+  3.22.0). They look the same.
 
 ## 5.11.1
 

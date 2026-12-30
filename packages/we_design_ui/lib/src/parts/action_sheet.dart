@@ -96,7 +96,7 @@ class WeActionSheet extends StatelessWidget {
     return WeSurface(
       face: face,
       overhang: const EdgeInsets.only(bottom: 24),
-      child: ClipRRect(
+      child: RawClipRRect(
         borderRadius: face.corners!,
         child: Column(
           mainAxisSize: MainAxisSize.min,

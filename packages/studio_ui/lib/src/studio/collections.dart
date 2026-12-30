@@ -833,7 +833,7 @@ class StudioCarousel extends StatelessWidget {
                   ),
               child: Padding(
                 padding: const EdgeInsets.all(StudioMetrics.recessInset),
-                child: ClipRRect(
+                child: RawClipRRect(
                   borderRadius: BorderRadius.circular(
                     StudioTheme.of(context).radiusDisplay -
                         StudioMetrics.recessInset,
@@ -1203,12 +1203,12 @@ class StudioSwipeRow extends StatelessWidget {
       // The row is glass: it slides whole over the metal it uncovers.
       child: onPane
           ? child
-          : ClipRRect(
+          : RawClipRRect(
               borderRadius: corners,
               child: ColoredBox(color: c.display, child: child),
             ),
     );
-    return onPane ? swipe : ClipRRect(borderRadius: corners, child: swipe);
+    return onPane ? swipe : RawClipRRect(borderRadius: corners, child: swipe);
   }
 
   @override

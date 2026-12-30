@@ -472,7 +472,7 @@ class AntHoldToConfirm extends StatelessWidget {
   // The part of the button the hold has come over.
   Widget _held(double share, Color fill, double radius) {
     if (share <= 0) return const SizedBox.shrink();
-    return ClipRRect(
+    return RawClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: Align(
         alignment: AlignmentDirectional.centerStart,

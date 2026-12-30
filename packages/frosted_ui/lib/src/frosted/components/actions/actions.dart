@@ -170,7 +170,7 @@ class FrostedButtonGroup extends StatelessWidget {
         sheen: t.glass.rim,
         // Acts too wide for their row (long words, large text) scroll along
         // the capsule, cut at its rounded ends, rather than spill out of it.
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius: BorderRadius.circular(t.roundEnd(h / 2)),
           // No scrollbar over the acts, as over a strip of tabs.
           child: ScrollConfiguration(

@@ -242,7 +242,7 @@ class FrostedTextContextMenu extends StatelessWidget {
       ),
     );
     final pane = DecoratedBox(
-      decoration: ShapeDecoration(
+      decoration: RawShapeDecoration(
         color: t.glass.menu,
         shadows: t.shadows.menu,
         shape: FrostedStyleLayers.moved(t, FrostedCorners.medium).copyWith(

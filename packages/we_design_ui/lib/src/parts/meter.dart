@@ -303,7 +303,7 @@ class _PartsMeter extends StatelessWidget {
         );
         from = end;
       }
-      return ClipRRect(
+      return RawClipRRect(
         borderRadius: BorderRadius.all(outer),
         child: Stack(
           children: [

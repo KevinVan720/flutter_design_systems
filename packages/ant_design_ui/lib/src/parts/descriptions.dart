@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawClipRRect;
 
 import '../surface/face.dart';
 import '../theme/metrics.dart';
@@ -277,7 +278,7 @@ class AntDescriptions extends StatelessWidget {
       face,
       child: Padding(
         padding: const EdgeInsets.all(1),
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius: part.cornersOf(face),
           child: Table(
             defaultVerticalAlignment: TableCellVerticalAlignment.top,

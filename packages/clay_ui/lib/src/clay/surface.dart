@@ -3,7 +3,6 @@ library;
 
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
-import 'dart:ui' as ui show Gradient;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -594,7 +593,7 @@ class ClayCornerClip extends StatelessWidget {
         ClayTheme.maybeOf(context)?.shapeScheme.corners.style ??
         RawCornerStyle.continuous;
     if (shape == null && corners == RawCornerStyle.continuous) {
-      return ClipRRect(
+      return RawClipRRect(
         borderRadius: BorderRadius.circular(math.max(0, radius)),
         child: child,
       );
@@ -760,16 +759,21 @@ class _ClayPainter extends CustomPainter {
     if (f.shadows case final own?) {
       // The app's own shadows, along the outline, as given.
       for (final s in own) {
-        final box = whole.shift(s.offset).inflate(s.spreadRadius);
-        final paint = s.toPaint();
-        if (outline != null) {
-          canvas.drawPath(
-            outline.getOuterPath(box, textDirection: textDirection),
-            paint,
-          );
-        } else {
-          clayDrawShape(canvas, box, radius + s.spreadRadius, paint);
-        }
+        final box = whole.inflate(s.spreadRadius);
+        final corner = math.max(0.0, radius + s.spreadRadius);
+        final round = clayPlainCorners || clayIsRound(box.size, corner);
+        paintBoxShadow(
+          canvas,
+          RRect.fromRectAndRadius(
+            box,
+            Radius.circular(math.min(corner, box.shortestSide / 2)),
+          ),
+          s,
+          shape:
+              outline ??
+              (round ? null : clayCornerBorder(BorderRadius.circular(corner))),
+          textDirection: textDirection,
+        );
       }
     } else if (f.elevation > 0 && f.shadowOpacity > 0 && sunk < 1) {
       // The shadow between its two nearest levels, cross-faded: a press
@@ -989,7 +993,7 @@ class _ClayPainter extends CustomPainter {
         sigma: Shadow.convertRadiusToSigma(math.max(0.5, depth * 0.18)),
         shape: band,
         textDirection: textDirection,
-        shader: ui.Gradient.linear(
+        shader: RawGradient.linear(
           from,
           from + shift,
           [

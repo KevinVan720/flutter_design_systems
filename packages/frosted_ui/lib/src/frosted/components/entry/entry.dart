@@ -500,7 +500,7 @@ class _FrostedInputGroupState extends State<FrostedInputGroup>
             ),
           ),
         ),
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius: BorderRadius.circular(
             t.corner(RawCorner.medium, FrostedCorners.r12),
           ),

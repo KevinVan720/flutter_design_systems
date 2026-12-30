@@ -41,6 +41,10 @@
   only scrolled. They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
 - The lists of a `NeumorphicCombobox` and a `NeumorphicMultiSelect` are a `NeumorphicSelect`'s: rows as high, the check
   as large, and the value's row pressed no deeper as the list opens.
+- In a browser the engine compiled a program for each kind of soft shadow it met for the first time, while the page
+  stood still. The shade of the rail beside a page, the shadows a style of your own gives a part, and those of a row that
+  is dragged and of the menu over selected text are drawn without a blur now too (`paintBoxShadow` of ui_core 3.22.0) and
+  look the same.
 
 ## 5.10.1
 

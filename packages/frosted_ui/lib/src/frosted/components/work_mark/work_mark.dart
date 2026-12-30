@@ -148,21 +148,28 @@ class _WorkMarkPainter extends CustomPainter {
     if (working > 0) {
       final sweep = .28 + .72 * full;
       final turned = details.turn * 2 * math.pi - math.pi / 2;
-      canvas.drawArc(
-        round,
-        turned,
-        2 * math.pi * sweep,
-        false,
-        Paint()
-          ..shader = SweepGradient(
-            colors: [for (final c in arc) c.withValues(alpha: c.a * working)],
-            endAngle: 2 * math.pi * sweep,
-            transform: GradientRotation(turned),
-          ).createShader(round)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = width
-          ..strokeCap = StrokeCap.round,
-      );
+      // The canvas turns and not the gradient, which a browser would keep once for
+      // every angle.
+      canvas
+        ..save()
+        ..translate(centre.dx, centre.dy)
+        ..rotate(turned)
+        ..translate(-centre.dx, -centre.dy)
+        ..drawArc(
+          round,
+          0,
+          2 * math.pi * sweep,
+          false,
+          Paint()
+            ..shader = RawSweepGradient(
+              colors: [for (final c in arc) c.withValues(alpha: c.a * working)],
+              endAngle: 2 * math.pi * sweep,
+            ).createShader(round)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = width
+            ..strokeCap = StrokeCap.round,
+        )
+        ..restore();
     }
     if (paused > 0) {
       for (final x in const [.4, .6]) {

@@ -588,12 +588,12 @@ class _TooltipBubble extends StatelessWidget {
       constraints: constraints ?? const BoxConstraints(maxWidth: 240),
       child: DecoratedBox(
         decoration: switch (shape) {
-          final shape? => ShapeDecoration(
+          final shape? => RawShapeDecoration(
             shape: side == null ? shape : shape.copyWith(side: side),
             color: slab,
             shadows: shadows,
           ),
-          null => BoxDecoration(
+          null => RawBoxDecoration(
             color: slab,
             borderRadius: BorderRadius.circular(radius),
             border: side == null ? null : Border.fromBorderSide(side!),

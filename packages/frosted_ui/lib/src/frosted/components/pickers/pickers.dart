@@ -351,7 +351,7 @@ Widget _wheels(
         column.states,
         ShaderMask(
           blendMode: BlendMode.dstIn,
-          shaderCallback: (bounds) => const LinearGradient(
+          shaderCallback: (bounds) => const RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [

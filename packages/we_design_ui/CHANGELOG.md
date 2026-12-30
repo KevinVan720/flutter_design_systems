@@ -19,6 +19,11 @@
   seen.
 - At 200 % text size a `WeDateField`, a `WeTimeField` and a `WeTagInput` grow as a `WeTextField` does, to 80. They were
   56 to 76.
+- In a browser the first menu of a visit opens sooner: the engine compiled a program for its soft shadow, while the page
+  stood still. The shadow of a menu, a popover, a switch or a slider's handle is drawn without a blur now
+  (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
+- In a browser the gradients of a skeleton, a spinner and a picker are compiled sooner (`RawGradient` of ui_core
+  3.22.0). They look the same.
 
 ## 1.0.2
 

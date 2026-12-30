@@ -127,7 +127,7 @@ class StudioBoard<T extends Object> extends StatelessWidget {
         decoration: bay.copyWith(
           recessGlow: lamp.withValues(alpha: column.isTarget ? 0.55 : 0),
         ),
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius: BorderRadius.circular(theme.radiusPanel),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
