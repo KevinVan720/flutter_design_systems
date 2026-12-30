@@ -7,10 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 /// How many pixels of [chart], standing on a panel of the app's own, have the page's colour.
-Future<int> _inPageColour(
-  WidgetTester tester,
-  Widget chart,
-) async {
+Future<int> _inPageColour(WidgetTester tester, Widget chart) async {
   await tester.pumpWidget(
     CivicApp(
       home: RepaintBoundary(
