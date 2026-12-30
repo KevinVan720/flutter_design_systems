@@ -169,34 +169,40 @@ class WeBreadcrumb extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        runSpacing: 4,
-        children: [
-          for (final (index, crumb) in crumbs.indexed)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (index > 0)
-                  Padding(
-                    // Room for the line of focus round the word beside it.
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    child: ExcludeSemantics(
-                      child: WeRowArrow(color: c.inkFaint),
+      child: RawTapTargetScope(
+        // As wide as its word: a wider step moves it away from its arrow.
+        targets: RawTapTargets.of(context).inLine,
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 4,
+          children: [
+            for (final (index, crumb) in crumbs.indexed)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (index > 0)
+                    Padding(
+                      // Room for the line of focus round the word beside it.
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      child: IgnorePointer(
+                        child: ExcludeSemantics(
+                          child: WeRowArrow(color: c.inkFaint),
+                        ),
+                      ),
+                    ),
+                  Flexible(
+                    child: _crumb(
+                      context,
+                      layers,
+                      crumb,
+                      first: index == 0,
+                      last: index == crumbs.length - 1,
                     ),
                   ),
-                Flexible(
-                  child: _crumb(
-                    context,
-                    layers,
-                    crumb,
-                    first: index == 0,
-                    last: index == crumbs.length - 1,
-                  ),
-                ),
-              ],
-            ),
-        ],
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -234,8 +240,7 @@ class WeBreadcrumb extends StatelessWidget {
       builder: (context, states, _) {
         final part = WePart(context, layers, states);
         return WePressable(
-          // No more room beside a short word than beside a long one.
-          minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+          minSize: RawTapTargets.of(context).sizeOn(),
           child: WeSurface(
             face: part.face(weLinkFace(part), rim: false),
             // As far before the first word as after it.

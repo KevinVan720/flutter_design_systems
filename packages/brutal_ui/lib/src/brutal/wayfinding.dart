@@ -89,11 +89,13 @@ class BrutalBreadcrumb extends StatelessWidget {
           children: [
             for (final (i, crumb) in crumbs.indexed) ...[
               if (i > 0)
-                ExcludeSemantics(
-                  child: Text(
-                    '/',
-                    style: style.copyWith(
-                      color: layered.foregroundColor ?? c.textMuted,
+                IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: Text(
+                      '/',
+                      style: style.copyWith(
+                        color: layered.foregroundColor ?? c.textMuted,
+                      ),
                     ),
                   ),
                 ),

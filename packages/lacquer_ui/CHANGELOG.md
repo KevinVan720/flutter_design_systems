@@ -8,7 +8,7 @@
 ### Fixed
 
 - The lozenges of a `LacquerBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as high to press as before.
+  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The figures of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure
   than from the minutes. A press beside them goes to the nearest.
 - The words on lacquer or brass can be read while it comes: a calendar's day, a page number, a segment, a chip, a menu

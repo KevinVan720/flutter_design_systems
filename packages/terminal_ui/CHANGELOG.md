@@ -8,7 +8,7 @@
 ### Fixed
 
 - The slashes of a `TermBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as high to press as before.
+  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - A title in a border keeps the same gap behind it in Chinese, Japanese and Korean. `TermGrid.widthOf` counted two cells
   for each of their signs, which are drawn narrower than that: it measures them as they are drawn, as it does Arabic.
 - A long line of Arabic in a `TermListTile` breaks between its words. It broke inside a word, at a wide letter.

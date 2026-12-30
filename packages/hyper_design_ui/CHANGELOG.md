@@ -16,6 +16,7 @@
 - The ring of the keyboard round a number of a `HyperPagination` lies inside it. It touched the number beside it.
 - The chosen word of a `HyperToggleGroup` can be read as well under a pointer and with the keyboard's focus as at rest.
   The grey behind it came close to its blue.
+- A short step of a `HyperBreadcrumb` is easier to press: a tap beside its word reaches it.
 - The strokes of a date are as close to a day or a month of one figure as to one of two. A press beside the figures goes
   to the nearest.
 - Under a pointer a `HyperTimeField` and a `HyperDateField` are as high as a `HyperTextField`. They were 2 px higher.

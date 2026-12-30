@@ -8,7 +8,7 @@
 ### Fixed
 
 - The slashes of an `AntBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as high to press as before.
+  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 
 ## 1.2.0
 

@@ -64,15 +64,17 @@ class HologramBreadcrumb extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (i > 0) ...[
-                    ExcludeSemantics(
-                      child: IconTheme.merge(
-                        data: IconThemeData(
-                          color: look.iconColor ?? c.inkFaint,
-                          size: hologramGlyphSize(context, 16),
-                        ),
-                        child: HologramTheme.glyph(
-                          context,
-                          RawGlyph.chevronEnd,
+                    IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: IconTheme.merge(
+                          data: IconThemeData(
+                            color: look.iconColor ?? c.inkFaint,
+                            size: hologramGlyphSize(context, 16),
+                          ),
+                          child: HologramTheme.glyph(
+                            context,
+                            RawGlyph.chevronEnd,
+                          ),
                         ),
                       ),
                     ),

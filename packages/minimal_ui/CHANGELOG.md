@@ -8,7 +8,7 @@
 ### Fixed
 
 - The slashes of a `MinimalBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
-  the width of a tap target round it, which moved them away. It is as high to press as before.
+  the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - A page scrolls with a growing message until the whole `MinimalComposer` is in view. The assistant's, whose buttons stand
   under the words, had them out of sight near a window's foot.
 - An arrow key goes on from the value in the list of a `MinimalSelect` that a click opened, as it does in one opened from the

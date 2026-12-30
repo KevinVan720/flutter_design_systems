@@ -104,14 +104,17 @@ class CyberdeckBreadcrumb extends StatelessWidget {
         children: [
           for (final (i, item) in items.indexed) ...[
             if (i > 0)
-              ExcludeSemantics(
-                child: IconTheme.merge(
-                  data: IconThemeData(
-                    size: layered.iconSize ?? 14,
-                    color: layered.iconColor ?? c.textFaint,
+              IgnorePointer(
+                child: ExcludeSemantics(
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      size: layered.iconSize ?? 14,
+                      color: layered.iconColor ?? c.textFaint,
+                    ),
+                    child:
+                        separator ??
+                        cyberdeckGlyph(context, RawGlyph.chevronEnd),
                   ),
-                  child:
-                      separator ?? cyberdeckGlyph(context, RawGlyph.chevronEnd),
                 ),
               ),
             if (item.onPressed == null || i == items.length - 1)

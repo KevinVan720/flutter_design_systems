@@ -226,11 +226,13 @@ class NothingBreadcrumb extends StatelessWidget {
                   if (index > 0)
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 3),
-                      child: ExcludeSemantics(
-                        child: NothingIcon(
-                          NothingIcons.chevronEnd,
-                          size: 15,
-                          color: c.inkFaint,
+                      child: IgnorePointer(
+                        child: ExcludeSemantics(
+                          child: NothingIcon(
+                            NothingIcons.chevronEnd,
+                            size: 15,
+                            color: c.inkFaint,
+                          ),
                         ),
                       ),
                     ),

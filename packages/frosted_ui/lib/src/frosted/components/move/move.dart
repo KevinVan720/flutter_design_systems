@@ -78,11 +78,13 @@ class FrostedBreadcrumb extends StatelessWidget {
       final last = i == items.length - 1;
       if (i > 0) {
         children.add(
-          ExcludeSemantics(
-            child: FrostedGlyph(
-              RawGlyph.chevronEnd,
-              size: 14,
-              color: t.colorScheme.textTertiary,
+          IgnorePointer(
+            child: ExcludeSemantics(
+              child: FrostedGlyph(
+                RawGlyph.chevronEnd,
+                size: 14,
+                color: t.colorScheme.textTertiary,
+              ),
             ),
           ),
         );

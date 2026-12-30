@@ -8,7 +8,7 @@
 ### Fixed
 
 - The arrows of a `ComicBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as high to press as before.
+  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The figures of a `ComicDateTimePicker` stand together: 8:30, not 8 : 30. A press beside them goes to the nearest.
 - An arrow key goes on from the value in the list of a `ComicSelect` that a click opened, as it does in one opened from the
   keyboard. The first press landed on the value itself, as if it had done nothing.

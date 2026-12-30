@@ -1117,13 +1117,15 @@ class PixelBreadcrumb extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (i > 0) ...[
-                    ExcludeSemantics(
-                      child: Padding(
-                        // One pixel lower: in the middle of the capitals.
-                        padding: EdgeInsets.only(top: grid.art(2)),
-                        child: PixelIcon(
-                          PixelIcons.chevronEnd,
-                          color: look.iconColor ?? c.textMuted,
+                    IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: Padding(
+                          // One pixel lower: in the middle of the capitals.
+                          padding: EdgeInsets.only(top: grid.art(2)),
+                          child: PixelIcon(
+                            PixelIcons.chevronEnd,
+                            color: look.iconColor ?? c.textMuted,
+                          ),
                         ),
                       ),
                     ),

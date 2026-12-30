@@ -12,6 +12,7 @@
   grey.
 - A place of a slim `WeNavigationRail`, and of the one a `WeScaffold` brings, gets a quiet grey under a pointer, as a
   place of an extended one does. It had none.
+- A short step of a `WeBreadcrumb` is easier to press: a tap beside its word reaches it.
 - In a `WeCommandPalette` the grey of the last row keeps to the round corners. It ran out past them.
 - The marks of a `WeDialPicker` are as dark as the long ones of a `WeRulerPicker`. In the dark they were hardly seen.
 

@@ -84,10 +84,12 @@ class CarbonBreadcrumb extends StatelessWidget {
     final layered = RawStyleOf([style, theme.breadcrumbStyle], const {});
     final room = layered.padding(Directionality.of(context));
     final words = theme.textTheme.bodyCompact01.merge(layered.textStyle);
-    final slash = ExcludeSemantics(
-      child: Text(
-        '/',
-        style: words.copyWith(color: layered.sideColor ?? c.textPrimary),
+    final slash = IgnorePointer(
+      child: ExcludeSemantics(
+        child: Text(
+          '/',
+          style: words.copyWith(color: layered.sideColor ?? c.textPrimary),
+        ),
       ),
     );
     final last = crumbs.length - 1;

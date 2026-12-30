@@ -82,11 +82,13 @@ class LacquerBreadcrumb extends StatelessWidget {
           children: [
             for (final (i, crumb) in crumbs.indexed) ...[
               if (i > 0)
-                ExcludeSemantics(
-                  child: CustomPaint(
-                    size: const Size.square(8),
-                    painter: _LozengePainter(
-                      fill: layered.iconColor ?? c.metal,
+                IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: CustomPaint(
+                      size: const Size.square(8),
+                      painter: _LozengePainter(
+                        fill: layered.iconColor ?? c.metal,
+                      ),
                     ),
                   ),
                 ),

@@ -78,12 +78,14 @@ class TermBreadcrumb extends StatelessWidget {
             children: [
               for (final (i, crumb) in crumbs.indexed) ...[
                 if (i > 0)
-                  ExcludeSemantics(
-                    child: Text(
-                      '/',
-                      style: theme.textStyle
-                          .merge(rest.textStyle)
-                          .copyWith(color: rest.sideColor ?? theme.rule),
+                  IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: Text(
+                        '/',
+                        style: theme.textStyle
+                            .merge(rest.textStyle)
+                            .copyWith(color: rest.sideColor ?? theme.rule),
+                      ),
                     ),
                   ),
                 if (i == crumbs.length - 1 || crumb.onPressed == null)

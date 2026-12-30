@@ -100,10 +100,12 @@ class RetroDesktopBreadcrumb extends StatelessWidget {
           children: [
             for (var i = 0; i < items.length; i++) ...[
               if (i > 0)
-                ExcludeSemantics(
-                  child: RetroDesktopTriangleMark(
-                    rtl ? AxisDirection.left : AxisDirection.right,
-                    size: 8,
+                IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: RetroDesktopTriangleMark(
+                      rtl ? AxisDirection.left : AxisDirection.right,
+                      size: 8,
+                    ),
                   ),
                 ),
               if (i == items.length - 1 || items[i].onPressed == null)

@@ -88,17 +88,21 @@ class AntBreadcrumb extends StatelessWidget {
           children: [
             for (final (i, item) in items.indexed) ...[
               if (i > 0)
-                ExcludeSemantics(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: part.metrics.xs),
-                    child: DefaultTextStyle(
-                      style: quiet,
-                      child: IconTheme.merge(
-                        data: IconThemeData(
-                          color: quiet.color,
-                          size: part.type.small.fontSize,
+                IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: part.metrics.xs,
+                      ),
+                      child: DefaultTextStyle(
+                        style: quiet,
+                        child: IconTheme.merge(
+                          data: IconThemeData(
+                            color: quiet.color,
+                            size: part.type.small.fontSize,
+                          ),
+                          child: separator ?? const Text('/'),
                         ),
-                        child: separator ?? const Text('/'),
                       ),
                     ),
                   ),
