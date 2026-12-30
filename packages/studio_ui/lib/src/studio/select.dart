@@ -613,7 +613,7 @@ class StudioListBezel extends StatelessWidget {
               radius: StudioTheme.of(context).radiusBank,
               foreground: c.onDisplay,
             ),
-            child: ClipRRect(
+            child: RawClipRRect(
               borderRadius: BorderRadius.circular(
                 StudioTheme.of(context).radiusBank,
               ),
@@ -682,7 +682,7 @@ class _BezelRimPainter extends CustomPainter {
     // The top edge catches the light: the crescent between the outline and
     // the outline a pixel lower.
     canvas.save();
-    canvas.clipRRect(outline);
+    canvas.clipRRect(RawClipRRect.outlineOf(outline));
     canvas.drawPath(
       Path()
         ..fillType = PathFillType.evenOdd

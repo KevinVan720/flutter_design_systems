@@ -142,7 +142,7 @@ class AntMeter extends StatelessWidget {
     AntPart part,
     RawPartsMeterDetails details,
     double thick,
-  ) => ClipRRect(
+  ) => RawClipRRect(
     borderRadius: BorderRadius.circular(thick),
     child: ColoredBox(
       color: _rail(part),

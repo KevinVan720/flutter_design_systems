@@ -436,7 +436,7 @@ void main() {
         .widgetList<ClipRRect>(
           find.descendant(
             of: find.byKey(_part),
-            matching: find.byType(ClipRRect),
+            matching: find.byType(RawClipRRect),
           ),
         )
         .firstWhere((c) => c.clipper != null);

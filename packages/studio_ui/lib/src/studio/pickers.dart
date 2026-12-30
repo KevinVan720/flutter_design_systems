@@ -1685,7 +1685,7 @@ Widget _housing(
       recessGlow: c.danger.withValues(alpha: error ? 0.85 : 0),
     ),
   ),
-  child: ClipRRect(
+  child: RawClipRRect(
     borderRadius: BorderRadius.circular(radius),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: StudioSpacing.small),
@@ -2029,7 +2029,7 @@ class _StudioColorPickerState extends State<StudioColorPicker> {
       ], const {}).reliefOn(c.recessDecoration.copyWith(radius: radius)),
       child: Padding(
         padding: const EdgeInsets.all(lip),
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius: BorderRadius.circular(radius - lip),
           child: child,
         ),

@@ -121,7 +121,7 @@ class AntModal extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: width),
       child: part.surface(
         face,
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius: part.cornersOf(face),
           child: Stack(
             children: [
@@ -501,7 +501,7 @@ class _Confirm extends StatelessWidget {
       child: IntrinsicWidth(
         child: part.surface(
           face,
-          child: ClipRRect(
+          child: RawClipRRect(
             borderRadius: part.cornersOf(face),
             child: Column(
               mainAxisSize: MainAxisSize.min,

@@ -750,8 +750,9 @@ class _Outline {
       ? canvas.drawRRect(rrect!, paint)
       : canvas.drawPath(path, paint);
 
-  void clip(Canvas canvas) =>
-      rrect != null ? canvas.clipRRect(rrect!) : canvas.clipPath(path);
+  void clip(Canvas canvas) => rrect != null
+      ? canvas.clipRRect(RawClipRRect.outlineOf(rrect!))
+      : canvas.clipPath(path);
 
   // Its shadow in [color], or in [fade]'s colours, as soft as [sigma].
   void cast(Canvas canvas, Color color, double sigma, {_Fade? fade}) => _faded(

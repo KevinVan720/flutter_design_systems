@@ -133,7 +133,7 @@ class _WeCommandPaletteState extends State<WeCommandPalette> {
       child: WeOpening(
         animation: open?.animation,
         face: part.rimmed(WeFace(fill: theme.colors.card, radius: radius)),
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius: BorderRadius.circular(radius),
           child: Padding(
             padding: part.padding(EdgeInsets.zero),

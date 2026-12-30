@@ -515,7 +515,7 @@ class StudioCommandPalette extends StatelessWidget {
       child: StudioSurface(
         decoration: StudioTheme.of(context).colors.displayDecoration
             .copyWith(radius: StudioTheme.of(context).radiusBank),
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius: BorderRadius.circular(
             StudioTheme.of(context).radiusBank,
           ),

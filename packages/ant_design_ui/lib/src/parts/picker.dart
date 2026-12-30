@@ -305,7 +305,7 @@ class _AntPickerPanelState extends State<AntPickerPanel> {
     final title = widget.title;
     return part.surface(
       face,
-      child: ClipRRect(
+      child: RawClipRRect(
         borderRadius: part.cornersOf(face),
         child: SafeArea(
           top: false,

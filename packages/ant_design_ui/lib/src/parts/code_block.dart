@@ -142,7 +142,7 @@ class AntCodeBlock extends StatelessWidget {
             corners: corners,
             focus: details.isFocused,
           ),
-          child: ClipRRect(
+          child: RawClipRRect(
             borderRadius: corners,
             child: Column(
               mainAxisSize: MainAxisSize.min,

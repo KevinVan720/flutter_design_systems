@@ -150,7 +150,7 @@ class AuroraBoard<T extends Object> extends StatelessWidget {
               // its hairline.
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 1),
-                child: ClipRRect(
+                child: RawClipRRect(
                   borderRadius: const BorderRadius.vertical(
                     bottom: Radius.circular(_corner + _inset - 1),
                   ),

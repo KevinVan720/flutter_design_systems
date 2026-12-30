@@ -208,7 +208,7 @@ class _Shades extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // One clip round both, so that no colour shows at the edge of the dark.
-    return ClipRRect(
+    return RawClipRRect(
       borderRadius: BorderRadius.circular(13),
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -269,7 +269,7 @@ class _StripPainter extends CustomPainter {
       final cell = size.height / 2;
       canvas
         ..save()
-        ..clipRRect(strip)
+        ..clipRRect(RawClipRRect.outlineOf(strip))
         ..drawRect(box, Paint()..color = colors.float);
       final dark = Paint()..color = colors.chosenOver;
       for (var x = 0; x * cell < size.width; x++) {

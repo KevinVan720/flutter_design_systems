@@ -99,7 +99,7 @@ class _Cheeks extends CustomPainter {
       Radius.circular(radius),
     );
     canvas.save();
-    canvas.clipRRect(outline);
+    canvas.clipRRect(RawClipRRect.outlineOf(outline));
     for (final left in [true, false]) {
       final rect = left
           ? Rect.fromLTWH(0, 0, width, size.height)

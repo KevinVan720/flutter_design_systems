@@ -526,7 +526,7 @@ class _Shades extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // One clip round both, so that no colour shows at the edge of the dark.
-    return ClipRRect(
+    return RawClipRRect(
       borderRadius: corners,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -554,7 +554,7 @@ void _paintSquares(Canvas canvas, RRect box, Color pale) {
   const cell = 4.0;
   canvas
     ..save()
-    ..clipRRect(box);
+    ..clipRRect(RawClipRRect.outlineOf(box));
   final paint = Paint()..color = pale;
   for (var x = 0; x * cell < box.width; x++) {
     for (var y = x.isEven ? 0 : 1; y * cell < box.height; y += 2) {

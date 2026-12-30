@@ -140,7 +140,7 @@ class AntBoard<T extends Object> extends StatelessWidget {
             _Heading(details: column),
             Expanded(
               // A card that scrolls out goes round the column's corners.
-              child: ClipRRect(
+              child: RawClipRRect(
                 borderRadius: BorderRadius.vertical(
                   bottom: Radius.circular(part.corners.lg),
                 ),

@@ -1,7 +1,7 @@
 // A shadow falls round a piece, never inside it: one with a clear ground is as
 // even with a shadow as without.
-import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_design_ui/ant_design_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawClipRRect;
 
 import '../icons/icon_data.dart';
 import '../icons/icons.dart';
@@ -104,7 +105,7 @@ class WeMedia extends StatelessWidget {
                     : const Color(0x14000000),
               ),
             ),
-            child: ClipRRect(borderRadius: radius, child: frame),
+            child: RawClipRRect(borderRadius: radius, child: frame),
           ),
         ),
         if (words != null)

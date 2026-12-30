@@ -1275,7 +1275,7 @@ class StudioMedia extends StatelessWidget {
               ),
           child: Padding(
             padding: const EdgeInsets.all(inset - 1),
-            child: ClipRRect(
+            child: RawClipRRect(
               borderRadius: BorderRadius.circular(
                 StudioTheme.of(context).radiusDisplay - inset + 1,
               ),

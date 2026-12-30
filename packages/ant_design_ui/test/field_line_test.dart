@@ -1,7 +1,7 @@
 // The words of every field stand in its middle, and what stands beside them on
 // the same line does too.
-import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_design_ui/ant_design_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
 

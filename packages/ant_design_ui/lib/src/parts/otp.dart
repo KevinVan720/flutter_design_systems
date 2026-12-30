@@ -261,7 +261,7 @@ class AntOtp extends StatelessWidget {
             right: last ? radius?.topRight ?? round : Radius.zero,
           ),
         ),
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius: BorderRadius.horizontal(
             left: first ? round : Radius.zero,
             right: last ? round : Radius.zero,

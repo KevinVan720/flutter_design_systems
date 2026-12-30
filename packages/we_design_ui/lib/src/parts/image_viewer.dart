@@ -118,7 +118,7 @@ class WeThumbnail extends StatelessWidget {
 // [picture] in its corners, darker under a finger.
 Widget _picture(WePart part, BorderRadius radius, Widget picture) => WeSurface(
   face: WeFace(corners: radius, veil: part.mask, focus: part.isFocused),
-  child: ClipRRect(
+  child: RawClipRRect(
     borderRadius: radius,
     child: SizedBox.expand(child: picture),
   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawClipRRect;
 
 import '../icons/icons.dart';
 import '../theme/style.dart';
@@ -100,7 +101,7 @@ class AuroraMedia extends StatelessWidget {
                     : const Color(0x14000000),
               ),
             ),
-            child: ClipRRect(borderRadius: radius, child: frame),
+            child: RawClipRRect(borderRadius: radius, child: frame),
           ),
         ),
         if (words != null)

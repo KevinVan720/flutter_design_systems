@@ -173,7 +173,7 @@ class AntList extends StatelessWidget {
       child: bordered
           ? Padding(
               padding: const EdgeInsets.all(1),
-              child: ClipRRect(
+              child: RawClipRRect(
                 borderRadius: part.cornersOf(face),
                 child: column,
               ),
@@ -196,7 +196,7 @@ class AntList extends StatelessWidget {
       radius: inset ? part.corners.lg : 0,
       corners: part.look.borderRadius?.resolve(part.direction),
     );
-    Widget body = ClipRRect(
+    Widget body = RawClipRRect(
       borderRadius: part.cornersOf(face),
       child: _rows(
         place: (i, child) => AntRowPlace(

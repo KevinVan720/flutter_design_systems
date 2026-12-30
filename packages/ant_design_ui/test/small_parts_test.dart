@@ -1,8 +1,8 @@
 // The small parts for chats and agents: what changes in place, what arrives,
 // what is at work.
+import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/small_parts.dart';
 

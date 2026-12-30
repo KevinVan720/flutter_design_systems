@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawBoxDecoration;
+import 'package:ui_core/ui_core.dart' show RawClipRRect, RawBoxDecoration;
 
 import '../theme/metrics.dart';
 import '../theme/style.dart';
@@ -264,7 +264,7 @@ class AntTableLook {
     final edge = bordered || part.look.side != null
         ? part.rimOr(part.colors.borderSecondary)
         : BorderSide.none;
-    Widget ground = ClipRRect(
+    Widget ground = RawClipRRect(
       borderRadius: corners,
       child: ColoredBox(
         color: part.look.backgroundColor ?? part.colors.container,

@@ -151,7 +151,7 @@ class AuroraCodeBlock extends StatelessWidget {
           // Inside the hairline, so that a tinted line ends at it.
           child: Padding(
             padding: const EdgeInsets.all(1),
-            child: ClipRRect(
+            child: RawClipRRect(
               borderRadius: BorderRadius.circular(face.radius - 1),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
