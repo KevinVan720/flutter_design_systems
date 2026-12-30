@@ -1349,6 +1349,7 @@ class Fluent2FieldPopover extends StatefulWidget {
     this.width,
     this.minWidth = 160,
     this.maxHeight = 360,
+    this.isWhole = false,
     this.groupId,
     super.key,
   });
@@ -1381,6 +1382,11 @@ class Fluent2FieldPopover extends StatefulWidget {
   /// The tallest the popover stands before it scrolls.
   final double maxHeight;
 
+  /// Whether a popover that neither side of its anchor holds has the window's
+  /// height, over the anchor as far as it must: a calendar with buttons at its
+  /// foot. Over an on-screen keyboard it keeps to one side.
+  final bool isWhole;
+
   @override
   State<Fluent2FieldPopover> createState() => _Fluent2PopoverState();
 
@@ -1401,7 +1407,8 @@ class Fluent2FieldPopover extends StatefulWidget {
       ..add(ObjectFlagProperty<VoidCallback?>.has('onDismiss', onDismiss))
       ..add(DoubleProperty('width', width, defaultValue: null))
       ..add(DoubleProperty('minWidth', minWidth, defaultValue: 160))
-      ..add(DoubleProperty('maxHeight', maxHeight, defaultValue: 360));
+      ..add(DoubleProperty('maxHeight', maxHeight, defaultValue: 360))
+      ..add(FlagProperty('isWhole', value: isWhole, ifTrue: 'whole'));
   }
 }
 
@@ -1607,6 +1614,7 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
             gap: gap,
             width: width,
             maxHeight: widget.maxHeight,
+            isWhole: widget.isWhole && media.viewInsets.bottom == 0,
             above: above,
             below: below,
             side: _side,
@@ -1705,6 +1713,7 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
     required this.gap,
     required this.width,
     required this.maxHeight,
+    required this.isWhole,
     required this.above,
     required this.below,
     required this.side,
@@ -1715,11 +1724,15 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
   final double gap;
   final double width;
   final double maxHeight;
+  final bool isWhole;
 
   /// The room on each side of the field.
   final double above;
   final double below;
   final _PopoverSide side;
+
+  double get _top => field.top - gap - above;
+  double get _bottom => field.bottom + gap + below;
 
   @override
   Size getSize(BoxConstraints constraints) =>
@@ -1727,11 +1740,13 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    final room = switch (side.within(above, below)) {
-      true => below,
-      false => above,
-      null => math.max(above, below),
-    };
+    final room = isWhole
+        ? _bottom - _top
+        : switch (side.within(above, below)) {
+            true => below,
+            false => above,
+            null => math.max(above, below),
+          };
     return BoxConstraints(
       minWidth: width,
       maxWidth: width,
@@ -1745,9 +1760,10 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
         side.within(above, below) ??
         (childSize.height <= below || below >= above);
     side.choose(below: under, within: (above, below));
+    final top = under ? field.bottom + gap : field.top - gap - childSize.height;
     return Offset(
       0,
-      under ? field.bottom + gap : field.top - gap - childSize.height,
+      isWhole ? math.max(_top, math.min(top, _bottom - childSize.height)) : top,
     );
   }
 
@@ -1757,6 +1773,7 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
       gap != old.gap ||
       width != old.width ||
       maxHeight != old.maxHeight ||
+      isWhole != old.isWhole ||
       above != old.above ||
       below != old.below ||
       side != old.side;

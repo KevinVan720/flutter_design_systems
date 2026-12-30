@@ -83,15 +83,16 @@ void main() {
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
-  testWidgets('with room on neither side it takes the larger', (tester) async {
+  testWidgets('with room on neither side it is whole, over its field', (
+    tester,
+  ) async {
     await pump(tester, top: 230, field: date, window: const Size(700, 480));
     await tester.tap(find.byType(Fluent2DatePicker));
     await tester.pumpAndSettle();
-    final field = tester.getRect(find.byType(Fluent2DatePicker));
     final (panel, hidden) = panelOf(tester);
-    expect(hidden, greaterThan(0));
-    expect(panel.bottom, lessThan(field.top));
+    expect(hidden, 0);
     expect(panel.top, greaterThanOrEqualTo(8));
+    expect(panel.bottom, lessThanOrEqualTo(480 - 8));
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('a tap beside the panel closes it', (tester) async {

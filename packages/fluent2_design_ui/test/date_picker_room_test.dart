@@ -19,6 +19,36 @@ Widget _app(Widget page) => WidgetsApp(
 );
 
 void main() {
+  testWidgets('in a low window a date with a time keeps its buttons in view', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 620);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 250, 500, 0),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: Fluent2DateTimePicker(
+              semanticLabel: 'Call at',
+              value: DateTime(2026, 11, 20, 9),
+              firstDate: DateTime(2026),
+              lastDate: DateTime(2027, 12, 31),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Fluent2IconButton));
+    await tester.pumpAndSettle();
+    expect(find.text('OK').hitTestable(), findsOneWidget);
+    expect(tester.getRect(find.text('OK')).bottom, lessThan(620));
+  });
+
   final pickers = <String, Widget>{
     'date': Fluent2DatePicker(
       semanticLabel: 'Due date',
