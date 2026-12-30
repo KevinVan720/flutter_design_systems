@@ -4413,7 +4413,7 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
               ? (decorate?.call(editable) ?? editable)
               : neumorphicLabel(decorate?.call(editable) ?? editable),
         );
-        // Beside several lines, a glyph or a key stands on the first line's band. Beside one, a key's own target
+        // Beside several lines, a glyph stands on the first line's band and a key on the last one's. Beside one, a key's own target
         // overhangs a groove the density draws smaller instead of growing it; the field's reach takes a press there to it.
         Widget band(Widget part) => multi
             ? SizedBox(
@@ -4490,15 +4490,25 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
                 : 14,
           ),
           child: Row(
+            // What stands at the end keeps to the last line, what stands before the words to the first.
             crossAxisAlignment: multi
-                ? CrossAxisAlignment.start
+                ? CrossAxisAlignment.end
                 : CrossAxisAlignment.center,
             children: [
-              if (widget.leading != null) ...[
-                band(widget.leading!),
-                const SizedBox(width: _keyGap),
-              ],
-              Expanded(child: input),
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: multi
+                      ? CrossAxisAlignment.start
+                      : CrossAxisAlignment.center,
+                  children: [
+                    if (widget.leading != null) ...[
+                      band(widget.leading!),
+                      const SizedBox(width: _keyGap),
+                    ],
+                    Expanded(child: input),
+                  ],
+                ),
+              ),
               if (end != null) ...[
                 SizedBox(width: math.max(0, _keyGap - keyAir)),
                 // Centred in its target, inside the box: the box's end padding is cut for the target's air.
