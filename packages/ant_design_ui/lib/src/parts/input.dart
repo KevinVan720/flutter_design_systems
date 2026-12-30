@@ -14,6 +14,7 @@ import 'button.dart';
 import 'common.dart';
 import 'compact.dart';
 import 'field.dart';
+import 'in_field.dart';
 
 /// A field for text: a white box with a grey line, which turns blue under a
 /// pointer and gets a pale band while it is typed in.
@@ -520,7 +521,10 @@ class _AntEntryBoxState extends State<AntEntryBox> {
         minHeight: widget.multiline ? high : 0,
         maxHeight: high,
       ),
-      child: Center(widthFactor: 1, heightFactor: 1, child: child),
+      child: AntInField(
+        most: high - 8,
+        child: Center(widthFactor: 1, heightFactor: 1, child: child),
+      ),
     );
     final box = AntSurface(
       face: corners == null || face.corners != null
