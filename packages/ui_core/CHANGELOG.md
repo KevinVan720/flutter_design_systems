@@ -14,21 +14,21 @@
   other, where a longer number was smaller than a short one.
 - `paintSoftShadow`, `paintInnerShadow` and `paintSoftBorder` draw a shadow round a box, a shadow inside it and a glow
   along its edge. Use them in a painter in place of `MaskFilter.blur`: they look the same, and pages with many small
-  shadows scroll more smoothly in a phone's browser. With `shape` the box can have any outline, with `shader` the
-  colours of a gradient, and `outside: true` leaves out what is under the box, for a pane of glass.
+  shadows scroll more smoothly in a phone's browser. With `shape` the box can have any outline, and with `shader` the
+  colours of a gradient. `outside: true` on `paintSoftShadow` leaves out what is under the box, for a pane of glass, and
+  `clip: true` on `paintInnerShadow` keeps the shadow inside the box, so you don't have to clip the canvas.
+- `RawBoxDecoration` and `RawShapeDecoration` are a `BoxDecoration` and a `ShapeDecoration` that draw their shadows as
+  `paintSoftShadow` does. For a painter, `paintBoxShadow` draws one `BoxShadow`.
 - `RawLinearGradient`, `RawRadialGradient` and `RawSweepGradient`, and `RawGradient` for a painter, take the arguments
-  of Flutter's gradients and look the same. With them an iPhone's browser doesn't pause when a gradient is drawn for the
-  first time. They need a `RawGradientHost` round the app; without it, and outside a browser, they are Flutter's own.
+  of Flutter's gradients and look the same. With them a browser pauses much less when a gradient is drawn for the first
+  time. They need a `RawGradientHost` round the app; without it, and outside a browser, they are Flutter's own.
 - `RawMarks` draws many dots, lines and ribbons of one colour at once, and `tileShader` draws a pattern once and repeats
   it. Use them for a chart or a pattern with many parts, which is slow in a browser if each part is drawn on its own.
   `RawPattern` uses them too.
 - `paintShape` paints the outline of any border, filled or as a line. Use it for a shape that a page has many times,
   such as cards with cut corners: in a browser it is faster than `Canvas.drawPath`, and elsewhere it is the same.
-- With `clip`, `paintInnerShadow` keeps the shadow inside the box or the shape, so you don't have to clip the canvas.
 - `RawClipRRect` is a `ClipRRect` for something that scrolls or moves. With it a browser pauses less often on a first
   visit. `RawClipRRect.outlineOf` gives the outline for a painter of your own.
-- `RawBoxDecoration` and `RawShapeDecoration` are a `BoxDecoration` and a `ShapeDecoration` that draw their shadows in
-  this way. For a painter, `paintBoxShadow` draws one `BoxShadow`.
 - `RawCornerBorder.maybeRRect` gives the `RRect` of a border that is a rounded rectangle, a pill or a circle.
 - `RawBackdropScope`, `RawBackdropSurface` and `RawBackdropBlur` make blurred glass much faster in a browser, where
   Flutter blurs every `BackdropFilter` again in each frame. Put a `RawBackdropScope` round the app and a
@@ -43,8 +43,8 @@
 
 ### Changed
 
-- `RawDrawAhead` could draw during a long press or a scroll. Now it waits until no finger or mouse button is down, no
-  list scrolls and no page opens, and for 40 frames after.
+- A change on the page of a `RawAdaptiveShell` no longer repaints its navigation, and a change in the navigation no
+  longer repaints the page.
 
 ### Fixed
 
@@ -56,25 +56,20 @@
 - In a `RawCarousel` an arrow key, Home or End that doesn't change the slide leaves the focus where it is. With
   `focusable: false`, a key that changes the slide moves the focus to the first control of the new slide. It could move
   to a slide that isn't shown.
-- If the system interrupts a touch, such as for a call, a `RawBottomSheetRoute`, a `RawSideSheetRoute`, a
-  `RawImageViewerRoute` and a page that is swiped back stay open. They closed before, as if the user had let go.
-- If the system interrupts a full swipe on a `RawSwipeActions`, such as for a call, the row goes back and no action
-  runs. It ran the action before, also a delete.
-- If the system interrupts a touch, such as for a call, while the knob of a `RawSlideToConfirm` is at the end, the knob
-  goes back and nothing is confirmed. It confirmed before.
+- If the system interrupts a touch, such as for a call, that no longer counts as letting go. A `RawBottomSheetRoute`, a
+  `RawSideSheetRoute`, a `RawImageViewerRoute` and a page that is swiped back stay open; they closed. The row of a
+  `RawSwipeActions` goes back; it ran its action, also a delete. The knob of a `RawSlideToConfirm` goes back; it
+  confirmed.
 - Turning a `RawSlideToConfirm` off (`onConfirm: null`) or removing it while its knob was being dragged caused an error.
   Now the knob goes back to its start.
 - Enter or Space on a day of a `RawCalendarDatePicker` that can't be chosen still called `onChanged`, which closed an
   app's popover for example. Now it doesn't call it.
 - On a phone, the shadow of a `RawAdaptiveShell`'s bar, or the fade under it, still covered the bottom of a page that
   hides the bar, such as a message field. Now nothing is left of it.
-- A change on the page of a `RawAdaptiveShell` no longer repaints its navigation, and a change in the navigation no
-  longer repaints the page.
-- A press beside the digits of a `RawDateField` or a `RawTimeField` goes to the nearest part, or to the first empty one.
-  It always went to the first. The minimum size that their builders get has no width any more, which made gaps between
-  the digits: 8 : 30.
-- A press beside the digits of a `RawDateTimeField` did nothing. Now it goes to the nearest part, as in a
-  `RawDateField`.
+- A press beside the digits of a `RawDateField`, a `RawTimeField` or a `RawDateTimeField` goes to the nearest part, or
+  to the first empty one. It always went to the first, and in a `RawDateTimeField` it did nothing.
+- A `RawDateField` and a `RawTimeField` had gaps between their digits: 8 : 30. Now they have none, and the minimum size
+  that their builders get has no width any more.
 - In a browser the bottom of a letter such as "g" was cut off in a `RawRulerPicker` that fades out at its ends. Now it
   is whole.
 - From right to left the text of a `RawTextField` began a little further in than its hint and its label, and the caret
@@ -96,6 +91,8 @@
 - A `RawThumbnail` without a width threw an error in a row. Now it is as wide as its image is at that height.
 - A `RawCornerBorder` with a side wider than its box, such as in a progress bar that has just started, stopped a debug
   build with an assertion. Now it doesn't.
+- `RawDrawAhead` could draw during a long press or a scroll. Now it waits until no finger or mouse button is down, no
+  list scrolls and no page opens, and for 40 frames after.
 
 ## 3.21.0
 

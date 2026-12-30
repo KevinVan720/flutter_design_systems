@@ -22,7 +22,6 @@
   small shape is slow. Without it they are not counted. `paintSoftShadow`, `RawBoxDecoration` and `RawShapeDecoration`
   of ui_core 3.22.0 draw the same shadows without a blur. With it the check also reports a widget that makes its
   `Vertices` again when it only moves.
-- `testSelectBesideCombobox` also checks that a press on a combobox's arrow opens its list, as a press on its text does.
 - `testSheetOverBar` in `sheet.dart` checks that on a phone a sheet and an action sheet cover the navigation bar, that
   their content keeps clear of the home indicator, and that nothing shows through or disappears while a finger drags
   one.
@@ -36,7 +35,8 @@
 ### Changed
 
 - `DesignEdgeShapeCheck` reports a highlight that reaches out of the corners of its card, for the mouse, a press and the
-  focus, and `testSelectBesideCombobox` does so for the first and the last row of a list, a menu and a command palette.
+  focus. `testSelectBesideCombobox` does so for the first and the last row of a list, a menu and a command palette, and
+  also checks that a press on a combobox's arrow opens its list.
 
 ### Fixed
 

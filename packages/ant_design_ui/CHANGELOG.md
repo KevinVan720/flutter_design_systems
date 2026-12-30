@@ -8,19 +8,20 @@
 - The package exports `RawMenuEntry`, `RawOverlayAnchor`, `RawToastController` and `RawTypeface` now, so you don't have
   to import ui_core for them.
 
+### Changed
+
+- The first visit to an app in a browser has shorter pauses.
+
 ### Fixed
 
 - The space between the steps of an `AntBreadcrumb` is even now, also beside a short one.
-- A button at the end of an `AntInput` takes the field's height. It made the field up to 18 px higher.
-- An `AntButton` in an `AntInput` is a small one, 24 high in a field of 32, and leaves the field's edge free.
-- The space after an `AntButton` at the end of an `AntInput` is the same as above it now: 4 px, and 12 on a phone. It
-  was larger.
+- A button in an `AntInput` made the field up to 18 px higher. Now it doesn't. An `AntButton` there is a small one, 24
+  high in a field of 32, with the same space above, below and after it: 4 px, and 12 on a phone.
 - At 200 % text size an `AntMultiSelect` is as high as an `AntInput`. It was 2 px higher.
 - On a phone an `AntInputNumber` cut off a number with five digits. Now it gets wider if its number needs it.
 - On a phone the spinner over a picture that `AntUploadPictures` is sending could hardly be seen: it was grey on dark
   grey, and black with high contrast. Now it is white.
 - With reduced motion the spinner on a phone looked like a small dash. Now it is two thirds of a circle.
-- An app's first visit in a browser has shorter pauses.
 
 ## 1.2.0
 

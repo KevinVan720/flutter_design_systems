@@ -19,12 +19,12 @@
 
 ### Fixed
 
-- The space between the steps of a `StreamlineBreadcrumb` is even now, also beside a short one.
-- The arrows of `StreamlineBreadcrumb` are vertically centred on the text. They were 1 px too low.
+- The steps of a `StreamlineBreadcrumb` have even spaces between them now, also beside a short one, and the arrows are
+  vertically centred on the text. They were 1 px too low.
 - The number of a day in a `StreamlineCalendar` can be read all the time while the day is chosen.
 - A `StreamlineIconButton` or a `StreamlineButton` in a `StreamlineTextField` or a `StreamlineInputGroup` was only 3 px
-  from the field's edge. Now it is as high as the field's own buttons, 34.
-- The space after such a button is 8 px now, the same as above it. It was larger.
+  from the field's edge, with a larger space after it. Now it is 34 high, as the field's own buttons are, with 8 px
+  above, below and after it.
 - At 200 % text size a `StreamlineTextField` that grows with its lines is as high with one of them as the other fields,
   67. It stayed 50.
 - Numbers that you make smaller to fit a `StreamlineReadout`, such as with a `FittedBox`, were up to 7 px too high. Now

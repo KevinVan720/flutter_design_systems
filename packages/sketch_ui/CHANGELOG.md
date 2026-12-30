@@ -9,23 +9,22 @@
 - The package exports `RawBranchBackBehavior`, `RawCornerScale`, `RawDataTableController`, `RawOtpController`,
   `RawTapTargetScope`, `RawToastController` and `RawWidgetsLocalizations` now, so you don't have to import ui_core for
   them.
+- `SketchFrame.extendBelow`: for a panel of your own at the bottom of the screen, so that no edge shows there.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before. Set
-  `SketchFrame.extendBelow` for a panel of your own at the bottom of the screen, so that no edge shows there.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- Pages with a pen that you can see through (`SketchPen.marker`, `ballpoint`, `chalk`, `charcoal`) scroll more smoothly
+  in a phone's browser. The strokes look the same.
 
 ### Fixed
 
-- The space between the steps of a `SketchBreadcrumb` is even now, also beside a short one.
-- The last step of a `SketchBreadcrumb` is as far from its slash as the others. It was 2 px nearer.
+- The steps of a `SketchBreadcrumb` have even spaces between them now, also beside a short one and before the last.
 - A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
   nearest part.
 - The highlight of a half of a `SketchSplitButton`, of a `SketchButtonGroup` and of a `SketchSegmentedButton` filled the
   corners outside the `shape` of its style. Now it stays inside.
 - The number of a step in a `SketchStepProgress` can be read all the time while its circle fills.
-- Pages with a pen that you can see through (`SketchPen.marker`, `ballpoint`, `chalk`, `charcoal`) scroll more smoothly
-  in a phone's browser. The strokes look the same.
 - The lists of a `SketchCombobox` and a `SketchTagInput` mark their rows as that of a `SketchSelect` does: the selected
   row has only a tick, the row under the mouse is shaded, and the row that the arrow keys are on has a zigzag under its
   text.

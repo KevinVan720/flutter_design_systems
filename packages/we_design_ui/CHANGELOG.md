@@ -7,6 +7,10 @@
 - The package exports `RawOtpController`, `RawOverlayAnchor`, `RawSheetEdge` and `RawToastController` now, so you don't
   have to import ui_core for them.
 
+### Changed
+
+- The first visit to an app in a browser has shorter pauses.
+
 ### Fixed
 
 - The buttons of a `WeButtonGroup` had no highlight under the mouse. Now they have one.
@@ -20,7 +24,6 @@
   `WeRulerPicker`.
 - At 200 % text size a `WeDateField`, a `WeTimeField` and a `WeTagInput` grow as a `WeTextField` does, to 80. They were
   56 to 76.
-- An app's first visit in a browser has shorter pauses.
 - A field's name is above the field if one of its words is too wide for the column of names. The word's last letter was
   on a second line before.
 

@@ -10,6 +10,7 @@
 ### Changed
 
 - On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- The first visit to an app in a browser has shorter pauses.
 
 ### Fixed
 
@@ -18,7 +19,6 @@
   it has the field's height. A `CarbonDateTimePicker` and a `CarbonTagInput` are 40 high too.
 - The gap round a picked point in a line or area chart, and between the slices of a pie chart, had the page's colour,
   also on a card. Now it shows what is behind the chart.
-- An app's first visit in a browser has shorter pauses.
 - At a large text size a `CarbonDateRangePicker` shows its whole range, on a second line where it needs one. The last
   date was cut off.
 

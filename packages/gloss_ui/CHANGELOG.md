@@ -8,18 +8,20 @@
 - The skill `gloss-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a dial.
 - The package exports `RawCorner`, `RawCorners`, `RawDataTableController`, `RawOtpController`, `RawPopoverSide`,
   `RawSheetEdge`, `RawTimeOfDay` and `RawToastController` now, so you don't have to import ui_core for them.
+- `GlossSurface.extendBelow`: for a panel of your own at the bottom of the screen, so that no edge shows there.
 
 ### Changed
 
-- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before. Set
-  `GlossSurface.extendBelow` for a panel of your own at the bottom of the screen, so that no edge shows there.
+- On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
+- In a browser, pages scroll more smoothly on a phone, also those of brushed metal, linen or pinstripes
+  (`GlossPageTexture`), and the first visit to an app has shorter pauses. This doesn't change how your app looks.
 
 ### Fixed
 
 - On a phone the page's text showed through a sheet and an action sheet while they opened, closed or were dragged. Now
   they stay solid.
-- The space between the steps of a `GlossBreadcrumb` is even now, also beside a short one.
-- The arrows of `GlossBreadcrumb` are vertically centred on the text. They were 1 px too high.
+- The steps of a `GlossBreadcrumb` have even spaces between them now, also beside a short one, and the arrows are
+  vertically centred on the text. They were 1 px too high.
 - A time and a date have no gaps between their parts any more: 8:30, not 8 : 30. A press beside the digits goes to the
   nearest part.
 - In light mode the number of a day in a `GlossCalendar` couldn't be seen for a moment as the day was chosen. Now it can
@@ -29,13 +31,9 @@
 - In dark mode the first colour of a chart was hard to see, most of all with a dark accent colour. Now it is as light as
   the others.
 - A screen reader read text beside a `GlossSearchField` as part of the field's name. Now it reads the field on its own.
-- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
-- Pages of brushed metal, linen or pinstripes (`GlossPageTexture`) scroll more smoothly in a phone's browser.
 - An `IntrinsicHeight` round a row of `GlossStat`s with a `history` threw an error. Now it makes them equally high.
-- An app's first visit in a browser has shorter pauses.
-- The space after a `GlossIconButton` or a `GlossButton` at the end of a `GlossTextField` is 4 px now, the same as above
-  it. It was larger.
-- A `GlossButton` in a `GlossTextField` filled the field from edge to edge. Now it has 4 px above and below it.
+- A `GlossButton` in a `GlossTextField` filled the field from edge to edge. Now it has 4 px above, below and after it.
+  After a `GlossIconButton` there are 4 px too; it was more.
 
 ## 5.8.1
 

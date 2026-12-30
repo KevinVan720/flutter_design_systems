@@ -6,12 +6,14 @@
 - The skill `neumorphism-ui-screens` has a page on painting a widget of your own in this style, such as a chart or a
   dial.
 - The package exports `RawTimeOfDay` now, so you don't have to import ui_core for it.
+- `NeumorphicSurface.extendBelow`: for a panel of your own at the bottom of the screen, so that no edge shows there.
 
 ### Changed
 
 - On a phone a sheet and an action sheet cover the navigation bar. They ended above it before. What scrolls in a sheet
-  without actions goes down to the bottom of the screen. Set `NeumorphicSurface.extendBelow` for a panel of your own at
-  the bottom of the screen, so that no edge shows there.
+  without actions goes down to the bottom of the screen.
+- In a browser, pages scroll more smoothly on a phone, and the first visit to an app has shorter pauses. This doesn't
+  change how your app looks.
 
 ### Fixed
 
@@ -22,20 +24,17 @@
   the title. Now it is in line with it.
 - A `NeumorphicMultiSelect` is as high as a `NeumorphicTextField`, with a chip as without one: 48 on a touch screen, 40
   with a mouse. It was 8 to 14 px higher.
-- A `NeumorphicChip` with a `shape` of an app's own is as high as one without. It was up to 9 px lower.
-- A `NeumorphicIconButton` in a `NeumorphicTextField` or a `NeumorphicInputGroup` has 4 px above and below it now.
-- The space after a `NeumorphicIconButton` or a `NeumorphicButton` at the end of a `NeumorphicTextField` or a
-  `NeumorphicInputGroup` is 4 px now, the same as above it. It was larger.
-- A `NeumorphicButton` in a field filled the field from edge to edge. Now it has 4 px above and below it.
+- A `NeumorphicChip` with a `shape` of an app's own is as high as one without. It was up to 9 px shorter.
+- A `NeumorphicIconButton` or a `NeumorphicButton` in a `NeumorphicTextField` or a `NeumorphicInputGroup` has 4 px
+  above, below and after it now. A button with a text filled the field from edge to edge, and the space after both was
+  larger.
 - At 200 % text size a `NeumorphicNumberField`, a `NeumorphicMultiSelect` and a `NeumorphicSelect` are as high as a
   `NeumorphicTextField`, 60. They were 44 to 64.
 - The count on a destination of a `NeumorphicNavigationBar` or a `NeumorphicNavigationRail` covered half of the icon.
   Now it is at the icon's corner.
 - The number in a `NeumorphicNumberField` was 1.25 px left of the middle. Now it is in the middle.
-- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
 - The lists of a `NeumorphicCombobox` and a `NeumorphicMultiSelect` look and work like the list of a `NeumorphicSelect`:
   rows as high, the check as large, and the selected row pressed no deeper as the list opens.
-- An app's first visit in a browser has shorter pauses.
 - A `NeumorphicPieChart` with a single share shows it, as a whole ring. The ring stayed empty.
 
 ## 5.10.1

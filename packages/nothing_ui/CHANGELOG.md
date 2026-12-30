@@ -11,19 +11,19 @@
 
 - On a phone a sheet and an action sheet cover the navigation bar of every app shell, also one of `ui_core`. In a
   `NothingScaffold` they did so already.
+- In a browser, pages scroll more smoothly on a phone, and the first visit to an app has shorter pauses. This doesn't
+  change how your app looks.
+- On a phone the bottom edge of the window has a soft shade under the floating bar, as in Nothing's own apps, so that
+  less of the page shows round the bar.
 
 ### Fixed
 
-- Pages scroll more smoothly in a phone's browser: what is behind the glass is blurred only when it changes.
 - The space between the steps of a `NothingBreadcrumb` is even now, also beside a short one.
 - The space beside the slashes of a date is even now, also after a day or a month of one digit. A press beside the
   digits goes to the nearest part.
 - The number of a step in a `NothingStepProgress` can be read all the time while its circle fills.
 - At 200 % text size a `NothingNumberField`, a `NothingDateField`, a `NothingTimeField` and a `NothingTagInput` are as
   high as a `NothingTextField`, 63. They were 56 to 80.
-- On a phone the bottom edge of the window has a soft shade under the floating bar, as in Nothing's own apps, so that
-  less of the page shows round the bar.
-- An app's first visit in a browser has shorter pauses.
 
 ## 1.0.2
 

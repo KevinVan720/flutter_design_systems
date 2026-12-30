@@ -11,8 +11,7 @@
 
 ### Changed
 
-- The first page of an app comes sooner in a browser.
-- Pages are drawn faster. They look the same.
+- Pages are drawn faster and look the same. In a browser the first page of an app comes sooner.
 - On a phone a sheet and an action sheet cover the navigation bar. They ended above it before.
 
 ### Fixed

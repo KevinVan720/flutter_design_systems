@@ -15,6 +15,7 @@
 ### Changed
 
 - On a phone a sheet and an action sheet cover the navigation at the bottom of the screen. They ended above it before.
+- The first scroll over a page with cards has shorter pauses in a browser.
 
 ### Fixed
 
@@ -23,16 +24,12 @@
   edge has no gap.
 - The number in a `RetroDesktopNumberField` was 1.5 px left of the middle. Now it is in the middle.
 - The rows in the list of a `RetroDesktopCombobox` are as high as those of a `RetroDesktopSelect`, with the check in the
-  same place. They were 2 px lower.
+  same place. They were 2 px shorter.
 - A press on the arrows of a `RetroDesktopCombobox` opens its list. It did nothing.
-- A button in a `RetroDesktopTextField` or a `RetroDesktopInputGroup` takes the field's height. With a mouse it made the
-  field 4 px higher. A `RetroDesktopDateTimePicker` is as high as the other fields, and so is a `RetroDesktopSelect` on
-  a touch screen.
-- The space after such a button is the same as above it now. There was a gap of 4 to 6 px after it.
-- With a mouse a `RetroDesktopDateField` and a `RetroDesktopTimeField` are drawn as high as a `RetroDesktopTextField`.
-  They were 2 px lower. At 200 % text size a `RetroDesktopSelect` is as high as the other fields on a touch screen; it
-  was 4 px higher.
-- In a browser the first scroll over a page with cards has no pause any more.
+- A button in a `RetroDesktopTextField` or a `RetroDesktopInputGroup` takes the field's height, with the same space
+  after it as above it. With a mouse it made the field 4 px higher, and there was a gap of 4 to 6 px after it.
+- A `RetroDesktopDateField`, a `RetroDesktopTimeField`, a `RetroDesktopDateTimePicker` and a `RetroDesktopSelect` are as
+  high as a `RetroDesktopTextField`, also at 200 % text size. The difference was 2 to 4 px.
 - At a large text size a `RetroDesktopDateRangeField` shows its whole range, on a second line where it needs one. The
   last date was cut off.
 - A `RetroDesktopPieChart` with a single share shows it, as a whole ring. The chart stayed empty.

@@ -10,12 +10,15 @@
 - The package exports `RawDensity`, `RawOtpController`, `RawOverlayAnchor`, `RawPopoverAlign`, `RawPopoverSide`,
   `RawSheetEdge` and `RawToastController` now, so you don't have to import ui_core for them.
 
+### Changed
+
+- In a browser, pages scroll more smoothly on a phone, and the first visit to an app has shorter pauses. This doesn't
+  change how your app looks.
+
 ### Fixed
 
 - A page that hides the navigation bar still showed the bar's shadow at its bottom edge, and in the compact style the
   blue glow of the button beside it. Now neither is left.
-- Pages scroll more smoothly in a phone's browser: what is behind the glass is blurred only when it changes.
-- The first scroll after an app has opened in a browser has no pause any more.
 - In dark mode the highlight under the mouse couldn't be seen on the black page: on the numbers of a `HyperPagination`,
   a destination of a navigation drawer and a row outside a card. Now it can.
 - The destinations of a slim `HyperNavigationRail`, also in a `HyperScaffold`, have a highlight under the mouse, as
@@ -31,8 +34,6 @@
   `HyperCalendar`, a `HyperChip` and the number of a step in a `HyperStepProgress`. Now it can be read all the time.
 - At 200 % text size a `HyperTagInput` and a `HyperNumberField` are as high as a `HyperTextField`, 74. They were 64 and
   76.
-- Pages scroll more smoothly in a phone's browser: shadows and lights are drawn without a blur, and look the same.
-- An app's first visit in a browser has shorter pauses.
 
 ## 1.0.2
 

@@ -7,6 +7,10 @@
   or a dial.
 - The package exports `RawTimeOfDay` now, so you don't have to import ui_core for it.
 
+### Changed
+
+- The first visit to an app in a browser has shorter pauses.
+
 ### Fixed
 
 - Making the content of an `ExpressiveScaffold` shorter while the page was still scrolling threw "Build scheduled during
@@ -18,7 +22,6 @@
 - In a browser the bottom of the "g" in "60 kg" was cut off in an `ExpressiveRulerPicker`.
 - The gap round a picked point or cell in an area chart, a scatter chart and a heatmap had the page's colour, also on a
   card. Now it shows what is behind the chart.
-- An app's first visit in a browser has shorter pauses.
 
 ## 5.6.3
 
