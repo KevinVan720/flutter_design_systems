@@ -155,7 +155,8 @@ lines it keeps to the last one, at 100 % and at 200 % text size, and at a finger
 
 `package:ui_core_test/field_height.dart` tests every field of one line: `testFieldHeight` holds that a text field, a search
 field, a select, a tag input and a date field are as high as each other, with a button, a tag or a cross in them as
-without, at a finger's sizes as at a pointer's.
+without, at a finger's sizes as at a pointer's, at 100 % and at 200 % text size. What lies in a field leaves its edge
+free.
 
 `package:ui_core_test/even_gaps.dart` tests what stands between two words of one line: `testCrumbGaps` holds that the
 arrow between two steps of a breadcrumb is in the middle, as far from a short step as from a long one, and that they
