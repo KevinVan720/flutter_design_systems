@@ -21,8 +21,14 @@ const near = (a, b, by = 1) => Math.abs(a - b) <= by;
 
 const app = page => page.frameLocator('#study iframe');
 
-// Waits until the app has built what a screen reader reads.
-const ready = page => app(page).locator('flt-semantics[role="button"]').first().waitFor({state: 'attached', timeout: 60000});
+// Waits until the app has built what a screen reader reads, and drawn its first pictures: it can take no touch before,
+// and without a graphics card they take seconds.
+const ready = async page => {
+  await app(page).locator('flt-semantics[role="button"]').first().waitFor({state: 'attached', timeout: 60000});
+  await app(page).locator('body').evaluate(() => new Promise(drawn => {
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(drawn)));
+  }), null, {timeout: 60000});
+};
 
 // Whether the Keyboard switch is on, and whether the address has it.
 const switched = page => page.evaluate(() => [document.querySelector('[data-toggle="keyboard"]').getAttribute('aria-pressed') === 'true',
