@@ -1231,7 +1231,11 @@ class StudioTag extends StatelessWidget {
               StudioLamp(
                 on: true,
                 size: 6,
-                color: tone == StudioTagTone.danger ? c.danger : null,
+                color: tone != StudioTagTone.danger
+                    ? null
+                    : c.litReadout
+                    ? c.danger
+                    : c.redOnGlass(),
               ),
               const SizedBox(width: StudioSpacing.tight + 2),
             ],
