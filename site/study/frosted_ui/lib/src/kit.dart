@@ -102,7 +102,7 @@ class _FrostedKit extends StudioKit {
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: LinearGradient(colors: [hue.a, hue.b]),
+          gradient: RawLinearGradient(colors: [hue.a, hue.b]),
         ),
       ),
     );

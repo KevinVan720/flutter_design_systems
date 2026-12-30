@@ -93,7 +93,7 @@ class _Face extends StatelessWidget {
                     borderRadius: BorderRadius.circular(
                       context.cornerOf(size * .3),
                     ),
-                    gradient: LinearGradient(
+                    gradient: RawLinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [hue.a, hue.b],
