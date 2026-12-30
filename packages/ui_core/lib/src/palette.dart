@@ -336,7 +336,13 @@ abstract final class RawPalette {
   ///
   /// ```dart
   /// final fill = Color.lerp(card, brand, t)!;
-  /// final label = RawPalette.lerpForeground(text, onBrand, t, onA: card, onB: brand);
+  /// final label = RawPalette.lerpForeground(
+  ///   text,
+  ///   onBrand,
+  ///   t,
+  ///   onA: card,
+  ///   onB: brand,
+  /// );
   /// ```
   static Color lerpForeground(
     Color a,

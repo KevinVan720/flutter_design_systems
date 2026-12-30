@@ -1722,9 +1722,20 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     }
   }
 
-  // A press beside the segments, at [position] on the screen: to the first
-  // empty one while there is one, else to the nearest.
-  void _pressBeside(Offset position) {
+  @override
+  Rect get place {
+    final box = context.findRenderObject()! as RenderBox;
+    return MatrixUtils.transformRect(
+      box.getTransformTo(null),
+      Offset.zero & box.size,
+    );
+  }
+
+  @override
+  bool get isIncomplete => _segments.any((p) => values[p.type!] == null);
+
+  @override
+  void pressBeside(Offset position) {
     final empty = _segments.where((p) => values[p.type!] == null);
     if (empty.isNotEmpty) {
       if (_focused == null) _focus(empty.first.type!);
@@ -1927,7 +1938,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
             onTapUp: enabled
-                ? (press) => _pressBeside(press.globalPosition)
+                ? (press) => pressBeside(press.globalPosition)
                 : null,
             child: frameBuilder?.call(context, states, segments) ?? segments,
           ),

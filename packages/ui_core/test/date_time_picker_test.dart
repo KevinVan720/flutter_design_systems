@@ -76,11 +76,13 @@ Future<void> _type(WidgetTester tester, String digits) async {
 
 class _Field extends StatefulWidget {
   const _Field({
+    super.key,
     this.value,
     this.firstDate,
     this.enabled = true,
     this.width,
     this.runSpacing = 0,
+    this.padding = EdgeInsets.zero,
   });
 
   final DateTime? value;
@@ -88,6 +90,7 @@ class _Field extends StatefulWidget {
   final bool enabled;
   final double? width;
   final double runSpacing;
+  final EdgeInsets padding;
 
   @override
   State<_Field> createState() => _FieldState();
@@ -117,7 +120,7 @@ class _FieldState extends State<_Field> {
         segmentBuilder: _segment,
         frameBuilder: (context, states, segments) {
           _frame = states;
-          return segments;
+          return Padding(padding: widget.padding, child: segments);
         },
       ),
     ),
@@ -316,6 +319,62 @@ void main() {
       expect(_frame, contains(WidgetState.error));
       await tester.pumpWidget(harness(const _Field(enabled: false)));
       expect(_frame, contains(WidgetState.disabled));
+    });
+
+    testWidgets('a press on the frame beside the day and the time goes to the '
+        'nearest, or to the first empty one', (tester) async {
+      Future<RawDateSegmentType> press(Offset Function(Rect field) from) async {
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pump();
+        await tester.tapAt(from(tester.getRect(find.byType(RawDateTimeField))));
+        await tester.pump();
+        return RawDateSegmentType.values.firstWhere(
+          (type) => find
+              .byKey(ValueKey(type))
+              .evaluate()
+              .any((part) => Focus.of(part).hasPrimaryFocus),
+        );
+      }
+
+      for (final dir in TextDirection.values) {
+        Widget field(DateTime? value) => harness(
+          _Field(
+            key: ValueKey(value),
+            value: value,
+            padding: const EdgeInsets.all(20),
+          ),
+          textDirection: dir,
+        );
+        await tester.pumpWidget(field(DateTime(2026, 3, 4, 17, 5)));
+        final day = tester.getRect(find.byType(RawDateField));
+        final time = tester.getRect(find.byType(RawTimeField));
+        expect(
+          await press((field) => Offset(day.left + 2, field.bottom - 4)),
+          RawDateSegmentType.month,
+          reason: '$dir: under the month',
+        );
+        expect(
+          await press((field) => Offset(time.right - 2, field.bottom - 4)),
+          RawDateSegmentType.minute,
+          reason: '$dir: under the minutes',
+        );
+        expect(
+          await press((field) => Offset(time.left + 2, field.top + 4)),
+          RawDateSegmentType.hour,
+          reason: '$dir: over the hour',
+        );
+        expect(
+          await press((field) => Offset(day.right - 2, field.top + 4)),
+          RawDateSegmentType.year,
+          reason: '$dir: over the year',
+        );
+        await tester.pumpWidget(field(null));
+        expect(
+          await press((field) => Offset(time.right - 2, field.bottom - 4)),
+          RawDateSegmentType.month,
+          reason: '$dir: nothing typed yet',
+        );
+      }
     });
 
     testWidgets('a screen reader hears one node named for the field', (
