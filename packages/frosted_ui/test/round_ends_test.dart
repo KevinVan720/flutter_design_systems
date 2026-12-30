@@ -78,6 +78,7 @@ void main() {
         semanticLabel: 'Paid',
         onChanged: (_) {},
       ),
+      'a composer': () => FrostedComposer(onSend: (_) {}, onVoice: _tap),
       'a slide to confirm': () =>
           const FrostedSlideToConfirm(label: 'Slide to pay', onConfirm: _tap),
       'a hold to confirm': () =>

@@ -9,6 +9,7 @@ import '../../chrome_metrics.dart';
 import '../../editing.dart';
 import '../../glyphs.dart';
 import '../../localizations.dart';
+import '../../parts/corner.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/field_owner.dart';
@@ -412,8 +413,9 @@ class _FrostedComposerState extends State<FrostedComposer>
       radius: BorderRadius.circular(
         assistant
             ? t.corner(RawCorner.extraLarge, FrostedCorners.r22)
-            : FrostedChromeMetrics.composer / 2,
+            : t.roundEnd(FrostedChromeMetrics.composer / 2),
       ),
+      shape: assistant ? null : t.heldRoundEnds,
       // Focused, the edge takes the accent, as a field's well does.
       edge: fieldFocus.hasFocus ? t.colorScheme.accent : t.glass.edge,
       sheen: t.glass.rim,
