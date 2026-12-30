@@ -1869,15 +1869,29 @@ class SketchFrame extends StatefulWidget {
     super.key,
     required this.decoration,
     this.child,
+    this.foreground,
+    this.builder,
     this.seed,
     this.spring,
-  });
+  }) : assert(child == null || builder == null, 'child or builder, not both'),
+       assert(
+         (foreground == null) == (builder == null),
+         'builder is given the foreground',
+       );
 
   /// What to draw.
   final SketchDecoration decoration;
 
   /// What stands inside.
   final Widget? child;
+
+  /// The colour of the words that [builder] builds.
+  final Color? foreground;
+
+  /// Builds what stands inside, in place of [child], with the [foreground] of
+  /// the moment: where the fill goes from light to dark it changes on the way,
+  /// when both colours can be read, not before.
+  final Widget Function(BuildContext context, Color foreground)? builder;
 
   /// The seed its lines are drawn from; its own when null.
   final int? seed;
@@ -1899,6 +1913,7 @@ class _SketchFrameState extends State<SketchFrame>
   );
   late SketchDecoration _from = widget.decoration;
   late SketchDecoration _to = widget.decoration;
+  late Color? _fromForeground = widget.foreground;
   // The theme the ink was last drawn in: a new ink that comes with a new
   // theme follows the theme's own move, frame by frame, with no spring of
   // its own behind it.
@@ -1908,6 +1923,7 @@ class _SketchFrameState extends State<SketchFrame>
   void didUpdateWidget(SketchFrame old) {
     super.didUpdateWidget(old);
     if (widget.decoration == _to) return;
+    _fromForeground = _foreground(old.foreground);
     _from = SketchDecoration.lerp(_from, _to, _t.value);
     _to = widget.decoration;
     final theme = SketchTheme.of(context);
@@ -1918,6 +1934,7 @@ class _SketchFrameState extends State<SketchFrame>
         ..stop()
         ..value = 1;
       _from = _to;
+      _fromForeground = widget.foreground;
       return;
     }
     final s = widget.spring ?? SketchMotion.of(context).stateSpring;
@@ -1928,6 +1945,21 @@ class _SketchFrameState extends State<SketchFrame>
         rawSpring(dampingRatio: s.dampingRatio, stiffness: s.stiffness),
       );
   }
+
+  // The words' colour by now, on the way to [to].
+  Color? _foreground(Color? to) => switch ((_fromForeground, to)) {
+    (final a?, final b?) => RawPalette.lerpForeground(
+      a,
+      b,
+      _t.value,
+      onA: _from.fill ?? _bare,
+      onB: _to.fill ?? _bare,
+      page: SketchTheme.of(context).colors.surface,
+    ),
+    _ => to,
+  };
+
+  static const _bare = Color(0x00000000);
 
   @override
   void dispose() {
@@ -1954,7 +1986,9 @@ class _SketchFrameState extends State<SketchFrame>
           effects: theme.effects,
           pen: theme.pen,
         ),
-        child: child,
+        child:
+            widget.builder?.call(context, _foreground(widget.foreground)!) ??
+            child,
       ),
     );
   }
