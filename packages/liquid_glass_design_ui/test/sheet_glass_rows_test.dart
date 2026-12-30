@@ -156,8 +156,8 @@ void main() {
               (args[1] as Paint).color.toARGB32() == color,
         );
       for (final (dark, tint, solid) in [
-        (false, 0x19000000, 0xFFE8E8E8),
-        (true, 0x3ABBBBBB, 0xFF404043),
+        (false, 0x19000000, 0x1E3C3C3C),
+        (true, 0x3ABBBBBB, 0x80545458),
       ]) {
         await t.pumpWidget(const SizedBox());
         await show(t, sheet(dark: dark));

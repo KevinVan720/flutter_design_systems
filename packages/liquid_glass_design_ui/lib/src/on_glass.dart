@@ -147,13 +147,12 @@ class OnSheet extends InheritedNotifier<SheetGround> {
     Color(0x3ABBBBBB),
   );
 
-  /// The separators of an opaque card on a sheet: in the dark a step lighter than on the page, as the card is. With more contrast: not
-  /// measured, as without.
+  /// The separators of an opaque card, on a sheet and on the page.
   static const line = Tones(
-    Color(0xFFE8E8E8),
-    Color(0xFF404043),
-    Color(0xFFE8E8E8),
-    Color(0xFF404043),
+    Color(0x1E3C3C3C),
+    Color(0x80545458),
+    Color(0x1E3C3C3C),
+    Color(0x80545458),
   );
 
   /// How opaque a card on [context]'s sheet is, 0 on its glass to 1.
