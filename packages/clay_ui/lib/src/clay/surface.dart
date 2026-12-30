@@ -1010,10 +1010,15 @@ class _ClayPainter extends CustomPainter {
           f.light.a;
       final reach =
           (unit.dx.abs() * face.width + unit.dy.abs() * face.height) / 2;
-      final from = face.center - unit * reach;
+      // Drawn at the canvas's own corner, so that a page that scrolls draws the same
+      // points again.
+      final from = face.size.center(Offset.zero) - unit * reach;
+      canvas
+        ..save()
+        ..translate(face.left, face.top);
       paintSoftShadow(
         canvas,
-        RRect.fromRectXY(face, 0, 0),
+        RRect.fromRectXY(Offset.zero & face.size, 0, 0),
         color: const Color(0xFFFFFFFF),
         sigma: Shadow.convertRadiusToSigma(math.max(0.5, depth * 0.18)),
         shape: band,
@@ -1029,6 +1034,7 @@ class _ClayPainter extends CustomPainter {
           const [0, 0.45, 1],
         ),
       );
+      canvas.restore();
     }
     if (!raised && glow > 0) {
       // A focused well glows from inside its recess.
