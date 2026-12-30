@@ -12,14 +12,17 @@
 //   npm --prefix site/tool install
 //   python3 site/tool/serve.py &
 //   node site/tool/warm_up_test.mjs --browser path/to/chrome [--app URL] [--pages p,q] [--screens a,b]
-//                                   [--themes day,night] [--jobs 4] [--out report.json]
+//                                   [--themes day,night] [--ratio 3] [--jobs 4] [--out report.json]
 //
 // --browser is a full Chrome, which draws with the graphics card. The headless shell draws in software, too slowly for
-// Liquid Glass. --pages and --screens "" leave out the examples or Stint. --out keeps the programs' texts.
+// Liquid Glass. --pages and --screens "" leave out the examples or Stint. --ratio is how many pixels a point has: 3 on
+// most iPhones, 2 on an iPad and an iPhone SE. --out keeps the programs' texts.
 //
 // It exits with 1 when three components or more draw with a program the list lacks. One that fewer draw with is printed
-// only: each program in the list is time that every app spends, on the phone too. And some come by chance, one in two
-// thousand taps or so: a blur has a program of its own while what it blurs is just as wide or as high as its picture.
+// only: each program in the list is time that every app spends, on the phone too. A blur or a soft shadow has a program of
+// its own while it fills its picture from side to side or from top to bottom, and the examples come to such a size by
+// chance only. So blurs and shadows of ten thousand sizes are drawn as well, and it exits with 1, too, when one in a
+// thousand takes a program the list lacks.
 //
 // Everything is done with a finger: a keyboard's focus rings are drawn with programs of their own, which the list
 // leaves out.
@@ -33,6 +36,7 @@ const {values: args} = parseArgs({
     pages: {type: 'string'},
     screens: {type: 'string', default: 'today,tasks,detail,projects,project,team,time,report,chats,chat,settings'},
     themes: {type: 'string', default: 'day,night'},
+    ratio: {type: 'string', default: '3'},
     jobs: {type: 'string', default: '4'},
     out: {type: 'string'},
     browser: {type: 'string'},
@@ -57,6 +61,9 @@ const RESTS = 'button/save-draft';
 const TAPS = 6;
 const SCREEN_TAPS = 18;
 const DRAGGED = 2;
+// How many sizes a blur and a shadow are drawn at, and which share of them has to take a program before the list needs it.
+const SIZES = 10000;
+const SHARE = 1 / 1000;
 
 // Runs in the page before all else: keeps the programs by their text, when each was made and what drew with it.
 function watch() {
@@ -212,15 +219,24 @@ const browser = await chromium.launch({
 // Every program by name: its text, the place that made it first where a tab was done warming up without it, and the places
 // that drew with it after that.
 const found = {}, errors = [], restless = [];
+// The folder of the app's drawing engine, once a tab has loaded it.
+let engine;
+
+// A tab as a phone's, with its programs watched.
+async function phone() {
+  const context = await browser.newContext({viewport: {width: 402, height: 780}, deviceScaleFactor: Number(args.ratio),
+    isMobile: true, hasTouch: true, serviceWorkers: 'block'});
+  const tab = await context.newPage();
+  await tab.addInitScript(watch);
+  return tab;
+}
 
 // Opens the app at [address] in a tab of its own, and hands it to [act] once it is warm.
 async function warm(address, act) {
-  const context = await browser.newContext(
-    {viewport: {width: 402, height: 780}, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: 'block'});
-  const tab = await context.newPage();
+  const tab = await phone();
   tab.on('pageerror', error => errors.push(`${address}: ${error}`));
+  tab.on('request', request => { engine ??= request.url().match(/^.*\/canvaskit\/([0-9a-f]{12}\/)?/)?.[0]; });
   try {
-    await tab.addInitScript(watch);
     await tab.goto(args.app + address);
     // Asked four times a second, as asking in every frame would draw them.
     await tab.waitForFunction(ticks => quiet() > ticks, QUIET_TICKS, {timeout: LOAD_MS, polling: 250});
@@ -235,8 +251,43 @@ async function warm(address, act) {
   } catch (error) {
     errors.push(`${address}: ${error}`);
   } finally {
-    await context.close();
+    await tab.context().close();
   }
+}
+
+// Draws a blur and a soft shadow at SIZES sizes, with the CanvasKit beside the app: the same Skia as in the app's own
+// renderer, which makes the same programs. Tells for each program how many took it.
+async function sizes() {
+  const tab = await phone();
+  await tab.route('**/sizes', route => route.fulfill({contentType: 'text/html', body: '<canvas></canvas>'}));
+  await tab.goto(`${engine}sizes`);
+  const taken = await tab.evaluate(async ([engine, many]) => {
+    const {default: start} = await import(`${engine}canvaskit.js`);
+    const kit = await start({locateFile: file => engine + file});
+    const context = kit.MakeWebGLContext(kit.GetWebGLContext(document.querySelector('canvas')));
+    const surface = kit.MakeRenderTarget(context, 1400, 800), canvas = surface.getCanvas();
+    const fill = new kit.Paint(), layer = new kit.Paint(), shadow = new kit.Paint();
+    for (const paint of [fill, shadow]) paint.setAntiAlias(true);
+    for (let i = 1; i <= many; i++) {
+      window.place = i;
+      // Spread evenly over what the package draws, and the same each time.
+      const [a, b, c, d] = [.8567, .7339, .6287, .5386].map(step => i * step % 1);
+      const x = 40 + 20 * a, y = 40 + 20 * b, wide = 12 + 900 * c, high = 12 + 500 * d;
+      const strong = 3.68 + 50 * ((a + b) % 1);
+      layer.setImageFilter(kit.ImageFilter.MakeBlur(...Array(2).fill([1.02, 2.32, strong, strong][i % 4]), kit.TileMode.Decal, null));
+      canvas.saveLayer(layer, kit.XYWHRect(x, y, wide, high));
+      canvas.drawRect(kit.XYWHRect(x + 4, y + 4, wide - 8, high - 8), fill);
+      canvas.drawCircle(x + wide / 2, y + high / 2, 3, fill);
+      canvas.restore();
+      const corner = Math.min(wide / 2, high / 2, [20, 78, 999][i % 3]);
+      shadow.setMaskFilter(kit.MaskFilter.MakeBlur(kit.BlurStyle.Normal, i % 4 ? strong + .5 : 2, true));
+      canvas.drawRRect(kit.RRectXY(kit.XYWHRect(x, y, wide, high), corner, corner), shadow);
+      surface.flush();
+    }
+    return Object.entries(programs).map(([name, {text, by}]) => ({name, text, many: Object.keys(by).length}));
+  }, [engine, SIZES]);
+  await tab.context().close();
+  return taken;
 }
 
 // A tab that is warm goes on from example to example; Stint starts anew for each screen.
@@ -255,6 +306,7 @@ await Promise.all(Array.from({length: Number(args.jobs)}, async () => {
       tab => use(tab, `Stint's ${screen}, ${theme}`, {taps: SCREEN_TAPS}));
   }
 }));
+const taken = engine ? await sizes() : [];
 await browser.close();
 
 // A place counts once, by day and by night.
@@ -272,6 +324,9 @@ vain.forEach(say);
 // The warm-up waits for good where something moves without end: what such a place needs counts only if another needs it.
 if (restless.length) console.log(`The warm-up never came to its end at:\n  ${restless.join('\n  ')}`);
 if (errors.length) console.log(`Errors:\n  ${errors.join('\n  ')}`);
-if (args.out) fs.writeFileSync(args.out, JSON.stringify({programs: all, errors}, null, 1));
+const bySize = taken.filter(({name, many}) => many > SIZES * SHARE && !(name in found && !found[name].late));
+console.log(`${bySize.length} are lacking for blurs and shadows of some sizes${bySize.length ? ':' : '.'}`);
+for (const {name, text, many} of bySize) console.log(`  ${name.padEnd(8)}  ${reads(text)}  (one size in ${Math.round(SIZES / many)})`);
+if (args.out) fs.writeFileSync(args.out, JSON.stringify({programs: all, taken, errors}, null, 1));
 const shared = lacking.filter(({by}) => new Set(by.map(place => place.split('/')[0])).size > 2);
-process.exit(errors.length || shared.length ? 1 : 0);
+process.exit(errors.length || shared.length || bySize.length ? 1 : 0);

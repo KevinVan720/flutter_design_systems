@@ -537,9 +537,10 @@ abstract final class WarmUp {
           (c) => blurred(c, const ui.Rect.fromLTWH(20, 20, 64, 24), sigma),
         ),
       beside(cleared),
-      // The widest shadow and the narrowest, and that one of a box so large that Skia stretches a smaller one's.
+      // The widest shadow and the narrowest, and two of a box so large that Skia stretches a smaller one's.
       for (final sigma in const [16.0, 2.0]) beside((c) => shadow(c, sigma)),
-      beside((c) => shadow(c, 2, const ui.Size(120, 90))),
+      for (final sigma in const [2.0, 8.0])
+        beside((c) => shadow(c, sigma, const ui.Size(120, 90))),
       // What takes its tone from the page, in the light.
       for (final draw in [tonedShape, tonedWords, tonedDisc, hued])
         onPage(draw),
@@ -585,6 +586,16 @@ abstract final class WarmUp {
       // A popover with its tail, and a bar.
       pane(.tail),
       pane(.bar),
+      // Blurs and shadows that fill their picture from top to bottom, or from side to side, as they are or once it is made smaller. Of the words
+      // of an answer, and of the sizes that something goes through as it grows, one in a hundred does, or one in five hundred.
+      for (final (sigma, of) in const [
+        (2.32, ui.Size(64, 39)),
+        (15.0, ui.Size(162, 70)),
+        (15.0, ui.Size(69, 80)),
+      ])
+        beside((c) => blurred(c, const ui.Offset(20, 20) & of, sigma)),
+      for (final of in const [ui.Size(80, 39.5), ui.Size(39.5, 80)])
+        beside((c) => shadow(c, 8, of)),
     ];
   }
 
