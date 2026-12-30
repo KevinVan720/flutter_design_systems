@@ -1043,29 +1043,24 @@ class _DonutPainter extends CustomPainter {
     for (final (i, s) in pie.slices.indexed) {
       if (s.sweepAngle.abs() < 1e-3) continue;
       final grow = i == lit ? 4.0 : 0.0;
-      final path = Path()
-        ..arcTo(
-          Rect.fromCircle(center: centre, radius: outer + grow),
-          s.startAngle,
-          s.sweepAngle,
-          true,
-        )
-        ..arcTo(
-          Rect.fromCircle(center: centre, radius: inner),
-          s.startAngle + s.sweepAngle,
-          -s.sweepAngle,
-          false,
-        )
-        ..close();
+      final rim = Rect.fromCircle(center: centre, radius: outer + grow);
+      final hole = Rect.fromCircle(center: centre, radius: inner);
+      final path = Path();
+      if (s.sweepAngle.abs() > 2 * math.pi - 1e-3) {
+        // One share alone: an arc of a whole turn would be empty.
+        path
+          ..fillType = PathFillType.evenOdd
+          ..addOval(rim)
+          ..addOval(hole);
+      } else {
+        path
+          ..arcTo(rim, s.startAngle, s.sweepAngle, true)
+          ..arcTo(hole, s.startAngle + s.sweepAngle, -s.sweepAngle, false)
+          ..close();
+      }
       canvas.save();
       canvas.clipPath(path);
-      retroDesktopPaintBar(
-        canvas,
-        Rect.fromCircle(center: centre, radius: outer + grow),
-        inks[i % inks.length],
-        colors.paper,
-        i,
-      );
+      retroDesktopPaintBar(canvas, rim, inks[i % inks.length], colors.paper, i);
       canvas.restore();
       // Each segment drawn round in a 1 px line: the lines part neighbours
       // without colour, as the system's own pie charts did.
