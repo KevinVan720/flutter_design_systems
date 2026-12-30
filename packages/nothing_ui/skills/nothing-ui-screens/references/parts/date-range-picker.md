@@ -26,7 +26,7 @@ A date range picker takes a first and a last day.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen. The others are faint.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 - `FocusNode? focusNode`: The focus node of the field.
-- `NothingStyle? calendarStyle`: The calendar's look over `NothingThemeData.calendarStyle`.
+- `NothingStyle? calendarStyle`: The style of the calendar, over `NothingThemeData.calendarStyle`.
 
 ## Its pieces
 

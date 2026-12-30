@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showAuroraSideSheet<T>(…)` gives `Future<T?>`: Shows what `builder` builds on an `AuroraSideSheet` that comes in at `edge`, `width` wide or the window less 56.
+`showAuroraSideSheet<T>(…)` gives `Future<T?>`: Opens an `AuroraSideSheet` that `builder` builds, and returns what it was closed with.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required WidgetBuilder builder`: Builds the content of the sheet.

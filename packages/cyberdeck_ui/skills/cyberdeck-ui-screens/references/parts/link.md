@@ -15,7 +15,7 @@ A link is text that takes people somewhere else.
 - `required Widget label`: Visible link text.
 - `required VoidCallback? onPressed`: Called when activated; null disables the link.
 - `Widget? icon`: Optional trailing icon.
-- `String? semanticLabel`: What a screen reader says: `label`'s words when null.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 - `FocusNode? focusNode`: Optional focus node.
 - `bool autofocus = false`: Whether to take focus when mounted.
 

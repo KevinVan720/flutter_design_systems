@@ -6,17 +6,13 @@ import 'cut.dart';
 import 'scan.dart';
 import 'theme.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. A scan line runs over each digit that changes, up as the number
-/// grows and down as it falls, and leaves the new one behind it. A screen
-/// reader hears the value it lands on alone. Under Reduce Motion it changes in
-/// place.
+/// A number whose digits move when it changes, such as a balance or a score.
 ///
 /// ```dart
 /// const CyberdeckCounter(value: 1204)
 /// ```
 class CyberdeckCounter extends StatelessWidget {
-  /// A counter at [value].
+  /// A counter with the number [value].
   const CyberdeckCounter({
     super.key,
     required this.value,
@@ -29,21 +25,18 @@ class CyberdeckCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, for example with a currency; null writes it as Dart
+  /// does.
   final String Function(num value)? format;
 
-  /// How long each digit that changes waits after the one before it, from the
-  /// start of the number; zero: all change together. Nothing waits under Reduce
-  /// Motion.
+  /// How long each digit waits after the one before it; zero changes all at
+  /// once.
   final Duration stagger;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The style of the digits, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [CyberdeckThemeData.counterStyle].
-  ///
-  /// Reads only `motion`.
+  /// Its style, over [CyberdeckThemeData.counterStyle]. Uses only `motion`.
   final CyberdeckStyle? style;
 
   @override

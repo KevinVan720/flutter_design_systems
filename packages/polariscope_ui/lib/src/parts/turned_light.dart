@@ -4,10 +4,9 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Brings [child] on as [presence] runs from 0 to 1, by the square of the sine of the turn, and takes it out as it
-/// runs back. The tree is the same while it runs and after, so [child] keeps its state.
+/// Shows or hides [child] as [presence] runs. It keeps the state of [child].
 class TurnedLight extends SingleChildRenderObjectWidget {
-  /// [child] as far as it is there.
+  /// [child], visible as far as [presence] says.
   const TurnedLight({
     super.key,
     required this.presence,
@@ -15,10 +14,11 @@ class TurnedLight extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// How far the piece is there, 0 to 1.
+  /// How much of it is visible, from 0 to 1.
   final Animation<double> presence;
 
-  /// The share of the run that passes before it begins: half of it where another piece goes out first.
+  /// The part of [presence] that passes before it begins, such as half while
+  /// another one goes out.
   final double from;
 
   @override

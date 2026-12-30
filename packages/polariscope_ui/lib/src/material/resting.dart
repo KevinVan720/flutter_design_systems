@@ -11,20 +11,13 @@ import '../theme/colors.dart';
 import 'lut.dart';
 import 'surface.dart';
 
-/// The rows the resting colours add to the material's table: day's, then
-/// dark mode's, each at its fullest.
+/// The number of rows that the bands add to the table of colours: one for light
+/// mode and one for dark mode.
 const int kRestingRows = 2;
 
-/// The resting colour of each retardation: in light mode what the plastic lets
-/// through of the white behind it (times [kRestingDayScale]), in dark mode the
-/// light it adds.
+/// The colours of the bands, for light mode and for dark mode.
 ///
-/// In light mode the hue is the Michel-Levy table's own at that retardation, so
-/// the bands come in its order and at its spacing. The lightness is held, with
-/// a little of the natural rise and fall, so words read over every band, and
-/// thin plastic is clear.
-///
-/// Computed once; the list is shared, so it must not be changed.
+/// The list is shared, so don't change it.
 Uint8List restingRows() => _restingRows;
 
 final Uint8List _restingRows = () {
@@ -93,8 +86,7 @@ void _dayRow(Uint8List out, int row) {
   }
 }
 
-/// The share of full a day row's clear plastic is stored at, leaving room for
-/// a channel a tint lifts past the plate's white.
+/// The share of the full brightness at which the light colours are stored.
 const double kRestingDayScale = 0.92;
 
 // Dark mode: the table's own order (gold, rose, violet, blue, teal and
@@ -165,9 +157,8 @@ void _nightRow(Uint8List out, int row) {
   }
 }
 
-/// The most of the resting colours [colors]' reading inks stand on, 0 to 1:
-/// at that share the faintest of them still reads at 4.5:1 over the darkest
-/// band in light mode and the lightest in dark mode.
+/// The strongest bands, from 0 to 1, on which all the text colours of [colors]
+/// are easy to read.
 double bandCapOf(PolariscopeColors colors) => _caps[colors] ??= _capOf(colors);
 
 final Expando<double> _caps = Expando<double>('polariscope band caps');
@@ -248,23 +239,24 @@ bool _fits((double, double, double) c) {
   );
 }
 
-/// Where the reader's eye is on the plastic: it moves with the pointer, with
-/// the page's scroll and as a window opens, and the bands shift with it, as a
-/// film's do. Eased to rest, then no frames; still under Reduce Motion.
+/// Where the plastic is seen from.
+///
+/// It moves with the pointer, with scrolling and when a window opens, and the
+/// bands move with it. With Reduce Motion on it stays still.
 class RestingView extends ChangeNotifier {
-  /// The tilt, about -1 to 1 each way.
+  /// The direction it is seen from, from about -1 to 1 each way.
   Offset get tilt => _tilt;
   Offset _tilt = Offset.zero;
   Offset _want = Offset.zero;
 
-  /// How far the film has slid under the page (logical pixels).
+  /// How far the bands have moved with scrolling, in logical pixels.
   double get slide => _slide;
   double _slide = 0;
 
-  /// The window's size.
+  /// The size of the window.
   Size screen = Size.zero;
 
-  /// Nothing moves.
+  /// Whether nothing moves.
   bool still = false;
 
   Offset _pointer = Offset.zero;
@@ -272,7 +264,7 @@ class RestingView extends ChangeNotifier {
   int? _frame;
   Duration? _last;
 
-  /// The pointer is at [at].
+  /// Tells it that the pointer is at [at].
   void pointerAt(Offset at) {
     if (still || screen.isEmpty) return;
     _pointer = Offset(
@@ -282,14 +274,14 @@ class RestingView extends ChangeNotifier {
     _aim();
   }
 
-  /// The page scrolled by [delta].
+  /// Tells it that the page has scrolled by [delta].
   void scrolledBy(double delta) {
     if (still) return;
     _slide -= delta * 0.72;
     notifyListeners();
   }
 
-  /// A window opened or closed: the eye moves a little, and stays.
+  /// Tells it that a window has opened or closed.
   void nudge() {
     if (still) return;
     _nudge = _nudge == Offset.zero ? const Offset(0.35, -0.5) : Offset.zero;
@@ -300,12 +292,10 @@ class RestingView extends ChangeNotifier {
   Timer? _beat;
   Duration _now = Duration.zero;
 
-  /// How long drifting bands stand between two steps. They move a fraction of
-  /// a pixel in it, so more frames would look the same. The frame that shows
-  /// the step comes a little later, with the screen's next refresh.
+  /// The time between two steps of bands that move by themselves.
   static Duration driftStep = const Duration(milliseconds: 38);
 
-  /// The time of the frame being drawn, or of the last one.
+  /// The time of the current frame, or of the last one.
   Duration get now {
     final binding = SchedulerBinding.instance;
     if (binding.schedulerPhase != SchedulerPhase.idle) {
@@ -314,12 +304,10 @@ class RestingView extends ChangeNotifier {
     return _now;
   }
 
-  /// [piece] has just been painted and its bands drift: it is painted again
-  /// at the next step.
+  /// Draws [piece] again at the next step, because its bands move by
+  /// themselves.
   ///
-  /// What is not painted asks for no step, so a piece scrolled away, under
-  /// another page or in an app in the background costs no frames. A timer
-  /// paces the steps, not a ticker, so no frame is scheduled between them.
+  /// [piece] calls it when it is painted, so what can't be seen costs nothing.
   void driftOn(RenderObject piece) {
     _drifting.add(piece);
     _beat ??= Timer(driftStep, _step);
@@ -366,7 +354,7 @@ class RestingView extends ChangeNotifier {
     super.dispose();
   }
 
-  /// Back to the middle (Reduce Motion).
+  /// Moves it back to the middle.
   void reset() {
     _tilt = _want = _pointer = _nudge = Offset.zero;
     _slide = 0;
@@ -374,7 +362,7 @@ class RestingView extends ChangeNotifier {
   }
 }
 
-/// Tells [RestingView] of every window that opens or closes.
+/// Tells the [RestingView] when a window opens or closes.
 class RestingWindows extends NavigatorObserver {
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
@@ -390,18 +378,16 @@ class RestingWindows extends NavigatorObserver {
   }
 }
 
-/// Holds the [RestingView] of the plastic in [child], and feeds it what
-/// happens there.
+/// Has the [RestingView] for the plastic in [child].
 class RestingScope extends StatefulWidget {
-  /// Watches [child].
+  /// Follows the pointer and the scrolling in [child].
   const RestingScope({super.key, required this.child});
 
   /// The app.
   final Widget child;
 
-  /// The view the plastic at [context] is seen from, or null outside an app
-  /// (it is then seen from straight ahead). It is the same one for as long as
-  /// the scope lives, so nothing is rebuilt for it.
+  /// The view for the plastic at [context]; null outside an app. It stays the
+  /// same object.
   static RestingView? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_InheritedView>()?.view;
 
@@ -462,13 +448,12 @@ class _RestingScopeState extends State<RestingScope> {
   );
 }
 
-/// What reads as data lies on calmer plastic: the piece it is in shows its
-/// resting bands at [share] of their colour, the bands themselves unbroken.
+/// Makes the bands behind [child] fainter, for data such as a table.
 class Calm extends SingleChildRenderObjectWidget {
-  /// Calms the piece [child] lies on.
+  /// Makes the bands behind [child] fainter.
   const Calm({super.key, this.share = 0.5, required Widget super.child});
 
-  /// The share of the colour left.
+  /// How strong the colours still are, from 0 to 1.
   final double share;
 
   @override
@@ -479,12 +464,12 @@ class Calm extends SingleChildRenderObjectWidget {
       renderObject.share = share;
 }
 
-/// [Calm]'s render object.
+/// The render object of a [Calm].
 class RenderCalm extends RenderProxyBox {
-  /// Calms to [share].
+  /// Keeps [share] of the colours.
   RenderCalm(this.share);
 
-  /// The share of the colour left.
+  /// How strong the colours still are, from 0 to 1.
   double share;
 
   RenderPolariscopeSurface? _piece;

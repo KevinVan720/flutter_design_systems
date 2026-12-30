@@ -25,8 +25,8 @@ A slider sets a value by moving a handle along a track.
 - `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
 - `FocusNode? focusNode`: Its focus node.
 - `bool autofocus = false`: Whether it takes focus when it first appears.
-- `Widget? label`: The value as it shows over the thumb while the thumb is held (dragged or pressed), as Material's `Slider.label`: a plate of the fill text colour, any widget, set in the read-out surface.
-- `MouseCursor? mouseCursor`: The cursor over the track and the thumb; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
+- `Widget? label`: What is shown above the handle while it is dragged, as Material's `Slider.label`; null for nothing.
+- `MouseCursor? mouseCursor`: The mouse pointer; a `WidgetStateMouseCursor` can change with the states.
 
 ## Set the volume
 

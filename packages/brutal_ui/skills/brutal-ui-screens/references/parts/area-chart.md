@@ -17,17 +17,17 @@ An area chart is a line chart with the space below the line filled.
 - `required List<BrutalSeries> series`: The series name and ordered measurements.
 - `required String semanticLabel`: Names the chart and period.
 - `double height = 220`: Sets the plot height.
-- `RawChartValueFormat valueFormat = const RawChartValueFormat()`: How a value is written on the value axis and in what a screen reader hears: in the reader's digits, each tick at its scale's decimals, with a unit (`RawChartValueFormat(suffix: ' h')`).
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the labels are: "Month"); none when null.
+- `RawChartValueFormat valueFormat = const RawChartValueFormat()`: How values are written, for example with a unit: `RawChartValueFormat(suffix: ' h')`.
+- `bool showTableToggle = false`: Whether a button below the chart shows the values as a table.
+- `String? labelHeader`: The heading of the first column of the table, such as "Month"; null for none.
 
 ## Its pieces
 
 `BrutalSeries(label, values, …)`
 
-- `String label`: Its name, in the legend.
-- `List<double> values`: Its values, left to right.
-- `Color? color`: Its colour; null takes the next of blue, pink, the lead block's colour, violet and the signal: the look's block colours, each edged in text colour and set on its hard shadow.
+- `String label`: The name in the legend.
+- `List<double> values`: The values, one for each label of the chart.
+- `Color? color`: The colour; null uses the next of blue, pink, that of the most important card, violet and the accent colour.
 
 Used with it: [`BrutalButton`](button.md).
 

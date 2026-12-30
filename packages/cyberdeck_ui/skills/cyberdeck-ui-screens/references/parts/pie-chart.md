@@ -19,8 +19,8 @@ A pie or donut chart shows how a whole is divided.
 - `double holeRadius = 0.56`: Inner hole radius fraction (`0` for solid pie, `0.56` default donut).
 - `Widget? centerLabel`: Optional center mono readout; defaults to the total value.
 - `bool showLegend = true`: Whether to show the slice legend alongside the donut.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `bool showTableToggle = false`: Whether a button below opens the values as a table.
+- `String? labelHeader`: The title of the table's first column, such as "Month"; null for none.
 
 Used with it: [`CyberdeckButton`](button.md).
 

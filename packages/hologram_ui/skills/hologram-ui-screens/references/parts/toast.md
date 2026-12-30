@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showHologramToast(context, message, …)` gives `RawToastController`: Shows a toast of `message` over the page: it builds up from its emitter line, and goes after `duration` (4 s, or 10 s with an action) unless `persist`.
+`showHologramToast(context, message, …)` gives `RawToastController`: Shows a `message` at the bottom of the window.
 
 - `BuildContext context`: Where it shows: under a `HologramToaster`, which `HologramApp` puts round every page.
 - `Widget message`: Its words.
@@ -28,7 +28,7 @@ A toast says that something is done, and goes away by itself.
 
 `HologramToaster(…)`
 
-- `required Widget child`: What the toasts float over.
+- `required Widget child`: The app or page.
 
 `HologramTone`: `info`, `success`, `warning`, `danger`
 

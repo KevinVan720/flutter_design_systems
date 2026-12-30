@@ -18,10 +18,7 @@ import 'common.dart';
 import 'inputs.dart';
 import 'kit.dart';
 
-/// A row's ground in a list the keyboard and the pointer move through (a
-/// table's row, a tree's node), or a heading that sorts: a piece of the
-/// plastic of its own ([MouldedItem]), loaded under the pointer, tinted for
-/// the keyboard, printed while chosen.
+/// The background of a row in a table or a tree, or of a heading that sorts.
 class _RowGround extends StatelessWidget {
   const _RowGround({
     required this.states,
@@ -32,12 +29,10 @@ class _RowGround extends StatelessWidget {
 
   final Set<WidgetState> states;
 
-  /// Whether it is a small key (a heading that sorts) round its words,
-  /// rather than a row across the list.
+  /// Whether it is a heading that sorts, and not a row.
   final bool isKey;
 
-  /// Whether the row is chosen: printed in the key ink, as every chosen
-  /// item is.
+  /// Whether the row is selected.
   final bool selected;
   final Widget child;
 
@@ -54,16 +49,15 @@ class _RowGround extends StatelessWidget {
   );
 }
 
-/// The least a column keeps for each share of the width it takes: five
-/// ems of body text.
+/// The least width of a column for each share of the width that it takes.
 double _columnFloor(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(14) * 5;
 
-/// A column of a [PolariscopeTable]: its heading, its share of the width,
-/// and whether its figures line up at the end.
+/// A column of a [PolariscopeTable]: its heading, its share of the width, and
+/// whether it has numbers.
 @immutable
 class PolariscopeTableColumn {
-  /// A column headed [label].
+  /// A column with the heading [label].
   const PolariscopeTableColumn(
     this.label, {
     this.flex = 1,
@@ -73,21 +67,21 @@ class PolariscopeTableColumn {
   /// The heading.
   final String label;
 
-  /// Its share of the table's width.
+  /// Its share of the width.
   final int flex;
 
-  /// Whether its cells line up at the end, as figures do.
+  /// Whether its cells line up at the end, as numbers do.
   final bool numeric;
 }
 
-/// A table of [rows] under [columns]' headings, ruled between rows. A screen
-/// reader moves through it by row and by cell.
+/// A table with a widget in each cell. Where the columns don't fit, it scrolls
+/// sideways.
 ///
-/// For sorting, choosing rows and pages, see [PolariscopeDataTable].
+/// To sort it, to select rows or to have pages, use a [PolariscopeDataTable].
 ///
 /// {@category Data}
 class PolariscopeTable extends StatelessWidget {
-  /// A table of [rows], one widget a cell.
+  /// A table with [columns] and [rows].
   const PolariscopeTable({
     super.key,
     required this.columns,
@@ -100,18 +94,19 @@ class PolariscopeTable extends StatelessWidget {
   /// The columns.
   final List<PolariscopeTableColumn> columns;
 
-  /// The rows, a widget for each column.
+  /// The rows. Each needs a cell for every column.
   final List<List<Widget>> rows;
 
-  /// Whether every other row is tinted.
+  /// Whether every second row has a light background.
   final bool striped;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.tableStyle]: `foregroundColor` and
-  /// `textStyle` (its words), `sideColor` (its hairlines), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.tableStyle].
+  ///
+  /// Uses `foregroundColor`, `textStyle` and `sideColor`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -211,20 +206,21 @@ class PolariscopeTable extends StatelessWidget {
   }
 }
 
-/// A [PolariscopeDataTable]'s column.
+/// A column of a [PolariscopeDataTable].
 typedef PolariscopeDataColumn<R> = RawDataColumn<R>;
 
 /// What a [PolariscopeDataTable] shows: its rows, sorting, filter, page and
-/// the rows chosen.
+/// selected rows.
 typedef PolariscopeDataTableController<R> = RawDataTableController<R>;
 
-/// A table over [controller]: headings that sort, rows the arrow keys move
-/// through and Space chooses, a box to choose the whole page, and pages
-/// (show [PolariscopePagination] beside it for those).
+/// A table whose rows can be sorted, selected, filtered and paged. With
+/// [detailBuilder] a row opens to show more.
+///
+/// Put a [PolariscopePagination] beside it to go to another page.
 ///
 /// {@category Data}
 class PolariscopeDataTable<R> extends StatelessWidget {
-  /// A table of [controller]'s page, each cell from [cellBuilder].
+  /// A table with the rows of [controller].
   const PolariscopeDataTable({
     super.key,
     required this.controller,
@@ -237,10 +233,10 @@ class PolariscopeDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, columns, sorting, page and choice.
+  /// The rows, the columns, the sorting, the page and the chosen rows.
   final PolariscopeDataTableController<R> controller;
 
-  /// A cell's content.
+  /// Builds a cell.
   final Widget Function(
     BuildContext context,
     R row,
@@ -248,23 +244,23 @@ class PolariscopeDataTable<R> extends StatelessWidget {
   )
   cellBuilder;
 
-  /// Whether rows can be chosen.
+  /// Whether rows can be selected.
   final bool selectable;
 
-  /// Called when a row is opened (Enter, or a double tap).
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. The [controller] knows which rows are open.
+  /// Builds what a row shows below it when it is opened; null for a row that
+  /// can't be opened.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// A column's share of the width; 1 when null.
+  /// A column's share of the width; null gives each one share.
   final int Function(PolariscopeDataColumn<R> column)? flexOf;
 
-  /// What a screen reader calls the box that chooses the page. Left at
-  /// "Select all", another language hears ui_core's word for it
-  /// ([RawWidgetsLocalizations.selectAllButtonLabel]).
+  /// The name of the checkbox for all rows, for a screen reader.
+  ///
+  /// The default "Select all" is translated into the app's language.
   final String selectAllLabel;
 
   // [selectAllLabel], or ui_core's word outside English when left at the
@@ -275,10 +271,12 @@ class PolariscopeDataTable<R> extends StatelessWidget {
       ? RawWidgetsLocalizations.of(context).selectAllButtonLabel
       : selectAllLabel;
 
-  /// Its style over [PolariscopeThemeData.dataTableStyle]: `backgroundColor`
-  /// (the ink of the chosen rows), `foregroundColor` and `textStyle` (its
-  /// words), `sideColor` (its hairlines), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.dataTableStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `sideColor`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the selected rows.
   final PolariscopeStyle? style;
 
   @override
@@ -602,7 +600,7 @@ class _RowChevron extends StatefulWidget {
 
   final bool isOpen;
 
-  /// Whether its row is printed in the key's ink.
+  /// Whether its row is selected.
   final bool printed;
   final VoidCallback onTap;
 
@@ -664,13 +662,12 @@ class _RowChevronState extends State<_RowChevron> {
   }
 }
 
-/// Two panes with a divider between them that the pointer drags and the
-/// arrow keys move once it has focus.
+/// Two panes with a line between them that can be dragged, or moved with the
+/// arrow keys.
 ///
 /// {@category Layout}
 class PolariscopeSplitView extends StatelessWidget {
-  /// [first] and [second] side by side, or one over the other for a
-  /// vertical [axis].
+  /// Two panes, side by side or below each other.
   const PolariscopeSplitView({
     super.key,
     required this.first,
@@ -685,36 +682,37 @@ class PolariscopeSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// The first pane: the start one, or the top one.
+  /// The pane at the start or at the top.
   final Widget first;
 
   /// The second pane.
   final Widget second;
 
-  /// The way the panes lie.
+  /// Whether the panes are side by side or below each other.
   final Axis axis;
 
-  /// The first pane's share, when the caller holds it.
+  /// The share of the first pane, from 0 to 1; when null, the widget keeps it
+  /// itself.
   final double? fraction;
 
-  /// The first pane's share to begin with.
+  /// The first pane's share at first.
   final double initialFraction;
 
-  /// Called with each new share.
+  /// Called with the new share while the line is moved.
   final ValueChanged<double>? onChanged;
 
-  /// The least the first pane keeps, in logical pixels.
+  /// The least width or height of the first pane.
   final double minFirst;
 
-  /// The least the second pane keeps.
+  /// The least width or height of the second pane.
   final double minSecond;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.splitViewStyle]: `sideColor` (its
-  /// hairlines), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.splitViewStyle].
+  ///
+  /// Uses `sideColor`, and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -767,8 +765,9 @@ class PolariscopeSplitView extends StatelessWidget {
   }
 }
 
-/// A carousel's dots: one for each page, the current one printed long. Each
-/// dot goes to its page when [onPageChanged] is given.
+/// A dot for each page, the current one wider.
+///
+/// With [onPageChanged] each dot goes to its page.
 ///
 /// {@category Navigation}
 class PolariscopePageDots extends StatefulWidget {
@@ -782,22 +781,25 @@ class PolariscopePageDots extends StatefulWidget {
     this.style,
   });
 
-  /// How many pages.
+  /// The number of pages.
   final int pageCount;
 
-  /// The current page, from 0.
+  /// The current page, counted from 0.
   final int page;
 
-  /// Called with the page a dot goes to; null leaves the dots to show the
-  /// page alone.
+  /// Called with the page of the pressed dot; when null, the dots only show the
+  /// page.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader calls a page's dot ('Slide 2 of 5' by default).
+  /// The name of a dot for a screen reader; such as "Slide 2 of 5" in the app's
+  /// language when null.
   final String Function(int index, int count)? pageLabel;
 
-  /// Its style over [PolariscopeThemeData.pageDotsStyle]: `backgroundColor`
-  /// (the ink of the dot of the page), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.pageDotsStyle].
+  ///
+  /// Uses `backgroundColor`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the current dot.
   final PolariscopeStyle? style;
 
   @override
@@ -932,19 +934,15 @@ class _DotFace extends StatelessWidget {
   );
 }
 
-/// What turns a [PolariscopeCarousel]'s slides from outside it.
+/// Turns the pages of a [PolariscopeCarousel] from outside.
 typedef PolariscopeCarouselController = RawCarouselController;
 
-/// Slides seen through one moulded frame, as in a slide viewer: they swipe
-/// under its window, with a key either side and dots below; the arrow keys
-/// turn them once it has focus.
-///
-/// Slides are pictures and words. The window's round corners cut them as
-/// they pass, so a moulded part inside a slide is cut there too.
+/// Pages, such as pictures or cards, that are turned with a swipe, with the
+/// buttons and dots below, or with the arrow keys.
 ///
 /// {@category Data}
 class PolariscopeCarousel extends StatelessWidget {
-  /// [itemCount] slides from [itemBuilder].
+  /// A carousel with [itemCount] pages.
   const PolariscopeCarousel({
     super.key,
     required this.itemCount,
@@ -961,46 +959,49 @@ class PolariscopeCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// How many slides.
+  /// The number of pages.
   final int itemCount;
 
-  /// A slide.
+  /// Builds a page.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Turns the slides from outside.
+  /// Turns the pages from outside.
   final PolariscopeCarouselController? controller;
 
-  /// The slide it opens on.
+  /// The index of the page shown at first.
   final int initialPage;
 
-  /// How much of the width a slide takes; under 1 the next one peeks in.
+  /// The width of a page, as a fraction of the carousel; below 1 the next pages
+  /// are partly visible.
   final double viewportFraction;
 
-  /// Whether the last slide leads on to the first.
+  /// Whether the first page follows the last.
   final bool loop;
 
-  /// How often it turns by itself; null for never. It stops while it is
-  /// hovered or focused, and under Reduce Motion.
+  /// The time after which it turns by itself; null for never. It waits while
+  /// the pointer or the focus is on it, and never turns when the user asked for
+  /// less motion.
   final Duration? autoplayInterval;
 
-  /// Called with the slide it turns to.
+  /// Called with the index of the page when it changes.
   final ValueChanged<int>? onPageChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the keys and dots show under it.
+  /// Whether the buttons and dots are shown below it.
   final bool showControls;
 
-  /// The frame's height; null fills the height it is given, or takes 240
-  /// where that is unbounded.
+  /// The height of a page; when null, the available height, or 240 where that
+  /// has no limit.
   final double? height;
 
   // The plastic round the window.
   static const _bezel = 8.0;
 
-  /// Its style over [PolariscopeThemeData.carouselStyle]: `borderRadius`, and
-  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.carouselStyle].
+  ///
+  /// Uses `borderRadius`, and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -1116,10 +1117,10 @@ class PolariscopeCarousel extends StatelessWidget {
   }
 }
 
-/// A small flat round key, as a carousel's turn keys.
+/// A small round button with an icon, such as those of a carousel.
 @visibleForTesting
 class PolariscopeIconButtonSmall extends StatelessWidget {
-  /// A key showing [icon].
+  /// A button with [icon].
   const PolariscopeIconButtonSmall({
     super.key,
     required this.onPressed,
@@ -1127,13 +1128,13 @@ class PolariscopeIconButtonSmall extends StatelessWidget {
     required this.icon,
   });
 
-  /// Called on a press; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its glyph.
+  /// The icon.
   final PolariscopeIconData icon;
 
   @override
@@ -1171,13 +1172,14 @@ class PolariscopeIconButtonSmall extends StatelessWidget {
   );
 }
 
-/// A list whose rows are dragged to a new place by their grips (or pressed
-/// long anywhere, on touch), or moved with Alt and the arrow keys from the
-/// grip. A screen reader hears each move.
+/// A list whose rows the user can put in another order: with the handle, with a
+/// long press on a row, or with Alt and the arrow keys.
+///
+/// It doesn't change your list: do that in [onReorder].
 ///
 /// {@category Data}
 class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
-  /// [items] in order, each row from [itemBuilder] or its [labelOf].
+  /// A list of [items].
   const PolariscopeReorderableList({
     super.key,
     required this.items,
@@ -1191,34 +1193,35 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows' items, in order.
+  /// The items, in order.
   final List<T> items;
 
   /// Called to move the item at `from` to `to`.
   final void Function(int from, int to) onReorder;
 
-  /// An item's words, for its row and for the screen reader.
+  /// The name of an item, for its row and for a screen reader.
   final String Function(T item) labelOf;
 
-  /// A row's content; its [labelOf] in body text when null.
+  /// Builds the content of a row; when null it shows the name of the item.
   final Widget Function(BuildContext context, T item)? itemBuilder;
 
-  /// An item's lasting key; the item itself when null.
+  /// The key of an item, different for each; the item itself when null.
   final Object Function(T item)? keyOf;
 
-  /// Whether a long press anywhere on a row picks it up.
+  /// Whether a long press on a row moves it. Else only the handle does.
   final bool longPressToDrag;
 
-  /// Whether the list is as tall as its rows (true) or fills and scrolls.
+  /// Whether it is as tall as its rows; when false, it fills its parent and
+  /// scrolls.
   final bool shrinkWrap;
 
-  /// Its scroll position.
+  /// The controller for scrolling; null creates one.
   final ScrollController? controller;
 
-  /// Its style over [PolariscopeThemeData.reorderableListStyle]:
-  /// `foregroundColor` and `textStyle` (its words), `sideColor` (its
-  /// hairlines), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.reorderableListStyle].
+  ///
+  /// Uses `foregroundColor`, `textStyle` and `sideColor`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -1321,19 +1324,20 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A swipe action, as [PolariscopeSwipeActions] takes it.
+/// An action of a [PolariscopeSwipeActions].
 typedef PolariscopeSwipeAction = RawSwipeAction;
 
-/// Opens and closes a [PolariscopeSwipeActions] from outside it.
+/// Opens and closes a [PolariscopeSwipeActions] from outside.
 typedef PolariscopeSwipeActionsController = RawSwipeActionsController;
 
-/// A row that slides aside to show actions behind it: from the end for
-/// [endActions], from the start for [startActions]. A full swipe runs the
-/// outermost; a screen reader finds the actions among the row's own.
+/// A row that shows actions when it is swiped to the side.
+///
+/// A screen reader and the keyboard get the actions as a menu, but not
+/// everybody finds them, so put them in another place too.
 ///
 /// {@category Data}
 class PolariscopeSwipeActions extends StatelessWidget {
-  /// [child] with [startActions] and [endActions] behind it.
+  /// [child] with actions behind it.
   const PolariscopeSwipeActions({
     super.key,
     required this.child,
@@ -1348,25 +1352,27 @@ class PolariscopeSwipeActions extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// The actions a swipe towards the end shows, at the start.
+  /// The actions at the start of the row, with the outermost first.
   final List<PolariscopeSwipeAction> startActions;
 
-  /// The actions a swipe towards the start shows, at the end.
+  /// The actions at the end of the row, with the outermost first.
   final List<PolariscopeSwipeAction> endActions;
 
   /// Whether a long swipe runs the outermost action.
   final bool fullSwipe;
 
-  /// Opens and closes it from outside.
+  /// Opens and closes it from outside; null creates one.
   final PolariscopeSwipeActionsController? controller;
 
-  /// Called when it opens or closes.
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Its style over [PolariscopeThemeData.swipeActionsStyle]: `backgroundColor`
-  /// (its keys), `foregroundColor` and `textStyle` (their words),
-  /// `borderRadius`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.swipeActionsStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the actions.
   final PolariscopeStyle? style;
 
   @override
@@ -1488,17 +1494,15 @@ class PolariscopeSwipeActions extends StatelessWidget {
   }
 }
 
-/// A [PolariscopeTree]'s nodes, their children, which are open and which
-/// are chosen.
+/// The items of a [PolariscopeTree], and which of them are open and selected.
 typedef PolariscopeTreeController<T extends Object> = RawTreeController<T>;
 
-/// Nested rows that open and close: the arrow keys walk them (right opens,
-/// left closes or goes to the parent), Enter opens a leaf. A screen reader
-/// hears each row's level and place.
+/// A list of items inside items, such as folders and files, which can be opened
+/// and closed.
 ///
 /// {@category Data}
 class PolariscopeTree<T extends Object> extends StatelessWidget {
-  /// The tree of [controller]'s nodes, each read by [labelOf].
+  /// A tree of the items in [controller].
   const PolariscopeTree({
     super.key,
     required this.controller,
@@ -1509,25 +1513,28 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes.
+  /// The items, and which of them are open and selected.
   final PolariscopeTreeController<T> controller;
 
-  /// A node's words.
+  /// The label of an item.
   final String Function(T node) labelOf;
 
-  /// A node's glyph; none when null.
+  /// Builds the icon of an item; null for none.
   final Widget? Function(T node, {required bool expanded})? iconOf;
 
-  /// Called when a node is opened (Enter, or a tap on a leaf).
+  /// Called when an item with nothing inside is pressed, and with Enter on any
+  /// item. When null, Enter opens and closes an item.
   final ValueChanged<T>? onActivate;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.treeViewStyle]: `backgroundColor`
-  /// (the ink of the chosen row), `foregroundColor` and `textStyle` (its
-  /// words), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.treeViewStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor` and `textStyle`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the selected row.
   final PolariscopeStyle? style;
 
   @override

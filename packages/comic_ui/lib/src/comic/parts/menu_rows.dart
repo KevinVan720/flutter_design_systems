@@ -7,9 +7,8 @@ import 'package:ui_core/ui_core.dart';
 import '../raised.dart' show ComicMenuRowBox;
 import 'glyph.dart';
 
-/// A ui_core menu row's surface, built by [builder] for the states it shows: the current row (hovered or focused, which
-/// ui_core gives one row of a menu at most) as focused, Comic's one highlighted part, and nothing else of the pointer's or the
-/// keys'.
+/// Builds a menu row for [states]. A row under the pointer counts as focused,
+/// as only one row of a menu is highlighted.
 Widget comicMenuRow(
   Set<WidgetState> states,
   Widget Function(Set<WidgetState> states) builder,
@@ -24,12 +23,12 @@ Widget comicMenuRow(
   });
 }
 
-/// A row's [own] icon. Where it has none and another of its menu's [icons] is there, an empty place as wide, so that
-/// the words of a menu start at one edge.
+/// A menu row's [own] icon, or an empty space as wide where only others in
+/// [icons] have one, so that the labels line up.
 Widget? comicIconColumn(Widget? own, Iterable<Widget?> icons) =>
     own ?? (icons.any((icon) => icon != null) ? const SizedBox.shrink() : null);
 
-/// The entries of the menu that [entry] stands in: [menu] or a submenu of it.
+/// The entries beside [entry]: [menu], or one of its submenus.
 List<RawMenuEntry> _menuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
   if (menu.contains(entry)) return menu;
   for (final other in menu) {
@@ -39,9 +38,8 @@ List<RawMenuEntry> _menuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
   return const [];
 }
 
-/// The row of [entry] of [menu] or a submenu of it, a menu bar's or a context menu's, in [states]: its glyph ([iconOf]
-/// says what stands for one that brings none of its own), its words, its check, and its submenu's arrow or its shortcut
-/// at the end.
+/// The row of [entry] in a menu. [iconOf] gives an icon to an entry without
+/// one.
 Widget comicMenuEntryRow(
   RawMenuEntry entry,
   List<RawMenuEntry> menu,

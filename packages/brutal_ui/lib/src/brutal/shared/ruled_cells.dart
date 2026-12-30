@@ -3,16 +3,16 @@ import 'package:flutter/widgets.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// How far a cell's fill runs past each of its sides, under the rules [brutalRuledCells] draws over its cells: zero on
-/// a side no rule covers.
+/// How far the colour of a cell goes below the borders around it, for the cells of [brutalRuledCells]; 0 at a side
+/// without a border.
 class BrutalCellReach extends InheritedWidget {
-  /// [reach] for the cells in [child].
+  /// This [reach] for the cells in [child].
   const BrutalCellReach({super.key, required this.reach, required super.child});
 
-  /// How far past each side.
+  /// The distance past each side.
   final EdgeInsetsGeometry reach;
 
-  /// The nearest reach; zero outside a ruled row.
+  /// The nearest one above [context]; 0 outside such a row.
   static EdgeInsets of(BuildContext context) =>
       (context.dependOnInheritedWidgetOfExactType<BrutalCellReach>()?.reach ??
               EdgeInsets.zero)
@@ -22,11 +22,10 @@ class BrutalCellReach extends InheritedWidget {
   bool updateShouldNotify(BrutalCellReach old) => reach != old.reach;
 }
 
-/// [child], a cell's surface drawn with no fill of its own, over [fill] reaching [reach] past the cell's sides. Two shapes
-/// of one text colour that meet on a fraction of a pixel each shade the pixel they share, and a light seam shows between
-/// them; the fill runs on under the rule beside it instead, and the rule covers it.
+/// A cell whose colour goes a little below the borders around it. Otherwise a thin light line could show between the
+/// cell and its border.
 class BrutalReachingFill extends StatelessWidget {
-  /// [fill] under [child], [reach] past its sides.
+  /// The colour [fill] below [child], past its sides by [reach].
   const BrutalReachingFill({
     super.key,
     required this.reach,
@@ -34,13 +33,13 @@ class BrutalReachingFill extends StatelessWidget {
     required this.child,
   });
 
-  /// How far past each side.
+  /// The distance past each side.
   final EdgeInsets reach;
 
-  /// The cell's fill; it moves as a surface's does.
+  /// The colour of the cell, which changes gradually.
   final Color fill;
 
-  /// The cell's surface.
+  /// The cell.
   final Widget child;
 
   @override
@@ -69,9 +68,10 @@ class BrutalReachingFill extends StatelessWidget {
   );
 }
 
-/// [cells] in a row, each [width] wide or, when null, an equal share, a [rule] between each two drawn over them, so a
-/// cell's fill can run under the rules round it ([reach] for the cell at an index). The rules run [ruleRise] up past
-/// the row's top, under a rule across it drawn after, so the two meet on no shared pixel either.
+/// A row of [cells] with a [rule] between them, drawn over them.
+///
+/// Each cell is [width] wide, or takes an equal share when that is null. [reach] is how far the colour of each cell
+/// goes below the borders around it, and [ruleRise] how far the rules go up past the row.
 Widget brutalRuledCells({
   required List<Widget> cells,
   required double gap,

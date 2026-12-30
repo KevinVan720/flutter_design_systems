@@ -64,7 +64,7 @@ class AuroraDataTable<R> extends StatelessWidget {
   /// Whether rows can be chosen, with a checkbox before each.
   final bool selectable;
 
-  /// Called with a row when Enter or a double click opens it.
+  /// Called with a row on Enter, or when it is pressed if rows can't be chosen.
   final ValueChanged<R>? onActivate;
 
   /// Builds what is shown below a row when it is opened with the arrow at its

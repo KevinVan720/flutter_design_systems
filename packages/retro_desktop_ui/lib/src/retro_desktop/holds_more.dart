@@ -88,7 +88,8 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
   /// Builds what a row shows below it when it is opened; null for a row that can't be opened.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Called when a row is pressed twice, or with Enter.
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
   /// The name of a row's checkbox for a screen reader; null takes one in the app's language.
@@ -1331,7 +1332,7 @@ class RetroDesktopTreeView<T extends Object> extends StatelessWidget {
   /// Returns the icon of a row; null for none.
   final Widget? Function(T node)? iconOf;
 
-  /// Called when a row is pressed twice, or with Enter.
+  /// Called with an item on Enter, or when one with nothing inside is pressed.
   final ValueChanged<T>? onActivate;
 
   /// The name for a screen reader.

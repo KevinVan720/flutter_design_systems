@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showHologramActionSheet(…)` gives `Future<void>`: Opens a `HologramActionSheet` of `actions` from the foot of the window, and in the middle of one `dialogFrom` wide.
+`showHologramActionSheet(…)` gives `Future<void>`: Shows a `HologramActionSheet` with `actions` at the bottom of the window, or in the middle of a window at least `dialogFrom` wide.
 
 - `required BuildContext context`: Where it opens.
 - `required List<HologramSheetAction> actions`: The choices: `HologramSheetAction`s, each with its words and a press; a loss marked `isDestructiveAction`.
@@ -26,11 +26,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `HologramSheetAction(label, …)`
 
-- `Widget label`: Its words.
-- `required VoidCallback onPressed`: What it does.
-- `bool isDestructiveAction = false`: Whether it destroys something: its words in the danger light.
-- `Widget? icon`: A glyph before its words.
-- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `Widget label`: The label: a `Text` or any widget.
+- `required VoidCallback onPressed`: Called when it is pressed; `showHologramActionSheet` closes the sheet first.
+- `bool isDestructiveAction = false`: Whether the action destroys something; it is then in the danger colour.
+- `Widget? icon`: An icon before the label.
+- `String? semanticLabel`: A label for a screen reader to read instead of `label`.
 
 Used with it: [`HologramButton`](button.md).
 

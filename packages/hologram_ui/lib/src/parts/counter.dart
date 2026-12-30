@@ -5,16 +5,16 @@ import 'package:ui_core/ui_core.dart';
 import '../theme/theme.dart';
 import 'projected.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. Each digit that changes parts into its lines of light, and the new
-/// one comes together between them. A screen reader hears the value it lands on
-/// alone. Under Reduce Motion it changes in place.
+/// A number whose digits change one by one when [value] changes.
+///
+/// A screen reader only reads the new value. With Reduce Motion the digits
+/// change without movement.
 ///
 /// ```dart
 /// const HologramCounter(value: 1204)
 /// ```
 class HologramCounter extends StatelessWidget {
-  /// A counter at [value].
+  /// A counter with this [value].
   const HologramCounter({
     super.key,
     required this.value,
@@ -27,20 +27,19 @@ class HologramCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, as with a currency; null writes it as Dart does.
   final String Function(num value)? format;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The style of the digits, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// How long each digit that changes waits after the one before it, from the
-  /// start of the number; zero: all change together.
+  /// How much later each digit changes than the one before it; zero changes
+  /// them together.
   final Duration stagger;
 
-  /// This part's style, over [HologramThemeData.counterStyle].
+  /// Its style, over [HologramThemeData.counterStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final RawStyle? style;
 
   @override

@@ -17,21 +17,21 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<BrutalDestination> destinations`: The destinations, each an icon and a label, in reading order.
 - `required int selectedIndex`: The place on screen.
 - `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
-- `required Widget child`: The app's own pages (`BrutalAppShell`); null for `BrutalAppShell.branches`.
-- `BrutalShellAction? action`: The app's one act, over a root page.
+- `required Widget child`: Your own pages; null with `BrutalAppShell.branches`.
+- `BrutalShellAction? action`: The main button of the app, over its main pages.
 - `Widget? brand`: Names the app beside its navigation on wider windows.
-- `bool showPlaces = true`: Whether a phone's bar stands: false while a page of the app's own covers a root (a rail or a side list stays).
-- `RawNavigationModeForWidth modeForWidth = BrutalAppShell.modeFor`: How the places show for the shell's width: `modeFor` by default.
+- `bool showPlaces = true`: Whether the bar of a phone is shown, as when a page of your own covers a main page.
+- `RawNavigationModeForWidth modeForWidth = BrutalAppShell.modeFor`: Chooses the navigation for a width; `modeFor` by default.
 
-`BrutalAppShell.branches(…)`: The app's places, each with a stack of pages of its own, starting on its `branches` page. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `child`.
+`BrutalAppShell.branches(…)`: The navigation with the open pages of each main page, starting with its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `child`.
 
 ## Its pieces
 
 `BrutalDestination(…)`
 
-- `required Widget icon`: Its glyph (usually an `Icon`), drawn at the cell's icon size in its text colour, as Flutter's `NavigationDestination.icon` is.
-- `Widget? selectedIcon`: Its glyph while chosen; null, `icon`.
-- `required Widget label`: Its name.
+- `required Widget icon`: The icon.
+- `Widget? selectedIcon`: The icon while the page is selected; null uses `icon`.
+- `required Widget label`: The name.
 
 Used with it: [`BrutalScreen`](page.md), [`BrutalShellAction`](page.md).
 

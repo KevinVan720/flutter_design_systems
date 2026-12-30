@@ -7,14 +7,12 @@ import 'package:flutter/widgets.dart';
 import '../theme/theme.dart';
 import 'surface.dart';
 
-/// Labels and icons on a Polariscope part sit on relieved plastic: round
-/// every letter the material is annealed, so fringes never run through type
-/// and its contrast holds under any load.
+/// Keeps the plastic around letters and icons clear, so that the bands and a
+/// press never make them hard to read.
 ///
-/// A part puts its ground colour here; [ReliefText] and the icons read it
-/// and draw a halo of it under their strokes.
+/// [ReliefText] and the icons draw [ground] around themselves.
 class Relief extends InheritedWidget {
-  /// Relieves the labels in [child] to [ground].
+  /// Keeps the plastic clear in [ground] around the text in [child].
   const Relief({
     super.key,
     required this.ground,
@@ -22,19 +20,15 @@ class Relief extends InheritedWidget {
     required super.child,
   });
 
-  /// The part's colour where it holds no stress.
+  /// The colour of the plastic without any bands.
   final Color ground;
 
-  /// Whether [ground] is printed ink. Round a dark print's words the halo
-  /// comes in with a press ([ReliefPress]): a hover's soft load lightens
-  /// the ink up to the letters, and a halo of the ink as it was would stand
-  /// round them as a dark band, a dash reading as three lines. A light
-  /// print keeps its halo: there the load darkens the ink, and the halo
-  /// reads as relief.
+  /// Whether [ground] is a printed colour, such as that of a main button. On a
+  /// dark one the clear area shows only during a press.
   final bool printed;
 
-  /// The halo: stroke widths (logical pixels, both sides) and their opacity,
-  /// widest first; the last one solid.
+  /// The clear area around a letter: lines of these widths, in logical pixels,
+  /// with their opacity.
   static const List<(double, double)> halo = [
     (9, 0.28),
     (7, 0.3),
@@ -42,28 +36,23 @@ class Relief extends InheritedWidget {
     (3.4, 1),
   ];
 
-  /// The halo in dark mode, on a dark ground: two strokes, so it never reads as
-  /// a dark outline where stress or the focus tint lights the plastic behind
-  /// the letters.
+  /// The clear area on a dark background.
   static const List<(double, double)> haloNight = [(5.5, 0.3), (3.4, 1)];
 
-  /// The halo for labels relieved to [ground].
+  /// The clear area for text on [ground].
   static List<(double, double)> haloFor(Color ground) =>
       ground.computeLuminance() < _dark ? haloNight : halo;
 
-  /// The ground the nearest part relieves its labels to, or null off a part.
+  /// The colour around the text at [context]; null outside a component.
   static Color? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<Relief>()?.ground;
 
-  /// Whether the nearest part's ground is printed ink (a chosen row): a
-  /// glyph on it takes the print's ink, as the part's own words do.
+  /// Whether the text at [context] is on a printed colour.
   static bool printedOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<Relief>()?.printed ?? false;
 
-  /// How much of the halo shows round the labels in [context], as it
-  /// changes: null for all of it, always; for a dark print, its part's
-  /// [ReliefPress]. On plastic with bands it is the press near them
-  /// instead ([followsPress]).
+  /// How much of the clear area shows around the text at [context]; null when
+  /// all of it always shows.
   static ValueListenable<double>? strengthOf(BuildContext context) {
     final relief = context.dependOnInheritedWidgetOfExactType<Relief>();
     if (relief == null ||
@@ -74,9 +63,8 @@ class Relief extends InheritedWidget {
     return ReliefPress.maybeOf(context) ?? _none;
   }
 
-  /// Whether the halos in [context] come in with a press and by how near it
-  /// is ([OnPlastic.pressUnder]): on plastic with bands a halo of the clear
-  /// body at rest would stand round every letter.
+  /// Whether the clear area at [context] shows only near a press. It does on
+  /// plastic with bands.
   static bool followsPress(BuildContext context) =>
       ReliefPress.bandedOf(context) ??
       PolariscopeTheme.of(context).effects.bands.strength > 0;
@@ -93,10 +81,10 @@ class Relief extends InheritedWidget {
       ground != oldWidget.ground || printed != oldWidget.printed;
 }
 
-/// How hard the part round [child] is pressed: 0 up to a hover's soft load,
-/// 1 at a press. A print's halo shows by it.
+/// How strongly the component around [child] is pressed: 0 while a pointer is
+/// only over it, 1 when pressed.
 class ReliefPress extends InheritedWidget {
-  /// Gives [child] its part's press [level].
+  /// Gives [level] to [child].
   const ReliefPress({
     super.key,
     required this.level,
@@ -104,19 +92,19 @@ class ReliefPress extends InheritedWidget {
     required super.child,
   });
 
-  /// The press, 0 to 1, as it changes.
+  /// How strongly it is pressed, from 0 to 1.
   final ValueListenable<double> level;
 
-  /// Whether the part holds bands of its own at rest; null where they are
-  /// the theme's.
+  /// Whether the component has bands of its own; null when it has the theme's.
   final bool? banded;
 
-  /// Whether the part round [context] holds bands of its own, or null where
-  /// they are the theme's, and off a part.
+  /// Whether the component at [context] has bands of its own; null when it has
+  /// the theme's, and outside a component.
   static bool? bandedOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ReliefPress>()?.banded;
 
-  /// The press of the part round [context], or null off a part.
+  /// How strongly the component at [context] is pressed; null outside a
+  /// component.
   static ValueListenable<double>? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ReliefPress>()?.level;
 
@@ -125,8 +113,7 @@ class ReliefPress extends InheritedWidget {
       level != oldWidget.level || banded != oldWidget.banded;
 }
 
-/// Paints [painters] under what follows, at [strength]'s share: all of them,
-/// none, or through a layer of that opacity.
+/// Draws [painters] with the opacity [strength].
 void _paintHalo(
   Canvas canvas,
   Rect bounds,
@@ -146,11 +133,11 @@ void _paintHalo(
   canvas.restore();
 }
 
-/// Text on relieved plastic: a halo of the part's ground under the letters.
+/// Text with clear plastic around its letters.
 ///
-/// Off a part it is a plain [Text].
+/// Outside a component it is a plain [Text].
 class ReliefText extends StatelessWidget {
-  /// Shows [data] in [style] (the [DefaultTextStyle]'s when null).
+  /// The text [data].
   const ReliefText(
     this.data, {
     super.key,
@@ -166,25 +153,25 @@ class ReliefText extends StatelessWidget {
   /// The text.
   final String data;
 
-  /// Its style, over the [DefaultTextStyle].
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? style;
 
-  /// Its alignment.
+  /// The alignment.
   final TextAlign? textAlign;
 
-  /// At most this many lines.
+  /// The most lines it can have.
   final int? maxLines;
 
-  /// What shows where it overflows.
+  /// What shows when there are more.
   final TextOverflow? overflow;
 
   /// Whether it wraps.
   final bool? softWrap;
 
-  /// Its lines' strut.
+  /// The least height of its lines.
   final StrutStyle? strutStyle;
 
-  /// What a screen reader hears in place of [data], as [Text.semanticsLabel].
+  /// What a screen reader reads instead of [data].
   final String? semanticsLabel;
 
   @override
@@ -227,15 +214,8 @@ class ReliefText extends StatelessWidget {
   }
 }
 
-/// Paints [Relief.haloFor] its ground of [text] behind its [Text]: one render
-/// object that lays its strokes out as the text itself was laid out (the same
-/// width constraints, the same wrapping), so the halo follows every line
-/// break and ellipsis of the text above it. Laid out again at the text's
-/// measured width instead, a line of Arabic with Arabic digits measures a
-/// hair under what its own line breaker needs, and the halo's last word
-/// wrapped to a line below the text. When the system's fonts change (a
-/// language's font arriving after the first frame), it lays out again, as
-/// the text does.
+/// Draws the clear area behind [text], with the same line breaks as the text
+/// itself.
 class _Halo extends SingleChildRenderObjectWidget {
   const _Halo({
     required this.text,
@@ -416,13 +396,12 @@ class _RenderHalo extends RenderProxyBox
   }
 }
 
-/// Typed words on relieved plastic: under each [EditableText] in [child] a
-/// halo of the [Relief] ground, laid out as the editable lays out its text
-/// and painted beneath it, so its selection and caret show over the halo as
-/// over the plastic. Build it again as the text changes (a text field's
-/// builder does); it follows the text's scrolling itself.
+/// Keeps the plastic clear around typed text, for each [EditableText] in
+/// [child].
+///
+/// Build it again when the text changes.
 class ReliefEditable extends SingleChildRenderObjectWidget {
-  /// Relieves the typed words in [child].
+  /// Keeps the plastic clear around the text typed in [child].
   const ReliefEditable({super.key, required Widget super.child});
 
   @override
@@ -603,22 +582,22 @@ class _RenderEditableHalo extends RenderProxyBox with OnPlastic {
   }
 }
 
-/// The press under a mark, read as the mark is painted.
+/// How strongly the plastic below an icon is pressed.
 class PressUnder {
-  /// How hard, 0 to 1.
+  /// How strongly, from 0 to 1.
   double value = 0;
 }
 
-/// Keeps [press] at the press under [child], for a painter in it to read.
+/// Writes how strongly the plastic below [child] is pressed into [press].
 class ReliefMark extends SingleChildRenderObjectWidget {
-  /// Follows the press under [child].
+  /// Follows the press below [child].
   const ReliefMark({
     super.key,
     required this.press,
     required Widget super.child,
   });
 
-  /// Where it is kept.
+  /// Where it writes it.
   final PressUnder press;
 
   @override

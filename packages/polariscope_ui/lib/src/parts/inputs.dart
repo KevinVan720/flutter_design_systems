@@ -11,7 +11,7 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'common.dart';
 
-/// A box and its words, the words pressing it too, as a `<label>` does.
+/// A control with its label, which presses it too.
 class _Labelled extends StatelessWidget {
   const _Labelled({
     required this.control,
@@ -24,8 +24,7 @@ class _Labelled extends StatelessWidget {
   final Widget? label;
   final bool disabled;
 
-  /// Whether the error mark stands after the label, as a field's message
-  /// does: a box this small has no room for a notch of its own.
+  /// Whether the error icon is shown after the label.
   final bool error;
 
   @override
@@ -61,12 +60,11 @@ class _Labelled extends StatelessWidget {
   }
 }
 
-/// A check box moulded as a small square key; checked, its face is printed
-/// with a check.
+/// A checkbox, with a label if you give one.
 ///
 /// {@category Inputs}
 class PolariscopeCheckbox extends StatelessWidget {
-  /// A check box showing [value] (null: mixed, with [tristate]).
+  /// A checkbox.
   const PolariscopeCheckbox({
     super.key,
     required this.value,
@@ -80,22 +78,22 @@ class PolariscopeCheckbox extends StatelessWidget {
     this.style,
   });
 
-  /// Checked, unchecked, or null for mixed.
+  /// Whether it is checked; null when it is partly checked.
   final bool? value;
 
-  /// Called with the next value; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether it passes through mixed.
+  /// Whether a press can also make it partly checked, with the value null.
   final bool tristate;
 
-  /// Whether it is in error (a required box left empty).
+  /// Whether it has an error, such as a required box that isn't checked.
   final bool isError;
 
-  /// Its words, beside it; pressing them presses it.
+  /// The label beside it. A press on it counts too.
   final Widget? label;
 
-  /// What a screen reader hears, when [label] is not words.
+  /// The name for a screen reader. Set it when [label] isn't a [Text].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -110,11 +108,12 @@ class PolariscopeCheckbox extends StatelessWidget {
     null => false,
   };
 
-  /// Its style over [PolariscopeThemeData.checkboxStyle]: `backgroundColor`
-  /// (the ink of the checked face), `foregroundColor` (its words, and the check
-  /// for [WidgetState.selected]), `textStyle`, `borderRadius`, `mouseCursor`,
-  /// and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.checkboxStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `mouseCursor`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the checked box.
   final PolariscopeStyle? style;
 
   @override
@@ -205,13 +204,11 @@ class PolariscopeCheckbox extends StatelessWidget {
   }
 }
 
-/// A radio button: a round key; chosen, a dot is printed at its centre.
+/// A radio button, to choose one of a few options.
 ///
-/// Most radios stand in a `PolariscopeRadioGroup`, which holds the choice
-/// under a legend: arrows move it and Tab stops once. Inside a Flutter
-/// [RadioGroup] of your own (with ui_core's [RawRadioGroupTraversal] round
-/// the radios) it does the same. Alone, give it [groupValue] and
-/// [onChanged].
+/// A [PolariscopeRadioGroup] makes them for you, with a question above. It also
+/// works in Flutter's [RadioGroup], with a [RawRadioGroupTraversal] around the
+/// radio buttons. Alone it needs [groupValue] and [onChanged].
 ///
 /// ```dart
 /// PolariscopeRadioGroup<String>(
@@ -225,8 +222,7 @@ class PolariscopeCheckbox extends StatelessWidget {
 ///
 /// {@category Inputs}
 class PolariscopeRadio<T> extends StatefulWidget {
-  /// The radio of [value]: in the [RadioGroup] round it, else in a group
-  /// showing [groupValue].
+  /// A radio button for [value].
   const PolariscopeRadio({
     super.key,
     required this.value,
@@ -243,21 +239,21 @@ class PolariscopeRadio<T> extends StatefulWidget {
   /// Its value.
   final T value;
 
-  /// The group's chosen value, when it is not in a [RadioGroup].
+  /// The chosen value of the group, when it isn't in a [RadioGroup].
   final T? groupValue;
 
-  /// Called with [value] when chosen, when it is not in a [RadioGroup]; null
-  /// disables it.
+  /// Called with [value] when it is chosen, when it isn't in a [RadioGroup];
+  /// null then disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it can be chosen; by default, in a [RadioGroup] it can, alone
-  /// it can when [onChanged] is given.
+  /// Whether it can be chosen; when null it can in a [RadioGroup], and alone
+  /// when [onChanged] is set.
   final bool? enabled;
 
-  /// Its words, beside it.
+  /// The label beside it. A press on it counts too.
   final Widget? label;
 
-  /// What a screen reader hears, when [label] is not words.
+  /// The name for a screen reader. Set it when [label] isn't a [Text].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -266,10 +262,12 @@ class PolariscopeRadio<T> extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [PolariscopeThemeData.radioStyle]: `backgroundColor` (the
-  /// ink of its dot), `foregroundColor` and `textStyle` (its words),
-  /// `mouseCursor`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.radioStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `mouseCursor`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the dot.
   final PolariscopeStyle? style;
 
   @override
@@ -413,12 +411,11 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
   }
 }
 
-/// A switch: a knob riding in a pill; on, it sits at the end printed in the
-/// key ink.
+/// A switch, for a setting that is on or off.
 ///
 /// {@category Inputs}
 class PolariscopeSwitch extends StatelessWidget {
-  /// A switch showing [value].
+  /// A switch, on when [value] is true.
   const PolariscopeSwitch({
     super.key,
     required this.value,
@@ -430,16 +427,16 @@ class PolariscopeSwitch extends StatelessWidget {
     this.style,
   });
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Called with the next value; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Its words, before it.
+  /// The label before it. A press on it counts too.
   final Widget? label;
 
-  /// What a screen reader hears, when [label] is not words.
+  /// The name for a screen reader. Set it when [label] isn't a [Text].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -448,10 +445,12 @@ class PolariscopeSwitch extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [PolariscopeThemeData.switchStyle]: `backgroundColor` (its
-  /// ink when on), `foregroundColor` (its words, and the knob for
-  /// [WidgetState.selected]), `textStyle`, `mouseCursor`, and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.switchStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `mouseCursor`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is its colour when it is on.
   final PolariscopeStyle? style;
 
   @override

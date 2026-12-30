@@ -23,9 +23,9 @@ A button group joins a few buttons that act on the same thing.
 
 `PolariscopeButtonGroupItem(…)`
 
-- `required String label`: Its words; with `PolariscopeButtonGroup.iconsOnly`, what a screen reader hears.
-- `required VoidCallback? onPressed`: What a press does; null turns the key off.
-- `Widget? icon`: An icon before the words.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when pressed; null disables this button.
+- `Widget? icon`: An icon before the label.
 
 Used with it: [`PolariscopeIcon`](plastic.md).
 

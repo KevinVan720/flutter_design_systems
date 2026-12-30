@@ -19,11 +19,11 @@ A timeline lists events in the order they happened.
 
 `BrutalTimelineEntry(…)`
 
-- `required Widget title`: What happened, or will.
-- `Widget? time`: When, in the caption over the title.
-- `Widget? body`: More words under the title.
-- `bool done = false`: Whether it has happened: its square filled with text colour.
-- `Widget? mark`: A small mark in the square's place, 20 across at the reader's normal text size: a `BrutalWorkMark`.
+- `required Widget title`: The title.
+- `Widget? time`: The time, above the title.
+- `Widget? body`: More text below the title.
+- `bool done = false`: Whether it is done.
+- `Widget? mark`: A small mark instead of the square, such as a `BrutalWorkMark`, 20 wide at the normal text size.
 
 Used with it: [`BrutalButton`](button.md).
 

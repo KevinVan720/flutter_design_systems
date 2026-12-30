@@ -16,7 +16,7 @@ An avatar group shows several people in little room.
 - `required List<CyberdeckAvatar> avatars`: Visible avatars.
 - `int overflowCount = 0`: Remaining count shown as `+N`.
 - `double size = 36`: Diameter for the overflow tile.
-- `double spacing = CyberdeckSpacing.tight`: The space between avatars, and between runs.
+- `double spacing = CyberdeckSpacing.tight`: The space between them, also between two rows.
 
 Used with it: [`CyberdeckAvatar`](avatar.md), [`CyberdeckButton`](button.md).
 

@@ -17,17 +17,17 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> values`: Labels already on the draft.
 - `required ValueChanged<List<T>> onChanged`: Receives the updated collection after an addition or removal.
 - `Iterable<T> options = const []`: Labels available to attach.
-- `RawOptionSearch<T>? search`: Finds the suggestions for the text typed, in place of filtering `options`: a future for a search that takes time, which may fail.
-- `Duration? debounceDuration`: How long typing rests before `search` runs; null runs it at every letter.
-- `required String Function(T) displayStringForOption`: Each value's words.
-- `T? Function(String)? onCreate`: Makes a value of words that match no option; null: only options.
+- `RawOptionSearch<T>? search`: Finds the options for a text, instead of `options`.
+- `Duration? debounceDuration`: How long the user has to stop typing before `search` runs; null runs it for every letter.
+- `required String Function(T) displayStringForOption`: The text of a value.
+- `T? Function(String)? onCreate`: Makes a value from a text that is no option; null allows only options.
 - `String? labelText`: Names the collection of selected tags.
-- `String? hintText`: Shown while it is empty.
-- `String? helperText`: The help text under it.
-- `String? errorText`: The error text under it.
-- `int? maxTags`: The most tags it holds.
-- `bool enabled = true`: Whether it can be used.
-- `bool Function(T)? isOptionEnabled`: Whether an option may be taken; a disabled option stands grey among the suggestions, the keys pass it by and neither a press nor Enter takes it.
+- `String? hintText`: The text in the empty field.
+- `String? helperText`: The help text below the field.
+- `String? errorText`: The error text below the field.
+- `int? maxTags`: The greatest number of tags; null for any.
+- `bool enabled = true`: Whether the field is enabled.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be selected; null allows all.
 
 ## Tag a draft
 

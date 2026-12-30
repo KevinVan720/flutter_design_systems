@@ -20,51 +20,50 @@ import 'parts/content.dart';
 import 'ink.dart' show ComicPen, ComicPenKind;
 import 'parts/corners.dart';
 
-/// A balloon's border, which its text stands clear of before their grid inset.
+/// The width of a balloon's outline.
 const double _balloonRim = 2.5;
 
-/// A sound word's plate border at its full size, the same.
+/// The width of the outline of a [ComicStamp].
 const double _soundRim = 2.5;
 
-/// Where a balloon's tail leaves it. `bottomStart` and `bottomEnd` hang under it, `side` points back at a speaker standing at
-/// its start, `top` rises from it, `none` is a caption in a balloon's shape.
+/// Where the tail of a balloon is.
 enum ComicTail {
-  /// Points below the body toward the reading-order start.
+  /// Below, near the start.
   bottomStart,
 
-  /// Points below the body toward the reading-order end.
+  /// Below, near the end.
   bottomEnd,
 
-  /// Points from the reading-order start edge.
+  /// At the start, toward somebody beside the balloon.
   side,
 
-  /// Points above the body.
+  /// Above.
   top,
 
-  /// Draws the body without a tail.
+  /// No tail.
   none,
 }
 
-/// How far past the body a tail reaches, when a tail takes space.
+/// How far a tail reaches out of its balloon.
 const double _tailBelow = 19, _tailSide = 19;
 
-/// The body a balloon is drawn in: what kind of speaking it is.
+/// The form of a balloon.
 enum ComicBalloonForm {
-  /// A rounded box: Comic's own speech.
+  /// A rounded box, for speech.
   rounded,
 
-  /// An oval: speech as most comics letter it.
+  /// An oval, for speech as in most comics.
   oval,
 
-  /// A cloud of puffs: a thought.
+  /// A cloud, for a thought.
   cloud,
 
-  /// A jagged edge: a shout.
+  /// A jagged star, for a shout.
   jagged,
 }
 
-/// Space inside [form]'s body that words keep clear of, past a rounded box's: an oval's and a cloud's curve, a shout's
-/// points.
+/// The space that [form] needs around the text, in addition to that of a
+/// rounded box.
 EdgeInsets comicBalloonFormPadding(ComicBalloonForm form) => switch (form) {
   ComicBalloonForm.rounded => EdgeInsets.zero,
   ComicBalloonForm.oval => const EdgeInsets.symmetric(
@@ -163,8 +162,8 @@ Path _balloonBody(
   }
 }
 
-/// How square a round body of the radii [rx] and [ry] is, so that [words] keep inside it at their corners: 2 is an
-/// ellipse, which holds a line of them, and more lines need more.
+/// How square a round balloon must be so that a text of the size [words] fits
+/// into it; 2 is an ellipse.
 double _squareness(Size? words, double rx, double ry) {
   if (words == null) return 2;
   // Lettering stands clear of its lines' own top and foot.
@@ -177,7 +176,7 @@ double _squareness(Size? words, double rx, double ry) {
   return n;
 }
 
-/// The point [angle] round a body of the radii [rx] and [ry], as square as [squareness] says.
+/// The point at [angle] on the outline of a round balloon.
 Offset _onRound(double rx, double ry, double angle, double squareness) {
   final x = math.cos(angle), y = math.sin(angle);
   if (squareness == 2) return Offset(rx * x, ry * y);
@@ -192,10 +191,12 @@ Offset _onRound(double rx, double ry, double angle, double squareness) {
   return Offset(rx * x * out, ry * y * out);
 }
 
-/// A balloon's whole outline for a body of [w] by [h]: [form]'s body (a box rounded at [radius], Comic's own) and its
-/// tail, one path. [at] places the tail's tip: how far along its edge, 0 to 1, or the usual distance from the start if
-/// null. A tail's base stays on the straight of the edge, or deep in a curved body. [seed] moves a cloud's puffs and a
-/// shout's points. [words] is the room the words take in its middle: a round body squares its corners to hold them.
+/// The outline of a balloon with its tail.
+///
+/// [w] and [h] are the size without the tail. [at] is the tail's place along
+/// its edge, from 0 to 1. [seed] changes the random edge of a cloud and a
+/// shout. With the size of the text in [words], a round balloon gets squarer to
+/// hold it.
 Path comicBalloonPath(
   double w,
   double h,
@@ -260,9 +261,10 @@ Path comicBalloonPath(
   return Path.combine(PathOperation.union, body, t);
 }
 
-/// A speech balloon's outline as a shape, for a style's `shape` or any [ShapeDecoration]: [form]'s body with [tail]'s
-/// pointer, one path, drawn along [side]. The tail takes its space inside the box, as [dimensions] says, so a child
-/// padded by them stands in the body.
+/// The outline of a speech balloon, for the `shape` of a style or of a
+/// [ShapeDecoration].
+///
+/// The tail is inside the box, so [dimensions] includes the space for it.
 ///
 /// ```dart
 /// const ComicBalloon(
@@ -273,7 +275,7 @@ Path comicBalloonPath(
 /// )
 /// ```
 class ComicBalloonBorder extends OutlinedBorder {
-  /// A [form] balloon with its [tail].
+  /// A balloon with [form] and [tail].
   const ComicBalloonBorder({
     super.side,
     this.form = ComicBalloonForm.rounded,
@@ -283,19 +285,19 @@ class ComicBalloonBorder extends OutlinedBorder {
     this.seed = 0,
   });
 
-  /// The body's form.
+  /// The form.
   final ComicBalloonForm form;
 
-  /// Where the tail leaves the body.
+  /// Where the tail is.
   final ComicTail tail;
 
-  /// How far along its edge the tail points, 0 to 1; null: the usual place.
+  /// The tail's place along its edge, from 0 to 1; the usual one when null.
   final double? tailAt;
 
-  /// A rounded body's corner radius.
+  /// The corner radius of [ComicBalloonForm.rounded].
   final double radius;
 
-  /// Moves a cloud's puffs and a shout's points.
+  /// Changes the random edge of a cloud and a shout.
   final int seed;
 
   EdgeInsetsDirectional get _tailRoom => switch (tail) {
@@ -407,7 +409,7 @@ class _BalloonPainter extends CustomPainter {
   });
   final OutlinedBorder? shape;
 
-  /// What the body keeps free round its words.
+  /// The space around the text.
   final EdgeInsets inset;
   final ComicBalloonForm form;
   final ComicPen pen;
@@ -484,16 +486,16 @@ class _BalloonPainter extends CustomPainter {
       o.inset != inset;
 }
 
-/// A speech balloon: paper at any hour, its text in caps, a by-line under them. It sizes itself to its text at any width,
-/// and the tail is part of its outline, so no words can part them. It hugs its text at its column's start; [fill] takes the
-/// column instead. [reserveTailSpace] counts the tail in its size (take it off where a speaker stands in the gap). [tailAt] points the
-/// tail, 0 to 1 along its edge.
+/// A speech balloon with a text in capital letters, and an optional name below
+/// it.
+///
+/// It is as wide as its text, or as its column with [fill].
 ///
 /// ```dart
 /// ComicBalloon(Text('Bringing the first-aid kit.'), by: Text('Pat, 09:20'))
 /// ```
 class ComicBalloon extends StatelessWidget {
-  /// Creates a [ComicBalloon].
+  /// A balloon with [words].
   const ComicBalloon(
     this.words, {
     super.key,
@@ -508,39 +510,39 @@ class ComicBalloon extends StatelessWidget {
     this.child,
   }) : reserveTailSpace = reserveTailSpace ?? true;
 
-  /// The body's form: a rounded box (Comic's own), an oval, a thought's cloud or a shout's points. Null takes the form
-  /// of a [ComicBalloonBorder] the balloon's style or [ComicComponentThemes.balloonStyle] gives as its shape, else the
-  /// rounded box.
+  /// The form. When null, that of a [ComicBalloonBorder] in its style, or else
+  /// [ComicBalloonForm.rounded].
   final ComicBalloonForm? form;
 
-  /// The balloon's style over [ComicComponentThemes.balloonStyle]: fill, foreground, side, shape (a
-  /// [ComicBalloonBorder] sets the form), padding and text style.
+  /// Its style, over [ComicComponentThemes.balloonStyle].
   ///
-  /// Doesn't use `borderRadius`, `corners`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `borderRadius`, `corners`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final ComicStyle? style;
 
-  /// The text displayed in this composition.
+  /// The text.
   final Widget? words;
 
-  /// The attribution printed with the text.
+  /// Who says it, in a small text below.
   final Widget? by;
 
-  /// The edge and direction of the speech tail.
+  /// Where the tail is.
   final ComicTail tail;
 
-  /// The fractional position of the tail along its edge.
+  /// The tail's place along its edge, from 0 to 1; the usual one when null.
   final double? tailAt;
 
-  /// Reserves layout space for the balloon's tail.
+  /// Whether the tail counts in the balloon's size. Without it, the tail
+  /// reaches over what is beside the balloon.
   final bool reserveTailSpace;
 
-  /// Whether or how the component fills its available space.
+  /// Whether it is as wide as its column.
   final bool fill;
 
-  /// Uses the smaller visual treatment.
+  /// Whether it is smaller.
   final bool small;
 
-  /// Other things to say than words: stars over a line, say. Words go in caps on their own.
+  /// Something below the text, such as stars.
   final Widget? child;
   @override
   Widget build(BuildContext context) {
@@ -701,7 +703,7 @@ class _CloudPainter extends CustomPainter {
   );
   final Color fill, line;
 
-  /// The theme's pen, and how heavy it draws.
+  /// The theme's pen, and the width of its lines.
   final ComicPen pen;
   final double stroke;
   final double rx, ry;
@@ -788,14 +790,13 @@ class _CloudPainter extends CustomPainter {
       o.stroke != stroke;
 }
 
-/// A thought: a scalloped cloud grown from its text, three bubbles trailing to a side. It keeps to its column, wrapping its
-/// words to stay on the page, and stands at the column's start.
+/// A thought: a cloud around a text, with three small bubbles.
 ///
 /// ```dart
 /// ComicThought(Text('Who has the tent?'))
 /// ```
 class ComicThought extends StatelessWidget {
-  /// Creates a [ComicThought].
+  /// A thought with [words].
   const ComicThought(
     this.words, {
     super.key,
@@ -804,17 +805,17 @@ class ComicThought extends StatelessWidget {
     this.style,
   });
 
-  /// The text displayed in this composition.
+  /// The text.
   final Widget words;
 
-  /// The bubbles go to the end, not the start.
+  /// Whether the small bubbles are at the end, not at the start.
   final bool trailEnd;
 
-  /// Whether the thought cloud includes its trailing circles.
+  /// Whether it has the small bubbles.
   final bool trail;
 
-  /// This thought's style, over [ComicComponentThemes.balloonStyle]: fill (the cloud), side or edge (its outline), text
-  /// style and foreground (its text: three dots in the lettering typeface, say).
+  /// Its style, over [ComicComponentThemes.balloonStyle]. With it, the text
+  /// isn't put into capital letters.
   ///
   /// Doesn't use `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
@@ -942,29 +943,30 @@ class ComicThought extends StatelessWidget {
   }
 }
 
-/// A line laid out for a burst, with its place in the block.
+/// A line of a star's text, with its distance from the top.
 class _Line {
   _Line(this.painter, this.y);
   final TextPainter painter;
   final double y;
 }
 
-/// The lines of a burst fitted into its star: laid out once, scaled down whole until no point along any line's edges
-/// stands within [clear] of the star's edge. So a number of any length fits, and never clips.
+/// The text of a star, made small enough to fit into it.
 class ComicBurstFit {
   ComicBurstFit._(this._lines, this.height, this.scale, this.clear);
   final List<_Line> _lines;
 
-  /// The allocated height in logical pixels.
+  /// The height of the text before it is made smaller.
   final double height;
 
-  /// The scale applied to the fitted drawing.
+  /// The scale at which the text fits.
   final double scale;
 
-  /// How far inside the star's edge the text keeps: the outline's inner half and a hair of the fill.
+  /// The least distance from the text to the edge of the star.
   final double clear;
 
-  /// Creates a [ComicBurstFit].
+  /// Fits [rows] into [star], which has its middle at [centre].
+  ///
+  /// A row is a text, its style and the space below it.
   factory ComicBurstFit(
     Path star,
     Offset centre,
@@ -987,7 +989,7 @@ class ComicBurstFit {
     return ComicBurstFit._(lines, y, fit._fit(star, centre), clear);
   }
 
-  /// Whether every line's colour, at [k], stands inside [star], [clear] in from its edge.
+  /// Whether the text fits into [star] at the scale [k].
   bool holds(Path star, Offset centre, double k) {
     bool inside(double x, double y) {
       final at = Offset(x, y) * k;
@@ -1022,7 +1024,7 @@ class ComicBurstFit {
     return k;
   }
 
-  /// Paints the fitted lines around [centre] on [canvas].
+  /// Paints the text around [centre].
   void paint(Canvas canvas, Offset centre) {
     canvas.save();
     canvas.translate(centre.dx, centre.dy);
@@ -1033,7 +1035,7 @@ class ComicBurstFit {
     canvas.restore();
   }
 
-  /// Releases the laid-out text painters.
+  /// Frees the text's memory. Call it when the text isn't needed any more.
   void dispose() {
     for (final l in _lines) {
       l.painter.dispose();
@@ -1123,8 +1125,10 @@ class _BurstPainter extends CustomPainter {
   }
 }
 
-/// A screen's one burst. `ComicScaffold` holds this: the first `ComicBurst` under it takes the place, and any other draws itself
-/// as a flat stamp and says so in the log.
+/// Lets only one [ComicBurst] below it be a star; the others show as a
+/// [ComicStamp].
+///
+/// A `ComicScaffold` contains one.
 ///
 /// ```dart
 /// ComicBurstLedger(child: ComicBurst(number: '12'))
@@ -1133,7 +1137,7 @@ class ComicBurstLedger extends StatefulWidget {
   /// Creates a [ComicBurstLedger].
   const ComicBurstLedger({super.key, required this.child});
 
-  /// Content placed inside this widget.
+  /// The content.
   final Widget child;
   @override
   State<ComicBurstLedger> createState() => _ComicBurstLedgerState();
@@ -1153,7 +1157,7 @@ class _LedgerScope extends InheritedWidget {
   bool updateShouldNotify(_LedgerScope old) => old.ledger != ledger;
 }
 
-/// The place of a screen's one burst: the burst that holds it, and those that wait for it in the order they came.
+/// The [ComicBurst] that is a star, and those that wait to be it.
 class _Ledger {
   _ComicBurstState? holder;
   final List<_ComicBurstState> _waiting = [];
@@ -1180,15 +1184,17 @@ class _Ledger {
   }
 }
 
-/// The one number a screen shouts: a jagged star with a hard back plate, a number in it, a word over and under. It fits any
-/// number, scaling its text down whole, and it can't clip. One per screen: a second under the same `ComicScaffold` comes out as
-/// a flat `ComicStamp`, with a line in the log. For small repeatable counts use `ComicPop`, and for a status `ComicStamp`.
+/// A large star with a number, for the one thing on a page that should be seen
+/// first.
+///
+/// The text gets smaller until it fits. A `ComicScaffold` shows only one star;
+/// a second one is a [ComicStamp]. For small numbers use a [ComicPop].
 ///
 /// ```dart
 /// ComicBurst(number: '23', over: 'In', under: 'days!')
 /// ```
 class ComicBurst extends StatefulWidget {
-  /// Creates a [ComicBurst].
+  /// A star with [number].
   const ComicBurst({
     super.key,
     this.style,
@@ -1206,45 +1212,47 @@ class ComicBurst extends StatefulWidget {
     this.spikiness = .28,
   });
 
-  /// This burst's style, over [ComicComponentThemes.burstStyle]: fill (the burst), foreground (its text), side or edge (its contour).
+  /// Its style, over [ComicComponentThemes.burstStyle].
   ///
-  /// Uses only `fill`, `foreground`, `edge` and `side`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor` and `side`.
   final ComicStyle? style;
 
-  /// How many points the star has.
+  /// The number of points.
   final int points;
 
-  /// How deep its jags cut, as a share of its radius: 0 a round stamp, .28 Comic's own, .6 a spiky shout.
+  /// How deep the gaps between the points are, as a share of the radius. 0
+  /// makes it round.
   final double spikiness;
 
-  /// The number printed in the figure.
+  /// The number, or another very short text.
   final String number;
 
-  /// The text above the main figure.
+  /// A text above the number.
   final String? over;
 
-  /// The text below the main figure.
+  /// A text below the number.
   final String? under;
 
-  /// A splash's size: 142 by 122 on a phone, 262 by 216 on a desktop. Otherwise 146 by 124 and 214 by 184.
+  /// Whether the text is larger, for the top of a page. The star itself is
+  /// larger only on a desktop.
   final bool large;
 
-  /// The allocated width in logical pixels.
+  /// The width; when null, it depends on [large] and the window.
   final double? width;
 
-  /// The allocated height in logical pixels.
+  /// The height; when null, it depends on [large] and the window.
   final double? height;
 
-  /// The supporting word size in logical pixels.
+  /// The text size of [over] and [under], in logical pixels.
   final double? wordSize;
 
-  /// The main numeral size in logical pixels.
+  /// The text size of the number, in logical pixels.
   final double? numberSize;
 
-  /// The drawing's rotation in degrees.
+  /// How far it is turned, in degrees.
   final double tilt;
 
-  /// Moves the jags. Same seed, same star.
+  /// Changes the random shape. The same seed gives the same star.
   final int seed;
   @override
   State<ComicBurst> createState() => _ComicBurstState();
@@ -1387,14 +1395,14 @@ class _ComicBurstState extends State<ComicBurst> {
   }
 }
 
-/// A small count that pops off its row: the leader of a poll, a score. Any number of them, since each is only a count. Any
-/// number fits.
+/// A small star with a number, such as for the first place of a list. A page
+/// can have several.
 ///
 /// ```dart
 /// ComicPop('4', width: 40, height: 34)
 /// ```
 class ComicPop extends StatelessWidget {
-  /// Creates a [ComicPop].
+  /// A star with [number].
   const ComicPop(
     this.number, {
     super.key,
@@ -1408,33 +1416,33 @@ class ComicPop extends StatelessWidget {
     this.plate = false,
   });
 
-  /// This pop's style, over [ComicComponentThemes.burstStyle]: fill (the burst), foreground (its text), side or edge (its contour).
+  /// Its style, over [ComicComponentThemes.burstStyle].
   ///
-  /// Uses only `fill`, `foreground`, `edge` and `side`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor` and `side`.
   final ComicStyle? style;
 
-  /// The number printed in the figure.
+  /// The number.
   final String number;
 
-  /// The allocated width in logical pixels.
+  /// The width, in logical pixels.
   final double width;
 
-  /// The allocated height in logical pixels.
+  /// The height, in logical pixels.
   final double height;
 
-  /// The visual size in logical pixels.
+  /// The text size, in logical pixels.
   final double size;
 
-  /// The drawing's rotation in degrees.
+  /// How far it is turned, in degrees.
   final double tilt;
 
-  /// The seed that keeps the drawing repeatable.
+  /// Changes the random shape. The same seed gives the same star.
   final int seed;
 
-  /// A hard drama plate behind it, for a figure that sums up a panel.
+  /// Whether it has a solid shadow, for the most important number of a panel.
   final bool plate;
 
-  /// It's yours: the act's fill.
+  /// Whether it belongs to the current user, which gives it the accent colour.
   final bool isCurrentUser;
   @override
   Widget build(BuildContext context) {
@@ -1509,14 +1517,14 @@ class ComicPop extends StatelessWidget {
   }
 }
 
-/// A rubber stamp: a word or two on paper, tilted, in the lettering. For a status, not a count: Paid, Sold out, In the lead.
-/// It hugs its word at its column's start.
+/// One or two words in a box that is slightly turned, for a status such as
+/// "Paid" or "Sold out".
 ///
 /// ```dart
 /// ComicStamp('Paid')
 /// ```
 class ComicStamp extends StatelessWidget {
-  /// Creates a [ComicStamp].
+  /// A stamp with [word].
   const ComicStamp(
     this.word, {
     super.key,
@@ -1525,18 +1533,18 @@ class ComicStamp extends StatelessWidget {
     this.tight = false,
   });
 
-  /// This stamp's style, over [ComicComponentThemes.burstStyle]: fill, shape, side or edge, foreground (its text).
+  /// Its style, over [ComicComponentThemes.burstStyle].
   ///
   /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
 
-  /// The word printed by this label.
+  /// The text.
   final String word;
 
-  /// The drawing's rotation in degrees.
+  /// How far it is turned, in degrees.
   final double tilt;
 
-  /// The size for a bar's end.
+  /// Whether it is smaller, for the end of a bar.
   final bool tight;
   @override
   Widget build(BuildContext context) {
@@ -1614,8 +1622,7 @@ class ComicStamp extends StatelessWidget {
   }
 }
 
-/// [child] laid out as it is, standing as wide and tall as it is once turned by [angle] about its centre: a tilted
-/// stamp takes the space its corners reach, so it never pokes into the text around it.
+/// Turns [child] by [angle], and takes the space that it then needs.
 class _Tilted extends SingleChildRenderObjectWidget {
   const _Tilted({required this.angle, required super.child});
 

@@ -8,74 +8,71 @@ import 'package:flutter/widgets.dart' show WidgetState;
 import '../theme/colors.dart';
 import '../theme/effects.dart';
 
-/// What a surface is in the projection; each kind has its own amount of
-/// light at rest and its own answer to each state.
+/// The kinds of surfaces. Each has its own brightness and changes in its own
+/// way when it is hovered, pressed or selected.
 ///
 /// {@category Material}
 enum HologramSurfaceKind {
-  /// A card or a panel on the page: a faint plane with light rising from the
-  /// emitter, its bottom edge.
+  /// A card or a panel on the page: a faint surface that is brighter at the
+  /// bottom.
   plane,
 
-  /// A control that waits: a button, a field, a select. A faint plane and a
-  /// lit edge.
+  /// A button, a text field or a select: a faint surface with a bright border.
   control,
 
-  /// The screen's main action: the densest light, a vivid body in light mode.
+  /// The main action of a page, the brightest surface.
   primary,
 
-  /// No light at rest: a text button, a row, a menu item; light comes with
-  /// hover, press and focus.
+  /// Nothing until it is hovered, pressed or focused, as a text button or a
+  /// menu item.
   quiet,
 
-  /// A part lit only while chosen: a segment, a navigation destination, a
-  /// tab.
+  /// Lit only while it is selected, as a segment or an item of the navigation.
   segment,
 
-  /// A tab: lit only while chosen, its edge open at the top.
+  /// A tab: lit only while it is selected, and open at the top.
   tab,
 
   /// A chip or a tag.
   chip,
 
-  /// A checkbox's or a radio's box.
+  /// The box of a checkbox or a radio button.
   box,
 
-  /// A small solid mark: a badge, a progress bar's filled part.
+  /// A small filled mark, as a badge or the bar of a progress bar.
   indicator,
 
-  /// A switch's or a slider's track.
+  /// The track of a switch or a slider.
   track,
 
-  /// A switch's or a slider's knob.
+  /// The knob of a switch or a slider.
   knob,
 
-  /// A raised surface over the page: a menu, a dialog, a popover, a toast.
+  /// A surface over the page, as a menu, a dialog, a popover or a toast.
   float,
 
-  /// A sheet risen from the bottom edge.
+  /// A sheet from the bottom edge.
   sheet,
 
-  /// A bar along the top or bottom edge.
+  /// A bar at the bottom of a page, with a line at its top.
   bar,
 
-  /// A rail or a sidebar along the start edge.
+  /// A rail or a sidebar, with a line at its end.
   rail,
 
-  /// A bar along the top of a page: its one edge along its foot.
+  /// A bar at the top of a page, with a line at its bottom.
   header,
 }
 
-/// The light a surface emits at one moment: what Hologram's shader draws.
+/// How a surface is lit at one moment, which Hologram's shader draws.
 ///
-/// A part's surface moves from one [HologramLight] to the next as its states
-/// change ([lerp]); [HologramLight.of] gives the light for a kind of surface
-/// in a set of states.
+/// [HologramLight.of] gives it for a kind of surface and its states; when the
+/// states change, the surface moves from one to the next with [lerp].
 ///
 /// {@category Material}
 @immutable
 class HologramLight with Diagnosticable {
-  /// Every amount given.
+  /// A light with these values.
   const HologramLight({
     required this.light,
     required this.core,
@@ -113,18 +110,18 @@ class HologramLight with Diagnosticable {
        dark = dark ?? night ?? false,
        inkInLightMode = inkInLightMode ?? inkByDay ?? false;
 
-  /// The light's colour in dark mode; the ink of lines in light mode.
+  /// The accent colour in dark mode, and the colour of the lines in light mode.
   final Color light;
 
-  /// The hot core in dark mode; the film's tint in light mode.
+  /// The brightest colour in dark mode, and the tint of the surface in light
+  /// mode.
   final Color core;
 
-  /// Whether the light is emitted in a dark room (dark mode) or drawn on
-  /// a lit table (light mode).
+  /// Whether it is drawn as in dark mode.
   final bool dark;
 
-  /// Whether dense light in light mode is the deep ink of [light] rather than
-  /// the vivid body of [core] ([HologramLightModeStyle.ink]).
+  /// Whether filled surfaces in light mode have the dark colour of [light]
+  /// instead of the bright [core] ([HologramLightModeStyle.ink]).
   final bool inkInLightMode;
 
   /// The old name of [dark].
@@ -137,78 +134,78 @@ class HologramLight with Diagnosticable {
   )
   bool get inkByDay => inkInLightMode;
 
-  /// The panel a raised surface stands on.
+  /// The colour behind a surface that lies over the page.
   final Color panel;
 
-  /// How much of the page behind the shape the surface blanks with [panel]:
-  /// 1 for a raised surface (a menu, a dialog), so the page does not show
-  /// through it; 0 for light on the page.
+  /// How much [panel] covers the page behind the surface: 1 for a menu or a
+  /// dialog, 0 for a surface on the page.
   final double blank;
 
-  /// The plane's light, 0 to 1.
+  /// How bright the surface is, 0 to 1.
   final double fill;
 
-  /// In light mode, the plane's vivid body over its film, 0 to 1: 0.5 and over
-  /// is dense light, with dark words on it.
+  /// In light mode, how strongly the surface is filled, 0 to 1. From 0.5 it is
+  /// a filled surface with dark text.
   final double ink;
 
-  /// The edge line's strength.
+  /// How bright the border is.
   final double edge;
 
-  /// How much of the edge line stands between the corners, 0 to 1: 0 leaves a
-  /// bracket at each ([HologramEffects.outline]).
+  /// How much of the border is drawn between the corners, 0 to 1; 0 leaves a
+  /// bracket at each corner ([HologramEffects.outline]).
   final double outline;
 
-  /// The edge's weight on each side (a tab's open top, a bar's one edge).
+  /// How strong the border is on each side: a tab has none at the top, a bar
+  /// only one.
   final ({double top, double right, double bottom, double left}) sides;
 
-  /// The bloom's strength.
+  /// How bright the glow is.
   final double bloom;
 
-  /// The bloom's radius, in logical pixels.
+  /// The radius of the glow, in logical pixels.
   final double bloomRadius;
 
-  /// The scan raster's depth, 0 to 1.
+  /// How strong the scan lines are, 0 to 1.
   final double raster;
 
-  /// The raster's pitch, in logical pixels.
+  /// The distance between the scan lines, in logical pixels.
   final double pitch;
 
-  /// The interference banding's depth.
+  /// How strong the wide bands across the surface are.
   final double banding;
 
-  /// The banding's period, in logical pixels.
+  /// The distance between the bands, in logical pixels.
   final double bandPeriod;
 
-  /// How much the light rises from the emitter.
+  /// How much brighter the surface gets towards the bottom.
   final double rise;
 
-  /// How much brighter the emitter, the surface's bottom edge, burns at
-  /// rest, with light pooled just under it.
+  /// How much brighter the bottom edge is than the other edges, with a little
+  /// light below it.
   final double base;
 
-  /// The focus bar: the bottom edge burnt into a bar across its straight
-  /// width, light rising into the part.
+  /// How bright the bar at the bottom edge is that shows the keyboard focus.
   final double beam;
 
-  /// How deep the light pools under a raised plane's base (the full
-  /// projection's cone dial).
+  /// How deep the light below a surface is ([HologramEffects.cone]).
   final double cone;
 
-  /// How far above each edge its ghost lies, in logical pixels.
+  /// The distance between each edge and its faint copy, in logical pixels
+  /// ([HologramEffects.fringe]).
   final double fringe;
 
   /// The corner radius, in logical pixels.
   final double radius;
 
-  /// The margin round the shape that the light's bloom and emitter need.
+  /// The space round the surface that the glow needs.
   double get margin =>
       math.max(10, math.min(28, bloomRadius * 2.6 + (cone > 0 ? 12 : 6)));
 
-  /// The light a surface of [kind] emits in [states].
+  /// The light of a [kind] of surface in these [states].
   ///
-  /// [tone] colours it in a status; an error ([WidgetState.error]) speaks in
-  /// danger whatever the tone. [effects] scales the decoration.
+  /// [tone] gives it the colour of a status; with [WidgetState.error] it is
+  /// always the danger colour. [effects] makes the decoration stronger or
+  /// weaker.
   factory HologramLight.of(
     HologramSurfaceKind kind,
     Set<WidgetState> states, {
@@ -357,7 +354,7 @@ class HologramLight with Diagnosticable {
     );
   }
 
-  /// A copy with the amounts given changed.
+  /// A copy with the given values replaced.
   HologramLight copyWith({
     Color? light,
     Color? core,
@@ -414,7 +411,7 @@ class HologramLight with Diagnosticable {
     radius: radius ?? this.radius,
   );
 
-  /// Between [a] and [b].
+  /// A light between [a] and [b].
   static HologramLight lerp(HologramLight a, HologramLight b, double t) {
     if (identical(a, b) || t <= 0) return a;
     if (t >= 1) return b;

@@ -16,12 +16,12 @@ A popover is a small panel beside the thing that opened it.
 
 - `required Widget Function(BuildContext, RawOverlayAnchor) anchorBuilder`: Builds the control that opens the popover.
 - `required Widget Function(BuildContext, void Function()) builder`: Supplies the note inside the open panel.
-- `RawPopoverSide side = RawPopoverSide.below`: Which side of the anchor it opens on, space allowing.
+- `RawPopoverSide side = RawPopoverSide.below`: The side it prefers.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Aligns the panel with its anchor.
 - `double width = 320`: Sets the preferred width of the open panel.
 - `String? semanticLabel`: Names the panel for assistive technology.
-- `MenuController? controller`: Opens and closes it from elsewhere.
-- `ValueChanged<bool>? onOpenChanged`: Told when it opens and closes.
+- `MenuController? controller`: Opens and closes the panel; null creates one.
+- `ValueChanged<bool>? onOpenChanged`: Called with true when it opens and false when it closes.
 
 Used with it: [`ComicButton`](button.md).
 

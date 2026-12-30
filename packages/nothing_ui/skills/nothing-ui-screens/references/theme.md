@@ -4,69 +4,69 @@
 
 ## `NothingTextTheme`: `theme.textTheme.body`
 
-- `typeface`: The face the words are set in.
-- `density`: Whose sizes these are: `compact` gives a desktop's.
-- `figure`: A figure shown large: hours in a week, a day of the month.
-- `clock`: A clock that runs.
-- `display`: The name of a page over it, which shrinks into the bar as it scrolls.
-- `headline`: A longer name, over a page of its own.
-- `title`: A dialog's title.
-- `heading`: A sheet's title.
-- `body`: Words in a row, a field, a menu.
+- `typeface`: The font of the text.
+- `density`: The density these sizes are for.
+- `figure`: A large number, such as the hours of a week.
+- `clock`: A running clock.
+- `display`: The large title of a page, which moves into the bar when the page scrolls.
+- `headline`: The title of a page that needs several lines, and the number of a stat tile.
+- `title`: The title of a dialog.
+- `heading`: The title of a sheet.
+- `body`: Text in a row, a field or a menu.
 - `reading`: Longer text.
-- `secondary`: A second line, a field's name, a hint.
-- `label`: The words of a control.
-- `caption`: The smallest words: under a chart, beside a badge.
-- `caps`: A short name in capitals over a figure.
-- `compact`: These styles for a desktop, each smaller by its own share: the words of a row 15, the name of a page 34.
+- `secondary`: A second line, the label of a field or a hint.
+- `label`: The label of a control.
+- `caption`: The smallest text, as below a chart.
+- `caps`: A short label in capitals above a number, for your own text.
+- `compact`: These styles in the sizes for a desktop.
 
 ## `NothingColors`: `theme.colors.accent`
 
-- `brightness`: Light or dark.
-- `page`: The page.
-- `card`: A group of rows, a card, a field.
+- `brightness`: Whether they are for light or dark mode.
+- `page`: The background of a page.
+- `card`: A card, a row in a group and a field.
 - `panel`: A dialog and a side sheet.
 - `menu`: A menu.
-- `disc`: A round icon button, the ground of segments, the empty part of a slider.
+- `disc`: A round icon button, the background of segments, and what is empty of a slider.
 - `line`: A line between two things.
-- `rim`: The edge of a button or a field.
-- `ink`: Words and icons.
-- `inkMuted`: Second lines, labels, hints, what is not chosen.
-- `inkFaint`: The ring of what is not chosen, an empty picture.
+- `rim`: The outline of a button or a field.
+- `ink`: Text and icons.
+- `inkMuted`: Text that is less important, such as a second line or a label.
+- `inkFaint`: The ring of an option that isn't chosen.
 - `main`: The main button, and what is on or chosen.
-- `onMain`: Words and icons on `main`.
-- `pick`: One choice of a few that are drawn large, and a radio.
-- `onPick`: Words and icons on `pick`.
-- `plate`: The switch a page is about, and the chosen row of a menu of choices.
-- `onPlate`: Words and icons on `plate`.
-- `band`: The band with the day over a date picker.
-- `onBand`: Words on `band`.
-- `accent`: The one thing that matters on a page: what runs, the hand of a dial.
-- `onAccent`: Words and icons on `accent`.
+- `onMain`: Text and icons on `main`.
+- `pick`: The ring of a chosen radio button.
+- `onPick`: Text and icons on `pick`.
+- `plate`: The switch that a page is about, and the chosen row of a short list.
+- `onPlate`: Text and icons on `plate`.
+- `band`: The band with the day above a date picker.
+- `onBand`: Text on `band`.
+- `accent`: The accent colour, for the one thing that matters most on a page, such as a running timer.
+- `onAccent`: Text and icons on `accent`.
 - `track`: A switch that is off.
 - `trackOn`: A switch that is on.
 - `knob`: The knob of a switch that is off.
 - `knobOn`: The knob of a switch that is on.
-- `dotOff`: A dot or a step that is not reached.
-- `bar`: A step that is reached, a stroke of a chart.
-- `tick`: A stroke of a dial.
-- `glass`: The bar that floats over a page, which shows through it.
-- `onGlass`: The disc under the open place of that bar.
-- `danger`: What is wrong, and what destroys something: a face, a line, a dot.
-- `dangerText`: `danger` for words and signs, paler in the dark so that they can be read; `danger` itself when it is not given.
-- `success`: What went well.
-- `warning`: What needs a look before it goes wrong.
-- `scrim`: What dims the page under a dialog.
-- `isDark`: Whether these are the colours of the dark look.
-- `inkOff`: The words of a part that is off.
-- `strong`: These colours for someone who asks their system for more contrast: second lines, edges and what is not chosen come close to the `ink`.
+- `dotOff`: A dot or a step that isn't reached.
+- `bar`: A step that is reached, and a line of a chart.
+- `tick`: A line on a dial.
+- `glass`: The navigation bar of a phone.
+- `onGlass`: The circle behind the open destination in that bar.
+- `danger`: An error, and an action that deletes something.
+- `dangerText`: `danger` for text and icons, which is paler in dark mode.
+- `success`: Something that went well.
+- `warning`: Something to be careful about.
+- `scrim`: What dims the page behind a dialog.
+- `isDark`: Whether they are for dark mode.
+- `inkOff`: The text of a disabled component.
+- `strong`: These colours for the system setting for more contrast.
 
 ## `NothingTone`: `NothingTone.success`
 
-- `neutral`: Nothing more: the greys and the ink.
-- `success`: It went well.
-- `warning`: It needs a look.
-- `danger`: It is wrong, or destroys something.
+- `neutral`: No special meaning.
+- `success`: Something went well.
+- `warning`: Something to be careful about.
+- `danger`: Something is wrong, or deletes something.
 
 ## `NothingIcons`: `NothingIcon(NothingIcons.add)`
 

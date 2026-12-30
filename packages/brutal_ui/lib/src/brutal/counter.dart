@@ -4,16 +4,18 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. Each digit that changes pushes the old one out of its cell, up as
-/// the number grows and down as it falls, cut hard at the edge. A screen reader
-/// hears the value it lands on alone. Under Reduce Motion it changes in place.
+/// A number that changes to its new value in an animation, such as a balance or
+/// a score.
+///
+/// Each digit that changes pushes the old one out, up when the number grows and
+/// down when it falls. A screen reader reads the new number only. With Reduce
+/// Motion it changes at once.
 ///
 /// ```dart
 /// const BrutalCounter(value: 1204)
 /// ```
 class BrutalCounter extends StatelessWidget {
-  /// A counter at [value].
+  /// A counter that shows [value].
   const BrutalCounter({
     super.key,
     required this.value,
@@ -26,21 +28,19 @@ class BrutalCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, for example with a unit; null writes it as Dart does.
   final String Function(num value)? format;
 
-  /// How long each digit that changes waits after the one before it, from the
-  /// start of the number; zero: all change together. Nothing waits under Reduce
-  /// Motion.
+  /// How long each digit waits after the one before it; zero changes all
+  /// together.
   final Duration stagger;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The text style of the digits, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [BrutalThemeData.counterStyle].
+  /// Its style, over [BrutalThemeData.counterStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final BrutalStyle? style;
 
   @override

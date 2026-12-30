@@ -1,15 +1,15 @@
 ---
 name: nothing-ui-screens
 description: >-
-  Builds, changes and checks Flutter screens with the nothing_ui package, the Nothing OS design system: which part to use for what, its exact names and parameters, how a page is put together on a phone and a desktop, in light and dark, and a checklist to finish with. Use it whenever a Flutter app depends on nothing_ui or imports package:nothing_ui/nothing_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard, navigation or theme is to be made, changed or reviewed.
+  Builds, changes and checks Flutter screens with the nothing_ui package, the Nothing OS design system: which component to use for what, its exact names and parameters, how a page is made for a phone and a desktop, in light and dark mode, and a checklist to finish with. Use it whenever a Flutter app depends on nothing_ui or imports package:nothing_ui/nothing_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard, navigation or theme is to be made, changed or reviewed.
 metadata:
   install-from: package
 ---
 
 # Screens with nothing_ui
 
-Nothing OS is black, white and grey: pills and discs on flat cards, figures made of dots, the name of a page in a slab
-serif that shrinks into its bar. One accent marks the one thing that matters.
+Nothing OS is black, white and grey, with round buttons on flat cards and large numbers made of dots. The title of a page is
+large and moves into its bar when the page scrolls. One accent colour marks the one thing that matters most.
 
 ## The order of work
 
@@ -44,8 +44,8 @@ void main() => runApp(
 );
 ```
 
-`NothingApp` is the whole app: light and dark after the device, page motion, toasts, the words of every part. Put no other
-app widget around it. A brand's colour takes the accent's place, `NothingThemeData.light(accent: …)` and the same for
+`NothingApp` is the whole app: light and dark mode, page transitions, toasts and the texts of all components. Put no other
+app widget around it. A brand's colour replaces the accent colour, `NothingThemeData.light(accent: …)` and the same for
 `NothingThemeData.dark`; the rest stays grey.
 
 Icons are `NothingIcon(NothingIcons.timer)`.
@@ -206,20 +206,20 @@ class _FocusPageState extends State<FocusPage> {
 }
 ```
 
-- A page that scrolls is a `CustomScrollView`: `NothingSliverAppBar`, whose name stands large and shrinks as the page goes
-  up, then `NothingSliverPage`, which holds what is under it in the middle. For hundreds of rows give that a
-  `NothingSliverListGroup`. A page that doesn't scroll is a `Column` with a `NothingAppBar`.
-- Because the page scrolls, its height has no end: a `Row` in it keeps `crossAxisAlignment: CrossAxisAlignment.start`.
-- The act stands by what it acts on, as in the card above. An act for the whole page is a `NothingFloatingActionButton` on
-  a phone and `action:` of `NothingScaffold` with places; a form has it under its last field, `expand: true` on
-  `NothingButton.primary`.
-- Two to five main places: `NothingScaffold.branches` with a page for each. It is a floating bar on a phone, a rail from 600
-  and a sidebar from 1024.
-- Another page: `Navigator.of(context).push(NothingPageRoute<void>(builder: (context) => const FocusPage()))`. The bar shows
-  its way back by itself.
-- A form is checked when it is sent: `NothingTextField` takes a `validator:`, the fields stand in Flutter's `Form` with
-  a `GlobalKey<FormState>` as its key, and the button calls `form.currentState!.validate()`. What is wrong then stands
-  at its field.
+- A page that scrolls is a `CustomScrollView`: `NothingSliverAppBar`, whose title is large at first and gets smaller, then
+  `NothingSliverPage`, which has the content in the middle of the page. For hundreds of rows put a
+  `NothingSliverListGroup` into that. A page that doesn't scroll is a `Column` with a `NothingAppBar`.
+- A page that scrolls has no fixed height: a `Row` in it needs `crossAxisAlignment: CrossAxisAlignment.start`.
+- A button is beside what it is for, as in the card above. The main button of a whole page is a
+  `NothingFloatingActionButton` on a phone, or the `action:` of a `NothingScaffold`; a form has it below its last field, with
+  `expand: true` on `NothingButton.primary`.
+- Two to five main pages: `NothingScaffold.branches` with a page for each. It is a bar at the bottom of a phone and a
+  sidebar from 900 wide.
+- Another page: `Navigator.of(context).push(NothingPageRoute<void>(builder: (context) => const FocusPage()))`. The
+  back button comes by itself.
+- A form is checked when it is sent: give `NothingTextField` a `validator:`, put the fields into Flutter's `Form` with
+  a `GlobalKey<FormState>` as its key, and let the button call `form.currentState!.validate()`. Each error is then shown at
+  its field.
 
 ## Which part
 
@@ -263,13 +263,13 @@ class _FocusPageState extends State<FocusPage> {
 | Amounts side by side | `NothingBarChart` | `NothingDonutChart` |
 | Shares of a whole, up to 6 | `NothingDonutChart` | `NothingDonutChart` with more: use `NothingBarChart` |
 | A trend inside a row or a tile | `NothingSparkline` | `NothingLineChart` |
-| A page of settings | `NothingListGroup` for each subject, with `NothingListTile.toggle` for what is on or off and `NothingListTile` with a `subtitle:` that says what is set | `NothingSwitch` set beside a text by hand |
-| The switch a whole page hangs on | `NothingListTile.toggle(isMain: true)` alone in the first group | the first row of a long group |
-| Fields of a form | `NothingTextField`; any other control under a name in a `NothingField` | a `Text` over a control |
-| A count or an amount of time that the page is about | `Text` in `theme.textTheme.figure` in a `NothingCard` | words in dots, or a `NothingStat` in capitals |
-| Time that runs | `NothingGauge.dial` with the time in its middle | `NothingProgressBar` |
-| A few figures side by side | `NothingStat` in a `Row` | several figures in dots |
-| A page with nothing on it yet | `NothingDotPicture` over a line of words, or `NothingStatusView` | a drawing in colour |
+| A page of settings | `NothingListGroup` for each subject, with `NothingListTile.toggle` for what is on or off and `NothingListTile` with a `subtitle:` that says what is set | a `NothingSwitch` beside a text |
+| The switch that a whole page is about | `NothingListTile.toggle(isMain: true)` alone in the first group | the first row of a long group |
+| Fields of a form | `NothingTextField`; any other control in a `NothingField` with a label | a `Text` above a control |
+| A count or an amount of time that the page is about | `Text` in `theme.textTheme.figure` in a `NothingCard` | text made of dots, or a `NothingStat` in capitals |
+| A running timer | `NothingGauge.dial` with the time in its middle | `NothingProgressBar` |
+| A few numbers beside each other | `NothingStat` in a `Row` | several numbers made of dots |
+| A page with nothing on it yet | `NothingDotPicture` above a line of text, or `NothingStatusView` | a drawing in colour |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
 build it from the parts that exist, in the theme's colours and text styles. Paint one only for a shape that nothing else
@@ -295,29 +295,30 @@ for all other code.
 
 Each rule has a way to check it.
 
-1. **Black, white and grey.** Parts bring their greys; nothing is coloured to look nice. A state has a `NothingTone` on a
-   `NothingTag` or a `NothingBanner`, with a word. *Check: turn the page grey in your mind; nothing but the accent and what
-   is wrong is lost.*
-2. **One thing in the accent.** What runs, what is picked, the one key: `NothingButton.accent`, the hand of a
-   `NothingGauge.dial`, the day in a calendar. *Check: one accent on a page; none is fine.*
+1. **Black, white and grey.** The components have their greys; nothing gets a colour as decoration. For a state use a
+   `NothingTone` on a `NothingTag` or a `NothingBanner`, with a word. *Check: without colours the page would lose only its
+   accent colour and its errors.*
+2. **One thing in the accent colour.** That is what is running, or the one button that matters most: `NothingButton.accent`,
+   the hand of a `NothingGauge.dial`. *Check: the accent colour is there once on a page; none is fine.*
 3. **One main button.** `NothingButton.primary` is filled, and there is one; with `NothingButton.accent` on the page there is
-   none. Every other is `NothingButton` or `NothingButton.text`. *Check: count them; an open dialog counts as a page of its
+   none. All others are `NothingButton` or `NothingButton.text`. *Check: count them; an open dialog counts as a page of its
    own.*
-4. **Dots for figures only.** `theme.textTheme.figure` sets one short number, up to about five signs, once in a card. A
-   clock that counts seconds takes `theme.textTheme.clock`. *Check: no word, no list and no date is in dots.*
-5. **The slab serif names pages.** `NothingSliverAppBar` and `NothingAppBar` set it; headings on the page stay in the words'
-   face, in `NothingSectionHeader`. *Check: one name in it on a page.*
-6. **Flat.** A card is one step off the page, with no shadow and no edge. `NothingListGroup` is a card already: it stands in
-   no `NothingCard`, and no card stands in a card. *Check: no `BoxShadow`, no `Border`; follow each card down.*
-7. **Pills and discs.** Buttons are pills, an icon alone stands in a round `NothingIconButton`. *Check: no square button, and
-   no icon in a coloured tile.*
-8. **Rows say what they do.** A `title:` of one to three words and a `subtitle:` in plain words on `NothingListTile`; a row
+4. **Dots only for numbers.** `theme.textTheme.figure` is for one short number, up to about five characters, once in a card.
+   A clock that counts seconds uses `theme.textTheme.clock`. *Check: no word, no list and no date is made of dots.*
+5. **The font with serifs is for the title of a page.** `NothingSliverAppBar` and `NothingAppBar` use it; other titles are in
+   the font of the text, in a `NothingSectionHeader`. *Check: only one title on a page has serifs.*
+6. **Flat.** A card differs from the page only in its colour, without a shadow or an outline. `NothingListGroup` has cards
+   already: put it into no `NothingCard`, and no card into a card. *Check: no `BoxShadow`, no `Border`, and no card in a
+   card.*
+7. **Round buttons.** Buttons have round ends, and an icon alone is in a round `NothingIconButton`. *Check: no square button,
+   and no icon on a coloured square.*
+8. **Rows say what they do.** A `NothingListTile` has a `title:` of one to three words and a `subtitle:` in plain words; it
    needs no icon. *Check: no group where only some rows have an icon.*
-9. **Its own distances.** 16 in a card and between cards, 24 between two columns, 8 between things in a row.
+9. **The same spaces everywhere.** 16 in a card and between cards, 24 between two columns, 8 between things in a row.
    *Check: no other number in a `SizedBox`, a `Padding` or the `spacing:` of a `Row` or `Column`.*
-10. **A width for reading.** `NothingSliverPage` and its bar hold a page to 1200; give both `maxWidth: 760` for a form,
-    settings or one list. *Check at 1440: no field is wider than 760, and no page of several parts is one narrow column
-    beside an empty half.*
+10. **Not too wide.** `NothingSliverPage` and its bar are at most 1200 wide; give both `maxWidth: 760` for a form, settings
+    or one list. *Check at 1440: no field is wider than 760, and no page with several sections is one narrow column beside an
+    empty half.*
 
 ## Never
 
@@ -330,9 +331,9 @@ Each rule has a way to check it.
 - No copy by hand of a part that exists: no `GestureDetector` or `Container` made into a button, a chip, a card, a tag or
   a bar. The part brings the keyboard, the screen reader, the states and the touch size; the copy brings none.
 - No colour, shadow, gradient, corner, font size or font weight of your own where the theme has one.
-- No dotted letters, no dotted lines as decoration, no pictures of the phone's lights.
-- No gradient, no glass on the page: only the bar that floats over it lets it through.
-- No name, sign or picture of the company: this is a look after its system.
+- No letters made of dots, no dotted lines as decoration, no pictures of the phone's lights.
+- No gradients, and nothing transparent on the page: it can be seen only through the bar at the bottom.
+- No name, logo or picture of the company: this design system only follows its system.
 
 ## Check until every line passes
 
@@ -363,6 +364,6 @@ listed in it. It draws each one at 360 and 1440 wide, in light and dark, left to
 - [ ] Keyboard: Tab reaches every control in reading order, Enter or Space works it, Escape closes what opened.
 - [ ] Every icon alone on a button has its name in `semanticLabel`.
 - [ ] What you painted yourself: nothing else shows it, and beside a chart of nothing_ui it looks like one of them.
-- [ ] The ten rules above, each by its own check.
+- [ ] The ten rules above, each with its check.
 
 Tell the user what you built, which data is made up, and any line of this list that does not pass.

@@ -1,9 +1,5 @@
-/// Brutal's overlays: [BrutalDialog] and [showBrutalDialog], a square panel
-/// on the hard shadow whose actions are cells across its foot;
-/// [showBrutalSheet], a [BrutalSheet] in the middle of a wide window and from
-/// a phone's bottom edge under a heavy rule, and [BrutalSheetPage], a router's page
-/// raised as one; and [BrutalToaster] with [showBrutalToast], a text-coloured block
-/// that says what just happened.
+/// The panels over a page: [BrutalDialog], [BrutalSheet] with
+/// [BrutalSheetPage], and the toasts of [BrutalToaster].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -21,15 +17,14 @@ import 'shared/slot.dart';
 
 import 'shared/glyph_slot.dart';
 
-/// One cell of a [BrutalDialog]'s foot: its text on a cell that fills
-/// with text colour while pressed; the main one is filled with the signal colour
-/// (the danger colour when [isDestructiveAction]).
+/// An action at the bottom of a [BrutalDialog]. The default action has the
+/// accent colour, or the danger colour with [isDestructiveAction].
 ///
 /// ```dart
 /// BrutalDialogAction(label: Text('Keep it'), onPressed: () => Navigator.pop(context))
 /// ```
 class BrutalDialogAction extends StatelessWidget {
-  /// An action reading [label].
+  /// An action with a [label].
   const BrutalDialogAction({
     super.key,
     required this.label,
@@ -41,24 +36,23 @@ class BrutalDialogAction extends StatelessWidget {
     this.style,
   });
 
-  /// What it says.
+  /// The label: a [Text] or any widget.
   final Widget label;
 
-  /// Its style, over [BrutalThemeData.dialogActionStyle]: `fill`,
-  /// `foreground`, `side`, `shape`, `padding` and `textStyle` per state.
+  /// Its style, over [BrutalThemeData.dialogActionStyle].
   ///
-  /// Doesn't use `edge`, `minimumSize`, `maximumSize` and `fixedSize`. Also
-  /// uses `mouseCursor`.
+  /// Uses `backgroundColor`, `foregroundColor`, `side`, `shape`, `padding`,
+  /// `textStyle` and `mouseCursor`.
   final BrutalStyle? style;
 
-  /// Called when pressed; null disables it.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is the dialog's main action: its cell is filled with the
-  /// signal colour (the danger colour when [isDestructiveAction]).
+  /// Whether it is the main action of the dialog; it then has the accent
+  /// colour.
   final bool isDefaultAction;
 
-  /// Whether it destroys something.
+  /// Whether the action destroys something; it is then in the danger colour.
   final bool isDestructiveAction;
 
   /// {@macro design.focusNode}
@@ -168,22 +162,17 @@ class BrutalDialogAction extends StatelessWidget {
   }
 }
 
-/// A square panel in the rule, raised on the hard shadow: an [icon], a
-/// [title], a [content], and its [actions] as cells across its foot, on a
-/// rule they share, the main one filled with colour; at large text, or
-/// where one's words don't fit its cell, the cells stack, the main one on
-/// top. Show it with [showBrutalDialog].
+/// A dialog with a [title], a [content] and [actions]. Show it with
+/// [showBrutalDialog].
 ///
-/// Reads [style]'s `fill` (the panel), `edge` (its rules), `foreground`
-/// (its text), `padding` (round the title and content) and `textStyle`
-/// (the title), then [BrutalThemeData.dialogStyle]'s. The main action keeps
-/// the signal: it is the screen's one main action.
+/// The actions are side by side at its bottom. When a label doesn't fit, they
+/// are one above the other, with the last one on top.
 ///
 /// ```dart
 /// BrutalDialog(title: Text('Cancel this ticket?'), content: const Text('Your seat goes back on sale.'), actions: [BrutalDialogAction(label: Text('Keep it'), onPressed: () => Navigator.pop(context)), BrutalDialogAction(label: Text('Cancel ticket'), isDefaultAction: true, isDestructiveAction: true, onPressed: () => Navigator.pop(context, true))])
 /// ```
 class BrutalDialog extends StatelessWidget {
-  /// A dialog titled [title].
+  /// A dialog with a [title].
   const BrutalDialog({
     super.key,
     required this.title,
@@ -193,25 +182,26 @@ class BrutalDialog extends StatelessWidget {
     this.style,
   });
 
-  /// A glyph over the title, in the text colour unless it brings its own.
+  /// An icon above the title.
   final Widget? icon;
 
-  /// What it asks or says, in the title type.
+  /// The title, a heading.
   final Widget title;
 
-  /// What it says under the title.
+  /// The text below the title.
   final Widget? content;
 
-  /// The foot's cells, in order, the main one last: [BrutalDialogAction]s,
-  /// or any widget that fills a cell. Stacked, the main one stands on top.
+  /// The actions, usually [BrutalDialogAction]s, with the main one last.
   final List<Widget> actions;
 
-  /// The widest a dialog stands.
+  /// The greatest width of a dialog.
   static const double maxWidth = 440;
 
   /// Its style, over [BrutalThemeData.dialogStyle].
   ///
-  /// Also uses `iconSize`.
+  /// Uses `backgroundColor`, `sideColor` for the border and the lines between
+  /// the actions, `foregroundColor`, `padding` for the title and the content,
+  /// `textStyle` for the title, and `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -338,14 +328,13 @@ class BrutalDialog extends StatelessWidget {
   }
 }
 
-/// Shows [builder]'s dialog (usually a [BrutalDialog]) over a scrim, in the
-/// middle of the screen, on ui_core's [RawModalDialogRoute]: it arrives on a
-/// spring, sliding up out of its shadow's direction and fading in, quickly
-/// (a fade alone under Reduce Motion). Tapping the scrim closes it when
-/// [barrierDismissible]; Escape and Back always do, and a `PopScope` in it
-/// may refuse them. It keeps Tab inside it and gives the focus back to what
-/// opened it as it closes; a screen reader hears a dialog named by its
-/// title. It stands clear of the keyboard.
+/// Shows the dialog of [builder], usually a [BrutalDialog], in the middle of
+/// the window over a darker page.
+///
+/// Escape and the back button close it, and with [barrierDismissible] a tap
+/// outside it too. A `PopScope` in the dialog can prevent that. The focus stays
+/// in it, and returns to the widget that opened it. An on-screen keyboard
+/// doesn't cover it.
 ///
 /// ```dart
 /// final cancel = await showBrutalDialog<bool>(context: context, builder: (context) => const BrutalDialog(title: Text('Cancel this ticket?')));
@@ -460,15 +449,15 @@ class _ArriveState extends State<_Arrive> {
   }
 }
 
-/// Raises [builder]'s sheet (a [BrutalSheet]: a heavy rule over it, a header
-/// row of its title and a square close cell on a shared rule, a footer, a
-/// body of slivers). On a phone it spans the screen and rises from the bottom
-/// edge on a spring: a drag moves it with the finger, and let go low enough or
-/// flung down it closes. In a window [dialogFrom] wide it stands framed in the
-/// middle, 560 px wide, as a dialog; null keeps it at the foot there too. It
-/// runs on ui_core's [RawBottomSheetRoute]: tapping the scrim closes it when
-/// [barrierDismissible]; Escape and Back always do. It stands clear of the
-/// keyboard, and the focus goes back to what raised it.
+/// Shows the sheet of [builder], usually a [BrutalSheet], over a darker page.
+///
+/// On a phone it comes up from the bottom of the window, and a drag down closes
+/// it. In a window at least [dialogFrom] wide it is a dialog in the middle, 560
+/// wide; null keeps it at the bottom.
+///
+/// Escape and the back button close it, and with [barrierDismissible] a tap
+/// outside it too. The focus returns to the widget that opened it. An on-screen
+/// keyboard doesn't cover it.
 ///
 /// ```dart
 /// showBrutalSheet<void>(context: context, builder: (context) => BrutalSheet(title: Text('Filter'), onClose: () => Navigator.pop(context), footer: [BrutalButton.filled(onPressed: apply, child: const Text('Show 12'))], child: const Text('Tonight')))
@@ -542,21 +531,23 @@ class _SheetScroll extends InheritedWidget {
       controller != oldWidget.controller;
 }
 
-/// The router's page for a sheet raised over the shell: from a phone's
-/// foot, its width under a heavy rule; in the middle of a window [dialogFrom]
-/// wide a framed panel 560 px wide on the hard shadow, laid out as on a phone.
-/// It stands 90% of the screen tall, or as tall as its content when [drawer]; [fullScreen]
-/// raises a whole page instead. Its screen reads the route as a sheet
-/// ([RawRoutePresentation.sheet]), so the bar's way out is a close. Tapping
-/// the scrim, Escape or a drag down closes it (ui_core's
-/// [RawBottomSheetRoute]). A go_router route's `pageBuilder` returns
-/// it with the route's `state.pageKey`.
+/// A page of your router that is a sheet over the page below it. In go_router,
+/// return it from the `pageBuilder` of a route, with `state.pageKey` as its
+/// key.
+///
+/// On a phone it comes up from the bottom of the window. In a window at least
+/// [dialogFrom] wide it is a dialog in the middle, 560 wide. It is 90% of the
+/// window high, or as high as its content with [drawer]. A tap outside it,
+/// Escape or a drag down closes it.
+///
+/// A page in it has a close button instead of a back button
+/// ([RawRoutePresentation.sheet]).
 ///
 /// ```dart
 /// BrutalSheetPage<void>(key: state.pageKey, child: const AddPage())
 /// ```
 class BrutalSheetPage<T> extends Page<T> {
-  /// A sheet of [child].
+  /// A sheet with [child] in it.
   const BrutalSheetPage({
     required this.child,
     this.drawer = false,
@@ -568,18 +559,17 @@ class BrutalSheetPage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// The sheet's screen, usually a `BrutalScreen`.
+  /// The page in it, usually a `BrutalScreen`.
   final Widget child;
 
-  /// Whether it stands as tall as its content rather than 90% of the
-  /// screen.
+  /// Whether it is as high as its content, instead of 90% of the window.
   final bool drawer;
 
-  /// Whether it is raised as a whole page rather than a sheet.
+  /// Whether it covers the whole window, instead of being a sheet.
   final bool fullScreen;
 
-  /// The window's width from which it stands in the middle as a dialog; null: it
-  /// stands at the foot of every window.
+  /// The width of the window from which it is a dialog in the middle; null
+  /// keeps it at the bottom.
   final double? dialogFrom;
 
   @override
@@ -649,9 +639,8 @@ class _WholePageRoute<T> extends PageRouteBuilder<T> with RawPageRouteTimes<T> {
   Duration get reverseMotionDuration => const Duration(milliseconds: 200);
 }
 
-/// A sheet page's surface round its screen: the sheet's fill under a heavy
-/// rule on a phone, framed and raised from 600 px, where the screen inside
-/// is told it is phone-wide.
+/// The surface of a sheet page. From 600 it is a panel with a border and a
+/// shadow, and the page in it is laid out as on a phone.
 class _SheetFrame extends StatelessWidget {
   const _SheetFrame({required this.drawer, required this.child});
 
@@ -728,23 +717,18 @@ class _SheetFrame extends StatelessWidget {
   }
 }
 
-/// A sheet's surface: a header row of its [title] and, when [onClose] is set, a
-/// square close cell on a shared rule; under a heavy rule, its body (a
-/// [child] or [slivers], scrolling) and its [footer] at its foot. On a phone
-/// it spans its width under a heavy rule; from 600 px it stands 560 px wide,
-/// framed and raised. Given a height (a presenter that drags it), the body
-/// fills what the header and the footer leave; raised by [showBrutalSheet],
-/// it is as tall as its content, at most 85% of the screen.
+/// A panel with a [title], a close button, content that scrolls and buttons in
+/// its [footer]. Show it with [showBrutalSheet].
 ///
-/// Reads [style]'s `fill`, `edge` (its rules), `foreground` (its text),
-/// `padding` (round the body) and `textStyle` (the title), then
-/// [BrutalThemeData.bottomSheetStyle]'s.
+/// On a phone it is as wide as the window, and from 600 on 560 wide, with a
+/// border and a shadow. It is as high as its content, at most 85% of the
+/// window.
 ///
 /// ```dart
 /// BrutalSheet(title: Text('Filter'), onClose: () => Navigator.pop(context), child: const Text('Tonight'))
 /// ```
 class BrutalSheet extends StatelessWidget {
-  /// A sheet of [child] or of [slivers].
+  /// A sheet with a [child] or with [slivers].
   const BrutalSheet({
     super.key,
     this.title,
@@ -760,29 +744,34 @@ class BrutalSheet extends StatelessWidget {
          'a sheet takes a child or slivers',
        );
 
-  /// Its title, a header.
+  /// Its title, a heading.
   final Widget? title;
 
-  /// What its close cell does; null draws no close.
+  /// Called when its close button is pressed; null shows no close button.
   final VoidCallback? onClose;
 
-  /// The close cell's name; null takes ui_core's ("Close").
+  /// The label of the close button for a screen reader; null uses "Close" in
+  /// the reader's language.
   final String? closeLabel;
 
-  /// The body's scroll controller (a presenter's, which a drag on the body
-  /// moves); null: the sheet route's, when it stands in one.
+  /// The scroll controller of its content. Null uses that of the sheet's route,
+  /// so that a drag on the content moves the sheet.
   final ScrollController? controller;
 
-  /// The body as one widget; not with [slivers].
+  /// The content as one widget. Give this or [slivers].
   final Widget? child;
 
-  /// The body as slivers; not with [child].
+  /// The content as slivers. Give this or [child].
   final List<Widget>? slivers;
 
-  /// What stands at its foot, under the body, one under the other.
+  /// The widgets below the content, one under the other.
   final List<Widget> footer;
 
   /// Its style, over [BrutalThemeData.bottomSheetStyle].
+  ///
+  /// Uses `backgroundColor`, `sideColor` for the border and the lines,
+  /// `foregroundColor`, `padding` for the content and `textStyle` for the
+  /// title.
   final BrutalStyle? style;
 
   @override
@@ -985,7 +974,7 @@ class BrutalSheet extends StatelessWidget {
   }
 }
 
-/// The sheet's square close cell: text colour while pressed, the inset focus rule.
+/// The square close button of a sheet.
 class _CloseCell extends StatelessWidget {
   const _CloseCell({
     required this.label,
@@ -1027,26 +1016,24 @@ class _CloseCell extends StatelessWidget {
   }
 }
 
-/// Hosts toasts over [child], each a text-coloured block in the rule that reads in
-/// paper, its action an underlined cell and its close a square cell, both
-/// on rules of paper. Put it above the app's navigator
-/// (`WidgetsApp.builder`) and show one with [showBrutalToast].
-///
-/// Each toast reads [style]'s `fill` (the block), `foreground` (its text,
-/// rules and cells), `padding` (round the text) and `textStyle` (the
-/// message), then [BrutalThemeData.toastStyle]'s.
+/// Shows toasts over [child]. Put it in the `builder` of your app, above the
+/// navigator, and show a toast with [showBrutalToast].
 ///
 /// ```dart
 /// BrutalToaster(child: app)
 /// ```
 class BrutalToaster extends StatelessWidget {
-  /// Toasts over [child].
+  /// Shows toasts over [child].
   const BrutalToaster({super.key, required this.child, this.style});
 
   /// The app.
   final Widget child;
 
-  /// Every toast's style, over [BrutalThemeData.toastStyle].
+  /// The style of its toasts, over [BrutalThemeData.toastStyle].
+  ///
+  /// Uses `backgroundColor`, `sideColor` for the border, `foregroundColor` for
+  /// the text, the lines and the icon, `padding` for the text and `textStyle`
+  /// for the message.
   final BrutalStyle? style;
 
   @override
@@ -1221,11 +1208,12 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// Shows a toast saying [message] from the nearest [BrutalToaster]: what
-/// just happened, with an optional [actionLabel] and [onAction] (Undo). It
-/// goes after [duration] (never while the pointer or the focus rests on it):
-/// unless given, 4 s, or 10 s with an action, time to reach its key.
-/// [persist] keeps it until it is dismissed.
+/// Shows a toast with a [message] in the nearest [BrutalToaster], with a button
+/// when it has an [actionLabel].
+///
+/// It goes away after [duration]: 4 seconds by default, or 10 with an action.
+/// It waits while the pointer is over it or it has the keyboard focus. With
+/// [persist] it stays until it is closed.
 ///
 /// ```dart
 /// showBrutalToast(context, 'Ticket cancelled', actionLabel: 'Undo', onAction: () {})

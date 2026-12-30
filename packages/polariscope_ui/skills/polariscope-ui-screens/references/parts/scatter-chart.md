@@ -18,9 +18,9 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `String Function(double)? formatX`: How an x value is written.
 - `String Function(double)? formatY`: How a value is written on the axis and in the readout.
 - `double height = 240`: The chart's height.
-- `String? semanticSummary`: A sentence on what the data shows, for a screen reader.
+- `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
 - `ValueChanged<PolariscopeChartPointRef?>? onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
-- `String? emptyLabel`: The words in an empty plot.
+- `String? emptyLabel`: Shown when there are no values; a text in the app's language when null.
 
 ## Compare pets' age and weight
 

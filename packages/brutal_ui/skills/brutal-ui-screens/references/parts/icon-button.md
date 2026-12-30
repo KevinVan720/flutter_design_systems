@@ -16,11 +16,11 @@ An icon button is a button with a symbol in place of words.
 - `required VoidCallback? onPressed`: Adds one day to the current loan period.
 - `required Widget icon`: Plus symbol for extending the loan.
 - `required String tooltip`: Accessible name for the icon-only action.
-- `bool? isSelected`: Whether it is on: a text-coloured typeface with paper glyph.
+- `bool? isSelected`: Whether it is on; its colours are then the other way round.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
-`BrutalIconButton.plain(…)`: A glyph button with no frame, which inverts under a press.
+`BrutalIconButton.plain(…)`: An icon button without a border or a shadow.
 
 ## Add a day
 

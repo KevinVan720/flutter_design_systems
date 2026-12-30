@@ -14,13 +14,13 @@ A status view says what happened to a part of the page and what people can do ab
 
 `ComicStatusView.loading(…)`
 
-- `String? semanticLabel`: What is loading, for a screen reader.
+- `String? semanticLabel`: The text for a screen reader while it loads; "Loading" in the app's language when null.
 
-`ComicStatusView.empty(…)`: When there is nothing to show yet. Also takes `required Widget title`, `Widget? message`, `Widget? action`. Without `semanticLabel`.
+`ComicStatusView.empty(…)`: A page with nothing in it yet. Also takes `required Widget title`, `Widget? message`, `Widget? action`. Without `semanticLabel`.
 
-`ComicStatusView.error(…)`: When it failed; `onRetry` offers another try. Also takes `required Widget title`, `Widget? message`, `VoidCallback? onRetry`, `Widget? action`. Without `semanticLabel`.
+`ComicStatusView.error(…)`: A page that failed. Also takes `required Widget title`, `Widget? message`, `VoidCallback? onRetry`, `Widget? action`. Without `semanticLabel`.
 
-`ComicStatusView.success(…)`: When it is done. Also takes `required Widget title`, `required Widget message`, `Widget? action`. Without `semanticLabel`.
+`ComicStatusView.success(…)`: A page that says that something is done. Also takes `required Widget title`, `required Widget message`, `Widget? action`. Without `semanticLabel`.
 
 Used with it: [`ComicButton`](button.md).
 

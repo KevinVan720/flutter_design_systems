@@ -17,9 +17,9 @@ A form field puts a label, a hint and an error message around one input.
 - `String? labelText`: Label displayed above `child`.
 - `String? helperText`: Helper copy displayed below `child`.
 - `String? errorText`: Validation error displayed below `child` in the error colour.
-- `Widget? label`: The label, any widget, in place of `labelText`; a screen reader hears its `Text`'s words.
-- `Widget? helper`: Help below `child`, any widget, in place of `helperText`.
-- `Widget? error`: What is wrong below `child`, any widget, in place of `errorText`.
+- `Widget? label`: A widget above it, in place of `labelText`.
+- `Widget? helper`: A widget under it for help, in place of `helperText`.
+- `Widget? error`: A widget under it for an error, in place of `errorText`.
 - `bool required = false`: Whether the field is required.
 - `bool enabled = true`: Whether the field is enabled.
 

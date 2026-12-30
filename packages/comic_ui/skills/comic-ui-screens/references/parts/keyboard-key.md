@@ -8,9 +8,9 @@ A keyboard key label shows which key runs a command.
 
 `ComicKbd(keys)`
 
-- `List<String> keys`: The keys, in the order they're held; empty for `ComicKbd.shortcut`, whose keys come from `shortcut`.
+- `List<String> keys`: The keys, in order; empty for `ComicKbd.shortcut`.
 
-`ComicKbd.shortcut(…)`: Creates a `ComicKbd` for the keys of `shortcut`: ui_core's `rawShortcutKeys`, spelled in words on every platform (Ctrl, Shift, Command, Enter), as Comic's surfaces draw none of Apple's ⌃ ⌥ ⇧ ⌘ ↵. Also takes `MenuSerializableShortcut shortcut`. Without `keys`.
+`ComicKbd.shortcut(…)`: The keys of `shortcut`, in the platform's order and with their names in the app's language. Also takes `MenuSerializableShortcut shortcut`. Without `keys`.
 
 Used with it: [`ComicButton`](button.md).
 

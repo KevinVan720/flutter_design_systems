@@ -6,13 +6,13 @@ import '../surface.dart';
 import '../theme.dart';
 import 'glyph_slot.dart';
 
-/// What takes the words a field suggests, behind them: a small ruled block
-/// that says Tab, or an arrow where there is no keyboard.
+/// The button behind a suggested text that accepts it: "Tab", or an arrow on a
+/// phone.
 class BrutalTakeKey extends StatelessWidget {
-  /// A key that calls [take].
+  /// A button that calls [take].
   const BrutalTakeKey({super.key, required this.take});
 
-  /// Takes the suggested words.
+  /// Accepts the suggested text.
   final VoidCallback take;
 
   @override

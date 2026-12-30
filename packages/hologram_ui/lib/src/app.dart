@@ -10,19 +10,19 @@ import 'parts/toast.dart';
 import 'theme/effects.dart';
 import 'theme/theme.dart';
 
-/// Hologram's room under a subtree, without an app: the theme by the
-/// platform's brightness, the room's colour, the pointer's depth for raised
-/// surfaces and the toaster. [HologramApp] puts one under every route; an
-/// app that builds its own `WidgetsApp` puts one in its `builder`.
+/// Hologram without an app: the theme for light or dark mode, the background,
+/// the toasts, and the pointer's position that moves dialogs a little.
+/// [HologramApp] adds one round all pages; an app with its own `WidgetsApp`
+/// adds one in `builder`.
 ///
-/// It also holds the web's first frame until Hologram's shader is loaded
-/// (three seconds at most). What the first picture doesn't draw is drawn
-/// once soon after it, too faint to be seen, so that no first tap waits for
-/// it.
+/// On the web the first frame waits until Hologram's shader is loaded, for
+/// three seconds at most. Soon after it, the shapes that the page doesn't show
+/// yet are drawn once, almost invisible, so that the first tap doesn't wait for
+/// them.
 ///
 /// {@category App}
 class HologramHost extends StatefulWidget {
-  /// The room under [child].
+  /// Hologram for [child].
   const HologramHost({
     super.key,
     required this.child,
@@ -32,19 +32,19 @@ class HologramHost extends StatefulWidget {
     this.effects,
   });
 
-  /// What stands in the room.
+  /// The app or page.
   final Widget child;
 
-  /// The theme in light mode ([HologramThemeData.light] when null).
+  /// The theme in light mode; null uses [HologramThemeData.light].
   final HologramThemeData? theme;
 
-  /// The theme in dark mode ([HologramThemeData.dark] when null).
+  /// The theme in dark mode; null uses [HologramThemeData.dark].
   final HologramThemeData? darkTheme;
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// The effects dial, over the theme's own.
+  /// The effects, over the theme's.
   final HologramEffects? effects;
 
   @override
@@ -142,22 +142,21 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
   );
 }
 
-/// The pointer's place over the view, for raised surfaces' parallax: a
-/// dialog or a menu floats over the page and moves a few pixels against the
-/// pointer, by the theme's [HologramEffects.depth]. Only a mouse moves it;
-/// it never moves while the pointer is still.
+/// The position of the pointer in the window, which moves a dialog a few pixels
+/// against it ([HologramParallax], [HologramEffects.depth]). Only a mouse moves
+/// it.
 ///
 /// {@category App}
 class HologramDepth extends InheritedNotifier<ValueNotifier<Offset>> {
-  /// The pointer's place, -1 to 1 on each axis, for [child].
+  /// Gives [child] the position of the pointer, from -1 to 1 on each axis.
   const HologramDepth({
     super.key,
     required ValueNotifier<Offset> pointer,
     required super.child,
   }) : super(notifier: pointer);
 
-  /// The pointer's place above [context] (the middle when none), and
-  /// listens for it.
+  /// The position of the pointer above [context], which rebuilds when it
+  /// changes; the middle when there is none.
   static Offset of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<HologramDepth>()
@@ -165,23 +164,24 @@ class HologramDepth extends InheritedNotifier<ValueNotifier<Offset>> {
           ?.value ??
       Offset.zero;
 
-  /// The listenable pointer above [context], without listening.
+  /// The position of the pointer above [context] to listen to, without a
+  /// rebuild.
   static ValueListenable<Offset>? listenableOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<HologramDepth>()?.notifier;
 }
 
-/// Moves [child] against the pointer by [lift] logical pixels times the
-/// theme's [HologramEffects.depth]; still under Reduce Motion.
+/// Moves [child] against the mouse by up to [lift] pixels times
+/// [HologramEffects.depth]. It stays still with Reduce Motion.
 ///
 /// {@category App}
 class HologramParallax extends StatelessWidget {
-  /// [child] lifted [lift] pixels over the page.
+  /// Moves [child] by up to [lift] pixels.
   const HologramParallax({super.key, this.lift = 4, required this.child});
 
-  /// How far the surface floats: its most travel, in logical pixels.
+  /// The most it moves, in logical pixels.
   final double lift;
 
-  /// The raised surface.
+  /// What moves.
   final Widget child;
 
   @override
@@ -205,9 +205,9 @@ class HologramParallax extends StatelessWidget {
   }
 }
 
-/// A Hologram app on `WidgetsApp`: Hologram's room under every route, its
-/// page transition, ui_core's words in every language it ships, and no
-/// Material or Cupertino beneath it.
+/// An app in Hologram, based on `WidgetsApp`: with Hologram's theme,
+/// background, page transition and toasts on all pages, the texts of ui_core in
+/// its languages, and nothing of Material or Cupertino.
 ///
 /// ```dart
 /// void main() => runApp(const HologramApp(home: Today()));
@@ -215,7 +215,7 @@ class HologramParallax extends StatelessWidget {
 ///
 /// {@category App}
 class HologramApp extends StatefulWidget {
-  /// An app of [home] or [routes].
+  /// An app with [home] or [routes].
   const HologramApp({
     super.key,
     this.navigatorKey,
@@ -240,7 +240,7 @@ class HologramApp extends StatefulWidget {
     this.restorationScopeId,
   }) : routerConfig = null;
 
-  /// An app of a router.
+  /// An app with a router.
   const HologramApp.router({
     super.key,
     required RouterConfig<Object> this.routerConfig,
@@ -265,58 +265,58 @@ class HologramApp extends StatefulWidget {
        onUnknownRoute = null,
        navigatorObservers = const [];
 
-  /// The navigator's key.
+  /// The key of the navigator.
   final GlobalKey<NavigatorState>? navigatorKey;
 
   /// The first page.
   final Widget? home;
 
-  /// The named pages.
+  /// The pages by name.
   final Map<String, WidgetBuilder> routes;
 
-  /// The route to open first.
+  /// The name of the first page.
   final String? initialRoute;
 
-  /// Builds a route by name.
+  /// Builds a page by its name.
   final RouteFactory? onGenerateRoute;
 
-  /// Builds a route no other way could.
+  /// Builds a page for a name that nothing else knows.
   final RouteFactory? onUnknownRoute;
 
-  /// The navigator's observers.
+  /// The observers of the navigator.
   final List<NavigatorObserver> navigatorObservers;
 
   /// The router, for [HologramApp.router].
   final RouterConfig<Object>? routerConfig;
 
-  /// Wraps every page, inside Hologram's room.
+  /// Wraps all pages, inside Hologram's theme and background.
   final TransitionBuilder? builder;
 
-  /// The app's name for the platform.
+  /// The name of the app for the platform.
   final String title;
 
-  /// The theme in light mode.
+  /// The theme in light mode; null uses [HologramThemeData.light].
   final HologramThemeData? theme;
 
-  /// The theme in dark mode.
+  /// The theme in dark mode; null uses [HologramThemeData.dark].
   final HologramThemeData? darkTheme;
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// The effects dial, over the themes' own.
+  /// The effects, over those of the themes.
   final HologramEffects? effects;
 
-  /// The locale; the platform's when null.
+  /// The language; null uses the platform's.
   final Locale? locale;
 
-  /// The app's own localizations; ui_core's words follow them.
+  /// The app's own delegates, which come before those of ui_core.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
-  /// The locales the app speaks.
+  /// The languages of the app.
   final Iterable<Locale> supportedLocales;
 
-  /// Whether the debug banner shows.
+  /// Whether the debug banner is shown.
   final bool debugShowCheckedModeBanner;
 
   /// The app's own shortcuts.
@@ -325,7 +325,7 @@ class HologramApp extends StatefulWidget {
   /// The app's own actions.
   final Map<Type, Action<Intent>>? actions;
 
-  /// The restoration scope's id.
+  /// The id for state restoration.
   final String? restorationScopeId;
 
   @override
@@ -416,13 +416,12 @@ class _HologramAppState extends State<HologramApp> {
   }
 }
 
-/// Hologram's scrolling: the platform's physics, no overscroll glow (light
-/// does not pile up at an edge), and on a desktop a thin bar drawn in the
-/// look's light where a scroll view runs up and down.
+/// How Hologram scrolls: as the platform, without a glow at the end, and on
+/// Linux, macOS and Windows with a thin scrollbar on what scrolls up and down.
 ///
 /// {@category App}
 class HologramScrollBehavior extends ScrollBehavior {
-  /// Hologram's scrolling.
+  /// Hologram's scroll behaviour.
   const HologramScrollBehavior();
 
   @override
@@ -458,13 +457,12 @@ class HologramScrollBehavior extends ScrollBehavior {
   }
 }
 
-/// A page that comes in as a projection switches: the old page dims away,
-/// the new one rises a few pixels from its emitter as it brightens. Under
-/// Reduce Motion a short crossfade.
+/// A page that fades in and rises a little over the page before. With Reduce
+/// Motion it only fades. On iOS a swipe from the edge goes back.
 ///
 /// {@category App}
 class HologramPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
-  /// A page of [builder].
+  /// A page that [builder] builds.
   HologramPageRoute({
     required this.builder,
     super.settings,

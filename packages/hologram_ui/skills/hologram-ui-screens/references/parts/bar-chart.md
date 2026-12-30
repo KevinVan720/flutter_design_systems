@@ -31,9 +31,9 @@ A bar chart compares amounts by the length of their bars.
 
 `HologramChartSeries(label, values, …)`
 
-- `String label`: Its name, in the legend and the readout.
-- `List<double?> values`: Its values, in the labels' order; null, a gap.
-- `Color? color`: Its light; the theme's series colours in turn when null.
+- `String label`: The name.
+- `List<double?> values`: The values, one for each label; null leaves a gap.
+- `Color? color`: The colour; null uses the next one of the theme.
 
 Used with it: [`HologramButton`](button.md).
 

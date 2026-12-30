@@ -1,7 +1,4 @@
-/// Brutal's feedback: [BrutalNotice], an inline alert led by a cell of its
-/// tone; [BrutalStateView], what a page says when it is empty, failed,
-/// loading or done; [BrutalSpinner], a heavy bar running round a square;
-/// [BrutalProgressBar], a bar filling a ruled track.
+/// [BrutalNotice], [BrutalStateView], [BrutalSpinner] and [BrutalProgressBar].
 library;
 
 import 'dart:math' as math;
@@ -18,38 +15,31 @@ import 'shared/slot.dart';
 
 import 'shared/glyph_slot.dart';
 
-/// What a [BrutalNotice] says about what happened.
+/// What a [BrutalNotice] is about.
 enum BrutalNoticeTone {
-  /// Plain news: a text-coloured cell.
+  /// News, in the colour of the text.
   info,
 
-  /// It worked: a lime cell.
+  /// Something that worked, in lime.
   success,
 
-  /// Look before going on: an orange cell.
+  /// A warning, in orange.
   warning,
 
-  /// It failed: a red cell.
+  /// An error, in red.
   danger,
 }
 
-/// An inline alert: a ruled box whose first cell is filled with its
-/// [tone], holding the tone's glyph, then the [title], an optional
-/// [message] and [actions] (text buttons, as a rule).
+/// A message inside a page, with an icon on the colour of its [tone], a
+/// [title], a [message] and [actions].
 ///
-/// It is flat: it is read, not pressed. A [BrutalNoticeTone.warning] or
-/// [BrutalNoticeTone.danger] notice is announced when it appears.
-///
-/// Reads [style]'s `fill` (the box), `edge` (its rules), `foreground` (the
-/// words), `padding` (round the text), `textStyle` (the title) and
-/// `iconSize`, then [BrutalThemeData.noticeStyle]'s. The lead cell keeps its
-/// tone's colour: it says what happened.
+/// A screen reader announces a warning or an error when it appears.
 ///
 /// ```dart
 /// const BrutalNotice(tone: BrutalNoticeTone.danger, title: Text('Your bank declined the card'), message: Text('Nothing was charged.'))
 /// ```
 class BrutalNotice extends StatelessWidget {
-  /// A notice reading [title].
+  /// A notice with a [title].
   const BrutalNotice({
     super.key,
     required this.title,
@@ -61,35 +51,35 @@ class BrutalNotice extends StatelessWidget {
     this.style,
   });
 
-  /// What happened, in one line.
+  /// What happened.
   final Widget title;
 
   /// What it means and what to do.
   final Widget? message;
 
-  /// The kind of news; picks the lead cell's colour and glyph.
+  /// What it is about, which gives it its colour and icon.
   final BrutalNoticeTone tone;
 
-  /// A glyph in place of the tone's own.
+  /// An icon instead of that of the [tone].
   final Widget? icon;
 
-  /// What can be done about it, after the text.
+  /// Buttons after the text.
   final List<Widget> actions;
 
-  /// Whether it is announced as it appears; null announces a warning and a
-  /// danger notice.
+  /// Whether a screen reader announces it when it appears; null does so for a
+  /// warning and an error.
   final bool? live;
 
   /// Its style, over [BrutalThemeData.noticeStyle].
   ///
-  /// Also uses `iconSize`.
+  /// Uses `backgroundColor`, `sideColor`, `foregroundColor`, `padding`,
+  /// `textStyle` for the title and `iconSize`. The area with the icon keeps the
+  /// colour of its [tone].
   final BrutalStyle? style;
 
-  /// The lead cell's colour for [tone] in [colors]: text colour for news, the
-  /// danger red for a failure, and for a success and a warning the look's
-  /// own lime and orange, whatever the palette. A palette recolours the
-  /// signal and the lead block, often to one hue; what happened keeps hues
-  /// of its own, told apart in every palette.
+  /// The colour of the area with the icon, for a [tone]. Lime and orange stay
+  /// the same in every palette, so that a message can always be told by its
+  /// colour.
   static Color fillOf(BrutalColors colors, BrutalNoticeTone tone) {
     final own = colors.brightness == Brightness.dark
         ? const BrutalColors.dark()
@@ -102,7 +92,7 @@ class BrutalNotice extends StatelessWidget {
     };
   }
 
-  /// The width of the lead cell.
+  /// The width of the area with the icon.
   static const double leadWidth = 48;
 
   @override
@@ -235,34 +225,31 @@ class BrutalNotice extends StatelessWidget {
   }
 }
 
-/// What a [BrutalStateView] reports.
+/// What a [BrutalStateView] says.
 enum BrutalState {
-  /// Nothing here yet, or nothing matches.
+  /// There is nothing here, or nothing matches.
   empty,
 
-  /// It failed.
+  /// Something went wrong.
   error,
 
-  /// It is on its way.
+  /// Something is loading.
   loading,
 
-  /// It worked.
+  /// Something worked.
   success,
 }
 
-/// What a page or a panel shows in place of its content: a square cell
-/// with the [state]'s glyph (a [BrutalSpinner] while loading), a [title],
-/// a [message] and [actions], all on the content's leading edge.
+/// What a page shows instead of its content while it is empty, loading or has
+/// failed: an icon in a square, a [title], a [message] and [actions].
 ///
-/// Reads [style]'s `fill`, `edge` and `foreground` for the glyph's cell,
-/// `minimumSize` (the cell's side), `textStyle` (the title) and `iconSize`,
-/// then [BrutalThemeData.stateViewStyle]'s.
+/// While loading, a [BrutalSpinner] stands in the square.
 ///
 /// ```dart
 /// BrutalStateView(state: BrutalState.empty, title: Text('Nothing matches “jazz”'), message: Text('Try a venue, or see the whole week.'), actions: [BrutalButton(onPressed: () {}, child: const Text('Clear search'))])
 /// ```
 class BrutalStateView extends StatelessWidget {
-  /// A view of [state] titled [title].
+  /// A view for this [state] with a [title].
   const BrutalStateView({
     super.key,
     required this.state,
@@ -273,27 +260,29 @@ class BrutalStateView extends StatelessWidget {
     this.style,
   });
 
-  /// Which state it reports.
+  /// The state.
   final BrutalState state;
 
-  /// What it is, in a few words.
+  /// What it is, as a short title.
   final Widget title;
 
   /// Why, and what to do next.
   final Widget? message;
 
-  /// A glyph in place of the state's own (not shown while loading).
+  /// An icon instead of that of the [state]; not shown while loading.
   final Widget? icon;
 
-  /// What can be done: one framed or filled button, perhaps a text one.
+  /// Buttons below the text.
   final List<Widget> actions;
 
   /// Its style, over [BrutalThemeData.stateViewStyle].
   ///
-  /// Doesn't use `padding`. Also uses `iconSize`.
+  /// Uses `backgroundColor`, `sideColor`, `foregroundColor`, `minimumSize` and
+  /// `iconSize` for the square, and `textStyle` for the title. Doesn't use
+  /// `padding`.
   final BrutalStyle? style;
 
-  /// The side of the glyph's cell.
+  /// The width and height of the square.
   static const double cellSize = 64;
 
   @override
@@ -387,17 +376,14 @@ class BrutalStateView extends StatelessWidget {
   }
 }
 
-/// A heavy bar running round a square, for work of no known length. With
-/// animations off it stands still, a quarter of the way round.
-///
-/// Reads [style]'s `foreground` (under [color]), then
-/// [BrutalThemeData.spinnerStyle]'s.
+/// A heavy bar that runs round a square while something is loading. With Reduce
+/// Motion it stands still.
 ///
 /// ```dart
 /// const BrutalSpinner(semanticLabel: 'Paying')
 /// ```
 class BrutalSpinner extends StatefulWidget {
-  /// A spinner [size] square.
+  /// A spinner of this [size].
   const BrutalSpinner({
     super.key,
     this.size = 24,
@@ -406,21 +392,19 @@ class BrutalSpinner extends StatefulWidget {
     this.style,
   });
 
-  /// Its side.
+  /// The width and height.
   final double size;
 
-  /// Its text colour; the text colour around it when null.
+  /// The colour; null uses that of the style, or of the text around it.
   final Color? color;
 
-  /// What a screen reader says it waits for; silent when null (the text
-  /// beside it say so).
+  /// What it waits for, for a screen reader; null when a text beside it says
+  /// it.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.spinnerStyle].
   ///
-  /// `textStyle` doesn't apply: a spinner has no words.
-  ///
-  /// Uses only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `foregroundColor`, `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   @override
@@ -527,18 +511,14 @@ class _RunPainter extends CustomPainter {
       old.color != color || old.track != track;
 }
 
-/// A ruled track a solid bar fills: by [value] (0 to 1) when the work's
-/// length is known, a block sliding along it while [value] is null.
-///
-/// Reads [style]'s `fill` (the track), `edge` (its rule), `foreground` (the
-/// bar, under [color]) and `minimumSize` (its height, under [height]), then
-/// [BrutalThemeData.progressBarStyle]'s.
+/// A bar that shows how far something has got. With [value] null a block slides
+/// along it.
 ///
 /// ```dart
 /// const BrutalProgressBar(value: 0.6, semanticLabel: 'Upload')
 /// ```
 class BrutalProgressBar extends StatelessWidget {
-  /// A bar at [value].
+  /// A bar that shows [value].
   const BrutalProgressBar({
     super.key,
     this.value,
@@ -548,22 +528,23 @@ class BrutalProgressBar extends StatelessWidget {
     this.style,
   });
 
-  /// How far along, 0 to 1; null for work of no known length.
+  /// How far it has got, 0 to 1; null when it isn't known.
   final double? value;
 
-  /// The fill; text colour when null.
+  /// The colour of the bar; null uses that of the style, or of the text.
   final Color? color;
 
-  /// What it measures, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The track's height, its rule included; 16 when neither this nor a
-  /// style says.
+  /// The height with the border; null uses that of the style, or 16.
   final double? height;
 
   /// Its style, over [BrutalThemeData.progressBarStyle].
   ///
-  /// Doesn't use `padding` and `textStyle`.
+  /// Uses `backgroundColor` and `sideColor` for the track, `foregroundColor`
+  /// for the bar and the height of `minimumSize`. Doesn't use `padding` and
+  /// `textStyle`.
   final BrutalStyle? style;
 
   @override

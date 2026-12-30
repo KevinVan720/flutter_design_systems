@@ -14,14 +14,15 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'common.dart';
 
-/// A row of a list on a plate: leading, a title over a subtitle, trailing.
-/// With [onTap] it presses, loading the plate where it is touched; the rows
-/// are not moulded on their own, so the stress runs on across the plate.
-/// The [selected] row is printed, as every chosen item is.
+/// A row of a list, with a title and, if you give them, a second line and
+/// something at each end.
+///
+/// With [onTap] it can be pressed. It is made for a [PolariscopeListGroup] or a
+/// [PolariscopeCard].
 ///
 /// {@category Containers}
 class PolariscopeListTile extends StatelessWidget {
-  /// A row reading [title].
+  /// A row with [title].
   const PolariscopeListTile({
     super.key,
     required this.title,
@@ -34,33 +35,36 @@ class PolariscopeListTile extends StatelessWidget {
     this.style,
   });
 
-  /// Its title.
+  /// The title.
   final Widget title;
 
   /// A line under the title.
   final Widget? subtitle;
 
-  /// Before the title: an icon, an avatar.
+  /// Something before the title, such as an icon or an avatar.
   final Widget? leading;
 
-  /// After the title: a value, a chevron, a switch.
-  /// On a row that presses, a control there keeps a node of its own: a screen
-  /// reader reaches it apart from the row, and its press runs it, not the row.
+  /// Something after the title, such as a value, an arrow or a switch.
+  ///
+  /// A control here has its own press, also in a row with [onTap].
   final Widget? trailing;
 
-  /// What a press does; null: a row that does not press.
+  /// Called when pressed; null for a row that can't be pressed.
   final VoidCallback? onTap;
 
-  /// Whether it is the chosen row.
+  /// Whether it is the selected row.
   final bool selected;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Its style over [PolariscopeThemeData.listRowStyle]: `backgroundColor` (the
-  /// ink of its face when chosen), `foregroundColor` and `textStyle` (its
-  /// words), `mouseCursor`, `borderRadius`, `padding`, `minimumSize`, and its
-  /// own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.listRowStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `mouseCursor`,
+  /// `borderRadius`, `padding` and `minimumSize`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the selected row.
   final PolariscopeStyle? style;
 
   @override
@@ -188,10 +192,8 @@ class PolariscopeListTile extends StatelessWidget {
 
 enum _TileSlot { leading, main, value }
 
-/// A tile's row: [leading], the [main] words, and a [value] after them that
-/// takes what it needs up to two fifths of the row, at the row's end. On a row narrower than [under] the value goes under the words
-/// instead, so neither breaks mid-word. Laid out by hand, rather than by a
-/// layout builder, so a tile can be measured.
+/// The layout of a row: [leading], [main] and [value]. In a row narrower than
+/// [under] the value is below the text.
 class _TileRow
     extends SlottedMultiChildRenderObjectWidget<_TileSlot, RenderBox> {
   const _TileRow({
@@ -263,8 +265,8 @@ class _RenderTileRow extends RenderBox
     ?_value,
   ];
 
-  /// A value no wider than this (a chevron, an icon) keeps to the row's end
-  /// on any row; only words go under the title.
+  /// A value up to this width, such as an icon, always stays at the end of the
+  /// row.
   static const double _kMark = 48;
 
   bool _isMark(RenderBox value) =>
@@ -302,8 +304,8 @@ class _RenderTileRow extends RenderBox
         (value == null ? 0 : _sideGap + value.getMaxIntrinsicWidth(height));
   }
 
-  /// The sizes of the row's parts on a row [width] wide: the leading's, the
-  /// words', the value's, and whether the value goes under.
+  /// The sizes of what is in a row of [width], and whether the value is below
+  /// the text.
   ({Size lead, Size main, Size value, bool isUnder}) _sizes(
     double width,
     Size Function(RenderBox child, BoxConstraints constraints) size,
@@ -474,11 +476,11 @@ class _RenderTileRow extends RenderBox
   }
 }
 
-/// A hairline between rows.
+/// A thin line, such as between two rows.
 ///
 /// {@category Containers}
 class PolariscopeDivider extends StatelessWidget {
-  /// A line [indent] in from the start.
+  /// A line.
   const PolariscopeDivider({
     super.key,
     this.indent = 0,
@@ -486,15 +488,15 @@ class PolariscopeDivider extends StatelessWidget {
     this.style,
   });
 
-  /// How far in from the start it begins.
+  /// The space before the line.
   final double indent;
 
-  /// How far in from the end it stops.
+  /// The space after the line.
   final double endIndent;
 
-  /// Its style over [PolariscopeThemeData.dividerStyle]: `sideColor` (its
-  /// hairlines), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.dividerStyle].
+  ///
+  /// Uses `sideColor`, and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -513,13 +515,11 @@ class PolariscopeDivider extends StatelessWidget {
   );
 }
 
-/// A progress bar: a thin strip of plastic, the done part printed in the key
-/// ink. With no [value] a short length sweeps along (still, with Reduce
-/// Motion).
+/// A progress bar. Without a [value] it shows that work is under way.
 ///
 /// {@category Feedback}
 class PolariscopeProgressBar extends StatefulWidget {
-  /// A bar at [value] from 0 to 1, or busy with none.
+  /// A bar at [value]; without one it shows that work is under way.
   const PolariscopeProgressBar({
     super.key,
     this.value,
@@ -527,15 +527,17 @@ class PolariscopeProgressBar extends StatefulWidget {
     this.style,
   });
 
-  /// How much is done, 0 to 1; null while unknown.
+  /// How much is done, from 0 to 1; null when that isn't known.
   final double? value;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.progressStyle]: `backgroundColor`
-  /// (the ink of its run), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.progressStyle].
+  ///
+  /// Uses `backgroundColor`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the filled part.
   final PolariscopeStyle? style;
 
   @override

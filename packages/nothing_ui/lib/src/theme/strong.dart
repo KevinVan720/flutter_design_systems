@@ -10,8 +10,7 @@ import 'theme.dart';
 final Expando<NothingThemeData> _compact = Expando<NothingThemeData>();
 final Expando<NothingThemeData> _strong = Expando<NothingThemeData>();
 
-/// [data] with the sizes of [density] in its words. Asked for one it gave, it
-/// gives that one back.
+/// The theme [data] with the text sizes of [density].
 NothingThemeData nothingAt(NothingThemeData data, NothingDensity density) {
   if (density == NothingDensity.standard) return data;
   final known = _compact[data];
@@ -24,9 +23,7 @@ NothingThemeData nothingAt(NothingThemeData data, NothingDensity density) {
   return _compact[data] = small;
 }
 
-/// [data] for someone who asks their system for more contrast: its colours are
-/// [NothingColors.strong] and its words follow them. Asked for one it gave, it
-/// gives that one back.
+/// The theme [data] for the system setting for more contrast.
 NothingThemeData nothingStrong(NothingThemeData data) {
   final known = _strong[data];
   if (known != null) return known;
@@ -40,8 +37,7 @@ NothingThemeData _stronger(NothingThemeData data) {
   return now == data.colors ? data : data.copyWith(colors: now);
 }
 
-/// [text] with the inks of [was] turned into those of [now]; a colour the app
-/// set stays.
+/// A copy of [text] with the colours of [was] replaced by those of [now].
 NothingTextTheme nothingRecolored(
   NothingTextTheme text,
   NothingColors was,

@@ -16,8 +16,8 @@ A menu is a list of commands or choices that opens from a button.
 
 - `required List<SpectrumMenuEntry> entries`: The items. Each `SpectrumMenuEntry` has a label and `onPressed`, and can have an icon, a shortcut or `children` for a submenu. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button that opens the menu. It is given a `RawOverlayAnchor` to open and close the menu with.
-- `SpectrumSize size = SpectrumSize.m`: How large its rows are.
-- `bool alignEnd = false`: Whether its end stands under the end of what opened it, for a button at the end of a row.
+- `SpectrumSize size = SpectrumSize.m`: The size of the rows.
+- `bool alignEnd = false`: Whether it is aligned with the end of the button instead of the start.
 - `String? semanticLabel`: The name of the menu, for a screen reader.
 
 ## Its pieces
@@ -25,16 +25,16 @@ A menu is a list of commands or choices that opens from a button.
 `SpectrumMenuEntry(…)`
 
 - `required String label`: The item's text, also its name for a screen reader and for typed letters.
-- `String? description`: A line under the label that says more.
+- `String? description`: A second line below the label.
 - `Widget? leading`: Shown before the label, such as an icon; null for none.
 - `String? shortcut`: Its keyboard shortcut as text, such as "Ctrl+S".
 - `bool? checked`: Whether it has a check mark, for an item that is switched on and off; null for an item that isn't.
 - `List<RawMenuEntry>? children`: The items of its submenu; null for a command.
 - `bool isDestructiveAction = false`: Whether it deletes or removes something, for a warning colour.
 - `VoidCallback? onPressed`: Called when it is selected, after the menu has started to close.
-- `bool closesMenu = true`: Whether the menu closes as the action is chosen.
+- `bool closesMenu = true`: Whether the menu closes when it is pressed.
 
-`SpectrumMenuEntry.header(…)`: The name of the actions under it. Without `description`, `leading`, `shortcut`, `checked`, `children`, `isDestructiveAction`, `onPressed`, `closesMenu`.
+`SpectrumMenuEntry.header(…)`: A title above some actions. Without `description`, `leading`, `shortcut`, `checked`, `children`, `isDestructiveAction`, `onPressed`, `closesMenu`.
 
 `SpectrumMenuEntry.divider(…)`: A line between two groups of actions. Without `label`, `description`, `leading`, `shortcut`, `checked`, `children`, `isDestructiveAction`, `onPressed`, `closesMenu`.
 

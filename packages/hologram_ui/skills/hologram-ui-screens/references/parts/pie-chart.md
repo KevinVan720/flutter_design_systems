@@ -31,9 +31,9 @@ A pie or donut chart shows how a whole is divided.
 
 `HologramChartSlice(label, value, …)`
 
-- `String label`: Its name.
-- `double value`: Its size; the chart draws it as a share of the total.
-- `Color? color`: Its light; the theme's series colours in turn when null.
+- `String label`: The name.
+- `double value`: The value, which is drawn as a share of the total.
+- `Color? color`: The colour; null uses the next one of the theme.
 
 Used with it: [`HologramButton`](button.md).
 

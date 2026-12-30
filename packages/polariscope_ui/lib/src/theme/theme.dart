@@ -10,23 +10,22 @@ import '../material/merge.dart';
 import 'motion.dart';
 import 'style.dart';
 
-/// The typeface Polariscope sets its words in, Archivo, bundled with the
-/// package.
+/// Polariscope's typeface: Archivo.
 const String polariscopeFontFamily = 'Archivo';
 
-/// The typeface of code, monospaced: Azeret Mono (OFL), in one weight, with
-/// Latin letters and signs. A browser has none of its own to give.
+/// The typeface for code: Azeret Mono, in one weight, with Latin letters and
+/// signs.
 const String polariscopeCodeFontFamily = 'Azeret Mono';
 
-/// The package Archivo comes from.
+/// The package with the typefaces.
 const String polariscopeFontPackage = 'polariscope_ui';
 
-/// Polariscope's type: an engineering grotesque printed on the plastic.
+/// Polariscope's text styles: Archivo in seven roles.
 ///
 /// {@category Theme}
 @immutable
 class PolariscopeTextTheme with Diagnosticable {
-  /// A text theme of the given styles.
+  /// Text styles with every value given.
   const PolariscopeTextTheme({
     required this.display,
     required this.title,
@@ -37,8 +36,8 @@ class PolariscopeTextTheme with Diagnosticable {
     required this.caption,
   });
 
-  /// Polariscope's type in [colors], set in [fontFamily] (from
-  /// [fontPackage]) when given.
+  /// Polariscope's styles in [colors]' text colours. [fontFamily] (from
+  /// [fontPackage]) sets another typeface.
   factory PolariscopeTextTheme.from(
     PolariscopeColors colors, {
     String? fontFamily,
@@ -88,30 +87,29 @@ class PolariscopeTextTheme with Diagnosticable {
     );
   }
 
-  /// A screen's headline.
+  /// The title of a screen.
   final TextStyle display;
 
-  /// A dialog's or a section's title.
+  /// The title of a dialog or a section.
   final TextStyle title;
 
-  /// A card's heading.
+  /// The heading of a card.
   final TextStyle heading;
 
   /// Running text.
   final TextStyle body;
 
-  /// A control's label.
+  /// The text of buttons and other controls.
   final TextStyle label;
 
-  /// Supporting text.
+  /// Quieter text, such as a help text.
   final TextStyle small;
 
-  /// Captions and axis labels.
+  /// The smallest text, such as on the scale of a chart.
   final TextStyle caption;
 
-  /// These styles moved from [from]'s colours to [to]'s: a style in one of
-  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
-  /// other colour stay.
+  /// These styles with [from]'s two text colours replaced by [to]'s. Everything
+  /// else stays.
   PolariscopeTextTheme _recoloured(
     PolariscopeColors from,
     PolariscopeColors to,
@@ -150,12 +148,12 @@ class PolariscopeTextTheme with Diagnosticable {
       Object.hash(display, title, heading, body, label, small, caption);
 }
 
-/// The corner radii of Polariscope's parts.
+/// The corner radii of Polariscope's components.
 ///
 /// {@category Theme}
 @immutable
 class PolariscopeShapes with Diagnosticable {
-  /// Radii of the given sizes.
+  /// Corners with the given radii.
   const PolariscopeShapes({
     this.control = 14,
     this.small = 10,
@@ -170,12 +168,13 @@ class PolariscopeShapes with Diagnosticable {
        assert(dialog >= 0),
        assert(fullMaxRadius == null || fullMaxRadius >= 0);
 
-  /// Buttons, segmented controls, tab bars, menus, toasts. The parts with a
-  /// corner of their own, a tag, a key's cap, a navigation bar, a page's number,
-  /// keep theirs in proportion to it.
+  /// Buttons, segmented controls, tab bars, menus and toasts.
+  ///
+  /// Tags, keys, navigation bars and page numbers have corners in proportion to
+  /// it.
   final double control;
 
-  /// Small buttons, text buttons.
+  /// Small buttons and text buttons.
   final double small;
 
   /// Text fields and selects.
@@ -187,9 +186,8 @@ class PolariscopeShapes with Diagnosticable {
   /// Dialogs.
   final double dialog;
 
-  /// The most a round end's corner may be: an icon button's, a chip's, a
-  /// badge's, a floating action button's, a calendar's day's and a slide to
-  /// confirm's. Null, the look's own: half their height, however tall they are.
+  /// The largest radius of what has fully round ends, such as an icon button, a
+  /// chip, a badge or a day in a calendar. Null sets no limit.
   final double? fullMaxRadius;
 
   @override
@@ -207,14 +205,15 @@ class PolariscopeShapes with Diagnosticable {
       Object.hash(control, small, field, plate, dialog, fullMaxRadius);
 }
 
-/// How compact Polariscope's controls stand: ui_core's density.
+/// How compact the controls are. It is ui_core's [RawDensity].
 ///
 /// {@category Theme}
 typedef PolariscopeDensity = RawDensity;
 
-/// Polariscope's theme: its [colors], [textTheme], [shapes], how strongly the
-/// material shows ([effects]), the accent [dye] and the glyphs ui_core's
-/// parts draw ([glyphs]).
+/// Polariscope's theme: colours, text styles, corners, effects, and a style for
+/// each kind of component.
+///
+/// A component's own `style` comes before the one here.
 ///
 /// ```dart
 /// PolariscopeApp(
@@ -227,8 +226,8 @@ typedef PolariscopeDensity = RawDensity;
 /// {@category Theme}
 @immutable
 class PolariscopeThemeData with Diagnosticable {
-  /// A theme of the given parts; Polariscope's own in dark mode where one is
-  /// null.
+  /// A theme with the given values; what is null is Polariscope's own in dark
+  /// mode.
   PolariscopeThemeData({
     PolariscopeColors? colors,
     PolariscopeTextTheme? textTheme,
@@ -344,8 +343,8 @@ class PolariscopeThemeData with Diagnosticable {
            PolariscopeTextTheme.from(colors ?? const PolariscopeColors.dark()),
        glyphs = glyphs ?? polariscopeGlyphs;
 
-  /// The dark field: black plastic lit by its stress; with a [dye], its key
-  /// ink is the dye's.
+  /// Polariscope in dark mode. With a [dye], main buttons and selections have
+  /// its colour.
   factory PolariscopeThemeData.dark({
     PolariscopeEffects effects = PolariscopeEffects.standard,
     PolariscopeDye dye = PolariscopeDye.clear,
@@ -355,8 +354,8 @@ class PolariscopeThemeData with Diagnosticable {
     dye: dye,
   );
 
-  /// The light field: white plastic coloured by its stress; with a [dye], its
-  /// key ink is the dye's.
+  /// Polariscope in light mode. With a [dye], main buttons and selections have
+  /// its colour.
   factory PolariscopeThemeData.light({
     PolariscopeEffects effects = PolariscopeEffects.standard,
     PolariscopeDye dye = PolariscopeDye.clear,
@@ -384,8 +383,9 @@ class PolariscopeThemeData with Diagnosticable {
     PolariscopeDye dye,
   }) = PolariscopeThemeData.light;
 
-  /// A theme from a few colours, as [PolariscopeColors.from] makes them. With
-  /// a [dye] and no [key], the key ink is the dye's.
+  /// A theme from a few colours of your own, as in [PolariscopeColors.from].
+  ///
+  /// Without a [key], main buttons and selections have the colour of the [dye].
   factory PolariscopeThemeData.from({
     required Brightness brightness,
     Color? key,
@@ -425,32 +425,31 @@ class PolariscopeThemeData with Diagnosticable {
     );
   }
 
-  /// The palette.
+  /// The colours.
   final PolariscopeColors colors;
 
-  /// The type.
+  /// The text styles.
   final PolariscopeTextTheme textTheme;
 
   /// The corner radii.
   final PolariscopeShapes shapes;
 
-  /// How strongly the material shows.
+  /// How strongly the colours in the plastic show.
   final PolariscopeEffects effects;
 
-  /// The accent dyed into the plastic; [PolariscopeDye.clear] for none.
+  /// The colour of the plastic; [PolariscopeDye.clear] for none.
   final PolariscopeDye dye;
 
-  /// The glyphs ui_core's parts draw.
+  /// The icons of the components, such as the one to close.
   final RawGlyphs glyphs;
 
-  /// Whether a part inside a piece of plastic (a key in a dialog, a field on
-  /// a card, a card on a sheet) is cut from that piece and shows its bands
-  /// running on across its outline ([PolariscopeMerge.merge]), or is a piece
-  /// of its own laid on it ([PolariscopeMerge.separate]), by kind of part:
-  /// the part's widget type, such as `PolariscopeCard`. Every part merges by
-  /// default. A [PolariscopeMergeScope] round a part or a subtree comes
-  /// first; a part given bands of its own is always a piece of its own, and
-  /// so is a part with no piece round it.
+  /// Whether components continue the bands of what they are on
+  /// ([PolariscopeMerge.merge]) or have bands of their own
+  /// ([PolariscopeMerge.separate]), for each kind of component.
+  ///
+  /// The kind is the widget's type, such as `PolariscopeCard`. By default all
+  /// of them continue the bands. A [PolariscopeMergeScope] comes before this,
+  /// and a component whose style has bands is always separate.
   ///
   /// ```dart
   /// final theme = PolariscopeThemeData(
@@ -461,317 +460,326 @@ class PolariscopeThemeData with Diagnosticable {
   /// ```
   final PolariscopeMerges merges;
 
-  /// How compact the controls stand: a step down takes 4 from a height and 2
-  /// from the room at either side. A size or a padding in a part's style is
-  /// taken as it is, and tap targets stay.
+  /// How compact the controls are.
+  ///
+  /// It doesn't change sizes and padding that a style sets, nor the area that
+  /// takes a press.
   final PolariscopeDensity density;
 
-  /// How fast the plastic answers a touch.
+  /// How fast the plastic answers a press.
   final PolariscopeMotion motion;
 
-  /// Every [PolariscopeButton]'s style, under its own.
+  /// The style of every [PolariscopeButton].
   final PolariscopeStyle? buttonStyle;
 
-  /// Every [PolariscopeButton.primary]'s style, under its own.
+  /// The style of every [PolariscopeButton.primary].
   final PolariscopeStyle? primaryButtonStyle;
 
-  /// Every [PolariscopeButton.text]'s style, under its own.
+  /// The style of every [PolariscopeButton.text].
   final PolariscopeStyle? textButtonStyle;
 
-  /// Every [PolariscopeIconButton]'s style, under its own.
+  /// The style of every [PolariscopeIconButton].
   final PolariscopeStyle? iconButtonStyle;
 
-  /// The style of every [PolariscopeToolbar], under its own.
+  /// The style of every [PolariscopeToolbar].
   final PolariscopeStyle? toolbarStyle;
 
-  /// The style of every [PolariscopeFloatingActionButton], under its own.
+  /// The style of every [PolariscopeFloatingActionButton].
   final PolariscopeStyle? fabStyle;
 
-  /// The style of every [PolariscopeCard], under its own.
+  /// The style of every [PolariscopeCard].
   final PolariscopeStyle? cardStyle;
 
-  /// The style of every [PolariscopeLineChart] and [PolariscopeBarChart] and [PolariscopeScatterChart], under its own.
+  /// The style of every [PolariscopeLineChart], [PolariscopeBarChart] and
+  /// [PolariscopeScatterChart].
   final PolariscopeStyle? chartStyle;
 
-  /// The style of every [PolariscopeDonutChart], under its own.
+  /// The style of every [PolariscopeDonutChart].
   final PolariscopeStyle? donutChartStyle;
 
-  /// The style of every [PolariscopeGauge], under its own.
+  /// The style of every [PolariscopeGauge].
   final PolariscopeStyle? gaugeStyle;
 
-  /// The style of every [PolariscopeHeatmap], under its own.
+  /// The style of every [PolariscopeHeatmap].
   final PolariscopeStyle? heatmapStyle;
 
-  /// The style of every [PolariscopeNavigationBar] and [PolariscopeNavigationRail], under its own.
+  /// The style of every [PolariscopeNavigationBar] and
+  /// [PolariscopeNavigationRail].
   final PolariscopeStyle? navigationStyle;
 
-  /// The style of every [PolariscopeTable], under its own.
+  /// The style of every [PolariscopeTable].
   final PolariscopeStyle? tableStyle;
 
-  /// The style of every [PolariscopeDataTable], under its own.
+  /// The style of every [PolariscopeDataTable].
   final PolariscopeStyle? dataTableStyle;
 
-  /// The style of every [PolariscopeSplitView], under its own.
+  /// The style of every [PolariscopeSplitView].
   final PolariscopeStyle? splitViewStyle;
 
-  /// The style of every [PolariscopePageDots], under its own.
+  /// The style of every [PolariscopePageDots].
   final PolariscopeStyle? pageDotsStyle;
 
-  /// The style of every [PolariscopeCarousel], under its own.
+  /// The style of every [PolariscopeCarousel].
   final PolariscopeStyle? carouselStyle;
 
-  /// The style of every [PolariscopeReorderableList], under its own.
+  /// The style of every [PolariscopeReorderableList].
   final PolariscopeStyle? reorderableListStyle;
 
-  /// The style of every [PolariscopeSwipeActions], under its own.
+  /// The style of every [PolariscopeSwipeActions].
   final PolariscopeStyle? swipeActionsStyle;
 
-  /// The style of every [PolariscopeTree], under its own.
+  /// The style of every [PolariscopeTree].
   final PolariscopeStyle? treeViewStyle;
 
-  /// The style of every [PolariscopeSectionHeader], under its own.
+  /// The style of every [PolariscopeSectionHeader].
   final PolariscopeStyle? sectionHeaderStyle;
 
-  /// The style of every [PolariscopeListGroup], under its own.
+  /// The style of every [PolariscopeListGroup].
   final PolariscopeStyle? listGroupStyle;
 
-  /// The style of every [PolariscopeDisclosure], under its own.
+  /// The style of every [PolariscopeDisclosure].
   final PolariscopeStyle? disclosureStyle;
 
-  /// The style of every [PolariscopeAccordion], under its own.
+  /// The style of every [PolariscopeAccordion].
   final PolariscopeStyle? accordionStyle;
 
-  /// The style of every [PolariscopeAvatar], under its own.
+  /// The style of every [PolariscopeAvatar].
   final PolariscopeStyle? avatarStyle;
 
-  /// The style of every [PolariscopeKbd], under its own.
+  /// The style of every [PolariscopeKbd].
   final PolariscopeStyle? kbdStyle;
 
-  /// The style of every [PolariscopeDescriptionList], under its own.
+  /// The style of every [PolariscopeDescriptionList].
   final PolariscopeStyle? descriptionListStyle;
 
-  /// The style of every [PolariscopeTimeline], under its own.
+  /// The style of every [PolariscopeTimeline].
   final PolariscopeStyle? timelineStyle;
 
-  /// [PolariscopeSwap].
+  /// The style of every [PolariscopeSwap].
   final PolariscopeStyle? swapStyle;
 
-  /// [PolariscopeAnimatedRows].
+  /// The style of every [PolariscopeAnimatedRows].
   final PolariscopeStyle? animatedRowsStyle;
 
-  /// [PolariscopeCounter].
+  /// The style of every [PolariscopeCounter].
   final PolariscopeStyle? counterStyle;
 
-  /// [PolariscopeArrivingText].
+  /// The style of every [PolariscopeArrivingText].
   final PolariscopeStyle? arrivingTextStyle;
 
-  /// [PolariscopeFollowEnd].
+  /// The style of every [PolariscopeFollowEnd].
   final PolariscopeStyle? followEndStyle;
 
-  /// [PolariscopeWorkMark].
+  /// The style of every [PolariscopeWorkMark].
   final PolariscopeStyle? workMarkStyle;
 
-  /// [PolariscopeCodeBlock].
+  /// The style of every [PolariscopeCodeBlock].
   final PolariscopeStyle? codeBlockStyle;
 
-  /// [PolariscopeSoundBars].
+  /// The style of every [PolariscopeSoundBars].
   final PolariscopeStyle? soundBarsStyle;
 
-  /// [PolariscopeSlideToConfirm] and [PolariscopeHoldToConfirm].
+  /// The style of every [PolariscopeSlideToConfirm] and
+  /// [PolariscopeHoldToConfirm].
   final PolariscopeStyle? confirmStyle;
 
-  /// The list of [PolariscopeMentions].
+  /// The style of the list of every [PolariscopeMentions].
   final PolariscopeStyle? mentionsStyle;
 
-  /// The image viewer ([showPolariscopeImageViewer]).
+  /// The style of the viewer that [showPolariscopeImageViewer] opens.
   final PolariscopeStyle? imageViewerStyle;
 
-  /// A card of [PolariscopeBoard].
+  /// The style of every card in a [PolariscopeBoard].
   final PolariscopeStyle? boardStyle;
 
-  /// The style of every [PolariscopeMedia], under its own.
+  /// The style of every [PolariscopeMedia].
   final PolariscopeStyle? mediaStyle;
 
-  /// The style of every [PolariscopeStat], under its own.
+  /// The style of every [PolariscopeStat].
   final PolariscopeStyle? statStyle;
 
-  /// The style of every [PolariscopeChatBubble], under its own.
+  /// The style of every [PolariscopeChatBubble].
   final PolariscopeStyle? chatBubbleStyle;
 
-  /// The style of every [PolariscopeScrollArea], under its own.
+  /// The style of every [PolariscopeScrollArea].
   final PolariscopeStyle? scrollAreaStyle;
 
-  /// The style of every [PolariscopeCalendar], under its own.
+  /// The style of every [PolariscopeCalendar].
   final PolariscopeStyle? calendarStyle;
 
-  /// The style of every [PolariscopeDatePicker] and [PolariscopeDateRangePicker] and [PolariscopeDateTimePicker], under its own.
+  /// The style of every [PolariscopeDatePicker], [PolariscopeDateRangePicker]
+  /// and [PolariscopeDateTimePicker].
   final PolariscopeStyle? datePickerStyle;
 
-  /// The style of every [PolariscopeTimeField] and [PolariscopeDateField], under its own.
+  /// The style of every [PolariscopeTimeField] and [PolariscopeDateField].
   final PolariscopeStyle? timeFieldStyle;
 
-  /// The style of every [PolariscopeDialog], under its own.
+  /// The style of every [PolariscopeDialog].
   final PolariscopeStyle? dialogStyle;
 
-  /// The style of every [PolariscopeTextSelectionMenu], under its own.
+  /// The style of every [PolariscopeTextSelectionMenu].
   final PolariscopeStyle? textContextMenuStyle;
 
-  /// The style of every [PolariscopeSearchField] and [PolariscopePasswordField] and [PolariscopeCombobox], under its own.
+  /// The style of every [PolariscopeSearchField], [PolariscopePasswordField]
+  /// and [PolariscopeCombobox].
   final PolariscopeStyle? textFieldStyle;
 
-  /// The style of every [PolariscopeSelect], under its own.
+  /// The style of every [PolariscopeSelect].
   final PolariscopeStyle? selectStyle;
 
-  /// The style of every [PolariscopeBadge], under its own.
+  /// The style of every [PolariscopeBadge].
   final PolariscopeStyle? badgeStyle;
 
-  /// The style of every [PolariscopeTag], under its own.
+  /// The style of every [PolariscopeTag].
   final PolariscopeStyle? tagStyle;
 
-  /// The style of every [PolariscopeBanner], under its own.
+  /// The style of every [PolariscopeBanner].
   final PolariscopeStyle? bannerStyle;
 
-  /// The style of every [PolariscopeStatusView], under its own.
+  /// The style of every [PolariscopeStatusView].
   final PolariscopeStyle? statusViewStyle;
 
-  /// The style of every [PolariscopeSpinner], under its own.
+  /// The style of every [PolariscopeSpinner].
   final PolariscopeStyle? spinnerStyle;
 
-  /// The style of every [PolariscopeSkeleton], under its own.
+  /// The style of every [PolariscopeSkeleton].
   final PolariscopeStyle? skeletonStyle;
 
-  /// The style of every [PolariscopeMeter], under its own.
+  /// The style of every [PolariscopeMeter].
   final PolariscopeStyle? meterStyle;
 
-  /// The style of every [PolariscopeRefreshIndicator], under its own.
+  /// The style of every [PolariscopeRefreshIndicator].
   final PolariscopeStyle? refreshStyle;
 
-  /// The style of every [PolariscopeMenuSurface] and [PolariscopeMenu] and [PolariscopeContextMenu], under its own.
+  /// The style of every [PolariscopeMenuSurface], [PolariscopeMenu] and
+  /// [PolariscopeContextMenu].
   final PolariscopeStyle? menuStyle;
 
-  /// The style of every [PolariscopeNumberField], under its own.
+  /// The style of every [PolariscopeNumberField].
   final PolariscopeStyle? numberFieldStyle;
 
-  /// The style of every [PolariscopeOtpField], under its own.
+  /// The style of every [PolariscopeOtpField].
   final PolariscopeStyle? otpFieldStyle;
 
-  /// The style of every [PolariscopeTagInput], under its own.
+  /// The style of every [PolariscopeTagInput].
   final PolariscopeStyle? tagInputStyle;
 
-  /// The style of every [PolariscopeFileUpload], under its own.
+  /// The style of every [PolariscopeFileUpload].
   final PolariscopeStyle? fileUploadStyle;
 
-  /// The style of every [PolariscopeLink], under its own.
+  /// The style of every [PolariscopeLink].
   final PolariscopeStyle? linkStyle;
 
-  /// The style of every [PolariscopeListTile], under its own.
+  /// The style of every [PolariscopeListTile].
   final PolariscopeStyle? listRowStyle;
 
-  /// The style of every [PolariscopeDivider], under its own.
+  /// The style of every [PolariscopeDivider].
   final PolariscopeStyle? dividerStyle;
 
-  /// The style of every [PolariscopeProgressBar], under its own.
+  /// The style of every [PolariscopeProgressBar].
   final PolariscopeStyle? progressStyle;
 
-  /// The style of every [PolariscopeMenuBar], under its own.
+  /// The style of every [PolariscopeMenuBar].
   final PolariscopeStyle? menuBarStyle;
 
-  /// The style of every [PolariscopeAppBar], under its own.
+  /// The style of every [PolariscopeAppBar].
   final PolariscopeStyle? appBarStyle;
 
-  /// The style of every [PolariscopeScaffold], under its own.
+  /// The style of every [PolariscopeScaffold].
   final PolariscopeStyle? scaffoldStyle;
 
-  /// The style of every [PolariscopeBreadcrumb], under its own.
+  /// The style of every [PolariscopeBreadcrumb].
   final PolariscopeStyle? breadcrumbStyle;
 
-  /// The style of every [PolariscopePagination], under its own.
+  /// The style of every [PolariscopePagination].
   final PolariscopeStyle? paginationStyle;
 
-  /// The style of every [PolariscopeStepProgress], under its own.
+  /// The style of every [PolariscopeStepProgress].
   final PolariscopeStyle? stepProgressStyle;
 
-  /// The style of every [PolariscopeCommandPalette], under its own.
+  /// The style of every [PolariscopeCommandPalette].
   final PolariscopeStyle? commandPaletteStyle;
 
-  /// The style of every [PolariscopeTooltip], under its own.
+  /// The style of every [PolariscopeTooltip].
   final PolariscopeStyle? tooltipStyle;
 
-  /// The style of every [PolariscopePopover] and [PolariscopeHoverCard], under its own.
+  /// The style of every [PolariscopePopover] and [PolariscopeHoverCard].
   final PolariscopeStyle? popoverStyle;
 
-  /// The style of every [PolariscopeSheet] and [PolariscopeSideSheet], under its own.
+  /// The style of every [PolariscopeSheet] and [PolariscopeSideSheet].
   final PolariscopeStyle? sheetStyle;
 
-  /// The style of every [PolariscopeActionSheet], under its own.
+  /// The style of every [PolariscopeActionSheet].
   final PolariscopeStyle? actionSheetStyle;
 
-  /// The style of every [PolariscopeTour], under its own.
+  /// The style of every [PolariscopeTour].
   final PolariscopeStyle? tourStyle;
 
-  /// The style of every [PolariscopeRulerPicker], under its own.
+  /// The style of every [PolariscopeRulerPicker].
   final PolariscopeStyle? rulerPickerStyle;
 
-  /// The style of every [PolariscopeDialPicker], under its own.
+  /// The style of every [PolariscopeDialPicker].
   final PolariscopeStyle? dialPickerStyle;
 
-  /// The style of every [PolariscopeColorPicker], under its own.
+  /// The style of every [PolariscopeColorPicker].
   final PolariscopeStyle? colorPickerStyle;
 
-  /// The style of every [PolariscopeWheelPicker], under its own.
+  /// The style of every [PolariscopeWheelPicker].
   final PolariscopeStyle? wheelPickerStyle;
 
-  /// The style of every [PolariscopeToaster], under its own.
+  /// The style of every [PolariscopeToaster].
   final PolariscopeStyle? toastStyle;
 
-  /// The style of every [PolariscopeCheckbox], under its own.
+  /// The style of every [PolariscopeCheckbox].
   final PolariscopeStyle? checkboxStyle;
 
-  /// The style of every [PolariscopeRadio], under its own.
+  /// The style of every [PolariscopeRadio].
   final PolariscopeStyle? radioStyle;
 
-  /// The style of every [PolariscopeSwitch], under its own.
+  /// The style of every [PolariscopeSwitch].
   final PolariscopeStyle? switchStyle;
 
-  /// The style of every [PolariscopeSlider], under its own.
+  /// The style of every [PolariscopeSlider].
   final PolariscopeStyle? sliderStyle;
 
-  /// The style of every [PolariscopeRangeSlider], under its own.
+  /// The style of every [PolariscopeRangeSlider].
   final PolariscopeStyle? rangeSliderStyle;
 
-  /// The style of every [PolariscopeChip], under its own.
+  /// The style of every [PolariscopeChip].
   final PolariscopeStyle? chipStyle;
 
-  /// The style of every [PolariscopeSegmentedButton], under its own.
+  /// The style of every [PolariscopeSegmentedButton].
   final PolariscopeStyle? segmentedStyle;
 
-  /// The style of every [PolariscopeTabBar], under its own.
+  /// The style of every [PolariscopeTabBar].
   final PolariscopeStyle? tabsStyle;
 
-  /// The style of every [PolariscopeRating], under its own.
+  /// The style of every [PolariscopeRating].
   final PolariscopeStyle? ratingStyle;
 
-  /// The style of every [PolariscopeToggleGroup], under its own.
+  /// The style of every [PolariscopeToggleGroup].
   final PolariscopeStyle? toggleGroupStyle;
 
-  /// The style of every [PolariscopeButtonGroup], under its own.
+  /// The style of every [PolariscopeButtonGroup].
   final PolariscopeStyle? buttonGroupStyle;
 
-  /// The style of every [PolariscopeSplitButton], under its own.
+  /// The style of every [PolariscopeSplitButton].
   final PolariscopeStyle? splitButtonStyle;
 
-  /// The style of every [PolariscopeCheckboxGroup], under its own.
+  /// The style of every [PolariscopeCheckboxGroup].
   final PolariscopeStyle? checkboxGroupStyle;
 
-  /// The style of every [PolariscopeRadioGroup], under its own.
+  /// The style of every [PolariscopeRadioGroup].
   final PolariscopeStyle? radioGroupStyle;
 
-  /// Dark or light.
+  /// Light or dark.
   Brightness get brightness => colors.brightness;
 
-  /// A copy with the given parts replaced. A new [dye] brings its key ink
-  /// unless [colors] are given too. New [colors] with no [textTheme] recolour
-  /// the text and keep its sizes, weights and typeface.
+  /// A copy with the values you give.
+  ///
+  /// A new [dye] also changes the colour of main buttons, unless you give
+  /// [colors] too. New [colors] also change the colours of the text styles,
+  /// unless you give a [textTheme] too.
   PolariscopeThemeData copyWith({
     PolariscopeColors? colors,
     PolariscopeTextTheme? textTheme,
@@ -1175,15 +1183,15 @@ class PolariscopeThemeData with Diagnosticable {
   }
 }
 
-/// [child] in [data], what a part makes of the theme round it. Not exported.
+/// Shows [child] with [data], the theme a component makes from the one round
+/// it. Not exported.
 Widget polariscopePartTheme({
   required PolariscopeThemeData data,
   required Widget child,
 }) => PolariscopeTheme._ofPart(data: data, child: child);
 
-/// Where a route opened from [context] takes its themes: outside the part of the
-/// look [context] stands in. What a part makes of the theme round it, as for the
-/// words on a plate, stays in the part. Not exported.
+/// The context that a route opened from [context] takes its theme from: outside
+/// the component that [context] is in. Not exported.
 BuildContext polariscopeThemesFrom(BuildContext context) {
   var from = context;
   context.visitAncestorElements((element) {
@@ -1195,7 +1203,7 @@ BuildContext polariscopeThemesFrom(BuildContext context) {
   return from;
 }
 
-/// Gives the parts below it a [PolariscopeThemeData].
+/// Gives [data] to the widgets below it.
 ///
 /// {@category Theme}
 class PolariscopeTheme extends InheritedTheme
@@ -1213,13 +1221,11 @@ class PolariscopeTheme extends InheritedTheme
   // Whether a part put it round what is in it.
   final bool _ofPart;
 
-  /// Polariscope's minimum tap targets: 32 by 32 for a finger, the height of its small button and its chips, and
-  /// 24 by 24 for a pointer. A part drawn smaller (a checkbox's box, a page
-  /// dot, a field's key, a wheel's column) takes a tap over that much round
-  /// its face; a part drawn at least that size keeps its size and spacing.
-  /// [PolariscopeHost] (in [PolariscopeApp]) declares them round the app unless a `RawTapTargetScope` above it
-  /// declares the app's own, so an app raises them to a platform's
-  /// guideline round its app:
+  /// Polariscope's smallest areas that take a press: 32 by 32 for a finger and
+  /// 24 by 24 for a pointer.
+  ///
+  /// A component that is drawn smaller takes a press around it too. For larger
+  /// areas put a `RawTapTargetScope` around the app:
   ///
   /// ```dart
   /// RawTapTargetScope(targets: RawTapTargets.material, child: PolariscopeApp(home: home))
@@ -1228,7 +1234,8 @@ class PolariscopeTheme extends InheritedTheme
 
   static final PolariscopeThemeData _fallback = PolariscopeThemeData();
 
-  /// The nearest theme, or Polariscope's dark theme when there is none.
+  /// The theme above [context]; Polariscope's own in dark mode when there is
+  /// none.
   static PolariscopeThemeData of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<PolariscopeTheme>()?.data ??
       _fallback;

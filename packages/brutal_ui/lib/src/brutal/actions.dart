@@ -1,7 +1,6 @@
-/// Brutal's other actions: [BrutalButtonGroup] (a toolbar, one raised strip
-/// of cells on shared rules), [BrutalToggleGroup] (a flat strip of cells that
-/// stay pressed), [BrutalLink] (underlined words) and [BrutalKbd] (keys as
-/// small raised caps).
+/// [BrutalButtonGroup], several buttons in one strip; [BrutalToggleGroup],
+/// buttons that stay on; [BrutalLink], a link; and [BrutalKbd], the keys of a
+/// shortcut.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,10 +15,10 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
 
-/// One cell of a [BrutalButtonGroup]: words, a glyph, or both.
+/// A button of a [BrutalButtonGroup], with a label, an icon or both.
 @immutable
 class BrutalButtonGroupItem {
-  /// A cell that runs [onPressed]; null disables it.
+  /// A button that calls [onPressed]; null disables it.
   const BrutalButtonGroupItem({
     required this.onPressed,
     this.label,
@@ -28,43 +27,37 @@ class BrutalButtonGroupItem {
     this.selected,
   }) : assert(label != null || icon != null, 'Give the cell words or a glyph');
 
-  /// What a press does; null disables the cell.
+  /// Called on a tap; null disables the button.
   final VoidCallback? onPressed;
 
-  /// The text.
+  /// The label.
   final Widget? label;
 
-  /// A glyph, before the text when there are any.
+  /// The icon, before the label.
   final Widget? icon;
 
-  /// What a screen reader calls a cell of a glyph alone.
+  /// The name for a screen reader of a button without a label.
   final String? tooltip;
 
-  /// Whether the cell is a toggle that is on (true) or off (false): on, it
-  /// stays text colour with paper words, and a screen reader hears it
-  /// selected or not. Null: a plain command.
+  /// Whether a button that can be on or off is on; it then has the colours
+  /// turned over. Null for an ordinary button.
   final bool? selected;
 }
 
-/// A toolbar: cells butted on shared rules in one raised strip with its
-/// hard shadow. A pressed cell goes text colour with paper words, and so does
-/// a toggle cell while it is on ([BrutalButtonGroupItem.selected]); the
-/// keyboard's cell gets the inset focus rule. Its text grows with the
-/// reader's text to twice their size, as Material's time picker's figures
-/// do, and keep that size beyond, so they stay whole in the strip's height;
-/// too long for its room, the strip scrolls.
+/// Several buttons in one raised strip with a hard shadow, as a toolbar.
 ///
-/// The strip is one Tab stop: Tab enters on the cell last used, else the
-/// first, and the next Tab leaves. Left and Right move between the cells,
-/// round the ends, mirrored right to left; Home and End go to the first and
-/// the last; cells that are off are passed over. It is one toolbar to a
-/// screen reader, named by [semanticLabel].
+/// A pressed button, and one that is on ([BrutalButtonGroupItem.selected]), has
+/// the colours turned over. In a narrow place the strip scrolls. Its text grows
+/// with the user's text size, up to twice its size.
+///
+/// The Tab key goes to the strip as a whole, to the button that was used last;
+/// Left, Right, Home and End move between the buttons.
 ///
 /// ```dart
 /// BrutalButtonGroup(semanticLabel: 'Ticket', items: [BrutalButtonGroupItem(label: Text('Print'), icon: const Icon(LucideIcons.printer), onPressed: printTicket), BrutalButtonGroupItem(label: Text('Share'), icon: const Icon(LucideIcons.share2), onPressed: share)])
 /// ```
 class BrutalButtonGroup extends StatelessWidget {
-  /// A strip of [items].
+  /// A strip with the buttons [items].
   const BrutalButtonGroup({
     super.key,
     required this.items,
@@ -72,17 +65,17 @@ class BrutalButtonGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The cells, start to end.
+  /// The buttons, from the start to the end.
   final List<BrutalButtonGroupItem> items;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style, over [BrutalThemeData.buttonGroupStyle]: `fill` and `edge`
-  /// for the strip; `foreground`, `padding`, `minimumSize` (the strip's
-  /// height), `textStyle` and `iconSize` for each cell in its states.
+  /// Its style, over [BrutalThemeData.buttonGroupStyle].
   ///
-  /// Also uses `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Uses `backgroundColor`, `sideColor` and the height of `minimumSize` for
+  /// the strip, and `foregroundColor`, `padding`, `textStyle` and `iconSize`
+  /// for its buttons. Also uses `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   @override
@@ -262,20 +255,18 @@ class BrutalButtonGroup extends StatelessWidget {
   }
 }
 
-/// Toggles in a flat ruled strip: each cell stays text colour, its glyph or words
-/// paper, while it is on. Several may be on at once unless
-/// [multiSelectionEnabled] is false; then it is one choice, read as a radio
-/// group. Given [iconOf], each cell is a square glyph and [labelOf] names it
-/// for a screen reader.
+/// Buttons in a flat strip that stay on when they are pressed. One that is on
+/// has the colours turned over.
 ///
-/// The arrows move along the strip, Space and Enter press. A null
-/// [onSelectionChanged] disables it.
+/// Several can be on, or only one with [multiSelectionEnabled] false. With
+/// [iconOf] each button shows an icon only, and [labelOf] is its name for a
+/// screen reader. The arrow keys move along the strip.
 ///
 /// ```dart
 /// BrutalToggleGroup<String>(options: const ['bold', 'italic', 'underline'], selected: styles, onSelectionChanged: (next) => setState(() => styles = next), labelOf: (s) => s, iconOf: (s) => Icon(icons[s]!))
 /// ```
 class BrutalToggleGroup<T> extends StatelessWidget {
-  /// A strip of toggles over [options].
+  /// A strip with a button for each of [options].
   const BrutalToggleGroup({
     super.key,
     required this.options,
@@ -289,35 +280,36 @@ class BrutalToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The toggles, start to end.
+  /// The values, from the start to the end.
   final List<T> options;
 
-  /// Those on.
+  /// The values that are on.
   final Set<T> selected;
 
-  /// Called with the new set when a toggle is pressed; null disables it.
+  /// Called with the new values when a button is pressed; null disables the
+  /// strip.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Each toggle's words (or, with [iconOf], its name).
+  /// The label of a value, or its name for a screen reader with [iconOf].
   final String Function(T value) labelOf;
 
-  /// Each toggle's glyph; the cells show glyphs alone when given.
+  /// The icon of a value, shown instead of its label; null shows the labels.
   final Widget Function(T value)? iconOf;
 
-  /// Whether more than one may be on.
+  /// Whether several values can be on.
   final bool multiSelectionEnabled;
 
-  /// Whether every toggle may be off.
+  /// Whether all values can be off.
   final bool emptySelectionAllowed;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style, over [BrutalThemeData.toggleGroupStyle]: `fill` and `edge`
-  /// for the strip; `foreground`, `padding`, `minimumSize` (the strip's
-  /// height), `textStyle` and `iconSize` for each cell in its states.
+  /// Its style, over [BrutalThemeData.toggleGroupStyle].
   ///
-  /// Also uses `iconSize`.
+  /// Uses `backgroundColor`, `sideColor` and the height of `minimumSize` for
+  /// the strip, and `foregroundColor`, `padding`, `textStyle` and `iconSize`
+  /// for its buttons.
   final BrutalStyle? style;
 
   @override
@@ -482,18 +474,16 @@ class BrutalToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// Words that go somewhere: text colour, underlined on a 2 px rule. A press
-/// inverts them (paper words on a text-coloured bar); the keyboard's link gets the
-/// focus bar under it. A null [onPressed] greys it.
+/// A link: underlined text in the colour of the text.
 ///
-/// Reads [style]'s `foreground` (the text and their rule, in its states)
-/// and `textStyle`, then [BrutalThemeData.linkStyle]'s.
+/// While it is pressed its colours are turned over. It can stand inside a
+/// sentence, as in a `WidgetSpan`.
 ///
 /// ```dart
 /// BrutalLink(Text('Terms of sale'), onPressed: () => open(terms))
 /// ```
 class BrutalLink extends StatelessWidget {
-  /// A link reading [label].
+  /// A link with a [label].
   const BrutalLink(
     this.label, {
     super.key,
@@ -506,7 +496,7 @@ class BrutalLink extends StatelessWidget {
   /// The text.
   final Widget label;
 
-  /// Where it goes; null disables it.
+  /// Called on a tap; null disables the link.
   final VoidCallback? onPressed;
 
   /// {@macro design.focusNode}
@@ -517,8 +507,9 @@ class BrutalLink extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.linkStyle].
   ///
-  /// Doesn't use `fill`, `edge`, `padding`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`. Also uses `mouseCursor` and `tapTargetSize`.
+  /// Uses `foregroundColor` for the text and its line, `textStyle`,
+  /// `mouseCursor` and `tapTargetSize`. Doesn't use `backgroundColor`,
+  /// `sideColor`, `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   @override
@@ -599,26 +590,22 @@ class BrutalLink extends StatelessWidget {
   }
 }
 
-/// Keys to press together, each a small raised cap in the rule over its
-/// hard shadow. [BrutalKbd.shortcut] prints a keyboard shortcut's keys in
-/// the platform's order and the reader's words (ui_core's
-/// [rawShortcutKeys]: `⇧ ⌘ N` on a Mac, `Ctrl Shift N` elsewhere); the
-/// plain constructor prints the [keys] it is given. A screen reader hears
-/// [semanticLabel], or the shortcut in words, or the keys one after another.
+/// The keys of a shortcut, each in a small raised box.
 ///
-/// Reads [style]'s `fill`, `foreground`, `edge`, `padding`, `minimumSize`
-/// and `textStyle` for each cap, then [BrutalThemeData.kbdStyle]'s.
+/// [BrutalKbd.shortcut] shows a shortcut as the platform writes it: `⇧ ⌘ N` on
+/// a Mac and `Ctrl Shift N` elsewhere. The other constructor shows the [keys]
+/// you give it. A screen reader reads [semanticLabel], or else the keys.
 ///
 /// ```dart
 /// const BrutalKbd.shortcut(SingleActivator(LogicalKeyboardKey.keyK, control: true))
 /// ```
 class BrutalKbd extends StatelessWidget {
-  /// The caps for [keys].
+  /// The given [keys].
   const BrutalKbd(this.keys, {super.key, this.semanticLabel, this.style})
     : activator = null;
 
-  /// The caps of [activator]'s keys (a [SingleActivator] or a
-  /// [CharacterActivator]), as Flutter's own menus print them.
+  /// The keys of [activator], a [SingleActivator] or a [CharacterActivator], as
+  /// in Flutter's menus.
   const BrutalKbd.shortcut(
     MenuSerializableShortcut this.activator, {
     super.key,
@@ -626,10 +613,10 @@ class BrutalKbd extends StatelessWidget {
     this.style,
   }) : keys = const [];
 
-  /// The keys, in the order they are held; empty for [BrutalKbd.shortcut].
+  /// The keys in their order; empty with [BrutalKbd.shortcut].
   final List<String> keys;
 
-  /// The shortcut whose keys it prints, for [BrutalKbd.shortcut].
+  /// The shortcut whose keys are shown, with [BrutalKbd.shortcut].
   final MenuSerializableShortcut? activator;
 
   /// The name for a screen reader.

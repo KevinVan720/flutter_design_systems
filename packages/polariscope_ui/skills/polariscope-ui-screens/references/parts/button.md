@@ -22,12 +22,12 @@ A button runs an action on the current screen.
 - `bool small = false`: The compact size, for rows and bars.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader reads instead of the text.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `String? semanticLabel`: The name for a screen reader; the label when null.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
-`PolariscopeButton.primary(…)`: A key with its face printed in the key ink: the screen's main action.
+`PolariscopeButton.primary(…)`: A filled button, for the main action of a screen.
 
-`PolariscopeButton.text(…)`: Words on plastic with no moulding stress: the least of a screen's actions.
+`PolariscopeButton.text(…)`: A button without an edge, for the least important action.
 
 ## Save a draft
 

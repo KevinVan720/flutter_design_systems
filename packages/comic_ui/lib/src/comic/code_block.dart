@@ -15,20 +15,17 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([ComicCodeBlock.lines]). It stands in a panel with its name in the caption
-/// and a copy button beside it, a line that a change adds or takes away on a
-/// tint of its tone behind a `+` or a `−`. Long lines scroll sideways together,
-/// by the arrow keys as well, or [wrap]. A screen reader hears which lines a
-/// change adds and takes away. The copy leaves out the numbers, the signs and
-/// the lines taken away. Colouring the language is the app's, through
-/// [RawCodeLine.span].
+/// Code to read and to copy: a command, a file, or a change to one, with an
+/// optional [label] and a copy button.
+///
+/// An added line is marked with a `+`, a removed one with a `−`. To colour
+/// keywords, give a line a [RawCodeLine.span].
 ///
 /// ```dart
 /// ComicCodeBlock('flutter pub add ui_core', label: 'Terminal')
 /// ```
 class ComicCodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// A block with [code].
   ComicCodeBlock(
     String code, {
     super.key,
@@ -43,7 +40,7 @@ class ComicCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// A block with [lines], such as the changes to a file or lines with colours.
   const ComicCodeBlock.lines(
     this.lines, {
     super.key,
@@ -61,35 +58,33 @@ class ComicCodeBlock extends StatelessWidget {
   /// The lines, in order.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// A title, such as the language or the name of the file.
   final String? label;
 
-  /// Whether the lines are numbered.
+  /// Whether the lines have numbers. They aren't copied.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether long lines wrap; when false, they scroll sideways.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The reading direction; left to right when null. Set the app's direction
+  /// for a text that isn't code.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether it has a button that copies the code. Removed lines aren't copied.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after the code was copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The label of the button; "Copy" in the app's language when null.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// `RawWidgetsLocalizations.copiedLabel`.
+  /// The label for a moment after copying; "Copied" in the app's language when
+  /// null.
   final String? copiedLabel;
 
-  /// This part's style, over [ComicComponentThemes.codeBlockStyle]: `fill` the
-  /// panel, `edge` its line, `textStyle` the code.
+  /// Its style, over [ComicComponentThemes.codeBlockStyle].
   ///
   /// Doesn't use `padding`.
   final ComicStyle? style;

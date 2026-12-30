@@ -1,4 +1,4 @@
-/// A value along a drawn track, with a circular drag handle.
+/// The slider.
 library;
 
 import 'package:ui_core/ui_core.dart';
@@ -18,13 +18,16 @@ import 'parts/field_label.dart';
 
 import 'parts/corners.dart';
 
-/// An adjustable value with keyboard, pointer and accessibility actions.
+/// A slider for a value in a range.
+///
+/// The arrow keys move it by one of its [divisions], or by a twentieth of the
+/// range. Home and End move it to the ends.
 ///
 /// ```dart
 /// ComicSlider(label: 'Budget', value: budget, max: 500, divisions: 10, onChanged: select)
 /// ```
 class ComicSlider extends StatefulWidget {
-  /// Creates a slider. Null onChanged disables all input paths.
+  /// A slider from [min] to [max], at [value].
   const ComicSlider({
     super.key,
     this.style,
@@ -45,58 +48,55 @@ class ComicSlider extends StatefulWidget {
        assert(value >= min && value <= max),
        assert(divisions == null || divisions > 0);
 
-  /// Per-state track and handle appearance: its size properties set the slider's length; its height stays its text's and
-  /// track's.
+  /// Its style, over [ComicComponentThemes.sliderStyle].
   ///
-  /// Doesn't use `padding`.
+  /// Doesn't use `padding`. Its sizes set only the width.
   final ComicStyle? style;
 
-  /// Accessible and visible name.
+  /// The label above it, also the name for a screen reader.
   final String label;
 
-  /// Current value in the range.
+  /// The value.
   final double value;
 
-  /// Minimum value.
+  /// The lowest value.
   final double min;
 
-  /// Maximum value.
+  /// The highest value.
   final double max;
 
-  /// Number of equal steps; null means continuous.
+  /// The number of steps; when null, any value can be chosen.
   final int? divisions;
 
-  /// Reports changes while dragging or stepping.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// Reports the final value once per completed gesture or key action.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Formats a value; defaults to percent of the range.
+  /// Writes a value, such as "20 km", also for a screen reader; a percentage of
+  /// the range when null.
   final String Function(double)? valueLabel;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Hides the visible label and value, retaining accessibility.
+  /// Whether the label and the value above it are left out. A screen reader
+  /// still reads them.
   final bool quiet;
 
-  /// Width when placed in a row with unbounded width.
+  /// The width in a row, where there is no width to fill.
   final double rowWidth;
 
-  /// How far the knob's centre stands in from each end: the held knob's radius, so the knob at either end stands
-  /// within the slider's edge. The track itself runs edge to edge, meeting a column's edges as a field beside it does;
-  /// the range slider ([ComicRangeSlider]) takes the same, so a slider and a range stacked in one column share both.
+  /// The distance from an end of the track to the middle of the thumb when it
+  /// is there.
   static const double inset = 12;
 
   /// {@macro comic.autofocus}
   final bool autofocus;
 
-  /// The cursor over the rail and the thumb; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the rail, a grab over the
-  /// thumb, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor. A [WidgetStateMouseCursor] can differ while it is
+  /// dragged or disabled.
   final MouseCursor? mouseCursor;
 
   @override

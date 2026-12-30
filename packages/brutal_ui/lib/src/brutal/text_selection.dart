@@ -6,30 +6,30 @@ import 'menu.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// Brutal's menu over a selection: Cut, Copy, Paste, Select all and what else
-/// the platform offers, in the app's language. On a phone or a tablet a row of
-/// menu rows above the selection, on a desktop a column of them at the pointer,
-/// both on Brutal's ruled menu panel with its hard shadow.
+/// The menu for selected text, with Cut, Copy, Paste, Select all and what else
+/// the platform has, in the user's language.
+///
+/// On a phone it is a row above the text, on a desktop a column at the pointer.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: BrutalTextSelectionMenu.editable)
 /// ```
 class BrutalTextSelectionMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const BrutalTextSelectionMenu({
     super.key,
     required this.anchors,
     required this.buttonItems,
   });
 
-  /// Where the selection is ([EditableTextState.contextMenuAnchors]).
+  /// Where the selected text is ([EditableTextState.contextMenuAnchors]).
   final TextSelectionToolbarAnchors anchors;
 
-  /// The entries ([EditableTextState.contextMenuButtonItems]).
+  /// The items ([EditableTextState.contextMenuButtonItems]).
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection, for a field's
-  /// `contextMenuBuilder`.
+  /// The menu for [editableTextState], for the `contextMenuBuilder` of a text
+  /// field.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,
@@ -127,9 +127,8 @@ class BrutalTextSelectionMenu extends StatelessWidget {
   }
 }
 
-/// Brutal's selection handles: a square block in the signal colour, ruled and
-/// shadowed hard, on a stem under each end of the selection. On a desktop there
-/// are none, as a pointer selects by dragging.
+/// The handles at the ends of selected text: squares in the accent colour with
+/// a hard shadow. A desktop has none.
 ///
 /// ```dart
 /// RawTextField(selectionControls: BrutalTextSelectionControls.forPlatform(defaultTargetPlatform))
@@ -152,8 +151,8 @@ abstract final class BrutalTextSelectionControls {
     },
   );
 
-  /// The handles for [platform]: [touch] on Android, iOS and Fuchsia, none on
-  /// macOS, Windows and Linux.
+  /// The handles for a [platform]: [touch] on Android, iOS and Fuchsia, and
+  /// none on macOS, Windows and Linux.
   static TextSelectionControls forPlatform(TargetPlatform platform) =>
       switch (platform) {
         TargetPlatform.android ||
@@ -205,22 +204,22 @@ class _HandlePainter extends CustomPainter {
       oldDelegate.lean != lean;
 }
 
-/// Brutal's lens over the text under a drag on Android and iOS: square, in the
-/// theme's rule and its hard shadow, placed and moved as the platform's own.
+/// The magnifier for selecting text on Android and iOS, square with a hard
+/// shadow. It moves as that of the platform.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: BrutalTextMagnifier.configuration)
 /// ```
 class BrutalTextMagnifier extends StatelessWidget {
-  /// A lens over the drag [magnifierInfo] tells of.
+  /// A magnifier for the text that [magnifierInfo] tells about.
   const BrutalTextMagnifier({
     super.key,
     required this.magnifierInfo,
     this.controller,
   });
 
-  /// The lens on Android and iOS, none elsewhere: a field's
-  /// `magnifierConfiguration`.
+  /// The magnifier for Android and iOS and none for other platforms, for the
+  /// `magnifierConfiguration` of a text field.
   static const TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(magnifierBuilder: _build);
 
@@ -236,10 +235,10 @@ class BrutalTextMagnifier extends StatelessWidget {
     _ => null,
   };
 
-  /// Where the drag is, from the configuration's builder.
+  /// Where the finger is, from the builder of the configuration.
   final ValueNotifier<MagnifierInfo> magnifierInfo;
 
-  /// Shows and hides the lens, from the configuration's builder.
+  /// Shows and hides the magnifier, from the builder of the configuration.
   final MagnifierController? controller;
 
   @override

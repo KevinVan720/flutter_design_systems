@@ -5,14 +5,14 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// Draws [child], a control's one-line label or a one-line text entry, with its capitals on its box's middle. The cap height is the display
-/// typeface's when [display] says so, else read from the child's style when it is a [Text] set in the display typeface, else
-/// the text typeface's.
+/// Puts the capital letters of [child] in the middle of its box, for a label or
+/// a text field with one line.
 class ComicCapLabel extends StatelessWidget {
   /// Creates a [ComicCapLabel].
   const ComicCapLabel({super.key, this.display, required this.child});
 
-  /// Whether the label is set in the display typeface; null reads it from a [Text] child's style.
+  /// Whether the label has the typeface for titles; when null, the style of a
+  /// [Text] says it.
   final bool? display;
 
   /// The label.

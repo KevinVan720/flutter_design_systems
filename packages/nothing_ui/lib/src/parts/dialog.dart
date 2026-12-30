@@ -13,18 +13,14 @@ import 'ground.dart';
 import 'opening.dart';
 import 'route_theme.dart';
 
-/// A question or a small form over the page: its title, what it says, and one
-/// or two buttons at the end of its foot. Buttons that are [NothingButton.expand]
-/// stand under each other, and the words over them in the middle.
+/// A dialog, for a question or a short form. Open it with [showNothingDialog].
 ///
-/// A field in it is a line under its words rather than a box, unless its style
-/// gives it a ground or a corner.
-///
-/// Open it with [showNothingDialog].
+/// Buttons with [NothingButton.expand] are below each other. A text field in it
+/// is only a line, unless its style has a background or corners.
 ///
 /// {@category Overlays}
 class NothingDialog extends StatelessWidget {
-  /// A dialog named [title].
+  /// A dialog with the title [title].
   const NothingDialog({
     super.key,
     required this.title,
@@ -33,17 +29,17 @@ class NothingDialog extends StatelessWidget {
     this.style,
   });
 
-  /// What it asks.
+  /// The title.
   final Widget title;
 
-  /// What it says about it, or the form.
+  /// The text or the form below the title.
   final Widget? content;
 
-  /// Its buttons, the main one last.
+  /// The buttons, the main one last.
   final List<Widget> actions;
 
-  /// Its look over [NothingThemeData.dialogStyle]: the panel, the
-  /// title's words, the corner, the padding and the largest size.
+  /// Its style, over [NothingThemeData.dialogStyle]: the panel, the text of the
+  /// title, the corners, the space inside and the greatest size.
   final NothingStyle? style;
 
   @override
@@ -118,11 +114,11 @@ class NothingDialog extends StatelessWidget {
   }
 }
 
-/// How open the dialog round [context] is; null outside one. Not exported.
+/// How far the dialog around [context] is open; null outside of one.
 Animation<double>? nothingDialogOpening(BuildContext context) =>
     _DialogScope.maybeOf(context);
 
-/// The size a dialog starts to open at, and the one it closes to. Not exported.
+/// The size a dialog opens from, and the size it closes to.
 const double nothingDialogFrom = 1.1, nothingDialogFromAtEnd = 1.05;
 
 // How open the dialog's route is.
@@ -138,11 +134,10 @@ class _DialogScope extends InheritedWidget {
   bool updateShouldNotify(_DialogScope old) => animation != old.animation;
 }
 
-/// Opens the [NothingDialog] that [builder] builds over a dimmed page, and
-/// gives what it is closed with.
+/// Opens the dialog of [builder], and returns what it was closed with.
 ///
-/// An [isAlert] dialog asks for an answer: a tap beside it does not close it
-/// unless [barrierDismissible] says so.
+/// With [isAlert] a press beside it doesn't close it, unless you set
+/// [barrierDismissible].
 ///
 /// ```dart
 /// final sure = await showNothingDialog<bool>(

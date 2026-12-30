@@ -6,25 +6,25 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [page.md](parts/page.md).
 
-- `CyberdeckApp`: The app itself: theme, dark theme, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
-- `CyberdeckScreen`: Every page: its bar, its scrolling body, its footer. Needs `body`. Takes `topBar`, `footer`, `scroll`, `showHudFrame`, `showBus`, `maxWidth`, `alignment`, `scrollController`.
-- `CyberdeckPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`, `maintainState`.
-- `CyberdeckReadout`: One value with its name, in a CyberdeckAppBar. Needs `label`, `value`. Takes `tone`.
-- `CyberdeckHazard`: A band of stripes over something that destroys. Takes `color`.
+- `CyberdeckApp`: The whole app, with light and dark mode and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
+- `CyberdeckScreen`: A page with its bar, its scrolling content and its footer. Needs `body`. Takes `topBar`, `footer`, `scroll`, `showHudFrame`, `showBus`, `maxWidth`, `alignment`, `scrollController`.
+- `CyberdeckPageRoute`: Opens a page with the `Navigator`. Needs `builder`. Takes `settings`, `fullscreenDialog`, `maintainState`.
+- `CyberdeckReadout`: A value with its label, in a CyberdeckAppBar. Needs `label`, `value`. Takes `tone`.
+- `CyberdeckHazard`: Warning stripes above something dangerous. Takes `color`.
 
 ## Forms
 
 All in [forms.md](parts/forms.md).
 
-- `CyberdeckSwitchListTile`: A setting in one row with its switch. Needs `title`, `value`, `onChanged`. Takes `subtitle`, `leading`, `contentPadding`.
-- `CyberdeckCheckboxListTile`: A yes or no in one row with its box. Needs `title`, `value`, `onChanged`. Takes `subtitle`, `leading`, `contentPadding`.
-- `CyberdeckHoldToConfirm`: A button that has to be held, for a step that should never happen by accident. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
+- `CyberdeckSwitchListTile`: A switch with its label. Needs `title`, `value`, `onChanged`. Takes `subtitle`, `leading`, `contentPadding`.
+- `CyberdeckCheckboxListTile`: A checkbox with its label. Needs `title`, `value`, `onChanged`. Takes `subtitle`, `leading`, `contentPadding`.
+- `CyberdeckHoldToConfirm`: A button that is held, for a step that must not happen by accident. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
 
 ## Over the page
 
 All in [over-the-page.md](parts/over-the-page.md).
 
-- `showCyberdeckDialog`: Shows a dialog and gives back its answer. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`.
+- `showCyberdeckDialog`: Opens a dialog and returns what it was closed with. Needs `context`, `builder`. Takes `barrierDismissible`, `isAlert`.
 
 ## Actions
 

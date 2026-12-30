@@ -20,8 +20,8 @@ A disclosure hides a detail under a line that opens it.
 - `ValueChanged<bool>? onExpansionChanged`: Reports a requested state change once.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
 - `bool autofocus = false`: Requests focus when the control first appears.
-- `Object? value`: Its name in a `ComicAccordion`'s open set; null keeps its own state.
-- `int? headingLevel`: The title's level as a heading to a screen reader, 1 to 6, where the page's outline places it.
+- `Object? value`: Its value in a `ComicAccordion`.
+- `int? headingLevel`: The title's heading level for a screen reader, 1 to 6.
 
 ## Read pickup instructions
 

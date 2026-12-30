@@ -10,15 +10,12 @@ import '../theme/theme.dart';
 import 'chart_parts.dart';
 import 'common.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([NothingSoundBars.recording]). The bars are grey, and ink as far
-/// as they are heard. The bar that is heard now has the accent; while
-/// recording the newest one has it.
+/// A sound as bars, for a voice message or, with [NothingSoundBars.recording],
+/// for one that is being recorded.
 ///
-/// It plays and records nothing itself: give it the [levels] and where the
-/// player stands, and put the play button and the time beside it. A press, a
-/// drag, the arrow keys (a second) and the page keys (five) move through it
-/// when [onSeek] is given; a screen reader hears the time and the length.
+/// It doesn't play or record: give it the [levels] and the [position] of your
+/// player. With [onSeek] a press, a drag or the arrow keys move to another
+/// place in the sound.
 ///
 /// ```dart
 /// NothingSoundBars(
@@ -30,7 +27,7 @@ import 'common.dart';
 ///
 /// {@category Display}
 class NothingSoundBars extends StatefulWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// A sound with [levels], played as far as [position].
   const NothingSoundBars({
     super.key,
     required this.levels,
@@ -41,8 +38,8 @@ class NothingSoundBars extends StatefulWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// A recording with the loudness [level], from 0 to 1. A new bar is added ten
+  /// times a second.
   const NothingSoundBars.recording(
     double this.level, {
     super.key,
@@ -53,28 +50,28 @@ class NothingSoundBars extends StatefulWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud the sound is over its length, from 0 to 1. Any number of values.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// How much has been played.
   final Duration position;
 
-  /// The whole length.
+  /// How long the sound is.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the place to play from; null: it can't be changed.
   final ValueChanged<Duration>? onSeek;
 
   /// How loud it is now, while recording.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; null says that it is a voice message or a
+  /// recording, in the app's language.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.soundBarsStyle]:
-  /// [RawStyle.foregroundColor] the bars that are heard,
-  /// [RawStyle.backgroundColor] those still to come.
+  /// Its style, over [NothingThemeData.soundBarsStyle]: the bars that were
+  /// played ([RawStyle.foregroundColor]) and the others
+  /// ([RawStyle.backgroundColor]).
   final NothingStyle? style;
 
   @override

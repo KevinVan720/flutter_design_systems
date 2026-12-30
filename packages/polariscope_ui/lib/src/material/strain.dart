@@ -6,8 +6,8 @@ import 'dart:ui';
 import '../theme/theme.dart';
 import 'lut.dart';
 
-/// The colour [theme]'s plastic shows at [retardation] nanometres, clear enough to stand alone on its plate; the ink
-/// of a key where the theme shows no bands.
+/// The colour of [theme]'s plastic at [retardation] nanometres. When the theme
+/// has no bands, it is the colour of main buttons.
 Color strainColor(PolariscopeThemeData theme, double retardation) {
   final c = theme.colors;
   final strength = theme.effects.bands.strength.clamp(0.0, 1.0);

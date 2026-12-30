@@ -7,7 +7,7 @@ import '../surface/face.dart';
 import '../surface/surface.dart';
 import '../theme/theme.dart';
 
-/// A key of the keyboard, for words about a shortcut.
+/// A key of a keyboard, for showing a shortcut in a text.
 ///
 /// ```dart
 /// const Row(
@@ -19,13 +19,13 @@ import '../theme/theme.dart';
 ///
 /// {@category Actions}
 class NothingKbd extends StatelessWidget {
-  /// The key that reads [label].
+  /// The key [label].
   const NothingKbd(this.label, {super.key, this.semanticLabel});
 
-  /// What stands on the key.
+  /// What is on the key.
   final String label;
 
-  /// Its name for a screen reader, where [label] is a sign.
+  /// The name for a screen reader, if [label] is a symbol.
   final String? semanticLabel;
 
   @override

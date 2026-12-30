@@ -23,8 +23,8 @@ A description list sets labels and their values in pairs.
 
 `PolariscopeDescription(term, details)`
 
-- `String term`: The name.
-- `Widget details`: What it says, usually a `Text`.
+- `String term`: What is described.
+- `Widget details`: The value.
 
 Used with it: [`PolariscopeButton`](button.md).
 

@@ -11,7 +11,7 @@ A command palette finds a command by its name and runs it.
 
 ## How it is made
 
-`showPolariscopeCommandPalette(context, …)` gives `Future<void>`: Shows a `PolariscopeCommandPalette` of `commands` over the page, near its top; Escape or a press outside closes it.
+`showPolariscopeCommandPalette(context, …)` gives `Future<void>`: Opens a `PolariscopeCommandPalette` with `commands` over the page.
 
 - `BuildContext context`: A context under the app's navigator.
 - `required List<PolariscopeCommand> commands`: The commands: each a `PolariscopeCommand` with a label and `onPressed`, an optional group, keywords and shortcut.
@@ -21,12 +21,12 @@ A command palette finds a command by its name and runs it.
 
 `PolariscopeCommand(…)`
 
-- `required String label`: Its words.
-- `VoidCallback? onPressed`: What it does; null disables it.
-- `Widget? icon`: An icon before the words.
+- `required String label`: The label.
+- `VoidCallback? onPressed`: Called when the command is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
 - `String? group`: The heading it is listed under.
 - `List<String> keywords = const []`: Other words that find it.
-- `String? shortcut`: The keys that do it too, as words.
+- `String? shortcut`: The keyboard shortcut to show at the end.
 
 Used with it: [`PolariscopeButton`](button.md).
 

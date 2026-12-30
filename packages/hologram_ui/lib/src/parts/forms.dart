@@ -11,9 +11,10 @@ import 'editing.dart';
 import 'menu.dart';
 import 'text_field.dart';
 
-/// A group of checkboxes: a [legendText] over them, a [helperText] or an
-/// [errorText] under the last. The legend names the group to a screen
-/// reader; with an [errorText], every checkbox in it shows the error.
+/// Several checkboxes with a heading above and a help or error text below.
+///
+/// A screen reader uses the heading as the name of the group. With an
+/// [errorText] all its checkboxes show the error.
 ///
 /// {@category Inputs}
 class HologramCheckboxGroup extends StatelessWidget {
@@ -28,10 +29,10 @@ class HologramCheckboxGroup extends StatelessWidget {
     this.enabled = true,
   });
 
-  /// Its checkboxes.
+  /// The checkboxes.
   final List<Widget> children;
 
-  /// What the group is, over it.
+  /// The heading above the group.
   final String? legendText;
 
   /// The help text under it.
@@ -40,10 +41,12 @@ class HologramCheckboxGroup extends StatelessWidget {
   /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether a choice is required: a star after the legend, and said.
+  /// Whether a choice is needed. There is a star after the heading, and a
+  /// screen reader says so.
   final bool required;
 
-  /// Whether its words read as on; the checkboxes turn off on their own.
+  /// Whether the heading and the help text look enabled. Disable the checkboxes
+  /// themselves too.
   final bool enabled;
 
   @override
@@ -287,14 +290,15 @@ class _FieldTag extends StatelessWidget {
   }
 }
 
-/// A field of tags: words become a tag on Enter or a comma, chosen from
-/// [options] in a panel as they match, or made new by [onCreate]. Backspace
-/// at the field's start reaches the last tag; the arrows walk the tags.
-/// Built on ui_core's `RawTagInput`.
+/// A field for several tags.
+///
+/// A text becomes a tag with Enter or a comma, chosen from the [options] that
+/// match, or new with [onCreate]. Backspace at the start of the field and the
+/// arrow keys go to the tags.
 ///
 /// {@category Inputs}
 class HologramTagInput<T extends Object> extends StatefulWidget {
-  /// A field of [values].
+  /// A field with the tags [values].
   const HologramTagInput({
     super.key,
     required this.values,
@@ -320,22 +324,23 @@ class HologramTagInput<T extends Object> extends StatefulWidget {
   /// The tags.
   final List<T> values;
 
-  /// Called with the tags after one is added or taken away.
+  /// Called with the tags after one was added or removed.
   final ValueChanged<List<T>> onChanged;
 
-  /// What it offers as the words match.
+  /// The options to choose from.
   final Iterable<T> options;
 
-  /// A tag's words.
+  /// The text of a tag.
   final String Function(T value) displayStringForOption;
 
-  /// Makes a tag of words no option matches; null takes options only.
+  /// Makes a tag from a text that isn't in [options]; null allows only the
+  /// options.
   final T? Function(String words)? onCreate;
 
-  /// The most tags it takes.
+  /// The most tags.
   final int? maxTags;
 
-  /// What ends a tag besides Enter.
+  /// The characters that end a tag, besides Enter.
   final List<String> separators;
 
   /// The text; null creates a controller.
@@ -347,7 +352,7 @@ class HologramTagInput<T extends Object> extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// Its hint, in it while there are no tags.
+  /// Shown while there are no tags.
   final String? hintText;
 
   /// The help text under it.
@@ -359,11 +364,14 @@ class HologramTagInput<T extends Object> extends StatefulWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Its style over [HologramThemeData.tagInputStyle], then the text
-  /// field's: `sideColor`, `padding`, `minimumSize`.
+  /// Its style, over [HologramThemeData.tagInputStyle] and then
+  /// [HologramThemeData.textFieldStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `padding` and
+  /// `minimumSize`.
   final RawStyle? style;
 
-  /// The panel's and its rows' style, as [HologramMenu.style].
+  /// The style of the list and its rows, as [HologramMenu.style].
   final RawStyle? menuStyle;
 
   @override
@@ -490,9 +498,8 @@ class _HologramTagInputState<T extends Object>
   }
 }
 
-/// A field and what belongs with it in one frame: a unit after a figure, a
-/// scheme before an address, a key that copies. The frame lights when the
-/// field has the focus. Built on ui_core's `RawInputGroup`.
+/// A text field with something before or after the text in the same frame, such
+/// as a unit, the start of an address or a button.
 ///
 /// ```dart
 /// HologramInputGroup(
@@ -504,7 +511,7 @@ class _HologramTagInputState<T extends Object>
 ///
 /// {@category Inputs}
 class HologramInputGroup extends StatefulWidget {
-  /// A field between [leading] and [trailing].
+  /// A text field between [leading] and [trailing].
   const HologramInputGroup({
     super.key,
     this.leading,
@@ -522,10 +529,10 @@ class HologramInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// What stands before the words: a glyph, a scheme, a key.
+  /// What is before the text, such as an icon or "https://".
   final Widget? leading;
 
-  /// What stands after them: a unit, a key.
+  /// What is after the text, such as a unit or a button.
   final Widget? trailing;
 
   /// The text; null creates a controller.
@@ -546,23 +553,25 @@ class HologramInputGroup extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The keyboard it asks for.
+  /// The type of keyboard.
   final TextInputType? keyboardType;
 
-  /// Called as the words change.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The direction of the words and add-ons, where it is not the page's:
-  /// left to right for an address in a right-to-left app, as a browser
-  /// keeps a URL field. Null: the page's. The label and the help keep the
-  /// page's.
+  /// The direction of the text and of what is beside it, when it isn't that of
+  /// the page, as for an address in an app from right to left. Null uses that
+  /// of the page, as the label and the help text always do.
   final TextDirection? textDirection;
 
-  /// Its style over [HologramThemeData.inputGroupStyle], then the text
-  /// field's.
+  /// Its style, over [HologramThemeData.inputGroupStyle] and then
+  /// [HologramThemeData.textFieldStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `padding` and
+  /// `minimumSize`.
   final RawStyle? style;
 
   @override
@@ -664,14 +673,14 @@ class _HologramInputGroupState extends State<HologramInputGroup> {
   }
 }
 
-/// A choice of several from a list: the chosen ones as tags in a field,
-/// and a panel of the options under it, each checked when chosen; a press
-/// on a checked one undoes it. The panel stays open while choosing; Escape
-/// or a press outside closes it.
+/// A field to choose several options from a list.
+///
+/// The chosen ones are shown as tags. The list stays open while the user
+/// chooses, and closes with Escape or a press outside.
 ///
 /// {@category Inputs}
 class HologramMultiSelect<T> extends StatelessWidget {
-  /// A choice among [options], [values] chosen.
+  /// A field for [options], with [values] chosen.
   const HologramMultiSelect({
     super.key,
     required this.options,
@@ -690,19 +699,19 @@ class HologramMultiSelect<T> extends StatelessWidget {
   /// The options.
   final List<T> options;
 
-  /// The options chosen.
+  /// The chosen options.
   final Set<T> values;
 
-  /// An option's words.
+  /// The text of an option.
   final String Function(T value) labelOf;
 
-  /// Called with the options chosen after a change; null disables it.
+  /// Called with the chosen options after a change; null disables it.
   final ValueChanged<Set<T>>? onChanged;
 
   /// The label above it.
   final String? labelText;
 
-  /// Its hint, in it while none is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
   /// The help text under it.
@@ -711,13 +720,17 @@ class HologramMultiSelect<T> extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// What a screen reader calls it, without a label.
+  /// The name for a screen reader, for a field without a label.
   final String? semanticLabel;
 
-  /// The field's style over [HologramThemeData.multiSelectStyle].
+  /// The style of the field, over [HologramThemeData.multiSelectStyle] and then
+  /// [HologramThemeData.textFieldStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `padding`, `minimumSize`
+  /// and `mouseCursor`.
   final RawStyle? style;
 
-  /// The panel's and its rows' style, as [HologramMenu.style].
+  /// The style of the list and its rows, as [HologramMenu.style].
   final RawStyle? menuStyle;
 
   @override

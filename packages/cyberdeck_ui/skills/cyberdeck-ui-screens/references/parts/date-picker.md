@@ -21,10 +21,10 @@ A date picker takes one day, chosen from a calendar or typed.
 - `String? labelText`: Optional label above the field.
 - `String? hintText`: Placeholder text when `value` is null.
 - `String? errorText`: Optional validation error message.
-- `Widget? label`: The label above the field, any widget, in place of `labelText`.
-- `Widget? hint`: What shows while `value` is null, any widget, in place of `hintText`.
-- `Widget? error`: What is wrong, any widget, in place of `errorText`.
-- `CyberdeckStyle? calendarStyle`: Overrides for the month it opens, as `CyberdeckCalendar.style`.
+- `Widget? label`: A widget above it, in place of `labelText`.
+- `Widget? hint`: A widget that is shown while there is no `value`, in place of `hintText`.
+- `Widget? error`: A widget under it for an error, in place of `errorText`.
+- `CyberdeckStyle? calendarStyle`: The style of its calendar, as `CyberdeckCalendar.style`.
 
 ## Set a due date
 

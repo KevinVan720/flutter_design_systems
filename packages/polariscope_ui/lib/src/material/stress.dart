@@ -5,30 +5,22 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/motion.dart';
 
-/// A full press on a key, a plate or an item (a card, a menu's row, a
-/// calendar's day, a chart): the resting mouse's load ([kPolariscopeHover])
-/// risen to its full force, its field and core the same, where the pointer
-/// went down and following it through a drag.
+/// How strong a press is.
 const double kPolariscopePress = 1.25;
 
-/// The share of the focus tint on the row of a list that Enter chooses before a
-/// key has moved there: the quiet form of the same mark.
+/// How much of the focus tint is on the row that Enter chooses before the
+/// keyboard focus has moved there.
 const double kPolariscopeMark = 0.45;
 
-/// A mouse resting on any plastic, key, plate or item, in units of a full
-/// press ([kPolariscopePress]): a light load at the pointer that follows it.
+/// How strong the effect of a mouse is that is only over a component.
 const double kPolariscopeHover = 0.15;
 
-/// A contact load on a part: a point pressed into the plastic.
+/// A press at one point of the plastic.
 ///
-/// [force] is in units of a full press (1.0); the colours it shows depend on
-/// the theme's effects ([PolariscopeEffects.orders]). [core] is the radius,
-/// in logical pixels, over which the load spreads; the field reaches about
-/// six cores; a [tip]'s, a fingertip's, keeps to about two and ends crisply,
-/// so even a light one reads as rings of colour.
+/// How many colours it shows depends on [PolariscopeEffects.orders].
 @immutable
 class PolariscopeLoad {
-  /// A load at [position] (the part's own coordinates).
+  /// A press at [position].
   const PolariscopeLoad(
     this.position,
     this.force,
@@ -36,26 +28,24 @@ class PolariscopeLoad {
     this.tip = false,
   });
 
-  /// Where it presses, in the part's coordinates.
+  /// Where it is, in the component's coordinates.
   final Offset position;
 
-  /// How hard, 1.0 a full press.
+  /// How strong it is; 1 is a full press.
   final double force;
 
-  /// The radius it spreads over, in logical pixels.
+  /// How far it spreads, in logical pixels.
   final double core;
 
-  /// Whether it is a pointer's: compact, its field ending steeply 1.6 cores
-  /// out rather than fading over six. A tip relaxes by drawing its field
-  /// back into the pointer ([core] shrinks), never by weakening.
+  /// Whether it comes from a pointer. It then has a clear edge and gets smaller
+  /// when the pointer leaves, not fainter.
   final bool tip;
 
-  /// The same load at [offset] further.
+  /// The same press, moved by [offset].
   PolariscopeLoad shift(Offset offset) =>
       PolariscopeLoad(position + offset, force, core, tip: tip);
 
-  /// How much of a press is felt under [box], 0 to 1: none of a hover's soft
-  /// load, all of a press at or beside it, less the further off it lies.
+  /// How much of the press is felt under [box], from 0 to 1.
   double pressUnder(Rect box) {
     final hard =
         ((force.abs() - kPolariscopeHover) /
@@ -96,7 +86,7 @@ class _Live {
 
   Offset position;
 
-  /// The core now: a tip's grows from the pointer and draws back into it.
+  /// How far it spreads now.
   double core;
   double coreTarget;
   bool tip;
@@ -104,15 +94,12 @@ class _Live {
   double target;
 }
 
-/// The loads on one part and how far the focus tint has slid in, easing
-/// toward their targets.
+/// The presses on a component and its focus tint, as they change over time.
 ///
-/// A load rises and relaxes as [motion] says; the focus tint slides in about
-/// 150 ms. A ticker runs only while something moves: a part at
-/// rest costs no frames. With [reduceMotion] every change is immediate and
-/// the load still shows.
+/// Nothing runs while nothing moves. With [reduceMotion] every change is
+/// immediate.
 class PolariscopeStress extends ChangeNotifier {
-  /// A controller animated by [vsync].
+  /// Creates it with the ticker of [vsync].
   PolariscopeStress({required TickerProvider vsync}) {
     _ticker = vsync.createTicker(_tick);
   }
@@ -124,7 +111,7 @@ class PolariscopeStress extends ChangeNotifier {
   double _focusTarget = 0;
   Rect? _focusBox;
 
-  /// How fast loads rise and relax.
+  /// How fast a press comes and goes.
   PolariscopeMotion motion = const PolariscopeMotion();
 
   // The rise's and the relaxation's time constants, in milliseconds: a load
@@ -133,10 +120,10 @@ class PolariscopeStress extends ChangeNotifier {
   double get _relaxMs =>
       math.max(0.01, motion.release.inMicroseconds * 0.00034);
 
-  /// The focus tint's time constant, in milliseconds.
+  /// How fast the focus tint moves, in milliseconds.
   static const double focusMs = 60;
 
-  /// Whether changes skip their animation.
+  /// Whether changes happen at once.
   bool get reduceMotion => _reduceMotion;
   bool _reduceMotion = false;
   set reduceMotion(bool value) {
@@ -145,7 +132,7 @@ class PolariscopeStress extends ChangeNotifier {
     if (value) _settle();
   }
 
-  /// The loads now, strongest first.
+  /// The presses now, the strongest first.
   List<PolariscopeLoad> get loads {
     final out = <PolariscopeLoad>[
       for (final l in _loads.values)
@@ -155,8 +142,7 @@ class PolariscopeStress extends ChangeNotifier {
     return out;
   }
 
-  /// How far the strongest load has come in, 0 to 1: a pointer's field as it
-  /// spreads and draws back, or the focus tint as it slides.
+  /// How far the strongest press or the focus tint has come in, from 0 to 1.
   double get presence {
     var most = _focus;
     for (final l in _loads.values) {
@@ -170,15 +156,14 @@ class PolariscopeStress extends ChangeNotifier {
     return most.clamp(0.0, 1.0);
   }
 
-  /// How far the focus tint has slid in: 0 at rest, 1 with focus shown.
+  /// How far the focus tint has come in, from 0 to 1.
   double get focus => _focus;
 
-  /// The box the focus jig holds inside a one-piece part (a segment, a tab),
-  /// or null for the whole part.
+  /// The area of the item with the focus; null for the whole component.
   Rect? get focusBox => _focusBox;
 
-  /// Whether the focused item is printed: its words are on the ink, so the
-  /// clear plastic round it carries none.
+  /// Whether the focused item has a printed background, so that its text isn't
+  /// on the clear plastic.
   bool get focusInked => _focusInked;
   bool _focusInked = false;
   set focusInked(bool value) {
@@ -187,11 +172,11 @@ class PolariscopeStress extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Whether anything is still easing.
+  /// Whether something still moves.
   bool get isMoving => _ticker.isActive;
 
-  /// Puts load [id] at [position] and eases its force to [force]; a [tip]
-  /// is a pointer's ([PolariscopeLoad.tip]).
+  /// Starts the press [id] at [position], or changes it, up to the strength
+  /// [force].
   void press(
     Object id,
     Offset position, {
@@ -213,7 +198,7 @@ class PolariscopeStress extends ChangeNotifier {
     _changed();
   }
 
-  /// Moves load [id], if it is held.
+  /// Moves the press [id] to [position].
   void move(Object id, Offset position) {
     final live = _loads[id];
     if (live == null || live.position == position) return;
@@ -221,17 +206,17 @@ class PolariscopeStress extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Puts load [id] at [position] without telling the listeners: for a
-  /// surface placing a pointer's load as it paints ([beforePaint]).
+  /// Moves the press [id] to [position] without telling the listeners, while
+  /// painting.
   void place(Object id, Offset position) {
     _loads[id]?.position = position;
   }
 
-  /// Called by a surface painting these loads, just before it reads them:
-  /// the part places a pointer's load there, after layout has moved it.
+  /// Called just before the presses are painted, so that they can be moved to
+  /// where the pointer is.
   VoidCallback? beforePaint;
 
-  /// Lets load [id] relax.
+  /// Ends the press [id].
   void release(Object id) {
     final live = _loads[id];
     if (live == null || live.target == 0) return;
@@ -239,7 +224,7 @@ class PolariscopeStress extends ChangeNotifier {
     _changed();
   }
 
-  /// Lets every load relax.
+  /// Ends every press.
   void releaseAll() {
     var any = false;
     for (final l in _loads.values) {
@@ -251,11 +236,11 @@ class PolariscopeStress extends ChangeNotifier {
     if (any) _changed();
   }
 
-  /// Whether load [id] is held (its target is above zero).
+  /// Whether the press [id] is still held.
   bool holds(Object id) => (_loads[id]?.target ?? 0) > 0;
 
-  /// Slides the focus tint in ([on]) as far as [share], or out, over [box]
-  /// (null: the whole part).
+  /// Shows the focus tint over [box], or over the whole component when null; or
+  /// hides it. [share] is how much of it shows.
   void setFocus(bool on, {Rect? box, double share = 1}) {
     final target = on ? share : 0.0;
     final boxChanged = on && box != _focusBox;

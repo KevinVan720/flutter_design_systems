@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a list at the caret's line.
+/// Mentions and commands in a text field.
 library;
 
 import 'dart:math' as math;
@@ -22,22 +21,17 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Shows a list in a text field when the user types a sign such as "@" or "/",
+/// to insert a name or something else.
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes
-/// it for this word. What is chosen is one piece of the text, black letters on a
-/// highlighter's colour: one Backspace takes it, and it is copied as its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces,
-/// with their places in the text.
+/// Give the text field in [child] a [RawMentionsController]; its `mentions` has
+/// what was inserted. One Backspace deletes an inserted name.
 ///
 /// ```dart
 /// ComicMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: ComicTextField(labelText: 'Comment', controller: comment))
 /// ```
 class ComicMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Lists for the text field in [child].
   const ComicMentions({
     super.key,
     required this.triggers,
@@ -46,21 +40,20 @@ class ComicMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs that open a list, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
-  /// A piece's highlighter, for one kind of mention from another; null: the
-  /// theme's lamp colour.
+  /// The background colour of a mention; the yellow of captions when null.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Holds the field.
+  /// The widget with the text field.
   final Widget child;
 
-  /// This part's style, over [ComicComponentThemes.mentionsStyle].
-  ///
-  /// Reads `fill`, `foreground` (its words), `edge`, `side`,
-  /// `borderRadius` and `textStyle`: they colour the balloon and its lines. Under it,
+  /// Its style, over [ComicComponentThemes.mentionsStyle], then
   /// [ComicComponentThemes.menuStyle].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   @override

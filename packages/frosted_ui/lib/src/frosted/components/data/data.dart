@@ -63,7 +63,8 @@ class FrostedDataTable<R> extends StatelessWidget {
   /// Whether rows carry a check and can be selected.
   final bool selectable;
 
-  /// Called as Return or a double press opens a row.
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
   /// What is inside a row; null for a row with nothing inside. An arrow at the

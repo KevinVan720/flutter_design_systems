@@ -9,12 +9,12 @@ import 'common.dart';
 import 'route_theme.dart';
 import 'sheet.dart';
 
-/// One choice of an [AuroraActionSheet].
+/// An action of an [AuroraActionSheet].
 ///
 /// {@category Overlays}
 @immutable
 class AuroraSheetAction {
-  /// A choice that reads [label] and does [onPressed].
+  /// An action called [label].
   const AuroraSheetAction(
     this.label, {
     required this.onPressed,
@@ -22,27 +22,25 @@ class AuroraSheetAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// What it does, once the sheet has closed; null turns it off.
+  /// Called after the sheet has closed; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before its words.
+  /// The icon before its label.
   final Widget? icon;
 
-  /// Whether it destroys something: its words are red.
+  /// Whether it deletes something: its label is red.
   final bool isDestructiveAction;
 }
 
-/// A short list of things to do with one thing, at the window's foot, with
-/// Cancel on a piece of its own under it. [showAuroraActionSheet] shows one.
-///
-/// It is a phone's: beside a button on a wide window, take an [AuroraMenu].
+/// A short list of actions at the bottom of a phone, with a cancel button. Open
+/// it with [showAuroraActionSheet]. On a wide window, use an [AuroraMenu].
 ///
 /// {@category Overlays}
 class AuroraActionSheet extends StatelessWidget {
-  /// A sheet of [actions].
+  /// A sheet with [actions].
   const AuroraActionSheet({
     super.key,
     required this.actions,
@@ -53,23 +51,23 @@ class AuroraActionSheet extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The actions.
   final List<AuroraSheetAction> actions;
 
-  /// Closes it without a choice.
+  /// Called when the cancel button is pressed.
   final VoidCallback onCancel;
 
-  /// What the choices are about.
+  /// What the actions are for.
   final Widget? title;
 
-  /// More about it.
+  /// The text below the title.
   final Widget? message;
 
-  /// The words on Cancel; the reader's language's when null.
+  /// The label of the cancel button; null is "Cancel" in the app's language.
   final Widget? cancelLabel;
 
-  /// Its look over [AuroraThemeData.sheetStyle]: the light under a press, the
-  /// faces, the words and the corner.
+  /// Its style, over [AuroraThemeData.sheetStyle]: the light, the background,
+  /// the text and the corners.
   final AuroraStyle? style;
 
   @override
@@ -275,9 +273,9 @@ class _Row extends StatelessWidget {
   );
 }
 
-/// Shows an [AuroraActionSheet] of [actions] at the window's foot, and in the
-/// middle of one [dialogFrom] wide. The one chosen is done once the sheet has
-/// closed.
+/// Opens an [AuroraActionSheet] with [actions] at the bottom of the window, or
+/// in the middle of one that is at least [dialogFrom] wide. The chosen action
+/// is called after it has closed.
 ///
 /// ```dart
 /// showAuroraActionSheet(

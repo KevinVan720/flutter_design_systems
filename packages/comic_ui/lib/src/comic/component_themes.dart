@@ -2,30 +2,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// How one part looks, as Material's `ButtonStyle` is: every property resolves for the part's states
-/// ([WidgetState.disabled], [WidgetState.hovered], [WidgetState.focused], [WidgetState.pressed],
-/// [WidgetState.selected], [WidgetState.error]).
+/// The style of a component: its colours, line, shape, spacing and text, each
+/// for the states it is in, as Material's `ButtonStyle`. This is ui_core's
+/// [RawStyle].
 ///
-/// A part reads each property from its own `style:` first, then from its component theme on `ComicThemeData`, then
-/// from the theme-wide knobs (`shapes`, `strokes`, `density`, `typeface`), then from the look's own default. A property
-/// that is null, or resolves to null for the states at hand, falls through to the next.
+/// A component takes a value from its own `style:` first, then from its style
+/// in `ComicThemeData.components`, then from the theme. Null leaves it to the
+/// next one.
 ///
-/// | property | what it sets |
-/// |---|---|
-/// | [fill] | the part or plate |
-/// | [foreground] | the text and icons on it |
-/// | [edge] | the border's colour, at the look's width |
-/// | [overlay] | the tint over the part in the states it names, drawn as given; with none the look tints the part evenly in its letters' ink, lighter under the pointer than under a press |
-/// | [side] | the whole border, colour and width; it wins over [edge] |
-/// | [shape] | the outline: Comic's panel, balloon or burst borders, or any [OutlinedBorder] |
-/// | [padding] | the space between the border and what stands inside |
-/// | [minimumSize] | the least the part stands; the tap target stays the smallest target in force ([comicTargetOf]) |
-/// | [textStyle] | the text's style, merged over the look's (its colour comes from [foreground]) |
-/// | [iconSize] | an icon's size |
-///
-/// A component uses `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-/// `maximumSize`, `fixedSize` and `textStyle`. Where it uses others, its `style` says so. Its shape animates when a
-/// state changes it, as a Material 3 button's does.
+/// Its `style` says which values it doesn't use, and which it uses besides the
+/// colours, the line, the shape, the sizes, the padding and the text style.
 ///
 /// ```dart
 /// ComicChip(
@@ -41,13 +27,12 @@ import 'package:ui_core/ui_core.dart';
 ///   ),
 /// )
 /// ```
-///
-/// An alias for [RawStyle].
 typedef ComicStyle = RawStyle;
 
-/// Every part theme in one, as `ThemeData` holds Material's: what `ComicThemeData.components` carries and lerps. Each
-/// property is a [ComicStyle] that the parts it names read below their own `style:` and above the theme-wide knobs; every
-/// property left empty draws the look's own.
+/// The styles of all components, as `ThemeData` has Material's. Pass them as
+/// `ComicThemeData.components`.
+///
+/// A component's own `style:` wins over the one here.
 ///
 /// ```dart
 /// final theme = ComicThemeData(
@@ -59,7 +44,7 @@ typedef ComicStyle = RawStyle;
 /// ```
 @immutable
 class ComicComponentThemes with Diagnosticable {
-  /// All empty: the look's own throughout.
+  /// The given styles; the others are empty.
   const ComicComponentThemes({
     this.filledButtonStyle = const ComicStyle(),
     this.buttonStyle = const ComicStyle(),
@@ -131,208 +116,219 @@ class ComicComponentThemes with Diagnosticable {
     this.boardStyle = const ComicStyle(),
   });
 
-  /// A filled button's (`ComicButton.filled`).
+  /// The style of `ComicButton.filled`.
   final ComicStyle filledButtonStyle;
 
-  /// An outlined button's (`ComicButton`).
+  /// The style of `ComicButton`.
   final ComicStyle buttonStyle;
 
-  /// A text button's (`ComicButton.text`) and a link's.
+  /// The style of `ComicButton.text` and of links.
   final ComicStyle textButtonStyle;
 
-  /// An icon button's (`ComicIconButton`, `ComicSendButton`).
+  /// The style of `ComicIconButton` and `ComicSendButton`.
   final ComicStyle iconButtonStyle;
 
-  /// A tick box's (`ComicCheckbox`, `ComicCheckRow`).
+  /// The style of `ComicCheckbox` and `ComicCheckRow`.
   final ComicStyle checkboxStyle;
 
-  /// A radio's (`ComicRadioGroup`, `ComicChoices`).
+  /// The style of `ComicRadioGroup` and `ComicChoices`.
   final ComicStyle radioStyle;
 
-  /// A switch's (`ComicSwitch`, `ComicSwitchRow`).
+  /// The style of `ComicSwitch` and `ComicSwitchRow`.
   final ComicStyle switchStyle;
 
-  /// A field's: `ComicTextField`, `ComicTextArea`, `ComicSearchField`, `ComicSelectField`, `ComicNumberField`, `ComicPasswordField`, `ComicInputGroup`, `ComicCombobox`, `ComicMultiSelect`, `ComicInputOtp` and `ComicDateField`.
+  /// The style of the text fields and of the other fields, such as
+  /// `ComicTextField`, `ComicSelectField`, `ComicCombobox` and
+  /// `ComicDateField`.
   final ComicStyle textFieldStyle;
 
-  /// A chip's (`ComicChip`, `ComicGroupChip`).
+  /// The style of `ComicChip` and `ComicGroupChip`.
   final ComicStyle chipStyle;
 
-  /// A slider's (`ComicSlider`, `ComicRangeSlider`).
+  /// The style of `ComicSlider` and `ComicRangeSlider`.
   final ComicStyle sliderStyle;
 
-  /// A segmented strip's (`ComicSegmentedButton`, `ComicToggleGroup`, `ComicButtonGroup`).
+  /// The style of `ComicSegmentedButton`, `ComicToggleGroup` and
+  /// `ComicButtonGroup`.
   final ComicStyle segmentedButtonStyle;
 
-  /// A card's (`ComicCard`, `ComicWell`, `ComicPictureCard`).
+  /// The style of `ComicCard`, `ComicWell` and `ComicPictureCard`.
   final ComicStyle cardStyle;
 
-  /// A dialog's (`ComicDialog`).
+  /// The style of `ComicDialog`.
   final ComicStyle dialogStyle;
 
-  /// A sheet's (`ComicBottomSheet`, `ComicSheet`, `ComicActionSheet`).
+  /// The style of `ComicBottomSheet`, `ComicSheet` and `ComicActionSheet`.
   final ComicStyle sheetStyle;
 
-  /// A menu's (`ComicMenu`, `ComicMenuBar`, `ComicCommand`, a select's list).
+  /// The style of menus: `ComicMenu`, `ComicMenuBar`, `ComicCommand` and the
+  /// list of a select.
   final ComicStyle menuStyle;
 
-  /// A snack bar's (`ComicSnackBar`).
+  /// The style of `ComicSnackBar`.
   final ComicStyle snackBarStyle;
 
-  /// A tooltip's (`ComicTooltip`).
+  /// The style of `ComicTooltip`.
   final ComicStyle tooltipStyle;
 
-  /// A badge's (`ComicBadge`).
+  /// The style of `ComicBadge`.
   final ComicStyle badgeStyle;
 
-  /// An avatar's (`ComicAvatar`, `ComicAvatarGroup`, `ComicPerson`).
+  /// The style of `ComicAvatar`, `ComicAvatarGroup` and `ComicPerson`.
   final ComicStyle avatarStyle;
 
-  /// An option's and a time's (`ComicChoiceBox`, a picker's cells).
+  /// The style of `ComicChoiceBox` and of the cells of a picker.
   final ComicStyle optionStyle;
 
-  /// A number stepper's (`ComicNumberField`'s buttons).
+  /// The style of the buttons in a `ComicNumberField`.
   final ComicStyle stepperStyle;
 
-  /// A date picker's (`ComicDatePicker`, `ComicCalendar`, `ComicDateRangePicker`).
+  /// The style of `ComicDatePicker`, `ComicCalendar` and
+  /// `ComicDateRangePicker`.
   final ComicStyle datePickerStyle;
 
-  /// A time picker's (`ComicTimePicker`, `ComicWheelPicker`).
+  /// The style of `ComicTimePicker` and `ComicWheelPicker`.
   final ComicStyle timePickerStyle;
 
-  /// A list row's (`ComicListTile`, `ComicTimedRow`, `ComicKvRow`, `ComicTotalRow`).
+  /// The style of rows: `ComicListTile`, `ComicTimedRow`, `ComicKvRow` and
+  /// `ComicTotalRow`.
   final ComicStyle listTileStyle;
 
-  /// A list section's (`ComicListSection`, `ComicList`).
+  /// The style of `ComicListSection` and `ComicList`.
   final ComicStyle listSectionStyle;
 
-  /// A table's (`ComicTable`, `ComicDataTable`, `ComicFacts`, `ComicDescriptionList`).
+  /// The style of `ComicTable`, `ComicDataTable`, `ComicFacts` and
+  /// `ComicDescriptionList`.
   final ComicStyle tableStyle;
 
-  /// A tree's rows (`ComicTreeView`).
+  /// The style of the rows of a `ComicTreeView`.
   final ComicStyle treeStyle;
 
-  /// An app bar's (`ComicAppBar`).
+  /// The style of `ComicAppBar`.
   final ComicStyle appBarStyle;
 
-  /// A navigation bar's (`ComicNavigationBar`).
+  /// The style of `ComicNavigationBar`.
   final ComicStyle navigationBarStyle;
 
-  /// A navigation rail's (`ComicNavigationRail`).
+  /// The style of `ComicNavigationRail`.
   final ComicStyle navigationRailStyle;
 
-  /// A navigation drawer's (`ComicNavigationDrawer`).
+  /// The style of `ComicNavigationDrawer`.
   final ComicStyle navigationDrawerStyle;
 
-  /// A tab bar's (`ComicTabBar`).
+  /// The style of `ComicTabBar`.
   final ComicStyle tabBarStyle;
 
-  /// A breadcrumb trail's (`ComicBreadcrumb`).
+  /// The style of `ComicBreadcrumb`.
   final ComicStyle breadcrumbStyle;
 
-  /// A pagination row's (`ComicPagination`, `ComicPageDots`).
+  /// The style of `ComicPagination` and `ComicPageDots`.
   final ComicStyle paginationStyle;
 
-  /// A step trail's (`ComicStepProgress`).
+  /// The style of `ComicStepProgress`.
   final ComicStyle stepProgressStyle;
 
-  /// A banner's (`ComicBanner`, `ComicStatusView`).
+  /// The style of `ComicBanner` and `ComicStatusView`.
   final ComicStyle bannerStyle;
 
-  /// A toast's (`ComicToast`).
+  /// The style of `ComicToast`.
   final ComicStyle toastStyle;
 
-  /// A popover's and a hover card's (`ComicPopover`, `ComicHoverCard`).
+  /// The style of `ComicPopover` and `ComicHoverCard`.
   final ComicStyle popoverStyle;
 
-  /// A progress indicator's (`ComicCircularProgressIndicator`, `ComicLinearProgressIndicator`, `ComicProgressCells`, `ComicSkeleton`).
+  /// The style of the progress indicators and of `ComicSkeleton`.
   final ComicStyle progressStyle;
 
-  /// A meter's (`ComicMeter`).
+  /// The style of `ComicMeter`.
   final ComicStyle meterStyle;
 
-  /// A disclosure's (`ComicDisclosure`).
+  /// The style of `ComicDisclosure`.
   final ComicStyle disclosureStyle;
 
-  /// A section header's (`ComicSectionHeader`, `ComicPanelHead`).
+  /// The style of `ComicSectionHeader` and `ComicPanelHead`.
   final ComicStyle sectionHeaderStyle;
 
-  /// A tag's and a label's (`ComicTag`, `ComicLabel`, `ComicKbd`).
+  /// The style of `ComicTag`, `ComicLabel` and `ComicKbd`.
   final ComicStyle tagStyle;
 
-  /// A rule's (`ComicDivider`, `ComicRuled`).
+  /// The style of `ComicDivider` and `ComicRuled`.
   final ComicStyle dividerStyle;
 
-  /// A timeline's (`ComicTimeline`).
+  /// The style of `ComicTimeline`.
   final ComicStyle timelineStyle;
 
-  /// A chart's (`ComicChart`, its line, area and bar kinds, `ComicSparkline`, the signature charts).
+  /// The style of the charts.
   final ComicStyle chartStyle;
 
-  /// A panel's (`ComicPanel`, `ComicTier`, the signature panels).
+  /// The style of `ComicPanel`, `ComicTier` and the panels made for one
+  /// purpose.
   final ComicStyle panelStyle;
 
-  /// A caption box's (`ComicCaption`).
+  /// The style of `ComicCaption`.
   final ComicStyle captionStyle;
 
-  /// A speech balloon's and a thought's (`ComicBalloon`, `ComicThought`, `ComicSpeech`, `ComicReply`).
+  /// The style of `ComicBalloon`, `ComicThought`, `ComicSpeech` and
+  /// `ComicReply`.
   final ComicStyle balloonStyle;
 
-  /// A burst's, a pop's and a stamp's (`ComicBurst`, `ComicPop`, `ComicStamp`).
+  /// The style of `ComicBurst`, `ComicPop` and `ComicStamp`.
   final ComicStyle burstStyle;
 
-  /// An empty, loading, error or success state's (`ComicEmptyState`, `ComicLoadingState`, `ComicErrorState`, `ComicSuccessState`).
+  /// The style of `ComicEmptyState`, `ComicLoadingState`, `ComicErrorState` and
+  /// `ComicSuccessState`.
   final ComicStyle emptyStateStyle;
 
-  /// The page's (`ComicScaffold`, `ComicAppShell`).
+  /// The style of `ComicScaffold` and `ComicAppShell`.
   final ComicStyle scaffoldStyle;
 
-  /// A scroll area's bar (`ComicScrollArea`).
+  /// The style of the bar of a `ComicScrollArea`.
   final ComicStyle scrollAreaStyle;
 
-  /// A split button's (`ComicSplitButton`).
+  /// The style of `ComicSplitButton`.
   final ComicStyle splitButtonStyle;
 
-  /// A file drop's (`ComicFileUpload`).
+  /// The style of `ComicFileUpload`.
   final ComicStyle fileUploadStyle;
 
-  /// A rating's and stars' (`ComicRating`, `ComicStars`).
+  /// The style of `ComicRating` and `ComicStars`.
   final ComicStyle ratingStyle;
 
-  /// A `ComicAnimatedRows`'s.
+  /// The style of `ComicAnimatedRows`.
   final ComicStyle animatedRowsStyle;
 
-  /// A `ComicArrivingText`'s.
+  /// The style of `ComicArrivingText`.
   final ComicStyle arrivingTextStyle;
 
-  /// A `ComicCodeBlock`'s.
+  /// The style of `ComicCodeBlock`.
   final ComicStyle codeBlockStyle;
 
-  /// A `ComicCounter`'s.
+  /// The style of `ComicCounter`.
   final ComicStyle counterStyle;
 
-  /// A `ComicFollowEnd`'s.
+  /// The style of `ComicFollowEnd`.
   final ComicStyle followEndStyle;
 
-  /// A `ComicSoundBars`'s.
+  /// The style of `ComicSoundBars`.
   final ComicStyle soundBarsStyle;
 
-  /// A `ComicSwap`'s.
+  /// The style of `ComicSwap`.
   final ComicStyle swapStyle;
 
-  /// A `ComicWorkMark`'s.
+  /// The style of `ComicWorkMark`.
   final ComicStyle workMarkStyle;
 
-  /// A `ComicSlideToConfirm`'s and a `ComicHoldToConfirm`'s.
+  /// The style of `ComicSlideToConfirm` and `ComicHoldToConfirm`.
   final ComicStyle confirmStyle;
 
-  /// A `ComicMentions`'s.
+  /// The style of `ComicMentions`.
   final ComicStyle mentionsStyle;
 
-  /// The image viewer's: `fill` its page, `foreground` and `textStyle` its words.
+  /// The style of the image viewer: `backgroundColor` is behind the picture,
+  /// and `foregroundColor` and `textStyle` are for its text.
   final ComicStyle imageViewerStyle;
 
-  /// A `ComicBoard`'s, its cards.
+  /// The style of the cards of a `ComicBoard`.
   final ComicStyle boardStyle;
 
   static const List<String> _names = [
@@ -548,7 +544,7 @@ class ComicComponentThemes with Diagnosticable {
     boardStyle: s[67],
   );
 
-  /// This with the named part themes replaced.
+  /// A copy with the given styles replaced.
   ComicComponentThemes copyWith({
     ComicStyle? filledButtonStyle,
     ComicStyle? buttonStyle,
@@ -689,15 +685,15 @@ class ComicComponentThemes with Diagnosticable {
     boardStyle: boardStyle ?? this.boardStyle,
   );
 
-  /// This with each of [other]'s part themes merged over this one's, property by property ([ComicStyle.merge]): what
-  /// [other] sets wins, what it leaves null falls through to this.
+  /// These styles with [other]'s merged over them ([RawStyle.merge]); where
+  /// both set a property, [other]'s wins.
   ComicComponentThemes merge(ComicComponentThemes? other) {
     if (other == null) return this;
     final x = _all, y = other._all;
     return _of([for (var i = 0; i < x.length; i++) y[i].merge(x[i])]);
   }
 
-  /// Between [a] and [b], part theme by part theme.
+  /// Between [a] and [b] at [t].
   static ComicComponentThemes lerp(
     ComicComponentThemes a,
     ComicComponentThemes b,
@@ -735,7 +731,7 @@ class ComicComponentThemes with Diagnosticable {
   }
 }
 
-/// The states a painted control is in, for its style.
+/// The states for a style, from a control's own flags.
 Set<WidgetState> comicStates({
   bool enabled = true,
   bool hovered = false,

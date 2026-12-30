@@ -1,4 +1,4 @@
-/// Comic's stat tile: [ComicStat], one figure in a panel under its caption.
+/// The stat.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,30 +17,16 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawStatGroup, RawStatTrend, RawStatValuePart;
 
-/// One figure in a panel: its [label] in a narrator's caption box, the
-/// [value] lettered large under it, and, with a [change] and its [trend],
-/// an arrow and the signed change in bold, in the success tone for good news
-/// and the danger tone for bad (whichever way a rise counts:
-/// [increaseIsPositive]; plain when it held), beside the [comparison]. A
-/// [history] draws a [ComicSparkline] under them and a [footnote] closes it.
+/// A number with a label, as on a dashboard. It can also show its change and a
+/// small chart.
 ///
-/// A screen reader hears one node: the label as its name, then the figure,
-/// the change in words, the comparison, [historySummary] and the footnote
-/// ("Revenue": "\$12,400, up 12%, vs last month"). With [onPressed] the
-/// panel is a button that says the same.
-///
-/// A figure too long for its panel shrinks to fit (its baseline with it):
-/// stats in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
-/// line up. Units smaller than the figure go in [valueParts].
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// Put several in a [RawStatGroup], so that their numbers have the same size.
 ///
 /// ```dart
 /// ComicStat(label: 'Revenue', value: '\$12,400', change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')
 /// ```
 class ComicStat extends StatelessWidget {
-  /// A stat reading [value] under [label].
+  /// The number [value] with [label].
   const ComicStat({
     super.key,
     required this.label,
@@ -61,44 +47,43 @@ class ComicStat extends StatelessWidget {
   /// What it counts: "Revenue".
   final String label;
 
-  /// The figure, as read: "\$12,400".
+  /// The number as text.
   final String value;
 
-  /// The figure drawn in parts, units smaller ("15" "h" " 45" "m"); null:
-  /// [value] whole.
+  /// The number in parts, with smaller units ("15" "h" " 45" "m"); null shows
+  /// [value] as it is.
   final List<RawStatValuePart>? valueParts;
 
-  /// How much it moved, without a sign ("12%"); null shows no change.
+  /// How much it changed, without a sign. It needs a [trend], which gives the
+  /// sign and the arrow.
   final String? change;
 
-  /// Which way it moved; given with [change].
+  /// Whether it went up, went down or stayed the same.
   final RawStatTrend? trend;
 
-  /// Whether a rise is good news; false for a figure where less is better
-  /// (refunds, minutes late).
+  /// Whether more is good; false for costs or errors. It sets the colour of the
+  /// [change].
   final bool increaseIsPositive;
 
-  /// What it is measured against ("vs last month").
+  /// What the [change] is compared with, such as "than last week".
   final String? comparison;
 
-  /// Recent values for a sparkline, oldest first, the last one now; null
-  /// draws none.
+  /// The earlier values, with the oldest first, for a small chart.
   final List<double>? history;
 
-  /// The sparkline in one phrase ("rising for 6 months"), heard in its
-  /// place.
+  /// A sentence about the [history], for a screen reader.
   final String? historySummary;
 
-  /// A line under it all ("Updated 5 min ago").
+  /// A note below it.
   final String? footnote;
 
-  /// Who speaks the caption: the narrator's yellow box by default.
+  /// The colour of the label's box.
   final ComicSpeaker captionTone;
 
-  /// Opens what it counts; null: it is not a button.
+  /// Called when pressed; null when the card isn't a button.
   final VoidCallback? onPressed;
 
-  /// Its panel's style (see [ComicPanel.style]).
+  /// Its style, as in [ComicPanel.style].
   final ComicStyle? style;
 
   @override

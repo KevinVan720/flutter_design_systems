@@ -1,8 +1,4 @@
-/// How Cyberdeck changes pages: the new page is cut in from the reading
-/// end as a block with its leading top corner cut, sliding a short way as
-/// it comes, a line of the fill text colour along its leading edge; back reverses it.
-/// A full-screen dialog is cut in from below. Under Reduce Motion it is a
-/// plain fade.
+/// How a new page appears in Cyberpunk.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -10,27 +6,22 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// Cyberdeck's page change, for a `PageTransitionsTheme`: a wipe from the
-/// reading end over [motion] (the theme's [CyberdeckMotion.travel]: 220 ms,
-/// linear), its leading edge a
-/// cut block's ([cut] at its top corner), the page sliding [travel] pixels
-/// as it comes.
+/// The page transition of Cyberpunk, for a `PageTransitionsTheme` of Material.
 ///
 /// ```dart
 /// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: cyberdeckPageTransitions))
 /// ```
 class CyberdeckPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// Cyberdeck's page change over [motion].
+  /// The transition in the time [motion].
   const CyberdeckPageTransitionsBuilder({this.motion = _travel});
 
-  /// The change's time and curve ([RawMotion.durationOf],
-  /// [RawMotion.curveOf]); [RawMotion.none] changes at once.
+  /// Its duration and its curve; [RawMotion.none] changes the page at once.
   final RawMotion motion;
 
-  /// How far the new page slides as it is cut in.
+  /// How far the new page moves.
   static const double travel = 20;
 
-  /// The cut at the leading edge's top corner.
+  /// The cut at the corner of the new page.
   static const double cut = 40;
 
   @override
@@ -63,9 +54,7 @@ const RawMotion _travel = RawMotion.timed(
   curve: Curves.linear,
 );
 
-/// Cyberdeck's page change for every platform travelling on [travel], as
-/// [cyberdeckPageTransitions] does on the look's own: what [CyberdeckTheme]
-/// puts under a theme by its [CyberdeckMotion.travel].
+/// The page transition for every platform, in the time [travel].
 ///
 /// ```dart
 /// PageTransitionsTheme(builders: cyberdeckPageTransitionsOf(RawMotion.none))
@@ -97,10 +86,7 @@ PageTransitionsBuilder _builderAt(
       CyberdeckPageTransitionsBuilder(motion: travel);
 }
 
-/// Cyberdeck's page change for every platform, for a
-/// `PageTransitionsTheme`; on iOS wrapped in
-/// `SwipeBackPageTransitionsBuilder`, so a swipe from the screen's edge goes
-/// back.
+/// The page transition for every platform, for a `PageTransitionsTheme`. On iOS a swipe from the edge goes back.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: cyberdeckPageTransitions)))
@@ -229,14 +215,13 @@ class _EdgePainter extends CustomPainter {
       old.p != p || old.rises != rises || old.rtl != rtl || old.color != color;
 }
 
-/// A page for a `Navigator.pages` list or a router that changes in
-/// Cyberdeck's way on every platform (iOS's edge swipe included).
+/// A page with the transition of Cyberpunk, for `Navigator.pages` or a router.
 ///
 /// ```dart
 /// Navigator(pages: [CyberdeckPage(child: home)], onDidRemovePage: (page) {})
 /// ```
 class CyberdeckPage<T> extends Page<T> {
-  /// A page holding [child].
+  /// A page with [child].
   const CyberdeckPage({
     required this.child,
     this.fullscreenDialog = false,
@@ -244,27 +229,23 @@ class CyberdeckPage<T> extends Page<T> {
     super.name,
   });
 
-  /// The page's content.
+  /// The content.
   final Widget child;
 
-  /// Whether it is cut in from below, as a full-screen dialog.
+  /// Whether it comes from below, as a full-screen dialog.
   final bool fullscreenDialog;
 
   @override
   Route<T> createRoute(BuildContext context) => _CyberdeckPageRoute<T>(this);
 }
 
-/// A page pushed with Cyberdeck's change ([CyberdeckPageTransitionsBuilder];
-/// on iOS a swipe from the leading edge takes it back), as
-/// `CupertinoPageRoute` pushes Cupertino's: what `CyberdeckApp` pushes for
-/// [WidgetsApp.home] and every page pushed by name, and what an app pushes
-/// itself with [Navigator.push].
+/// A route with the transition of Cyberpunk, for [Navigator.push]. On iOS a swipe from the edge goes back.
 ///
 /// ```dart
 /// Navigator.of(context).push(CyberdeckPageRoute<void>(builder: (context) => const Text('detail')))
 /// ```
 class CyberdeckPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
-  /// A route whose page [builder] builds.
+  /// A route to what [builder] makes.
   CyberdeckPageRoute({
     required this.builder,
     super.settings,

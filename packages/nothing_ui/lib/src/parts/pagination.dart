@@ -11,11 +11,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The pages of a long list, with an arrow at each end: the open one is
-/// filled.
-///
-/// Where the row has no room it leaves out pages, the ones far from the open
-/// one first.
+/// The page numbers of a long list, with an arrow at each end. Where they don't
+/// all fit, some are left out.
 ///
 /// ```dart
 /// NothingPagination(
@@ -27,7 +24,7 @@ import 'common.dart';
 ///
 /// {@category Navigation}
 class NothingPagination extends StatelessWidget {
-  /// [pageCount] pages with [page] open.
+  /// The numbers of [pageCount] pages, of which [page] is open.
   const NothingPagination({
     super.key,
     required this.page,
@@ -37,20 +34,20 @@ class NothingPagination extends StatelessWidget {
     this.style,
   });
 
-  /// The open page; the first is 0.
+  /// The open page, from 0.
   final int page;
 
   /// How many pages there are.
   final int pageCount;
 
-  /// Called with the page to open; null turns the row off.
+  /// Called with the page to open; null disables it.
   final ValueChanged<int>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.paginationStyle]: the faces and
-  /// the figures.
+  /// Its style, over [NothingThemeData.paginationStyle]: the background and the
+  /// numbers.
   final NothingStyle? style;
 
   static const double _gap = 2;
@@ -218,7 +215,7 @@ List<RawPageItem> _openOnly(int page, int count) => [
   if (count > 0) RawPageItem.page(page),
 ];
 
-/// Which of a few pages is open, as a row of dots: the open one is longer.
+/// Dots that show which of a few pages is open.
 ///
 /// ```dart
 /// NothingPageDots(
@@ -230,7 +227,7 @@ List<RawPageItem> _openOnly(int page, int count) => [
 ///
 /// {@category Navigation}
 class NothingPageDots extends StatelessWidget {
-  /// [pageCount] dots with that of [page] longer.
+  /// The dots of [pageCount] pages, of which [page] is open.
   const NothingPageDots({
     super.key,
     required this.pageCount,
@@ -243,17 +240,19 @@ class NothingPageDots extends StatelessWidget {
   /// How many pages there are.
   final int pageCount;
 
-  /// The open page; the first is 0.
+  /// The open page, from 0.
   final int page;
 
-  /// Called with the page of a dot that is pressed; null: they only show.
+  /// Called with the page of the dot that is pressed; null: they can't be
+  /// pressed.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader says for a dot, given its page and how many there
-  /// are.
+  /// What a screen reader reads for a dot, from its page and the number of
+  /// pages.
   final String Function(int index, int count)? pageLabel;
 
-  /// Its look over [NothingThemeData.pageDotsStyle]: the dots' face.
+  /// Its style, over [NothingThemeData.pageDotsStyle]: the colour of the dots
+  /// and the mouse cursor.
   final NothingStyle? style;
 
   static const double _size = 7, _open = 18;

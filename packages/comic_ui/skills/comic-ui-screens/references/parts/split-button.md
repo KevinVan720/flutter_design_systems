@@ -22,10 +22,10 @@ A split button joins an action with a menu of its variants.
 
 `ComicSplitAction(label, …)`
 
-- `String label`: Its text: what a screen reader and type-ahead read, and what the menu shows unless `labelWidget` is given.
-- `required VoidCallback? onPressed`: Called when chosen; null disables it.
-- `Widget? labelWidget`: What the menu shows in place of `label`'s words; null: `label`.
-- `Widget? leading`: A glyph before the text; null: none.
+- `String label`: The label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? leading`: An icon before the label.
 
 ## Choose how to save
 

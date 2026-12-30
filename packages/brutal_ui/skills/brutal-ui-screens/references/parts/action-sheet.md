@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showBrutalActionSheet<T>(…)` gives `Future<T?>`: Asks for one of `actions` from a sheet at the foot of a phone's screen, and in the middle of a window `dialogFrom` wide: `message` over the choices, stacked on rules in one box, and a cancel button under them (`cancelLabel`; null says the reader's word, `RawWidgetsLocalizations.cancelButtonLabel`).
+`showBrutalActionSheet<T>(…)` gives `Future<T?>`: Asks the user to choose one of `actions`, in a sheet at the bottom of a phone or in the middle of a window of `dialogFrom` or wider.
 
 - `required BuildContext context`
 - `required String title`: Names the item or set of actions.
@@ -25,10 +25,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `BrutalSheetAction<T>(…)`
 
-- `required Widget label`: What it says.
-- `required T value`: What the sheet answers when it is chosen.
+- `required Widget label`: The label.
+- `required T value`: What the sheet returns when this is chosen.
 - `Widget? icon`: An icon before the label.
-- `bool isDestructiveAction = false`: Whether it destroys: drawn in the danger colour.
+- `bool isDestructiveAction = false`: Whether the choice destroys something.
 
 Used with it: [`BrutalButton`](button.md).
 

@@ -1,30 +1,27 @@
-/// Where Brutal's typeface comes from. The `brutal_ui` package bundles Space
-/// Grotesk and sets [brutalFontPackage] to its own name; a host app that
-/// bundles the typeface itself leaves it null.
+/// Brutalism's fonts.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Brutal's typeface, or null when the app does. Every
-/// Brutal text style passes it as `TextStyle.package`.
+/// The package that has the fonts, for `TextStyle.package`; null when the app
+/// has them itself.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? brutalFontPackage = 'brutal_ui';
 
-/// Brutal's one typeface: Space Grotesk, a plain grotesk with a variable
-/// weight axis (300 to 700).
+/// Brutalism's font: Space Grotesk, in all weights from 300 to 700.
 const String brutalFontFamily = 'SpaceGrotesk';
 
-/// Space Grotesk's capitals as a fraction of its size (its OS/2 cap height,
-/// 700, over its 1000 units per em): what `RawCapCenter` centres a label by.
+/// The height of the capitals of Space Grotesk, as a part of its size, by which
+/// labels are centred.
 const double brutalCapHeightFactor = 0.7;
 
-/// The typeface of code, every letter as wide as the next: Space Mono, Space Grotesk's own fixed-width sister, in one weight (400). It holds
-/// Latin with its accents, punctuation, arrows and box lines; other scripts fall back as in every Brutal text.
+/// The font for code: Space Mono, in one weight (400). It has Latin letters,
+/// punctuation, arrows and lines for boxes; the device's fonts have the rest.
 const String brutalCodeFontFamily = 'SpaceMono';
 
-/// [family] under the name Flutter registers it by: `SpaceGrotesk` when the
-/// app bundles it, `packages/brutal_ui/SpaceGrotesk` from the package. A test
-/// that loads the typeface itself loads it under this name.
+/// The name by which Flutter knows [family]: `packages/brutal_ui/SpaceGrotesk`
+/// from the package, or `SpaceGrotesk` when the app has the font itself. A test
+/// that loads a font uses it.
 ///
 /// ```dart
 /// final loader = FontLoader(brutalRegisteredFamily(brutalFontFamily)) ..addFont(rootBundle.load('assets/fonts/SpaceGrotesk.ttf')); await loader.load();
@@ -32,18 +29,16 @@ const String brutalCodeFontFamily = 'SpaceMono';
 String brutalRegisteredFamily(String family) =>
     brutalFontPackage == null ? family : 'packages/$brutalFontPackage/$family';
 
-/// Loads the fonts Brutal draws with into a widget test.
+/// Loads Brutalism's fonts for a widget test, such as one that compares
+/// pictures.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// An app doesn't need it, because Flutter loads the fonts of a package itself.
 ///
 /// ```dart
 /// setUpAll(brutalLoadFonts);
 /// ```
 ///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
+/// A font that can't be loaded is reported, and the others are still loaded.
 Future<void> brutalLoadFonts() => rawLoadFonts({
   brutalRegisteredFamily(brutalFontFamily): const [
     brutalFontPackage == null

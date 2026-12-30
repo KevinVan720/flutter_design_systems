@@ -43,7 +43,7 @@ ComicStyle? _disabledRuleStyle(ComicThemeData theme, ComicStyleOf part) {
   );
 }
 
-/// A row with a rule on its top edge. [strong] is the 3 px contour a total stands under.
+/// A row with a line above it.
 ///
 /// ```dart
 /// ComicRuled(child: Text('A row'))
@@ -58,20 +58,18 @@ class ComicRuled extends StatelessWidget {
     this.strong = false,
   });
 
-  /// This ruled's style, over [ComicComponentThemes.dividerStyle]: side (a light rule's colour and width; a strong rule keeps the contour).
+  /// Its style, over [ComicComponentThemes.dividerStyle].
   ///
-  /// `padding` doesn't apply: a rule has no space of its own; the row it rules keeps its own.
-  ///
-  /// Reads only `edge` and `side`.
+  /// Uses only `sideColor` and `side`.
   final ComicStyle? style;
 
-  /// Content placed inside this widget.
+  /// The content.
   final Widget child;
 
-  /// Whether to draw a separating rule.
+  /// Whether it has the line.
   final bool rule;
 
-  /// Uses the emphasized rule or colour treatment.
+  /// Whether the line is strong, such as above a total.
   final bool strong;
   @override
   Widget build(BuildContext context) {
@@ -245,20 +243,20 @@ class _RenderRuled extends RenderShiftedBox {
   }
 }
 
-/// Stacks rows and shares a panel's slack evenly among them, so a list in a taller panel doesn't end on a hole. Wrap it in
-/// `ComicGrow` when it should take that slack.
+/// Rows below each other. In a higher panel they share the space left over,
+/// inside a `ComicGrow`.
 ///
 /// ```dart
 /// ComicList(children: [ComicKvRow(Text('Fat'), Text('12 g')), ComicKvRow(Text('Salt'), Text('1 g'))])
 /// ```
 class ComicList extends StatelessWidget {
-  /// Creates a [ComicList].
+  /// A list of [children].
   const ComicList({super.key, required this.children, this.gap = 0});
 
-  /// Child widgets in their display order.
+  /// The rows.
   final List<Widget> children;
 
-  /// Space between adjacent children in logical pixels.
+  /// The space between the rows, in logical pixels.
   final double gap;
   @override
   Widget build(BuildContext context) => ComicColumn(
@@ -278,14 +276,14 @@ class ComicList extends StatelessWidget {
   }
 }
 
-/// A label at the start, a value at the end, on one baseline, and [share] if there's a third figure, in the lettering or the
-/// number part by its size. Neither word crushes the other.
+/// A row with a [label], a [value] at its end, and an optional second number,
+/// [share].
 ///
 /// ```dart
 /// ComicKvRow(Text('Protein'), Text('26 g'), share: Text('52%'))
 /// ```
 class ComicKvRow extends StatelessWidget {
-  /// Creates a [ComicKvRow].
+  /// A row with [label] and [value].
   const ComicKvRow(
     this.label,
     this.value, {
@@ -298,31 +296,32 @@ class ComicKvRow extends StatelessWidget {
     this.selected = false,
   });
 
-  /// This kv row's style, over [ComicComponentThemes.listTileStyle]: foreground and textStyle (the label), padding.
+  /// Its style, over [ComicComponentThemes.listTileStyle].
   ///
-  /// Doesn't use `fill` and `edge`.
+  /// Doesn't use `backgroundColor` and `sideColor`.
   final ComicStyle? style;
 
-  /// The visible or spoken name of the component.
+  /// The label.
   final Widget label;
 
-  /// The current value represented by the control or record.
+  /// The value.
   final Widget value;
 
-  /// Secondary explanatory text.
+  /// A quieter text below the label.
   final Widget? note;
 
-  /// The amount or share represented by this entry.
+  /// A second number at the end, such as a percentage.
   final Widget? share;
 
-  /// No rule above: the first row of a list. Null (the default) asks the list ([ComicListPosition]): [ComicList] and
-  /// [ComicListSection] tell their first child, through any wrapper around it. True or false overrides it.
+  /// Whether it is the first of a list and has no line above it. When null, the
+  /// [ComicList] or `ComicListSection` around it knows.
   final bool? isFirst;
 
-  /// A part of the row above: indented and quiet.
+  /// Whether it is part of the row above: moved in, and quieter.
   final bool quiet;
 
-  /// The row that matters: its share stands on the lamp.
+  /// Whether it is the most important row. Its [share] then has the yellow of
+  /// captions.
   final bool selected;
   @override
   Widget build(BuildContext context) {
@@ -462,13 +461,13 @@ class ComicKvRow extends StatelessWidget {
   }
 }
 
-/// The row a list of numbers ends on, under the full contour: a word, a big lettered value.
+/// The total below a list of numbers, with a strong line above it.
 ///
 /// ```dart
 /// ComicTotalRow(Text('Your share'), Text('€145 each'))
 /// ```
 class ComicTotalRow extends StatelessWidget {
-  /// Creates a [ComicTotalRow].
+  /// A total with [label] and [value].
   const ComicTotalRow(
     this.label,
     this.value, {
@@ -477,18 +476,18 @@ class ComicTotalRow extends StatelessWidget {
     this.note,
   });
 
-  /// This total row's style, over [ComicComponentThemes.listTileStyle]: foreground and textStyle (the label and the sum), padding.
+  /// Its style, over [ComicComponentThemes.listTileStyle].
   ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final ComicStyle? style;
 
-  /// The visible or spoken name of the component.
+  /// The label.
   final Widget label;
 
-  /// The current value represented by the control or record.
+  /// The value.
   final Widget value;
 
-  /// Secondary explanatory text.
+  /// A quieter text below the label.
   final Widget? note;
   @override
   Widget build(BuildContext context) {
@@ -543,16 +542,16 @@ class ComicTotalRow extends StatelessWidget {
   }
 }
 
-/// The list row: a mark, a title and its meta, a figure or state beside them, an action. Any row of a list that holds more than
-/// a label and a value is this one, with or without the action. A compact action stays beside the text when their
-/// measured widths leave a readable text column; long actions and enlarged text stack. Rows with both a trailing
-/// value and an action keep the action below on narrow screens.
+/// A row of a list: a [title], a [subtitle], and something at its start and at
+/// its end.
+///
+/// Without space for the [action] beside the text, it goes below.
 ///
 /// ```dart
 /// ComicListTile(title: Text('Bring the tent'), subtitle: Text('Sat 09:00'), leading: ComicPerson(initials: 'AB', size: 28), trailing: const ComicTag(Text('Packed')), action: ComicButton(size: ComicButtonSize.small, onPressed: () {}, child: Text('Open')))
 /// ```
 class ComicListTile extends StatelessWidget {
-  /// Creates a [ComicListTile].
+  /// A row with [title].
   const ComicListTile({
     super.key,
     this.style,
@@ -572,47 +571,41 @@ class ComicListTile extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// This list tile's style, over [ComicComponentThemes.listTileStyle]: fill (the row's plate in its states: selected, pressed), foreground and textStyle (the title), padding and shape (the plate's outline).
+  /// Its style, over [ComicComponentThemes.listTileStyle].
   ///
   /// Also uses `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The primary heading.
+  /// The title.
   final Widget title;
 
-  /// False: a row that opens something can't be pressed for now, its text faded. A row with no [onTap] is a
-  /// plain row of words, not a disabled one.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Overrides the spoken row name. By default it is a [leading] `Icon`'s `semanticLabel`, [title], [subtitle] and
-  /// the text of a [trailing] tag, as it is drawn; a mark with no label of its own is left out of it.
+  /// The name for a screen reader, in place of the title, the subtitle and the
+  /// text at the end.
   final String? semanticLabel;
 
-  /// Whether the row is the chosen one: highlighted, and said as selected.
+  /// Whether the row is the one shown beside its list.
   final bool selected;
 
-  /// Whether the row's action destroys something: its text takes the danger tone.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Secondary information printed with the entry.
+  /// A second line.
   final Widget? subtitle;
 
-  /// Secondary explanatory text.
+  /// A quieter text below the subtitle.
   final Widget? note;
 
-  /// A `ComicPerson`, an `Icon`, a `ComicCheckbox`, a `ComicMedia(width: 56)`: its own width stays. A mark that means
-  /// something (a favourite's heart) says so with its `Icon.semanticLabel`, read first in the row's name, as
-  /// Material's `ListTile` reads it; kept in its space while hidden (`Visibility.maintain`, so titles line up) it speaks
-  /// only while it shows. A mark with no label (a monogram, a picture) is left out of the name.
+  /// Something before the title, such as an icon or an avatar.
   final Widget? leading;
 
-  /// A figure or a `ComicTag` beside the title, or below when it needs more space: a status, read with the row's name.
-  /// A control here (a menu's button, an icon button) stands beside a row that presses, as [action] does, and keeps a
-  /// screen reader's node of its own.
+  /// Something at the end, such as a number, a `ComicTag` or a small control.
   final Widget? trailing;
 
-  /// A `ComicButton(size: ComicButtonSize.small)` or `ComicButton`, one or two words. It keeps its own node, apart
-  /// from the row's.
+  /// A button at the end, such as a `ComicButton` with one or two words. It is
+  /// pressed separately from the row.
   final Widget? action;
 
   // What a leading mark says, when it names itself as Material's Icon does: its semanticLabel. A mark kept in its room
@@ -697,11 +690,11 @@ class ComicListTile extends StatelessWidget {
     autofocus: autofocus,
   );
 
-  /// The whole row opens something.
+  /// Called when pressed; null for a row that opens nothing.
   final VoidCallback? onTap;
 
-  /// No rule above: the first row of a list. Null (the default) asks the list ([ComicListPosition]): [ComicList] and
-  /// [ComicListSection] tell their first child, through any wrapper around it. True or false overrides it.
+  /// Whether it is the first of a list and has no line above it. When null, the
+  /// [ComicList] or `ComicListSection` around it knows.
   final bool? isFirst;
 
   /// {@macro comic.focusNode}
@@ -1220,8 +1213,7 @@ class _ShownPart extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// Holds a row's plate: the plate round the row and its action is drawn
-/// round both.
+/// Tells a row that the background is drawn around it and its action together.
 class _PlateHeld extends InheritedWidget {
   const _PlateHeld({required super.child});
 
@@ -1232,7 +1224,7 @@ class _PlateHeld extends InheritedWidget {
   bool updateShouldNotify(_PlateHeld old) => false;
 }
 
-/// Holds the room of a row's action, for the row to put among its words.
+/// Gives a row the space for its action.
 class _RoomHeld extends InheritedWidget {
   const _RoomHeld({required this.room, required super.child});
 
@@ -1357,14 +1349,13 @@ class _RenderListActionRow extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// A row with a time or a short figure in the lettering in a fixed column, then a title and a meta: an agenda, a schedule. [selected]
-/// is the row that matters now, a step off the panel.
+/// A row with a time, a title and a second line, for a schedule.
 ///
 /// ```dart
 /// ComicTimedRow(Text('19:30'), title: Text('Doors'), subtitle: Text('Bring a coat'), trailing: ComicPerson(initials: 'AB', size: 30))
 /// ```
 class ComicTimedRow extends StatelessWidget {
-  /// Creates a [ComicTimedRow].
+  /// A row for [time].
   const ComicTimedRow(
     this.time, {
     super.key,
@@ -1378,34 +1369,34 @@ class ComicTimedRow extends StatelessWidget {
     this.inset = 0,
   });
 
-  /// This timed row's style, over [ComicComponentThemes.listTileStyle]: foreground and textStyle (the text), padding.
+  /// Its style, over [ComicComponentThemes.listTileStyle].
   ///
-  /// Doesn't use `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Doesn't use `sideColor`, `side`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
-  /// The time printed with this content.
+  /// The time, or another short text.
   final Widget time;
 
-  /// The primary heading.
+  /// The title.
   final Widget title;
 
-  /// Secondary information printed with the entry.
+  /// The second line.
   final Widget? subtitle;
 
-  /// Something small under the text: a sound effect for the fun of it.
+  /// Something small below the text.
   final Widget? below;
 
-  /// Content after the main words.
+  /// Something at the end.
   final Widget? trailing;
 
-  /// No rule above: the first row of a list. Null (the default) asks the list ([ComicListPosition]): [ComicList] and
-  /// [ComicListSection] tell their first child, through any wrapper around it. True or false overrides it.
+  /// Whether it is the first of a list and has no line above it. When null, the
+  /// [ComicList] or `ComicListSection` around it knows.
   final bool? isFirst;
 
-  /// Whether this row is emphasized, and said as selected.
+  /// Whether it is highlighted, such as what happens now.
   final bool selected;
 
-  /// How far it stands in from its panel, so a [selected] row's fill can run to the contour.
+  /// The space at its start and its end, inside the highlight.
   final double inset;
   @override
   Widget build(BuildContext context) {
@@ -1505,13 +1496,14 @@ class ComicTimedRow extends StatelessWidget {
   }
 }
 
-/// A setting: a label, a line under it, a `ComicSwitch` at the end. The whole row presses, and the label never crushes.
+/// A setting: a label with a switch at the end. A press anywhere in the row
+/// changes it.
 ///
 /// ```dart
 /// ComicSwitchRow(label: Text('Reminders'), note: Text('The evening before'), value: on, onChanged: (v) => setState(() => on = v))
 /// ```
 class ComicSwitchRow extends StatelessWidget {
-  /// Creates a [ComicSwitchRow].
+  /// A row with a switch and [label].
   const ComicSwitchRow({
     super.key,
     this.style,
@@ -1524,25 +1516,26 @@ class ComicSwitchRow extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Per-state appearance of the inner switch: its size properties size the switch, not the row.
+  /// The style of the switch, over [ComicComponentThemes.switchStyle]. Its
+  /// `padding` is that of the row.
   ///
-  /// Doesn't use `textStyle`. Also uses `overlay` and `tapTargetSize`.
+  /// Doesn't use `textStyle`. Also uses `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.label}
   final Widget label;
 
-  /// Secondary explanatory text.
+  /// A quieter text below the label.
   final Widget? note;
 
   /// Whether the switch is on.
   final bool value;
 
-  /// No rule above: the first row of a list. Null (the default) asks the list ([ComicListPosition]): [ComicList] and
-  /// [ComicListSection] tell their first child, through any wrapper around it. True or false overrides it.
+  /// Whether it is the first of a list and has no line above it. When null, the
+  /// [ComicList] or `ComicListSection` around it knows.
   final bool? isFirst;
 
-  /// Reports a new value; null disables changes.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
   /// The focus node; null creates one.
@@ -1647,15 +1640,16 @@ class ComicSwitchRow extends StatelessWidget {
   }
 }
 
-/// Figures in equal cells on a contour: a lettered value, a quiet word under it. Four across on a phone if they fit their words,
-/// else two; one row on a desktop. An empty list draws nothing. Stand it at the foot of a panel or a splash ([bare] takes off its
-/// top rule to stand it free).
+/// A few numbers beside each other, each with a short text below, for the
+/// bottom of a panel.
+///
+/// Without space for all, there are two in a row.
 ///
 /// ```dart
 /// ComicFacts(const [('162 km', 'by road'), ('Sleeps 6', '3 bedrooms'), ('€145', 'each')])
 /// ```
 class ComicFacts extends StatelessWidget {
-  /// Creates a [ComicFacts].
+  /// Numbers with their texts.
   const ComicFacts(
     this.items, {
     super.key,
@@ -1664,18 +1658,18 @@ class ComicFacts extends StatelessWidget {
     this.centred = false,
   });
 
-  /// This facts's style, over [ComicComponentThemes.tableStyle]: fill (the band), side (its top rule and the rules between cells), padding (each cell), foreground and textStyle (the figures).
+  /// Its style, over [ComicComponentThemes.tableStyle].
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
+  /// Doesn't use `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
-  /// Items displayed in their supplied order.
+  /// Each number and the text below it.
   final List<(String, String)> items;
 
-  /// Omits the surrounding frame.
+  /// Whether it has no line above, for a place outside a panel.
   final bool bare;
 
-  /// Centre each cell's words, as figures read in a row of four.
+  /// Whether the texts are in the middle.
   final bool centred;
   @override
   Widget build(BuildContext context) {
@@ -1848,13 +1842,14 @@ class ComicFacts extends StatelessWidget {
   }
 }
 
-/// A labelled group in a form: a label, then the control, a line of help under it.
+/// A label, a help text and an error text around any control. The label is also
+/// the control's name for a screen reader.
 ///
 /// ```dart
 /// ComicFormField(Text('Your name'), child: ComicTextField(hintText: 'Name'))
 /// ```
 class ComicFormField extends StatelessWidget {
-  /// Creates a [ComicFormField].
+  /// A field around [child], with a label.
   const ComicFormField(
     this.label, {
     super.key,
@@ -1868,42 +1863,38 @@ class ComicFormField extends StatelessWidget {
     this.group,
   });
 
-  /// This form field's style, over [ComicComponentThemes.textFieldStyle]: text style and foreground (the label), the rest stays the field's.
+  /// Its style, over [ComicComponentThemes.textFieldStyle].
   ///
-  /// `padding` doesn't apply to the field's frame here: it is handed to its [ComicTextField], which reads it.
-  ///
-  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: the control it labels reads them.
-  ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Uses only `foregroundColor` and `textStyle`.
   final ComicStyle? style;
 
   /// {@macro comic.label}
   final Widget label;
 
-  /// Content placed inside this widget.
+  /// The control.
   final Widget child;
 
-  /// Supporting guidance displayed with the control.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the danger tone in place of [helperText].
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it must be filled: a mark beside the label, and said aloud.
+  /// Whether it must be filled in. The label then has a star; your app checks
+  /// the value.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus: a press on the label asks for it.
+  /// The focus node of the control. A press on the label then focuses it.
   final FocusNode? focusNode;
 
-  /// Whether [child] is a group of controls: the label names the group and each control keeps its own node on a
-  /// screen reader. Null reads it from [child]: a [ComicChoices], a [ComicRadioGroup] or a [ComicSegmentedButton] is a
-  /// group; a [ComicNumberField]'s less and more keys keep their nodes under the field's, which takes the label, help
-  /// and error; anything else is one control, whose node takes the label, help and error. Either way the label is heard
-  /// once: a control that names itself as the field does (a switch's `semanticLabel`, a quiet slider's `label`)
-  /// does not say it again.
+  /// Whether [child] is a group of several controls, such as radio buttons, of
+  /// which each is read separately.
+  ///
+  /// When null, it is one for a [ComicChoices], a [ComicRadioGroup] and a
+  /// [ComicSegmentedButton].
   final bool? group;
 
   @override

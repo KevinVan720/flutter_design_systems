@@ -16,13 +16,13 @@ A disclosure hides a detail under a line that opens it.
 - `required Widget title`: The heading's words.
 - `required Widget child`: What it opens to.
 - `Widget? leading`: A glyph before the title.
-- `Widget? trailing`: What stands at the heading's end: a count, a status.
-- `Object? value`: Its key in a `HologramAccordion`.
+- `Widget? trailing`: What is at the end of the heading, such as a number.
+- `Object? value`: Its value in a `HologramAccordion`.
 - `bool? expanded`: Whether it is open, when the app keeps it; null keeps it here.
 - `bool initiallyExpanded = false`: Whether it starts open, when it keeps its own state.
 - `ValueChanged<bool>? onExpansionChanged`: Called with whether it is opening.
-- `bool enabled = true`: Whether it opens and closes.
-- `bool maintainState = false`: Whether the body keeps its state while closed.
+- `bool enabled = true`: Whether it can be opened and closed.
+- `bool maintainState = false`: Whether the content keeps its state while it is closed.
 
 ## Read pickup instructions
 

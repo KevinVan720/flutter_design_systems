@@ -22,10 +22,10 @@ A button group joins a few buttons that act on the same thing.
 
 `HologramButtonGroupItem(…)`
 
-- `required String label`: Its words; what a screen reader says when the group shows glyphs only.
-- `required VoidCallback? onPressed`: What it does; null disables it.
-- `Widget? icon`: Its glyph.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `required String label`: The label, or the name for a screen reader when the group shows only icons.
+- `required VoidCallback? onPressed`: Called on a tap; null disables the button.
+- `Widget? icon`: The icon.
+- `WidgetStatesController? statesController`: The states of the button, to read or to set.
 
 ## Adjust zoom
 

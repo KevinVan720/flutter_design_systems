@@ -12,18 +12,18 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
 
-/// The place toasts show in: round an app's pages. [NothingApp] brings one.
+/// Shows toasts above the pages of an app. A [NothingApp] has one already.
 ///
 /// {@category Feedback}
 class NothingToaster extends StatelessWidget {
-  /// Shows toasts over [child].
+  /// Shows toasts above [child].
   const NothingToaster({super.key, required this.child, this.style});
 
   /// The app's pages.
   final Widget child;
 
-  /// Each toast's look over [NothingThemeData.toastStyle]: the pill,
-  /// the words, the corner and the padding.
+  /// The style of each toast, over [NothingThemeData.toastStyle]: the panel,
+  /// the text, the icon, the corners and the space inside.
   final NothingStyle? style;
 
   @override
@@ -191,11 +191,9 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// Shows [message] for a moment at the foot of the page, and says it to a
-/// screen reader.
-///
-/// It goes after four seconds, or ten with an action; with [persist] it stays
-/// until it is closed.
+/// Shows [message] at the bottom of the page for four seconds, or for ten with
+/// an action. With [persist] it stays until it is closed. A screen reader reads
+/// it.
 ///
 /// ```dart
 /// showNothingToast(

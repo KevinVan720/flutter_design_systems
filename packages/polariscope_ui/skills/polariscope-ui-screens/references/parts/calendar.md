@@ -20,7 +20,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen.
 - `bool autofocus = false`: Whether it takes focus when it appears.
 
-`PolariscopeCalendar.range(…)`: A calendar choosing a span of days, over `months` months side by side. Also takes `required ValueChanged<PolariscopeDateRange>? onRangeChanged`, `PolariscopeDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+`PolariscopeCalendar.range(…)`: A calendar to choose a range of days, with `months` months side by side. Also takes `required ValueChanged<PolariscopeDateRange>? onRangeChanged`, `PolariscopeDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
 

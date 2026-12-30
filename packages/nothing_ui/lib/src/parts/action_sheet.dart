@@ -11,12 +11,12 @@ import 'common.dart';
 import 'opening.dart';
 import 'route_theme.dart';
 
-/// One choice of a [NothingActionSheet].
+/// An action of a [NothingActionSheet].
 ///
 /// {@category Overlays}
 @immutable
 class NothingSheetAction {
-  /// A choice that reads [label] and does [onPressed].
+  /// An action called [label].
   const NothingSheetAction(
     this.label, {
     required this.onPressed,
@@ -24,27 +24,25 @@ class NothingSheetAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// What it does, once the sheet has closed; null turns it off.
+  /// Called after the sheet has closed; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before its words.
+  /// The icon before its label.
   final Widget? icon;
 
-  /// Whether it destroys something: its words are red.
+  /// Whether it deletes something: its label is red.
   final bool isDestructiveAction;
 }
 
-/// A short list of things to do with one thing, at the window's foot, with
-/// Cancel under it. [showNothingActionSheet] shows one.
-///
-/// It is a phone's: beside a button on a wide window, take a [NothingMenu].
+/// A short list of actions at the bottom of a phone, with a cancel button. Open
+/// it with [showNothingActionSheet]. On a wide window, use a [NothingMenu].
 ///
 /// {@category Overlays}
 class NothingActionSheet extends StatelessWidget {
-  /// A sheet of [actions].
+  /// A sheet with [actions].
   const NothingActionSheet({
     super.key,
     required this.actions,
@@ -55,23 +53,23 @@ class NothingActionSheet extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The actions.
   final List<NothingSheetAction> actions;
 
-  /// Closes it without a choice.
+  /// Called when the cancel button is pressed.
   final VoidCallback onCancel;
 
-  /// What the choices are about.
+  /// What the actions are for.
   final Widget? title;
 
-  /// More about it.
+  /// The text below the title.
   final Widget? message;
 
-  /// The words on Cancel; the reader's language's when null.
+  /// The label of the cancel button; null is "Cancel" in the app's language.
   final Widget? cancelLabel;
 
-  /// Its look over [NothingThemeData.sheetStyle]: the
-  /// faces, the words and the corner.
+  /// Its style, over [NothingThemeData.sheetStyle]: the background, the text
+  /// and the corners.
   final NothingStyle? style;
 
   @override
@@ -251,8 +249,8 @@ class _Row extends StatelessWidget {
   );
 }
 
-/// Shows a [NothingActionSheet] of [actions] at the window's foot. The one
-/// chosen is done once the sheet has closed.
+/// Opens a [NothingActionSheet] with [actions] at the bottom of the window. The
+/// chosen action is called after it has closed.
 ///
 /// ```dart
 /// showNothingActionSheet(

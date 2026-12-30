@@ -17,8 +17,8 @@ A sparkline is a small line without axes that shows where a value is heading.
 - `required List<double?> values`: Daily counts in chronological order.
 - `double width = 96`: Sets the width of the small plot.
 - `double height = 28`: Sets the height of the small plot.
-- `bool area = true`: Fills under the line, faintly.
-- `RawChartValueFormat? valueFormat`: How the values a screen reader hears read, in the reader's digits; null: whole numbers.
+- `bool area = true`: Whether the area below the line is filled.
+- `RawChartValueFormat? valueFormat`: How a value is written for a screen reader; as a whole number when null.
 
 Used with it: [`ComicButton`](button.md).
 

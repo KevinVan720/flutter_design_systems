@@ -1,11 +1,5 @@
-/// Cyberdeck's container and data-display components: [CyberdeckDisclosure],
-/// [CyberdeckAccordion],
-/// [CyberdeckTable], [CyberdeckDataTable], [CyberdeckDivider],
-/// [CyberdeckScrollArea], [CyberdeckSplitView], [CyberdeckCarousel],
-/// [CyberdeckReorderableList], [CyberdeckSwipeActions],
-/// [CyberdeckRefreshIndicator], [CyberdeckTreeView], [CyberdeckTimeline],
-/// [CyberdeckAvatar], [CyberdeckAvatarGroup], [CyberdeckBadge],
-/// [CyberdeckMedia], and [CyberdeckDescriptionList].
+/// Containers, lists and tables, such as [CyberdeckDisclosure],
+/// [CyberdeckTable] and [CyberdeckAvatar].
 library;
 
 import 'dart:math' as math;
@@ -25,21 +19,14 @@ import 'touched.dart';
 import 'wayfinding.dart' show CyberdeckPageDots;
 import 'whole_words.dart';
 
-/// A collapsible section on a cut panel, with a crisp chevron: a press on
-/// its header opens it at once (no motion: the deck switches, it does not
-/// slide). In a [CyberdeckAccordion] the accordion's panel holds it, a rule
-/// between each, and the arrows move between the headers; its [value] names
-/// it in the accordion's open set.
-///
-/// A screen reader hears the header as a button that says whether it is
-/// expanded, a heading too in an accordion or at a [headingLevel]; what it
-/// holds, open, is a region named by its title.
+/// A row that opens and closes what is below it. In a [CyberdeckAccordion] give
+/// it a [value].
 ///
 /// ```dart
 /// const CyberdeckDisclosure(title: Text('Metadata'), child: Text('ISBN 978-0-441-47812-5'))
 /// ```
 class CyberdeckDisclosure extends StatefulWidget {
-  /// A collapsible section titled [title] revealing [child].
+  /// A row with [title] that opens [child].
   const CyberdeckDisclosure({
     super.key,
     required this.title,
@@ -56,38 +43,35 @@ class CyberdeckDisclosure extends StatefulWidget {
          'a heading level is 1 to 6',
        );
 
-  /// Header label: a [Text] is set in the label's capitals; any other widget
-  /// is laid out as given.
+  /// The title. A [Text] is written in capitals.
   final Widget title;
 
-  /// What a screen reader says for the header: [title]'s words when null.
+  /// The name for a screen reader; null reads the [title].
   final String? semanticLabel;
 
-  /// Body revealed while expanded.
+  /// What it opens.
   final Widget child;
 
-  /// Whether the disclosure starts open, when it keeps its own state.
+  /// Whether it is open at first, if you don't give [expanded].
   final bool initiallyExpanded;
 
-  /// Whether it is open, when the caller keeps it; null: it keeps its own.
+  /// Whether it is open, if you keep the state yourself; null lets it keep its
+  /// own.
   final bool? expanded;
 
-  /// It opened (true) or closed.
+  /// Called with whether it is open now.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Its name in a [CyberdeckAccordion]'s open set; null keeps its own
-  /// state.
+  /// What identifies it in an accordion.
   final Object? value;
 
-  /// The header's level as a heading to a screen reader, 1 to 6, where the
-  /// page's outline places it. Null: a heading with no level in an
-  /// accordion, none alone.
+  /// The level of its heading for a screen reader, from 1 to 6. Null is a
+  /// heading without a level in an accordion, and none elsewhere.
   final int? headingLevel;
 
-  /// Overrides, over [CyberdeckThemeData.disclosureStyle] and
-  /// [CyberdeckThemeData.cardStyle].
-  ///
-  /// Also uses `overlay`, `iconSize` and `mouseCursor`.
+  /// Its style, over [CyberdeckThemeData.disclosureStyle] and
+  /// [CyberdeckThemeData.cardStyle]. Also uses `overlayColor`, `iconSize` and
+  /// `mouseCursor`.
   final CyberdeckStyle? style;
 
   @override
@@ -331,21 +315,17 @@ class _HeaderClipper extends CustomClipper<Path> {
       old.isLast != isLast;
 }
 
-/// An accordion: [children] ([CyberdeckDisclosure]s, each with its own
-/// [CyberdeckDisclosure.value]) on one cut panel, a rule between each. One
-/// or several open at once ([multiple]); the open one shuts again when
-/// [collapsible]. Which are open is the caller's ([expanded], told through
-/// [onExpansionChanged]) or the accordion's own from [initiallyExpanded].
+/// Several [CyberdeckDisclosure]s below each other, of which one or, with
+/// [multiple], several can be open.
 ///
-/// Each header is a Tab stop; while one has the focus, Down and Up move to
-/// the next and the previous header, round the ends, and Home and End to the
-/// first and the last. Each is a heading to a screen reader.
+/// Give each a [CyberdeckDisclosure.value]. With a keyboard, the arrow keys
+/// move between them.
 ///
 /// ```dart
 /// CyberdeckAccordion<String>(multiple: false, initiallyExpanded: const {'meta'}, children: const [CyberdeckDisclosure(value: 'meta', title: Text('Metadata'), child: Text('ISBN 978-0-441-47812-5')), CyberdeckDisclosure(value: 'loans', title: Text('Loans'), child: Text('Two out, one due Friday.'))])
 /// ```
 class CyberdeckAccordion<T> extends StatelessWidget {
-  /// An accordion of [children].
+  /// A list of [children].
   const CyberdeckAccordion({
     super.key,
     required this.children,
@@ -360,29 +340,28 @@ class CyberdeckAccordion<T> extends StatelessWidget {
          'every section of a multiple accordion can shut',
        );
 
-  /// The disclosures, each with a value.
+  /// The sections, each with a value.
   final List<Widget> children;
 
-  /// The open disclosures' values, the caller's; null: its own, from
-  /// [initiallyExpanded].
+  /// The open sections, if you keep the state yourself; null lets it keep its
+  /// own.
   final Set<T>? expanded;
 
-  /// The disclosures open at first, by value.
+  /// The sections that are open at first, if you don't give [expanded].
   final Set<T> initiallyExpanded;
 
-  /// Called with the open disclosures' values after a press.
+  /// Called with the open sections when one opens or closes.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether more than one may stand open.
+  /// Whether several can be open at once.
   final bool multiple;
 
-  /// Whether the open one may be shut again (with none open after).
+  /// Whether the open one can be closed, where only one can be open.
   final bool collapsible;
 
-  /// The panel's overrides, over [CyberdeckThemeData.disclosureStyle] and
-  /// [CyberdeckThemeData.cardStyle].
-  ///
-  /// Doesn't use `foreground`, `padding` and `textStyle`.
+  /// The style of the panel, over [CyberdeckThemeData.disclosureStyle] and
+  /// [CyberdeckThemeData.cardStyle]. Doesn't use `foregroundColor`, `padding`
+  /// and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -473,13 +452,14 @@ class CyberdeckAccordion<T> extends StatelessWidget {
   }
 }
 
-/// A static cut-framed data table with condensed column headers and ruled rows.
+/// A table to read. For one that can be sorted or whose rows can be chosen, use
+/// a [CyberdeckDataTable].
 ///
 /// ```dart
 /// const CyberdeckTable(columns: [Text('Title'), Text('Pages')], rows: [[Text('Piranesi'), Text('272')]])
 /// ```
 class CyberdeckTable extends StatelessWidget {
-  /// A static table with [columns] and [rows] of cells.
+  /// A table with [rows] and [columns].
   const CyberdeckTable({
     super.key,
     required this.columns,
@@ -487,18 +467,15 @@ class CyberdeckTable extends StatelessWidget {
     this.style,
   });
 
-  /// Column headers: a [Text] is set in the caption's capitals; any other
-  /// widget is laid out as given.
+  /// The titles of the columns. A [Text] is written in capitals.
   final List<Widget> columns;
 
-  /// Rows of cells matching [columns]: a [Text] is set in the body style, one
-  /// line; any other widget is laid out as given.
+  /// The rows, each with a cell for every column. A [Text] is on one line.
   final List<List<Widget>> rows;
 
-  /// Overrides, over [CyberdeckThemeData.tableStyle] and
-  /// [CyberdeckThemeData.cardStyle]: `textStyle` is the cells'.
-  ///
-  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Its style, over [CyberdeckThemeData.tableStyle] and
+  /// [CyberdeckThemeData.cardStyle]. `textStyle` is for the cells. Doesn't use
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -608,16 +585,14 @@ class CyberdeckTable extends StatelessWidget {
   }
 }
 
-/// A sortable, selectable, paginated data table built on ui_core's
-/// [RawDataTable] and [RawDataTableController]. With [detailBuilder] a row has
-/// something inside: a chevron at its start, or the right and left arrow keys, open
-/// it below the row.
+/// A table that can be sorted by its columns, with pages and rows that can be
+/// chosen or opened. For a plain one, use a [CyberdeckTable].
 ///
 /// ```dart
 /// CyberdeckDataTable<String>(controller: RawDataTableController(rows: const ['Piranesi'], columns: [RawDataColumn(id: 'title', label: 'Title', sortKey: (r) => r)]), cellBuilder: (context, row, col) => Text(row))
 /// ```
 class CyberdeckDataTable<R> extends StatelessWidget {
-  /// A data table backed by [controller].
+  /// A table of what [controller] has.
   const CyberdeckDataTable({
     super.key,
     required this.controller,
@@ -628,27 +603,26 @@ class CyberdeckDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// Table state controller (rows, sort, filter, pagination, selection).
+  /// The rows and the columns, with their sorting, the page that is shown and
+  /// the chosen rows.
   final RawDataTableController<R> controller;
 
-  /// Builds one cell for a row and column.
+  /// Builds a cell.
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)
   cellBuilder;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. Sorting and turning the page keep what is open.
+  /// Builds what is shown below a row when it is opened with the arrow at its
+  /// start; null for a row without that.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Whether rows show selection checkboxes.
+  /// Whether rows can be chosen, with a checkbox before each.
   final bool selectable;
 
-  /// Called when a row is activated.
+  /// Called with a row on Enter, or when it is pressed if rows can't be chosen.
   final ValueChanged<R>? onActivate;
 
-  /// Overrides, over [CyberdeckThemeData.cardStyle].
-  ///
-  /// Doesn't use `foreground`.
+  /// Its style, over [CyberdeckThemeData.cardStyle]. Doesn't use
+  /// `foregroundColor`.
   final CyberdeckStyle? style;
 
   // The chevron's room at a row's start.
@@ -918,25 +892,22 @@ class CyberdeckDataTable<R> extends StatelessWidget {
   }
 }
 
-/// A horizontal datum divider rule, with optional centered [label] and end
-/// diamonds obeying [CyberdeckEffects.connectors].
+/// A line between two sections, with an optional [label] in it.
 ///
 /// ```dart
 /// const CyberdeckDivider(label: Text('Reading notes'))
 /// ```
 class CyberdeckDivider extends StatelessWidget {
-  /// A horizontal divider.
+  /// A line, with [label] in the middle if there is one.
   const CyberdeckDivider({super.key, this.label, this.style});
 
-  /// Optional short label centered on the rule: a [Text] is set in the
-  /// caption's capitals; any other widget is laid out as given.
+  /// The label. A [Text] is written in capitals.
   final Widget? label;
 
-  /// Overrides, over [CyberdeckThemeData.dividerStyle]: `edge` or `side`
-  /// is the rule's text colour (`side`'s width its weight), `foreground` the
-  /// label's, `fill` the end diamonds', `padding` round the label.
-  ///
-  /// Doesn't use `shape`, `borderRadius` and `corners`.
+  /// Its style, over [CyberdeckThemeData.dividerStyle]: `sideColor` or `side`
+  /// is the line, `foregroundColor` the label, `backgroundColor` the marks at
+  /// its ends and `padding` the space around the label. Doesn't use `shape`,
+  /// `borderRadius` and `corners`.
   final CyberdeckStyle? style;
 
   @override
@@ -1044,14 +1015,13 @@ class _DividerPainter extends CustomPainter {
       old.weight != weight;
 }
 
-/// A flat chamfered scroll area with a crisp cut scrollbar built on ui_core's
-/// [RawScrollArea].
+/// A scroll view with a scroll bar that can be dragged.
 ///
 /// ```dart
 /// CyberdeckScrollArea(controller: ScrollController(), child: const SizedBox(height: 120))
 /// ```
 class CyberdeckScrollArea extends StatefulWidget {
-  /// A scroll area wrapping [child].
+  /// A scroll bar for [child].
   const CyberdeckScrollArea({
     super.key,
     required this.child,
@@ -1060,21 +1030,19 @@ class CyberdeckScrollArea extends StatefulWidget {
     this.style,
   });
 
-  /// Scrollable content.
+  /// The scroll view.
   final Widget child;
 
-  /// Optional external scroll controller.
+  /// The scroll controller; null creates one.
   final ScrollController? controller;
 
-  /// Scrollbar visibility policy.
+  /// When the scroll bar is visible.
   final RawScrollbarVisibility visibility;
 
-  /// Overrides, over [CyberdeckThemeData.scrollAreaStyle]: `fill` is the
-  /// track, `edge` the thumb at rest, `foreground` the thumb while dragged,
-  /// hovered or focused (`overlay` by state over both), `side`'s width the
-  /// bar's thickness.
-  ///
-  /// Uses only `fill`, `foreground`, `edge`, `overlay` and `side`.
+  /// Its style, over [CyberdeckThemeData.scrollAreaStyle]: `backgroundColor` is
+  /// behind the bar, `sideColor` the bar, `foregroundColor` the bar while it is
+  /// used, and the width of `side` its thickness. Uses only `backgroundColor`,
+  /// `foregroundColor`, `sideColor`, `overlayColor` and `side`.
   final CyberdeckStyle? style;
 
   @override
@@ -1141,13 +1109,14 @@ class _CyberdeckScrollAreaState extends State<CyberdeckScrollArea> {
   }
 }
 
-/// A resizable two-pane split view built on ui_core's [RawSplitView].
+/// Two panes with a line between them that can be dragged, or moved with the
+/// arrow keys.
 ///
 /// ```dart
 /// const CyberdeckSplitView(first: Text('List'), second: Text('Detail'))
 /// ```
 class CyberdeckSplitView extends StatelessWidget {
-  /// A split view separating [first] and [second].
+  /// The panes [first] and [second].
   const CyberdeckSplitView({
     super.key,
     required this.first,
@@ -1158,30 +1127,26 @@ class CyberdeckSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// Leading pane.
+  /// The pane at the start, or at the top.
   final Widget first;
 
-  /// Trailing pane.
+  /// The other pane.
   final Widget second;
 
-  /// Split direction.
+  /// Whether the panes are beside each other or below each other.
   final Axis axis;
 
-  /// Starting fraction of [first].
+  /// The share of the first pane at first, from 0 to 1.
   final double initialFraction;
 
-  /// Called as the split ratio changes.
+  /// Called with the new share of the first pane.
   final ValueChanged<double>? onChanged;
 
-  /// Overrides, over [CyberdeckThemeData.splitViewStyle]: `fill` is the
-  /// divider at rest (`overlay` by state over it), `foreground` its grip,
-  /// `edge` or `side` its rules, `minimumSize`'s shorter side its
-  /// thickness.
-  ///
-  /// `shape`, `borderRadius` and `corners` don't apply: the divider is a
-  /// straight rule across the split.
-  ///
-  /// Doesn't use `padding` and `textStyle`. Also uses `overlay`.
+  /// The style of the line, over [CyberdeckThemeData.splitViewStyle]:
+  /// `backgroundColor` is the line, `foregroundColor` its handle, `sideColor`
+  /// or `side` its edges, and the shorter side of `minimumSize` its thickness.
+  /// Doesn't use `shape`, `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// Also uses `overlayColor`.
   final CyberdeckStyle? style;
 
   @override
@@ -1231,14 +1196,14 @@ class CyberdeckSplitView extends StatelessWidget {
   }
 }
 
-/// A chamfered carousel with prev/next buttons and [CyberdeckPageDots] built
-/// on ui_core's [RawCarousel].
+/// Pictures or cards of which one is shown at a time, with buttons and dots
+/// below to change it. It can be swiped, and the arrow keys change it too.
 ///
 /// ```dart
 /// CyberdeckCarousel(itemCount: 3, itemBuilder: (context, i) => Center(child: Text('Slide ${i + 1}')))
 /// ```
 class CyberdeckCarousel extends StatelessWidget {
-  /// A carousel displaying [itemCount] pages built by [itemBuilder].
+  /// A carousel of [itemCount] slides, built by [itemBuilder].
   const CyberdeckCarousel({
     super.key,
     required this.itemCount,
@@ -1249,22 +1214,17 @@ class CyberdeckCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// Number of slides.
+  /// How many slides there are.
   final int itemCount;
 
-  /// Builds each slide.
+  /// Builds a slide.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Viewport height.
+  /// The height of a slide.
   final double height;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page. The caller disposes it, as a [PageController].
-  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
-  /// app's own.
+  /// Changes the slide from outside, and says which one is shown. Dispose it
+  /// yourself.
   ///
   /// ```dart
   /// CyberdeckCarousel(
@@ -1275,16 +1235,12 @@ class CyberdeckCarousel extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// What a screen reader calls the carousel.
-  ///
-  /// Null: the reader's word for it ([RawWidgetsLocalizations.carouselLabel]),
-  /// in any of ui_core's languages; a string is shown as given.
+  /// The name for a screen reader; null takes
+  /// [RawWidgetsLocalizations.carouselLabel], in the app's language.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.carouselStyle]: the viewport's
-  /// fill, edge, side, shape and corners.
-  ///
-  /// Doesn't use `foreground`, `padding` and `textStyle`.
+  /// Its style, over [CyberdeckThemeData.carouselStyle]. Doesn't use
+  /// `foregroundColor`, `padding` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -1370,14 +1326,14 @@ class CyberdeckCarousel extends StatelessWidget {
   }
 }
 
-/// A drag- and keyboard-reorderable list built on ui_core's
-/// [RawReorderableList].
+/// A list whose rows can be put in another order: with a handle, or with the
+/// keyboard.
 ///
 /// ```dart
 /// CyberdeckReorderableList<String>(items: const ['Piranesi', 'Middlemarch'], labelOf: (s) => s, onReorder: (a, b) {})
 /// ```
 class CyberdeckReorderableList<T extends Object> extends StatelessWidget {
-  /// A reorderable list of [items].
+  /// A list of [items].
   const CyberdeckReorderableList({
     super.key,
     required this.items,
@@ -1388,32 +1344,25 @@ class CyberdeckReorderableList<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// Ordered items.
+  /// The items in their order.
   final List<T> items;
 
-  /// Called when an item moves from index `from` to `to`.
+  /// Called to move the item at `from` to `to`.
   final void Function(int from, int to) onReorder;
 
-  /// Each item's words: what a screen reader says and, without
-  /// [itemBuilder], what the row shows.
+  /// The text of an item, for its row and for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Builds a row's content beside its grip; [labelOf]'s words in the body
-  /// surface when null.
+  /// Builds what is in a row beside the handle; null shows the [labelOf] text.
   final Widget Function(BuildContext context, T item, Set<WidgetState> states)?
   itemBuilder;
 
-  /// Whether to shrink-wrap to content height.
+  /// Whether the list is as high as its rows, and doesn't scroll by itself.
   final bool shrinkWrap;
 
-  /// Overrides, over [CyberdeckThemeData.reorderableListStyle]: each row's
-  /// fill, rule (`edge` or `side`), padding, minimum size and words; the
-  /// grip's text colour (`foreground`) and size (`iconSize`).
-  ///
-  /// `shape`, `borderRadius` and `corners` don't apply: its rows lie flat, edge
-  /// to edge, in the list.
-  ///
-  /// Also uses `iconSize`.
+  /// The style of the rows, over [CyberdeckThemeData.reorderableListStyle]:
+  /// `foregroundColor` and `iconSize` are for the handle. Doesn't use `shape`,
+  /// `borderRadius` and `corners`. Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -1503,13 +1452,13 @@ class CyberdeckReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A swipe-to-reveal action row built on ui_core's [RawSwipeActions].
+/// A row that is swiped to show actions behind it.
 ///
 /// ```dart
 /// CyberdeckSwipeActions(endActions: [RawSwipeAction(label: 'Archive', onPressed: () {})], child: const Text('Piranesi'))
 /// ```
 class CyberdeckSwipeActions extends StatelessWidget {
-  /// A swipeable wrapper around [child].
+  /// The row [child] with actions behind it.
   const CyberdeckSwipeActions({
     super.key,
     required this.child,
@@ -1518,20 +1467,17 @@ class CyberdeckSwipeActions extends StatelessWidget {
     this.style,
   });
 
-  /// Row content.
+  /// The row.
   final Widget child;
 
-  /// Actions revealed from the reading start.
+  /// The actions at the start.
   final List<RawSwipeAction> startActions;
 
-  /// Actions revealed from the reading end.
+  /// The actions at the end.
   final List<RawSwipeAction> endActions;
 
-  /// Overrides, over [CyberdeckThemeData.swipeActionsStyle]: a revealed
-  /// action's `fill`, words' `foreground` and `textStyle` (a destructive
-  /// one keeps the danger text colours).
-  ///
-  /// Uses only `fill`, `foreground` and `textStyle`.
+  /// The style of the actions, over [CyberdeckThemeData.swipeActionsStyle].
+  /// Uses only `backgroundColor`, `foregroundColor` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -1573,14 +1519,13 @@ class CyberdeckSwipeActions extends StatelessWidget {
   }
 }
 
-/// A pull-to-refresh wrapper showing [CyberdeckSpinner] built on ui_core's
-/// [RawRefreshIndicator].
+/// Refreshes a list when somebody pulls it down at its top.
 ///
 /// ```dart
 /// CyberdeckRefreshIndicator(onRefresh: () async {}, child: ListView(children: const [Text('Row')]))
 /// ```
 class CyberdeckRefreshIndicator extends StatelessWidget {
-  /// A pull-to-refresh wrapper calling [onRefresh].
+  /// Refreshes [child] with [onRefresh].
   const CyberdeckRefreshIndicator({
     super.key,
     required this.onRefresh,
@@ -1588,16 +1533,16 @@ class CyberdeckRefreshIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// Async refresh callback.
+  /// Called to refresh the list. It is shown as loading until the Future
+  /// completes.
   final Future<void> Function() onRefresh;
 
-  /// Scrollable child.
+  /// The scroll view.
   final Widget child;
 
-  /// Overrides, over [CyberdeckThemeData.refreshIndicatorStyle], for its
-  /// spinner ([CyberdeckSpinner.style]); `iconSize` is the spinner's size.
-  ///
-  /// Uses only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
+  /// The style of its [CyberdeckSpinner], over
+  /// [CyberdeckThemeData.refreshIndicatorStyle]: `iconSize` is its size. Uses
+  /// only `foregroundColor`, `sideColor`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `iconSize`.
   final CyberdeckStyle? style;
 
@@ -1623,13 +1568,13 @@ class CyberdeckRefreshIndicator extends StatelessWidget {
   }
 }
 
-/// A hierarchical bus-indented tree view built on ui_core's [RawTree].
+/// Rows with other rows inside, such as folders.
 ///
 /// ```dart
 /// CyberdeckTreeView<String>(controller: RawTreeController(roots: const ['Fiction'], childrenOf: (_) => const []), labelOf: (s) => s)
 /// ```
 class CyberdeckTreeView<T extends Object> extends StatelessWidget {
-  /// A tree view driven by [controller].
+  /// A tree of what [controller] has.
   const CyberdeckTreeView({
     super.key,
     required this.controller,
@@ -1640,30 +1585,26 @@ class CyberdeckTreeView<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// Tree hierarchy, expansion, and selection controller.
+  /// The rows, with those that are open or chosen.
   final RawTreeController<T> controller;
 
-  /// A node's words: what a screen reader and type-ahead read and, without
-  /// [itemBuilder], what the row shows.
+  /// The label of a row, which a screen reader reads too.
   final String Function(T node) labelOf;
 
-  /// Builds a row's content after its chevron; [labelOf]'s words in the
-  /// body style when null.
+  /// Builds what is in a row after its arrow; null shows the [labelOf] text.
   final Widget Function(BuildContext context, T node, Set<WidgetState> states)?
   itemBuilder;
 
-  /// Called when a node is activated.
+  /// Called when a row is opened with Enter, or when one without rows inside is
+  /// pressed.
   final ValueChanged<T>? onActivate;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.treeStyle]: a row's fill, words,
-  /// padding, minimum size and chevron size; `overlay` by state over the
-  /// row.
-  ///
-  /// Doesn't use `edge`, `side`, `shape`, `borderRadius` and `corners`. Also
-  /// uses `overlay` and `iconSize`.
+  /// The style of the rows, over [CyberdeckThemeData.treeStyle]. Doesn't use
+  /// `sideColor`, `side`, `shape`, `borderRadius` and `corners`. Also uses
+  /// `overlayColor` and `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -1756,10 +1697,10 @@ class CyberdeckTreeView<T extends Object> extends StatelessWidget {
   }
 }
 
-/// One event entry in a [CyberdeckTimeline].
+/// An event of a [CyberdeckTimeline].
 @immutable
 class CyberdeckTimelineItem {
-  /// A timeline event with [title], optional [time] and [detail].
+  /// An event with [title].
   const CyberdeckTimelineItem({
     required this.title,
     this.time,
@@ -1768,41 +1709,39 @@ class CyberdeckTimelineItem {
     this.mark,
   });
 
-  /// Event heading: a [Text] is set in the strong body style; any other
-  /// widget is laid out as given.
+  /// What happened.
   final Widget title;
 
-  /// Optional timestamp, in the monospace surface.
+  /// When it happened.
   final Widget? time;
 
-  /// Optional supporting body line.
+  /// More text below the title.
   final Widget? detail;
 
-  /// Highlights the node diamond in the fill text colour.
+  /// Whether it is highlighted, such as the current one.
   final bool active;
 
-  /// A small mark on the rail in the diamond's place, 20 across at the reader's normal text size: a
-  /// `CyberdeckWorkMark`.
+  /// A mark in place of the usual one, such as a `CyberdeckWorkMark`. It is 20
+  /// wide with the normal text size.
   final Widget? mark;
 }
 
-/// A vertical bus-spine timeline with 4-point diamond event nodes.
+/// Events below each other along a line, such as the history of an order.
 ///
 /// ```dart
 /// const CyberdeckTimeline(items: [CyberdeckTimelineItem(title: Text('Started Piranesi'), time: Text('NOV 20'), active: true)])
 /// ```
 class CyberdeckTimeline extends StatelessWidget {
-  /// A timeline plotting [items].
+  /// A timeline with [items].
   const CyberdeckTimeline({super.key, required this.items, this.style});
 
-  /// Ordered timeline entries.
+  /// The events, from the top.
   final List<CyberdeckTimelineItem> items;
 
-  /// Overrides, over [CyberdeckThemeData.timelineStyle]: `edge` or `side`
-  /// is the spine (`side`'s width its weight), `fill` an active event's
-  /// diamond, `foreground` the others', `textStyle` the headings'.
-  ///
-  /// Doesn't use `shape`, `borderRadius` and `corners`.
+  /// Its style, over [CyberdeckThemeData.timelineStyle]: `sideColor` or `side`
+  /// is the line, `backgroundColor` the mark of an active event,
+  /// `foregroundColor` the others, and `textStyle` is for the titles. Doesn't
+  /// use `shape`, `borderRadius` and `corners`.
   final CyberdeckStyle? style;
 
   @override
@@ -1923,7 +1862,7 @@ class _TimelineNodePainter extends CustomPainter {
   final bool isFirst;
   final bool isLast;
 
-  /// The height of the mark that stands in the diamond's place, if one does.
+  /// The height of a mark of your own, if there is one.
   final double? mark;
 
   @override
@@ -1961,13 +1900,13 @@ class _TimelineNodePainter extends CustomPainter {
       old.mark != mark;
 }
 
-/// A 45° cut octagonal avatar badge displaying initials or an image slot.
+/// The picture or the initials of a person.
 ///
 /// ```dart
 /// const CyberdeckAvatar(initials: 'UL')
 /// ```
 class CyberdeckAvatar extends StatelessWidget {
-  /// An avatar displaying [initials] or [child].
+  /// An avatar with [initials], or with [child].
   const CyberdeckAvatar({
     super.key,
     this.initials,
@@ -1977,22 +1916,20 @@ class CyberdeckAvatar extends StatelessWidget {
     this.style,
   });
 
-  /// Short 1–2 letter initials.
+  /// One or two letters.
   final String? initials;
 
-  /// Optional custom image or glyph child.
+  /// A picture or an icon in place of the initials.
   final Widget? child;
 
-  /// Outer square size.
+  /// Its width.
   final double size;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.avatarStyle] and
-  /// [CyberdeckThemeData.tagStyle]: `textStyle` is the initials'.
-  ///
-  /// Doesn't use `padding`.
+  /// Its style, over [CyberdeckThemeData.avatarStyle] and
+  /// [CyberdeckThemeData.tagStyle]. Doesn't use `padding`.
   final CyberdeckStyle? style;
 
   @override
@@ -2069,13 +2006,14 @@ class CyberdeckAvatar extends StatelessWidget {
   }
 }
 
-/// A stepped row of [CyberdeckAvatar]s with an optional `+N` overflow badge.
+/// The pictures of several people beside each other, and how many more there
+/// are.
 ///
 /// ```dart
 /// const CyberdeckAvatarGroup(avatars: [CyberdeckAvatar(initials: 'UL'), CyberdeckAvatar(initials: 'SC')], overflowCount: 3)
 /// ```
 class CyberdeckAvatarGroup extends StatelessWidget {
-  /// A group displaying [avatars] and optional [overflowCount].
+  /// A group of [avatars].
   const CyberdeckAvatarGroup({
     super.key,
     required this.avatars,
@@ -2085,21 +2023,20 @@ class CyberdeckAvatarGroup extends StatelessWidget {
     this.style,
   });
 
-  /// Visible avatars.
+  /// The avatars.
   final List<CyberdeckAvatar> avatars;
 
-  /// Remaining count shown as `+N`.
+  /// How many more there are; 0 for none.
   final int overflowCount;
 
-  /// Diameter for the overflow tile.
+  /// The size of the one that says how many more there are.
   final double size;
 
-  /// The space between avatars, and between runs.
+  /// The space between them, also between two rows.
   final double spacing;
 
-  /// Overrides for the `+N` tile ([CyberdeckAvatar.style]).
-  ///
-  /// Doesn't use `padding`.
+  /// The style of the one that says how many more there are, as that of
+  /// [CyberdeckAvatar]. Doesn't use `padding`.
   final CyberdeckStyle? style;
 
   @override
@@ -2125,13 +2062,13 @@ class CyberdeckAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A compact 45° cut numeric count badge in Share Tech Mono.
+/// A small number, such as how many messages are new.
 ///
 /// ```dart
 /// const CyberdeckBadge(count: 6)
 /// ```
 class CyberdeckBadge extends StatelessWidget {
-  /// A badge displaying [count] or [label].
+  /// A badge with [count] or [label].
   const CyberdeckBadge({
     super.key,
     this.count,
@@ -2140,17 +2077,16 @@ class CyberdeckBadge extends StatelessWidget {
     this.style,
   });
 
-  /// Numeric count to display.
+  /// The number.
   final int? count;
 
-  /// Optional custom short content in place of [count]: a [Text] is set in
-  /// the monospace surface; any other widget is laid out as given.
+  /// What is shown in place of [count].
   final Widget? label;
 
-  /// Semantic color tone.
+  /// What it means; it decides the colour.
   final CyberdeckTagTone tone;
 
-  /// Overrides, over [CyberdeckThemeData.badgeStyle] and
+  /// Its style, over [CyberdeckThemeData.badgeStyle] and
   /// [CyberdeckThemeData.tagStyle].
   final CyberdeckStyle? style;
 
@@ -2218,14 +2154,14 @@ class CyberdeckBadge extends StatelessWidget {
   }
 }
 
-/// A chamfered frame for a picture: [image] cut to the frame's corners, or,
-/// while there is none or it fails to load, a schematic plate naming it.
+/// A picture in a frame. While there is none, or if it can't be loaded, the
+/// frame shows its name.
 ///
 /// ```dart
 /// const CyberdeckMedia(image: AssetImage('assets/cover.webp'), semanticLabel: 'Book cover', aspectRatio: 3 / 4)
 /// ```
 class CyberdeckMedia extends StatelessWidget {
-  /// A frame for [image], heard as [semanticLabel].
+  /// A frame for [image].
   const CyberdeckMedia({
     super.key,
     required this.semanticLabel,
@@ -2235,24 +2171,23 @@ class CyberdeckMedia extends StatelessWidget {
     this.style,
   });
 
-  /// What the picture shows, for a screen reader; the plate's caption while
-  /// there is no picture.
+  /// What the picture shows, for a screen reader. It is also shown while there
+  /// is no picture.
   final String semanticLabel;
 
-  /// The picture; null shows the plate.
+  /// The picture; null shows its name.
   final ImageProvider? image;
 
-  /// Frame aspect ratio.
+  /// Its width divided by its height.
   final double aspectRatio;
 
-  /// Image fit inside the cut frame.
+  /// How the picture fits into the frame.
   final BoxFit fit;
 
-  /// Overrides, over [CyberdeckThemeData.mediaStyle] and
-  /// [CyberdeckThemeData.cardStyle]: the plate's glyph (`iconSize`) and
-  /// caption (`foreground`, `textStyle`).
-  ///
-  /// Doesn't use `padding`. Also uses `iconSize`.
+  /// Its style, over [CyberdeckThemeData.mediaStyle] and
+  /// [CyberdeckThemeData.cardStyle]. `foregroundColor`, `textStyle` and
+  /// `iconSize` are for a frame without a picture. Doesn't use `padding`. Also
+  /// uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -2347,39 +2282,38 @@ class CyberdeckMedia extends StatelessWidget {
   }
 }
 
-/// One key-value specification row in a [CyberdeckDescriptionList].
+/// A name and its value in a [CyberdeckDescriptionList].
 @immutable
 class CyberdeckDescriptionEntry {
-  /// A key-value entry pairing [term] with [value].
+  /// The [value] of [term].
   const CyberdeckDescriptionEntry({required this.term, required this.value});
 
-  /// Left-hand key label: a [Text] is set in the caption's capitals; any
-  /// other widget is laid out as given.
+  /// The name. A [Text] is written in capitals.
   final Widget term;
 
-  /// Right-hand value readout, in the monospace surface.
+  /// The value.
   final Widget value;
 }
 
-/// A ruled key-value specification list framed in a flat cut container.
+/// Names with a value for each, such as the details of a booking.
 ///
 /// ```dart
 /// const CyberdeckDescriptionList(entries: [CyberdeckDescriptionEntry(term: Text('Pages'), value: Text('304'))])
 /// ```
 class CyberdeckDescriptionList extends StatelessWidget {
-  /// A description list showing [entries].
+  /// A list of [entries].
   const CyberdeckDescriptionList({
     super.key,
     required this.entries,
     this.style,
   });
 
-  /// Ordered key-value rows.
+  /// The lines in their order.
   final List<CyberdeckDescriptionEntry> entries;
 
-  /// Overrides, over [CyberdeckThemeData.descriptionListStyle] and
-  /// [CyberdeckThemeData.cardStyle]: `padding` is each row's,
-  /// `foreground` and `textStyle` the values'.
+  /// Its style, over [CyberdeckThemeData.descriptionListStyle] and
+  /// [CyberdeckThemeData.cardStyle]. `padding` is that of each line;
+  /// `foregroundColor` and `textStyle` are for the values.
   final CyberdeckStyle? style;
 
   @override

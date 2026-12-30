@@ -17,23 +17,23 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<HologramDestination> destinations`: The places: `HologramDestination`s, each a glyph and a name.
 - `required int selectedIndex`: The current place.
 - `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `required Widget body`: The app's own pages; null for `HologramScaffold.branches`.
+- `required Widget body`: The page; null for `HologramScaffold.branches`.
 - `Widget? header`: The sidebar's header.
 - `Widget? action`: The main action: floated on a phone, at the head of the rail wider.
-- `Widget? wideAction`: The same action as a key with words, in the sidebar.
-- `Widget? footer`: The sidebar's foot.
-- `bool showNavigation = true`: Whether the places show.
+- `Widget? wideAction`: The same action as a button with a label, for the sidebar; null uses `action`.
+- `Widget? footer`: What is at the bottom of the sidebar.
+- `bool showNavigation = true`: Whether the navigation is shown.
 - `RawNavigationModeForWidth modeForWidth = HologramScaffold.modeFor`: How the places show for the shell's width: a bar, a rail or a sidebar.
 
-`HologramScaffold.branches(…)`: The app's places, each with a stack of pages of its own, starting on its `branches` page. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`HologramScaffold.branches(…)`: The navigation with pages of its own for each section, which start with one of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 ## Its pieces
 
 `HologramDestination(…)`
 
-- `required Widget icon`: Its glyph.
-- `required String label`: Its name, also what a screen reader says unless `semanticLabel` is given.
-- `String? semanticLabel`: What a screen reader says for it, where the icon says more than the name does: "Today, 3 questions" for one with a badge.
+- `required Widget icon`: The icon.
+- `required String label`: The name.
+- `String? semanticLabel`: What a screen reader says instead of the name, as "Today, 3 questions" for one with a badge.
 
 ## Navigate a workspace
 

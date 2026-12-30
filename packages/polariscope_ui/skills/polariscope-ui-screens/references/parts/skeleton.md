@@ -18,7 +18,7 @@ A skeleton shows the shape of content that is still loading.
 - `double height = 12`: The bar's height; `PolariscopeSkeleton.circle` gives a disc.
 - `String? semanticLabel`: What is loading, for a screen reader.
 
-`PolariscopeSkeleton.circle(…)`: A disc `height` across: an avatar's place. Without `width`.
+`PolariscopeSkeleton.circle(…)`: A round placeholder, `height` across, such as for an avatar. Without `width`.
 
 Used with it: [`PolariscopeButton`](button.md).
 

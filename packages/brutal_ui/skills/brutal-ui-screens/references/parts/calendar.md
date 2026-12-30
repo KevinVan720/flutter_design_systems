@@ -16,11 +16,11 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required DateTime lastDate`: Last day available.
 - `required ValueChanged<DateTime>? onDateChanged`: Receives the chosen day.
 - `DateTime? selectedDate`: Day marked on the grid.
-- `DateTime? currentDate`: The day marked as today; null takes the device's date.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day inside the bounds may be chosen.
+- `DateTime? currentDate`: The day marked as today; null uses the date of the device.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day between `firstDate` and `lastDate` can be chosen; null allows all.
 - `bool autofocus = false`
 
-`BrutalCalendar.range(…)`: A calendar that chooses a span, over `months` months side by side. Also takes `required ValueChanged<BrutalDateRange>? onRangeChanged`, `BrutalDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+`BrutalCalendar.range(…)`: A calendar to choose a range of days, with this many `months` beside each other. Also takes `required ValueChanged<BrutalDateRange>? onRangeChanged`, `BrutalDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
 

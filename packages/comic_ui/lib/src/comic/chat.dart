@@ -1,5 +1,4 @@
-/// Comic's chat bubble: [ComicMessageBubble], one message in a speech
-/// balloon.
+/// The chat bubble.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,28 +16,16 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChatMessage, RawChatRunPosition, RawChatSide, RawChatStatus;
 
-/// One chat message in a [ComicBalloon]: paper for an incoming message at
-/// the reading start, the app user's own colour for theirs at the end, at
-/// most four fifths of the width, its words lettered in caps.
+/// A message in a chat: yours at the end, another person's at the start.
 ///
-/// A run of one sender's messages ([position]; work it out from a list with
-/// [RawChatMessage.runPositionsOf]) stands close together and only its last
-/// balloon has a tail, pointing down to the speaker's side: the [sender]'s
-/// name over the first incoming one, the time and the [status] (its glyph
-/// and words) under the last, and a step of space after it. A message that
-/// could not be sent is rimmed in the danger tone and says "Not sent" in
-/// it, with a Try again button when [onRetry] is given.
-///
-/// A screen reader hears one node: "Ana, On my way, 9:41 AM" or "You, See
-/// you at six, 9:41 AM, Read"; a failed message with [onRetry] has a Try
-/// again action. Wrap it in a [ComicContextMenu] for Copy, Reply and
-/// Delete on a long press, a right click or the menu key.
+/// Several in a row from one person look like one block when [position] is set;
+/// [RawChatMessage.runPositionsOf] works it out for a list.
 ///
 /// ```dart
 /// ComicMessageBubble(side: RawChatSide.outgoing, text: 'See you at six', time: sentAt, status: RawChatStatus.read)
 /// ```
 class ComicMessageBubble extends StatelessWidget {
-  /// A message reading [text], sent from [side].
+  /// A message with [text].
   const ComicMessageBubble({
     super.key,
     required this.side,
@@ -52,30 +39,31 @@ class ComicMessageBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Who sent it: [RawChatSide.outgoing] is the app user's.
+  /// Who sent it; [RawChatSide.outgoing] is the user.
   final RawChatSide side;
 
-  /// The message's words: drawn, and read.
+  /// The message.
   final String text;
 
-  /// What the message holds, in [text]'s place (a photo); [text] still
-  /// names it for a screen reader.
+  /// Content in place of the text, such as a photo; a screen reader still reads
+  /// [text].
   final Widget? child;
 
-  /// Where it sits in its sender's run.
+  /// Its place among several in a row from one person.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, over the first of a run; an outgoing
-  /// one is the user's ("You").
+  /// Who sent it, shown above the first of several in a row; not for your own.
   final String? sender;
 
-  /// When it was sent, under the last of a run on the reader's clock.
+  /// When it was sent, shown under the last of several in a row.
   final DateTime? time;
 
-  /// What became of an outgoing message.
+  /// What became of your own message, such as sent or read, shown under the
+  /// last of several in a row.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again button under it.
+  /// Called by a button that sends a failed message again; null leaves the
+  /// button out.
   final VoidCallback? onRetry;
 
   /// The balloon's style, over this bubble's own (see [ComicBalloon.style]).

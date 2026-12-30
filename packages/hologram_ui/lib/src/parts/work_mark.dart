@@ -10,21 +10,18 @@ import 'light_paint.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. A ring of points waits; a satellite with a trail goes round while it
-/// works, and in a thin ring two bars are a pause. A lit disc with a question
-/// mark needs its reader, one with a check is done and one with a cross has
-/// failed, the sign cut out of the light.
+/// A small mark for the state of some work, such as an upload or a step of a
+/// plan.
 ///
-/// Under Reduce Motion the satellite stands still and the states fade into each
-/// other. A screen reader hears the state in words, or [semanticLabel]; beside
-/// words that say it already, give an empty one and the mark is silent.
+/// It shows waiting, working, paused, a question for the user, done or failed.
+/// With Reduce Motion nothing turns. A screen reader says the state, or
+/// [semanticLabel]; give an empty one when a text beside it says it already.
 ///
 /// ```dart
 /// const HologramWorkMark(state: RawWorkState.working)
 /// ```
 class HologramWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for a [state].
   const HologramWorkMark({
     super.key,
     required this.state,
@@ -33,20 +30,20 @@ class HologramWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state of the work.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height with a normal text size. It grows with the text.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// What a screen reader says; null says the state in the user's language, and
+  /// an empty text nothing.
   final String? semanticLabel;
 
-  /// This part's style, over [HologramThemeData.workMarkStyle]: `foreground`
-  /// the points, the satellite and the bars, `fill` the disc that asks.
+  /// Its style, over [HologramThemeData.workMarkStyle].
   ///
-  /// Reads only `fill`, `foreground`, `motion` and [HologramEffects.asStyle].
+  /// Uses only `foregroundColor` for waiting, working and paused,
+  /// `backgroundColor` for a question, `motion` and effects.
   final RawStyle? style;
 
   @override

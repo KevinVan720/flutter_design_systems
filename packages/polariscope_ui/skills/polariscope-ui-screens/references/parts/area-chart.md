@@ -20,9 +20,9 @@ An area chart is a line chart with the space below the line filled.
 - `String Function(double)? formatX`: Writes an x value.
 - `String Function(double)? formatY`: How a value is written on the axis and in the readout.
 - `double height = 220`: The chart's height.
-- `String? semanticSummary`: A sentence on what the data shows, for a screen reader.
+- `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
 - `ValueChanged<PolariscopeChartPointRef?>? onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
-- `String? emptyLabel`: The words in an empty plot.
+- `String? emptyLabel`: Shown when there are no values; a text in the app's language when null.
 
 Used with it: [`PolariscopeButton`](button.md).
 

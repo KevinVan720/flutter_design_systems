@@ -1,6 +1,4 @@
-/// Brutal's select: [BrutalSelect], a field-shaped box whose chevron stands
-/// in a cell of its own, and whose list hangs from the box on its bottom
-/// rule.
+/// [BrutalSelect], a field to choose one of several values.
 library;
 
 import 'dart:async' show scheduleMicrotask;
@@ -20,60 +18,40 @@ import 'shared/keyed_row.dart';
 import 'shared/type_ahead.dart';
 import 'shared/state_rule.dart';
 import 'surface.dart';
-import 'text_field.dart';
 import 'theme.dart';
 import 'shared/on_ink.dart';
 import 'shared/slot.dart';
 
-/// One choice in a [BrutalSelect].
+/// A choice of a [BrutalSelect].
 @immutable
 class BrutalSelectItem<T> {
-  /// The choice [value], shown as [label].
+  /// A choice for [value] with a [label].
   const BrutalSelectItem({
     required this.value,
     required this.label,
     this.enabled = true,
   });
 
-  /// What choosing it sets.
+  /// The value.
   final T value;
 
-  /// What it says.
+  /// The label.
   final Widget label;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A choice of one from a short list, shaped like a [BrutalTextField]: its
-/// [labelText] above, its [helperText] or [errorText] below. The chevron stands in a
-/// square cell at the box's end, on a rule of its own; the open list hangs
-/// from the box, its top rule the box's bottom one, as wide as the box: the
-/// chosen item text colour, bold, with a square mark; where the pointer or the
-/// keyboard is, a rule round the row, inside its edges.
-/// Held down, the chevron's cell turns over (text colour for paper).
+/// A field to choose one value from a list that opens below it.
 ///
-/// It takes its column's width at every width, as a text field does, so
-/// the fields of a form stand on one edge.
-///
-/// A null [onChanged] disables it. Enter, Space, Down or Up opens it with
-/// the keyboard on the chosen item (the first when none is); a press opens
-/// it with the box focused, so the keys work at once there too. Up and Down
-/// move through the open list, round from the end to the start; Home and End
-/// go to the ends; a typed letter goes to the next item starting with it;
-/// Enter or Space chooses and closes; Escape closes. Either way the keyboard
-/// comes back to the box.
-///
-/// Reads [style]'s `fill`, `edge`, `foreground`, `padding`, `minimumSize`
-/// (the box's height) and `textStyle` in its states, then
-/// [BrutalThemeData.textFieldStyle]'s; the open list reads
-/// [BrutalThemeData.menuStyle], as every menu does.
+/// Enter, Space, Up or Down opens the list, and typing goes to the choice that
+/// starts with the letter. Escape closes it.
 ///
 /// ```dart
 /// BrutalSelect<String>(labelText: 'City', value: city, items: const [BrutalSelectItem(value: 'north', label: Text('North quarter')), BrutalSelectItem(value: 'harbour', label: Text('Harbour'))], onChanged: (value) => setState(() => city = value))
 /// ```
 class BrutalSelect<T> extends StatefulWidget {
-  /// A select over [items].
+  /// A field with the choices [items].
   const BrutalSelect({
     super.key,
     required this.items,
@@ -94,42 +72,44 @@ class BrutalSelect<T> extends StatefulWidget {
   /// The choices.
   final List<BrutalSelectItem<T>> items;
 
-  /// The chosen value, or null for none (the [hintText] shows).
+  /// The selected value; null shows [hintText].
   final T? value;
 
-  /// Called with the value chosen; null disables the select.
+  /// Called with the chosen value; null disables the field.
   final ValueChanged<T>? onChanged;
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// Shown while nothing is chosen.
+  /// The text while nothing is selected.
   final String? hintText;
 
-  /// The help text under it.
+  /// The help text below the field.
   final String? helperText;
 
-  /// The error text under it.
+  /// The error text below the field.
   final String? errorText;
 
-  /// The label as a widget, over [labelText]; a [Text] reads as its text.
+  /// A label of your own, instead of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, over [hintText].
+  /// A widget while nothing is selected, instead of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, over [helperText].
+  /// A help text of your own, instead of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, over [errorText]; it marks the box as an error.
+  /// An error of your own, instead of [errorText].
   final Widget? error;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The box's style, over [BrutalThemeData.textFieldStyle].
+  /// The style of the field, over [BrutalThemeData.textFieldStyle]. The list
+  /// uses [BrutalThemeData.menuStyle].
   ///
-  /// Also uses `mouseCursor`.
+  /// Uses `backgroundColor`, `sideColor`, `foregroundColor`, `padding`, the
+  /// height of `minimumSize`, `textStyle` and `mouseCursor`.
   final BrutalStyle? style;
 
   @override

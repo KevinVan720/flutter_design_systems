@@ -24,8 +24,8 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `PolariscopeIconData(path, …)`
 
-- `String path`: SVG path data on a 24 by 24 grid.
-- `bool directional = false`: Whether it points along the reading direction and so mirrors right to left.
+- `String path`: The outline as SVG path data, on a 24 by 24 grid.
+- `bool directional = false`: Whether it points in the reading direction, so that it is mirrored where text runs from right to left.
 
 Used with it: [`PolariscopeButton`](button.md), [`PolariscopeSlider`](slider.md).
 

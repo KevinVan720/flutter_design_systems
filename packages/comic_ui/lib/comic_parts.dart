@@ -1,6 +1,6 @@
-/// Helpers for customizing components copied from `comic_ui`.
+/// Helpers for a Comic component that you copied into your app and change.
 ///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// Import this library in the copied file, next to `comic_ui.dart`.
 ///
 /// ```dart
 /// import 'package:comic_ui/comic_parts.dart';

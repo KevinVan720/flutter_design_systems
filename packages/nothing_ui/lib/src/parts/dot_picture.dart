@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
 
-/// A small picture made of dots, for an empty page or a widget. Each row is a
-/// line of text in which `#` is a dot and anything else is room.
+/// A small picture made of dots, for an empty page. Each row is a text in which
+/// `#` is a dot and anything else is empty.
 ///
 /// ```dart
 /// const NothingDotPicture([
@@ -31,20 +31,20 @@ class NothingDotPicture extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// Its lines, from the top.
+  /// The rows, from the top.
   final List<String> rows;
 
-  /// How wide a dot is.
+  /// The width of a dot.
   final double dot;
 
-  /// The room between two dots; nearly half a dot when null.
+  /// The space between two dots; null is almost half a dot.
   final double? gap;
 
-  /// The dots' colour; the ink of the words around it when null.
+  /// The colour of the dots; null takes that of the text around it.
   final Color? color;
 
-  /// What it shows, for a screen reader; null for a picture beside words that
-  /// say it.
+  /// What it shows, for a screen reader; null for a picture beside a text that
+  /// says the same.
   final String? semanticLabel;
 
   @override

@@ -11,34 +11,35 @@ import '../theme/theme.dart';
 import 'actions.dart';
 import 'common.dart';
 
-/// A step of a [HologramBreadcrumb]'s trail.
+/// A step of a [HologramBreadcrumb].
 ///
 /// {@category Navigation}
 @immutable
 class HologramCrumb {
-  /// A step called [label] that [onPressed] goes back to.
+  /// A step with a [label], to which [onPressed] goes back.
   const HologramCrumb({required this.label, this.onPressed});
 
-  /// Its name.
+  /// The name.
   final String label;
 
-  /// Goes back to it; null for the page shown.
+  /// Goes back to this page; null for the current one.
   final VoidCallback? onPressed;
 }
 
-/// Where a page sits: the trail of pages over it as links, the page shown
-/// last in plain words.
+/// The path to the current page, with links to the pages above it.
 ///
 /// {@category Navigation}
 class HologramBreadcrumb extends StatelessWidget {
-  /// A trail of [crumbs], the page shown last.
+  /// A path of [crumbs], with the current page last.
   const HologramBreadcrumb({super.key, required this.crumbs, this.style});
 
-  /// The trail, from the top.
+  /// The steps, from the top.
   final List<HologramCrumb> crumbs;
 
-  /// Its style over [HologramThemeData.breadcrumbStyle]: `textStyle`,
-  /// `foregroundColor` (the page shown), `iconColor` (the chevrons).
+  /// Its style, over [HologramThemeData.breadcrumbStyle].
+  ///
+  /// Uses `textStyle`, `foregroundColor` for the current page and `iconColor`
+  /// for the arrows.
   final RawStyle? style;
 
   @override
@@ -176,13 +177,14 @@ class _PageKey extends StatelessWidget {
   }
 }
 
-/// Pages of a list: the first and the last, the current one lit with its
-/// neighbours, and steps to the page before and after. Narrow, the current
-/// page stands alone between the ends. Built on ui_core's `RawPagination`.
+/// The page numbers of a long list, with buttons for the previous and the next
+/// page.
+///
+/// It shows fewer numbers when there is less room.
 ///
 /// {@category Navigation}
 class HologramPagination extends StatelessWidget {
-  /// [pageCount] pages, [page] shown (from 0).
+  /// [pageCount] pages, with [page] selected.
   const HologramPagination({
     super.key,
     required this.page,
@@ -192,20 +194,22 @@ class HologramPagination extends StatelessWidget {
     this.style,
   });
 
-  /// The page shown, from 0.
+  /// The index of the current page, from 0.
   final int page;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// Called with the page chosen; null disables the keys.
+  /// Called with the index of the chosen page; null disables it.
   final ValueChanged<int>? onPageChanged;
 
   /// What a screen reader calls the pages.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.paginationStyle]: `sideColor`,
-  /// `foregroundColor` (per state), `textStyle`.
+  /// Its style, over [HologramThemeData.paginationStyle].
+  ///
+  /// Uses `sideColor` for the surface of the current page, `foregroundColor`,
+  /// `textStyle` and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -294,12 +298,12 @@ class HologramPagination extends StatelessWidget {
   }
 }
 
-/// The steps of a task: each a ring on a line of light, the steps done lit
-/// with a check, the current one lit at its edge, the steps to come faint.
+/// The steps of a task on a line: the done ones have a tick, and the current
+/// one is highlighted.
 ///
 /// {@category Navigation}
 class HologramStepProgress extends StatelessWidget {
-  /// [steps], [currentStep] the one under way (from 0).
+  /// The [steps], of which [currentStep] is the current one.
   const HologramStepProgress({
     super.key,
     required this.steps,
@@ -307,14 +311,17 @@ class HologramStepProgress extends StatelessWidget {
     this.style,
   });
 
-  /// The steps' names, in order.
+  /// The names of the steps.
   final List<String> steps;
 
-  /// The step under way, from 0; [steps]' length when all are done.
+  /// The index of the current step, from 0; the number of [steps] when all are
+  /// done.
   final int currentStep;
 
-  /// Its style over [HologramThemeData.stepProgressStyle]: `sideColor` (the
-  /// light), `textStyle` (the names).
+  /// Its style, over [HologramThemeData.stepProgressStyle].
+  ///
+  /// Uses `sideColor` for the rings and the line, and `textStyle` for the
+  /// names.
   final RawStyle? style;
 
   @override
@@ -438,13 +445,13 @@ class HologramStepProgress extends StatelessWidget {
   }
 }
 
-/// Which page of a carousel or an introduction shows: a row of points of
-/// light, the shown one lit and longer. With [onPageChanged] each point is
-/// a key to its page.
+/// Dots that show which of several pages is open, as below a carousel.
+///
+/// With [onPageChanged] a tap on a dot opens its page.
 ///
 /// {@category Navigation}
 class HologramPageDots extends StatelessWidget {
-  /// [pageCount] points, [page] lit (from 0).
+  /// [pageCount] dots, with [page] selected.
   const HologramPageDots({
     super.key,
     required this.pageCount,
@@ -453,16 +460,18 @@ class HologramPageDots extends StatelessWidget {
     this.style,
   });
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// The page shown, from 0.
+  /// The index of the current page, from 0.
   final int page;
 
-  /// Called with the page chosen; null makes the dots a reading only.
+  /// Called with the index of the chosen page; null shows the dots only.
   final ValueChanged<int>? onPageChanged;
 
-  /// Its style over [HologramThemeData.pageDotsStyle]: `sideColor`.
+  /// Its style, over [HologramThemeData.pageDotsStyle].
+  ///
+  /// Uses `sideColor` for the dots, and `mouseCursor`.
   final RawStyle? style;
 
   @override

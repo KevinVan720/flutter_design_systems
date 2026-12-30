@@ -5,16 +5,15 @@ import 'package:ui_core/ui_core.dart';
 import 'shared/bar_wipe.dart';
 import 'theme.dart';
 
-/// A column of rows that follows its [items]: give it the new list and what
-/// came, went and moved is worked out from the one before. Every row takes its
-/// new place in one step. A heavy bar lays a new row down across the page, and
-/// takes one that goes back up before its room closes. Changed half way, each
-/// row goes on from where it is. Under Reduce Motion every row stands in its
-/// place at once.
+/// A column of rows for a list that changes. Give it the new [items], and it
+/// finds what is new, gone or moved.
 ///
-/// A row on its way out takes no taps and isn't read; if it held the focus, the
-/// next row takes it. Every row is built, so it is for some hundred rows; a
-/// longer list is a `ListView`'s.
+/// A heavy bar passes over a new row and leaves it behind, and takes one that
+/// goes. The other rows take their new places at once. With Reduce Motion all
+/// of it happens at once.
+///
+/// All rows are built, so use it for some hundred rows at the most. For a
+/// longer list, use a `ListView`.
 ///
 /// ```dart
 /// BrutalAnimatedRows<String>(
@@ -24,7 +23,7 @@ import 'theme.dart';
 /// )
 /// ```
 class BrutalAnimatedRows<T> extends StatelessWidget {
-  /// Rows of [items], first at the top.
+  /// Rows for [items].
   const BrutalAnimatedRows({
     super.key,
     required this.items,
@@ -34,22 +33,22 @@ class BrutalAnimatedRows<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The items, in order.
+  /// The items, in their order.
   final List<T> items;
 
-  /// Builds an item's row.
+  /// Builds the row of an item.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// What tells an item from the others, the same from list to list; null: the
-  /// item itself.
+  /// The key of an item, which is the same in each list; null uses the item
+  /// itself.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows.
+  /// The space between two rows.
   final double spacing;
 
-  /// This part's style, over [BrutalThemeData.animatedRowsStyle].
+  /// Its style, over [BrutalThemeData.animatedRowsStyle].
   ///
-  /// Reads only `motion`, the bar's.
+  /// Uses only `motion`, for the bar.
   final BrutalStyle? style;
 
   @override

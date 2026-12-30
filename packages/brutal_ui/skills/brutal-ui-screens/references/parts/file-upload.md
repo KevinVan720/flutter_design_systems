@@ -9,21 +9,21 @@ A file upload takes a file from someone’s device.
 `BrutalFileDrop(…)`
 
 - `required VoidCallback? onChoose`: Opens the browser’s file chooser.
-- `String? buttonLabel`: The call to action in the box: its text under the arrow, and the first words a screen reader says for the box after `labelText`; null says `BrutalLocalizations.chooseFileLabel` ("Choose a file").
+- `String? buttonLabel`: The label in the box; null uses `BrutalLocalizations.chooseFileLabel`.
 - `List<BrutalFile> files = const []`: Files already selected.
 - `ValueChanged<BrutalFile>? onRemove`: Removes the chosen file from this example.
 - `String? labelText`: Identifies the attachment field.
-- `String? hintText`: What it takes, under the call to action.
-- `String? errorText`: What is wrong, under the box, as a text field shows it: its rule goes red and it says it is invalid.
-- `bool dragging = false`: Whether a dragged file is over the box: its rule goes heavy, as under a pointer, until the file leaves or is let go.
+- `String? hintText`: Which files can be added, below the label in the box.
+- `String? errorText`: The error text below the box, with a red border.
+- `bool dragging = false`: Whether a file is being dragged over the box.
 
 ## Its pieces
 
 `BrutalFile(…)`
 
-- `required String name`: Its name.
-- `required int bytes`: Its size.
-- `double? progress`: How much of it has gone up, 0 to 1; null once it is up.
+- `required String name`: The name.
+- `required int bytes`: The size.
+- `double? progress`: How much of the file is uploaded, 0 to 1; null when it is done.
 
 ## Attach a file
 

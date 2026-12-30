@@ -11,19 +11,17 @@ import 'theme/theme.dart';
 
 // Not exported.
 
-/// Draws the material's program once in a frame of its own, before the first
-/// picture of [child]: a browser builds it then, which takes a phone as long as
-/// all the rest of a page. [child] is laid out meanwhile and shows in the next
-/// frame.
+/// Draws the material once before [child] shows, because a browser first has to
+/// compile it.
 class PolariscopeOpening extends StatefulWidget {
-  /// Does so if it is [enabled], once for the app's run.
+  /// [child], after the material has been drawn once when [enabled] is true.
   const PolariscopeOpening({
     super.key,
     required this.enabled,
     required this.child,
   });
 
-  /// Whether it does.
+  /// Whether it draws the material first.
   final bool enabled;
 
   /// The app.
@@ -103,9 +101,8 @@ class _AtRest extends CustomPainter {
   bool shouldRepaint(_AtRest old) => old.shader != shader;
 }
 
-/// Draws what the parts draw beside the material once, too faint to be seen,
-/// after the first picture stands: on the web a first touch doesn't wait for it
-/// then, and neither does the first picture.
+/// Draws once what the components draw only later, too faint to be seen, so
+/// that a first touch in a browser doesn't wait for it.
 class PolariscopeFirstUse extends StatelessWidget {
   /// Draws it over [child].
   const PolariscopeFirstUse({super.key, required this.child});
@@ -113,7 +110,8 @@ class PolariscopeFirstUse extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// Whether it does, as [RawDrawAhead.enabled].
+  /// Whether it draws anything: only in a browser, and not in debug builds. See
+  /// [RawDrawAhead.enabled].
   static bool isOn = kIsWeb && !kDebugMode;
 
   @override

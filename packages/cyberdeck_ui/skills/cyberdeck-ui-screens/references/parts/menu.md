@@ -24,13 +24,13 @@ A menu is a list of commands or choices that opens from a button.
 
 `CyberdeckMenuItem(…)`
 
-- `required Widget label`: What it does: any widget, set in the menu's body style.
-- `String? semanticLabel`: What a screen reader calls it: `label`'s words when null.
-- `VoidCallback? onPressed`: Action invoked when selected; null disables the item.
-- `Widget? icon`: A leading icon, any widget, sized and coloured by the row's `IconTheme`.
-- `bool? checked`: Whether it is the choice in force: a check at the row's end, before the keys, and a screen reader says so.
-- `Widget? shortcut`: Optional keyboard shortcut hint (e.g.
-- `bool isDestructiveAction = false`: Whether the item represents a destructive action.
+- `required Widget label`: The label.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
+- `VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `Widget? icon`: The icon before the label.
+- `bool? checked`: Whether it is the current choice, which has a check; null for a row that isn't a choice.
+- `Widget? shortcut`: The keys that do the same, such as `Text('Ctrl+D')`.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 
 Used with it: [`CyberdeckButton`](button.md).
 

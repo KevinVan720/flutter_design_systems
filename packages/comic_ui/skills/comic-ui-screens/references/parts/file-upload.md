@@ -9,22 +9,22 @@ A file upload takes a file from someone’s device.
 `ComicFileUpload(…)`
 
 - `required String labelText`: Identifies the attachment field.
-- `String? hintText`: What's accepted: 'PNG or JPG, up to 10 MB'.
+- `String? hintText`: A quieter text in it, such as "PNG or JPG, up to 10 MB".
 - `List<ComicDroppedFile> files = const []`: Files already selected.
 - `VoidCallback? onChoose`: Opens the browser’s file chooser.
-- `ValueChanged<Object>? onDrop`: Takes what an in-app drag drops on the well.
+- `ValueChanged<Object>? onDrop`: Called with the data of a `Draggable` that is dropped on it; null takes none.
 - `ValueChanged<int>? onRemove`: Removes the chosen file from this example.
-- `String? errorText`: What's wrong with the whole drop.
-- `bool dragging = false`: Whether the platform's dragged files are over the well: it takes the fill an in-app drag over it gives, until they leave or are let go.
+- `String? errorText`: The error text; null when there is no error.
+- `bool dragging = false`: Whether files from outside the app are over it.
 
 ## Its pieces
 
 `ComicDroppedFile(name, …)`
 
-- `String name`: The file's name.
-- `String? size`: Its size, already in words: '2.4 MB'.
-- `double? progress`: Upload progress from 0 to 1; null when done or not started.
-- `String? error`: Why it failed; null when it didn't.
+- `String name`: The name.
+- `String? size`: The size as a text, such as "2.4 MB".
+- `double? progress`: How much of it is uploaded, from 0 to 1; null shows no bar.
+- `String? error`: The error text; null when there is no error.
 
 ## Attach a file
 

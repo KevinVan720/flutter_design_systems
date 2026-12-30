@@ -1,6 +1,5 @@
-/// What Brutal's gauge, heatmap and scatter draw alike: the series' block
-/// colours, the theme's hard shadow under a mark, and the keyboard's focus
-/// mark on a chart.
+/// What the gauge, the heatmap and the scatter chart have in common: the
+/// colours of the series, the hard shadow, and the keyboard focus.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -9,15 +8,13 @@ import '../options.dart';
 import '../surface.dart' show brutalPaintPattern;
 import '../theme.dart';
 
-/// The [index]th series' block colour: blue, pink, the lead block's colour,
-/// violet, then the signal, round again.
+/// The colour of the series at [index]: blue, pink, that of the most important
+/// card, violet, the accent colour, and then from the first again.
 Color brutalSeriesColor(BrutalColors c, int index) =>
     [c.blue, c.pink, c.lead, c.violet, c.signal][index % 5];
 
-/// Paints the theme's hard shadow under [outline]: [outline] moved by the
-/// shadow's offset (its x toward the end side, so to the left right to
-/// left) and [by] further the same way, solid, an outline or in its
-/// pattern, as the theme casts it.
+/// Draws the theme's hard shadow for the shape [outline], [by] further away
+/// than usual.
 void paintBrutalShadow(
   Canvas canvas,
   Path outline,
@@ -64,17 +61,16 @@ void paintBrutalShadow(
   }
 }
 
-/// The keyboard's focus mark on a chart: the theme's focus bar along its
-/// inside lower edge, its outline round it, or none
-/// ([BrutalThemeData.focusStyle]), in [color].
+/// Draws the keyboard focus on a chart as the theme has it: a bar, an outline
+/// or nothing.
 class BrutalChartFocusPainter extends CustomPainter {
-  /// A focus mark of [style] in [color].
+  /// A focus as in [style], in this [color].
   BrutalChartFocusPainter(this.style, this.color);
 
-  /// The theme's focus mark.
+  /// How the focus looks.
   final BrutalFocusStyle style;
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
   @override

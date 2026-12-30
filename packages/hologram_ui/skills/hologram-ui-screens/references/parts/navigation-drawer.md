@@ -18,16 +18,16 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
 - `bool extended = false`: True for the sidebar: rows of glyph and name.
 - `Widget? header`: The sidebar's header.
-- `Widget? action`: A key over the places: the main action.
+- `Widget? action`: A button above the sections, for the main action.
 - `Widget? footer`: The sidebar's foot.
 
 ## Its pieces
 
 `HologramDestination(…)`
 
-- `required Widget icon`: Its glyph.
-- `required String label`: Its name, also what a screen reader says unless `semanticLabel` is given.
-- `String? semanticLabel`: What a screen reader says for it, where the icon says more than the name does: "Today, 3 questions" for one with a badge.
+- `required Widget icon`: The icon.
+- `required String label`: The name.
+- `String? semanticLabel`: What a screen reader says instead of the name, as "Today, 3 questions" for one with a badge.
 
 ## Choose from a sidebar
 

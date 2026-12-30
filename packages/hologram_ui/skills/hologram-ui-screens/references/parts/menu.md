@@ -17,7 +17,7 @@ A menu is a list of commands or choices that opens from a button.
 - `required List<RawMenuEntry> entries`: The rows: `RawMenuEntry`s, with `RawMenuEntry.divider()` for a rule and `children` for a submenu. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the control that opens it, given its anchor: `anchor.toggle` opens and closes it.
 - `String? semanticLabel`: What a screen reader calls the menu.
-- `RawPopoverAlign align = RawPopoverAlign.start`: How it lines up with what opens it: with its start, its middle or its end.
+- `RawPopoverAlign align = RawPopoverAlign.start`: Whether the menu starts at the start of the button, is centred, or ends at its end.
 
 Used with it: [`HologramButton`](button.md).
 

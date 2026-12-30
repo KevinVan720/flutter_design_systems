@@ -17,14 +17,14 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<PolariscopeDestination> destinations`: The places, each a glyph and a label.
 - `required int selectedIndex`: The place shown.
 - `required ValueChanged<int> onDestinationSelected`: Receives the chosen place's index.
-- `required Widget body`: The current place's page.
+- `required Widget body`: The page's content.
 - `Widget? header`: The app's name over the rail or sidebar.
 - `Widget? action`: A key over the places.
-- `Widget? footer`: At the foot of a sidebar.
-- `bool showNavigation = true`: Whether the places show (a full-screen task can hide them).
+- `Widget? footer`: Something at the bottom, such as an account.
+- `bool showNavigation = true`: Whether the navigation is shown.
 - `RawNavigationModeForWidth modeForWidth = PolariscopeScaffold.modeFor`: Which navigation a width gets: a bar under 600 px, a rail under 1024 px, then a sidebar.
 
-`PolariscopeScaffold.branches(…)`: A frame keeping one navigator for each place, built by `branches`: pushing inside a place keeps the other places where they were. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `body`.
+`PolariscopeScaffold.branches(…)`: Navigation in which each destination keeps its own pages open. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `body`.
 
 Used with it: [`PolariscopeDestination`](page.md), [`PolariscopeIcon`](plastic.md).
 

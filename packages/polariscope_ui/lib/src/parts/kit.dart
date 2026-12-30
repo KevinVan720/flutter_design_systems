@@ -15,25 +15,24 @@ import '../theme/bands.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The keys of a one-piece part (a button group, a toggle group, a split
-/// button) report their states as they build; the piece reads which key is
-/// pressed and which has focus a frame later, since a key's states arrive
-/// in its own builder.
+/// Knows the states of the buttons in a group, such as a
+/// [PolariscopeToggleGroup]. They come one frame later, as each button builds
+/// by itself.
 mixin KeyStates<T extends StatefulWidget> on State<T> {
   final Map<int, Set<WidgetState>> _seen = <int, Set<WidgetState>>{};
   final Map<int, Set<WidgetState>> _shown = <int, Set<WidgetState>>{};
   bool _queued = false;
 
-  /// The key with keyboard focus, as last shown.
+  /// The index of the button with the keyboard focus.
   int? get focusedKey => _first(WidgetState.focused);
 
-  /// The key held down, as last shown.
+  /// The index of the button that is pressed.
   int? get pressedKey => _first(WidgetState.pressed);
 
-  /// The key a mouse rests on, as last shown.
+  /// The index of the button under the mouse.
   int? get hoveredKey => _first(WidgetState.hovered);
 
-  /// The key that has its menu open (reported as selected), as last shown.
+  /// The index of the button whose menu is open.
   int? get openKey => _first(WidgetState.selected);
 
   int? _first(WidgetState s) {
@@ -45,7 +44,7 @@ mixin KeyStates<T extends StatefulWidget> on State<T> {
     return null;
   }
 
-  /// Key [index] is in [states] this frame.
+  /// Tells the group the [states] of the button at [index].
   void reportKey(int index, Set<WidgetState> states) {
     _seen[index] = {
       for (final s in states)
@@ -73,7 +72,7 @@ mixin KeyStates<T extends StatefulWidget> on State<T> {
     });
   }
 
-  /// Forgets keys past [count] (the part lost some).
+  /// Forgets the buttons from [count] on.
   void trimKeys(int count) {
     _seen.removeWhere((k, _) => k >= count);
     _shown.removeWhere((k, _) => k >= count);
@@ -94,11 +93,10 @@ mixin KeyStates<T extends StatefulWidget> on State<T> {
   }
 }
 
-/// A fieldset: a legend over several controls (checkboxes, radios), with
-/// help or an error under them, on ui_core's decorator so a screen reader
-/// hears the legend, help and error once for the group.
+/// A label over several controls, such as checkboxes, with a help text or an
+/// error below them.
 class Fieldset extends StatelessWidget {
-  /// A fieldset round [child].
+  /// A label over the controls in [child].
   const Fieldset({
     super.key,
     required this.child,
@@ -112,16 +110,16 @@ class Fieldset extends StatelessWidget {
   /// The controls.
   final Widget child;
 
-  /// The legend, above them.
+  /// The label above them.
   final String? legendText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under them; puts every control inside in error.
+  /// What is wrong, below them. All the controls then show an error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   /// Whether it can be used.
@@ -191,11 +189,10 @@ class Fieldset extends StatelessWidget {
   );
 }
 
-/// Reports [child]'s box in the coordinates of the plastic it rests on
-/// while [active] (null once it is not), so a one-piece part (an accordion,
-/// a table) can turn its analyser over the row that has focus.
+/// Tells [onRect] where [child] is on its component while [active] is true,
+/// such as for the row that has the focus.
 class SurfaceRect extends SingleChildRenderObjectWidget {
-  /// Reports [child]'s box to [onRect] while [active].
+  /// Tells [onRect] where [child] is.
   const SurfaceRect({
     super.key,
     required this.active,
@@ -203,10 +200,10 @@ class SurfaceRect extends SingleChildRenderObjectWidget {
     super.child,
   });
 
-  /// Whether to report the box.
+  /// Whether it tells it.
   final bool active;
 
-  /// Gets the box, or null once [active] turns false.
+  /// Called with the place, and with null when [active] becomes false.
   final ValueChanged<Rect?> onRect;
 
   @override
@@ -224,21 +221,21 @@ class SurfaceRect extends SingleChildRenderObjectWidget {
   }
 }
 
-/// The render object of [SurfaceRect].
+/// The render object of a [SurfaceRect].
 class RenderSurfaceRect extends RenderProxyBox {
-  /// Reports its box while [active].
+  /// Tells [onRect] where it is.
   RenderSurfaceRect(this._active, this.onRect);
 
   bool _active;
 
-  /// Whether it reports its box.
+  /// Whether it tells it.
   set active(bool value) {
     if (value == _active) return;
     _active = value;
     markNeedsPaint();
   }
 
-  /// Gets the box.
+  /// Called with the place.
   ValueChanged<Rect?> onRect;
   Rect? _sent;
 
@@ -266,11 +263,9 @@ class RenderSurfaceRect extends RenderProxyBox {
   }
 }
 
-/// The face of a small round key inside a field's pane (clear, show, step).
-/// It keeps to the 22-px height of the pane's text line and overhangs it
-/// into the pane's padding, so the field does not grow when it appears.
+/// A small round button inside a field, such as the one that clears it.
 class FieldKey extends StatelessWidget {
-  /// A key showing [icon] in [states]; [selected] inks it fully.
+  /// A button with [icon] in [states].
   const FieldKey({
     super.key,
     required this.icon,
@@ -278,13 +273,13 @@ class FieldKey extends StatelessWidget {
     this.selected = false,
   });
 
-  /// What it shows.
+  /// The icon.
   final Widget icon;
 
-  /// Its states.
+  /// The current states.
   final Set<WidgetState> states;
 
-  /// Whether it stands for a state that is on.
+  /// Whether what it stands for is on.
   final bool selected;
 
   @override
@@ -333,10 +328,9 @@ class FieldKey extends StatelessWidget {
   }
 }
 
-/// A bare line of text entry for a part that draws its own window round it
-/// (a number field, a tag input): the pane's type, cursor and hint.
+/// A line to type into, for a field that draws its own box.
 class PaneText extends StatelessWidget {
-  /// Entry into [controller], focused through [focusNode].
+  /// A line for the text of [controller].
   const PaneText({
     super.key,
     required this.controller,
@@ -363,19 +357,20 @@ class PaneText extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// The keyboard it asks for.
+  /// The keyboard to show.
   final TextInputType keyboardType;
 
-  /// What it lets in.
+  /// Changes or refuses what is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called when the entry is done.
+  /// Called when the user has finished.
   final VoidCallback? onEditingComplete;
 
-  /// Called with the text when it is submitted.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// How the text lines up.
+  /// The alignment of the text.
   final TextAlign textAlign;
 
   /// The name for a screen reader.
@@ -418,12 +413,10 @@ class PaneText extends StatelessWidget {
   }
 }
 
-/// [child] at no less than [minWidth]: where its box is narrower (a phone,
-/// large text) it scrolls sideways, with a thumb under it so what is out of
-/// sight is known to be there, rather than squeeze its words a letter to a
-/// line. [overhang] keeps room round it for a moulded edge.
+/// [child] with a width of at least [minWidth]. In a narrower space it scrolls
+/// sideways and has a scroll bar.
 class AtLeastWide extends StatefulWidget {
-  /// [child], scrolled sideways when its box is under [minWidth].
+  /// [child] with a width of at least [minWidth].
   const AtLeastWide({
     super.key,
     required this.minWidth,
@@ -431,13 +424,13 @@ class AtLeastWide extends StatefulWidget {
     this.overhang = 0,
   });
 
-  /// The least width [child] keeps.
+  /// The least width of [child].
   final double minWidth;
 
-  /// The room kept round [child] while it scrolls.
+  /// The space around [child] while it scrolls.
   final double overhang;
 
-  /// What scrolls.
+  /// The widget.
   final Widget child;
 
   @override
@@ -480,14 +473,13 @@ class _AtLeastWideState extends State<AtLeastWide> {
   );
 }
 
-/// A sideways thumb under a part wider than its box: a small key that
-/// drags the part along, as a scroll area's thumb does.
+/// The scroll bar of an [AtLeastWide].
 class _SideThumb extends StatelessWidget {
   const _SideThumb({required this.controller, required this.fraction});
 
   final ScrollController controller;
 
-  /// How much of the part shows.
+  /// The share of the width that shows.
   final double fraction;
 
   static const _thick = 12.0;
@@ -550,8 +542,7 @@ class _SideThumb extends StatelessWidget {
   );
 }
 
-/// A plate's plastic round [child]: a card's, a code block's, tinted while
-/// [focused].
+/// The plastic of a card around [child].
 Widget plateFace(
   BuildContext context, {
   required Object kind,
@@ -576,9 +567,8 @@ Widget plateFace(
   );
 }
 
-/// [face] relieved to the tinted face while its item holds the focus of a
-/// one-piece part whose focus tint covers one item's box (a group's key, an
-/// accordion's heading): its words keep a halo of the plastic they sit on.
+/// [face] with clear plastic around its letters while its item has the keyboard
+/// focus.
 Widget focusedItemFace(BuildContext context, bool focused, Widget face) =>
     focused
     ? Relief(
@@ -587,17 +577,16 @@ Widget focusedItemFace(BuildContext context, bool focused, Widget face) =>
       )
     : face;
 
-/// Builds [builder] with whether a pointer is down anywhere on it, from the
-/// pointer itself: a part under a scroll view or a drag shows its press on
-/// the down, before the scroll or drag claims the pointer past the slop.
+/// Builds a widget with whether a pointer is down on it. It knows that at once,
+/// also inside a scroll view.
 class PointerHeld extends StatefulWidget {
-  /// Tracks the pointers down on what [builder] builds.
+  /// Builds [builder].
   const PointerHeld({super.key, required this.builder, this.enabled = true});
 
-  /// Builds the part, held or not.
+  /// Builds the widget.
   final Widget Function(BuildContext context, bool held) builder;
 
-  /// Whether a pointer counts.
+  /// Whether pointers count.
   final bool enabled;
 
   @override

@@ -16,11 +16,9 @@ import '../theme/theme.dart';
 import 'light.dart';
 import 'program.dart';
 
-/// The emitter of a surface of [size] with corners of [radius]: its own
-/// bottom edge across the straight part (half the width at least, for a
-/// pill), the band keyboard focus burns into a bar. It lies inside the
-/// shape: the light under a surface goes no further than a few pixels of
-/// pool, never a line apart from it.
+/// The band at the bottom edge of a surface of [size] that lights up with the
+/// keyboard focus. It goes along the straight part between corners of [radius],
+/// and at least half the width.
 Rect hologramEmitter(Size size, double radius) {
   final r = math.min(radius, size.shortestSide / 2);
   final half = math.max(size.width / 2 - r, size.width / 4);
@@ -32,35 +30,26 @@ Rect hologramEmitter(Size size, double radius) {
   );
 }
 
-/// How deep the focus bar burns into a surface's bottom edge, in logical
-/// pixels.
+/// The height of the band for the keyboard focus, in logical pixels.
 const double hologramEmitterDepth = 2.5;
 
-/// How far the bracket at a corner of a surface of [size] goes along either
-/// side, where its outline is left in brackets ([HologramEffects.outline]):
-/// round the corner of [radius] and a little straight on, longer on a large
-/// panel than on a key, never past the middle of a side.
+/// How far a bracket goes from a corner along each side when the border is
+/// drawn as brackets ([HologramEffects.outline]): round the corner of [radius]
+/// and a little further, more on a large surface, and never past the middle.
 double hologramBracket(Size size, double radius) {
   final short = size.shortestSide;
   final round = math.min(radius, short / 2);
   return math.min(short / 2, math.max(round + 4, (short * .28).clamp(6, 16)));
 }
 
-/// A surface of light: Hologram's material, drawn behind [child].
+/// A surface of light behind [child], as all components of Hologram use it.
 ///
-/// Every Hologram part stands on one. It takes the light of its [kind] in
-/// its [states] ([HologramLight.of]) and moves to each new light as the
-/// states change; a press plays one scan pulse rising from the emitter (its
-/// own bottom edge), an error one short jitter, and keyboard focus burns
-/// that edge into a bar across its straight width. Nothing is drawn under a
-/// surface but a few pixels of light pooled there, so a surface stacked on
-/// another shows only its own edges. [build] materialises it: the plane
-/// exists between its emitter and a scan front, and its [child] is revealed
-/// behind the front.
+/// It has the light of its [kind] and moves to a new one when its [states]
+/// change. A press sends one band of light up through it, an error shakes it
+/// once, and the keyboard focus lights a bar at its bottom edge. With [build]
+/// it appears from the bottom up, and shows [child] at the end.
 ///
-/// The light is drawn with Hologram's one shader over the shape and a margin
-/// round it that the bloom fades out in; the [child] (words, glyphs) is
-/// drawn above it, solid and crisp.
+/// [child] is drawn over the light, always clear.
 ///
 /// ```dart
 /// HologramSurface(
@@ -71,7 +60,7 @@ double hologramBracket(Size size, double radius) {
 ///
 /// {@category Material}
 class HologramSurface extends StatefulWidget {
-  /// A surface of [kind] in [states].
+  /// A surface of [kind] in these [states].
   const HologramSurface({
     super.key,
     this.kind = HologramSurfaceKind.plane,
@@ -87,44 +76,41 @@ class HologramSurface extends StatefulWidget {
     this.child,
   });
 
-  /// What the surface is.
+  /// The kind of surface.
   final HologramSurfaceKind kind;
 
-  /// Its states: hovered, focused, pressed, selected, disabled, error.
+  /// Its states: hovered, focused, pressed, selected, disabled and error.
   final Set<WidgetState> states;
 
-  /// A status its light speaks in.
+  /// The status whose colour it takes.
   final HologramTone? tone;
 
-  /// The light's colour, in place of the theme's (or [tone]'s): a style's
-  /// `sideColor`. An error still speaks in danger.
+  /// Its colour, instead of the theme's or that of [tone]. With an error it is
+  /// still the danger colour.
   final Color? color;
 
-  /// Its own effects, in place of the theme's: a style's
-  /// ([HologramEffects.asStyle]).
+  /// Its effects, instead of the theme's.
   final HologramEffects? effects;
 
-  /// Its corner radius; the kind's own when null (a chip is a capsule).
+  /// The corner radius; null uses that of [kind].
   final double? radius;
 
-  /// The light itself, in place of [kind]'s in [states]: for a part of an
-  /// app's own.
+  /// The light itself, instead of the one for [kind] and [states], for a
+  /// component of your own.
   final HologramLight? light;
 
-  /// How far the surface has materialised, 0 to 1; whole when null.
+  /// How much of it has appeared, 0 to 1; null shows all of it.
   final Animation<double>? build;
 
-  /// Whether it builds down from a line at its top (a menu under its
-  /// button) rather than up from its emitter.
+  /// Whether it appears from the top down, as a menu below its button, instead
+  /// of from the bottom up.
   final bool buildDown;
 
-  /// Whether it stands over the page rather than on it: a floating key, a
-  /// badge on a glyph, an avatar over its neighbour. Like a menu's, its
-  /// shape then blanks the page behind it, so what lies under it never
-  /// shows through its light. Menus, dialogs and sheets are raised already.
+  /// Whether it lies over other things, as a floating button or a badge on an
+  /// icon, and covers what is behind it. Menus, dialogs and sheets always do.
   final bool raised;
 
-  /// What stands on the surface.
+  /// What is on the surface.
   final Widget? child;
 
   @override
@@ -389,8 +375,7 @@ class _SurfacePaint extends SingleChildRenderObjectWidget {
   }
 }
 
-/// The transient part of a surface's light: what a moment plays over its
-/// steady [HologramLight]. Not exported.
+/// What plays over a surface's [HologramLight] for a moment. Not exported.
 typedef HologramMoment = ({
   double pulse,
   double build,
@@ -417,7 +402,7 @@ const HologramMoment _still = (
 ///
 /// {@category Material}
 class RenderHologramSurface extends RenderProxyBox {
-  /// A surface of [light].
+  /// Paints [light].
   RenderHologramSurface({
     required HologramLight light,
     double devicePixelRatio = 1,
@@ -435,7 +420,7 @@ class RenderHologramSurface extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  /// The moment over it. Not exported.
+  /// What plays over it at the moment. Not exported.
   HologramMoment get moment => _moment;
   HologramMoment _moment = _still;
   set moment(HologramMoment value) {
@@ -444,7 +429,8 @@ class RenderHologramSurface extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  /// Which way the start edge is (a rail's edge mirrors).
+  /// The text direction: from right to left, the line of a rail is on the other
+  /// side.
   TextDirection get textDirection => _textDirection;
   TextDirection _textDirection = TextDirection.ltr;
   set textDirection(TextDirection value) {
@@ -453,8 +439,8 @@ class RenderHologramSurface extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  /// Device pixels per logical pixel: the raster's pitch is whole device
-  /// pixels.
+  /// Device pixels per logical pixel, as the scan lines are whole device pixels
+  /// apart.
   double get devicePixelRatio => _devicePixelRatio;
   double _devicePixelRatio;
   set devicePixelRatio(double value) {

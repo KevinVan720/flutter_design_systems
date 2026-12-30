@@ -69,7 +69,8 @@ class WeDataTable<R> extends StatelessWidget {
   /// Whether rows can be selected, with a checkbox in each.
   final bool selectable;
 
-  /// Called with a row on Enter or a double tap.
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
   /// Builds more about a row, which an arrow opens below it; null for a row

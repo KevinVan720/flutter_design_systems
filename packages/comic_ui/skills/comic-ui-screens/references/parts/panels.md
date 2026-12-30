@@ -6,18 +6,18 @@ A panel in ink, with a caption in its corner.
 
 `ComicPanel(…)`
 
-- `Widget? child`: Content placed inside this widget.
-- `Widget? caption`: The optional narration caption.
-- `Widget? captionIcon`: An optional glyph beside the narration caption.
-- `ComicSpeaker captionTone = ComicSpeaker.narrator`: The caption's semantic surface treatment.
-- `ComicPanelFill fill = ComicPanelFill.plain`: The background treatment behind this content.
-- `bool bleed = false`: Allows content to reach the frame's inside edges.
-- `EdgeInsetsGeometry? padding`: Space between the content and its boundary.
-- `bool compact = false`: Uses the compact form of the composition.
-- `bool shrinkWrap = false`: Hugs the content of a captionless panel, for compact control surfaces.
+- `Widget? child`: The content.
+- `Widget? caption`: A caption in the corner; null for none.
+- `Widget? captionIcon`: An icon in the caption.
+- `ComicSpeaker captionTone = ComicSpeaker.narrator`: The colour of the caption.
+- `ComicPanelFill fill = ComicPanelFill.plain`: The background.
+- `bool bleed = false`: Whether `child` fills the panel up to its outline, such as a picture.
+- `EdgeInsetsGeometry? padding`: The space inside; when null, `comicPanelInset`.
+- `bool compact = false`: Whether a picture chart inside has its short form on a phone.
+- `bool shrinkWrap = false`: Whether it is only as large as `child`, for a panel without a caption.
 - `VoidCallback? onPressed`
-- `String? semanticLabel`: What a screen reader says of a pressable panel.
-- `bool? selected`: The selection state of a selectable panel; null omits that state.
+- `String? semanticLabel`: The name for a screen reader, when the panel can be pressed.
+- `bool? selected`: Whether it is selected; null when it can't be.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
@@ -27,20 +27,20 @@ A page's opening panel: picture, title, burst and facts.
 
 `ComicSplash(…)`
 
-- `required String title`: The primary heading.
-- `Widget? art`: A caller-supplied illustration or image widget.
-- `String? caption`: The optional narration caption.
-- `Widget? captionIcon`: An optional glyph beside the narration caption.
-- `String? note`: Secondary explanatory text.
-- `ComicCoverBurst? burst`: The optional burst displayed beside the main content.
-- `List<(String, String)> facts = const []`: Supporting facts displayed beside the main content.
-- `bool factsCentred = false`: Centers the supporting facts in their available width.
-- `ComicSplashLayout layout = ComicSplashLayout.titleLow`: The arrangement used by the composition.
-- `Widget? figure`: The primary printed figure.
-- `String? sfx`: The optional printed sound effect.
-- `Widget? balloon`: Draws the text inside a speech balloon.
-- `bool compact = false`: Its short form, for a page where the job comes first: a band on a phone, a lower panel on a desktop.
-- `double? heroSize`: The title's size, if its text wants another than the hero's.
+- `required String title`: The title.
+- `Widget? art`: The picture behind the title, such as a `ComicMedia` or a `ComicArtBand`.
+- `String? caption`: The caption in the corner.
+- `Widget? captionIcon`: An icon in the caption.
+- `String? note`: A second caption below the first, in `ComicSplashLayout.titleLow`.
+- `ComicCoverBurst? burst`: The text of its star; null for none.
+- `List<(String, String)> facts = const []`: A few numbers at the bottom, each with a short text.
+- `bool factsCentred = false`: Whether the texts of `facts` are in the middle.
+- `ComicSplashLayout layout = ComicSplashLayout.titleLow`: Where the title is.
+- `Widget? figure`: What is beside the title in `ComicSplashLayout.titleHigh`, such as a person.
+- `String? sfx`: A sound such as "Boom!" beside the figure, in `ComicSplashLayout.titleHigh`.
+- `Widget? balloon`: A balloon below the title in `ComicSplashLayout.titleHigh`.
+- `bool compact = false`: Whether it is less high, for a page with other content.
+- `double? heroSize`: The text size of the title; the theme's when null.
 
 ## `ComicTier`
 
@@ -48,10 +48,10 @@ Panels side by side that become one column on a phone.
 
 `ComicTier(…)`
 
-- `required List<Widget> children`: Child widgets in their display order.
-- `List<int>? spans`: The panels' shares from 600 up, in parts of their sum.
-- `ComicTierLayout phone = ComicTierLayout.pairs`: How a tier reflows on a compact screen.
-- `bool slanted = false`: Leans adjacent panels along a shared gutter.
+- `required List<Widget> children`: The panels, usually `ComicPanel`s.
+- `List<int>? spans`: The share of the width for each panel.
+- `ComicTierLayout phone = ComicTierLayout.pairs`: How the panels are arranged on a phone.
+- `bool slanted = false`: Whether the gap between two panels is slanted.
 
 ## `ComicArtBand`
 
@@ -59,22 +59,22 @@ A drawn ground for a splash.
 
 `ComicArtBand(…)`
 
-- `int background = 1`: The background treatment behind this content.
-- `Widget? leading`: An optional caller-supplied graphic.
-- `double markSize = 104`: The height allocated to the mark in logical pixels.
-- `String? sfx`: The optional printed sound effect.
-- `double sfxSize = 22`: The sound-effect text size in logical pixels.
-- `String? caption`: The optional narration caption.
-- `Widget? child`: Content placed inside this widget.
-- `EdgeInsetsGeometry markInset = EdgeInsets.zero`: Space around the supplied mark.
+- `int background = 1`: Which of the theme's four picture colours the background has, from 1 to 4.
+- `Widget? leading`: Something in the middle, such as an icon or a small drawing.
+- `double markSize = 104`: The height of `leading`, in logical pixels.
+- `String? sfx`: A sound such as "Boom!", at the bottom.
+- `double sfxSize = 22`: The text size of `sfx`, in logical pixels.
+- `String? caption`: The caption in the corner.
+- `Widget? child`: A picture that fills the band.
+- `EdgeInsetsGeometry markInset = EdgeInsets.zero`: The space around `leading`.
 
 ## Its pieces
 
 `ComicCoverBurst(number, …)`
 
-- `String number`: The number printed in the figure.
-- `String? over`: The text above the main figure.
-- `String? under`: The text below the main figure.
+- `String number`: The number, or another very short text.
+- `String? over`: A text above the number.
+- `String? under`: A text below the number.
 
 `ComicPanelFill`: `plain`, `inset`, `dots`, `currentUserDots`, `lamp`
 

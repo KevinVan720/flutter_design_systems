@@ -23,7 +23,7 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `Widget? label`: Words under the reading.
 - `double size = 180`: The dial's diameter.
 - `String? semanticLabel`: The name for a screen reader.
-- `String? semanticValue`: What a screen reader says for the reading.
+- `String? semanticValue`: The value for a screen reader; null reads what is shown.
 - `PolariscopeChartValueFormat? valueFormat`: How the reading is written; null: a whole percentage of the scale.
 
 Used with it: [`PolariscopeButton`](button.md).

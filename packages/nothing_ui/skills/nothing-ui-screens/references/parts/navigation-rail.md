@@ -20,7 +20,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `Widget? header`: Content above the items.
 - `Widget? footer`: Content at the bottom of the rail.
 
-Used with it: [`NothingDestination`](page.md), [`NothingIcon`](marks.md).
+Used with it: [`NothingDestination`](page.md), [`NothingIcon`](icons-and-pictures.md).
 
 ## Navigate along a rail
 

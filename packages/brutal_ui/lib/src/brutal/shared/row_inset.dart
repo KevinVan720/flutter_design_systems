@@ -1,16 +1,15 @@
 import 'package:flutter/widgets.dart';
 
-/// How far in from its sides a row keeps its text and its focus: a list
-/// group's rule's width, which the group draws over its rows' sides; zero
-/// outside a group.
+/// The space at the sides of a row that a [BrutalListGroup] covers with its
+/// border; 0 outside a group.
 class BrutalRowInset extends InheritedWidget {
-  /// [inset] for the row in [child].
+  /// This [inset] for the row in [child].
   const BrutalRowInset({super.key, required this.inset, required super.child});
 
   /// The space at each side.
   final double inset;
 
-  /// The nearest inset; zero outside a group.
+  /// The nearest one above [context]; 0 outside a group.
   static double of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<BrutalRowInset>()?.inset ?? 0;
 
@@ -18,9 +17,9 @@ class BrutalRowInset extends InheritedWidget {
   bool updateShouldNotify(BrutalRowInset old) => inset != old.inset;
 }
 
-/// [row] running to its group's sides under a rule [inset] wide: a row that
-/// [keepsTextClear] keeps its text clears of the rule itself; any other stands
-/// inside the rule, as it would in a frame.
+/// A [row] in a group with a border [inset] wide. One that [keepsTextClear]
+/// goes below the border and keeps its text away from it; any other stays
+/// inside.
 Widget brutalToSides(Widget row, double inset, {required bool keepsTextClear}) {
   return keepsTextClear
       ? BrutalRowInset(inset: inset, child: row)

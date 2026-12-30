@@ -22,8 +22,8 @@ A multi-select is a field that holds several answers from a list.
 - `String? hintText`: Its hint, while none is chosen.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `String? semanticLabel`: What a screen reader calls it, without a label.
-- `RawStyle? menuStyle`: The panel's and its rows' style, as `HologramMenu.style`.
+- `String? semanticLabel`: The name for a screen reader, for a field without a label.
+- `RawStyle? menuStyle`: The style of the list and its rows, as `HologramMenu.style`.
 
 ## Tag a draft
 

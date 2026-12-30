@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showNothingActionSheet(…)` gives `Future<void>`: Shows a `NothingActionSheet` of `actions` at the window's foot.
+`showNothingActionSheet(…)` gives `Future<void>`: Opens a `NothingActionSheet` with `actions` at the bottom of the window.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required List<NothingSheetAction> actions`: The choices. Each `NothingSheetAction` has a label and `onPressed`, and can have an icon or `isDestructiveAction`.
@@ -25,10 +25,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `NothingSheetAction(label, …)`
 
-- `String label`: Its words.
-- `required VoidCallback? onPressed`: What it does, once the sheet has closed; null turns it off.
-- `Widget? icon`: An icon before its words.
-- `bool isDestructiveAction = false`: Whether it destroys something: its words are red.
+- `String label`: Its label.
+- `required VoidCallback? onPressed`: Called after the sheet has closed; null disables it.
+- `Widget? icon`: The icon before its label.
+- `bool isDestructiveAction = false`: Whether it deletes something: its label is red.
 
 Used with it: [`NothingButton`](button.md).
 

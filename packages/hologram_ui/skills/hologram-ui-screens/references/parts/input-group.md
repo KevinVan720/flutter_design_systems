@@ -21,10 +21,10 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `TextInputType? keyboardType`: The keyboard it asks for.
+- `TextInputType? keyboardType`: The type of keyboard.
 - `ValueChanged<String>? onChanged`: Called as the words change.
 - `bool enabled = true`: Whether it can be used.
-- `TextDirection? textDirection`: The direction of the words and add-ons, where it is not the page's: left to right for an address in a right-to-left app, as a browser keeps a URL field.
+- `TextDirection? textDirection`: The direction of the text and of what is beside it, when it isn't that of the page, as for an address in an app from right to left.
 
 ## Weigh a parcel
 

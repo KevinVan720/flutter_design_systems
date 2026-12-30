@@ -6,15 +6,10 @@ import 'component_themes.dart';
 import 'parts/landing.dart';
 import 'theme.dart';
 
-/// A column of rows that follows its [items]: give it the new list and what
-/// came, went and moved is worked out from the one before. A new row is stamped
-/// into the gap that opens for it; one that goes is cut away, and the gap
-/// closes after it. Changed half way, each row goes on from where it is. Under
-/// Reduce Motion every row stands in its place at once.
+/// A column that animates when a row is added, removed or moved. Give it the
+/// new [items]; it finds the changes itself.
 ///
-/// A row on its way out takes no taps and isn't read; if it held the focus, the
-/// next row takes it. Every row is built, so it is for some hundred rows; a
-/// longer list is a `ListView`'s.
+/// It builds every row. For more than some hundred rows use a `ListView`.
 ///
 /// ```dart
 /// ComicAnimatedRows<String>(
@@ -24,7 +19,7 @@ import 'theme.dart';
 /// )
 /// ```
 class ComicAnimatedRows<T> extends StatelessWidget {
-  /// Rows of [items], first at the top.
+  /// A column with a row for each of [items].
   const ComicAnimatedRows({
     super.key,
     required this.items,
@@ -37,19 +32,18 @@ class ComicAnimatedRows<T> extends StatelessWidget {
   /// The items, in order.
   final List<T> items;
 
-  /// Builds an item's row.
+  /// Builds the row of an item.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// What tells an item from the others, the same from list to list; null: the
-  /// item itself.
+  /// The key of an item, the same in every list; the item itself when null.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows.
+  /// The space between two rows.
   final double spacing;
 
-  /// This part's style, over [ComicComponentThemes.animatedRowsStyle].
+  /// Its style, over [ComicComponentThemes.animatedRowsStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final ComicStyle? style;
 
   @override

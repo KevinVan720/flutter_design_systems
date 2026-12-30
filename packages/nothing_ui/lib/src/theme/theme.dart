@@ -24,8 +24,8 @@ import 'strong.dart';
 import 'style.dart';
 import 'text_theme.dart';
 
-/// Nothing's theme: its colours, its type, its corners, how large it is drawn,
-/// and one look for each kind of part.
+/// The theme of Nothing OS: its colours, its text styles, its corners, its
+/// density, and a style for each kind of component.
 ///
 /// ```dart
 /// NothingApp(
@@ -46,7 +46,7 @@ import 'text_theme.dart';
 /// {@category Theme}
 @immutable
 class NothingThemeData with Diagnosticable {
-  /// Every value given.
+  /// A theme with all values.
   NothingThemeData({
     required this.colors,
     required this.textTheme,
@@ -126,9 +126,9 @@ class NothingThemeData with Diagnosticable {
     this.boardStyle,
   }) : glyphs = glyphs ?? nothingGlyphs;
 
-  /// The dark look. [accent] is the colour of the one thing that matters,
-  /// [typeface] the app's own in place of Geist, and [titles] and [figures] say
-  /// what pages are named in and large figures are set in.
+  /// The dark theme. [accent] is the accent colour, [typeface] a font of your
+  /// own in place of Geist, and [titles] and [figures] are the fonts for the
+  /// titles of pages and for large numbers.
   factory NothingThemeData.dark({
     Color? accent,
     RawTypeface? typeface,
@@ -294,7 +294,7 @@ class NothingThemeData with Diagnosticable {
     boardStyle: boardStyle,
   );
 
-  /// The light look, with the same values to give as [NothingThemeData.dark].
+  /// The light theme, with the same values as [NothingThemeData.dark].
   factory NothingThemeData.light({
     Color? accent,
     RawTypeface? typeface,
@@ -463,240 +463,242 @@ class NothingThemeData with Diagnosticable {
   /// The colours.
   final NothingColors colors;
 
-  /// The type.
+  /// The text styles.
   final NothingTextTheme textTheme;
 
-  /// The corners of the parts.
+  /// The corners.
   final NothingCorners corners;
 
-  /// How large the parts are drawn; [NothingDensity.of] the window when null.
+  /// How large the components are; null takes [NothingDensity.of] for the
+  /// window.
   final NothingDensity? density;
 
-  /// The glyphs ui_core's parts draw.
+  /// The icons that ui_core's widgets show.
   final RawGlyphs glyphs;
 
-  /// Every [NothingButton]'s look.
+  /// The default style of every [NothingButton].
   final NothingStyle? buttonStyle;
 
-  /// Every [NothingIconButton]'s look.
+  /// The default style of every [NothingIconButton].
   final NothingStyle? iconButtonStyle;
 
-  /// Every [NothingTextField]'s look.
+  /// The default style of every [NothingTextField].
   final NothingStyle? textFieldStyle;
 
-  /// Every [NothingCheckbox]'s look.
+  /// The default style of every [NothingCheckbox].
   final NothingStyle? checkboxStyle;
 
-  /// Every [NothingRadio]'s look.
+  /// The default style of every [NothingRadio].
   final NothingStyle? radioStyle;
 
-  /// Every [NothingSwitch]'s look.
+  /// The default style of every [NothingSwitch].
   final NothingStyle? switchStyle;
 
-  /// Every [NothingSlider]'s look.
+  /// The default style of every [NothingSlider].
   final NothingStyle? sliderStyle;
 
-  /// Every [NothingSelect]'s field.
+  /// The default style of the field of every [NothingSelect].
   final NothingStyle? selectStyle;
 
-  /// Every menu's look: a [NothingMenu]'s and a [NothingSelect]'s.
+  /// The default style of every menu, of [NothingMenu] and [NothingSelect].
   final NothingStyle? menuStyle;
 
-  /// Every [NothingTabBar]'s look.
+  /// The default style of every [NothingTabBar].
   final NothingStyle? tabStyle;
 
-  /// Every [NothingSegmentedButton]'s look.
+  /// The default style of every [NothingSegmentedButton].
   final NothingStyle? segmentedStyle;
 
-  /// Every [NothingChip]'s look.
+  /// The default style of every [NothingChip].
   final NothingStyle? chipStyle;
 
-  /// Every [NothingCard]'s look.
+  /// The default style of every [NothingCard].
   final NothingStyle? cardStyle;
 
-  /// Every [NothingListTile]'s look.
+  /// The default style of every [NothingListTile].
   final NothingStyle? listTileStyle;
 
-  /// Every [NothingDialog]'s look.
+  /// The default style of every [NothingDialog].
   final NothingStyle? dialogStyle;
 
-  /// Every toast's look.
+  /// The default style of every toast.
   final NothingStyle? toastStyle;
 
-  /// Every [NothingProgressBar]'s and [NothingSpinner]'s look.
+  /// The default style of [NothingProgressBar] and [NothingSpinner].
   final NothingStyle? progressStyle;
 
-  /// Every [NothingScaffold]'s places.
+  /// The default style of the navigation of every [NothingScaffold].
   final NothingStyle? navigationStyle;
 
-  /// Every [NothingAvatar]'s look.
+  /// The default style of every [NothingAvatar].
   final NothingStyle? avatarStyle;
 
-  /// How every [NothingSwap] moves: its [RawStyle.motion].
+  /// The default style of every [NothingSwap]. Uses only [RawStyle.motion].
   final NothingStyle? swapStyle;
 
-  /// How the rows of every [NothingAnimatedRows] move: its [RawStyle.motion].
+  /// The default style of every [NothingAnimatedRows]. Uses only
+  /// [RawStyle.motion].
   final NothingStyle? animatedRowsStyle;
 
-  /// How the digits of every [NothingCounter] move: its [RawStyle.motion].
+  /// The default style of every [NothingCounter]. Uses only [RawStyle.motion].
   final NothingStyle? counterStyle;
 
-  /// Every [NothingArrivingText]'s look.
+  /// The default style of every [NothingArrivingText].
   final NothingStyle? arrivingTextStyle;
 
-  /// The look of every [NothingFollowEnd]'s button.
+  /// The default style of the button of every [NothingFollowEnd].
   final NothingStyle? followEndStyle;
 
-  /// Every [NothingWorkMark]'s look.
+  /// The default style of every [NothingWorkMark].
   final NothingStyle? workMarkStyle;
 
-  /// Every [NothingCodeBlock]'s look.
+  /// The default style of every [NothingCodeBlock].
   final NothingStyle? codeBlockStyle;
 
-  /// Every [NothingSoundBars]' look.
+  /// The default style of every [NothingSoundBars].
   final NothingStyle? soundBarsStyle;
 
-  /// Every [NothingSlideToConfirm]'s and [NothingHoldToConfirm]'s look.
+  /// The default style of [NothingSlideToConfirm] and [NothingHoldToConfirm].
   final NothingStyle? confirmStyle;
 
-  /// The list of every [NothingMentions], over [menuStyle].
+  /// The default style of every [NothingMentions], over [menuStyle].
   final NothingStyle? mentionsStyle;
 
-  /// The buttons of every image viewer ([showNothingImageViewer]).
+  /// The default style of the buttons in the image viewer.
   final NothingStyle? imageViewerStyle;
 
-  /// The cards of every [NothingBoard].
+  /// The default style of the cards of every [NothingBoard].
   final NothingStyle? boardStyle;
 
-  /// Every [NothingDisclosure]'s and [NothingAccordion]'s look.
+  /// The default style of [NothingDisclosure] and [NothingAccordion].
   final NothingStyle? disclosureStyle;
 
-  /// Every [NothingListGroup]'s look.
+  /// The default style of every [NothingListGroup].
   final NothingStyle? listGroupStyle;
 
-  /// Every [NothingSectionHeader]'s words.
+  /// The default style of every [NothingSectionHeader].
   final NothingStyle? sectionHeaderStyle;
 
-  /// Every [NothingBadge]'s look.
+  /// The default style of every [NothingBadge].
   final NothingStyle? badgeStyle;
 
-  /// Every [NothingTag]'s look.
+  /// The default style of every [NothingTag].
   final NothingStyle? tagStyle;
 
-  /// Every [NothingMedia]'s frame.
+  /// The default style of every [NothingMedia].
   final NothingStyle? mediaStyle;
 
-  /// Every [NothingDescriptionList]'s words.
+  /// The default style of every [NothingDescriptionList].
   final NothingStyle? descriptionListStyle;
 
-  /// Every [NothingTimeline]'s look.
+  /// The default style of every [NothingTimeline].
   final NothingStyle? timelineStyle;
 
-  /// Every [NothingTable]'s look.
+  /// The default style of every [NothingTable].
   final NothingStyle? tableStyle;
 
-  /// Every [NothingDataTable]'s look.
+  /// The default style of every [NothingDataTable].
   final NothingStyle? dataTableStyle;
 
-  /// Every [NothingTree]'s rows.
+  /// The default style of every [NothingTree].
   final NothingStyle? treeStyle;
 
-  /// Every [NothingReorderableList]'s look.
+  /// The default style of every [NothingReorderableList].
   final NothingStyle? reorderableListStyle;
 
-  /// Every [NothingSwipeActions]' look.
+  /// The default style of every [NothingSwipeActions].
   final NothingStyle? swipeActionsStyle;
 
-  /// Every [NothingRefreshIndicator]'s look.
+  /// The default style of every [NothingRefreshIndicator].
   final NothingStyle? refreshIndicatorStyle;
 
-  /// Every [NothingScrollArea]'s bar.
+  /// The default style of every [NothingScrollArea].
   final NothingStyle? scrollAreaStyle;
 
-  /// Every [NothingSplitView]'s divider.
+  /// The default style of every [NothingSplitView].
   final NothingStyle? splitViewStyle;
 
-  /// Every [NothingCarousel]'s look.
+  /// The default style of every [NothingCarousel].
   final NothingStyle? carouselStyle;
 
-  /// Every [NothingChatBubble]'s look.
+  /// The default style of every [NothingChatBubble].
   final NothingStyle? chatBubbleStyle;
 
-  /// Every [NothingStatusView]'s look.
+  /// The default style of every [NothingStatusView].
   final NothingStyle? statusViewStyle;
 
-  /// Every [NothingSkeleton]'s look.
+  /// The default style of every [NothingSkeleton].
   final NothingStyle? skeletonStyle;
 
-  /// Every [NothingMeter]'s look.
+  /// The default style of every [NothingMeter].
   final NothingStyle? meterStyle;
 
-  /// Every chart's look, and a [NothingGauge]'s, a [NothingHeatmap]'s and
-  /// a [NothingSparkline]'s.
+  /// The default style of every chart, and of [NothingGauge], [NothingHeatmap]
+  /// and [NothingSparkline].
   final NothingStyle? chartStyle;
 
-  /// Every [NothingStat]'s look.
+  /// The default style of every [NothingStat].
   final NothingStyle? statStyle;
 
-  /// Every [NothingFloatingActionButton]'s look.
+  /// The default style of every [NothingFloatingActionButton].
   final NothingStyle? floatingActionButtonStyle;
 
-  /// Every [NothingLink]'s and [NothingBreadcrumb]'s words.
+  /// The default style of [NothingLink] and [NothingBreadcrumb].
   final NothingStyle? linkStyle;
 
-  /// Every [NothingToggleGroup]'s look.
+  /// The default style of every [NothingToggleGroup].
   final NothingStyle? toggleGroupStyle;
 
-  /// Every [NothingToolbar]'s bar.
+  /// The default style of every [NothingToolbar].
   final NothingStyle? toolbarStyle;
 
-  /// Every [NothingAppBar]'s bar.
+  /// The default style of every [NothingAppBar].
   final NothingStyle? appBarStyle;
 
-  /// Every [NothingPagination]'s look.
+  /// The default style of every [NothingPagination].
   final NothingStyle? paginationStyle;
 
-  /// Every [NothingPageDots]' look.
+  /// The default style of every [NothingPageDots].
   final NothingStyle? pageDotsStyle;
 
-  /// Every [NothingStepProgress]' look.
+  /// The default style of every [NothingStepProgress].
   final NothingStyle? stepProgressStyle;
 
-  /// Every [NothingTooltip]'s look.
+  /// The default style of every [NothingTooltip].
   final NothingStyle? tooltipStyle;
 
-  /// Every [NothingPopover]'s, [NothingHoverCard]'s and [NothingTour]'s
-  /// card.
+  /// The default style of [NothingPopover], [NothingHoverCard] and
+  /// [NothingTour].
   final NothingStyle? popoverStyle;
 
-  /// Every sheet's look: a [NothingSheet]'s, a [NothingSideSheet]'s and an
-  /// [NothingActionSheet]'s.
+  /// The default style of [NothingSheet], [NothingSideSheet] and
+  /// [NothingActionSheet].
   final NothingStyle? sheetStyle;
 
-  /// Every [NothingBanner]'s look.
+  /// The default style of every [NothingBanner].
   final NothingStyle? bannerStyle;
 
-  /// Every [NothingCommandPalette]'s look.
+  /// The default style of every [NothingCommandPalette].
   final NothingStyle? commandPaletteStyle;
 
-  /// Every [NothingCalendar]'s look, in the date pickers too.
+  /// The default style of every [NothingCalendar].
   final NothingStyle? calendarStyle;
 
-  /// Every [NothingRulerPicker]'s, [NothingDialPicker]'s and
-  /// [NothingWheelPicker]'s look.
+  /// The default style of [NothingRulerPicker], [NothingDialPicker] and
+  /// [NothingWheelPicker].
   final NothingStyle? pickerStyle;
 
-  /// Every [NothingRating]'s look.
+  /// The default style of every [NothingRating].
   final NothingStyle? ratingStyle;
 
-  /// Every [NothingFileUpload]'s look.
+  /// The default style of every [NothingFileUpload].
   final NothingStyle? fileUploadStyle;
 
-  /// Whether this is the dark look.
+  /// Whether it is a dark theme.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed. New [colors] with no [textTheme]
-  /// recolour the text and keep its sizes, weights and typeface.
+  /// A copy with the given values replaced. New [colors] without a [textTheme]
+  /// change only the colours of the text.
   NothingThemeData copyWith({
     NothingColors? colors,
     NothingTextTheme? textTheme,
@@ -858,8 +860,7 @@ class NothingThemeData with Diagnosticable {
     fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
   );
 
-  /// Between [a] and [b] by [t]: colours, type, corners and the parts' styles blend; the
-  /// rest switches at the middle.
+  /// Between [a] and [b] at [t].
   static NothingThemeData lerp(
     NothingThemeData a,
     NothingThemeData b,
@@ -1052,23 +1053,22 @@ class NothingThemeData with Diagnosticable {
   }
 }
 
-/// Gives a subtree Nothing's theme.
+/// Sets the theme of Nothing OS for [child].
 ///
 /// {@category Theme}
 class NothingTheme extends StatelessWidget {
-  /// The look in [data] for [child].
+  /// The theme [data] for [child].
   const NothingTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final NothingThemeData data;
 
-  /// What wears it.
+  /// What has this theme.
   final Widget child;
 
-  /// The least targets of Nothing's parts: 40 by 36 for a finger, as large as
-  /// its buttons and its segments are drawn, and 24 by 24 for a pointer. A part drawn smaller takes a tap over that much round
-  /// it. [NothingTheme] declares them unless a `RawTapTargetScope` over it
-  /// declares the app's own:
+  /// The smallest area that can be pressed: 40 by 36 for a finger, and 24 by 24
+  /// for a mouse. For another size, put a `RawTapTargetScope` around the
+  /// [NothingTheme]:
   ///
   /// ```dart
   /// RawTapTargetScope(targets: RawTapTargets.material, child: NothingApp(home: home))
@@ -1077,15 +1077,15 @@ class NothingTheme extends StatelessWidget {
 
   static final NothingThemeData _fallback = NothingThemeData.light();
 
-  /// The theme above [context], or the light one when there is none.
+  /// The nearest theme, or the light one if there is none.
   static NothingThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
-  /// The theme above [context], or null.
+  /// The nearest theme, or null.
   static NothingThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_NothingScope>()?.data;
 
-  /// [glyph] as the theme in [context] draws it.
+  /// The icon that the theme of [context] has for [glyph].
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
       of(context).glyphs.build(context, glyph);
 
@@ -1135,9 +1135,8 @@ class NothingTheme extends StatelessWidget {
   }
 }
 
-/// Where a route opened from [context] takes its themes: outside the part of the
-/// look [context] stands in. What a part makes of the theme round it, as for words on
-/// a fill, stays in the part. Not exported.
+/// The context from which a route takes its theme, outside of a filled
+/// component that changes it.
 BuildContext nothingThemesFrom(BuildContext context) {
   var from = context;
   context.visitAncestorElements((element) {
@@ -1181,11 +1180,10 @@ class _NothingScope extends InheritedTheme
       !identical(page, old.page) && page != old.page;
 }
 
-/// What stands on a piece filled with [fill] whose words are in [ink]: every
-/// part in [child] takes its tones from the two. With no [fill] it is as on the
-/// page. Not exported.
+/// Gives [child] the colours for being on something filled with [fill], such as
+/// a chosen row. Without a [fill] they are those of the page.
 class NothingOnFill extends StatelessWidget {
-  /// [child] on a piece filled with [fill].
+  /// [child] on something filled with [fill].
   const NothingOnFill({
     super.key,
     required this.fill,
@@ -1193,13 +1191,13 @@ class NothingOnFill extends StatelessWidget {
     required this.child,
   });
 
-  /// The piece's colour; null for one that is not filled.
+  /// The background; null for none.
   final Color? fill;
 
-  /// The colour of its words.
+  /// The colour of the text on it.
   final Color ink;
 
-  /// What stands on it.
+  /// What is on it.
   final Widget child;
 
   @override
@@ -1219,16 +1217,16 @@ class NothingOnFill extends StatelessWidget {
   }
 }
 
-/// What floats over the page: [builder] gets the page's own theme, also where
-/// it was opened from a filled piece. Not exported.
+/// Gives [builder] the theme of the page, for something that opens above it
+/// from a filled component.
 class NothingOverPage extends StatelessWidget {
-  /// Builds with the page's theme.
+  /// Builds with the theme of the page.
   const NothingOverPage({super.key, required this.builder});
 
-  /// What floats.
+  /// Builds what is above the page.
   final WidgetBuilder builder;
 
-  /// The page's own theme at [context], for a route that is opened from there.
+  /// The theme of the page at [context].
   static NothingThemeData themeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_NothingScope>()?.page ??
       NothingTheme.of(context);

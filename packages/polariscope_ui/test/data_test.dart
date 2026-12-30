@@ -125,6 +125,59 @@ void main() {
     expect(find.text('Plan body'), findsNothing);
   });
 
+  testWidgets('an accordion has one edge at each side in every density', (
+    tester,
+  ) async {
+    for (final (density, side) in [
+      (PolariscopeDensity.standard, 16.0),
+      (PolariscopeDensity.compact, 12.0),
+    ]) {
+      await tester.pumpWidget(
+        host(
+          Builder(
+            builder: (context) => PolariscopeTheme(
+              data: PolariscopeTheme.of(context).copyWith(density: density),
+              child: const SizedBox(
+                width: 360,
+                child: PolariscopeAccordion<String>(
+                  initiallyExpanded: {'a'},
+                  children: [
+                    PolariscopeDisclosure(
+                      value: 'a',
+                      title: Text('Plans'),
+                      child: SizedBox(
+                        key: ValueKey('body'),
+                        width: double.infinity,
+                        height: 20,
+                      ),
+                    ),
+                    PolariscopeDisclosure(
+                      value: 'b',
+                      title: Text('Billing'),
+                      child: Text('Billing body'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final box = tester.getRect(find.byType(PolariscopeAccordion<String>));
+      final body = tester.getRect(find.byKey(const ValueKey('body')));
+      final line = tester.getRect(
+        find.descendant(
+          of: find.byType(PolariscopeDivider),
+          matching: find.byType(ColoredBox),
+        ),
+      );
+      expect(body.left - box.left, side);
+      expect(tester.getTopLeft(find.text('Plans')).dx, body.left);
+      expect((line.left, line.right), (body.left, body.right));
+      expect(box.right - body.right, side);
+    }
+  });
+
   testWidgets('avatars, a group past its max, and a key cap', (tester) async {
     await tester.pumpWidget(
       host(

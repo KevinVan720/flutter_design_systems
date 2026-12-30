@@ -15,33 +15,33 @@ A meter shows how much of a limited amount is in use.
 
 - `required Widget label`: Names the measured quantity.
 - `required double value`: Current number of occupants.
-- `double min = 0`: Scale start.
+- `double min = 0`: The lowest value.
 - `double max = 1`: The maximum value.
-- `String? unit`: Optional unit suffix.
-- `Widget? valueLabel`: The reading, in place of `value` and `unit` in the reader's digits: the value against its goal, say.
+- `String? unit`: A unit after the value, such as "h".
+- `Widget? valueLabel`: The value as a widget, in place of `value` with its `unit`.
 
 ## Its pieces
 
 `ComicShare(label, amount, …)`
 
 - `String label`
-- `num amount`: The amount represented by this entry.
-- `String? figure`: The primary printed figure.
-- `String? note`: Secondary explanatory text.
-- `ComicShareFill? fill`: Its fill.
+- `num amount`: The amount.
+- `String? figure`: The text of the amount; when null, `ComicShares.formatValue` writes it.
+- `String? note`: A quieter text below the label.
+- `ComicShareFill? fill`: The colour and the pattern.
 
 `ComicShares(…)`
 
-- `required List<ComicShare> parts`: The parts represented by the chart.
-- `double? total`: What the whole holds; null: the parts' sum.
-- `String? freeLabel`: The name of what is free, as a last line of the key; null: it stays plain paper without a line.
-- `String Function(double)? formatValue`: An amount in words, where a part gives no `ComicShare.figure`: '61.5 GB'.
-- `ValueChanged<int?>? onActivePartChanged`: Called with the part a pointer, a finger or the arrow keys pick, the free part as the one after the last; null when none is.
-- `String? semanticLabel`: What a screen reader calls it; null: the chart's own words.
-- `String? stamp`: A word stamped over the bar's first part.
-- `String? scaleStart`: The text under the bar's start, if it wants a scale.
-- `String? scaleEnd`: The text under the bar's end, if it wants a scale.
-- `String? scaleNote`: The text under the bar's middle, if it wants a scale.
+- `required List<ComicShare> parts`: The shares, in order.
+- `double? total`: The whole; the sum of `parts` when null.
+- `String? freeLabel`: The name of what is left over, for the legend; null leaves it out.
+- `String Function(double)? formatValue`: Writes an amount whose part has no `ComicShare.figure`; as a plain number when null.
+- `ValueChanged<int?>? onActivePartChanged`: Called with the index of the picked share, or null.
+- `String? semanticLabel`: The name for a screen reader; `stamp` and the texts of the scale when null.
+- `String? stamp`: A short text on the first share.
+- `String? scaleStart`: The text below the start of the bar.
+- `String? scaleEnd`: The text below the end of the bar.
+- `String? scaleNote`: The text below the middle of the bar.
 
 Used with it: [`ComicButton`](button.md).
 

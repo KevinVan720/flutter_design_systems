@@ -1,5 +1,4 @@
-/// Comic's ruler picker: [ComicRulerPicker], a value set by sliding a scale
-/// under a fixed pointer, its figure lettered over it.
+/// The ruler for choosing a number.
 library;
 
 import 'dart:math' as math;
@@ -19,27 +18,17 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 
-/// A value set by sliding a scale under a fixed pointer, such as a weight or
-/// a height: an inked strip holds the scale's ticks under the slider's inked
-/// pointer, their numbers are lettered under it as a printed ruler's are, and
-/// the value is lettered over it.
+/// A ruler to drag, for choosing a number such as a weight. It is as wide as it
+/// is allowed to be.
 ///
-/// A drag slides the scale and a fling carries it on, settling on a step.
-/// The arrow keys move it a [step] (mirrored right to left), Page Up and
-/// Page Down by [majorEvery] steps, Home and End to the ends; a screen
-/// reader hears a slider with [semanticLabel] and the value in [format]'s
-/// words. Under the keyboard the strip pops off a print of itself, as every
-/// part does; inside a field in error its rim, the pointer and the value
-/// take the danger tone.
-///
-/// It fills the width it is given and is as tall as its value, the scale
-/// and the scale's numbers at the reader's text size.
+/// The arrow keys move it by [step], Page Up and Page Down by [majorEvery]
+/// steps.
 ///
 /// ```dart
 /// ComicRulerPicker(value: kg, min: 30, max: 200, semanticLabel: 'Weight', format: (v, l) => '${l.formatDecimal(v)} kg', onChanged: (v) => setState(() => kg = v))
 /// ```
 class ComicRulerPicker extends StatelessWidget {
-  /// A ruler picker at [value].
+  /// A ruler at [value].
   const ComicRulerPicker({
     super.key,
     required this.value,
@@ -59,32 +48,32 @@ class ComicRulerPicker extends StatelessWidget {
   /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each new value; null turns the ruler off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's lowest value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's highest value.
+  /// The highest value.
   final double max;
 
-  /// The scale's step: a tick each, and what a drag settles on.
+  /// How much one step changes the value.
   final double step;
 
-  /// How many steps between two numbered ticks.
+  /// How many steps are between two numbers on the ruler.
   final int majorEvery;
 
-  /// The value in words, lettered over the scale, under its numbered ticks
-  /// and read to a screen reader; null writes the figure alone.
+  /// Writes a value, such as "62.5 kg", also for a screen reader; the number
+  /// when null.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called when a drag or a key starts to change the value.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.

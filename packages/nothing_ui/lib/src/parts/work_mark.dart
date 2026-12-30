@@ -10,21 +10,13 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'rise.dart';
 
-/// Where a piece of work stands: what a [NothingWorkMark] shows.
+/// The state of some work, shown by a [NothingWorkMark].
 ///
 /// {@category Feedback}
 typedef NothingWorkState = RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. An empty ring waits; at work it has a dot in the middle; two bars
-/// in it are a pause, a check is done, a red cross is failed, and a full disc
-/// with a question mark needs its reader.
-///
-/// When [state] changes one sign is drawn as the other goes. Under Reduce
-/// Motion nothing turns and the states fade into each other.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// An icon for the state of some work, such as an upload or a step of a plan.
+/// If the state is written beside it, give it an empty [semanticLabel].
 ///
 /// ```dart
 /// const NothingWorkMark(state: NothingWorkState.working)
@@ -32,7 +24,7 @@ typedef NothingWorkState = RawWorkState;
 ///
 /// {@category Feedback}
 class NothingWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// The icon for [state].
   const NothingWorkMark({
     super.key,
     required this.state,
@@ -41,18 +33,19 @@ class NothingWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state.
   final NothingWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// Its size with the normal text size. It grows with the text.
   final double size;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// The name for a screen reader; null reads the state, and an empty text
+  /// reads nothing.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.workMarkStyle]:
-  /// [RawStyle.backgroundColor] the round piece,
-  /// [RawStyle.foregroundColor] the sign on it.
+  /// Its style, over [NothingThemeData.workMarkStyle]: the circle
+  /// ([RawStyle.backgroundColor]) and the sign in it
+  /// ([RawStyle.foregroundColor]).
   final NothingStyle? style;
 
   @override

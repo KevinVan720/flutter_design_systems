@@ -13,16 +13,16 @@ A form field puts a label, a hint and an error message around one input.
 
 `BrutalFormField(…)`
 
-- `required Widget child`: The control.
+- `required Widget child`: The component.
 - `String? labelText`: Visible name for the entry.
 - `String? helperText`: Instruction displayed beside the entry.
 - `String? errorText`: Validation message for a one-letter project name.
-- `Widget? label`: The label as a widget, over `labelText`; a `Text` reads as its text.
-- `Widget? helper`: The help as a widget, over `helperText`.
-- `Widget? error`: The error as a widget, over `errorText`; it marks the box as an error.
-- `bool required = false`: Whether it must be answered: the label says so.
-- `bool enabled = true`: Whether the control is on; off, the label is grey.
-- `bool? mergeSemantics`: Whether the label, help and error join the control's own node: true always (one node for the whole child), false never (the label names the child as a group), null (the default) as the child's controls say: one control joins, several keep their own nodes.
+- `Widget? label`: A label of your own, instead of `labelText`.
+- `Widget? helper`: A help text of your own, instead of `helperText`.
+- `Widget? error`: An error of your own, instead of `errorText`.
+- `bool required = false`: Whether an answer is needed, which the label says.
+- `bool enabled = true`: Whether the component is enabled.
+- `bool? mergeSemantics`: Whether a screen reader gets the texts and the component as one: true always, false never.
 
 Used with it: [`BrutalTextField`](text-area.md).
 

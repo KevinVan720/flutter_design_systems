@@ -1,5 +1,4 @@
-/// Confirmations nobody gives by accident: a heavy block pushed to the end of its
-/// track, and a button held down until it has sunk into its shadow.
+/// [BrutalSlideToConfirm] and [BrutalHoldToConfirm], for what nobody should confirm by accident.
 library;
 
 import 'dart:math' as math;
@@ -18,24 +17,19 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
 
-/// Slide to confirm: a heavy block pushed to the end of its track, its hard shadow
-/// with it, for a step that should never happen by accident, like paying. The
-/// track fills behind the block. At the end the block drops into its shadow and
-/// it confirms; let go before, it goes back.
+/// A block to slide to the end to confirm something important, such as a payment. Let go earlier, it goes back.
 ///
-/// [onConfirm] may return a Future: the block shows the work and
-/// then a check, or goes back when it fails. Done stays
-/// done; to start again, give it a new key.
+/// When [onConfirm] returns a Future, the block shows that it works, and then a tick, or it goes back after an error.
+/// It stays done; give it a new key to use it again.
 ///
-/// Without sliding: press the block, then its place at the end. With the
-/// keyboard, the arrow keys and End move the block and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
+/// Instead of sliding, press the block and then its place at the end. With the keyboard, use the arrow keys or End, and
+/// then Enter.
 ///
 /// ```dart
 /// BrutalSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class BrutalSlideToConfirm extends StatelessWidget {
-  /// A track that asks for [label].
+  /// A track with this [label].
   const BrutalSlideToConfirm({
     super.key,
     required this.label,
@@ -50,26 +44,25 @@ class BrutalSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the track: what sliding does.
+  /// What sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called when the block reaches the end; null disables it. While its Future runs, the block can't be moved.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while the Future runs; null uses "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; null uses "Done".
   final String? doneLabel;
 
-  /// The icon on the block; null: an arrow.
+  /// The icon on the block; null uses an arrow.
   final Widget? icon;
 
-  /// Whether it takes something away: the block and the track behind it are red.
+  /// Whether this destroys something; the block and the track behind it are then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with an error of [onConfirm]; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -80,7 +73,7 @@ class BrutalSlideToConfirm extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.confirmStyle].
   ///
-  /// Reads only `fill` (the block), `foreground` (the words in the empty track), `edge`,
+  /// Uses only `backgroundColor` for the block, `foregroundColor` for the label on the empty track, `sideColor`,
   /// `side`, `shape`, `borderRadius`, `corners`, `textStyle`, `depth` and `shadows`.
   final BrutalStyle? style;
 
@@ -331,21 +324,19 @@ class BrutalSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a button that fills as it is held and sinks into its shadow the
-/// further it gets, for a step that takes something away. Full, the shadow is gone
-/// and it confirms; let go before, it runs back.
+/// A button to hold until it is full, for something important, such as deleting. While it is held it fills and sinks
+/// into its shadow. Let go earlier, it goes back.
 ///
-/// [onConfirm] may return a Future: the button shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
+/// When [onConfirm] returns a Future, the button shows that it works, and then a tick or the error. It stays done; give
+/// it a new key to use it again.
 ///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// Enter and Space can be held too. A screen reader asks a second time instead.
 ///
 /// ```dart
 /// BrutalHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class BrutalHoldToConfirm extends StatelessWidget {
-  /// A button that asks for [label].
+  /// A button with this [label].
   const BrutalHoldToConfirm({
     super.key,
     required this.label,
@@ -361,29 +352,28 @@ class BrutalHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the button: what holding does.
+  /// What holding does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when the button is full; null disables it. While its Future runs, it can't be held.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while the Future runs; null uses "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; null uses "Done".
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// The icon before the label; null for none.
   final Widget? icon;
 
-  /// Whether it takes something away: its words, and what fills it, are red.
+  /// Whether this destroys something; the button is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with an error of [onConfirm]; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -394,9 +384,8 @@ class BrutalHoldToConfirm extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.confirmStyle].
   ///
-  /// Reads only `fill` (what the button fills with), `foreground` (the words), `edge`,
-  /// `side`, `shape`, `borderRadius`, `corners`, `textStyle`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Uses only `backgroundColor` for what fills the button, `foregroundColor` for the label, `sideColor`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final BrutalStyle? style;
 
   @override

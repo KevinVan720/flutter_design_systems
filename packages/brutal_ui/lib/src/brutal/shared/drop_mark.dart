@@ -1,20 +1,18 @@
-/// The mark that says a field opens a list: a solid triangle pointing down,
-/// turned up while the list is open. The select and the combobox both end in
-/// it, so the two read as one kind of field.
+/// The triangle at the end of a field that opens a list.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
-/// A solid triangle 12 by 8, pointing down; [open] turns it up.
+/// A triangle, 12 by 8, that points down, or up while the list is [open].
 class BrutalDropMark extends StatelessWidget {
-  /// A mark in [color].
+  /// A triangle in this [color].
   const BrutalDropMark({super.key, required this.color, this.open = false});
 
   /// Whether the list is open.
   final bool open;
 
-  /// Its text colour.
+  /// The colour.
   final Color color;
 
   @override

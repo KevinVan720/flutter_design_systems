@@ -12,8 +12,7 @@ import 'glyph_box.dart';
 import 'content.dart';
 import '../knobs.dart' show ComicSpace;
 
-/// A place's words in the tab bar: its short name in the lettering (or [shown] in its place), centred under its
-/// indicator.
+/// The label of a destination in the bar at the bottom.
 Widget comicTabWord(
   ComicThemeData t,
   String words,
@@ -29,8 +28,8 @@ Widget comicTabWord(
   ),
 );
 
-/// A place in the phone's tab bar: its glyph in the indicator (the lamp's square while it is [on]), a count on the
-/// indicator's top end corner, its short name under it. The press's marks sit on the indicator.
+/// A destination in the bar at the bottom of a phone, with its icon and its
+/// label.
 Widget comicTabItem(
   BuildContext context,
   ComicNavItem item, {
@@ -128,8 +127,7 @@ Widget comicTabItem(
   );
 }
 
-/// A place in the desktop's masthead: its glyph and name in the lettering, the highlighted one on the lamp's background, the
-/// cell its press's whole height.
+/// A destination at the top of a desktop page, with its icon and its label.
 Widget comicLinkItem(
   BuildContext context,
   ComicNavItem item, {
@@ -184,8 +182,7 @@ Widget comicLinkItem(
   );
 }
 
-/// A place on the rail: its glyph in the indicator over its short name, highlighted as the tab bar highlights it. The press's marks
-/// sit on the indicator.
+/// A destination of a [ComicNavigationRail], with its icon and its label.
 Widget comicRailItem(
   BuildContext context,
   ComicNavItem item, {
@@ -255,7 +252,7 @@ Widget comicRailItem(
   );
 }
 
-/// A place in the drawer: its glyph and whole name in a row, the current one on the lamp's background.
+/// A destination of a [ComicNavigationDrawer], with its icon and its label.
 Widget comicDrawerItem(
   BuildContext context,
   ComicNavItem item, {

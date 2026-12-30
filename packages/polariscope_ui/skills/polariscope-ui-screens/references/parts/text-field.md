@@ -20,24 +20,24 @@ A text field takes an answer of a few words on one line.
 - `String? helperText`: Help under the field.
 - `String? errorText`: An error under the field; the window's rim takes a notch of stress where the label sits.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether its text can be selected but not changed.
-- `bool obscureText = false`: Whether it hides what is typed (a password).
+- `bool readOnly = false`: Whether the text can be selected but not changed.
+- `bool obscureText = false`: Whether the text is hidden, as a password is.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `TextInputType? keyboardType`: The keyboard it asks for.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How it capitalises.
+- `TextInputType? keyboardType`: The kind of keyboard to show, such as one for numbers.
+- `TextInputAction? textInputAction`: What the button for done on an on-screen keyboard says and does.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: How text is capitalised while typing.
 - `ValueChanged<String>? onChanged`: Called with the text as it changes.
-- `ValueChanged<String>? onSubmitted`: Called on the keyboard's action.
-- `int? maxLines = 1`: The most lines it shows.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `int? maxLines = 1`: The most lines it grows to; null for no limit.
 - `int? minLines`: The fewest lines it shows.
-- `int? maxLength`: The most characters it takes.
+- `int? maxLength`: The most characters; null for no limit.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
-- `List<TextInputFormatter>? inputFormatters`: Formatters of what is typed.
-- `Iterable<String> autofillHints = const <String>[]`: What autofill may put in it.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
+- `Iterable<String> autofillHints = const <String>[]`: What autofill can fill in.
 - `Widget? leading`: An icon before the text.
-- `Widget? trailing`: A control after the text (a clear button, a unit).
-- `EditableTextContextMenuBuilder? contextMenuBuilder = PolariscopeTextSelectionMenu.editable`: The menu over a selection: `PolariscopeTextSelectionMenu` unless given; null for none.
-- `String? semanticLabel`: The field's name for a screen reader when it has no `label` (a search field's "Search"), said on the entry's own node before its hint.
+- `Widget? trailing`: Something after the text, such as a button to clear it or a unit.
+- `EditableTextContextMenuBuilder? contextMenuBuilder = PolariscopeTextSelectionMenu.editable`: Builds the menu for selected text; null for none.
+- `String? semanticLabel`: The name for a screen reader, when there is no `label`.
 
 Used with it: [`PolariscopeButton`](button.md).
 

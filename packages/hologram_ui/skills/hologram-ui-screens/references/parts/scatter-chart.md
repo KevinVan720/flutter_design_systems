@@ -29,9 +29,9 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `HologramScatterSeries(label, points, …)`
 
-- `String label`: Its name, in the legend and the readout.
-- `List<(double, double)> points`: Its points: an x and a y each.
-- `Color? color`: Its light; the theme's series colours in turn when null.
+- `String label`: The name.
+- `List<(double, double)> points`: The points, each with its x and y.
+- `Color? color`: The colour; null uses the next one of the theme.
 
 ## Compare pets' age and weight
 

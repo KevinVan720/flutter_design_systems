@@ -7,9 +7,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The page's main action on a disc over the page's corner.
-///
-/// Notes at the foot of the page stay clear of it.
+/// A round button in the corner of a page, for its main action. Toasts don't
+/// cover it.
 ///
 /// ```dart
 /// NothingFloatingActionButton(
@@ -21,7 +20,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class NothingFloatingActionButton extends StatelessWidget {
-  /// A round button with [icon], or a longer one with a [label] too.
+  /// A round button with [icon], and with a [label] a longer one.
   const NothingFloatingActionButton({
     super.key,
     required this.icon,
@@ -41,16 +40,16 @@ class NothingFloatingActionButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// Words beside it.
+  /// The label beside the icon.
   final Widget? label;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says for it.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Whether it has the theme's accent: the one thing that matters.
+  /// Whether it has the accent colour.
   final bool accent;
 
   /// The focus node; null creates one.
@@ -62,9 +61,9 @@ class NothingFloatingActionButton extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [NothingThemeData.floatingActionButtonStyle]: the
-  /// face, the words, the icon and its size, the corner, the padding and the
-  /// cursor.
+  /// Its style, over [NothingThemeData.floatingActionButtonStyle]: the
+  /// background, the text, the icon and its size, the corners, the space inside
+  /// and the mouse cursor.
   final NothingStyle? style;
 
   @override

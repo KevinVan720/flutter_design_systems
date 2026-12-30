@@ -1,26 +1,20 @@
-/// Where Cyberdeck's typefaces come from. The `cyberdeck_ui` package bundles
-/// them and sets [cyberdeckFontPackage] to its own name; a host app that
-/// bundles the typefaces itself leaves it null.
+/// The fonts of Cyberpunk. They are in the package.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Cyberdeck's typefaces, or null when the app does.
-/// Every Cyberdeck text style names its family under it, as Flutter registers
-/// it.
+/// The package the fonts are in, or null when the app has them itself.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? cyberdeckFontPackage = 'cyberdeck_ui';
 
-/// Cyberdeck's typeface: Saira, a technical sans whose width axis runs from 50
-/// to 125. Titles, labels and keys are set in its condensed capitals, the
-/// body at its normal width; one variable file holds both.
+/// The font of Cyberpunk: Saira, narrow in titles and labels.
 const String cyberdeckFontFamily = 'Saira';
 
-/// The read-outs' typeface: Share Tech Mono, for codes, times and counters.
+/// The font for codes, times and numbers: Share Tech Mono.
 const String cyberdeckMonoFontFamily = 'Share Tech Mono';
 
-/// The Arabic typeface, a geometric Kufi that stands beside Saira: every
-/// Cyberdeck style falls back to it for Arabic letters.
+/// The font for Arabic: Noto Kufi Arabic. Every text style uses it for Arabic
+/// letters.
 const String cyberdeckArabicFontFamily = 'Noto Kufi Arabic';
 
 const Map<String, String> _files = {
@@ -29,9 +23,8 @@ const Map<String, String> _files = {
   cyberdeckArabicFontFamily: 'NotoKufiArabic-Variable.ttf',
 };
 
-/// [family] under the name Flutter registers it by: `Saira` when the app
-/// bundles it, `packages/cyberdeck_ui/Saira` from the package. A test that
-/// loads the typefaces itself loads each under this name.
+/// The name Flutter knows the font [family] by, such as
+/// `packages/cyberdeck_ui/Saira`, for a test that loads the fonts itself.
 ///
 /// ```dart
 /// final loader = FontLoader(cyberdeckRegisteredFamily(cyberdeckFontFamily));
@@ -40,19 +33,11 @@ String cyberdeckRegisteredFamily(String family) => cyberdeckFontPackage == null
     ? family
     : 'packages/$cyberdeckFontPackage/$family';
 
-/// Loads the typefaces Cyberdeck bundles and the Lucide icon font its parts
-/// draw their glyphs in into a widget test.
-///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// Loads the fonts and the icons in a widget test. An app doesn't need it.
 ///
 /// ```dart
 /// setUpAll(cyberdeckLoadFonts);
 /// ```
-///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
 Future<void> cyberdeckLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: file) in _files.entries)
     cyberdeckRegisteredFamily(family): [

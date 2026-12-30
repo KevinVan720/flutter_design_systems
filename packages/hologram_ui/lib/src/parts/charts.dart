@@ -14,30 +14,30 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'light_paint.dart';
 
-/// How a chart takes touches and clicks: a tap that picks, a drag that
-/// scrubs, or neither (a chart in a list that scrolls, on a card that
-/// opens).
+/// How a chart reacts to the pointer and to touch: to taps and drags, to taps
+/// only, or only to the pointer above it.
 ///
 /// {@category Data display}
 typedef HologramChartInteraction = RawChartInteraction;
 
-/// How a chart writes its values: a prefix, a suffix, the decimals.
+/// How a chart writes its values: what is before and after them, and the
+/// decimal places.
 ///
 /// {@category Data display}
 typedef HologramChartValueFormat = RawChartValueFormat;
 
-/// A point of a chart, by its series and its place in it.
+/// A point of a chart, by the index of its series and its own.
 ///
 /// {@category Data display}
 typedef HologramChartPoint = RawChartPointRef;
 
-/// Which way a [HologramStat]'s figure moved.
+/// Whether the number of a [HologramStat] went up, down or stayed.
 ///
 /// {@category Data display}
 typedef HologramStatTrend = RawStatTrend;
 
-/// Stats beside each other whose figures are drawn in one size: as small as
-/// the one that needs it most.
+/// Shows the numbers of several [HologramStat]s beside each other in one size,
+/// the smallest that any of them needs.
 ///
 /// ```dart
 /// HologramStatGroup(
@@ -50,58 +50,57 @@ typedef HologramStatTrend = RawStatTrend;
 /// {@category Data display}
 typedef HologramStatGroup = RawStatGroup;
 
-/// One series of a chart: its name and its values, one for each label (a
-/// null value is a gap).
+/// A series of values in a chart, with a name.
 ///
 /// {@category Data display}
 @immutable
 class HologramChartSeries {
-  /// A series named [label] of [values].
+  /// A series with a [label] and [values].
   const HologramChartSeries(this.label, this.values, {this.color});
 
-  /// Its name, in the legend and the readout.
+  /// The name.
   final String label;
 
-  /// Its values, in the labels' order; null, a gap.
+  /// The values, one for each label; null leaves a gap.
   final List<double?> values;
 
-  /// Its light; the theme's series colours in turn when null.
+  /// The colour; null uses the next one of the theme.
   final Color? color;
 }
 
-/// One series of a [HologramScatterChart]: its name and its points.
+/// A series of points in a [HologramScatterChart], with a name.
 ///
 /// {@category Data display}
 @immutable
 class HologramScatterSeries {
-  /// A series named [label] of [points].
+  /// A series with a [label] and [points].
   const HologramScatterSeries(this.label, this.points, {this.color});
 
-  /// Its name, in the legend and the readout.
+  /// The name.
   final String label;
 
-  /// Its points: an x and a y each.
+  /// The points, each with its x and y.
   final List<(double x, double y)> points;
 
-  /// Its light; the theme's series colours in turn when null.
+  /// The colour; null uses the next one of the theme.
   final Color? color;
 }
 
-/// One share of a [HologramDonutChart].
+/// A slice of a [HologramDonutChart].
 ///
 /// {@category Data display}
 @immutable
 class HologramChartSlice {
-  /// A share named [label] of [value].
+  /// A slice with a [label] and a [value].
   const HologramChartSlice(this.label, this.value, {this.color});
 
-  /// Its name.
+  /// The name.
   final String label;
 
-  /// Its size; the chart draws it as a share of the total.
+  /// The value, which is drawn as a share of the total.
   final double value;
 
-  /// Its light; the theme's series colours in turn when null.
+  /// The colour; null uses the next one of the theme.
   final Color? color;
 }
 
@@ -146,14 +145,13 @@ Widget _words(
   textAlign: align,
 );
 
-/// A light swatch: a short line of a series' light, as the legend shows
-/// it.
+/// The colour of a series in the legend, as a short line.
 class _Swatch extends StatelessWidget {
   const _Swatch(this.color, {this.dot = false});
 
   final Color color;
 
-  /// A dot, for a series of points, in place of the line.
+  /// Whether it is a dot instead of a line.
   final bool dot;
 
   @override
@@ -187,7 +185,7 @@ class _Legend extends StatelessWidget {
   final TextStyle style;
   final bool dots;
 
-  /// One entry under another, in place of a flowing line.
+  /// Whether the entries are below each other.
   final bool column;
 
   @override
@@ -223,7 +221,7 @@ class _Legend extends StatelessWidget {
   }
 }
 
-/// The picked point's words on a small raised pane of light over the plot.
+/// The values of the highlighted point, on a small surface over the chart.
 class _Readout extends StatelessWidget {
   const _Readout(this.title, this.lines);
 
@@ -377,7 +375,7 @@ HologramLight _emptyCell(HologramThemeData theme, Color color) {
   );
 }
 
-/// A heatmap's cell without a value: the track's rim, fainter, and no fill.
+/// The light of a heatmap cell without a value: only a faint border.
 HologramLight _missingCell(HologramThemeData theme, Color color) {
   final empty = _emptyCell(theme, color);
   return empty.copyWith(fill: 0, ink: 0, edge: empty.edge * 0.6);
@@ -1103,35 +1101,35 @@ abstract class _SeriesChart extends StatelessWidget {
     this.style,
   });
 
-  /// The labels along the foot, one for each value.
+  /// The labels at the bottom, one for each value.
   final List<String> labels;
 
-  /// The series; with more than one, a legend stands under the plot.
+  /// The series. With more than one there is a legend below.
   final List<HologramChartSeries> series;
 
-  /// What it shows, said first by a screen reader ("Hours by day").
+  /// The name for a screen reader, such as "Hours of each day".
   final String semanticLabel;
 
-  /// Its height, the labels included.
+  /// The height, with the labels.
   final double height;
 
-  /// How its values are written, with their unit; the reader's numbers
-  /// alone when null.
+  /// How the values are written; null writes only the number, as in the user's
+  /// language.
   final HologramChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader, in place of its own.
+  /// What a screen reader says about the values; null describes them.
   final String? semanticSummary;
 
-  /// What touches and clicks do: [HologramChartInteraction.tapOnly] in a
-  /// list that scrolls, [HologramChartInteraction.hoverOnly] on a card that
-  /// opens.
+  /// How it reacts to the pointer and to touch. Use
+  /// [HologramChartInteraction.tapOnly] in a list that scrolls and
+  /// [HologramChartInteraction.hoverOnly] on a card that opens with a tap.
   final HologramChartInteraction interaction;
 
-  /// What the plot says with nothing to show; "No results" in the reader's
-  /// language when null.
+  /// The text when there are no values; null uses "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// Called when the picked point changes; null, none.
+  /// Called with the highlighted point, or with null when there is none.
   final ValueChanged<HologramChartPoint?>? onActivePointChanged;
 
   /// The focus node; null creates one.
@@ -1140,7 +1138,9 @@ abstract class _SeriesChart extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style: `foregroundColor` (the scale's words) and `textStyle`.
+  /// Its style, over [HologramThemeData.chartStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle` for the labels.
   final RawStyle? style;
 
   _Mark get _mark;
@@ -1185,11 +1185,10 @@ abstract class _SeriesChart extends StatelessWidget {
   }
 }
 
-/// A line chart: each series a line of light across the plot, a dot of
-/// light at each point while they are spaced apart, the axis an emitter
-/// line under them. A pointer, a finger or the arrow keys pick a reading:
-/// its dot burns hot, a faint beam drops from it to the axis, and its
-/// values show on a small raised pane.
+/// A line chart.
+///
+/// The pointer, a finger or the arrow keys highlight a point and show its
+/// values.
 ///
 /// ```dart
 /// HologramLineChart(semanticLabel: 'Hours by week', labels: const ['W1', 'W2', 'W3'], series: const [HologramChartSeries('Hours', [31, 36, 28])])
@@ -1197,7 +1196,7 @@ abstract class _SeriesChart extends StatelessWidget {
 ///
 /// {@category Data display}
 class HologramLineChart extends _SeriesChart {
-  /// A line chart of [series] over [labels].
+  /// A line chart of [series].
   const HologramLineChart({
     super.key,
     required super.labels,
@@ -1218,9 +1217,10 @@ class HologramLineChart extends _SeriesChart {
   _Mark get _mark => _Mark.line;
 }
 
-/// An area chart: a [HologramLineChart] with a plane of light under each
-/// line, rising from the axis as every surface rises from its emitter and
-/// crossed by the scan raster.
+/// An area chart: a [HologramLineChart] with the area below each line filled.
+///
+/// The pointer, a finger or the arrow keys highlight a point and show its
+/// values.
 ///
 /// ```dart
 /// HologramAreaChart(semanticLabel: 'Visits by day', labels: const ['Mon', 'Tue', 'Wed'], series: const [HologramChartSeries('Visits', [40, 65, 52])])
@@ -1228,7 +1228,7 @@ class HologramLineChart extends _SeriesChart {
 ///
 /// {@category Data display}
 class HologramAreaChart extends _SeriesChart {
-  /// An area chart of [series] over [labels].
+  /// An area chart of [series].
   const HologramAreaChart({
     super.key,
     required super.labels,
@@ -1249,12 +1249,10 @@ class HologramAreaChart extends _SeriesChart {
   _Mark get _mark => _Mark.area;
 }
 
-/// A bar chart: each value a column of light projected up from the axis,
-/// its four corners alike; a negative one hangs from the axis. A zero is a
-/// 2 px stub on the axis, a missing value nothing. The picked bar lights as
-/// a hovered control does and, picked by the keys, its emitter locks on
-/// under it. [horizontal] lays the bars as rows, their names at the reading
-/// start.
+/// A bar chart, with upright bars or with [horizontal] ones.
+///
+/// Negative values go the other way, and a value that is null has no bar. The
+/// pointer, a finger or the arrow keys highlight a bar and show its values.
 ///
 /// ```dart
 /// HologramBarChart(semanticLabel: 'Hours by day', labels: const ['Mon', 'Tue', 'Wed'], series: const [HologramChartSeries('Hours', [4, 6.5, 0])])
@@ -1262,7 +1260,7 @@ class HologramAreaChart extends _SeriesChart {
 ///
 /// {@category Data display}
 class HologramBarChart extends _SeriesChart {
-  /// A bar chart of [series] over [labels].
+  /// A bar chart of [series].
   const HologramBarChart({
     super.key,
     required super.labels,
@@ -1280,8 +1278,7 @@ class HologramBarChart extends _SeriesChart {
     super.style,
   });
 
-  /// Whether the bars lie as rows, the values running across from the
-  /// reading start: for long names, or many of them.
+  /// Whether the bars are horizontal, for long labels or many of them.
   final bool horizontal;
 
   @override
@@ -1291,9 +1288,10 @@ class HologramBarChart extends _SeriesChart {
   bool get _horizontal => horizontal;
 }
 
-/// A scatter chart: each point a dot of light in its series' colour, both
-/// scales from the data. A pointer picks the nearest point; the arrow keys
-/// walk them.
+/// A scatter chart.
+///
+/// The pointer, a finger or the arrow keys highlight a point and show its
+/// values.
 ///
 /// ```dart
 /// HologramScatterChart(semanticLabel: 'Hours by tasks', series: const [HologramScatterSeries('Days', [(2, 1.5), (5, 4.2), (9, 6.8)])])
@@ -1318,31 +1316,32 @@ class HologramScatterChart extends StatelessWidget {
     this.style,
   });
 
-  /// The series; with more than one, a legend stands under the plot.
+  /// The series. With more than one there is a legend below.
   final List<HologramScatterSeries> series;
 
-  /// What it shows, said first by a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its height, the labels included.
+  /// The height, with the labels.
   final double height;
 
-  /// How its y values are written, with their unit.
+  /// How the y values are written.
   final HologramChartValueFormat? valueFormat;
 
-  /// How its x values are written; the reader's numbers when null.
+  /// The text for an x value; null writes the number as in the user's language.
   final String Function(double x)? formatX;
 
-  /// The data in a sentence for a screen reader, in place of its own.
+  /// What a screen reader says about the values; null describes them.
   final String? semanticSummary;
 
-  /// What touches and clicks do.
+  /// How it reacts to the pointer and to touch.
   final HologramChartInteraction interaction;
 
-  /// What the plot says with nothing to show.
+  /// The text when there are no values; null uses "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// Called when the picked point changes; null, none.
+  /// Called with the highlighted point, or with null when there is none.
   final ValueChanged<HologramChartPoint?>? onActivePointChanged;
 
   /// The focus node; null creates one.
@@ -1351,7 +1350,9 @@ class HologramScatterChart extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style: `foregroundColor` (the scale's words) and `textStyle`.
+  /// Its style, over [HologramThemeData.chartStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle` for the labels.
   final RawStyle? style;
 
   @override
@@ -1392,8 +1393,8 @@ class HologramScatterChart extends StatelessWidget {
   }
 }
 
-/// A sparkline: a small line of light with no scale, for a trend beside a
-/// figure; its last point a dot. It says [semanticLabel], or nothing.
+/// A small line without axes, to show a trend beside a number, with a dot at
+/// its last value.
 ///
 /// ```dart
 /// const HologramSparkline(values: [3, 5, 4, 8, 7], semanticLabel: 'Up over five days')
@@ -1401,7 +1402,7 @@ class HologramScatterChart extends StatelessWidget {
 ///
 /// {@category Data display}
 class HologramSparkline extends StatelessWidget {
-  /// A sparkline of [values], [width] by [height].
+  /// A line of [values], [width] by [height].
   const HologramSparkline({
     super.key,
     required this.values,
@@ -1413,27 +1414,27 @@ class HologramSparkline extends StatelessWidget {
     this.style,
   });
 
-  /// Its values, oldest first.
+  /// The values, the oldest first.
   final List<double> values;
 
-  /// Its width.
+  /// The width.
   final double width;
 
-  /// Its height at the reader's usual text size; larger text grows it, as
-  /// it grows the words beside it.
+  /// The height with a normal text size. It grows with the text.
   final double height;
 
-  /// Its light; the theme's when null.
+  /// The colour; null uses the accent colour.
   final Color? color;
 
-  /// Whether a plane of light fills under the line.
+  /// Whether the area below the line is filled.
   final bool area;
 
-  /// What a screen reader says for it; nothing when null.
+  /// What a screen reader says for it; null says nothing.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.chartStyle]: its own light
-  /// ([HologramEffects.asStyle]).
+  /// Its style, over [HologramThemeData.chartStyle].
+  ///
+  /// Uses only effects ([HologramEffects.asStyle]); [color] is the colour.
   final RawStyle? style;
 
   @override
@@ -1522,11 +1523,10 @@ Path _sector(Offset c, double inner, double outer, double start, double sweep) {
     ..close();
 }
 
-/// A donut chart: a ring of planes of light, one for each share in its
-/// colour, parted by thin gaps, the total (or the picked share) in its
-/// middle, the shares listed beside it (under it where the room is
-/// narrow). The picked share lights as a hovered control does; picked by the
-/// keys, its edge burns.
+/// A donut chart, with the total in the middle and a legend beside or below it.
+///
+/// The pointer, a finger or the arrow keys highlight a slice and show its value
+/// in the middle.
 ///
 /// ```dart
 /// HologramDonutChart(semanticLabel: 'Hours by project', slices: const [HologramChartSlice('Studio', 14), HologramChartSlice('Website', 9)])
@@ -1534,7 +1534,7 @@ Path _sector(Offset c, double inner, double outer, double start, double sweep) {
 ///
 /// {@category Data display}
 class HologramDonutChart extends StatelessWidget {
-  /// A donut of [slices], [size] across.
+  /// A donut chart of [slices].
   const HologramDonutChart({
     super.key,
     required this.slices,
@@ -1553,39 +1553,40 @@ class HologramDonutChart extends StatelessWidget {
     this.style,
   });
 
-  /// The shares.
+  /// The slices.
   final List<HologramChartSlice> slices;
 
-  /// What it shows, said first by a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The ring's width and height at the reader's usual text size; larger
-  /// text grows it, as it grows the words in its middle.
+  /// The width and height with a normal text size. It grows with the text.
   final double size;
 
-  /// The ring's thickness.
+  /// The width of the ring.
   final double thickness;
 
-  /// The words under the total in its middle ("Hours").
+  /// The text below the total in the middle, such as "Hours".
   final String? centerLabel;
 
-  /// How its values are written, with their unit.
+  /// How the values are written.
   final HologramChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader, in place of its own.
+  /// What a screen reader says about the values; null describes them.
   final String? semanticSummary;
 
-  /// What touches and clicks do.
+  /// How it reacts to the pointer and to touch.
   final HologramChartInteraction interaction;
 
-  /// What its middle says with nothing to show.
+  /// The text in the middle when there are no values; null uses "No results" in
+  /// the user's language.
   final String? emptyLabel;
 
-  /// Whether the shares are listed: beside the ring where the room holds
-  /// them, under it where it does not.
+  /// Whether there is a legend, beside the ring or below it when there is no
+  /// room.
   final bool legend;
 
-  /// Called when the picked share changes; null, none.
+  /// Called with the index of the highlighted slice, or with null when there is
+  /// none.
   final ValueChanged<int?>? onActiveSliceChanged;
 
   /// The focus node; null creates one.
@@ -1594,7 +1595,10 @@ class HologramDonutChart extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style: `foregroundColor` (its words) and `textStyle`.
+  /// Its style, over [HologramThemeData.donutChartStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle` for the legend and the text below
+  /// the total.
   final RawStyle? style;
 
   @override
@@ -1829,10 +1833,10 @@ class HologramDonutChart extends StatelessWidget {
   }
 }
 
-/// A gauge: a reading on an arc. The track is a faint band of light, the
-/// run up to [value] a lit band rising from the arc's start, the figure in
-/// its middle. With [low] and [high] the run speaks in the tone of how good
-/// the value is, as a meter's does. It mirrors right to left.
+/// A value on an arc, with the number in the middle.
+///
+/// With [low], [high] and [optimum] it is green when the value is good, amber
+/// when it is less good, and red when it is bad.
 ///
 /// ```dart
 /// HologramGauge(value: 72, max: 100, label: 'Focus', semanticLabel: 'Focus score')
@@ -1840,7 +1844,7 @@ class HologramDonutChart extends StatelessWidget {
 ///
 /// {@category Data display}
 class HologramGauge extends StatelessWidget {
-  /// A gauge at [value] between [min] and [max], [size] across.
+  /// A gauge for a [value] between [min] and [max].
   const HologramGauge({
     super.key,
     required this.value,
@@ -1858,45 +1862,46 @@ class HologramGauge extends StatelessWidget {
     this.style,
   });
 
-  /// The reading.
+  /// The value.
   final double value;
 
-  /// The least it can be.
+  /// The smallest value.
   final double min;
 
-  /// The most it can be.
+  /// The largest value.
   final double max;
 
-  /// Below this the value is in the low band.
+  /// Values below this are low.
   final double? low;
 
-  /// Above this the value is in the high band.
+  /// Values above this are high.
   final double? high;
 
-  /// The best value: its band is the good one.
+  /// The best value.
   final double? optimum;
 
-  /// Its width at the reader's usual text size; larger text grows it, as it
-  /// grows the words in its middle.
+  /// The width with a normal text size. It grows with the text.
   final double size;
 
-  /// The arc's thickness.
+  /// The width of the arc.
   final double thickness;
 
-  /// The words under its figure ("Focus").
+  /// The text below the number, such as "Focus".
   final String? label;
 
-  /// How its value is written, with its unit.
+  /// How the value is written.
   final HologramChartValueFormat? valueFormat;
 
-  /// What it measures, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its value as said, in place of the written one.
+  /// What a screen reader says for the value; null uses the one that is shown.
   final String? semanticValue;
 
-  /// Its style: `sideColor` (the run's light), `foregroundColor` (its
-  /// words) and `textStyle`.
+  /// Its style, over [HologramThemeData.gaugeStyle].
+  ///
+  /// Uses `sideColor` for the arc instead of green, amber or red, and
+  /// `foregroundColor` and `textStyle` for the texts.
   final RawStyle? style;
 
   @override
@@ -2071,12 +2076,11 @@ class HologramGauge extends StatelessWidget {
   }
 }
 
-/// A heatmap: a grid of cells of the bars' light, each a step of one
-/// colour by its value (an empty track, three steps, the full light), a
-/// missing value no cell at all. Rows and columns carry their labels; the
-/// picked cell lights as a hovered control does (the keys' pick locks its
-/// emitter on) and its value is written under the grid, so colour is never
-/// the only way to read it.
+/// Values in a grid, such as hours for each weekday: the larger a value, the
+/// stronger the colour, in five steps.
+///
+/// A cell without a value has only a faint border. The pointer, a finger or the
+/// arrow keys highlight a cell, and its value is shown below the grid.
 ///
 /// ```dart
 /// HologramHeatmap(semanticLabel: 'Focus hours', rowLabels: const ['Mon', 'Tue'], columnLabels: const ['9', '10', '11'], values: const [[1, 0, 4], [2, 6, null]])
@@ -2084,7 +2088,7 @@ class HologramGauge extends StatelessWidget {
 ///
 /// {@category Data display}
 class HologramHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a row for each of [rowLabels].
+  /// A heatmap of [values].
   const HologramHeatmap({
     super.key,
     required this.values,
@@ -2103,37 +2107,38 @@ class HologramHeatmap extends StatelessWidget {
     this.style,
   });
 
-  /// The values, row by row; null, no value.
+  /// The values, row by row; null for a cell without one.
   final List<List<double?>> values;
 
-  /// The rows' names.
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// The columns' names.
+  /// The names of the columns.
   final List<String> columnLabels;
 
-  /// What it shows, said first by a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The value drawn as the empty track; the least value when null.
+  /// The value of the weakest colour; null uses the smallest one.
   final double? min;
 
-  /// The value drawn in the full light; the greatest when null.
+  /// The value of the strongest colour; null uses the largest one.
   final double? max;
 
-  /// A cell's side, its gap included; smaller when the room is narrower.
+  /// The size of a cell with the gap beside it. It is smaller where there is no
+  /// room.
   final double cell;
 
-  /// Its light; the theme's when null.
+  /// The colour; null uses the accent colour.
   final Color? color;
 
-  /// How its values are written, with their unit.
+  /// How the values are written.
   final HologramChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader, in place of its own.
+  /// What a screen reader says about the values; null describes them.
   final String? semanticSummary;
 
-  /// What touches and clicks do.
+  /// How it reacts to the pointer and to touch.
   final HologramChartInteraction interaction;
 
   /// The focus node; null creates one.
@@ -2142,7 +2147,9 @@ class HologramHeatmap extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style: `foregroundColor` (its words) and `textStyle`.
+  /// Its style, over [HologramThemeData.heatmapStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle` for the labels.
   final RawStyle? style;
 
   @override
@@ -2393,13 +2400,13 @@ extension on Widget {
       SizedBox(width: width, height: height, child: this);
 }
 
-/// A stat tile: the figure a dashboard leads with, on a plane of light. Its
-/// label above, the figure large, then how it moved: an arrow and the
-/// change in the tone of good or bad news, what it is compared with, and a
-/// sparkline of its [history].
+/// A number with a label, such as the most important one on a dashboard.
 ///
-/// Stats beside each other go in a [HologramStatGroup]: their figures are drawn
-/// in one size, where each alone shrinks to its own tile.
+/// It can also show how much it changed, compared with what, and a small line
+/// of its [history].
+///
+/// Put several beside each other into a [HologramStatGroup], so that their
+/// numbers have the same size.
 ///
 /// ```dart
 /// const HologramStat(label: 'Focus time', value: '31 h 20 m', change: '8%', trend: HologramStatTrend.up, comparison: 'vs last week')
@@ -2407,7 +2414,7 @@ extension on Widget {
 ///
 /// {@category Data display}
 class HologramStat extends StatelessWidget {
-  /// A tile reading [value] under [label].
+  /// A [value] with a [label].
   const HologramStat({
     super.key,
     required this.label,
@@ -2423,38 +2430,41 @@ class HologramStat extends StatelessWidget {
     this.style,
   });
 
-  /// What the figure measures.
+  /// What the number is.
   final String label;
 
-  /// The figure, as written.
+  /// The number, as text.
   final String value;
 
-  /// How far it moved ("8%"), with [trend].
+  /// How much it changed, such as "8%". It needs a [trend].
   final String? change;
 
-  /// Which way it moved; needed with [change].
+  /// Whether it went up or down.
   final HologramStatTrend? trend;
 
-  /// Whether a rise is good news; false for costs and errors.
+  /// Whether going up is good, in green; use false for costs or errors.
   final bool increaseIsPositive;
 
-  /// What the change is against ("vs last week").
+  /// What the change is compared with, such as "vs last week".
   final String? comparison;
 
-  /// Small print under it.
+  /// A small text below.
   final String? footnote;
 
-  /// Its past values, oldest first, drawn as a sparkline.
+  /// The earlier values, the oldest first, shown as a small line.
   final List<double>? history;
 
-  /// The history in words, for a screen reader ("rising for five days").
+  /// What a screen reader says for the [history], such as "rising for five
+  /// days".
   final String? historySummary;
 
-  /// Called on a tap: the tile opens what it sums up. Null, not a target.
+  /// Called on a tap; null for one that can't be tapped.
   final VoidCallback? onPressed;
 
-  /// Its style: `sideColor` (its light), `foregroundColor` (the figure),
-  /// `textStyle` (the figure) and `padding`.
+  /// Its style, over [HologramThemeData.statStyle].
+  ///
+  /// Uses `sideColor` for the surface, `foregroundColor` and `textStyle` for
+  /// the number, and `padding`.
   final RawStyle? style;
 
   @override

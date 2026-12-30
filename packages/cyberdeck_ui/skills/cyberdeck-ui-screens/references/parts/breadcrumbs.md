@@ -13,16 +13,16 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `CyberdeckBreadcrumb(…)`
 
-- `required List<CyberdeckBreadcrumbItem> items`: Ordered trail from root to current location.
-- `Widget? separator`: Between the items, in place of the chevron; coloured and sized by an `IconTheme`.
+- `required List<CyberdeckBreadcrumbItem> items`: The pages, the current one last.
+- `Widget? separator`: What is between two pages; null shows an arrow.
 
 ## Its pieces
 
 `CyberdeckBreadcrumbItem(…)`
 
-- `required Widget label`: Segment label: a `Text` is set in condensed capitals; any other widget is laid out as given.
-- `String? semanticLabel`: What a screen reader calls it: `label`'s words when null.
-- `VoidCallback? onPressed`: Callback for navigating back to this ancestor; null for the current page.
+- `required Widget label`: The label.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
+- `VoidCallback? onPressed`: Called when pressed; null for the current page.
 
 Used with it: [`CyberdeckButton`](button.md).
 

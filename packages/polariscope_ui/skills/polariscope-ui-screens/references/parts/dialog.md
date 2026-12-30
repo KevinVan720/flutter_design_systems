@@ -12,7 +12,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## How it is made
 
-`showPolariscopeDialog<T>(…)` gives `Future<T?>`: Shows `builder`'s dialog over the page: the page dims and the plate is set down.
+`showPolariscopeDialog<T>(…)` gives `Future<T?>`: Shows the dialog that `builder` builds.
 
 - `required BuildContext context`: A context under the app's navigator.
 - `required WidgetBuilder builder`: Builds the dialog: usually a `PolariscopeDialog` with a title, content and actions.
@@ -24,10 +24,10 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `PolariscopeDialog(…)`
 
-- `Widget? title`: Its title, usually a `Text`.
+- `Widget? title`: The title.
 - `Widget? content`: What it says.
-- `List<Widget> actions = const []`: Its buttons; they stack when a row would not fit.
-- `double maxWidth = 400`: Its widest: 400, a message's measure.
+- `List<Widget> actions = const []`: The buttons, the main one last.
+- `double maxWidth = 400`: The most width it takes.
 
 Used with it: [`PolariscopeButton`](button.md).
 

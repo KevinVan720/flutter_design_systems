@@ -4,44 +4,44 @@
 
 ## `PolariscopeTextTheme`: `theme.textTheme.body`
 
-- `display`: A screen's headline.
-- `title`: A dialog's or a section's title.
-- `heading`: A card's heading.
+- `display`: The title of a screen.
+- `title`: The title of a dialog or a section.
+- `heading`: The heading of a card.
 - `body`: Running text.
-- `label`: A control's label.
-- `small`: Supporting text.
-- `caption`: Captions and axis labels.
+- `label`: The text of buttons and other controls.
+- `small`: Quieter text, such as a help text.
+- `caption`: The smallest text, such as on the scale of a chart.
 
 ## `PolariscopeColors`: `theme.colors.textMuted`
 
-- `brightness`: Dark or light.
-- `stage`: The page: the bench under the specimens.
-- `plate`: A plate: cards, sheets, dialogs, bars.
-- `raised`: A part on a plate: a button, a chip.
+- `brightness`: Light or dark.
+- `stage`: The page.
+- `plate`: Cards, menus and bars.
+- `raised`: What opens or lies over the page, such as a dialog, a sheet or a toast.
 - `ink`: Text and icons.
 - `inkSoft`: Secondary text.
-- `inkFaint`: Hints and disabled text on the plate.
-- `rule`: Hairlines between rows.
-- `key`: The printed face of a primary action or a selection.
+- `inkFaint`: Hints and disabled text.
+- `rule`: The lines between rows.
+- `key`: The main button, and what is selected.
 - `onKey`: Text on `key`.
 - `info`: Information.
 - `success`: Success.
 - `warning`: Warning.
-- `danger`: Errors and destructive actions.
+- `danger`: Errors, and actions that destroy something.
 - `onDanger`: Text on `danger`.
-- `annealed`: A disabled part's body: annealed plastic, no stress left.
+- `annealed`: The background of a disabled component.
 - `annealedInk`: Text on `annealed`.
-- `scrim`: Under a dialog.
-- `selection`: A selected row's wash.
-- `isLight`: Whether this is the light field.
+- `scrim`: The colour over the page behind a dialog.
+- `selection`: A light background, such as that of every second row of a table.
+- `isLight`: Whether this is a light palette.
 
 ## `PolariscopeTone`: `PolariscopeTone.success`
 
-- `neutral`: Nothing in particular.
+- `neutral`: Nothing special: grey.
 - `info`: For information.
-- `success`: Done, or well.
-- `warning`: Needs a look.
-- `danger`: Failed, or about to destroy something.
+- `success`: Good or done.
+- `warning`: Something to watch.
+- `danger`: An error, or something that destroys.
 
 ## `PolariscopeIcons`: `PolariscopeIcon(PolariscopeIcons.add)`
 

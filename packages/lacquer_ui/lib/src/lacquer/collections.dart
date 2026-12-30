@@ -174,7 +174,8 @@ class LacquerDataTable<R> extends StatelessWidget {
   /// Whether rows can be chosen.
   final bool selectable;
 
-  /// A row opened (Enter, or a double tap).
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
   /// What is inside a row; null for a row with nothing inside. A chevron at the

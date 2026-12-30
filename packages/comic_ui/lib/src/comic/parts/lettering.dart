@@ -1,4 +1,4 @@
-/// How far a control's hand lettering grows with the reader's text size.
+/// How large the text of controls gets with the user's text size.
 library;
 
 import 'dart:math' as math;
@@ -9,28 +9,20 @@ import 'package:ui_core/ui_core.dart';
 import '../fonts.dart' show comicFontFamily;
 import 'lettering_reach.dart';
 
-/// The largest a control's lettering grows: what a 16 px label reaches at
-/// 200%. Comic letters its controls at 18 and 20 px, so at 200% they would
-/// stand at 40 px and push a row's neighbours out; they grow with the reader's
-/// setting until 32 px and stop there, never below their own size.
+/// The largest text size of a control's label, however large the user's text
+/// size is.
 const double comicLetteringMost = 32;
 
-/// The most a calendar's month name, weekday initials and day numbers grow with the reader's text size: twice, as
-/// Material's calendar on a phone. Larger, seven initials fill a phone's row of day cells and touch, seven days'
-/// numbers outgrow the phone (the date picker's grid scrolled sideways) or crowd their cells' rules, and the month's
-/// name outgrows the space between its arrows and breaks mid-word.
+/// How many times larger the text of a calendar gets at most.
 const double comicCalendarScaleMost = 2;
 
-/// The most a time picker's words grow with the reader's text size: twice, as Material's time picker's. Larger, its
-/// labels outgrow a select in a desk column and break mid-word.
+/// How many times larger the text of a time picker gets at most.
 const double comicTimeScaleMost = 2;
 
-/// The most a chart's scale words grow with the reader's text size: 1.3 times, as Material's slider value label. They
-/// stand side by side under the bar; larger, one leaves the other too narrow for its text.
+/// How many times larger the labels of a chart's scale get at most.
 const double comicScaleLabelsMost = 1.3;
 
-/// The reader's text scaler, capped so [style]'s lettering stops growing at
-/// [comicLetteringMost].
+/// The user's text size for [style], up to [comicLetteringMost].
 TextScaler comicLetteringScaler(BuildContext context, TextStyle style) {
   final scaler = MediaQuery.textScalerOf(context);
   final size = style.fontSize ?? 14;
@@ -38,16 +30,15 @@ TextScaler comicLetteringScaler(BuildContext context, TextStyle style) {
   return scaler.clamp(maxScaleFactor: comicLetteringMost / size);
 }
 
-/// Whether [text] holds a letter of a right-to-left script (Hebrew, Arabic and their presentation forms). The
-/// lettering typeface has none of their letters, and its slanted punctuation, drawn to follow a capital, sat over the
-/// script's last letter: words in such a script are set in the text typeface.
+/// Whether [text] has letters that are written from right to left, such as
+/// Arabic or Hebrew.
 bool comicRightToLeftScript(String text) => _rightToLeft.hasMatch(text);
 
-/// [style] for [words]. A right-to-left word is set in the text typeface (the style's first fallback) at a bold weight, which
-/// keeps the visual weight of Bangers, with the font's own spacing for its connected letters; the lettering typeface leaves
-/// its family list, as with it first an engine draws the script's letters as its missing-glyph boxes, and the text typeface's
-/// own fallbacks (the platform's fonts) give letters the text typeface lacks. Lettering whose marks reach past a plain
-/// capital gets the leading they need ([comicMarkedLeading]), its capitals [locale]'s.
+/// [style] for [words].
+///
+/// Text that is written from right to left gets the text typeface, as the
+/// display typeface doesn't have its letters. Accents get the line height they
+/// need.
 TextStyle comicDisplayFor(String words, TextStyle style, {Locale? locale}) =>
     comicRightToLeftScript(words)
     ? style.copyWith(
@@ -62,13 +53,9 @@ TextStyle comicDisplayFor(String words, TextStyle style, {Locale? locale}) =>
       )
     : comicMarkedLeading(words, style, locale: locale);
 
-/// The least line pitch, as a multiple of the size, at which lines of [words] in the look's lettering clear each
-/// other: the farthest any of its glyphs reaches above the line, over the farthest any reaches below it, and a hair
-/// between. Null when no letter of [words] reaches past a plain capital, as in English, whose lettering keeps its tight
-/// leading. Bangers' marks stand above its capitals (an acute 1.12 times the size, a stacked Vietnamese tone 1.39), so
-/// at the lettering's 0.95 they cut into the line above. As Material gives a tall script more space, a language whose
-/// marks reach higher gets more, the whole paragraph alike so its lines stay evenly spaced. The capitals measured are
-/// [locale]'s ([upperCaseFor]: a Turkish İ's dot) as well as the language-blind ones.
+/// The line height that [words] need in the display typeface so that their
+/// accents don't touch the line above, as a multiple of the text size. Null
+/// when there are no accents.
 double? comicMarkedPitch(String words, {Locale? locale}) {
   var marked = false;
   var top = comicPlainReach[0], bottom = comicPlainReach[1];
@@ -90,8 +77,7 @@ double? comicMarkedPitch(String words, {Locale? locale}) {
   return marked ? (top + bottom) / 100 + _hair : null;
 }
 
-/// [style] with the leading [words]' marks need ([comicMarkedPitch], its capitals [locale]'s) when it is set in the
-/// look's own lettering typeface and its own leading is tighter; else [style].
+/// [style] with the line height that the accents in [words] need.
 TextStyle comicMarkedLeading(String words, TextStyle style, {Locale? locale}) {
   if (style.fontFamily != comicFontFamily('Bangers')) return style;
   final pitch = comicMarkedPitch(words, locale: locale);
@@ -100,7 +86,7 @@ TextStyle comicMarkedLeading(String words, TextStyle style, {Locale? locale}) {
   return style.copyWith(height: (size * pitch).ceilToDouble() / size);
 }
 
-/// The space between one line's lowest mark and the next line's highest, as a multiple of the size.
+/// The space between two lines with accents, as a multiple of the text size.
 const double _hair = .02;
 
 final Map<int, (int, int)> _letterReach = _byRune(comicMarkedLetterReach);
@@ -113,10 +99,8 @@ Map<int, (int, int)> _byRune(List<(int, int, String)> table) => {
 
 final RegExp _rightToLeft = RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
 
-/// Letters drawn on a surface of their own (an avatar's), which keeps its own fill
-/// where a filled background around it rescopes the theme's colours: of [wanted] and
-/// [colors], the one that reads best on [background], unless [wanted] stands on that
-/// one's side of the background (nearer it than the background), when [wanted] stays.
+/// The colour for letters on [background]: [wanted], or, when that is hard to
+/// read, the best one of [colors].
 Color comicColorOn(Color background, Color wanted, Iterable<Color> colors) {
   var best = wanted;
   for (final color in colors) {
@@ -131,15 +115,15 @@ Color comicColorOn(Color background, Color wanted, Iterable<Color> colors) {
       : best;
 }
 
-/// Supplies the solid colour painted behind each line of display lettering.
+/// Gives the lines of large titles a solid colour behind them.
 class ComicPrintBackground extends InheritedWidget {
-  /// Gives [child] a solid background for its lettering.
+  /// A background of [color] for the titles in [child].
   const ComicPrintBackground(this.color, {super.key, required super.child});
 
-  /// The colour behind each line of type.
+  /// The colour.
   final Color color;
 
-  /// The nearest solid lettering background.
+  /// The colour at [context]; null for none.
   static Color? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ComicPrintBackground>()?.color;
 

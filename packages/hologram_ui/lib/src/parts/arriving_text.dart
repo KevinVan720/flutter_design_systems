@@ -6,22 +6,21 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
 
-/// Text that is still being written: live captions, dictation, a translation
-/// while someone speaks. Give it all the text so far, again and again. New
-/// words are projected bright and cool to the colour of the text, and a thin
-/// beam stands where the next ones come. What has arrived never moves; the last
-/// word waits until it is whole. Under Reduce Motion new words stand there at
-/// once.
+/// Text that is still being written, such as live captions. Give it the whole
+/// text each time.
 ///
-/// It is set as a [Text] is, one paragraph to each: a long text is a list of
-/// them, and only the last one costs anything as it grows. A screen reader
-/// reads what has arrived; say once that it began and once that it ended.
+/// New words light up and then take the colour of the text, with a thin line
+/// where the next ones come. The last word is shown when it is whole. With
+/// Reduce Motion they are there at once.
+///
+/// Use one for each paragraph of a long text. A screen reader reads what is
+/// there; say yourself when it starts and ends.
 ///
 /// ```dart
 /// HologramArrivingText('The first train leaves at ', done: false)
 /// ```
 class HologramArrivingText extends StatelessWidget {
-  /// [text], all of it so far.
+  /// The whole [text] so far.
   HologramArrivingText(
     String text, {
     super.key,
@@ -31,8 +30,7 @@ class HologramArrivingText extends StatelessWidget {
     this.style,
   }) : span = TextSpan(text: text);
 
-  /// [span], all of it so far: words in several styles, links, small widgets in
-  /// the line.
+  /// The whole [span] so far, for text in several styles or with links.
   const HologramArrivingText.rich(
     this.span, {
     super.key,
@@ -42,22 +40,22 @@ class HologramArrivingText extends StatelessWidget {
     this.style,
   });
 
-  /// All the text so far.
+  /// The whole text so far.
   final InlineSpan span;
 
-  /// Whether nothing more will come.
+  /// Whether the text is complete.
   final bool done;
 
-  /// Whether the words it starts with come in as well: the next paragraph of a
+  /// Whether the first words come in as well, as for the next paragraph of a
   /// text that is still being written.
   final bool isNew;
 
-  /// The text's own style, over the [DefaultTextStyle].
+  /// The style of the text, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [HologramThemeData.arrivingTextStyle].
+  /// Its style, over [HologramThemeData.arrivingTextStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final RawStyle? style;
 
   @override

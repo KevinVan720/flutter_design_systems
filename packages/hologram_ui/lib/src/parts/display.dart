@@ -13,9 +13,11 @@ import '../theme/theme.dart';
 import 'actions.dart' show HologramLink;
 import 'common.dart';
 
-/// A small count or status: a pill of light in its tone. Alone it is a
-/// status (New, 12, Beta); round a [child] it pins to the child's top end
-/// corner (a bell's unread count), and with no [label] it is a dot.
+/// A small label for a number or a status.
+///
+/// Alone it stands beside other things, as "New". With a [child] it is at the
+/// top end corner of it, as the number of new messages on a bell. Without a
+/// [label] it is a dot.
 ///
 /// ```dart
 /// HologramBadge(label: '3', semanticLabel: '3 unread', child: const Icon(LucideIcons.bell))
@@ -23,7 +25,7 @@ import 'common.dart';
 ///
 /// {@category Display}
 class HologramBadge extends StatelessWidget {
-  /// A badge reading [label], or a dot.
+  /// A badge with a [label], or a dot.
   const HologramBadge({
     super.key,
     this.label,
@@ -34,23 +36,25 @@ class HologramBadge extends StatelessWidget {
     this.style,
   });
 
-  /// Its words or count; null for a dot.
+  /// The text; null shows a dot.
   final String? label;
 
-  /// What it is pinned to.
+  /// What it is on, such as an icon.
   final Widget? child;
 
-  /// Its light; null for the palette's own.
+  /// The status whose colour it has: danger by default. Null uses the accent
+  /// colour.
   final HologramTone? tone;
 
-  /// A glyph before the words.
+  /// An icon before the text.
   final Widget? icon;
 
-  /// What a screen reader hears; the [label] when null.
+  /// What a screen reader says; null uses [label].
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.badgeStyle]: `sideColor` (its
-  /// light), `foregroundColor` (its words).
+  /// Its style, over [HologramThemeData.badgeStyle].
+  ///
+  /// Uses `sideColor` for the surface and `foregroundColor` for the text.
   final RawStyle? style;
 
   @override
@@ -156,9 +160,7 @@ class HologramBadge extends StatelessWidget {
   }
 }
 
-/// A round avatar: [initials] in a disc of light, or a [child] (a
-/// picture) cut to the disc. The disc blanks what is behind it, so
-/// overlapping avatars never add their light up.
+/// A round picture of a person, or their initials.
 ///
 /// ```dart
 /// const HologramAvatar(initials: 'AK', semanticLabel: 'Ana Kova')
@@ -166,7 +168,7 @@ class HologramBadge extends StatelessWidget {
 ///
 /// {@category Display}
 class HologramAvatar extends StatelessWidget {
-  /// An avatar of [initials] or a [child].
+  /// An avatar with [initials] or a [child].
   const HologramAvatar({
     super.key,
     this.initials,
@@ -180,20 +182,21 @@ class HologramAvatar extends StatelessWidget {
   /// One or two letters.
   final String? initials;
 
-  /// A picture, cut to the disc.
+  /// A picture, cut to a circle.
   final Widget? child;
 
-  /// Its diameter.
+  /// The width.
   final double size;
 
-  /// Its light; the palette's when null.
+  /// The colour; null uses that of the style, or the accent colour.
   final Color? color;
 
-  /// What a screen reader hears: the person's name.
+  /// The name of the person for a screen reader; null uses the initials.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.avatarStyle]: `sideColor` (its
-  /// light), `foregroundColor` (the initials).
+  /// Its style, over [HologramThemeData.avatarStyle].
+  ///
+  /// Uses `sideColor` for the circle and `foregroundColor` for the initials.
   final RawStyle? style;
 
   @override
@@ -252,8 +255,8 @@ class HologramAvatar extends StatelessWidget {
   }
 }
 
-/// Avatars overlapping in a row, the first on top; past [max], a disc that
-/// counts the rest.
+/// Avatars in a row that overlap, with the first in front. With more than
+/// [max], the last one shows how many are left.
 ///
 /// ```dart
 /// HologramAvatarGroup(max: 3, semanticLabel: 'Five people', children: const [
@@ -274,23 +277,22 @@ class HologramAvatarGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The avatars, each [size] across.
+  /// The avatars, each [size] wide.
   final List<Widget> children;
 
-  /// The most shown; the rest are counted.
+  /// The most avatars to show; null shows all.
   final int? max;
 
-  /// How far each overlaps the one before, at most: less where it would
-  /// reach a face's initials.
+  /// How far they overlap. It is less where the initials would be covered.
   final double overlap;
 
-  /// Each avatar's diameter.
+  /// The width of each avatar.
   final double size;
 
-  /// What a screen reader hears for the group; null reads each avatar.
+  /// The name of the group for a screen reader; null reads each avatar.
   final String? semanticLabel;
 
-  /// The count's style, as [HologramAvatar.style].
+  /// The style of the last one with the number, as [HologramAvatar.style].
   final RawStyle? style;
 
   @override
@@ -390,9 +392,9 @@ class _Cutout extends CustomPainter {
   bool shouldRepaint(_Cutout old) => old.room != room;
 }
 
-/// A picture in a frame of light, cut to its corners, with a caption under
-/// it. With no [child] it is a placeholder plane with a glyph (the picture
-/// is still loading, or there is none).
+/// A picture in a frame, with a caption below it.
+///
+/// Without a [child] it shows an icon, as while the picture loads.
 ///
 /// ```dart
 /// HologramMedia(aspectRatio: 4 / 3, caption: const Text('The studio, May'), semanticLabel: 'A desk by a window', child: photo)
@@ -400,7 +402,7 @@ class _Cutout extends CustomPainter {
 ///
 /// {@category Display}
 class HologramMedia extends StatelessWidget {
-  /// A frame round [child].
+  /// A frame for [child].
   const HologramMedia({
     super.key,
     this.child,
@@ -414,20 +416,21 @@ class HologramMedia extends StatelessWidget {
   /// The picture.
   final Widget? child;
 
-  /// Its width over its height; the child's own when null.
+  /// The width divided by the height; null uses that of the picture.
   final double? aspectRatio;
 
-  /// Words under it.
+  /// The text below it.
   final Widget? caption;
 
-  /// The placeholder's glyph; a picture's when null.
+  /// The icon while there is no picture; null uses that of a picture.
   final Widget? placeholderIcon;
 
-  /// What a screen reader hears of the picture.
+  /// What a screen reader says for the picture.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.mediaStyle]: `sideColor` (its
-  /// light).
+  /// Its style, over [HologramThemeData.mediaStyle].
+  ///
+  /// Uses `sideColor` for the frame.
   final RawStyle? style;
 
   @override
@@ -507,13 +510,12 @@ class HologramMedia extends StatelessWidget {
   }
 }
 
-/// A thin rule of light across its box ([space] tall, the rule in the
-/// middle), [indent] in from the start and [endIndent] from the end; or,
-/// [HologramDivider.vertical], down its box.
+/// A thin line between things, across or, with [HologramDivider.vertical],
+/// down.
 ///
 /// {@category Display}
 class HologramDivider extends StatelessWidget {
-  /// A rule across.
+  /// A line across.
   const HologramDivider({
     super.key,
     this.space = 16,
@@ -522,7 +524,7 @@ class HologramDivider extends StatelessWidget {
     this.style,
   }) : axis = Axis.horizontal;
 
-  /// A rule down.
+  /// A line down.
   const HologramDivider.vertical({
     super.key,
     this.space = 16,
@@ -531,19 +533,21 @@ class HologramDivider extends StatelessWidget {
     this.style,
   }) : axis = Axis.vertical;
 
-  /// Which way it runs.
+  /// The direction of the line.
   final Axis axis;
 
-  /// The room it takes across its rule.
+  /// The space it takes, with the line in the middle.
   final double space;
 
-  /// How far in from the start (the top, down) it begins.
+  /// The space before the line at the start, or at the top of a vertical one.
   final double indent;
 
-  /// How far in from the end (the bottom, down) it stops.
+  /// The space after the line at the end, or at the bottom of a vertical one.
   final double endIndent;
 
-  /// Its style over [HologramThemeData.dividerStyle]: `sideColor`.
+  /// Its style, over [HologramThemeData.dividerStyle].
+  ///
+  /// Uses `sideColor`.
   final RawStyle? style;
 
   @override
@@ -571,25 +575,25 @@ class HologramDivider extends StatelessWidget {
   }
 }
 
-/// A term and what it comes to, for a [HologramDescriptionList].
+/// A name and its value, for a [HologramDescriptionList].
 ///
 /// {@category Display}
 @immutable
 class HologramDescription {
-  /// [term] and its [details].
+  /// A [term] with its [details].
   const HologramDescription(this.term, this.details);
 
-  /// The term: Status, Owner.
+  /// The name, such as "Status".
   final String term;
 
-  /// What it comes to.
+  /// The value.
   final Widget details;
 }
 
-/// Terms and what they come to (Status: Open; Owner: Ana), a rule of light
-/// between the pairs: side by side while there is room, the term over its
-/// details when [stacked] or when the list is narrow. A screen reader
-/// hears each pair as one.
+/// A list of names and values, with lines between them.
+///
+/// They are side by side, or one above the other when the list is narrow or
+/// [stacked]. A screen reader reads each pair as one.
 ///
 /// ```dart
 /// HologramDescriptionList(items: const [
@@ -610,20 +614,21 @@ class HologramDescriptionList extends StatelessWidget {
     this.style,
   });
 
-  /// The pairs.
+  /// The names and values.
   final List<HologramDescription> items;
 
-  /// Whether each term stands over its details; null decides by width.
+  /// Whether the values are below the names; null decides by the width.
   final bool? stacked;
 
-  /// The term's share of a line, beside its details.
+  /// How much of a line the name takes, compared with [detailsFlex].
   final int termFlex;
 
-  /// The details' share of a line.
+  /// How much of a line the value takes, compared with [termFlex].
   final int detailsFlex;
 
-  /// Its style over [HologramThemeData.descriptionListStyle]: `sideColor`
-  /// (its rules), `textStyle` (the details).
+  /// Its style, over [HologramThemeData.descriptionListStyle].
+  ///
+  /// Uses `sideColor` for the lines and `textStyle` for the values.
   final RawStyle? style;
 
   @override
@@ -699,9 +704,9 @@ class HologramDescriptionList extends StatelessWidget {
   }
 }
 
-/// The heading over a section of a page or a list: small words in the
-/// muted ink over a rule of light, a key or a count at its end. A screen
-/// reader hears it as a heading.
+/// A small heading above a section of a page or a list, with a line below it.
+///
+/// A screen reader says that it is a heading.
 ///
 /// ```dart
 /// const HologramSectionHeader(Text('Today'))
@@ -709,7 +714,7 @@ class HologramDescriptionList extends StatelessWidget {
 ///
 /// {@category Display}
 class HologramSectionHeader extends StatelessWidget {
-  /// A heading of [text].
+  /// A heading with [text].
   const HologramSectionHeader(
     this.text, {
     super.key,
@@ -718,17 +723,19 @@ class HologramSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The text.
   final Widget text;
 
-  /// What stands at its end: a key, a count.
+  /// What is at the end, such as a button or a number.
   final Widget? trailing;
 
-  /// Whether a rule runs under it.
+  /// Whether there is a line below it.
   final bool ruled;
 
-  /// Its style over [HologramThemeData.sectionHeaderStyle]:
-  /// `foregroundColor`, `sideColor` (the rule), `textStyle`.
+  /// Its style, over [HologramThemeData.sectionHeaderStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle` for the text and `sideColor` for
+  /// the line.
   final RawStyle? style;
 
   @override
@@ -772,10 +779,10 @@ class HologramSectionHeader extends StatelessWidget {
   }
 }
 
-/// The screen's main action, floating at its bottom end: a disc of dense
-/// light with a glyph, or [HologramFloatingButton.extended] a pill with
-/// words. Built on ui_core's `RawButton`; its [semanticLabel] is also its
-/// tooltip's words where a pointer rests on it.
+/// A floating button for the main action of a page: round with an icon, or with
+/// a label too as [HologramFloatingButton.extended].
+///
+/// Its [semanticLabel] is also shown as a tooltip.
 ///
 /// ```dart
 /// HologramFloatingButton(icon: const Icon(LucideIcons.plus), semanticLabel: 'New task', onPressed: add)
@@ -783,7 +790,7 @@ class HologramSectionHeader extends StatelessWidget {
 ///
 /// {@category Actions}
 class HologramFloatingButton extends StatelessWidget {
-  /// A disc with [icon].
+  /// A round button with an [icon].
   const HologramFloatingButton({
     super.key,
     required this.icon,
@@ -793,7 +800,7 @@ class HologramFloatingButton extends StatelessWidget {
     this.style,
   }) : label = null;
 
-  /// A pill with [icon] and [label].
+  /// A button with an [icon] and a [label].
   const HologramFloatingButton.extended({
     super.key,
     required this.icon,
@@ -803,23 +810,25 @@ class HologramFloatingButton extends StatelessWidget {
     this.style,
   }) : semanticLabel = null;
 
-  /// Its glyph.
+  /// The icon.
   final Widget icon;
 
-  /// Its words, beside the glyph.
+  /// The label beside the icon.
   final Widget? label;
 
-  /// What a screen reader hears, for a glyph alone.
+  /// The name for a screen reader, for a button without a label.
   final String? semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called on a tap; null disables the button.
   final VoidCallback? onPressed;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its style over [HologramThemeData.fabStyle]: `sideColor` (its light),
-  /// `minimumSize` (its height).
+  /// Its style, over [HologramThemeData.fabStyle].
+  ///
+  /// Uses `sideColor` for the surface, `minimumSize` for the height, and
+  /// `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -892,26 +901,26 @@ class HologramFloatingButton extends StatelessWidget {
   }
 }
 
-/// Which side a chat message comes from.
+/// Whether a chat message was sent or received.
 ///
 /// {@category Display}
 typedef HologramChatSide = RawChatSide;
 
-/// Where a [HologramChatBubble] stands in a run of one sender's messages.
+/// The position of a [HologramChatBubble] among several messages of one person.
 ///
 /// {@category Display}
 typedef HologramChatRunPosition = RawChatRunPosition;
 
-/// How far a sent message has got.
+/// Whether a message is being sent, was sent, was read or failed.
 ///
 /// {@category Display}
 typedef HologramChatStatus = RawChatStatus;
 
-/// A chat message: a bubble at its sender's side, yours lit at the reading
-/// end, theirs a faint plane at the start. The last of a run says its time
-/// and how far it got; a message that failed speaks in danger, with the
-/// glyph, the words and a way to try again. Built on ui_core's
-/// `RawChatMessage`, which words it for a screen reader.
+/// A message in a chat, at the end when it was sent and at the start when it
+/// was received.
+///
+/// The last of several messages also shows its time and its status. A message
+/// that failed has the danger colour and a button to try again.
 ///
 /// ```dart
 /// HologramChatBubble(side: HologramChatSide.outgoing, text: 'On my way', time: sent, status: HologramChatStatus.read)
@@ -919,7 +928,7 @@ typedef HologramChatStatus = RawChatStatus;
 ///
 /// {@category Display}
 class HologramChatBubble extends StatelessWidget {
-  /// A message reading [text].
+  /// A message with [text].
   const HologramChatBubble({
     super.key,
     required this.side,
@@ -933,32 +942,35 @@ class HologramChatBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Whose it is.
+  /// Whether it was sent or received.
   final HologramChatSide side;
 
-  /// Its words.
+  /// The text.
   final String text;
 
-  /// Where it stands in its sender's run.
+  /// Its position among several messages of the same person.
   final HologramChatRunPosition position;
 
-  /// Who sent it, over the first of their run.
+  /// The name of the person, shown above the first of several received
+  /// messages.
   final String? sender;
 
   /// When it was sent.
   final DateTime? time;
 
-  /// How far it got.
+  /// The status of a sent message.
   final HologramChatStatus? status;
 
-  /// Called by the failed message's try-again key.
+  /// Called by the button to try again, for a message that failed.
   final VoidCallback? onRetry;
 
-  /// Whether its time reads on the 24-hour clock; the platform's when null.
+  /// Whether the time has 24 hours; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// Its style over [HologramThemeData.chatBubbleStyle] (selected when it
-  /// is yours): `sideColor`, `foregroundColor`, `padding`.
+  /// Its style, over [HologramThemeData.chatBubbleStyle], with
+  /// [WidgetState.selected] for a sent message.
+  ///
+  /// Uses `sideColor` for the surface, `foregroundColor` and `padding`.
   final RawStyle? style;
 
   @override

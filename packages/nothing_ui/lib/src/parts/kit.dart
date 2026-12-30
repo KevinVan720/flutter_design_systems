@@ -7,14 +7,14 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A hairline between two rows.
+/// A thin line between two rows.
 ///
 /// {@category Containers}
 class NothingDivider extends StatelessWidget {
-  /// A line across its place, [indent] in from both ends.
+  /// A line, [indent] shorter at both ends.
   const NothingDivider({super.key, this.indent = 0});
 
-  /// How far it stands in from both ends.
+  /// How much shorter it is at both ends.
   final double indent;
 
   @override
@@ -43,7 +43,7 @@ TextStyle _letters(NothingPart part, double size) => part.text(
   part.ink(part.colors.ink),
 );
 
-/// How wide the letters of [avatar] are. Not exported.
+/// The width of the letters in [avatar].
 double nothingInitialsWidth(BuildContext context, NothingAvatar avatar) {
   final part = NothingPart(context, [
     avatar.style,
@@ -62,12 +62,12 @@ double nothingInitialsWidth(BuildContext context, NothingAvatar avatar) {
   return width;
 }
 
-/// A person, as a disc with their initials or their picture; a green dot at
-/// its foot while they are [active].
+/// The picture or the initials of a person. With [active] there is a green dot,
+/// for somebody who is online.
 ///
 /// {@category Display}
 class NothingAvatar extends StatelessWidget {
-  /// [initials], or [image] over them.
+  /// An avatar with [image], or with [initials] without one.
   const NothingAvatar({
     super.key,
     required this.initials,
@@ -81,19 +81,20 @@ class NothingAvatar extends StatelessWidget {
   /// One or two letters.
   final String initials;
 
-  /// Their picture, over the letters once it is there.
+  /// The picture. The initials are shown until it has loaded.
   final ImageProvider? image;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// Whether they are at something now. Say what in words beside it.
+  /// Whether the person is active now, which shows a green dot. Say it in a text beside
+  /// it too.
   final bool active;
 
-  /// Their name for a screen reader, where it does not stand beside it.
+  /// The name for a screen reader, if it isn't written beside it.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.avatarStyle]: the disc and the
+  /// Its style, over [NothingThemeData.avatarStyle]: the background and the
   /// letters.
   final NothingStyle? style;
 

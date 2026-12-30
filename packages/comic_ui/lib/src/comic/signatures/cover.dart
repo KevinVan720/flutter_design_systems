@@ -24,18 +24,19 @@ import '../parts/lettering.dart'
 import '../knobs.dart' show ComicSpace;
 import 'panels.dart' show ComicArtBand;
 
-/// The masthead keeps clear of the cover's figure, which stands at the end of the band: the figure's width and its gap.
+/// The space for the star at the end of a small cover.
 const double _mastheadClear = 110;
 
-/// One corner box of a cover: a big line in the lettering, a small one under it.
+/// A box in a corner of a [ComicCover], with a large text and a small one below
+/// it.
 class ComicCoverBox {
-  /// Creates a [ComicCoverBox].
+  /// A box with [big] and [small].
   const ComicCoverBox(this.big, this.small, {this.onPressed});
 
-  /// Uses the emphasized, larger presentation.
+  /// The large text, such as "No. 27".
   final String big;
 
-  /// Uses the smaller visual treatment.
+  /// The small text below it.
   final String small;
 
   /// {@macro comic.onPressed}
@@ -111,16 +112,16 @@ class _Corner extends StatelessWidget {
   }
 }
 
-/// The cover: the look's whole home, once. Action lines and two fading halftones on a process-colour background; an issue box, a price
-/// box and a date box in its corners; a big outlined [masthead]; a [subtitle] with its [emphasis] highlighted; one burst; someone in a
-/// balloon whose tail finds them in the lineup; a cast shoulder to shoulder at its foot. The boxes say any neutral thing: "No. 27,
-/// plans this year". On a phone in a compact panel it's a band of 130 lp: masthead, the issue box, a small burst.
+/// The cover of a comic, for the start page of an app: a large title, boxes in
+/// its corners, a star and a row of people.
+///
+/// With [compact], a phone shows only the title, the [issue] box and the star.
 ///
 /// ```dart
 /// ComicCover(masthead: 'Huzzah!', subtitle: 'The first', emphasis: 'issue!', issue: const ComicCoverBox('No. 27', 'plans so far'), cast: const [ComicCast('Sam'), ComicCast('You', isCurrentUser: true)])
 /// ```
 class ComicCover extends StatelessWidget {
-  /// Creates a [ComicCover].
+  /// A cover with the title [masthead].
   const ComicCover({
     super.key,
     this.style,
@@ -140,45 +141,46 @@ class ComicCover extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// This cover's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
+  /// Its style, over [ComicComponentThemes.panelStyle], then
+  /// [ComicComponentThemes.cardStyle].
   ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The publication or application name at the top of the cover.
+  /// The title.
   final String masthead;
 
-  /// The supporting line under the title.
+  /// The text below the title.
   final String? subtitle;
 
-  /// Words given the composition's strongest lettering.
+  /// The end of the text below the title, in the yellow of captions.
   final String? emphasis;
 
-  /// The text attributed to this person.
+  /// What somebody says, in a balloon.
   final String? say;
 
-  /// The issue box in a corner; optional.
+  /// The box in the top corner at the start.
   final ComicCoverBox? issue;
 
-  /// The price box in a corner; optional.
+  /// The box beside [issue], in the accent colour.
   final ComicCoverBox? price;
 
-  /// The date box in a corner; optional.
+  /// The box in the top corner at the end.
   final ComicCoverBox? date;
 
-  /// The screen's one `ComicBurst`. Its size is set here.
+  /// The text of its star; null for none.
   final ComicCoverBurst? burst;
 
-  /// Which of [cast] the balloon points at.
+  /// The index of the person in [cast] who says it.
   final int? sayer;
 
-  /// The people shown in the lineup, in order.
+  /// The people at the bottom, in order.
   final List<ComicCast> cast;
 
   /// {@macro comic.onPressed}
   final VoidCallback? onPressed;
 
-  /// Its short form on a phone, for a page that isn't the look's home.
+  /// Whether it is small on a phone, for a page with other content.
   final bool compact;
 
   Widget _top(ComicThemeData t, {bool fillDate = false, bool stack = false}) {
@@ -554,35 +556,36 @@ class ComicCover extends StatelessWidget {
   }
 }
 
-/// The text of a cover's burst.
+/// The text of the star on a [ComicCover] or a [ComicSplash].
 class ComicCoverBurst {
-  /// Creates a [ComicCoverBurst].
+  /// A star with [number].
   const ComicCoverBurst(this.number, {this.over, this.under});
 
-  /// The number printed in the figure.
+  /// The number, or another very short text.
   final String number;
 
-  /// The text above the main figure.
+  /// A text above the number.
   final String? over;
 
-  /// The text below the main figure.
+  /// A text below the number.
   final String? under;
 }
 
-/// Where a splash's title stands: low over a full scene, or high beside a thing drawn on action lines.
+/// Where the title of a [ComicSplash] is.
 enum ComicSplashLayout {
-  /// Places the title below the leading figure.
+  /// At the bottom, over the picture.
   titleLow,
 
-  /// Places the title above the leading figure.
+  /// At the top, with a figure beside it.
   titleHigh,
 }
 
-/// A page's opening panel: a scene or a picture running to the contour, a narration caption, a big outlined title, one burst, and a
-/// bar of facts along its foot. [art] fills it: a `ComicMedia` or a `ComicArtBand`. `titleHigh` sets the title up on
-/// action lines with [figure] at its side and a [balloon] from the author. In a compact panel on a phone it becomes a band of about
-/// 130 lp with the title and a small burst, and drops the facts and the rest: the page's job then shows on the first screen. On a
-/// desktop [compact] keeps all of it at about 380 lp, not 540, so the panels beside it don't end on blank paper.
+/// The large panel at the top of a page: a picture with a title, a caption, a
+/// star and a few facts.
+///
+/// With [ComicSplashLayout.titleHigh], a [figure] and a [balloon] take the
+/// place of the picture. With [compact] it is less high, and a phone shows only
+/// the title, the caption and the star.
 ///
 /// ```dart
 /// ComicSplash(title: 'The long weekend', caption: 'Meanwhile, by the lake', art: ComicArtBand(background: 2, leading: Icon(ComicGlyphs.house)), burst: const ComicCoverBurst('23', over: 'In', under: 'days!'), facts: const [('162 km', 'by road'), ('Sleeps 6', 'three rooms')])
@@ -590,7 +593,7 @@ enum ComicSplashLayout {
 class ComicSplash extends StatelessWidget {
   static const double _compactDesk = 380;
 
-  /// Creates a [ComicSplash].
+  /// A panel with [title].
   const ComicSplash({
     super.key,
     this.style,
@@ -610,52 +613,53 @@ class ComicSplash extends StatelessWidget {
     this.heroSize,
   });
 
-  /// This splash's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
-  ///
-  /// Also uses `overlay` and `tapTargetSize`.
+  /// Its style, over [ComicComponentThemes.panelStyle], then
+  /// [ComicComponentThemes.cardStyle].
   final ComicStyle? style;
 
-  /// The primary heading.
+  /// The title.
   final String title;
 
-  /// A caller-supplied illustration or image widget.
+  /// The picture behind the title, such as a `ComicMedia` or a [ComicArtBand].
   final Widget? art;
 
-  /// The primary printed figure.
+  /// What is beside the title in [ComicSplashLayout.titleHigh], such as a
+  /// person.
   final Widget? figure;
 
-  /// Draws the text inside a speech balloon.
+  /// A balloon below the title in [ComicSplashLayout.titleHigh].
   final Widget? balloon;
 
-  /// The optional narration caption.
+  /// The caption in the corner.
   final String? caption;
 
-  /// Secondary explanatory text.
+  /// A second caption below the first, in [ComicSplashLayout.titleLow].
   final String? note;
 
-  /// The optional printed sound effect.
+  /// A sound such as "Boom!" beside the figure, in
+  /// [ComicSplashLayout.titleHigh].
   final String? sfx;
 
-  /// An optional glyph beside the narration caption.
+  /// An icon in the caption.
   final Widget? captionIcon;
 
-  /// The optional burst displayed beside the main content.
+  /// The text of its star; null for none.
   final ComicCoverBurst? burst;
 
-  /// Supporting facts displayed beside the main content.
+  /// A few numbers at the bottom, each with a short text.
   final List<(String, String)> facts;
 
-  /// Centers the supporting facts in their available width.
+  /// Whether the texts of [facts] are in the middle.
   final bool factsCentred;
 
-  /// The arrangement used by the composition.
+  /// Where the title is.
   final ComicSplashLayout layout;
 
-  /// Its short form, for a page where the job comes first: a band on a phone, a lower panel on a desktop.
+  /// Whether it is less high, for a page with other content.
   final bool compact;
 
-  /// The title's size, if its text wants another than the hero's. On a phone a title that stands low is never larger
-  /// than the phone's hero, and the short band there keeps its own size.
+  /// The text size of the title; the theme's when null. On a phone, a title at
+  /// the bottom doesn't get larger than the theme's.
   final double? heroSize;
 
   @override
@@ -687,7 +691,7 @@ class ComicSplash extends StatelessWidget {
     );
   }
 
-  /// What stands behind the title's letters: the colour the art itself is printed on.
+  /// The colour behind the letters of the title.
   Color _artGround(ComicThemeData t) => switch (art) {
     ComicArtBand(child: null, :final background) => t.colors.artBackground(
       background,
@@ -987,10 +991,10 @@ class ComicSplash extends StatelessWidget {
 
 enum _LowPart { head, title, burst }
 
-/// A splash with its title low: [head] along the top, [title] on the foot and [burst] in the top end corner.
+/// A splash with [head] at the top, [title] at the bottom and [burst] in the
+/// top corner at the end.
 ///
-/// The title never lies under the burst. One that would reach up to it wraps beside it; where a word is too wide for
-/// that, or the panel would grow taller than with the title below, the title stands below the burst and the panel grows.
+/// The title is never under the star: it wraps beside it or goes below it.
 class _LowSplash
     extends SlottedMultiChildRenderObjectWidget<_LowPart, RenderBox> {
   const _LowSplash({
@@ -1009,16 +1013,16 @@ class _LowSplash
   final Widget title;
   final Widget? burst;
 
-  /// The least height of the whole.
+  /// The least height.
   final double minHeight;
 
-  /// The least room between the head and the title: the art shows in it.
+  /// The least space between [head] and [title].
   final double slack;
 
-  /// The room at each side of the title, and under it.
+  /// The space at each side of the title, and below it.
   final double sides, foot;
 
-  /// The burst's distance from the end and from the top.
+  /// The distance of the star from the end and from the top.
   final double burstEnd, burstTop;
 
   @override
@@ -1059,7 +1063,7 @@ class _RenderLowSplash extends RenderBox
   RenderBox get _title => childForSlot(_LowPart.title)!;
   RenderBox? get _burst => childForSlot(_LowPart.burst);
 
-  /// The size of the whole, the title's width and the burst's, as [layout] measures or lays out the children.
+  /// The size of the whole, and the widths of the title and of the star.
   ({Size size, double title, double burst}) _place(
     BoxConstraints constraints,
     ChildLayouter layout,

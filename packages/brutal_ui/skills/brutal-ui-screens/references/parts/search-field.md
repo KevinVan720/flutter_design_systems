@@ -16,16 +16,16 @@ A search field narrows a list to what matches the words typed into it.
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
-- `String? labelText`: The label above it.
+- `String? labelText`: The label above the field.
 - `String? hintText`: Prompt shown before a query is entered.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
-- `ValueChanged<String>? onSubmitted`: Called when the keyboard's search key is pressed.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
 - `bool autofocus = false`
-- `bool enabled = true`: Whether it can be used.
-- `String? semanticLabel`: What a screen reader calls it when `labelText` is not the name; the hint otherwise.
-- `String? clearLabel`: The clear button's name; null says the reader's word (`RawWidgetsLocalizations.clearButtonTooltip`, "Clear").
-- `VoidCallback? onEditingComplete`: Called when the search key finishes the edit, in place of the platform's.
-- `Widget Function(Widget)? decorate`: Wraps the editable in your own semantics in place of the field's name (`BrutalTextField.decorate`).
+- `bool enabled = true`: Whether the field is enabled.
+- `String? semanticLabel`: The name for a screen reader; null uses `labelText`, else the text of the empty field.
+- `String? clearLabel`: The name of the button that clears the field; null uses "Clear" in the user's language.
+- `VoidCallback? onEditingComplete`: Called when the user presses Enter, instead of the usual action, which leaves the field.
+- `Widget Function(Widget)? decorate`: Puts your own semantics around the input, instead of the name of the field (`BrutalTextField.decorate`).
 
 ## Find a title
 

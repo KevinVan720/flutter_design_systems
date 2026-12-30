@@ -20,20 +20,20 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `String? labelText`: Optional label above the select box.
 - `String? hintText`: Placeholder text when `value` is null.
 - `String? errorText`: Optional validation error message.
-- `Widget? label`: The label above the select, any widget, in place of `labelText`.
-- `Widget? hint`: What shows while `value` is null, any widget, in place of `hintText`.
-- `Widget? error`: What is wrong, any widget, in place of `errorText`.
-- `Widget Function(BuildContext, CyberdeckSelectItem<T>, Set<WidgetState>)? itemBuilder`: Builds an option's row content in the menu, in the row's states (its fill and text colour stay the look's); null: its `CyberdeckSelectItem.leading` and label, with a check when chosen.
-- `CyberdeckStyle? menuStyle`: Overrides for its menu, over `CyberdeckThemeData.menuStyle`, as `CyberdeckMenu.style`.
+- `Widget? label`: A widget above it, in place of `labelText`.
+- `Widget? hint`: A widget that is shown while there is no `value`, in place of `hintText`.
+- `Widget? error`: A widget under it for an error, in place of `errorText`.
+- `Widget Function(BuildContext, CyberdeckSelectItem<T>, Set<WidgetState>)? itemBuilder`: Builds what is in a row of the list.
+- `CyberdeckStyle? menuStyle`: The style of its list, over `CyberdeckThemeData.menuStyle`, as `CyberdeckMenu.style`.
 
 ## Its pieces
 
 `CyberdeckSelectItem<T>(…)`
 
-- `required T value`: Underlying value.
-- `required Widget label`: Visible label: any widget, set in the body style.
-- `String? semanticLabel`: What a screen reader calls it: `label`'s words when null.
-- `Widget? leading`: Before the label, in the menu and the closed select: an icon, a swatch.
+- `required T value`: The value it stands for.
+- `required Widget label`: Its label.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
+- `Widget? leading`: What is before the label, such as an icon.
 
 ## Choose a paper size
 

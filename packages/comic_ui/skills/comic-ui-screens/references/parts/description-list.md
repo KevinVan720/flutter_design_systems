@@ -22,7 +22,7 @@ A description list sets labels and their values in pairs.
 `ComicDescriptionItem(term, detail)`
 
 - `Widget term`: What is described.
-- `Widget detail`: Its description.
+- `Widget detail`: The description.
 
 Used with it: [`ComicButton`](button.md).
 

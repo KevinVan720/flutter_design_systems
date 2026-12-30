@@ -6,11 +6,7 @@ import 'surface/sight.dart';
 import 'theme/colors.dart';
 import 'theme/theme.dart';
 
-/// A page of a [NothingApp]: it fades in at once as what is on it slides in from
-/// the end of the line, and what is on the page before slides away with it.
-///
-/// On iOS a swipe from the edge takes it back, and it follows the finger. On
-/// Android it follows the system's back gesture.
+/// A page that opens with [Navigator.push]. On iOS a swipe from the edge of the screen goes back.
 ///
 /// {@category App}
 class NothingPageRoute<T> extends RawPageRoute<T> {
@@ -30,8 +26,7 @@ class NothingPageRoute<T> extends RawPageRoute<T> {
        );
 }
 
-/// A page of a [NothingApp] in a router's list of pages, which comes and goes
-/// as a [NothingPageRoute] does.
+/// A page for a [Navigator] with a list of pages, or for a router. It opens and closes as a [NothingPageRoute] does.
 ///
 /// ```dart
 /// Navigator(
@@ -64,12 +59,11 @@ class NothingPage<T> extends RawPage<T> {
       NothingSight(child: RawStatusBarScrollToTop(child: super.child));
 }
 
-/// The transition of a [NothingPageRoute], for a page a router makes
-/// ([RawPage.transitionsBuilder]).
+/// The page transition of a [NothingApp], for a [PageRoute] of your own.
 ///
 /// {@category App}
 class NothingPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// The look's transition.
+  /// The page transition of Nothing OS.
   const NothingPageTransitionsBuilder();
 
   @override
