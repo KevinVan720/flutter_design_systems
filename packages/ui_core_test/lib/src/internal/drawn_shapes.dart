@@ -154,6 +154,25 @@ Future<List<DrawnShape>> drawnShapes(WidgetTester tester) async {
 class _ShapeContext extends TestRecordingPaintingContext {
   _ShapeContext(super.canvas);
 
+  // A layer made for this painting alone, as a text field makes two for its
+  // handles, goes with it: nothing else holds it.
+  @override
+  void pushLayer(
+    Layer childLayer,
+    PaintingContextCallback painter,
+    Offset offset, {
+    Rect? childPaintBounds,
+  }) {
+    final held = LayerHandle<Layer>(childLayer);
+    super.pushLayer(
+      childLayer,
+      painter,
+      offset,
+      childPaintBounds: childPaintBounds,
+    );
+    held.layer = null;
+  }
+
   @override
   ClipRectLayer? pushClipRect(
     bool needsCompositing,
