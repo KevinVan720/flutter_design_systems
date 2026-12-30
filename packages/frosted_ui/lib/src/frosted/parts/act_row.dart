@@ -140,7 +140,8 @@ class _RowOrStack extends AbstractLayoutBuilder<bool> {
 class _RenderRowOrStack extends RenderProxyBox
     with
         RenderObjectWithLayoutCallbackMixin,
-        RenderAbstractLayoutBuilderMixin<bool, RenderBox> {
+        RenderAbstractLayoutBuilderMixin<bool, RenderBox>
+    implements RawPaintsNothing {
   bool _stacked = false;
 
   /// The room and the width of the bar as it stands, when the row was last

@@ -7,6 +7,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/drawn_ahead.dart';
+
 /// Draws [pieces] once each, too faint to be seen, soon after the app's first
 /// picture stands, so that the first swipe or the first menu doesn't wait for
 /// them. On the web the graphics card is given the program for a blur, a rim
@@ -14,9 +16,10 @@ import 'package:flutter/widgets.dart';
 ///
 /// A design system puts it round its app, below its theme, and builds in
 /// [pieces] one of each kind it draws, as large as on a page. It begins once
-/// frames come quickly, gives each piece two frames of its own, and leaves 40
-/// frames to a finger after every touch. Nothing of a piece can be pressed or
-/// is heard by a screen reader.
+/// frames come quickly and gives each piece two frames of its own. It draws
+/// nothing while a finger or a mouse button is down, a list scrolls or a page
+/// comes in, nor in the 40 frames after. Nothing of a piece can be pressed or is
+/// heard by a screen reader.
 ///
 /// {@category Shapes & painting}
 class RawDrawAhead extends StatefulWidget {
@@ -94,8 +97,12 @@ class _RawDrawAheadState extends State<RawDrawAhead> {
   // Each stays for two frames: the web leaves one out when it is late.
   bool _again = false;
 
-  // Frames it still leaves to a finger and to what that has set going.
+  // Frames it still leaves to a finger and to what moves.
   int _busy = 0;
+
+  // The fingers and mouse buttons that are down, and whether it waits for them.
+  final Set<int> _down = {};
+  bool _held = false;
 
   static List<_Piece> _pieces(
     List<WidgetBuilder> pieces,
@@ -125,7 +132,29 @@ class _RawDrawAheadState extends State<RawDrawAhead> {
   void _touched(PointerEvent event) {
     if (event is PointerHoverEvent) return;
     _busy = 40;
-    // The piece a finger breaks off is drawn again later.
+    if (event is PointerDownEvent) {
+      _down.add(event.pointer);
+    } else if (event is PointerUpEvent || event is PointerCancelEvent) {
+      _down.remove(event.pointer);
+      if (_held && _down.isEmpty) {
+        _held = false;
+        _next();
+      }
+    }
+    _breakOff();
+  }
+
+  // A list that scrolls by itself, a page that comes or goes.
+  bool _moves(Notification notification) {
+    if (notification is ScrollNotification ||
+        notification is NavigationNotification) {
+      _busy = 40;
+    }
+    return false;
+  }
+
+  // The piece that is broken off is drawn again later.
+  void _breakOff() {
     if (_now case final now?) {
       setState(() => _now = null);
       _left.insert(0, now);
@@ -156,8 +185,13 @@ class _RawDrawAheadState extends State<RawDrawAhead> {
     final now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
     _quick = now - _last < const Duration(milliseconds: 40) ? _quick + 1 : 0;
     _last = now;
+    if (_down.isNotEmpty) {
+      _held = true;
+      return;
+    }
     if (_busy > 0) {
       _busy--;
+      _breakOff();
       return _next();
     }
     if (_now == null && _quick < 4 && _waited++ < 60) return _next();
@@ -178,18 +212,23 @@ class _RawDrawAheadState extends State<RawDrawAhead> {
     alignment: Alignment.topLeft,
     fit: StackFit.passthrough,
     children: [
-      widget.child,
+      NotificationListener<Notification>(
+        onNotification: _enabled ? _moves : null,
+        child: widget.child,
+      ),
       if (_now case (:final build, :final onWindow))
         Positioned.fill(
           key: ValueKey(_number),
           child: IgnorePointer(
             child: ExcludeSemantics(
-              child: onWindow
-                  ? Builder(builder: build)
-                  : Opacity(
-                      opacity: 1 / 255,
-                      child: Builder(builder: build),
-                    ),
+              child: DrawnAhead(
+                child: onWindow
+                    ? Builder(builder: build)
+                    : Opacity(
+                        opacity: 1 / 255,
+                        child: Builder(builder: build),
+                      ),
+              ),
             ),
           ),
         ),

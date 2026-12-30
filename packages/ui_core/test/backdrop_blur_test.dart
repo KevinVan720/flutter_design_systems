@@ -389,6 +389,54 @@ void main() {
     expect(RawBackdropScope.debugFrame.kept, 5);
   });
 
+  testWidgets('what is drawn ahead gets its picture in its second frame', (
+    tester,
+  ) async {
+    _size(tester);
+    Widget page(List<Widget> children) => RawBackdropScope(
+      color: const Color(0xFF102030),
+      child: Stack(children: children),
+    );
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: RawDrawAhead(
+          enabled: true,
+          pieces: [
+            (_) => page([
+              _light(),
+              Positioned(
+                left: 20,
+                top: 40,
+                width: 200,
+                height: 90,
+                child: _glass(grouped: true),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: 80,
+                child: _glass(),
+              ),
+            ]),
+          ],
+          child: page([_light()]),
+        ),
+      ),
+    );
+    final made = RawBackdropScope.debugFrame.made;
+    var drawn = 0;
+    for (var i = 0; i < 80; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      if (find.byType(RawBackdropBlur).evaluate().isEmpty) continue;
+      drawn++;
+      // The card's, and the bar's over it.
+      expect(RawBackdropScope.debugFrame.made - made, (drawn - 1) * 2);
+    }
+    expect(drawn, 2);
+  });
+
   testWidgets('glass over what can not be read blurs for itself', (
     tester,
   ) async {

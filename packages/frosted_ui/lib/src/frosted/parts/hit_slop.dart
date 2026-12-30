@@ -204,7 +204,7 @@ class FrostedFieldLineBox extends SingleChildRenderObjectWidget {
   }
 }
 
-class _RenderFieldRoom extends RenderProxyBox {
+class _RenderFieldRoom extends RenderProxyBox implements RawPaintsNothing {
   _RenderFieldRoom(this._across);
 
   bool get across => _across;
@@ -319,7 +319,7 @@ class _Lane extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderLane();
 }
 
-class _RenderLane extends RenderProxyBox {
+class _RenderLane extends RenderProxyBox implements RawPaintsNothing {
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
     if (super.hitTest(result, position: position)) return true;
@@ -346,7 +346,7 @@ class FrostedLaneKey extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderLaneKey();
 }
 
-class _RenderLaneKey extends RenderProxyBox {
+class _RenderLaneKey extends RenderProxyBox implements RawPaintsNothing {
   _RenderLane? get _lane {
     for (var node = parent; node != null; node = node.parent) {
       if (node is _RenderLane) return node;
@@ -397,7 +397,7 @@ class _RenderLaneKey extends RenderProxyBox {
   }
 }
 
-class _RenderFieldLine extends RenderProxyBox {
+class _RenderFieldLine extends RenderProxyBox implements RawPaintsNothing {
   _RenderFieldLine(this._label, this._textDirection, this._ownNode);
 
   bool _ownNode;

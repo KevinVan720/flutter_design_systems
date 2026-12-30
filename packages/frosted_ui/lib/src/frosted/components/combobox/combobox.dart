@@ -910,7 +910,8 @@ class _TagFlowData extends ContainerBoxParentData<RenderBox> {}
 class _RenderTagFlow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _TagFlowData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _TagFlowData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _TagFlowData>
+    implements RawPaintsNothing {
   _RenderTagFlow(
     this._spacing,
     this._runSpacing,

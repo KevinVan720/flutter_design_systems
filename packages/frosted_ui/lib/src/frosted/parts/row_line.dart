@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
 /// A list row's words and its trailing part on one line: the trailing part
 /// at its own width up to [endShare] of the line, on the end keyline, the
@@ -54,7 +55,8 @@ class _RowLineParentData extends ContainerBoxParentData<RenderBox> {}
 class _RenderRowLine extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _RowLineParentData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _RowLineParentData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _RowLineParentData>
+    implements RawPaintsNothing {
   _RenderRowLine({
     required this._gap,
     required this._endShare,

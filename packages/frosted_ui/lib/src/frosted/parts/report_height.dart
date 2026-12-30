@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
 /// Reports its child's laid-out height to [onHeight] after the frame that
 /// changed it (the shell's measured allowance). Plumbing of the shell and
@@ -35,7 +36,7 @@ class FrostedReportHeight extends SingleChildRenderObjectWidget {
   }
 }
 
-class _RenderReportHeight extends RenderProxyBox {
+class _RenderReportHeight extends RenderProxyBox implements RawPaintsNothing {
   _RenderReportHeight(this.onHeight);
 
   ValueChanged<double> onHeight;

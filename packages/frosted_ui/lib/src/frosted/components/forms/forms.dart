@@ -2475,7 +2475,7 @@ class _FigureFloor extends SingleChildRenderObjectWidget {
   ) => renderObject.floor = floor;
 }
 
-class _RenderFigureFloor extends RenderProxyBox {
+class _RenderFigureFloor extends RenderProxyBox implements RawPaintsNothing {
   _RenderFigureFloor(this._floor);
 
   double _floor;
@@ -2515,7 +2515,8 @@ class _StepperRowData extends ContainerBoxParentData<RenderBox> {}
 class _RenderStepperRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _StepperRowData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _StepperRowData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _StepperRowData>
+    implements RawPaintsNothing {
   _RenderStepperRow(this._direction);
 
   static const double _gap = FrostedChromeMetrics.stepperGap;

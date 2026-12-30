@@ -7,6 +7,8 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../backdrop_blur.dart' show RawPaintsNothing;
+
 /// A target whose taps reach past its own box, to [reachWidth] in all: as far at
 /// both sides as its line has room, and never past the middle between it and the
 /// next target.
@@ -114,7 +116,9 @@ class LineTarget extends SingleChildRenderObjectWidget {
 }
 
 /// [LineTarget]'s render object.
-class RenderLineTarget extends RenderProxyBox with LineReach {
+class RenderLineTarget extends RenderProxyBox
+    with LineReach
+    implements RawPaintsNothing {
   /// Reaches [_reachWidth] round its child.
   RenderLineTarget(this._reachWidth);
 

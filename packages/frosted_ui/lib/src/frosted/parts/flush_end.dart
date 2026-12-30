@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
 /// Marks a row's content: the text and controls the row stands at the
 /// centre of its minimum height. A [FrostedFlushEnd] above it reads where
@@ -14,7 +15,7 @@ class FrostedRowContent extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderRowContent();
 }
 
-class _RenderRowContent extends RenderProxyBox {
+class _RenderRowContent extends RenderProxyBox implements RawPaintsNothing {
   /// The lowest edge of what the row draws, in [ancestor]'s coordinates:
   /// the bottom of whichever of its parts reaches lowest.
   double? bottomIn(RenderObject ancestor) {
@@ -51,7 +52,7 @@ class FrostedFlushEnd extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderFlushEnd();
 }
 
-class _RenderFlushEnd extends RenderProxyBox {
+class _RenderFlushEnd extends RenderProxyBox implements RawPaintsNothing {
   @override
   void performLayout() {
     final box = child;

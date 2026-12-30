@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart' show RawCorner, RawPaintsNothing;
 
 import '../../chrome_metrics.dart';
 import '../../parts/act_row.dart';
@@ -667,7 +667,7 @@ double _overhang(
   return math.max(0.0, (width(heavy) - width(own)) / 2);
 }
 
-class _RenderSpill extends RenderShiftedBox {
+class _RenderSpill extends RenderShiftedBox implements RawPaintsNothing {
   _RenderSpill(this._inset, this._round, this._faceHeight, this._overhang)
     : super(null);
 
@@ -914,7 +914,8 @@ class _RowData extends ContainerBoxParentData<RenderBox> {}
 class _RenderButtonRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _RowData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _RowData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _RowData>
+    implements RawPaintsNothing {
   _RenderButtonRow(
     this._direction,
     this._gap,
@@ -1332,7 +1333,8 @@ class _SetAsWide extends SingleChildRenderObjectWidget {
 }
 
 class _RenderSetAsWide extends RenderShiftedBox
-    with RelayoutWhenSystemFontsChangeMixin {
+    with RelayoutWhenSystemFontsChangeMixin
+    implements RawPaintsNothing {
   _RenderSetAsWide(this._measure) : super(null);
 
   @override

@@ -102,6 +102,6 @@ export 'frosted/editing.dart' hide frostedTouchEditing;
 export 'frosted/glyphs.dart';
 export 'frosted/localizations.dart';
 export 'frosted/palette_swatch.dart';
-export 'frosted/materials.dart' hide frostedMaterialsOf, frostedPaneFilter;
+export 'frosted/materials.dart' hide frostedMaterialsOf, frostedPaneBlur;
 export 'frosted/merge.dart';
 export 'frosted/theme.dart' hide FrostedPageForegroundScope;

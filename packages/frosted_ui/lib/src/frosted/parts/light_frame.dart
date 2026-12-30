@@ -3,6 +3,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
+
+import 'plain_web.dart';
 
 /// The box one light is laid over: the app below a host. A page's backdrop
 /// under it ([FrostedAnchoredLight]) paints the part of that one light that
@@ -17,7 +20,7 @@ class FrostedLightFrame extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderLightFrame();
 }
 
-class _RenderLightFrame extends RenderProxyBox {
+class _RenderLightFrame extends RenderProxyBox implements RawPaintsNothing {
   final Set<_RenderAnchoredLight> _lights = <_RenderAnchoredLight>{};
   final _KeptWashes _washes = _KeptWashes();
 
@@ -276,7 +279,11 @@ class _RenderAnchoredLight extends RenderBox {
     // light over its own box, painted as a CustomPaint or a DecoratedBox
     // paints it.
     final whole = place == null ? size : _frame!.size;
-    if (place != null) canvas.clipRect(offset & size);
+    // In a browser glass shows it small, where a soft edge would ask the graphics
+    // card for programs that nothing else needs.
+    if (place != null) {
+      canvas.clipRect(offset & size, doAntiAlias: !frostedOnWeb);
+    }
     final origin = offset - (place ?? Offset.zero);
     canvas.translate(origin.dx, origin.dy);
     if (_painter case final FrostedWashPainter wash) {

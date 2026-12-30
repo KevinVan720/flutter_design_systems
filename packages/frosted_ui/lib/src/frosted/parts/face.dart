@@ -351,11 +351,14 @@ class _ClearedState extends State<_Cleared> {
             tween: Tween(end: widget.lit),
             duration: motion.fast,
             curve: motion.curve,
-            builder: (context, lift, _) => _Rise(
-              outline: widget.outline,
-              shadows: t.isDark ? _nightGlow(lift) : frostedLift(t, lift),
-              textDirection: Directionality.maybeOf(context),
-            ),
+            builder: (context, lift, _) => lift <= 0
+                ? const SizedBox.shrink()
+                : _Rise(
+                    outline: widget.outline,
+                    shadows: t.isDark ? _nightGlow(lift) : frostedLift(t, lift),
+                    textDirection: Directionality.maybeOf(context),
+                    pixels: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+                  ),
           ),
         ),
         // Under the face, so it never touches the face's words.
@@ -441,6 +444,37 @@ const double _keysShade = .4;
 double _keysOf(double lit) =>
     ((lit - _pointerLit) / (1 - _pointerLit)).clamp(0.0, 1.0);
 
+// [shadows], the first on top as in CSS, outside [part] alone. A blur would cost
+// the web's engine passes of its own in every frame, and one more to take the
+// part out of it.
+void _castOutside(
+  Canvas canvas,
+  RRect part,
+  List<BoxShadow> shadows,
+  double pixels,
+) {
+  for (final s in shadows.reversed) {
+    if (s.blurRadius == 0 && s.offset == Offset.zero) {
+      // A line round the part.
+      final line = RawCornerBorder.outsetRRect(part, s.spreadRadius);
+      if (s.spreadRadius > 0) {
+        canvas.drawDRRect(line, part, Paint()..color = s.color);
+      }
+      continue;
+    }
+    paintSoftShadow(
+      canvas,
+      part,
+      color: s.color,
+      sigma: s.blurSigma,
+      offset: s.offset,
+      spread: s.spreadRadius,
+      outside: true,
+      pixelRatio: pixels,
+    );
+  }
+}
+
 // [shadows] cast by [outline], drawn only outside it: glass never shows its
 // own shadow through itself.
 class _Rise extends LeafRenderObjectWidget {
@@ -448,7 +482,11 @@ class _Rise extends LeafRenderObjectWidget {
     required this.outline,
     required this.shadows,
     required this.textDirection,
+    required this.pixels,
   });
+
+  // Device pixels per point.
+  final double pixels;
 
   final ShapeBorder outline;
   final List<BoxShadow> shadows;
@@ -459,10 +497,12 @@ class _Rise extends LeafRenderObjectWidget {
     outline: outline,
     shadows: shadows,
     textDirection: textDirection,
+    pixels: pixels,
   );
 
   @override
   void updateRenderObject(BuildContext context, _RenderRise box) => box
+    ..pixels = pixels
     ..outline = outline
     ..shadows = shadows
     ..textDirection = textDirection;
@@ -473,7 +513,15 @@ class _RenderRise extends RenderBox {
     required this._outline,
     required this._shadows,
     required this._textDirection,
+    required this._pixels,
   });
+
+  double _pixels;
+  set pixels(double v) {
+    if (v == _pixels) return;
+    _pixels = v;
+    markNeedsPaint();
+  }
 
   ShapeBorder _outline;
   set outline(ShapeBorder v) {
@@ -518,7 +566,18 @@ class _RenderRise extends RenderBox {
         s.offset.distance + s.spreadRadius.abs() + s.blurRadius * 2,
       );
     }
-    // Outside the part only: clipped round it, or taken out of the shadows
+    // Outside the part only. On the web a round part's come without a blur.
+    final round = frostedOnWeb
+        ? RawCornerBorder.maybeRRect(
+            _outline,
+            box,
+            textDirection: _textDirection,
+          )
+        : null;
+    if (round != null) {
+      return _castOutside(canvas, round, shadows, _pixels);
+    }
+    // Any other is clipped round it, or taken out of the shadows
     // where such a clip costs a picture in every frame.
     final outline = _outline.getOuterPath(box, textDirection: _textDirection);
     final cutOut = frostedWithoutWasm;
@@ -680,29 +739,14 @@ class FrostedClearPatch extends StatelessWidget {
   Widget build(BuildContext context) {
     if (level <= 0) return const SizedBox.shrink();
     final (matrix, lift) = of(context.frostedTheme, level);
-    return ClipPath(
-      clipper: ShapeBorderClipper(
-        shape: outline,
-        textDirection: Directionality.maybeOf(context),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          BackdropFilter(
-            // Composed with one that changes nothing: Flutter 3.50 on the web
-            // drops a colour filter on its own while it is still drawn.
-            filter: ui.ImageFilter.compose(
-              outer: ui.ColorFilter.matrix([
-                for (var i = 0; i < 20; i++)
-                  // The offset column is in 0 to 255.
-                  i == 4 || i == 9 || i == 14 ? lift * 255 : matrix[i],
-              ]),
-              inner: ui.ColorFilter.matrix(frostedSaturate(1)),
-            ),
-            child: const SizedBox.expand(),
-          ),
-        ],
-      ),
+    return RawBackdropBlur(
+      sigma: 0,
+      colors: [
+        for (var i = 0; i < 20; i++)
+          // The offset column is in 0 to 255.
+          i == 4 || i == 9 || i == 14 ? lift * 255 : matrix[i],
+      ],
+      shape: outline,
     );
   }
 
@@ -1054,6 +1098,7 @@ class FrostedGlass extends StatelessWidget {
         ? cut.borderRadius.resolve(direction)
         : radius;
     final path = cut is RoundedRectangleBorder ? null : cut;
+    final outline = path ?? RoundedRectangleBorder(borderRadius: corners);
     Widget clip(Widget child) => path == null
         ? ClipRRect(borderRadius: corners, child: child)
         : ClipPath(
@@ -1217,29 +1262,23 @@ class FrostedGlass extends StatelessWidget {
             // layer.
             child: formed <= 0
                 ? const SizedBox.expand()
-                : clip(
-                    TweenAnimationBuilder<double>(
-                      tween: Tween(end: clearing),
-                      duration: motion.fast,
-                      curve: motion.curve,
-                      builder: (context, cleared, _) => shares
-                          ? BackdropFilter.grouped(
-                              filter: frostedPaneFilter(
-                                recipe,
-                                cleared,
-                                presence: formed,
-                              ),
-                              child: const SizedBox.expand(),
-                            )
-                          : BackdropFilter(
-                              filter: frostedPaneFilter(
-                                recipe,
-                                cleared,
-                                presence: formed,
-                              ),
-                              child: const SizedBox.expand(),
-                            ),
-                    ),
+                : TweenAnimationBuilder<double>(
+                    tween: Tween(end: clearing),
+                    duration: motion.fast,
+                    curve: motion.curve,
+                    builder: (context, cleared, _) {
+                      final (sigma, colors) = frostedPaneBlur(
+                        recipe,
+                        cleared,
+                        presence: formed,
+                      );
+                      return RawBackdropBlur(
+                        sigma: sigma,
+                        colors: colors,
+                        shape: outline,
+                        grouped: shares,
+                      );
+                    },
                   ),
           ),
           // Light glass's floor, laid over the filtered backdrop.
@@ -1267,20 +1306,17 @@ class FrostedGlass extends StatelessWidget {
           Positioned.fill(
             child: formed <= 0
                 ? const SizedBox.expand()
-                : clip(
-                    BackdropFilter(
-                      filter: ui.ImageFilter.blur(
-                        sigmaX: t.materials.sheer.blur * formed,
-                        sigmaY: t.materials.sheer.blur * formed,
-                      ),
-                      child: const SizedBox.expand(),
-                    ),
+                : RawBackdropBlur(
+                    sigma: t.materials.sheer.blur * formed,
+                    shape: outline,
                   ),
           ),
         face,
       ],
     );
-    return face;
+    return recipe != null && !opaque && !onGlass || softens
+        ? RawBackdropSurface(child: face)
+        : face;
   }
 }
 
@@ -1296,7 +1332,7 @@ class _Laid extends Opacity {
   );
 }
 
-class _RenderLaid extends RenderOpacity {
+class _RenderLaid extends RenderOpacity implements RawPaintsNothing {
   _RenderLaid({super.opacity, super.alwaysIncludeSemantics});
 
   // Also whether it is a repaint boundary.
@@ -1307,7 +1343,7 @@ class _RenderLaid extends RenderOpacity {
 
 /// Light glass's minimum: white laid at [floor] over the filtered backdrop, so
 /// black behind the glass comes out [floor] and every hue keeps its colour
-/// ([frostedPaneFilter]).
+/// ([frostedPaneBlur]).
 class _Lift extends CustomPainter {
   const _Lift(this.floor);
 
@@ -1553,6 +1589,7 @@ class _FacePaintState extends AnimatedWidgetBaseState<_FacePaint> {
         litFromAbove: widget.litFromAbove,
         rim: widget.rim,
         textDirection: widget.textDirection,
+        pixels: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
       ),
       child: widget.child,
     );
@@ -1577,7 +1614,11 @@ class _FacePainter extends CustomPainter {
     required this.litFromAbove,
     required this.rim,
     required this.textDirection,
+    required this.pixels,
   });
+
+  // Device pixels per point.
+  final double pixels;
 
   final BorderRadius radius;
   final OutlinedBorder? path;
@@ -1644,7 +1685,9 @@ class _FacePainter extends CustomPainter {
     if (cut != null) return _paintPath(canvas, Offset.zero & size, cut);
     final rect = Offset.zero & size;
     final outer = radius.toRRect(rect);
-    if (shadows.isNotEmpty) {
+    if (shadows.isNotEmpty && frostedOnWeb) {
+      _castOutside(canvas, outer, shadows, pixels);
+    } else if (shadows.isNotEmpty) {
       var reach = 1.0;
       for (final s in shadows) {
         reach = math.max(
@@ -1860,6 +1903,7 @@ class _FacePainter extends CustomPainter {
       !_same(old.shadows, shadows) ||
       old.textDirection != textDirection ||
       old.litFromAbove != litFromAbove ||
+      old.pixels != pixels ||
       old.rim != rim;
 
   static bool _same<T>(List<T> a, List<T> b) {

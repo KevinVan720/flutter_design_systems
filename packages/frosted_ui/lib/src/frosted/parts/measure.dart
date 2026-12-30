@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
 /// The window width from which a control stops taking its column's width.
 const double frostedMeasureFrom = 600;
@@ -44,7 +45,7 @@ class FrostedFieldWidth extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderFieldWidth();
 }
 
-class _RenderFieldWidth extends RenderProxyBox {
+class _RenderFieldWidth extends RenderProxyBox implements RawPaintsNothing {
   @override
   void performLayout() {
     final child = this.child!;
