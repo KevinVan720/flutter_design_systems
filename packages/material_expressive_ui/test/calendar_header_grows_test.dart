@@ -58,7 +58,7 @@ void main() {
     expect(words.size.height, moreOrLessEquals(needed));
     expect(
       tester.getRect(month).bottom,
-      lessThanOrEqualTo(tester.getRect(find.text('l').first).top),
+      lessThanOrEqualTo(tester.getRect(find.text('L').first).top),
       reason: 'the weekdays stand under the whole month',
     );
   });
