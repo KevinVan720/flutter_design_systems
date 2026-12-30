@@ -1037,6 +1037,16 @@ class StintController extends ChangeNotifier {
     return true;
   }
 
+  /// Saves the new task that is open. It stays the draft it was written in, so
+  /// that its page goes as it is and doesn't turn into the task's on the way.
+  bool createTask() {
+    final d = draft;
+    if (d == null || !d.validate(words)) return false;
+    repository.put(d.task);
+    _sync();
+    return true;
+  }
+
   void changeTasks(Iterable<String> ids, {bool? done, String? project}) {
     final changing = ids.toSet();
     if (changing.contains(draft?.task.id)) keepNow();

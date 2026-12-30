@@ -194,7 +194,7 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
           (null, w.cancel, StudioAct.plain),
         ],
       );
-      return mounted && keep != null && (!keep || c.saveTask());
+      return mounted && keep != null && (!keep || c.createTask());
     } finally {
       asking = false;
     }

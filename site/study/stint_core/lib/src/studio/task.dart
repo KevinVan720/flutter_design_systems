@@ -63,7 +63,7 @@ class _TaskPageState extends State<TaskPage> {
 
   void _create() {
     final task = c.draft?.task;
-    if (task == null || !c.saveTask()) return;
+    if (task == null || !c.createTask()) return;
     kit.notice(context, w.taskCreated(w.text(task.title)));
     host.leaveTask();
   }

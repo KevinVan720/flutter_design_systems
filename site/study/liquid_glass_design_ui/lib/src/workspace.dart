@@ -165,6 +165,16 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     if (await mayLeave() && mounted) leaveTask();
   }
 
+  /// Saved from Search, a new task is made and its sheet goes, as by the sheet's tick.
+  @override
+  void save() {
+    final task = c.draft?.task;
+    if (task == null || !_isNew) return super.save();
+    if (!c.createTask()) return;
+    kit.notice(context, w.taskCreated(w.text(task.title)));
+    leaveTask();
+  }
+
   /// The sheet goes with the new task, however that was kept or left.
   void _follow() {
     final sheet = _writing;
