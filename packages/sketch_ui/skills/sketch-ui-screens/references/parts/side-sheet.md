@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showSketchSideSheet<T>(…)` gives `Future<T?>`: Slides a tall sheet of paper in from the window's `edge` (its end by default), a pencil line down its inner edge, its `title` in the hand and a close key at its top, `builder`'s content under them and `footer` keys at its foot.
+`showSketchSideSheet<T>(…)` gives `Future<T?>`: Shows the content of `builder` in a sheet at one side of the window, as high as the window, and completes with the value it is closed with.
 
 - `required BuildContext context`: The context the sheet opens over.
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

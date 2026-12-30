@@ -1,20 +1,7 @@
 part of 'data_views.dart';
 
-/// A value picked on a ruler: short pencil strokes, a numbered one every
-/// [majorEvery] steps, the value written over the scale and a heavy accent
-/// stroke over the middle.
-///
-/// The picker is ui_core's [RawRulerPicker]. A drag moves the scale, a fling
-/// coasts on and settles on a step, a mouse wheel or a trackpad scrolls it,
-/// and each step crossed is felt where the platform gives feedback. It is one
-/// Tab stop: the arrows move a step (Right and Up raise it; Left in right to
-/// left), Page Up and Page Down [majorEvery] steps, Home and End the ends. A
-/// screen reader hears a slider: [semanticLabel] (else [label]) and the value
-/// as [valueFormat] writes it. Inside a field in error it reads as invalid and
-/// takes the error ink. Right to left, the values grow to the left.
-///
-/// It fills the width it is given and stands as tall as its words need, the
-/// ticks' numbers written without the unit the value carries.
+/// A ruler to choose a number on. Drag it, scroll it or use the arrow keys; it
+/// stops at a step.
 ///
 /// ```dart
 /// SketchRulerPicker(
@@ -29,7 +16,7 @@ part of 'data_views.dart';
 ///
 /// {@category Forms}
 class SketchRulerPicker extends StatelessWidget {
-  /// A ruler picking [value] from [min] to [max] in steps of [step].
+  /// A ruler from [min] to [max] in steps of [step], at [value].
   const SketchRulerPicker({
     super.key,
     required this.value,
@@ -49,39 +36,38 @@ class SketchRulerPicker extends StatelessWidget {
        assert(step > 0, 'a step moves'),
        assert(majorEvery > 0, 'a major tick comes round');
 
-  /// The value under the indicator, from [min] to [max].
+  /// The value.
   final double value;
 
-  /// Called with each step the scale settles on; null turns the picker off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The smallest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The largest value.
   final double max;
 
-  /// The step the scale settles on.
+  /// The distance from one step to the next.
   final double step;
 
-  /// How many steps from one labelled tick to the next.
+  /// How many steps there are from one number on the ruler to the next.
   final int majorEvery;
 
-  /// What it sets, over the value; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// What the number is, above the value.
   final String? label;
 
-  /// How the value and the ticks are written, with their unit; null, the
-  /// reader's numbers.
+  /// Writes the value with its unit; null writes the number in the user's
+  /// language. The ruler shows its numbers without the unit.
   final RawChartValueFormat? valueFormat;
 
   /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Called with the value when a drag or a key starts to move it.
+  /// Called with the value when a drag or a key begins to move it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value the scale settles on when a move ends.
+  /// Called with the value when the ruler has stopped.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -418,17 +404,8 @@ class _SketchRulerFade extends StatelessWidget {
   );
 }
 
-/// A value picked round the gauge's pencilled arc, as [SketchGauge] reads one:
-/// the accent stroke up to the value, the needle with a pencilled disc at its
-/// tip and the value under the hub.
-///
-/// The dial is ui_core's [RawDialPicker]: a press or a drag anywhere on it
-/// points the value at the pointer's angle (past the arc's ends, the nearer
-/// end), snapped to [step]. It is one Tab stop: the arrows move a step,
-/// Page Up and Page Down [pageStep] (a tenth of the scale when null), Home
-/// and End the ends. A screen reader hears a slider: [semanticLabel] (else
-/// [label]) and the value as [valueFormat] writes it. The arc runs from the
-/// reading start, the other way round right to left.
+/// A dial to choose a number with. Drag round it or use the arrow keys; it
+/// moves from one [step] to the next.
 ///
 /// ```dart
 /// SketchDialPicker(
@@ -444,7 +421,7 @@ class _SketchRulerFade extends StatelessWidget {
 ///
 /// {@category Forms}
 class SketchDialPicker extends StatelessWidget {
-  /// A dial picking [value] from [min] to [max] in steps of [step].
+  /// A dial from [min] to [max], at [value].
   const SketchDialPicker({
     super.key,
     required this.value,
@@ -465,45 +442,44 @@ class SketchDialPicker extends StatelessWidget {
   }) : assert(min < max, 'min reaches max'),
        assert(step > 0, 'a step moves');
 
-  /// The value the dial points at, from [min] to [max].
+  /// The value it points to.
   final double value;
 
-  /// Called with each step the dial is pointed at; null turns it off.
+  /// Called with each new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The smallest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The largest value.
   final double max;
 
-  /// The step the dial snaps to.
+  /// The distance between two values it can have, from [min] on.
   final double step;
 
-  /// How far Page Up and Page Down move it; null, a tenth of the scale.
+  /// How much Page Up and Page Down change it; null is a tenth of the scale.
   final double? pageStep;
 
-  /// What it sets, under the value; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// What the number is, below the value.
   final String? label;
 
-  /// How the value and the scale's ends are written, with their unit; null,
-  /// the reader's numbers.
+  /// Writes the value and the two ends of the scale, with their unit; null
+  /// writes the number in the user's language.
   final RawChartValueFormat? valueFormat;
 
-  /// How many labelled ticks stand round the scale, its ends included.
+  /// About how many numbers the scale has.
   final int tickCount;
 
-  /// The dial's width and height.
+  /// The width and height.
   final double size;
 
   /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Called with the value when a drag or a key starts to move it.
+  /// Called when a drag or a key begins to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value when a move ends.
+  /// Called when a drag ends, or after a key changed the value.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -642,7 +618,7 @@ class _SketchDialPainter extends CustomPainter {
   final _SketchDataInk ink;
   final TextScaler scaler;
 
-  /// The scale's least and greatest values, written.
+  /// The text of the lowest and the highest value.
   final (String, String) ends;
 
   @override

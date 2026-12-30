@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showSketchBottomSheet<T>(…)` gives `Future<T?>`: A `SketchSheet` round `builder`'s content, named `title`, with a close key and `footer` keys, sliding up from the screen's foot on the app's root navigator: the page dims; a tap on the dim (unless `barrierDismissible` is false), Escape or a drag down closes it.
+`showSketchBottomSheet<T>(…)` gives `Future<T?>`: Shows a `SketchSheet` with the content of `builder` and completes with the value it is closed with.
 
 - `required BuildContext context`: The context the sheet opens over.
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

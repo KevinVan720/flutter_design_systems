@@ -18,7 +18,7 @@ A one-time code field takes a code of a known length, with a place for each char
 - `FocusNode? focusNode`: Its focus node.
 - `ValueChanged<String>? onChanged`: Called as the figures change.
 - `ValueChanged<String>? onCompleted`: Called once every box holds a figure.
-- `String? errorText`: What is wrong with the code, under the boxes, each drawn in the danger colour; null: nothing.
+- `String? errorText`: The error text under it.
 - `Widget? error`: The error widget to display for an invalid code.
 - `bool obscureText = false`: Whether the figures show as dots.
 - `bool enabled = true`: Whether it takes input.

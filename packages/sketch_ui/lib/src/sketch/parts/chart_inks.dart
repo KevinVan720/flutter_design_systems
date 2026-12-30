@@ -1,4 +1,4 @@
-/// The colours of a chart's series, for a chart built from Sketch's parts.
+/// The colours and the hatching of a chart's series, for a chart of your own.
 library;
 
 import 'dart:math' as math;
@@ -8,14 +8,14 @@ import 'package:flutter/widgets.dart';
 import '../pencil.dart';
 import '../theme.dart';
 
-/// The colour of series [index]: the accent, then the theme's tones, each as
-/// the palette gives it.
+/// The colour of series [index]: the accent colour first, then other colours of
+/// the theme.
 Color sketchSeriesColor(SketchColors c, int index) {
   final tones = [c.accent, c.info, c.success, c.danger, c.warning, c.textMuted];
   return tones[index % tones.length];
 }
 
-/// Each series' hatch angle, so that series differ without colour.
+/// The angle of each series' lines, so that they differ without colour.
 const sketchSeriesAngles = [
   math.pi / 4,
   -math.pi / 4,
@@ -25,7 +25,7 @@ const sketchSeriesAngles = [
   -3 * math.pi / 8,
 ];
 
-/// Hatching across [rect] at [angle], [gap] apart.
+/// Draws parallel lines over [rect] at [angle], [gap] apart.
 void sketchSeriesHatch(
   Canvas canvas,
   Rect rect,
@@ -46,18 +46,18 @@ void sketchSeriesHatch(
   canvas.restore();
 }
 
-/// A series in a legend: a small box hatched as the series is.
+/// A small box for a legend, filled with lines as its series.
 class SketchSeriesSwatch extends CustomPainter {
-  /// A box in [color], hatched at [angle].
+  /// A box with lines in [color] at [angle].
   const SketchSeriesSwatch(this.color, this.angle, this.roughness);
 
-  /// The series' colour.
+  /// The colour of the series.
   final Color color;
 
-  /// Its strokes' angle.
+  /// The angle of its lines.
   final double angle;
 
-  /// How much the hand wanders.
+  /// How much the lines wobble.
   final double roughness;
 
   @override

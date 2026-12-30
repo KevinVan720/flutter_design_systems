@@ -18,24 +18,24 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required T? value`: The chosen value; null shows `hintText`.
 - `required ValueChanged<T>? onChanged`: Called with the value chosen; null turns it off.
 - `String? labelText`: The label above it.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Text shown while nothing is chosen.
-- `Widget? hint`: Shown while it is empty, in place of `hintText`.
+- `Widget? hint`: Shown while nothing is chosen, in place of `hintText`.
 - `String? helperText`: Help under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
+- `Widget? error`: A widget in place of `errorText`.
 - `String? semanticLabel`: Its name for a screen reader when there is no `labelText`.
-- `SketchStyle? menuStyle`: Overrides for the list it opens, over `SketchThemeData.menuStyle`: the panel's paper, line, outline, shadows and size (a `RawStyle.maximumSize` height its tallest, 360 of its own); each row's overlay, text, glyphs, space and height, for the row's state.
+- `SketchStyle? menuStyle`: The style of the list; it overrides `SketchThemeData.menuStyle`.
 
 ## Its pieces
 
 `SketchSelectItem<T>(…)`
 
-- `required T value`: What choosing it means.
-- `required String label`: Its text: its name to a screen reader, and what the closed field shows when it is chosen.
+- `required T value`: The value that choosing it gives.
+- `required String label`: Its label.
 - `bool enabled = true`: Whether it can be chosen.
-- `Widget? child`: What its row in the open list shows, in place of `label`'s text.
+- `Widget? child`: What the list shows for it, in place of `label`.
 
 ## Choose a paper size
 

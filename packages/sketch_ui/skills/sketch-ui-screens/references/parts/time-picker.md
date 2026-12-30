@@ -16,11 +16,11 @@ A time picker takes a time of day.
 - `required SketchTime? value`: The time; null is empty.
 - `required ValueChanged<SketchTime?>? onChanged`: Called with the new time; null turns it off.
 - `String? labelText`: The label above it.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? helperText`: Help under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
+- `Widget? error`: A widget in place of `errorText`.
 - `bool? alwaysUse24HourFormat`: Whether the clock runs to 24; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls it when there is no `labelText`.
 

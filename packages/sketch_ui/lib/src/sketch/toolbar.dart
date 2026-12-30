@@ -1,4 +1,4 @@
-/// A toolbar in Sketch's hand.
+/// Sketch's toolbar.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -7,18 +7,12 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// The controls that act on one thing (a note's formatting, a page's
-/// view) on one line, straight on the paper: [SketchIconButton]s (in the
-/// accent while `selected`), [SketchButton]s and a [SketchSegmentedButton],
-/// a small space between them.
+/// A toolbar for controls that belong together, such as those for the format of
+/// a text. Put [SketchIconButton]s, [SketchButton]s and a
+/// [SketchSegmentedButton] in it.
 ///
-/// The line is one tab stop: Tab lands on the control used last (the first
-/// at first), the next Tab leaves. Left and Right ([direction]'s arrows,
-/// mirrored right to left) move between the controls and wrap, Home and End
-/// go to the ends, turned-off controls are passed over and a text field
-/// keeps its own arrows; each control draws its own focus, twice-drawn
-/// lines after a key. A screen reader hears a group named [semanticLabel] round the
-/// controls' own nodes. Built on ui_core's RawToolbar.
+/// Tab goes to the control used last, and the next Tab leaves the toolbar. The
+/// arrow keys move between the controls.
 ///
 /// ```dart
 /// SketchToolbar(semanticLabel: 'Formatting', children: [SketchIconButton(icon: const Text('B'), semanticLabel: 'Bold', selected: bold, onPressed: toggleBold)])
@@ -38,15 +32,14 @@ class SketchToolbar extends StatelessWidget {
   /// The controls, in order.
   final List<Widget> children;
 
-  /// What a screen reader calls the toolbar ("Formatting").
+  /// The name for a screen reader, such as "Text formatting".
   final String? semanticLabel;
 
-  /// Along the line (the default) or down.
+  /// Whether the controls are side by side or one above the other.
   final Axis direction;
 
-  /// Builds a "More" control for the controls that do not fit (a
-  /// [SketchMenu] of them, say), given the indexes of the hidden
-  /// [children]; null: the line scrolls along instead.
+  /// Builds a control for those that don't fit, such as a [SketchMenu], from
+  /// the indexes of the hidden [children]. Null lets the toolbar scroll.
   final RawToolbarOverflowBuilder? overflowBuilder;
 
   @override

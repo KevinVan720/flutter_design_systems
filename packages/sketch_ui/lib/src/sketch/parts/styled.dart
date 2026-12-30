@@ -10,10 +10,11 @@ import 'package:ui_core/ui_core.dart';
 import '../pencil.dart';
 import '../theme.dart';
 
-/// The cursor [layers] give a pressable part: the first layer's
-/// [RawStyle.mouseCursor] for its state, a hand (an arrow when disabled)
-/// where it gives none; null when no layer gives one, so the part keeps
-/// its own.
+/// The mouse cursor of a component that can be pressed, for
+/// `RawButton.mouseCursor`: the first [RawStyle.mouseCursor] in [layers],
+/// otherwise a hand, or an arrow when it is disabled.
+///
+/// Null if no style in [layers] has a cursor.
 ///
 /// ```dart
 /// RawButton(mouseCursor: sketchCursor([style, theme.cardStyle]), onPressed: open, builder: build)
@@ -29,11 +30,8 @@ MouseCursor? sketchCursor(List<RawStyle?> layers) =>
       )
     : null;
 
-/// A part's box as [style] sizes it, as Material's `ButtonStyle` does: its
-/// `fixedSize` in each direction it gives (a side it leaves infinite keeps
-/// the part's), else at least its `minimumSize` (else [minWidth] and
-/// [minHeight], the part's own, which yield to a `maximumSize` under them)
-/// and at most its `maximumSize` (else [maxWidth] and [maxHeight]).
+/// The sizes in [style] as constraints. `fixedSize` wins over `minimumSize` and
+/// `maximumSize`. Where the style has none, the given values are used.
 ///
 /// ```dart
 /// ConstrainedBox(constraints: sketchConstraints(RawStyleOf([style], const {}), minHeight: 44), child: row)
@@ -70,9 +68,8 @@ BoxConstraints sketchConstraints(
   ).normalize();
 }
 
-/// [child] sized by [style] ([sketchConstraints] over [minWidth] and
-/// [minHeight], the part's own least); untouched by [style] and with no
-/// least of its own, [child] itself.
+/// [child] with the sizes in [style], or with the given values where the style
+/// has none.
 ///
 /// ```dart
 /// sketchSized(RawStyleOf([style], states), face, minHeight: 40)
@@ -104,11 +101,9 @@ Widget sketchSized(
         child: child,
       );
 
-/// A drawn surface's size ([own]: a checkbox's box, a switch's track, a
-/// radio's circle, an avatar) as [style] gives it: its `fixedSize` in each
-/// direction it gives, else [own]; at least its `minimumSize` (unless
-/// [least] is false, where the part's row takes it) and at most its
-/// `maximumSize`.
+/// The size of a control that is [own] by default, such as a checkbox:
+/// `fixedSize` in [style] replaces it, and `minimumSize` and `maximumSize`
+/// limit it. Without [least], `minimumSize` isn't used.
 ///
 /// ```dart
 /// sketchControlSize(RawStyleOf([style], states), const Size.square(22))
@@ -129,9 +124,7 @@ Size sketchControlSize(RawStyleOf style, Size own, {bool least = true}) {
   );
 }
 
-/// The edge [decoration] draws, as a path round [rect]: its shape's, else its
-/// radii's rounded box (a circle when round). What a picture inside a
-/// framed part is cut to.
+/// The outline of [decoration] in [rect], for example to clip an image to it.
 Path sketchDecorationOutline(
   SketchDecoration decoration,
   Rect rect,
@@ -143,9 +136,8 @@ Path sketchDecorationOutline(
   return Path()..addRRect(decoration.radii.resolve(direction).toRRect(rect));
 }
 
-/// [decoration] for what stands [inset] inside it: its radii each less [inset]
-/// (none under zero), so a picture's corners in a framed part run with
-/// the frame's.
+/// [decoration] for something that is [inset] inside it, with corners that are
+/// smaller by as much.
 SketchDecoration sketchNested(
   SketchDecoration decoration,
   double inset,
@@ -167,15 +159,15 @@ SketchDecoration sketchNested(
   );
 }
 
-/// A clip of [decoration]'s outline ([sketchDecorationOutline]).
+/// Clips to the outline of a [SketchDecoration].
 class SketchDecorationClipper extends CustomClipper<Path> {
-  /// A clip of [decoration]'s outline, read in [direction].
+  /// Clips to the outline of [decoration].
   const SketchDecorationClipper(this.decoration, this.direction);
 
-  /// What is drawn round the clip.
+  /// The decoration whose outline is used.
   final SketchDecoration decoration;
 
-  /// Which way the radii read.
+  /// The reading direction, for corners at the start and the end.
   final TextDirection direction;
 
   @override
@@ -187,9 +179,11 @@ class SketchDecorationClipper extends CustomClipper<Path> {
       old.decoration != decoration || old.direction != direction;
 }
 
-/// [child], a control's surface, in a target at least the minimum touch target, which
-/// [RawStyle.tapTargetSize] may raise (never lower); with no target size
-/// given and a surface [style] leaves unsized, [child] itself.
+/// [child] with a tap target of at least the smallest size in [RawTapTargets].
+/// [RawStyle.tapTargetSize] can only make it larger.
+///
+/// Returns [child] itself if [style] sets neither a tap target, a fixed nor a
+/// largest size, unless [always] is true.
 ///
 /// ```dart
 /// sketchTarget(RawStyleOf([style], states), face)
@@ -218,7 +212,7 @@ Widget sketchTarget(RawStyleOf style, Widget child, {bool always = false}) {
   );
 }
 
-/// Whether [style] shapes its part: a shape, a radius or corners of its own.
+/// Whether [style] has a shape, a border radius or corners.
 ///
 /// ```dart
 /// sketchShaped(RawStyleOf([style, theme.cardStyle], const {}))
@@ -226,19 +220,17 @@ Widget sketchTarget(RawStyleOf style, Widget child, {bool always = false}) {
 bool sketchShaped(RawStyleOf style) =>
     style.shape != null || style.borderRadius != null || style.corners != null;
 
-/// The states a part keeps its own line's colour in, whatever a style gives
-/// every state: wrong and off.
+/// The states whose outline colour a style changes only if it names them.
 const Set<WidgetState> _ownLineStates = {
   WidgetState.error,
   WidgetState.disabled,
 };
 
-/// The colour of a part's line as [style] gives it over [own], the part's
-/// own for its states: [RawStyle.side]'s colour, else [RawStyle.sideColor], else
-/// [own]. Wrong ([WidgetState.error]) or off ([WidgetState.disabled]), the
-/// part keeps [own] (the danger colour, the faint line) on the side's width and
-/// shape, unless the style gives that state a colour of its own (a value
-/// that changes with it). A side of [BorderStyle.none] is the caller's.
+/// The colour of an outline: [RawStyle.side], then [RawStyle.sideColor], then
+/// [own].
+///
+/// With an error or when disabled, it stays [own], unless [style] has a
+/// different colour for that state.
 ///
 /// ```dart
 /// sketchLineColor(RawStyleOf([style], {WidgetState.error}), c.danger)
@@ -254,14 +246,9 @@ Color? sketchLineColor(RawStyleOf style, Color? own) {
   return own;
 }
 
-/// [own], a part's colour, as [style] gives it: its paper
-/// ([RawStyle.backgroundColor]), its line (the colour of [RawStyle.side], else
-/// [RawStyle.sideColor], as [sketchLineColor] reads them, so a wrong or an off
-/// part keeps its own colour; the side's width its weight, a side of
-/// [BorderStyle.none] no line), its outline ([RawStyle.shape], drawn by
-/// hand; else [RawStyle.borderRadius]; else [RawStyle.corners] over
-/// [corners], the part's own steps, through the theme's scale at [size])
-/// and its [RawStyle.shadows].
+/// [own] with the background, the outline, the shape and the shadows of
+/// [style]. [corners] are the component's own corners, and [size] its size, for
+/// corners that depend on it.
 ///
 /// ```dart
 /// sketchDecoration(theme, layered, SketchDecoration(fill: c.raised, edge: c.pencil), corners: const RawCorners.all(RawCorner.medium))
@@ -301,11 +288,8 @@ SketchDecoration sketchDecoration(
   );
 }
 
-/// [own] with only [style]'s outline and shadows: [RawStyle.shape] (drawn
-/// by hand), else [RawStyle.borderRadius], else [RawStyle.corners] over
-/// [corners] at [size]; and [RawStyle.shadows]. Its paper and its line stay
-/// [own]'s: for a mark inside a part whose paper and line the same style
-/// gives the part (the loop round a bar's current place).
+/// [own] with only the shape and the shadows of [style], and not its background
+/// and outline.
 SketchDecoration sketchOutline(
   SketchThemeData theme,
   RawStyleOf style,
@@ -339,10 +323,8 @@ SketchDecoration sketchOutline(
   );
 }
 
-/// [child] in the text and glyphs [style] gives over the part's own:
-/// [text] merged with [RawStyle.textStyle], coloured [RawStyle.foregroundColor]
-/// (else [foreground]); glyphs [RawStyle.iconSize] (else [iconSize]) in
-/// [RawStyle.iconColor] (else the text's colour, else [iconColor]).
+/// Gives [child] the text style, the colours and the icon size of [style], or
+/// the given ones where the style has none.
 ///
 /// ```dart
 /// sketchContent(layered, text: theme.textTheme.body, foreground: c.text, iconSize: 18, child: row)
@@ -382,9 +364,8 @@ Widget sketchContent(
   );
 }
 
-/// [child] with [style]'s layers: [RawStyle.backgroundBuilder] under it and
-/// [RawStyle.foregroundBuilder] over it, for [states]; with neither,
-/// [child] itself.
+/// [child] with the [RawStyle.backgroundBuilder] and the
+/// [RawStyle.foregroundBuilder] of [style].
 ///
 /// ```dart
 /// sketchLayers(layered, states, child)
@@ -411,8 +392,7 @@ Widget sketchLayers(RawStyleOf style, Set<WidgetState> states, Widget child) {
   );
 }
 
-/// [child] placed by [RawStyle.alignment] in its part's box; with none,
-/// [child] itself.
+/// [child] aligned by [RawStyle.alignment]; unchanged without one.
 ///
 /// ```dart
 /// sketchAligned(layered, label)
@@ -424,8 +404,7 @@ Widget sketchAligned(RawStyleOf style, Widget child) {
       : Align(alignment: at, widthFactor: 1, heightFactor: 1, child: child);
 }
 
-/// The spring [style]'s [RawStyle.motion] runs a part's change on, or null
-/// for the theme's.
+/// The [RawStyle.motion] of [style] as a spring; null without one.
 ///
 /// ```dart
 /// SketchFrame(decoration: decoration, spring: sketchSpring(layered), child: label)
@@ -435,7 +414,7 @@ Widget sketchAligned(RawStyleOf style, Widget child) {
   return motion == null ? null : SketchMotion.springOf(motion);
 }
 
-/// [own] padding, or [RawStyle.padding] when [style] gives it.
+/// The padding of [style], or [own] if it has none.
 ///
 /// ```dart
 /// Padding(padding: sketchPadding(layered, context, const EdgeInsets.all(16)), child: body)
@@ -446,17 +425,16 @@ EdgeInsetsGeometry sketchPadding(
   EdgeInsetsGeometry own,
 ) => style.padding(Directionality.maybeOf(context) ?? TextDirection.ltr) ?? own;
 
-/// How tall a field with its label stands at the reader's text size: what a
-/// dialog or a sheet leaves its content before all of it scrolls.
+/// The height of a field with its label, at the user's text size. A dialog or a
+/// sheet leaves at least this much space for its content.
 double sketchFieldRoom(BuildContext context) =>
     sketchGrownHeight(context, SketchTheme.of(context).fieldHeight) +
     MediaQuery.textScalerOf(context).scale(16) / 16 * 22 +
     6;
 
-/// How tall a control [height] tall stands at the reader's text size: every
-/// control grows by the same line, so a field, a select and a button side by
-/// side stay one height. The line is twice the body's size: the pencil's edge
-/// wanders, and tails and dots under the letters stay clear of it.
+/// The height of a control that is [height] high at the normal text size, at
+/// the user's text size. A field and a button side by side grow by the same
+/// amount.
 double sketchGrownHeight(BuildContext context, double height) =>
     RawControlBox.grownHeight(
       context,

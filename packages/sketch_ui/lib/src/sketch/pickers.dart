@@ -1,6 +1,4 @@
-/// Sketch's pickers: a month calendar, a date field and a range field that
-/// open it, a time field, a wheel, a colour picker and a rating. Days and
-/// times are written as the app's locale writes them.
+/// Sketch's calendars, date and time fields, wheel, colour picker and rating.
 library;
 
 import 'dart:math' as math;
@@ -24,7 +22,7 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
-/// A span of days, both ends counted.
+/// The days from [start] to [end], including both.
 ///
 /// ```dart
 /// SketchDateRange(start: DateTime(2026, 12, 20), end: DateTime(2027, 1, 3))
@@ -33,7 +31,7 @@ export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 /// {@category Forms}
 @immutable
 class SketchDateRange {
-  /// The days from [start] to [end], each at midnight.
+  /// The days from [start] to [end].
   SketchDateRange({required DateTime start, required DateTime end})
     : assert(!end.isBefore(start), 'end is not before start'),
       start = DateTime(start.year, start.month, start.day),
@@ -45,7 +43,7 @@ class SketchDateRange {
   /// The last day.
   final DateTime end;
 
-  /// How many days it spans, both ends counted.
+  /// How many days it has, both ends included.
   int get days => end.difference(start).inDays + 1;
 
   @override
@@ -61,17 +59,14 @@ class SketchDateRange {
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// A time of day (hour 0 to 23, minute); the reader's clock writes it with
+/// A time of day. To write it in the user's language, use
 /// `RawWidgetsLocalizations.of(context).formatTimeOfDay(time)`.
 ///
 /// {@category Forms}
 typedef SketchTime = RawTimeOfDay;
 
-/// A month calendar on paper: the month in the hand and two keys that turn
-/// it, the weekdays, the days as figures. The chosen day is inked in a
-/// drawn circle; today's figure is in the accent, circled in pencil; a range
-/// runs as a pale overlay between its two inked ends. The arrows walk the
-/// days (the zigzag under the one the keys are on); Enter chooses.
+/// A calendar to choose a day in, or with [SketchCalendar.range] several days
+/// in a row. The arrow keys move between the days, and Enter chooses one.
 ///
 /// ```dart
 /// SketchCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: setDay)
@@ -79,7 +74,7 @@ typedef SketchTime = RawTimeOfDay;
 ///
 /// {@category Forms}
 class SketchCalendar extends StatefulWidget {
-  /// A calendar choosing one day.
+  /// A calendar to choose one day in.
   const SketchCalendar({
     super.key,
     required this.firstDate,
@@ -96,7 +91,7 @@ class SketchCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A calendar choosing a span: a first press its start, a second its end.
+  /// A calendar to choose the first and the last day of a range in.
   const SketchCalendar.range({
     super.key,
     required this.firstDate,
@@ -122,41 +117,35 @@ class SketchCalendar extends StatefulWidget {
   /// The chosen day.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null turns it off.
+  /// Called with the day the user chose; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The chosen span.
+  /// The chosen range.
   final SketchDateRange? selectedRange;
 
-  /// Called with the span once both ends are chosen; null turns it off.
+  /// Called with the range when its last day is chosen; null disables it.
   final ValueChanged<SketchDateRange>? onRangeChanged;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: every day between the bounds.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
   /// How many months show side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, such as "Last 7 days", beside the months or in a
+  /// row above them.
   final List<RawNamedDateRange> namedRanges;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [SketchThemeData.calendarStyle], for each day's state
-  /// (selected for a chosen day or a span's end, hovered, pressed, focused,
-  /// disabled): its paper ([RawStyle.backgroundColor]; the colour on a chosen day of its
-  /// own), its figure ([RawStyle.foregroundColor], [RawStyle.textStyle]), its
-  /// line ([RawStyle.side], else [RawStyle.sideColor]), its outline (a circle
-  /// unless [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners]
-  /// give another), [RawStyle.shadows], its overlay ([RawStyle.overlayColor]) and
-  /// its size; the month keys' glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]) and the space round it all ([RawStyle.padding]).
+  /// The style; it overrides [SketchThemeData.calendarStyle]. It is for the
+  /// days, in each state; without a shape they are round. `iconColor` and
+  /// `iconSize` are for the arrows, and `padding` is the space round the
+  /// calendar.
   ///
   /// Doesn't use `mouseCursor`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.
@@ -622,15 +611,10 @@ class _OpeningDay extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// A date field: a pencil box showing the chosen day as the app's locale
-/// writes it ("Nov 23, 2026" in English), a calendar glyph at its end.
-/// Pressed, it opens a [SketchCalendar] on a sheet of paper under it;
-/// choosing a day closes it and calls [onChanged]. With [clearable] a day
-/// can be taken back: while one is chosen a Clear key stands under the
-/// calendar, at its end, and pressing it closes the calendar and calls
-/// [onChanged] with null.
+/// A field that opens a [SketchCalendar] to choose a day in. With [clearable],
+/// a button below the calendar clears the field.
 ///
-/// Write a day elsewhere in the app as the field does, with
+/// To write a day as the field does, use
 /// `RawWidgetsLocalizations.of(context).formatMediumDate(day)`.
 ///
 /// ```dart
@@ -639,7 +623,7 @@ class _OpeningDay extends StatelessWidget {
 ///
 /// {@category Forms}
 class SketchDatePicker extends StatelessWidget {
-  /// A date field at [value].
+  /// A field with [value].
   const SketchDatePicker({
     super.key,
     required this.value,
@@ -664,12 +648,11 @@ class SketchDatePicker extends StatelessWidget {
   /// The chosen day; null shows [hintText].
   final DateTime? value;
 
-  /// Called with the day chosen, or null when it is cleared ([clearable]);
-  /// null turns the field off.
+  /// Called with the day the user chose, or with null when the field is
+  /// cleared; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// Whether a Clear key stands under the calendar while a day is chosen,
-  /// calling [onChanged] with null. False for a day the field must hold.
+  /// Whether the field can be cleared.
   final bool clearable;
 
   /// The first day that can be chosen.
@@ -681,43 +664,42 @@ class SketchDatePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Shown while it is empty, in place of [hintText].
+  /// Shown while nothing is chosen, in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: every day between the bounds.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Overrides for the field, over [SketchThemeData.datePickerStyle] (then
-  /// [SketchThemeData.textFieldStyle]), as [SketchSelect.style] reads them.
+  /// The style; it overrides [SketchThemeData.datePickerStyle] and
+  /// [SketchThemeData.textFieldStyle]. It is for the field; the calendar has
+  /// [calendarStyle]. See [SketchSelect.style].
   ///
   /// Also uses `tapTargetSize`.
   final SketchStyle? style;
 
-  /// Overrides for the calendar it opens, over
-  /// [SketchThemeData.calendarStyle], as [SketchCalendar.style] reads them;
-  /// the sheet it stands on takes [SketchThemeData.popoverStyle].
+  /// The style of the calendar; it overrides [SketchThemeData.calendarStyle].
+  /// The panel round it has [SketchThemeData.popoverStyle].
   final SketchStyle? calendarStyle;
 
   @override
@@ -795,12 +777,9 @@ class SketchDatePicker extends StatelessWidget {
   }
 }
 
-/// A date-range field: its two ends as the app's locale writes them; it
-/// opens a range calendar (two months side by side where there is space),
-/// and a first day and a last close it and give the span to [onChanged].
-/// With [clearable] a span can be taken back: while one is chosen a Clear
-/// key stands under the calendar, at its end, and pressing it closes the
-/// calendar and calls [onChanged] with null.
+/// A field that opens a [SketchCalendar] to choose the first and the last day
+/// of a range in. With [clearable], a button below the calendar clears the
+/// field.
 ///
 /// ```dart
 /// SketchDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: setAway)
@@ -808,7 +787,7 @@ class SketchDatePicker extends StatelessWidget {
 ///
 /// {@category Forms}
 class SketchDateRangePicker extends StatelessWidget {
-  /// A date-range field at [value].
+  /// A field with [value].
   const SketchDateRangePicker({
     super.key,
     required this.value,
@@ -830,15 +809,14 @@ class SketchDateRangePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// The chosen span; null shows [hintText].
+  /// The chosen range; null shows [hintText].
   final SketchDateRange? value;
 
-  /// Called with the span chosen, or null when it is cleared ([clearable]);
-  /// null turns the field off.
+  /// Called with the range the user chose, or with null when the field is
+  /// cleared; null disables it.
   final ValueChanged<SketchDateRange?>? onChanged;
 
-  /// Whether a Clear key stands under the calendar while a span is chosen,
-  /// calling [onChanged] with null.
+  /// Whether the field can be cleared.
   final bool clearable;
 
   /// The first day that can be chosen.
@@ -850,45 +828,43 @@ class SketchDateRangePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Shown while it is empty, in place of [hintText].
+  /// Shown while nothing is chosen, in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, such as "Last 7 days", beside the calendar or in
+  /// a row above it.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Overrides for the field, over [SketchThemeData.datePickerStyle] (then
-  /// [SketchThemeData.textFieldStyle]), as [SketchSelect.style] reads them.
+  /// The style; it overrides [SketchThemeData.datePickerStyle] and
+  /// [SketchThemeData.textFieldStyle]. It is for the field; the calendar has
+  /// [calendarStyle]. See [SketchSelect.style].
   ///
   /// Also uses `tapTargetSize`.
   final SketchStyle? style;
 
-  /// Overrides for the calendar it opens, over
-  /// [SketchThemeData.calendarStyle], as [SketchCalendar.style] reads them;
-  /// the sheet it stands on takes [SketchThemeData.popoverStyle].
+  /// The style of the calendar; it overrides [SketchThemeData.calendarStyle].
+  /// The panel round it has [SketchThemeData.popoverStyle].
   final SketchStyle? calendarStyle;
 
   @override
@@ -981,10 +957,8 @@ class SketchDateRangePicker extends StatelessWidget {
   }
 }
 
-/// A time typed in a pencil box: the hour, the minute (and the half of the
-/// day where the locale's clock has one) as segments, written as the
-/// reader's clock writes them. The segment the keys are on is shaded in
-/// the accent; Up and Down step it; typing fills it and moves on.
+/// A field to type a time into. The digits fill the hour and then the minutes,
+/// and the up and down arrow keys change them.
 ///
 /// ```dart
 /// SketchTimeField(labelText: 'Remind me at', value: const SketchTime(hour: 20, minute: 30), onChanged: setTime)
@@ -992,7 +966,7 @@ class SketchDateRangePicker extends StatelessWidget {
 ///
 /// {@category Forms}
 class SketchTimeField extends StatelessWidget {
-  /// A time field at [value].
+  /// A field with [value].
   const SketchTimeField({
     super.key,
     required this.value,
@@ -1008,44 +982,41 @@ class SketchTimeField extends StatelessWidget {
     this.style,
   });
 
-  /// The time; null is empty.
+  /// The time; null if it is empty.
   final SketchTime? value;
 
-  /// Called with the new time; null turns it off.
+  /// Called with each new time, or with null when it is cleared; null disables
+  /// the field.
   final ValueChanged<SketchTime?>? onChanged;
 
   /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.timeFieldStyle] (then
-  /// [SketchThemeData.textFieldStyle]), for its state: the box's paper,
-  /// overlay, line, outline, shadows, space and size, as
-  /// [SketchTextField.style] reads them; the figures ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and the overlay on the segment the keys are on
-  /// ([RawStyle.overlayColor], focused); the clock glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]).
+  /// The style; it overrides [SketchThemeData.timeFieldStyle] and
+  /// [SketchThemeData.textFieldStyle]. `overlayColor` is for the hour or the
+  /// minutes that have the focus, and `iconColor` and `iconSize` are for the
+  /// clock. See [SketchTextField.style].
   ///
   /// Doesn't use `mouseCursor`.
   final SketchStyle? style;
@@ -1098,14 +1069,8 @@ class SketchTimeField extends StatelessWidget {
   }
 }
 
-/// A day and a time typed in one pencil box, a calendar key at its end: the
-/// date's segments, then the time's. The key opens the calendar and the time
-/// on a sheet of paper under it; OK sets both at once, Cancel or Escape
-/// leaves the value as it was.
-///
-/// [onChanged] gets the moment once every segment holds a figure, and null
-/// when one is cleared. [initialTime] is the time the sheet offers before one
-/// is set (null makes it typed).
+/// A field to type a date and a time in, with a button that opens a calendar.
+/// There OK sets both, and Cancel or Escape keeps the old value.
 ///
 /// ```dart
 /// SketchDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
@@ -1113,7 +1078,7 @@ class SketchTimeField extends StatelessWidget {
 ///
 /// {@category Forms}
 class SketchDateTimePicker extends StatelessWidget {
-  /// A date-time field at [value].
+  /// A field with [value].
   const SketchDateTimePicker({
     super.key,
     required this.value,
@@ -1132,10 +1097,11 @@ class SketchDateTimePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The moment; null while a part is empty.
+  /// The date and time; null while a part of it is missing.
   final DateTime? value;
 
-  /// Called with the moment typed or chosen; null turns the field off.
+  /// Called with the new date and time, or with null when a part of it is
+  /// cleared; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -1144,8 +1110,8 @@ class SketchDateTimePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The time the sheet offers while [value] is null; null leaves it to be
-  /// typed.
+  /// The time the calendar begins with while [value] is null; null leaves it to
+  /// be typed.
   final RawTimeOfDay? initialTime;
 
   /// The label above it.
@@ -1157,24 +1123,23 @@ class SketchDateTimePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: all between the bounds.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Overrides, over [SketchThemeData.timeFieldStyle] (then
-  /// [SketchThemeData.textFieldStyle]), as [SketchTimeField.style] reads
-  /// them.
+  /// The style; it overrides [SketchThemeData.timeFieldStyle] and
+  /// [SketchThemeData.textFieldStyle]. See [SketchTimeField.style].
   ///
   /// Doesn't use `mouseCursor`.
   final SketchStyle? style;
@@ -1453,9 +1418,8 @@ _segmentBox(
 /// {@category Forms}
 typedef SketchWheelColumn = RawPickerColumn;
 
-/// A wheel: columns of text that turn under a fixed band, the chosen row
-/// between two pencil lines in the accent. A drag or a fling turns a column;
-/// Up and Down step the one the keys are on.
+/// A wheel with one or more [columns] to choose from, such as hours and
+/// minutes. Drag a column or use the up and down arrow keys.
 ///
 /// ```dart
 /// SketchWheelPicker(columns: [SketchWheelColumn(itemCount: 24, itemLabel: (i) => '$i', semanticLabel: 'Hour')], selection: const [9], onChanged: setSelection)
@@ -1463,7 +1427,7 @@ typedef SketchWheelColumn = RawPickerColumn;
 ///
 /// {@category Forms}
 class SketchWheelPicker extends StatelessWidget {
-  /// A wheel at [selection].
+  /// A wheel with [columns], at [selection].
   const SketchWheelPicker({
     super.key,
     required this.columns,
@@ -1474,31 +1438,28 @@ class SketchWheelPicker extends StatelessWidget {
     this.style,
   });
 
-  /// Its columns, for the current [selection].
+  /// The columns.
   final List<SketchWheelColumn> columns;
 
-  /// The chosen row of each column.
+  /// The index of the chosen row in each column.
   final List<int> selection;
 
-  /// Called with the new rows; null turns it off.
+  /// Called with the new [selection]; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many rows show.
+  /// How many rows are shown.
   final int visibleItemCount;
 
-  /// Overrides, over [SketchThemeData.wheelPickerStyle]: the chosen row's
-  /// text ([RawStyle.foregroundColor], [RawStyle.textStyle]; the others take
-  /// the style in the pencil's grey), each row's least height
-  /// ([RawStyle.minimumSize], 40 of its own), the band's lines
-  /// ([RawStyle.side], else [RawStyle.sideColor], for a column's state:
-  /// focused), the spring a column settles on ([RawStyle.motion]) and the
-  /// wheel's size. `fill`, `shape`, `borderRadius`, `corners`, `depth`,
-  /// `shadows` and `padding` don't apply: a wheel is text under a band.
+  /// The style; it overrides [SketchThemeData.wheelPickerStyle].
+  /// `foregroundColor` and `textStyle` are for the chosen row, and `side` for
+  /// the two lines round it. `minimumSize` sets the height of a row, 40 by
+  /// default. `backgroundColor`, `shape`, `borderRadius`, `corners`, `shadows`
+  /// and `padding` do nothing.
   ///
-  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`,
+  /// Doesn't use `iconColor`, `overlayColor`, `iconSize`, `mouseCursor`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
@@ -1635,10 +1596,9 @@ class _BandPainter extends CustomPainter {
       old.color != color || old.roughness != roughness || old.width != width;
 }
 
-/// A colour picker: a field of the hue's shades (across its saturation, up
-/// its brightness) framed in pencil, a hue strip under it (and an alpha
-/// strip with [showAlpha]), the colour's swatch and its hex code. Each part
-/// is a slider to the keys and a screen reader.
+/// A colour picker: an area for brightness and saturation, a slider for the hue
+/// and, with [showAlpha], one for the opacity. The chosen colour shows below
+/// with its hex code. The arrow keys change it too.
 ///
 /// ```dart
 /// SketchColorPicker(value: ink, onChanged: setInk)
@@ -1661,18 +1621,12 @@ class SketchColorPicker extends StatefulWidget {
   /// Called with the new colour.
   final ValueChanged<Color> onChanged;
 
-  /// Whether it offers the colour's alpha.
+  /// Whether it has a slider for the opacity.
   final bool showAlpha;
 
-  /// Overrides, over [SketchThemeData.colorPickerStyle]: the pencil line
-  /// round the field, the strips and the swatch ([RawStyle.side], else
-  /// [RawStyle.sideColor]), the swatch's outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]) and
-  /// [RawStyle.shadows], the overlay on a thumb for its state
-  /// ([RawStyle.overlayColor]), the hex code ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the space round it all ([RawStyle.padding]) and
-  /// its size (360 wide at most of its own). `fill` doesn't apply: the
-  /// swatch is the colour.
+  /// The style; it overrides [SketchThemeData.colorPickerStyle]. `side` is for
+  /// the outlines, `overlayColor` for the knobs, and `foregroundColor` and
+  /// `textStyle` for the hex code. `backgroundColor` does nothing.
   ///
   /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
@@ -1866,10 +1820,8 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
   }
 }
 
-/// A rating: [itemCount] stars drawn in pencil, filled in the accent up to
-/// [value] (halves with [allowHalf]). A press or the arrows set it; under a
-/// pointer it previews; after a key the star at the value carries a light
-/// hatch inside its line. With [onChanged] null it only shows the value.
+/// A rating with stars. A press on a star or the arrow keys set it. Without
+/// [onChanged] it only shows the rating.
 ///
 /// ```dart
 /// SketchRating(value: stars, onChanged: setStars, semanticLabel: 'Your rating')
@@ -1877,7 +1829,7 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
 ///
 /// {@category Forms}
 class SketchRating extends StatelessWidget {
-  /// A rating at [value].
+  /// A rating of [value].
   const SketchRating({
     super.key,
     required this.value,
@@ -1889,33 +1841,28 @@ class SketchRating extends StatelessWidget {
     this.style,
   });
 
-  /// The rating, 0 to [itemCount].
+  /// The number of filled stars, from 0 to [itemCount].
   final double value;
 
-  /// Called with the new rating; null shows it read-only.
+  /// Called with the new rating; null only shows it.
   final ValueChanged<double>? onChanged;
 
-  /// How many stars.
+  /// How many stars there are.
   final int itemCount;
 
-  /// Whether it takes halves.
+  /// Whether halves can be set.
   final bool allowHalf;
 
-  /// A star's side; null: the style's [RawStyle.iconSize], else 24.
+  /// The width and height of a star; null uses the style's, or else 24.
   final double? size;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.ratingStyle], for each star's state
-  /// (selected while it is filled, hovered, focused, disabled): the colour it
-  /// fills with ([RawStyle.iconColor]; a preview in a lighter one), its
-  /// side ([RawStyle.iconSize], 24 of its own; [RawStyle.fixedSize], at
-  /// least [RawStyle.minimumSize], at most [RawStyle.maximumSize]) and its
-  /// pencil line ([RawStyle.side], else
-  /// [RawStyle.sideColor]). `fill`, `overlay`, `shape`, `borderRadius`,
-  /// `corners`, `shadows`, `padding`, `foreground` and `textStyle` don't
-  /// apply: a star is a pencil line, filled.
+  /// The style; it overrides [SketchThemeData.ratingStyle]. `iconColor` is for
+  /// the filled stars, and `side` for the outlines. `backgroundColor`,
+  /// `foregroundColor`, `overlayColor`, `textStyle`, `shape`, `borderRadius`,
+  /// `corners`, `shadows` and `padding` do nothing.
   ///
   /// Doesn't use `mouseCursor`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.

@@ -1,5 +1,4 @@
-/// A board: columns drawn on the page with the app's own cards in them, moved
-/// from one to another.
+/// Sketch's board: columns of cards that can be moved.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,20 +13,14 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawBoardColumn, RawBoardMove, RawBoardPlace;
 
-/// A board: columns of cards that move within a column and from one to another,
-/// like the steps of a job. Each column is a box of darker paper with its name
-/// over a rule; a card is a slip of paper that tilts a little while it is held,
-/// and a dashed outline waits where it will lie.
+/// A board: columns of cards that a user moves within a column and to another,
+/// such as the steps of a job. It needs a height, such as from an [Expanded].
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
+/// Your app keeps the lists: [onMove] tells where a card was put, and you then
+/// build the board with the changed [columns].
 ///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
-///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// With the keyboard, the arrow keys go from card to card, Space picks one up
+/// and puts it down, and Escape puts it back.
 ///
 /// ```dart
 /// SizedBox(height: 400, child: SketchBoard<String>(columns: const [RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']), RawBoardColumn(id: 'done', label: 'Done', items: [])], labelOf: (item) => item, itemBuilder: (context, item) => Text(item), onMove: (move) {}))
@@ -52,48 +45,47 @@ class SketchBoard<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, from the start of the reading direction.
+  /// The columns, in order.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// The name of a card, for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Builds what is on a card.
+  /// Builds the content of a card.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called with the move the user made; null keeps the cards in their places.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card can go to a place; null allows all.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// The key of a card, which no other card on the board has; null uses the
+  /// card itself.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
+  /// Called when a card is pressed, or Enter with the focus on it; null does
   /// nothing.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
-  /// the board's width. Four of its own width fit a page.
+  /// The width of a column when they don't all fit. Otherwise they share the
+  /// width.
   final double columnWidth;
 
-  /// The space round the columns, which scrolls with them: a little, for the
-  /// lines that run past their corners.
+  /// The space round the columns, which scrolls with them.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// The controller for scrolling sideways. You create it and dispose it.
   final ScrollController? controller;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides a card, over [SketchThemeData.boardStyle], at each of its states
-  /// (`dragged` while it is held).
+  /// The style; it overrides [SketchThemeData.boardStyle]. It is for the cards,
+  /// in each state, such as [WidgetState.dragged].
   ///
-  /// Uses only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle` and `shadows`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `textStyle` and `shadows`.
   final SketchStyle? style;
 
   @override

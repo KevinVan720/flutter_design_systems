@@ -21,11 +21,11 @@ A number field takes a number, typed or changed in steps.
 - `double step = 1`: How far a key steps it.
 - `int? fractionDigits`: How many figures after the point it shows.
 - `String? labelText`: The label above it.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? helperText`: Help under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
+- `Widget? error`: A widget in place of `errorText`.
 - `String? semanticLabel`: What a screen reader calls it when there is no `labelText`.
 - `FocusNode? focusNode`: Its focus node.
 

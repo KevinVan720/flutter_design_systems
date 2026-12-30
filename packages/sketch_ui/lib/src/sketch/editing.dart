@@ -1,7 +1,5 @@
-/// What a Sketch field shows while you edit in it, in place of Material's
-/// and Cupertino's: the menu over a selection (a sheet of paper with menu
-/// rows on it), the selection handles (a pencilled dot on a stem, in the
-/// accent) and the lens.
+/// The menu for selected text, the selection handles and the magnifier of
+/// Sketch's text fields.
 library;
 
 import 'dart:math' as math;
@@ -16,12 +14,11 @@ import 'parts/styled.dart';
 import 'theme.dart';
 import 'icons.dart';
 
-/// The menu over a selection in a Sketch field: Cut, Copy, Paste, Select
-/// All and what else the platform offers, as menu rows on a floating sheet
-/// of paper ([SketchPanel]). On a phone it stands as one row over the
-/// selection (under it where there is no room above); on a desktop it is a
-/// column at the pointer. ui_core's [RawTextSelectionMenu] places it and
-/// words its entries in the platform's words.
+/// The menu for selected text in a field, with Cut, Copy, Paste, Select all and
+/// what else the platform has. On a phone it is a row above the selection, on a
+/// desktop a list at the pointer.
+///
+/// Sketch's fields have it already. Use it for a text field of your own.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: SketchTextContextMenu.editable)
@@ -29,7 +26,7 @@ import 'icons.dart';
 ///
 /// {@category Forms}
 class SketchTextContextMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const SketchTextContextMenu({
     super.key,
     required this.anchors,
@@ -37,18 +34,17 @@ class SketchTextContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// Where the selection is: the menu stands above it, or below where there
-  /// is no room above.
+  /// The position of the selection. The menu is above it, or below when there
+  /// is no space.
   final TextSelectionToolbarAnchors anchors;
 
-  /// What the menu offers.
+  /// The actions in the menu.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// Overrides, over [SketchThemeData.menuStyle]: the paper and its line, as
-  /// [SketchPanel] reads them, and the rows', as [SketchMenuRow] reads them.
+  /// The style; it overrides [SketchThemeData.menuStyle].
   final RawStyle? style;
 
-  /// The menu for [editableTextState]'s selection: a field's
+  /// The menu for the selection of [editableTextState], for a field's
   /// `contextMenuBuilder`.
   static Widget editable(
     BuildContext context,
@@ -161,11 +157,8 @@ class SketchTextContextMenu extends StatelessWidget {
   }
 }
 
-/// A Sketch field's selection handles: a dot in the accent, pencilled round
-/// in the theme's line, on a short stem. On Android the dot hangs under each
-/// end of the selection (and under the caret); on iOS the stem runs the
-/// line's height with the dot at its outer end, as iOS draws its own, and a
-/// tap on it does nothing. A desktop has none: a pointer selects.
+/// The handles at the ends of selected text, in the accent colour. A desktop
+/// has none.
 ///
 /// ```dart
 /// RawTextField(selectionControls: SketchTextSelectionControls.of(defaultTargetPlatform))
@@ -331,10 +324,7 @@ class _UntappedHandles extends RawTextSelectionControls {
   }
 }
 
-/// A Sketch field's lens on Android and iOS: a card of the page under the
-/// finger, its corners rounded and pencilled round, its shadow the paper's,
-/// placed and moved as the platform's own (ui_core's [RawTextMagnifier]).
-/// None on a desktop.
+/// The magnifier under the finger in a text field, on Android and iOS.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: SketchTextMagnifier.configuration)
@@ -342,7 +332,7 @@ class _UntappedHandles extends RawTextSelectionControls {
 ///
 /// {@category Forms}
 abstract final class SketchTextMagnifier {
-  /// The lens for a field's `magnifierConfiguration`.
+  /// The magnifier for a field's `magnifierConfiguration`.
   static final TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(
         magnifierBuilder: (context, controller, magnifierInfo) {

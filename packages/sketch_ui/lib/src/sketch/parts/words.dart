@@ -1,16 +1,12 @@
-/// How Sketch sets the text and glyphs an app hands a part as widgets: a
-/// [Text] takes the part's hand, lines and overflow through the
-/// `DefaultTextStyle` round it; an [Icon] whose glyph Sketch draws is
-/// redrawn in pencil.
+/// Helpers for the texts and icons that an app gives to a component.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../icons.dart';
 
-/// [child] set as the part sets its text: a [Text] with no style of its
-/// own takes [style], [maxLines], [overflow] and [textAlign]; a [Text] with
-/// its own keeps what it sets; another widget is laid out as given.
+/// [child] with a style for its text: [style], [maxLines], [overflow],
+/// [textAlign] and [softWrap] are used where a [Text] sets none of its own.
 Widget sketchSlotText(
   Widget child, {
   TextStyle? style,
@@ -27,24 +23,21 @@ Widget sketchSlotText(
   child: child,
 );
 
-/// The text [slot] holds when it is a [Text] (its data, or its span as
-/// plain text), else null: what seeds a part's line, or names it to a
-/// screen reader when the part speaks for its text.
+/// The text of [slot] when it is a [Text], otherwise null. For example,
+/// `sketchStringOf(const Text('Save'))` gives `'Save'`.
 String? sketchStringOf(Widget? slot) => slot is Text
     ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
     : null;
 
-/// [icon] drawn as a glyph slot at [size] in [color] ([sketchIconSlot]),
-/// unless it sets its own.
+/// [icon] with a default size and colour, drawn by hand if Sketch has it.
 Widget sketchIconAt(Widget icon, {double? size, Color? color}) =>
     IconTheme.merge(
       data: IconThemeData(size: size, color: color),
       child: sketchIconSlot(icon),
     );
 
-/// [slot] as Sketch draws a glyph: an [Icon] is redrawn in pencil
-/// ([SketchIcon], at its own size and colour when it sets them); any other
-/// widget as given. Size and colour come from the `IconTheme` round it.
+/// [slot] drawn by hand when it is an [Icon] that Sketch has; any other widget
+/// stays as it is.
 Widget sketchIconSlot(Widget slot) =>
     slot is Icon && slot is! SketchIcon && slot.icon != null
     ? SketchIcon(

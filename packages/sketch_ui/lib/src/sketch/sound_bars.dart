@@ -7,12 +7,11 @@ import 'package:ui_core/ui_core.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being recorded ([SketchSoundBars.recording]).
-/// Upright pencil strokes, gone over in the accent as far as they are heard and faint after that.
+/// The sound of a voice message as bars, to play it and move through it, or one that is being recorded
+/// ([SketchSoundBars.recording]).
 ///
-/// It plays and records nothing itself: give it the [levels] and where the player stands, and put the play button and the
-/// time beside it. A press, a drag, the arrow keys (a second) and the page keys (five) move through it when [onSeek] is
-/// given; a screen reader hears the time and the length.
+/// It doesn't play or record: give it the [levels] and the [position], and put the play button and the time beside it.
+/// With [onSeek], a press, a drag and the arrow keys move through it.
 ///
 /// ```dart
 /// SketchSoundBars(levels: const [.2, .7, .4], position: const Duration(seconds: 4), duration: const Duration(seconds: 21))
@@ -20,7 +19,7 @@ import 'theme.dart';
 ///
 /// {@category Lists and data}
 class SketchSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// A sound with [levels], played up to [position].
   const SketchSoundBars({
     super.key,
     required this.levels,
@@ -31,7 +30,7 @@ class SketchSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten times a second and the others move over.
+  /// A sound that is being recorded, at [level] now, from 0 to 1. Ten times a second a new bar comes in at the end.
   const SketchSoundBars.recording(
     double this.level, {
     super.key,
@@ -42,7 +41,7 @@ class SketchSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud it is over its length, from 0 to 1, in as many steps as you have.
   final List<double> levels;
 
   /// Where the player stands.
@@ -51,18 +50,17 @@ class SketchSoundBars extends StatelessWidget {
   /// The whole length.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the position to play from; null doesn't let the user move through it.
   final ValueChanged<Duration>? onSeek;
 
   /// How loud it is now, while recording.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in the reader's language.
+  /// The name for a screen reader; null says "Voice message" or "Recording" in the user's language.
   final String? semanticLabel;
 
-  /// This part's style, over [SketchThemeData.soundBarsStyle]: `backgroundColor` what is heard, `sideColor` the rest.
-  ///
-  /// Reads only `fill` and `edge`.
+  /// The style; it overrides [SketchThemeData.soundBarsStyle]. Uses only `backgroundColor`, for what was played, and
+  /// `sideColor`, for the rest.
   final SketchStyle? style;
 
   @override

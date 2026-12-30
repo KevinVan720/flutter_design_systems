@@ -19,18 +19,18 @@ A multi-select is a field that holds several answers from a list.
 - `Iterable<T> options = const []`: What it offers.
 - `T? Function(String)? onCreate`: Makes a tag of typed text; null takes options only.
 - `String Function(T) displayStringForOption = _defaultLabel`: A tag's label.
-- `Widget Function(BuildContext, T)? optionBuilder`: What an option's row shows, in place of its text; the text still narrow the list and name the option to a screen reader.
+- `Widget Function(BuildContext, T)? optionBuilder`: Builds the row of an option in the list, in place of its text.
 - `String? labelText`: The label above it.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Text shown while no text is typed.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
 - `String? helperText`: Help under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
+- `Widget? error`: A widget in place of `errorText`.
 - `int? maxTags`: The most tags it takes.
 - `FocusNode? focusNode`: Its focus node.
-- `SketchStyle? menuStyle`: Overrides for the list it opens, over `SketchThemeData.menuStyle`, as `SketchSelect.menuStyle` reads them.
+- `SketchStyle? menuStyle`: The style of the list; it overrides `SketchThemeData.menuStyle`.
 
 ## Tag a draft
 

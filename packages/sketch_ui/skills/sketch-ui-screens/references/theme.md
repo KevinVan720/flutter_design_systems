@@ -4,69 +4,69 @@
 
 ## `SketchTextTheme`: `theme.textTheme.body`
 
-- `display`: An overview's one big line.
-- `headline`: A page's name.
-- `title`: A card's, a dialog's or a top bar's name.
-- `section`: A section's name over a group of rows, in the muted text colour.
-- `label`: A key's, a tab's, a place's or a field's text.
-- `labelSmall`: A tag's or a phone bar's place's text.
-- `body`: Words to read.
-- `bodySmall`: A second line, help under a field, in the muted text colour.
-- `strong`: Words to read, bold.
-- `figure`: Numbers, tabular, so columns align.
-- `handTypeface`: The hand the text you scan are set in (`caveat` by default): its family, fallbacks and cap height.
-- `typeface`: The hand the text you read are set in (`shantellSans` by default).
-- `handCapHeightFactor`: The scanning hand's capitals over its size, for `RawCapCenter`: its typeface's cap height, else 0.7.
-- `textCapHeightFactor`: The reading hand's capitals over its size: its typeface's cap height, else 0.7.
-- `typefaces`: The two hands, each with the capitals it centres by: the surfaces `SketchTheme` lists in its `RawTypefaceScope`, so a label in either centres as Sketch measured it.
+- `display`: The largest text, as one line on an overview page.
+- `headline`: The title of a page.
+- `title`: The title of a card, a dialog or an app bar.
+- `section`: The title of a section, in `SketchColors.textMuted`.
+- `label`: The label of a button, a tab or a field.
+- `labelSmall`: Small labels, such as in a tag or a navigation bar.
+- `body`: Text to read.
+- `bodySmall`: Smaller text, such as a help text, in `SketchColors.textMuted`.
+- `strong`: Bold text.
+- `figure`: Numbers, all of the same width, so that they line up in a column.
+- `handTypeface`: The font of titles and labels.
+- `typeface`: The font of longer text and numbers.
+- `handCapHeightFactor`: The height of a capital letter in `handTypeface` as a share of the font size, for `RawCapCenter`; 0.7 if the font doesn't say.
+- `textCapHeightFactor`: The height of a capital letter in `typeface` as a share of the font size, for `RawCapCenter`; 0.7 if the font doesn't say.
+- `typefaces`: Both fonts, for a `RawTypefaceScope`.
 
 ## `SketchColors`: `theme.colors.textMuted`
 
 - `brightness`: Light or dark.
-- `paper`: The page's paper.
-- `surface`: A sheet laid on the paper: a card, a side column, a bar.
-- `raised`: The brightest sheet: a switch's thumb, a menu.
-- `sunk`: Paper pressed in: a field's minimum, a segmented row's track.
-- `hairline`: The light hairline between rows and under tabs, drawn by hand: data stays neat.
-- `pencil`: The pencil: every drawn outline at rest.
-- `text`: The text.
-- `textMuted`: Words that step back: a row's second line, a section's name.
-- `disabledLine`: The line of a part that is off: under its text, as faint as a pencil line held back.
-- `disabledText`: Words and marks of a part that is off, on `disabledFill` and on every paper: the state told by the muted fill and the single faint line.
-- `disabledFill`: The paper inside a part that is off.
-- `scrim`: What dims the page under a dialog or a sheet.
-- `accent`: The one accent colour: the main action, the focus scribble, what is chosen.
-- `onAccent`: Text on the accent.
-- `success`: Done, saved, read.
-- `warning`: Needs a look.
-- `danger`: A loss, an error.
+- `paper`: The background of a page.
+- `surface`: The background of a card, a sidebar or a bar.
+- `raised`: The background of a menu and of a switch's thumb.
+- `sunk`: The background of a field and of a segmented button.
+- `hairline`: The line between rows and below tabs.
+- `pencil`: The colour of outlines.
+- `text`: The colour of text.
+- `textMuted`: The colour of secondary text, such as the second line of a row.
+- `disabledLine`: The outline of a disabled control.
+- `disabledText`: The text and icons of a disabled control.
+- `disabledFill`: The background of a disabled control.
+- `scrim`: The colour over a page behind a dialog or a sheet.
+- `accent`: The accent colour: the main button, the focus and what is chosen.
+- `onAccent`: Text and icons on `accent`.
+- `success`: The colour of success.
+- `warning`: The colour of a warning.
+- `danger`: The colour of an error, and of an action that destroys something.
 - `onDanger`: Text on `danger`.
-- `info`: A note, for information.
-- `accentPressed`: The accent under a finger: darker in light mode, toward `onAccent` in dark mode.
-- `dangerPressed`: `danger` under a finger.
-- `accentHovered`: The accent under a pointer: halfway to `accentPressed`.
-- `dangerHovered`: `danger` under a pointer: halfway to `dangerPressed`.
-- `hoverOverlay`: The faint graphite overlay under a pointer: under 3:1 on purpose, as a state layer is; the part's own line still marks it.
-- `pressOverlay`: The deeper overlay under a finger.
+- `info`: The colour of information.
+- `accentPressed`: `accent` while it is pressed.
+- `dangerPressed`: `danger` while it is pressed.
+- `accentHovered`: `accent` while it is hovered.
+- `dangerHovered`: `danger` while it is hovered.
+- `hoverOverlay`: The colour over a control while it is hovered.
+- `pressOverlay`: The colour over a control while it is pressed.
 
 ## `SketchSpacing`: `SketchSpacing.regular`
 
-- `tight`: 4.
-- `small`: 8.
-- `medium`: 12.
-- `regular`: 16.
-- `large`: 24.
-- `huge`: 32.
-- `section`: 48.
-- `pageMargin(width)`: A page's margin for a window `width` wide: 16 on a phone, 24 on a tablet, 32 on a desk.
+- `tight`: 4: between an icon and its text.
+- `small`: 8: between a label and its field.
+- `medium`: 12: between buttons side by side.
+- `regular`: 16: round the rows of a group, and the margin of a page on a phone.
+- `large`: 24: between the fields of a form, and the margin of a page on a tablet.
+- `huge`: 32: between columns, and the margin of a page on a desktop.
+- `section`: 48: between the sections of a page.
+- `pageMargin(width)`: The margin of a page in a window of `width`: 16 below 600, 24 below 1024, otherwise 32.
 
 ## `SketchTone`: `SketchTone.success`
 
 - `neutral`: A plain fact.
 - `info`: Something to know.
-- `success`: Done, well.
-- `warning`: Needs a look.
-- `danger`: Wrong, or lost.
+- `success`: Done or in order.
+- `warning`: Needs attention.
+- `danger`: Failed, or about to destroy something.
 
 ## `SketchIcons`: `SketchIcon(SketchIcons.plus)`
 

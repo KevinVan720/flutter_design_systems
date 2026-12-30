@@ -24,8 +24,8 @@ A line chart shows how a value rises and falls over time.
 - `double height = 220`: Its height.
 - `String? semanticSummary`: What it shows, in a sentence, for a screen reader.
 - `ValueChanged<SketchChartPointRef?>? onActivePointChanged`: Called as a point is picked (null when none is).
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
+- `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.
 
 Used with it: [`SketchButton`](button.md).
 

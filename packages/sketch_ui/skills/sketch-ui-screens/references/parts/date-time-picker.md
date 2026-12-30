@@ -21,10 +21,10 @@ A date-time picker takes a day and a time as one answer.
 - `String? labelText`: The field's name: Call starts.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 - `DateTime? currentDate`: The day marked as today; null takes the device's date.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: all between the bounds.
-- `bool? alwaysUse24HourFormat`: Whether the clock runs to 24; null follows the platform.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
+- `bool? alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
 - `bool autofocus = false`
 
 ## Schedule a call

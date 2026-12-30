@@ -1,4 +1,4 @@
-/// The overlay a pointer or a finger lays round a small control.
+/// The background of a small control while it is hovered or pressed.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -6,11 +6,9 @@ import 'package:flutter/widgets.dart';
 import '../pencil.dart';
 import '../theme.dart';
 
-/// A [color] in a circle [diameter] wide round [child]'s middle, where
-/// Material's state layer stands: a pointer's or a finger's, under 3:1.
-/// The keyboard's focus is never drawn here; it lives inside the part.
+/// A circle of [color] behind [child], larger than it, for hover and press.
 class SketchStateLayer extends StatelessWidget {
-  /// An overlay round [child].
+  /// A circle behind [child].
   const SketchStateLayer({
     super.key,
     this.color,
@@ -18,13 +16,13 @@ class SketchStateLayer extends StatelessWidget {
     this.diameter,
   });
 
-  /// The overlay; null draws none.
+  /// The colour; null draws nothing.
   final Color? color;
 
   /// The control.
   final Widget child;
 
-  /// The overlay's diameter; [SketchMetrics.stateLayerSize] when null.
+  /// The width of the circle; null uses [SketchMetrics.stateLayerSize].
   final double? diameter;
 
   @override

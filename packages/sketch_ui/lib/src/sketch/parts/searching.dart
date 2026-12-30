@@ -1,4 +1,4 @@
-/// What a list of options says while its search runs, and when it failed.
+/// What a list of options shows while it searches, and when the search has failed.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -8,7 +8,7 @@ import '../display.dart' show SketchSpinner;
 import '../theme.dart';
 import 'menu.dart';
 
-/// A search on its way: a small spinner and its word.
+/// The line for a search that is running.
 Widget sketchSearching(BuildContext context) {
   final theme = SketchTheme.of(context);
   return Padding(
@@ -30,8 +30,7 @@ Widget sketchSearching(BuildContext context) {
   );
 }
 
-/// A search that failed: what happened, and Try again as an option's row, marked
-/// while the keys are on it (the focus stays in the field).
+/// The line for a search that failed, with "Try again" as an option.
 Widget sketchSearchFailed(BuildContext context, RawSearchError error) {
   final theme = SketchTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);

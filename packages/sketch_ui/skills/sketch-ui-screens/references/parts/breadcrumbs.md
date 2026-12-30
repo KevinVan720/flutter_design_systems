@@ -19,8 +19,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `SketchCrumb(…)`
 
-- `required String label`: Its name.
-- `VoidCallback? onPressed`: What a press does; null: it is only said.
+- `required String label`: Its label.
+- `VoidCallback? onPressed`: Called when it is pressed; null for the page the user is on.
 
 Used with it: [`SketchButton`](button.md).
 

@@ -1,6 +1,4 @@
-/// Sketch's lists and cards: a box drawn round a group of rows, hand
-/// hairlines between them, section heads in the hand underlined once, and
-/// cards.
+/// Sketch's list rows and groups, section headings, dividers, cards and stats.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,8 +17,7 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawStatGroup, RawStatTrend;
 
-/// A section's head: its name in the hand, underlined once in pencil, with
-/// an optional [trailing] key at its end. A screen reader hears a heading.
+/// The heading of a section, with an optional [trailing] button at its end.
 ///
 /// ```dart
 /// const SketchSectionHeader(Text('Reading now'))
@@ -28,24 +25,21 @@ export 'package:ui_core/ui_core.dart' show RawStatGroup, RawStatTrend;
 ///
 /// {@category Lists and data}
 class SketchSectionHeader extends StatelessWidget {
-  /// A section head.
+  /// A heading with [title].
   const SketchSectionHeader(this.title, {super.key, this.trailing, this.style});
 
-  /// The section's name (a [Text] takes the section hand).
+  /// The heading, usually a [Text].
   final Widget title;
 
-  /// A key at its end ("See all").
+  /// A widget at the end, such as a "See all" button.
   final Widget? trailing;
 
-  /// Overrides, over [SketchThemeData.sectionHeaderStyle]: the name's text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the rule's colour and
-  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the space under it
-  /// ([RawStyle.padding]), its box's size and where the name stands in it
-  /// ([RawStyle.alignment]). `fill`, `shape`, `borderRadius`, `corners`,
-  /// `depth` and `shadows` don't apply: a heading has no surface of its own.
+  /// The style; it overrides [SketchThemeData.sectionHeaderStyle]. `side` is
+  /// the line under the heading. It has no background, shape or shadow.
   ///
-  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`. Also uses `alignment`.
+  /// Doesn't use `iconColor`, `overlayColor`, `iconSize`, `mouseCursor`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`. Also uses
+  /// `alignment`.
   final SketchStyle? style;
 
   @override
@@ -154,7 +148,7 @@ class _UnderlinePainter extends CustomPainter {
       old.effects != effects;
 }
 
-/// A hairline between rows, drawn by hand, [indent] from its start.
+/// A line between rows or sections.
 ///
 /// ```dart
 /// const SketchDivider(indent: 16)
@@ -162,7 +156,8 @@ class _UnderlinePainter extends CustomPainter {
 ///
 /// {@category Lists and data}
 class SketchDivider extends StatelessWidget {
-  /// A hairline.
+  /// A line that begins [indent] after the start and ends [endIndent] before
+  /// the end.
   const SketchDivider({
     super.key,
     this.indent = 0,
@@ -171,23 +166,20 @@ class SketchDivider extends StatelessWidget {
     this.style,
   });
 
-  /// Its start's inset.
+  /// The space before the line.
   final double indent;
 
-  /// Its end's inset.
+  /// The space after the line.
   final double endIndent;
 
-  /// The seed its line is drawn from: dividers in one list pass their
-  /// index, so no two lines match.
+  /// The number that decides how the line wobbles. Give each divider of a list
+  /// its index, so that no two are the same.
   final int? seed;
 
-  /// Overrides, over [SketchThemeData.dividerStyle]: the line's colour and
-  /// weight ([RawStyle.side], else [RawStyle.sideColor]), the space at its ends
-  /// ([RawStyle.padding], when no [indent] or [endIndent] is given) and its
-  /// box's height. `fill`, `shape`, `borderRadius`, `corners`, `depth`
-  /// and `shadows` don't apply: a rule has no surface.
+  /// The style; it overrides [SketchThemeData.dividerStyle]. `side` is the
+  /// line. `padding` counts only without [indent] and [endIndent].
   ///
-  /// Uses only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
+  /// Uses only `sideColor`, `side`, `padding`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final SketchStyle? style;
 
@@ -230,11 +222,8 @@ class SketchDivider extends StatelessWidget {
   }
 }
 
-/// A group of rows in one box drawn round them, hand hairlines between
-/// them, an optional [header] over it and a [footer] note under it. The
-/// rows stand inside the line, which is drawn over them: a
-/// [SketchSwipeRow] slides inside the wall, its actions cut at the line,
-/// and the line runs whole past every row.
+/// A group of rows in one box, with lines between them, an optional [header]
+/// above and a [footer] below.
 ///
 /// ```dart
 /// SketchListGroup(header: const Text('Reading'), children: [SketchSwitchListTile(title: const Text('Reminders'), value: on, onChanged: setOn)])
@@ -242,7 +231,7 @@ class SketchDivider extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class SketchListGroup extends StatelessWidget {
-  /// A group of rows.
+  /// A group of [children].
   const SketchListGroup({
     super.key,
     required this.children,
@@ -254,21 +243,17 @@ class SketchListGroup extends StatelessWidget {
   /// The rows.
   final List<Widget> children;
 
-  /// The group's name, as a section head over it.
+  /// The heading above the group, usually a [Text].
   final Widget? header;
 
-  /// A note under it (a [Text] takes the small reading hand).
+  /// A note below the group.
   final Widget? footer;
 
-  /// Overrides, over [SketchThemeData.listGroupStyle]: its paper
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], the space round its rows
-  /// ([RawStyle.padding]), its size, and its note's text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]).
+  /// The style; it overrides [SketchThemeData.listGroupStyle].
+  /// `foregroundColor` and `textStyle` are for the [footer].
   ///
-  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `overlayColor`, `iconSize`, `mouseCursor`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -374,11 +359,8 @@ class _Divided extends StatelessWidget {
   );
 }
 
-/// A row: an optional [leading] glyph, its [title] and [subtitle], and a
-/// [trailing] widget or [value] text at its end. With [onTap] the whole
-/// row is a key, a chevron at its end (unless [trailing] stands there);
-/// focus after a key scribbles a zigzag under its title. [selected] overlays
-/// it in the accent.
+/// A row of a list, with a [title] and optional widgets at both ends. With
+/// [onTap] it can be pressed.
 ///
 /// ```dart
 /// SketchListTile(leading: const SketchIcon(SketchIcons.bookOpen), title: const Text('The Overstory'), subtitle: const Text('Richard Powers'), onTap: open)
@@ -386,7 +368,7 @@ class _Divided extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class SketchListTile extends StatelessWidget {
-  /// A row.
+  /// A row with [title].
   const SketchListTile({
     super.key,
     required this.title,
@@ -401,51 +383,46 @@ class SketchListTile extends StatelessWidget {
     this.style,
   });
 
-  /// What the row is.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// A line under it.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// A glyph (or a small picture) at its start.
+  /// An icon or a small picture at the start.
   final Widget? leading;
 
-  /// A widget at its end.
-  /// On a row that presses, a control there keeps a node of its own: a screen
-  /// reader reaches it apart from the row, and its press runs it, not the row.
+  /// A widget at the end. If it is a button, a press on it doesn't press the
+  /// row.
   final Widget? trailing;
 
-  /// Words at its end, before the chevron ("Daily"), or under the title where
-  /// they leave it no room for its longest word.
+  /// A short text at the end, such as "Daily". It goes below the title when the
+  /// row is narrow.
   final String? value;
 
-  /// Below this many dp per unit of text scale, [value] stands under the
-  /// title instead of at the row's end.
+  /// The width below which [value] goes below the title, at the normal text
+  /// size.
   static const double valueBesideWidth = 300;
 
-  /// Called on a press; the row is a key when given.
+  /// Called when the row is pressed; null for a row that isn't a button.
   final VoidCallback? onTap;
 
-  /// Whether it is the chosen row.
+  /// Whether it is the selected row, such as the one whose details are beside
+  /// the list.
   final bool selected;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether a chevron stands at its end; a row that opens a page shows
-  /// one by default.
+  /// Whether an arrow at the end shows that the row opens something. Null shows
+  /// it when there is an [onTap] and no [trailing].
   final bool? showChevron;
 
-  /// Overrides, over [SketchThemeData.listTileStyle]: the row's paper
-  /// ([RawStyle.backgroundColor]) and its overlay under a pointer, a press or a choice
-  /// ([RawStyle.overlayColor]), the title's text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the leading glyph and the chevron
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the space inside it, its
-  /// size, its cursor and the layers under and over it. `side`, `shape`,
-  /// `borderRadius`, `corners`, `depth` and `shadows` don't apply: a row
-  /// has no line of its own (its group's wall draws it).
+  /// The style; it overrides [SketchThemeData.listTileStyle]. A row has no
+  /// outline: `side`, `shape`, `borderRadius`, `corners` and `shadows` do
+  /// nothing.
   ///
-  /// Doesn't use `edge` and `motion`.
+  /// Doesn't use `sideColor` and `motion`.
   final SketchStyle? style;
 
   Widget _face(BuildContext context, Set<WidgetState> states) {
@@ -627,8 +604,8 @@ class SketchListTile extends StatelessWidget {
   }
 }
 
-/// A row with a switch at its end; the whole row is the switch. Focus
-/// after a key: the pencil zigzag under its title.
+/// A row of a list with a switch at its end. A press anywhere on the row turns
+/// it on or off.
 ///
 /// ```dart
 /// SketchSwitchListTile(title: const Text('Reminders'), value: on, onChanged: (v) => setState(() => on = v))
@@ -636,7 +613,7 @@ class SketchListTile extends StatelessWidget {
 ///
 /// {@category Forms}
 class SketchSwitchListTile extends StatelessWidget {
-  /// A switch row.
+  /// A row with [title] and a switch.
   const SketchSwitchListTile({
     super.key,
     required this.title,
@@ -648,33 +625,27 @@ class SketchSwitchListTile extends StatelessWidget {
     this.switchStyle,
   });
 
-  /// What it turns on.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// A line under the title.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// A glyph at its start.
+  /// An icon at the start.
   final Widget? leading;
 
-  /// Overrides, over [SketchThemeData.listTileStyle]: the row's paper
-  /// ([RawStyle.backgroundColor]) and its overlay under a pointer or a press
-  /// ([RawStyle.overlayColor]), the title's text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the leading glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the space inside it, its size, its cursor and the
-  /// layers under and over it. The switch at its end takes [switchStyle].
-  /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
-  /// don't apply: a row has no line of its own.
+  /// The style; it overrides [SketchThemeData.listTileStyle]. The switch has
+  /// [switchStyle]. A row has no outline: `side`, `shape`, `borderRadius`,
+  /// `corners` and `shadows` do nothing.
   final SketchStyle? style;
 
-  /// Overrides for the switch at its end, over
-  /// [SketchThemeData.switchStyle], as [SketchSwitchIndicator.style] reads them.
+  /// The style of the switch; it overrides [SketchThemeData.switchStyle].
   final SketchStyle? switchStyle;
 
   @override
@@ -807,10 +778,8 @@ class SketchSwitchListTile extends StatelessWidget {
   }
 }
 
-/// A card: a box drawn round its [child] on raised paper. [featured]
-/// draws it in a darker pencil, twice. With [onTap] it is a key: an overlay
-/// under a pointer or a finger, and after a key a zigzag along its foot
-/// from its start.
+/// A card: a box with an outline round its [child]. With [onTap] it can be
+/// pressed.
 ///
 /// ```dart
 /// SketchCard(child: Text('Started Nov 12, 2026', style: SketchTheme.of(context).textTheme.bodySmall))
@@ -818,7 +787,7 @@ class SketchSwitchListTile extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class SketchCard extends StatelessWidget {
-  /// A card.
+  /// A card with [child].
   const SketchCard({
     super.key,
     required this.child,
@@ -829,31 +798,25 @@ class SketchCard extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// The space inside its line; [RawStyle.padding], else 16 on each side,
-  /// when null. With [EdgeInsets.zero] a picture or rows fill the card: they
-  /// stand inside its line and take its corners.
+  /// The space between the card's edge and [child]; null uses the style's, or
+  /// else 16. With [EdgeInsets.zero] a picture or rows fill the card and take
+  /// its corners.
   final EdgeInsetsGeometry? padding;
 
-  /// Called on a press; it is a key when given.
+  /// Called when it is pressed; null for a card that isn't a button.
   final VoidCallback? onTap;
 
-  /// Whether it is the one to look at first.
+  /// Whether it stands out, with a stronger outline.
   final bool featured;
 
-  /// The name for a screen reader.
+  /// The name for a screen reader. Used only with [onTap].
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.cardStyle]: its paper
-  /// ([RawStyle.backgroundColor]) and its overlay under a pointer or a press
-  /// ([RawStyle.overlayColor]), its line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius],
-  /// or [RawStyle.corners], each corner's step: the two top corners rounder
-  /// than the foot, say), [RawStyle.shadows], the text and glyphs in it,
-  /// the space inside its line, its size, its cursor, the spring its overlay
-  /// runs on and the layers under and over it.
+  /// The style; it overrides [SketchThemeData.cardStyle]. [padding] comes
+  /// before its `padding`.
   ///
   /// Also uses `alignment`.
   final SketchStyle? style;
@@ -987,26 +950,15 @@ class _InsideFrame extends CustomClipper<Path> {
       old.decoration != decoration || old.direction != direction;
 }
 
-/// A number with its name under it, in a card: a figure for an overview.
+/// A number that matters, in a card, with its name, how much it changed, a
+/// small line chart and a note.
 ///
-/// With a [change] it says how the figure moved: a pencilled arrow the way
-/// it went and the signed change in the success or the danger ink (by
-/// [increaseIsPositive]), with [note] after it as what it is measured
-/// against. [history] draws a sparkline under it and [footnote] a quiet
-/// line at the card's foot.
+/// Set [increaseIsPositive] to false where a rise is bad, such as for costs. If
+/// [label] or [value] isn't a [Text], set [semanticLabel] and [semanticValue];
+/// without them the [change] doesn't show.
 ///
-/// A screen reader hears one node: [label]'s words as its name, and the
-/// figure, the change, [note], [historySummary] and [footnote] as its value.
-/// When [label] or [value] is not a [Text], give its words as
-/// [semanticLabel] and [semanticValue]; without them the card's text is
-/// merged as before and the change is not drawn.
-///
-/// [valueParts] splits the figure into its numbers and units ("15" "h"
-/// "45" "m"): the units are drawn smaller in the muted ink on the figure's
-/// baseline, and the figure is still heard as [value] says it.
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// Put a [RawStatGroup] round stats that are side by side, so that their
+/// numbers have the same size.
 ///
 /// ```dart
 /// const SketchStat(value: Text('14'), label: Text('Books this year'))
@@ -1014,7 +966,7 @@ class _InsideFrame extends CustomClipper<Path> {
 ///
 /// {@category Lists and data}
 class SketchStat extends StatelessWidget {
-  /// A figure.
+  /// A stat with [value], called [label].
   const SketchStat({
     super.key,
     required this.value,
@@ -1032,54 +984,53 @@ class SketchStat extends StatelessWidget {
     this.valueParts,
   }) : assert(change == null || trend != null, 'A change needs its trend');
 
-  /// The figure (a [Text] takes the figure hand, large).
+  /// The number, usually a [Text].
   final Widget value;
 
-  /// What it counts.
+  /// What the number is.
   final Widget label;
 
-  /// A line under it ("4 more than last year"); with a [change], what the
-  /// change is measured against ("vs last year"), after it.
+  /// A note below the number, such as "4 more than last year". With a [change]
+  /// it is after that, such as "vs last year".
   final Widget? note;
 
-  /// Overrides, over [SketchThemeData.statStyle] (then
-  /// [SketchThemeData.cardStyle]): its card's paper, line, outline,
-  /// shadows, space and size, as [SketchCard.style] reads them, and the
-  /// figure's text ([RawStyle.foregroundColor], [RawStyle.textStyle]).
+  /// The style; it overrides [SketchThemeData.statStyle] and
+  /// [SketchThemeData.cardStyle]. `foregroundColor` and `textStyle` are for the
+  /// number.
   ///
   /// Also uses `alignment`.
   final SketchStyle? style;
 
-  /// How much the figure moved, unsigned ("12%", "4"): drawn signed after
-  /// the [trend]'s arrow. Needs a [trend].
+  /// How much the number changed, as text without a sign, such as "12%". Needs
+  /// a [trend].
   final String? change;
 
-  /// Which way the figure moved.
+  /// Whether the number went up, went down or stayed.
   final RawStatTrend? trend;
 
-  /// Whether a rise is good news: true for revenue, false for refunds or a
-  /// response time. Picks the success or the danger ink for the [change].
+  /// Whether a rise is good, as for sales, or bad, as for costs. It decides the
+  /// colour of the [change].
   final bool increaseIsPositive;
 
-  /// A quiet line at the card's foot ("Updated 5 min ago").
+  /// A note at the bottom of the card, such as "Updated 5 min ago".
   final String? footnote;
 
-  /// Recent values, oldest first: a sparkline under the figure.
+  /// Earlier values for a small line chart, the oldest first.
   final List<double>? history;
 
-  /// What a screen reader hears for [history] ("rising all week"); null
-  /// leaves the line unsaid.
+  /// What the line chart shows, for a screen reader, such as "rising all week";
+  /// null says nothing.
   final String? historySummary;
 
-  /// The figure's name for a screen reader, when [label] is not a [Text].
+  /// The name for a screen reader. Needed if [label] isn't a [Text].
   final String? semanticLabel;
 
-  /// The figure as a screen reader says it, when [value] is not a [Text].
+  /// The number for a screen reader. Needed if [value] isn't a [Text].
   final String? semanticValue;
 
-  /// The figure in runs of numbers and units, drawn in place of [value]:
-  /// `[RawStatValuePart('15'), RawStatValuePart.unit('h')]`. Null draws
-  /// [value].
+  /// The number in pieces, so that its units can be smaller, such as
+  /// `[RawStatValuePart('15'), RawStatValuePart.unit('h')]`; null shows
+  /// [value]. A screen reader still reads [value].
   final List<RawStatValuePart>? valueParts;
 
   @override
@@ -1241,8 +1192,7 @@ class SketchStat extends StatelessWidget {
   }
 }
 
-/// A row's lines of text, the focus zigzag under the last one and as wide
-/// as it: clear of the lines above, and under no empty space.
+/// The lines of a row, with the line for the keyboard focus under the last one.
 List<Widget> _underLast(List<Widget> lines, {required bool shown, int? seed}) =>
     [
       ...lines.take(lines.length - 1),

@@ -1,5 +1,4 @@
-/// Sketch's drawn shadow: a raised part's outline laid again under it, a
-/// little toward the inline end and down, filled or hatched.
+/// Sketch's shadow: a second outline behind a surface.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -7,12 +6,8 @@ import 'package:flutter/painting.dart';
 
 import 'hatch.dart';
 
-/// The shadow a raised part (a card, a dialog, a sheet, a menu's panel, a
-/// toast) casts on the page: its own hand-drawn outline again, [offset]
-/// toward the inline end and down (mirrored right to left, the light
-/// standing at the top start), filled solid in [color] or hatched with
-/// [hatch]. A null [color] takes the part's line. Null on
-/// [SketchThemeData.shadow] (the default): paper lies flat.
+/// The shadow of cards, dialogs, sheets, menus and toasts: their outline again, moved by [offset] and filled with
+/// [color] or with the lines of [hatch]. Set it in [SketchThemeData.shadow]; by default there is none.
 ///
 /// ```dart
 /// SketchThemeData.light().copyWith(shadow: const SketchShadow(offset: Offset(5, 5), hatch: SketchHatch.dense))
@@ -21,24 +16,23 @@ import 'hatch.dart';
 /// {@category Theme}
 @immutable
 class SketchShadow with Diagnosticable {
-  /// A drawn shadow.
+  /// A shadow with the given values.
   const SketchShadow({
     this.offset = const Offset(4, 4),
     this.hatch,
     this.color,
   });
 
-  /// How far the shadow falls: [Offset.dx] toward the inline end, [Offset.dy]
-  /// down.
+  /// How far the shadow is moved: [Offset.dx] towards the end, and [Offset.dy] down.
   final Offset offset;
 
-  /// The hatching that fills it; null fills it solid.
+  /// The lines that fill it; null fills it with a plain colour.
   final SketchHatch? hatch;
 
-  /// Its colour; null takes the part's line.
+  /// The colour; null uses that of the outline.
   final Color? color;
 
-  /// This shadow with the given values replaced.
+  /// A copy with the given values replaced.
   SketchShadow copyWith({Offset? offset, SketchHatch? hatch, Color? color}) =>
       SketchShadow(
         offset: offset ?? this.offset,
@@ -46,7 +40,7 @@ class SketchShadow with Diagnosticable {
         color: color ?? this.color,
       );
 
-  /// Between [a] and [b] at [t]; a missing one grows from no offset.
+  /// The shadow at [t] between [a] and [b]. Null counts as a shadow that isn't moved.
   static SketchShadow? lerp(SketchShadow? a, SketchShadow? b, double t) {
     if (identical(a, b) || t <= 0) return a;
     if (t >= 1) return b;
