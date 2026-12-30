@@ -2,8 +2,11 @@
 // takes a brand's brass, lacquer and ground as given, carries the cards, the
 // dialogs and the hairlines in the ground's hue, and moves the words and the
 // status inks with the page in their own hues. Nothing is toned to a number.
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawHct;
 
 import 'palettes.dart';
 
@@ -46,6 +49,25 @@ void main() {
           LacquerColors.dark.onMetal,
           LacquerColors.light.onMetal,
         ], contains(c.onMetal));
+      });
+
+      test('an empty control has a border of a $name brass by ${b.name}', () {
+        final own = b == Brightness.dark
+            ? LacquerColors.dark
+            : LacquerColors.light;
+        final c = LacquerColors.from(brightness: b, metal: brand);
+        final line = RawHct.fromColor(c.lineStrong);
+        final given = RawHct.fromColor(brand);
+        // Two tones of a pale or a dark brand can't all hold its full chroma.
+        if (given.chroma > 5 && line.chroma > 5) {
+          final apart = (line.hue - given.hue).abs();
+          expect(math.min(apart, 360 - apart), lessThan(12));
+        }
+        final clear = RawHct.fromColor(own.lineStrong).tone;
+        expect(
+          line.tone,
+          b == Brightness.dark ? greaterThan(clear - 1) : lessThan(clear + 1),
+        );
       });
     }
   }
