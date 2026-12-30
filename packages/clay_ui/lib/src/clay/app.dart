@@ -9,10 +9,10 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'shared/page_column.dart';
 import 'navigation.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
+import 'shared/page_column.dart';
 import 'theme.dart';
 
 /// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
@@ -71,15 +71,17 @@ class ClayHost extends StatelessWidget {
         );
     final tight = density;
     final data = tight == null ? chosen : chosen.copyWith(density: tight);
-    return AnimatedClayTheme(
-      data: data,
-      child: ClayToaster(
-        child: Builder(
-          builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
-            value: _statusBarOver(ClayTheme.of(context).colors.background),
-            child: ColoredBox(
-              color: ClayTheme.of(context).colors.background,
-              child: child,
+    return RawGradientHost(
+      child: AnimatedClayTheme(
+        data: data,
+        child: ClayToaster(
+          child: Builder(
+            builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+              value: _statusBarOver(ClayTheme.of(context).colors.background),
+              child: ColoredBox(
+                color: ClayTheme.of(context).colors.background,
+                child: child,
+              ),
             ),
           ),
         ),
@@ -692,7 +694,7 @@ class ClayScreen extends StatelessWidget {
                   child: IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
+                        gradient: RawLinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [ground.withValues(alpha: 0), ground],
@@ -852,7 +854,7 @@ class _FadeUnderBarState extends State<_FadeUnderBar> {
                       if (!_hasTold) _shade = _opensAt();
                       return DecoratedBox(
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
+                          gradient: RawLinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [

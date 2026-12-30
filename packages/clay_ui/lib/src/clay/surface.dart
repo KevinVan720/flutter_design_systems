@@ -7,7 +7,6 @@ library;
 
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
-import 'dart:ui' as ui show Gradient;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -1028,7 +1027,7 @@ class _ClayPainter extends CustomPainter {
         sigma: Shadow.convertRadiusToSigma(math.max(0.5, depth * 0.18)),
         shape: band,
         textDirection: textDirection,
-        shader: ui.Gradient.linear(
+        shader: RawGradient.linear(
           from,
           from + shift,
           [

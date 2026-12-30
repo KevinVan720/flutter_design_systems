@@ -43,6 +43,8 @@
   of the handles of a selection. They look the same.
 - The dots of a `ClayPageDots` for the other pages are a little darker in light mode and have a contrast of 3:1 on a
   phone too. It was 2.9:1 there.
+- In a browser the gradients of a picker, a ruler and the focus are compiled sooner (`RawGradient` of ui_core 3.22.0).
+  They look the same.
 
 ## 5.9.1
 

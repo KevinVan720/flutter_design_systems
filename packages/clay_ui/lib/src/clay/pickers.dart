@@ -13,21 +13,21 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'fonts.dart';
-import 'shared/glyph_slot.dart';
-import 'shared/named_ranges.dart';
-import 'shared/pointed_well.dart';
+import 'select.dart' show ClayMenuReveal;
 import 'shared/corners.dart';
 import 'shared/date_figure.dart';
 import 'shared/entry_parts.dart';
+import 'shared/error_rims.dart';
+import 'shared/glyph_slot.dart';
 import 'shared/menu.dart';
+import 'shared/mound.dart';
+import 'shared/named_ranges.dart';
+import 'shared/own_size_field.dart';
+import 'shared/pointed_well.dart';
+import 'shared/slot.dart';
 import 'shared/words_fit.dart';
-import 'select.dart' show ClayMenuReveal;
 import 'surface.dart';
 import 'theme.dart';
-import 'shared/slot.dart';
-import 'shared/mound.dart';
-import 'shared/error_rims.dart';
-import 'shared/own_size_field.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
@@ -2036,7 +2036,7 @@ class _AreaPainter extends CustomPainter {
       ..drawRect(
         rect,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             colors: [
               const Color(0xFFFFFFFF),
               HSVColor.fromAHSV(1, hue, 1, 1).toColor(),
@@ -2046,7 +2046,7 @@ class _AreaPainter extends CustomPainter {
       ..drawRect(
         rect,
         Paint()
-          ..shader = const LinearGradient(
+          ..shader = const RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [Color(0x00000000), Color(0xFF000000)],
@@ -2099,7 +2099,7 @@ class _TrackPainter extends CustomPainter {
     }
     canvas.drawRect(
       rect,
-      Paint()..shader = LinearGradient(colors: colors).createShader(rect),
+      Paint()..shader = RawLinearGradient(colors: colors).createShader(rect),
     );
   }
 

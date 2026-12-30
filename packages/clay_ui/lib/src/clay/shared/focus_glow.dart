@@ -46,7 +46,7 @@ void clayPaintFocusGlow(
         rect,
         Paint()
           ..isAntiAlias = true
-          ..shader = RadialGradient(
+          ..shader = RawRadialGradient(
             colors: [
               color.withValues(alpha: color.a * 0.8 * t),
               color.withValues(alpha: color.a * 0.5 * t),

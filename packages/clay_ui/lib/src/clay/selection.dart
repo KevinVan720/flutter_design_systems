@@ -11,17 +11,17 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
-import 'feedback.dart' show ClayProgressBar;
-import 'shared/glyph_slot.dart';
-import 'shared/corners.dart';
-import 'localizations.dart';
-import 'surface.dart';
-import 'theme.dart';
 import 'entry.dart' show ClayFormField;
+import 'feedback.dart' show ClayProgressBar;
+import 'localizations.dart';
+import 'shared/corners.dart';
 import 'shared/error_rims.dart';
+import 'shared/glyph_slot.dart';
 import 'shared/message_under.dart';
 import 'shared/own_size_field.dart';
 import 'shared/soft_shapes.dart';
+import 'surface.dart';
+import 'theme.dart';
 
 /// The ball a slider rolls: 28 across, in a slot a finger's height.
 const double _ball = 28;
@@ -744,7 +744,7 @@ class _StarPainter extends CustomPainter {
     canvas.drawPath(
       star,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
