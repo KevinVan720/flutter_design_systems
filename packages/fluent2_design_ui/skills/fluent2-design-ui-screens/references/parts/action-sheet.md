@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showFluent2ActionSheet<T>(context, …)` gives `Future<T?>`: Raises a `Fluent2ActionSheet` of `actions` off the bottom edge, or in the middle of a window `dialogFrom` wide (null: off the bottom edge there too); answers the chosen value, or null on the way out, Escape or the overlay.
+`showFluent2ActionSheet<T>(context, …)` gives `Future<T?>`: Opens a `Fluent2ActionSheet` and returns the value of the chosen action; null when the user cancels.
 
 - `BuildContext context`
 - `required List<Fluent2ActionSheetAction<T>> actions`: Lists the choices in reading order.
@@ -25,12 +25,12 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `Fluent2ActionSheetAction<T>(value, label, …)`
 
-- `T value`: What choosing it answers.
-- `String label`: Its text.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `Widget? icon`: The glyph before the text.
-- `bool destructive = false`: A loss: its text takes the danger text colour.
-- `bool enabled = true`: False: it can't be chosen.
+- `T value`: The value it stands for.
+- `String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before the label.
+- `bool destructive = false`: Whether it is red, for an action that deletes something.
+- `bool enabled = true`: Whether it can be used.
 
 Used with it: [`Fluent2Button`](button.md).
 

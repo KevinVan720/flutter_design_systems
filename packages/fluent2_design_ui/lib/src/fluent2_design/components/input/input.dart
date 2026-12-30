@@ -19,8 +19,7 @@ import '../../styled.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// An input's or a textarea's editor: the shared [Fluent2FieldEditor] in
-/// the field's type and text colours.
+/// The editor of a text field or a text area.
 class _Editor extends StatelessWidget {
   const _Editor({
     required this.controller,
@@ -53,7 +52,7 @@ class _Editor extends StatelessWidget {
   final String? placeholder;
   final Widget? placeholderWidget;
 
-  /// The most lines of the placeholder; as many as it takes when null.
+  /// The most lines of the hint; no limit when null.
   final int? placeholderLines;
   final String? suggestion;
   final ValueChanged<String>? onChanged;
@@ -105,20 +104,16 @@ class _Editor extends StatelessWidget {
   }
 }
 
-/// A single-line Fluent text field with a brand-colored focus underline.
-/// Manage its text with [value] and [onChanged], or supply a [controller].
-/// The field is disabled when neither a controller nor a callback is supplied.
+/// A text field for one line. For several lines, use [Fluent2TextArea].
 ///
-/// Use [prefixIcon] and [suffixIcon] for decoration and [trailing] for an
-/// action. Set [password] to obscure the text and show a reveal button.
-/// [validationMessage] adds an error outline and a message below the field.
-/// Inside a `Fluent2FormField`, the parent supplies the label and validation.
+/// Give it a [value] with [onChanged], or a [controller]. With neither [onChanged] nor a [controller] it is disabled.
+/// For a label and an error text, put it in a [Fluent2FormField].
 ///
 /// ```dart
 /// Fluent2TextField(semanticLabel: 'Project name', hintText: 'Northwind launch', value: name, onChanged: (v) => setState(() => name = v))
 /// ```
 class Fluent2TextField extends StatefulWidget {
-  /// A text field, Fluent's Input.
+  /// A text field.
   const Fluent2TextField({
     this.semanticLabel,
     this.value,
@@ -148,20 +143,20 @@ class Fluent2TextField extends StatefulWidget {
     super.key,
   });
 
-  /// This field's own look, slot by slot, over the text field theme
-  /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
-  /// names.
+  /// Its style, over [Fluent2ThemeData.textFieldTheme].
   ///
   /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
-  /// The spoken name; null takes the enclosing field's label.
+  /// The name for a screen reader; when null, the label of the form field around it, or the hint.
   final String? semanticLabel;
 
-  /// The text, when the page owns it.
+  /// The text. A new value replaces what is in the field; not used with a [controller].
   final String? value;
 
   /// {@macro fluent2.onChanged}
+  ///
+  /// With a [controller] it can be null.
   final ValueChanged<String>? onChanged;
 
   /// {@macro fluent2.onSubmitted}
@@ -173,68 +168,60 @@ class Fluent2TextField extends StatefulWidget {
   /// {@macro fluent2.fieldFocusNode}
   final FocusNode? focusNode;
 
-  /// What the empty field says, in the fourth text colour.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// The whole text as it could go on, starting with what is already typed. The rest shows in grey after the caret; Tab
+  /// takes it, Escape hides it, and on a phone a small button takes it.
   final String? suggestion;
 
-  /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
-  /// the field to a screen reader.
+  /// Shown instead of [hintText], which still names the field for a screen reader.
   final Widget? hint;
 
   /// {@macro fluent2.appearance}
   final Fluent2InputAppearance appearance;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2InputSize size;
 
-  /// A glyph before the text (a search, a mail, a person).
+  /// An icon at the start.
   final Widget? prefixIcon;
 
-  /// A glyph after the text (a unit's mark, a lock).
+  /// An icon at the end.
   final Widget? suffixIcon;
 
-  /// A control at the field's end (a transparent small button).
+  /// A small button at the end.
   final Widget? trailing;
 
-  /// Hide the text, with the reveal button at the end.
+  /// Whether the text is hidden, with a button to show it.
   final bool password;
 
-  /// Draw the error stroke (`paletteRedBorder2`) while not focused.
+  /// Whether it has a red border for an error. A [validationMessage] or a form field with an error sets it too.
   final bool invalid;
 
-  /// Whether its value can be read and selected but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// The keyboard the platform shows for it; null is the text keyboard.
+  /// The keyboard to show; the normal one when null.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action button; null is the platform's choice.
+  /// The action of the keyboard's enter key; the platform's choice when null.
   final TextInputAction? textInputAction;
 
-  /// Formatters that check and shape the text as they are typed.
+  /// Limits or changes what is typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether to obscure the text. A reveal button appears when [trailing]
-  /// is empty, so a caller can supply its own reveal control.
+  /// Whether the text is hidden. A button to show it appears only without a [trailing].
   final bool obscureText;
 
-  /// A validation message under the field, which also draws the error
-  /// stroke; inside a `Fluent2FormField` the field's own message stands instead.
+  /// An error text below the field, which also makes the border red. Not used in a [Fluent2FormField], which has its
+  /// own.
   final String? validationMessage;
 
-  /// [validationMessage] as a widget of the app's own, drawn in its place
-  /// in the message's type and text colour; a [Text]'s words are what a screen
-  /// reader hears.
+  /// Shown instead of [validationMessage].
   final Widget? validation;
 
   @override
@@ -465,18 +452,15 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
   }
 }
 
-/// Fluent 2's Textarea: several lines in a field at least 52 tall (40
-/// small, 64 large), 6 over the text and 12 at the sides, growing with
-/// its text up to 260 (200, 320) and scrolling past it, on the outline or
-/// a filled surface with the brand underline on focus (Fluent's Textarea has
-/// no underline surface). The page owns the text through [value] and
-/// [onChanged], or a [controller]; with neither it is disabled.
+/// A text field for several lines. It grows with its text up to 260 (200 when small, 320 when large) and then scrolls.
+///
+/// Give it a [value] with [onChanged], or a [controller]. With neither [onChanged] nor a [controller] it is disabled.
 ///
 /// ```dart
 /// Fluent2TextArea(semanticLabel: 'Notes', hintText: 'What should the team know?', value: notes, onChanged: (v) => setState(() => notes = v))
 /// ```
 class Fluent2TextArea extends StatefulWidget {
-  /// A text area for several lines, Fluent's Textarea.
+  /// A text area. It doesn't allow [Fluent2InputAppearance.underline].
   const Fluent2TextArea({
     this.semanticLabel,
     this.value,
@@ -498,22 +482,21 @@ class Fluent2TextArea extends StatefulWidget {
          "Fluent's Textarea has no underline face",
        );
 
-  /// This field's own look, slot by slot, over the text field theme
-  /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
-  /// names.
+  /// Its style, over [Fluent2ThemeData.textFieldTheme].
   ///
   /// Doesn't use `foreground`, `iconSize` and `tapTargetSize`. Also uses
   /// `depth` and `shadows`.
   final Fluent2Style? style;
 
-  /// What a screen reader calls the field; null reads the surrounding form
-  /// field's label.
+  /// The name for a screen reader; when null, the surrounding form field's label.
   final String? semanticLabel;
 
-  /// The text it starts with; null starts empty.
+  /// The text. A new value replaces what is in the field; not used with a [controller].
   final String? value;
 
   /// {@macro fluent2.onChanged}
+  ///
+  /// With a [controller] it can be null.
   final ValueChanged<String>? onChanged;
 
   /// {@macro fluent2.textController}
@@ -528,24 +511,22 @@ class Fluent2TextArea extends StatefulWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// How the text could go on, whole (as [Fluent2TextField.suggestion]).
+  /// How the text could go on; see [Fluent2TextField.suggestion].
   final String? suggestion;
 
-  /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
-  /// the field to a screen reader.
+  /// Shown instead of [hintText], which still names the field for a screen reader.
   final Widget? hint;
 
   /// {@macro fluent2.appearance}
   final Fluent2InputAppearance appearance;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2InputSize size;
 
   /// {@macro fluent2.invalid}
   final bool invalid;
 
-  /// Whether its value can be read and selected but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
   @override
@@ -664,18 +645,14 @@ class _Fluent2TextareaState extends State<Fluent2TextArea>
   }
 }
 
-/// Fluent 2's SearchBox: an Input with the search glyph before the text
-/// and, once it holds a query, the dismiss glyph that clears it (calling
-/// [onChanged] with the empty text and [onClear]); 8 at the sides, the
-/// words 6 after the glyph, on the outline typeface by default. Read as a
-/// search field named [semanticLabel] (Search). With neither [onChanged] nor a
-/// [controller] it is disabled.
+/// A search field with a search icon and a button to clear it. With neither [onChanged] nor a [controller] it is
+/// disabled.
 ///
 /// ```dart
 /// Fluent2SearchBox(hintText: 'Search files', value: query, onChanged: (v) => setState(() => query = v))
 /// ```
 class Fluent2SearchBox extends StatefulWidget {
-  /// A search box, Fluent's SearchBox.
+  /// A search field.
   const Fluent2SearchBox({
     this.value,
     this.onChanged,
@@ -693,24 +670,24 @@ class Fluent2SearchBox extends StatefulWidget {
     super.key,
   });
 
-  /// This field's own look, slot by slot, over the text field theme
-  /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
-  /// names.
+  /// Its style, over [Fluent2ThemeData.textFieldTheme].
   ///
   /// Doesn't use `foreground` and `tapTargetSize`. Also uses `depth` and
   /// `shadows`.
   final Fluent2Style? style;
 
-  /// The text it starts with; null starts empty.
+  /// The text. A new value replaces what is in the field; not used with a [controller].
   final String? value;
 
   /// {@macro fluent2.onChanged}
+  ///
+  /// With a [controller] it can be null.
   final ValueChanged<String>? onChanged;
 
   /// {@macro fluent2.onSubmitted}
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when the clear button empties it.
+  /// Called when the clear button is pressed, after [onChanged] with an empty text.
   final VoidCallback? onClear;
 
   /// {@macro fluent2.textController}
@@ -719,21 +696,19 @@ class Fluent2SearchBox extends StatefulWidget {
   /// {@macro fluent2.fieldFocusNode}
   final FocusNode? focusNode;
 
-  /// The empty words; null is "Search" in the app's language.
+  /// Shown while it is empty; "Search" in the app's language when null.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
-  /// the field to a screen reader.
+  /// Shown instead of [hintText], which still names the field for a screen reader.
   final Widget? hint;
 
-  /// The spoken name; null says [hintText].
+  /// The name for a screen reader; the hint when null.
   final String? semanticLabel;
 
   /// {@macro fluent2.appearance}
   final Fluent2InputAppearance appearance;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2InputSize size;
 
   /// Whether it takes the focus when it first appears.
@@ -906,17 +881,13 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
   }
 }
 
-/// A way into search drawn as Fluent's SearchBox: the same field surface and
-/// search glyph with its [hintText] in the fourth text colour, or the [query]
-/// the page already holds in the first; the whole field is one button
-/// that opens the search ([onPressed]). [onFilter] stands a filter button
-/// beside it. Null [onPressed] draws it disabled.
+/// A button that looks like a search field and opens a search page. For a field to type in, use [Fluent2SearchBox].
 ///
 /// ```dart
 /// Fluent2SearchEntry(hintText: 'Search Northwind', onPressed: () => Navigator.of(context).pushNamed('/search'))
 /// ```
 class Fluent2SearchEntry extends StatelessWidget {
-  /// A search box's surface that opens a search page when pressed.
+  /// A search button that calls [onPressed].
   const Fluent2SearchEntry({
     required this.onPressed,
     this.hintText,
@@ -929,32 +900,28 @@ class Fluent2SearchEntry extends StatelessWidget {
     super.key,
   });
 
-  /// Called when it is pressed (to open the search).
+  /// Called when pressed, to open the search; null disables it.
   final VoidCallback? onPressed;
 
-  /// The empty words; null is "Search" in the app's language.
+  /// Shown while it is empty; "Search" in the app's language when null.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
-  /// the field to a screen reader.
+  /// Shown instead of [hintText], which still names the field for a screen reader.
   final Widget? hint;
 
-  /// The query the page holds, drawn in place of the placeholder.
+  /// The current search text, shown instead of the hint.
   final String? query;
 
-  /// Opens the filters; null draws no filter button.
+  /// Called by a filter button beside it; null shows none.
   final VoidCallback? onFilter;
 
   /// {@macro fluent2.appearance}
   final Fluent2InputAppearance appearance;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2InputSize size;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
+  /// Its style, around the whole component; see [Fluent2Styled]. The components inside use
   /// [Fluent2ComponentThemes.textField].
   final Fluent2Style? style;
 

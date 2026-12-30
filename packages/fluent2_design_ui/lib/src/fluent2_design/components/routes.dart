@@ -5,23 +5,16 @@ import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 import '../parts/layer.dart';
 import 'page_motion.dart';
 
-/// The go_router [Page] for a route pushed off a root: the push runs Fluent
-/// 2's page motion for the platform (`Fluent2PageTransitionsBuilder`:
-/// Fluent 2's own, everywhere, on iOS with the swipe back from the screen's
-/// leading edge), whatever the app's Material theme names, standing on
-/// the background (on the desktop, the content layer the shell stands its pages
-/// on).
+/// A page for a router such as go_router, with Fluent's transition on every
+/// platform and the swipe back on iOS.
 ///
-/// Its chrome is derived, never authored: a [Fluent2Scaffold] inside reads
-/// the route's register and draws the way back. Build one through
-/// `ChromeRoutes.page(fluent2Chrome, ...)`, which keys it and, on a media
-/// background, stands it in the dark tokens under a light status bar.
+/// A [Fluent2Scaffold] inside it shows a back button by itself.
 ///
 /// ```dart
 /// Fluent2Page<void>(child: const FilePage())
 /// ```
 class Fluent2Page<T> extends Page<T> {
-  /// A page that builds [child].
+  /// A page with [child].
   const Fluent2Page({required this.child, super.key, super.name});
 
   /// The page's content.
@@ -31,9 +24,7 @@ class Fluent2Page<T> extends Page<T> {
   Route<T> createRoute(BuildContext context) => _Fluent2PageRoute<T>(this);
 }
 
-/// [Fluent2Page]'s route: a page route with Fluent 2's push, read from the
-/// page each time the navigator updates it, its content on the background,
-/// a route scope for screen readers.
+/// The route of [Fluent2Page].
 class _Fluent2PageRoute<T> extends PageRoute<T> with _Fluent2Push<T> {
   _Fluent2PageRoute(Fluent2Page<T> page) : super(settings: page);
 

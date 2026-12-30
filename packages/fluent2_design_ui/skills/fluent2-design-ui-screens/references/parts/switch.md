@@ -16,9 +16,9 @@ A switch turns one setting on or off, at once.
 - `required bool value`: Whether reminders are on.
 - `required ValueChanged<bool>? onChanged`: Applies the new setting immediately.
 - `Widget? label`: Names the setting in both states.
-- `String? semanticLabel`: What a screen reader says; null says `label`.
-- `Fluent2LabelPosition labelPosition = Fluent2LabelPosition.after`: `Fluent2LabelPosition.after`, `Fluent2LabelPosition.before` or `Fluent2LabelPosition.above`.
-- `Fluent2SwitchSize size = Fluent2SwitchSize.medium`: Fluent's `size`: medium or small.
+- `String? semanticLabel`: The name for a screen reader; `label` when null.
+- `Fluent2LabelPosition labelPosition = Fluent2LabelPosition.after`: Where the label is: after, before or above the switch.
+- `Fluent2SwitchSize size = Fluent2SwitchSize.medium`: The size.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

@@ -19,12 +19,12 @@ A number field takes a number, typed or changed in steps.
 - `String? semanticLabel`: Identifies the quantity being adjusted.
 - `num? min`: Smallest quantity allowed.
 - `num? max`: Largest quantity allowed.
-- `num step = 1`: How far a step button moves the number.
-- `String Function(num)? format`: The text the field shows for a value.
-- `Fluent2InputSize size = Fluent2InputSize.medium`: Fluent's `size`: how large it is drawn.
+- `num step = 1`: How much one press of a button changes the number.
+- `String Function(num)? format`: Writes the number as text, such as "3 days", while the field doesn't have the focus.
+- `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
 - `bool invalid = false`
-- `double width = 120`: The field's width at the default text size, growing with the reader's text size so its value is never cut; `double.infinity` takes the parent's.
+- `double width = 120`: The width at normal text size; it grows with the text.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

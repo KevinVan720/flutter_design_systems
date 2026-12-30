@@ -1,8 +1,4 @@
-/// Width limits for form controls and sections on larger screens.
-/// A text field takes its column's width, and so do a select, a combobox and
-/// a date field in a form's column ([Fluent2FormColumn]), as Material's
-/// fields do; from [fluent2RoomyFrom] one of those alone, a stepper, a
-/// filling button or a search box stops at [fluent2ControlMax].
+/// Width limits for fields and buttons in wide windows.
 library;
 
 import 'dart:math' as math;
@@ -13,25 +9,19 @@ import 'package:flutter/widgets.dart';
 /// The window width from which controls keep their own width.
 const double fluent2RoomyFrom = 600;
 
-/// The widest a filling button, a stepper, a search box or a select outside
-/// a form stands from [fluent2RoomyFrom].
+/// The largest width of a stretched button, a search field or a select outside
+/// a form, from [fluent2RoomyFrom].
 const double fluent2ControlMax = 320;
 
-/// The widest a form section runs: a reading measure for its labels and
-/// fields.
+/// The largest width of a form section.
 const double fluent2FormMeasure = 560;
 
-/// Whether the window is [fluent2RoomyFrom] or wider.
+/// Whether the window is at least [fluent2RoomyFrom] wide.
 bool fluent2Roomy(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= fluent2RoomyFrom;
 
-/// [child] (a search box, or a select outside a form) under
-/// [fluent2RoomyFrom] at least 250 and its column's width, as a phone's form
-/// runs; from there as wide as its [content] (its text with its space,
-/// glyphs and strokes), at least 250 and at most [fluent2ControlMax], never
-/// wider than its cell, at the cell's start. Given space to choose, its box
-/// is that width alone, so its merged node (and the box a screen reader
-/// outlines) is the surface a tap reaches, not the column.
+/// Gives [child] the width of its [content], from 250 to [fluent2ControlMax].
+/// In a narrow window it takes the width it is offered, at least 250.
 Widget fluent2KeepsOwnWidth(
   BuildContext context, {
   required Widget child,
@@ -55,11 +45,10 @@ Widget fluent2KeepsOwnWidth(
   );
 }
 
-/// Marks [child] as a form's column of fields ([Fluent2Form],
-/// [Fluent2FormSection]): a select, a combobox or a date field in it takes
-/// the column's width, as a text field does.
+/// Marks a column of fields in a form, where a select, a combobox or a date
+/// field is as wide as the column.
 class Fluent2FormColumn extends InheritedWidget {
-  /// A form's column round [child].
+  /// Marks [child] as a form's column.
   const Fluent2FormColumn({super.key, required super.child});
 
   /// Whether [context] is in a form's column.
@@ -70,13 +59,8 @@ class Fluent2FormColumn extends InheritedWidget {
   bool updateShouldNotify(Fluent2FormColumn oldWidget) => false;
 }
 
-/// [child] (a select's, a combobox's or a date field's trigger): in a form's
-/// column ([Fluent2FormColumn]) the column's width wherever the column
-/// bounds it, as Material's fields and the text fields take theirs;
-/// elsewhere (a toolbar's filter, one alone on a page) as
-/// [fluent2KeepsOwnWidth] lays it, its [content] (its widest words with its
-/// space, chevron and strokes) at least 250 (Fluent's Dropdown) and at most
-/// [fluent2ControlMax]. Its list, anchored to [child], matches it.
+/// The width of a select, a combobox or a date field: the column's in a form,
+/// elsewhere as in [fluent2KeepsOwnWidth].
 Widget fluent2FieldWidth(
   BuildContext context, {
   required Widget child,
@@ -135,7 +119,7 @@ class _RenderFieldWidth extends RenderProxyBox {
   }
 }
 
-/// The widest of [lines] in [style], at the text scale of [context].
+/// The width of the longest of [lines] in [style], at the current text size.
 double fluent2TextWidth(
   BuildContext context,
   Iterable<String> lines,
@@ -156,12 +140,8 @@ double fluent2TextWidth(
   return widest.ceilToDouble();
 }
 
-/// The text scale at which each of [lines] in [style] stands whole on one
-/// line in [maxWidth]: the reader's own (at [style]'s size, from [context])
-/// where they fit, else the largest that fits, never under [least]. A
-/// navigation label is never cut: where its place cannot grow (the phone
-/// tab bar) it is drawn at this scale, as iOS keeps a tab bar's words at
-/// their size while the reader's text grows.
+/// The largest text scale, up to the user's own, at which each of [lines] fits
+/// on one line of [maxWidth]. Never under [least].
 double fluent2FitScale(
   BuildContext context,
   Iterable<String> lines,
@@ -179,12 +159,9 @@ double fluent2FitScale(
   return fits >= reader ? reader : (fits < floor ? floor : fits);
 }
 
-/// The text scale at which [text] in [style] stand whole in [maxWidth] on at
-/// most [lines] lines, each word whole on its line (never "Calenda" over
-/// "r"): [fluent2FitScale]'s one-line scale (never under 1) where the text
-/// then break into [lines] or fewer, else the largest scale at which they
-/// do, never under [least] (a page's long name on a phone: iOS shrinks a
-/// title whole before it would cut it).
+/// The largest text scale, up to the user's own, at which [text] fits into
+/// [maxWidth] on [lines] lines without breaking a word. Never under [least],
+/// unless a single word is wider than that.
 double fluent2WrapScale(
   BuildContext context,
   String text,
@@ -239,13 +216,11 @@ double fluent2WrapScale(
   return lo;
 }
 
-/// [style] as a [Text] under [context] draws it: over the ambient style, so
-/// what it inherits (a Material ancestor's tracking) is measured too.
+/// [style] merged over the surrounding text style.
 TextStyle _drawn(BuildContext context, TextStyle style) =>
     style.inherit ? DefaultTextStyle.of(context).style.merge(style) : style;
 
-/// The widest of [lines] in [style] on one line, at [scale] (unscaled by
-/// default).
+/// The width of the longest of [lines] in [style] at [scale].
 double _widest(Iterable<String> lines, TextStyle style, [double scale = 1]) {
   var widest = 0.0;
   for (final line in lines) {

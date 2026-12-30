@@ -23,11 +23,11 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `Fluent2SwipeAction(…)`
 
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `required String label`: The word, and what a screen reader calls the act.
-- `required Widget icon`: The act's glyph.
-- `required VoidCallback onPressed`: Called when the act is pressed or swiped through.
-- `Fluent2Tone tone = Fluent2Tone.informative`: The act's colour.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `required String label`: The label.
+- `required Widget icon`: The icon.
+- `required VoidCallback onPressed`: Called when the button is pressed, or by a full swipe.
+- `Fluent2Tone tone = Fluent2Tone.informative`: The colour, such as `Fluent2Tone.danger` for deleting.
 
 Used with it: [`Fluent2Button`](button.md), [`Fluent2ListItem`](list-row.md).
 

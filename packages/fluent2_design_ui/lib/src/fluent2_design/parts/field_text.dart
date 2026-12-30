@@ -3,15 +3,13 @@ import 'package:ui_core/ui_core.dart' show rawWithKeySigns;
 
 import '../theme.dart';
 
-/// The text style a field's words start from before Fluent 2's own: the body
-/// size and spacing Flutter's text fields have, in Fluent 2's typeface and
-/// text colour.
+/// The text style a field starts from: Flutter's own for text fields, in the
+/// theme's font and colour.
 TextStyle fluent2FieldBaseStyle(Fluent2ThemeData theme) =>
     _body(theme, fontSize: 16, letterSpacing: 0.5, height: 1.5);
 
-/// The text style Fluent 2's Material surfaces give what an app puts on them,
-/// and a field's own hint widget starts from: Material's smaller body style,
-/// in Fluent 2's typeface and text colour.
+/// The default text style for content on a page or a sheet: Flutter's body
+/// text, in the theme's font and colour.
 TextStyle fluent2MaterialBodyStyle(Fluent2ThemeData theme) =>
     _body(theme, fontSize: 14, letterSpacing: 0.25, height: 1.43);
 

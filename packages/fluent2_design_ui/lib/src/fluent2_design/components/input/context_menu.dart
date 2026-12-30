@@ -16,39 +16,35 @@ import '../../theme.dart';
 import '../menu/menu.dart';
 import '../pressable/pressable.dart';
 
-/// Fluent's Menu over a selection: Cut, Copy, Paste, Select all and what else
-/// the platform offers, by a pointer or above the selection on a phone. Each
-/// row is the menu's own surface; its text is [Fluent2Localizations]'.
+/// The menu for selected text, with Cut, Copy, Paste and what else the platform
+/// offers. The text fields use it by themselves.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: Fluent2FieldContextMenu.editable)
 /// ```
 class Fluent2FieldContextMenu extends StatelessWidget {
-  /// A menu of [items] at [anchors].
+  /// A menu with [items] at [anchors].
   const Fluent2FieldContextMenu({
     super.key,
     required this.anchors,
     required this.items,
   });
 
-  /// Where the selection is: the menu stands above it, or below when there
-  /// is no space.
+  /// Where the selection is. The menu opens above it, or below when there is no
+  /// room.
   final TextSelectionToolbarAnchors anchors;
 
-  /// What the menu offers.
+  /// The entries.
   final List<ContextMenuButtonItem> items;
 
-  /// The menu for [state]'s selection, for `contextMenuBuilder`.
+  /// The menu for the text field of [state], for `contextMenuBuilder`.
   static Widget editable(BuildContext context, EditableTextState state) =>
       Fluent2FieldContextMenu(
         anchors: state.contextMenuAnchors,
         items: state.contextMenuButtonItems,
       );
 
-  /// The text for [item]: its own label, else the word for its kind:
-  /// Fluent 2's in English or where the app gives Fluent 2 words of its own,
-  /// else ui_core's in the app's language ([RawTextSelectionMenu.labelOf]),
-  /// so an app in German reads "Kopieren".
+  /// The label of [item], in the app's language.
   static String labelOf(BuildContext context, ContextMenuButtonItem item) {
     if (item.label != null) return item.label!;
     final w = Fluent2Localizations.of(context);

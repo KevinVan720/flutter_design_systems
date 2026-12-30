@@ -17,40 +17,23 @@ import 'pressable/pressable.dart';
 import 'tooltip/tooltip.dart';
 import '../parts/words.dart';
 
-/// The frame of an app: its places in a tab bar along the foot of a phone,
-/// in the nav pane's rail on a tablet, in the nav pane on a desktop, and its
-/// pages beside or above them.
+/// The frame of an app: its navigation and, beside or above it, the pages. The
+/// navigation is a tab bar on a phone, a rail of icons from 640 wide and a pane
+/// with labels from 1024.
 ///
-/// The shell reads its own width against Fluent's breakpoints, the ones
-/// [Fluent2Layout] keeps: under [Fluent2Layout.medium] (640) the places
-/// stand in the acrylic tab bar, a glyph over each label; up to
-/// [Fluent2Layout.wide] (1024) in a rail of glyphs down the start edge, each
-/// named in a tooltip; from there in the nav pane, [sidebarWidth] wide,
-/// [header] at its head. The current place wears its filled glyph and the
-/// brand's selection indicator.
+/// [Fluent2AppShell.branches] gives each destination its own navigator, so its
+/// pages stay open while another is shown; selecting the current destination
+/// again goes back to its first page. The plain constructor shows your own
+/// [body].
 ///
-/// [Fluent2AppShell.branches] gives each place a navigator of its own, so a
-/// page pushed on one keeps the rail or the pane beside it while the phone's
-/// tab bar steps away for it, and back pops it before it leaves the place.
-/// Choosing the current place again returns it to its first page. The plain
-/// constructor stands [body], the app's own, beside the places.
-///
-/// A screen reader hears the places as tabs, the current one selected, each
-/// with its place ("Tab 1 of 3"); the pane is the navigation menu. The
-/// places are one Tab stop, the arrow keys walking them, and F6 moves
-/// between them and the page. Toasts stand above the tab bar and beside the
-/// rail or the pane.
-///
-/// [action] is the app's one act from every place: on a phone Fluent's
-/// floating action button over the end of each place's first page, above
-/// the tab bar; at the top of the rail; the primary button under the pane's
-/// head.
+/// [action] is the app's main action: a floating button on a phone, otherwise a
+/// button above the destinations.
 ///
 /// ```dart
 /// Fluent2AppShell.branches(destinations: const [Fluent2NavItem(Fluent2Icon(Fluent2Icons.home), 'Home'), Fluent2NavItem(Fluent2Icon(Fluent2Icons.settings), 'Settings')], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const HomePage(), (context) => const SettingsPage()])
 /// ```
 class Fluent2AppShell extends StatelessWidget {
-  /// A shell round the app's own [body].
+  /// A shell around your own [body].
   const Fluent2AppShell({
     super.key,
     required this.destinations,
@@ -64,9 +47,8 @@ class Fluent2AppShell extends StatelessWidget {
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination;
 
-  /// A shell whose places each keep a navigator of their own, starting on
-  /// its [branches] page: a page pushed on a place keeps the rail or the
-  /// pane, and back pops it, then goes where [backBehavior] says.
+  /// A shell where each destination has its own navigator and starts on its
+  /// page in [branches].
   const Fluent2AppShell.branches({
     super.key,
     required this.destinations,
@@ -80,45 +62,44 @@ class Fluent2AppShell extends StatelessWidget {
     this.sidebarWidth = defaultSidebarWidth,
   }) : body = null;
 
-  /// The places, in order.
+  /// The destinations, in order.
   final List<Fluent2NavItem> destinations;
 
-  /// The current place.
+  /// The index of the current destination.
   final int selectedIndex;
 
-  /// Reports the place chosen, the current one again included; null
-  /// disables them all.
+  /// Called with the index of the pressed destination, also when it is the
+  /// current one. Null disables all of them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// The app's pages; null with [branches].
+  /// The page; null with [branches].
   final Widget? body;
 
-  /// Each place's first page; null with [body].
+  /// The first page of each destination; null with [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators' keys, to push onto a place from outside it;
-  /// null keeps the shell's own.
+  /// Keys of the destinations' navigators, for pushing pages from outside; null
+  /// creates them.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place's first page.
+  /// Where back goes from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// The app's one act from every place.
+  /// The app's main action, available on every destination.
   final Fluent2ShellAction? action;
 
-  /// What stands at the pane's head, a bar tall: the app's name, an account
-  /// switch. The tab bar and the rail leave it out.
+  /// Shown at the top of the pane, such as the app's name. The tab bar and the
+  /// rail don't show it.
   final Widget? header;
 
-  /// The pane's width.
+  /// The width of the pane.
   final double sidebarWidth;
 
-  /// The pane's width unless [sidebarWidth] says otherwise: Fluent's 260.
+  /// The default [sidebarWidth].
   static const double defaultSidebarWidth = Fluent2ChromeMetrics.paneWidth;
 
-  /// How the places stand at [width]: a tab bar under
-  /// [Fluent2Layout.medium], a rail under [Fluent2Layout.wide], the pane
-  /// from there.
+  /// The navigation for a window [width]: a tab bar, a rail from
+  /// [Fluent2Layout.medium], a pane from [Fluent2Layout.wide].
   static RawNavigationMode modeFor(double width) => width < Fluent2Layout.medium
       ? RawNavigationMode.bar
       : width < Fluent2Layout.wide
@@ -459,19 +440,15 @@ class Fluent2AppShell extends StatelessWidget {
   }
 }
 
-/// The app's one act from every place of a [Fluent2AppShell] or a
-/// [Fluent2NavigationBar] or [Fluent2NavigationDrawer]: its glyph, what it
-/// does, and its text, printed beside the glyph where there is space (the
-/// pane's button, an extended floating button) and spoken where there is
-/// not.
+/// The main action of a [Fluent2AppShell], [Fluent2NavigationBar] or
+/// [Fluent2NavigationDrawer].
 ///
 /// ```dart
 /// Fluent2ShellAction(icon: Fluent2Icon(Fluent2Icons.edit), label: 'New message', accent: true, onPressed: (context) => Navigator.of(context).push(compose))
 /// ```
 @immutable
 class Fluent2ShellAction with Diagnosticable {
-  /// The act: [icon], [label], [onPressed] with a context under the app's
-  /// navigator.
+  /// An action with [icon] that calls [onPressed].
   const Fluent2ShellAction({
     this.labelWidget,
     required this.icon,
@@ -481,24 +458,24 @@ class Fluent2ShellAction with Diagnosticable {
     this.key,
   });
 
-  /// The glyph it wears.
+  /// The icon.
   final Widget icon;
 
-  /// What it does, run with a context under the app's navigator.
+  /// Called when pressed, with a context below the app's navigator.
   final void Function(BuildContext context) onPressed;
 
-  /// Its text; null says the localized "Create".
+  /// The label; "Create" in the app's language when null, and then the floating
+  /// button on a phone shows only its icon.
   final String? label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// Whether it wears the brand (the primary button) rather than the
-  /// secondary one.
+  /// Whether the button in the rail or the pane is a primary button. The
+  /// floating button on a phone always has the brand colour.
   final bool accent;
 
-  /// The key set on its button.
+  /// The key of its button.
   final Key? key;
 
   @override

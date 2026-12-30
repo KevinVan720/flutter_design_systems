@@ -4,14 +4,14 @@
 
 ## `Fluent2BadgeColor`: `Fluent2BadgeColor.success`
 
-- `brand`: The brand colour.
-- `danger`: Fluent's danger red.
-- `important`: The page's own text colour, inverted.
-- `informative`: The quiet grey.
-- `severe`: The dark orange between warning and danger.
-- `subtle`: The surface, for a badge on a photograph or a brand fill.
-- `success`: Fluent's success green.
-- `warning`: Fluent's warning amber.
+- `brand`: The brand colour, the default.
+- `danger`: Red, for an error or something urgent.
+- `important`: Black, or white in dark mode.
+- `informative`: Grey.
+- `severe`: Dark orange, between warning and danger.
+- `subtle`: The colour of a surface, for a badge on a photo or on the brand colour.
+- `success`: Green, for success.
+- `warning`: Yellow, for a warning.
 
 ## `Fluent2Spacing`: `Fluent2Spacing.l`
 
@@ -26,8 +26,8 @@
 - `xl`: Fluent's `spacingHorizontalXL` and `spacingVerticalXL`: 20.
 - `xxl`: Fluent's `spacingHorizontalXXL` and `spacingVerticalXXL`: 24.
 - `xxxl`: Fluent's `spacingHorizontalXXXL` and `spacingVerticalXXXL`: 32.
-- `x40`: A layout step: a section's gap on the desktop.
-- `x48`: A layout step: a page's foot space on the desktop.
+- `x40`: A layout step: the space between sections on the desktop.
+- `x48`: A layout step: the space under a page on the desktop.
 
 ## `Fluent2Icons`: `Fluent2Icon(Fluent2Icons.add)`
 

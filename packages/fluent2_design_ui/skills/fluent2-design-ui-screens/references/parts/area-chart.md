@@ -17,18 +17,18 @@ An area chart is a line chart with the space below the line filled.
 - `required List<String> labels`: A label for each position along the horizontal axis.
 - `String? semanticLabel`: Names the chart and period.
 - `double height = 200`: Sets the plot height.
-- `String Function(double)? valueLabel`: A value's words; null says the number.
-- `Color? background`: The colour it stands on (the marks' ring); null is the surface.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `String Function(double)? valueLabel`: Writes a value as text; the plain number when null.
+- `Color? background`: The background it is on, for the ring around the points; the surface colour when null.
+- `bool showTableToggle = false`: Whether a "Show data table" button under the chart shows the values as a table.
+- `String? labelHeader`: The heading of the table's first column, such as "Month".
 
 ## Its pieces
 
 `Fluent2ChartSeries(name, values, …)`
 
-- `String name`: What it is; its legend entry and its card's line.
-- `List<double> values`: Its value at each label, the same count as the chart's labels.
-- `Fluent2ChartHue? hue`: Its colour; null takes the next of the fixed order, or the brand when it stands alone.
+- `String name`: The name, shown in the legend.
+- `List<double> values`: The values, one for each label of the chart.
+- `Fluent2ChartHue? hue`: The colour; when null, the next of the charts, or the brand colour for a single series.
 
 Used with it: [`Fluent2Button`](button.md).
 

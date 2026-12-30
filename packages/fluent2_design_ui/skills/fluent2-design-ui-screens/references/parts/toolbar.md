@@ -22,23 +22,23 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `Fluent2Icon(icon, …)`
 
-- `IconData icon`: The regular design.
-- `IconData? filled`: The filled design; Fluent's own twin of `icon` when null.
-- `double? size`: The glyph's size; the `IconTheme`'s when null.
-- `Color? color`: The glyph's colour; the `IconTheme`'s when null.
-- `String? semanticLabel`: What a screen reader says; nothing when null, as most icons in a labelled part.
+- `IconData icon`: The regular icon.
+- `IconData? filled`: The filled icon; Fluent's own for `icon` when null.
+- `double? size`: The size; the `IconTheme`'s when null.
+- `Color? color`: The colour; the `IconTheme`'s when null.
+- `String? semanticLabel`: The name for a screen reader; when null it is left out, which is right beside a visible label.
 
 `Fluent2ToolbarItem.button(…)`
 
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `required Widget icon`: The item's glyph; null for a word-only item.
-- `required String label`: The item's words, shown or read as its name.
-- `required VoidCallback? onPressed`: Called when the item is pressed; null puts it out of use.
-- `bool showLabel = false`: Draws the text after the glyph.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `required Widget icon`: The icon; null for a divider.
+- `required String label`: The label, shown with `showLabel`, and the name for a screen reader.
+- `required VoidCallback? onPressed`: Called when a button is pressed; null disables it.
+- `bool showLabel = false`: Whether the label is shown after the icon.
 
-`Fluent2ToolbarItem.toggle(…)`: An on/off command: `checked` wears `checkedIcon` on the subtle selected surface; a press asks `onChanged` for the other state. Also takes `required bool checked`, `required ValueChanged<bool>? onChanged`, `Widget? checkedIcon`. Without `onPressed`.
+`Fluent2ToolbarItem.toggle(…)`: A button that is on or off, with `icon`. Also takes `required bool checked`, `required ValueChanged<bool>? onChanged`, `Widget? checkedIcon`. Without `onPressed`.
 
-`Fluent2ToolbarItem.divider(…)`: The hairline between two groups of commands. Without `icon`, `label`, `onPressed`, `showLabel`.
+`Fluent2ToolbarItem.divider(…)`: A line between two groups of buttons. Without `icon`, `label`, `onPressed`, `showLabel`.
 
 `Fluent2ToolbarSize`: `small`, `medium`, `large`
 

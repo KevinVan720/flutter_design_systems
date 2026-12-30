@@ -7,34 +7,32 @@ import '../../chrome_metrics.dart';
 import '../../parts/one_choice.dart';
 import '../../theme.dart';
 
-/// What a [Fluent2Pressable] is to assistive technology.
+/// What a [Fluent2Pressable] is for a screen reader.
 enum Fluent2PressRole {
-  /// It does something.
+  /// Something that can be pressed.
   button,
 
-  /// It goes somewhere.
+  /// Something that leads to another page.
   link,
 }
 
-/// The step of Fluent's colour aliases a surface is drawn in: at rest, under
-/// the pointer, pressed, or disabled, as Fluent's `Hover`, `Pressed` and
-/// `Disabled` aliases step. Read from a press's states with
+/// The state that decides a control's colours. Get it from
 /// [Fluent2PressStates.press].
 enum Fluent2Press {
-  /// Neither under the pointer nor pressed.
+  /// Neither hovered nor pressed.
   rest,
 
-  /// Under the pointer.
+  /// Hovered.
   hover,
 
-  /// Under a press.
+  /// Pressed.
   pressed,
 
-  /// Taking no presses.
+  /// Disabled.
   disabled;
 
-  /// The colour of [rest], [hover] or [pressed] by this state; [disabled]
-  /// when given, else [rest].
+  /// The colour for this state; without a [disabled] colour, a disabled control
+  /// gets [rest].
   Color pick(Color rest, Color hover, Color pressed, [Color? disabled]) =>
       switch (this) {
         Fluent2Press.rest => rest,
@@ -44,29 +42,27 @@ enum Fluent2Press {
       };
 }
 
-/// A press's states read by name, for a surface that draws its own:
-/// `states.hovered`, `states.pressed`, and [press] for Fluent's colour step.
+/// Reads a control's states by name.
 extension Fluent2PressStates on Set<WidgetState> {
-  /// Under the pointer.
+  /// Whether the mouse is over it.
   bool get hovered => contains(WidgetState.hovered);
 
-  /// Holding the keyboard's focus (only while the keyboard moved it).
+  /// Whether it shows the keyboard focus.
   bool get focused => contains(WidgetState.focused);
 
-  /// Under a press.
+  /// Whether it is pressed.
   bool get pressed => contains(WidgetState.pressed);
 
-  /// Taking presses: not disabled.
+  /// Whether it can be used.
   bool get enabled => !contains(WidgetState.disabled);
 
-  /// Chosen, ticked, or on.
+  /// Whether it is selected, checked or on.
   bool get selected => contains(WidgetState.selected);
 
-  /// Holding something wrong.
+  /// Whether its value is wrong.
   bool get error => contains(WidgetState.error);
 
-  /// The step of Fluent's colour aliases these states draw: disabled first,
-  /// then pressed, then hover, else rest.
+  /// The state that decides the colours: disabled, then pressed, then hovered.
   Fluent2Press get press => contains(WidgetState.disabled)
       ? Fluent2Press.disabled
       : pressed
@@ -76,32 +72,18 @@ extension Fluent2PressStates on Set<WidgetState> {
       : Fluent2Press.rest;
 }
 
-/// Makes a surface a Fluent 2 control. Every control in this library stands on
-/// it; place one yourself only to make a row or a tile you composed one tap
-/// target.
+/// Makes any widget a Fluent control, for a row or a tile of your own: with
+/// taps, keyboard, focus ring, mouse cursor and a role for screen readers.
 ///
-/// It stands on the shared `RawButton`: a tap and a long press,
-/// Enter and Space through the app's shortcuts, the pointer's hover and
-/// click cursor, keyboard focus, and one semantics node with the control's
-/// role and state ([role], [selected], [toggled], [checked], [mixed],
-/// [inGroup], [expanded]). [builder] gets the press's `Set<WidgetState>`;
-/// [Fluent2PressStates.press] turns it into Fluent's rest, hover, pressed
-/// and disabled colour step. While the keyboard holds focus it draws
-/// Fluent's focus indicator over the surface: a 2 stroke of `strokeFocus2` on
-/// the surface's edge and a 1 stroke of `strokeFocus1` inside it, [radius]
-/// round (the theme's [Fluent2ThemeData.radiusMedium] unless given),
-/// [ringInsets] in from the box.
-///
-/// A null [onPressed] (and no [onLongPress]) makes it disabled: the surface is
-/// drawn disabled, the node is announced as disabled, and nothing answers a
-/// tap or a key. [semanticLabel] is the spoken name; it replaces what the surface says
-/// when [excludeChild] is true.
+/// [builder] gets the states; [Fluent2PressStates.press] turns them into one
+/// for the colours. Without [onPressed] and [onLongPress] it is disabled.
 ///
 /// ```dart
 /// Fluent2Pressable(onPressed: open, semanticLabel: 'Open file', builder: (context, states) => ColoredBox(color: states.press.pick(rest, hover, pressed), child: row))
 /// ```
 class Fluent2Pressable extends StatelessWidget {
-  /// A control drawn by [builder], or [child] in every state.
+  /// A control drawn by [builder], or by [child] in every state. Give one of
+  /// the two.
   const Fluent2Pressable({
     super.key,
     required this.onPressed,
@@ -139,67 +121,66 @@ class Fluent2Pressable extends StatelessWidget {
          'a pressable draws a child or a builder, one of the two',
        );
 
-  /// What a press does; null (with no [onLongPress]) makes it disabled.
+  /// Called when pressed; null disables it, unless there is an [onLongPress].
   final VoidCallback? onPressed;
 
-  /// The surface, drawn the same in every state.
+  /// The content, the same in every state.
   final Widget? child;
 
-  /// The surface, drawn for the press's states.
+  /// Builds the content for the current states.
   final Widget Function(BuildContext context, Set<WidgetState> states)? builder;
 
-  /// The spoken name; null leaves the surface's own words.
+  /// The name for a screen reader; when null, the text inside.
   final String? semanticLabel;
 
-  /// The spoken value after the name.
+  /// The value for a screen reader.
   final String? value;
 
-  /// The spoken hint after the value.
+  /// A hint for a screen reader.
   final String? hint;
 
-  /// A button (the default) or a link.
+  /// Whether it is a button or a link.
   final Fluent2PressRole role;
 
-  /// Set for one option of a set (a tab, a chip): chosen or not.
+  /// Whether it is selected, for one option of several; otherwise null.
   final bool? selected;
 
-  /// Set for an on/off control (a switch, a toggle button): on or off.
+  /// Whether it is on, for a switch or a toggle button; otherwise null.
   final bool? toggled;
 
-  /// Set for a checkbox or a radio: ticked or not.
+  /// Whether it is checked, for a check box or a radio button; otherwise null.
   final bool? checked;
 
-  /// A checkbox partly ticked.
+  /// Whether a check box is partly checked.
   final bool mixed;
 
-  /// One of a set where only one is chosen: a radio.
+  /// Whether it is a radio button, one of several of which one is selected.
   final bool inGroup;
 
-  /// Set for a disclosure: open or not.
+  /// Whether it is open, for something that opens and closes; otherwise null.
   final bool? expanded;
 
-  /// What it holds is wrong: the surface gets [WidgetState.error].
+  /// Whether its value is wrong, which adds [WidgetState.error].
   final bool isError;
 
-  /// The corner radius of the focus ring; null is the theme's
-  /// [Fluent2ThemeData.radiusMedium], a control's corner.
+  /// The focus ring's corner radius; [Fluent2ThemeData.radiusMedium] when null.
   final double? radius;
 
-  /// The focus ring's outline for the press's states, when the surface is a
-  /// styled shape; null (or null for the states) rounds it [radius].
+  /// The focus ring's outline; it wins over [radius].
   final WidgetStateProperty<OutlinedBorder?>? shape;
 
-  /// How far inside the box the ringed surface stands.
+  /// The space between the edge and the focus ring.
   final EdgeInsetsGeometry ringInsets;
 
-  /// False when the surface draws its own focus ring from `states.focused`.
+  /// Whether it draws a focus ring. Set it to false when the content draws its
+  /// own.
   final bool ring;
 
-  /// Whether the surface's own semantics are replaced by [semanticLabel].
+  /// Whether [semanticLabel] replaces the text inside for a screen reader.
   final bool excludeChild;
 
-  /// False when the control around it says what it is: the press then adds
-  /// no words, role or state of its own.
+  /// Whether it is announced to a screen reader. Set it to false when something
+  /// around it already says what it is.
   final bool semantics;
 
   /// The focus node; null creates one.
@@ -208,37 +189,27 @@ class Fluent2Pressable extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a long press does (a row's context menu on a phone).
+  /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// More keys while it holds focus, beside Enter and Space (arrows on a
-  /// radio group).
+  /// More keys that press it while it is focused, besides Enter and Space.
   final Map<LogicalKeyboardKey, VoidCallback>? keys;
 
-  /// The pointer over it. Null: a click where it presses.
+  /// The mouse cursor; a hand when null, while it can be pressed.
   final MouseCursor? mouseCursor;
 
-  /// Its states, to read or to set.
+  /// The controller of its states.
   final WidgetStatesController? statesController;
 
-  /// Whether, where a touch reaches it ([Fluent2Layout.padded]), the press
-  /// stands at least the minimum touch target square (Fluent's 24 unless an app raises
-  /// it), as Material's padded tap target stands its 48: the
-  /// surface keeps its size, centred, the space round it takes the touch, and
-  /// the press's semantics node is the whole target. False where the
-  /// control around it holds the target.
+  /// Whether it has at least the minimum tap area on a touch platform. The
+  /// content keeps its size.
   final bool padded;
 
-  /// Where the surface stands in its padded target: centred, or, for two
-  /// presses joined as one control (a tag and its dismiss), each against
-  /// the other so no gap opens between them.
+  /// Where the content is in a larger tap area.
   final AlignmentGeometry childAlignment;
 
-  /// Whether every node inside comes to the press's one node, as a
-  /// button's should. False keeps the press a container that merges no node
-  /// into it: the surface's words still name it, and a control inside (a row's
-  /// trailing button, a card's) keeps a node of its own that a screen reader
-  /// reaches apart.
+  /// Whether a screen reader gets it as one item. Set it to false when there
+  /// are controls inside that should be reachable on their own.
   final bool mergeSemantics;
 
   bool get _live => onPressed != null || onLongPress != null;
@@ -415,11 +386,10 @@ class Fluent2Pressable extends StatelessWidget {
   }
 }
 
-/// What a [Fluent2Pressable] draws round its surface in [states]: Fluent's
-/// focus indicator while the keyboard holds it, and the tap target. A radio
-/// standing on Flutter's `RawRadio` draws it too, so both look alike.
+/// Draws the focus ring and adds the tap area of a [Fluent2Pressable], for a
+/// control with its own gestures.
 class Fluent2PressTarget extends StatelessWidget {
-  /// [child] ringed and padded for [states].
+  /// [child] with a focus ring and a tap area.
   const Fluent2PressTarget({
     super.key,
     required this.states,
@@ -432,11 +402,10 @@ class Fluent2PressTarget extends StatelessWidget {
     AlignmentGeometry? childAlignment,
   }) : childAlignment = childAlignment ?? AlignmentDirectional.center;
 
-  /// The press's states: the ring shows while they hold
-  /// [WidgetState.focused].
+  /// The states; the ring shows while they contain [WidgetState.focused].
   final Set<WidgetState> states;
 
-  /// The surface.
+  /// The content.
   final Widget child;
 
   /// See [Fluent2Pressable.radius].
@@ -525,26 +494,20 @@ class Fluent2PressTarget extends StatelessWidget {
   }
 }
 
-/// Fluent's focus indicator, filling its box: a 2 stroke of `strokeFocus2`
-/// on the edge and a 1 stroke of `strokeFocus1` inside it, [radius] round
-/// (or along [shape]). The two tones stand apart on any fill, so the ring reads on a
-/// brand or a selected surface as on the page. A [Fluent2Pressable] draws it
-/// while the keyboard holds focus; a control that draws its own ring (one
-/// that takes text) places it the same way.
+/// Fluent's focus ring: a dark and a light line, so it shows on any background.
+/// A [Fluent2Pressable] draws it by itself.
 ///
 /// ```dart
 /// Positioned.fill(child: Fluent2FocusRing())
 /// ```
 class Fluent2FocusRing extends StatelessWidget {
-  /// A focus ring [radius] round, or along [shape].
+  /// A focus ring with the corners [radius] or the outline [shape].
   const Fluent2FocusRing({super.key, this.radius, this.shape});
 
-  /// The ringed surface's corner radius; null is the theme's
-  /// [Fluent2ThemeData.radiusMedium], a control's corner.
+  /// The corner radius; [Fluent2ThemeData.radiusMedium] when null.
   final double? radius;
 
-  /// The ringed surface's outline, when it is a styled shape; it wins over
-  /// [radius].
+  /// The outline; it wins over [radius].
   final OutlinedBorder? shape;
 
   @override

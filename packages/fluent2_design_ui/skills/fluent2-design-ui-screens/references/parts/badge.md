@@ -23,7 +23,7 @@ A count badge shows a small number beside a name or a symbol.
 - `Fluent2BadgeSize size = Fluent2BadgeSize.medium`: Selects the size of the component.
 - `Fluent2BadgeShape shape = Fluent2BadgeShape.circular`: Chooses the outline of the component.
 
-`Fluent2Badge.dot(…)`: The 6 dot that says only that something is new ("New"). Without `count`, `overflowCount`, `showZero`, `size`.
+`Fluent2Badge.dot(…)`: A small dot that says only that there is something new. Without `count`, `overflowCount`, `showZero`, `size`.
 
 ## Its pieces
 

@@ -5,18 +5,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show Color, ColorProperty;
 
-/// Every Fluent 2 alias colour of one preset in one appearance: the neutral
-/// layers (`neutralBackground1` to `8`, the subtle and transparent
-/// fills), the text colours (`neutralForeground1` to `4`, disabled, inverted,
-/// on brand), the strokes, the brand fills and text colours with their hover,
-/// pressed and selected steps, the status colours (danger, success,
-/// warning) and the shadow colours, each named as `@fluentui/tokens`
-/// names it without its `color` prefix (`colorNeutralBackground1Hover`
-/// is [neutralBackground1Hover]). A component reads the token its Fluent
-/// counterpart's styles read. The values are generated
-/// (`parts/presets.g.dart`); [Fluent2ThemeData] carries one.
+/// The colours of a theme in light or dark mode, for texts, backgrounds,
+/// borders, shadows and messages.
+///
+/// The names are those of Fluent's own tokens, without `color`:
+/// `colorNeutralBackground1Hover` is [neutralBackground1Hover]. To use your own
+/// brand colour, start from [Fluent2ThemeData.from].
 final class Fluent2Colors {
-  /// A set of Fluent's alias colours, one per token.
+  /// Colours for every name.
   const Fluent2Colors({
     required this.neutralForeground1,
     required this.neutralForeground1Hover,
@@ -236,656 +232,661 @@ final class Fluent2Colors {
     required this.statusDangerBackground3Pressed,
   });
 
-  /// `colorNeutralForeground1`.
+  /// The main text colour.
   final Color neutralForeground1;
 
-  /// `colorNeutralForeground1Hover`.
+  /// [neutralForeground1] while hovered.
   final Color neutralForeground1Hover;
 
-  /// `colorNeutralForeground1Pressed`.
+  /// [neutralForeground1] while pressed.
   final Color neutralForeground1Pressed;
 
-  /// `colorNeutralForeground1Selected`.
+  /// [neutralForeground1] while selected.
   final Color neutralForeground1Selected;
 
-  /// `colorNeutralForeground2`.
+  /// The colour of a secondary text.
   final Color neutralForeground2;
 
-  /// `colorNeutralForeground2Hover`.
+  /// [neutralForeground2] while hovered.
   final Color neutralForeground2Hover;
 
-  /// `colorNeutralForeground2Pressed`.
+  /// [neutralForeground2] while pressed.
   final Color neutralForeground2Pressed;
 
-  /// `colorNeutralForeground2Selected`.
+  /// [neutralForeground2] while selected.
   final Color neutralForeground2Selected;
 
-  /// `colorNeutralForeground2BrandHover`.
+  /// [neutralForeground2] while hovered, in the brand colour.
   final Color neutralForeground2BrandHover;
 
-  /// `colorNeutralForeground2BrandPressed`.
+  /// [neutralForeground2] while pressed, in the brand colour.
   final Color neutralForeground2BrandPressed;
 
-  /// `colorNeutralForeground2BrandSelected`.
+  /// [neutralForeground2] while selected, in the brand colour.
   final Color neutralForeground2BrandSelected;
 
-  /// `colorNeutralForeground3`.
+  /// The colour of a less important text.
   final Color neutralForeground3;
 
-  /// `colorNeutralForeground3Hover`.
+  /// [neutralForeground3] while hovered.
   final Color neutralForeground3Hover;
 
-  /// `colorNeutralForeground3Pressed`.
+  /// [neutralForeground3] while pressed.
   final Color neutralForeground3Pressed;
 
-  /// `colorNeutralForeground3Selected`.
+  /// [neutralForeground3] while selected.
   final Color neutralForeground3Selected;
 
-  /// `colorNeutralForeground3BrandHover`.
+  /// [neutralForeground3] while hovered, in the brand colour.
   final Color neutralForeground3BrandHover;
 
-  /// `colorNeutralForeground3BrandPressed`.
+  /// [neutralForeground3] while pressed, in the brand colour.
   final Color neutralForeground3BrandPressed;
 
-  /// `colorNeutralForeground3BrandSelected`.
+  /// [neutralForeground3] while selected, in the brand colour.
   final Color neutralForeground3BrandSelected;
 
-  /// `colorNeutralForeground4`.
+  /// The colour of the least important text.
   final Color neutralForeground4;
 
-  /// `colorNeutralForeground5`.
+  /// As [neutralForeground3], for something that stands out while hovered.
   final Color neutralForeground5;
 
-  /// `colorNeutralForeground5Hover`.
+  /// [neutralForeground5] while hovered.
   final Color neutralForeground5Hover;
 
-  /// `colorNeutralForeground5Pressed`.
+  /// [neutralForeground5] while pressed.
   final Color neutralForeground5Pressed;
 
-  /// `colorNeutralForeground5Selected`.
+  /// [neutralForeground5] while selected.
   final Color neutralForeground5Selected;
 
-  /// `colorNeutralForegroundDisabled`.
+  /// The text of something disabled.
   final Color neutralForegroundDisabled;
 
-  /// `colorNeutralForegroundInvertedDisabled`.
+  /// The text of something disabled, on a dark or a strong colour.
   final Color neutralForegroundInvertedDisabled;
 
-  /// `colorBrandForegroundLink`.
+  /// The colour of a link.
   final Color brandForegroundLink;
 
-  /// `colorBrandForegroundLinkHover`.
+  /// [brandForegroundLink] while hovered.
   final Color brandForegroundLinkHover;
 
-  /// `colorBrandForegroundLinkPressed`.
+  /// [brandForegroundLink] while pressed.
   final Color brandForegroundLinkPressed;
 
-  /// `colorBrandForegroundLinkSelected`.
+  /// [brandForegroundLink] while selected.
   final Color brandForegroundLinkSelected;
 
-  /// `colorNeutralForeground2Link`.
+  /// The colour of a grey link.
   final Color neutralForeground2Link;
 
-  /// `colorNeutralForeground2LinkHover`.
+  /// [neutralForeground2Link] while hovered.
   final Color neutralForeground2LinkHover;
 
-  /// `colorNeutralForeground2LinkPressed`.
+  /// [neutralForeground2Link] while pressed.
   final Color neutralForeground2LinkPressed;
 
-  /// `colorNeutralForeground2LinkSelected`.
+  /// [neutralForeground2Link] while selected.
   final Color neutralForeground2LinkSelected;
 
-  /// `colorCompoundBrandForeground1`.
+  /// The text or icon of a selected control, in the brand colour.
   final Color compoundBrandForeground1;
 
-  /// `colorCompoundBrandForeground1Hover`.
+  /// [compoundBrandForeground1] while hovered.
   final Color compoundBrandForeground1Hover;
 
-  /// `colorCompoundBrandForeground1Pressed`.
+  /// [compoundBrandForeground1] while pressed.
   final Color compoundBrandForeground1Pressed;
 
-  /// `colorBrandForeground1`.
+  /// A text or icon in the brand colour.
   final Color brandForeground1;
 
-  /// `colorBrandForeground2`.
+  /// A text in the brand colour, on [brandBackground2].
   final Color brandForeground2;
 
-  /// `colorBrandForeground2Hover`.
+  /// [brandForeground2] while hovered.
   final Color brandForeground2Hover;
 
-  /// `colorBrandForeground2Pressed`.
+  /// [brandForeground2] while pressed.
   final Color brandForeground2Pressed;
 
-  /// `colorNeutralForeground1Static`.
+  /// A dark text, in light and dark mode.
   final Color neutralForeground1Static;
 
-  /// `colorNeutralForegroundStaticInverted`.
+  /// A white text, in light and dark mode.
   final Color neutralForegroundStaticInverted;
 
-  /// `colorNeutralForegroundInverted`.
+  /// A text on [neutralBackgroundInverted].
   final Color neutralForegroundInverted;
 
-  /// `colorNeutralForegroundInvertedHover`.
+  /// [neutralForegroundInverted] while hovered.
   final Color neutralForegroundInvertedHover;
 
-  /// `colorNeutralForegroundInvertedPressed`.
+  /// [neutralForegroundInverted] while pressed.
   final Color neutralForegroundInvertedPressed;
 
-  /// `colorNeutralForegroundInvertedSelected`.
+  /// [neutralForegroundInverted] while selected.
   final Color neutralForegroundInvertedSelected;
 
-  /// `colorNeutralForegroundInverted2`.
+  /// As [neutralForegroundInverted].
   final Color neutralForegroundInverted2;
 
-  /// `colorNeutralForegroundOnBrand`.
+  /// A text on [brandBackground].
   final Color neutralForegroundOnBrand;
 
-  /// `colorNeutralForegroundInvertedLink`.
+  /// A link on a dark or a strong colour.
   final Color neutralForegroundInvertedLink;
 
-  /// `colorNeutralForegroundInvertedLinkHover`.
+  /// [neutralForegroundInvertedLink] while hovered.
   final Color neutralForegroundInvertedLinkHover;
 
-  /// `colorNeutralForegroundInvertedLinkPressed`.
+  /// [neutralForegroundInvertedLink] while pressed.
   final Color neutralForegroundInvertedLinkPressed;
 
-  /// `colorNeutralForegroundInvertedLinkSelected`.
+  /// [neutralForegroundInvertedLink] while selected.
   final Color neutralForegroundInvertedLinkSelected;
 
-  /// `colorBrandForegroundInverted`.
+  /// A text in the brand colour, on [neutralBackgroundInverted].
   final Color brandForegroundInverted;
 
-  /// `colorBrandForegroundInvertedHover`.
+  /// [brandForegroundInverted] while hovered.
   final Color brandForegroundInvertedHover;
 
-  /// `colorBrandForegroundInvertedPressed`.
+  /// [brandForegroundInverted] while pressed.
   final Color brandForegroundInvertedPressed;
 
-  /// `colorBrandForegroundOnLight`.
+  /// A text in the brand colour on a light background, in light and dark mode.
   final Color brandForegroundOnLight;
 
-  /// `colorBrandForegroundOnLightHover`.
+  /// [brandForegroundOnLight] while hovered.
   final Color brandForegroundOnLightHover;
 
-  /// `colorBrandForegroundOnLightPressed`.
+  /// [brandForegroundOnLight] while pressed.
   final Color brandForegroundOnLightPressed;
 
-  /// `colorBrandForegroundOnLightSelected`.
+  /// [brandForegroundOnLight] while selected.
   final Color brandForegroundOnLightSelected;
 
-  /// `colorNeutralBackground1`.
+  /// The background of cards, dialogs and other surfaces.
   final Color neutralBackground1;
 
-  /// `colorNeutralBackground1Hover`.
+  /// [neutralBackground1] while hovered.
   final Color neutralBackground1Hover;
 
-  /// `colorNeutralBackground1Pressed`.
+  /// [neutralBackground1] while pressed.
   final Color neutralBackground1Pressed;
 
-  /// `colorNeutralBackground1Selected`.
+  /// [neutralBackground1] while selected.
   final Color neutralBackground1Selected;
 
-  /// `colorNeutralBackground2`.
+  /// A background a little darker than [neutralBackground1].
   final Color neutralBackground2;
 
-  /// `colorNeutralBackground2Hover`.
+  /// [neutralBackground2] while hovered.
   final Color neutralBackground2Hover;
 
-  /// `colorNeutralBackground2Pressed`.
+  /// [neutralBackground2] while pressed.
   final Color neutralBackground2Pressed;
 
-  /// `colorNeutralBackground2Selected`.
+  /// [neutralBackground2] while selected.
   final Color neutralBackground2Selected;
 
-  /// `colorNeutralBackground3`.
+  /// A background a little darker than [neutralBackground2].
   final Color neutralBackground3;
 
-  /// `colorNeutralBackground3Hover`.
+  /// [neutralBackground3] while hovered.
   final Color neutralBackground3Hover;
 
-  /// `colorNeutralBackground3Pressed`.
+  /// [neutralBackground3] while pressed.
   final Color neutralBackground3Pressed;
 
-  /// `colorNeutralBackground3Selected`.
+  /// [neutralBackground3] while selected.
   final Color neutralBackground3Selected;
 
-  /// `colorNeutralBackground4`.
+  /// A background a little darker than [neutralBackground3].
   final Color neutralBackground4;
 
-  /// `colorNeutralBackground4Hover`.
+  /// [neutralBackground4] while hovered.
   final Color neutralBackground4Hover;
 
-  /// `colorNeutralBackground4Pressed`.
+  /// [neutralBackground4] while pressed.
   final Color neutralBackground4Pressed;
 
-  /// `colorNeutralBackground4Selected`.
+  /// [neutralBackground4] while selected.
   final Color neutralBackground4Selected;
 
-  /// `colorNeutralBackground5`.
+  /// A background a little darker than [neutralBackground4].
   final Color neutralBackground5;
 
-  /// `colorNeutralBackground5Hover`.
+  /// [neutralBackground5] while hovered.
   final Color neutralBackground5Hover;
 
-  /// `colorNeutralBackground5Pressed`.
+  /// [neutralBackground5] while pressed.
   final Color neutralBackground5Pressed;
 
-  /// `colorNeutralBackground5Selected`.
+  /// [neutralBackground5] while selected.
   final Color neutralBackground5Selected;
 
-  /// `colorNeutralBackground6`.
+  /// The empty part of a progress bar or a gauge.
   final Color neutralBackground6;
 
-  /// `colorNeutralBackground7`.
+  /// Transparent, with a colour while hovered or pressed.
   final Color neutralBackground7;
 
-  /// `colorNeutralBackground7Hover`.
+  /// [neutralBackground7] while hovered.
   final Color neutralBackground7Hover;
 
-  /// `colorNeutralBackground7Pressed`.
+  /// [neutralBackground7] while pressed.
   final Color neutralBackground7Pressed;
 
-  /// `colorNeutralBackground7Selected`.
+  /// [neutralBackground7] while selected.
   final Color neutralBackground7Selected;
 
-  /// `colorNeutralBackground8`.
+  /// A background close to [neutralBackground1].
   final Color neutralBackground8;
 
-  /// `colorNeutralBackgroundInverted`.
+  /// A background that is dark in light mode and light in dark mode.
   final Color neutralBackgroundInverted;
 
-  /// `colorNeutralBackgroundInvertedHover`.
+  /// [neutralBackgroundInverted] while hovered.
   final Color neutralBackgroundInvertedHover;
 
-  /// `colorNeutralBackgroundInvertedPressed`.
+  /// [neutralBackgroundInverted] while pressed.
   final Color neutralBackgroundInvertedPressed;
 
-  /// `colorNeutralBackgroundInvertedSelected`.
+  /// [neutralBackgroundInverted] while selected.
   final Color neutralBackgroundInvertedSelected;
 
-  /// `colorNeutralBackgroundStatic`.
+  /// A dark background, in light and dark mode.
   final Color neutralBackgroundStatic;
 
-  /// `colorNeutralBackgroundAlpha`.
+  /// A see-through background.
   final Color neutralBackgroundAlpha;
 
-  /// `colorNeutralBackgroundAlpha2`.
+  /// A background that is less see-through than [neutralBackgroundAlpha].
   final Color neutralBackgroundAlpha2;
 
-  /// `colorSubtleBackground`.
+  /// The background of a subtle button: transparent, with a colour while
+  /// hovered or pressed.
   final Color subtleBackground;
 
-  /// `colorSubtleBackgroundHover`.
+  /// [subtleBackground] while hovered.
   final Color subtleBackgroundHover;
 
-  /// `colorSubtleBackgroundPressed`.
+  /// [subtleBackground] while pressed.
   final Color subtleBackgroundPressed;
 
-  /// `colorSubtleBackgroundSelected`.
+  /// [subtleBackground] while selected.
   final Color subtleBackgroundSelected;
 
-  /// `colorSubtleBackgroundLightAlphaHover`.
+  /// A see-through background while hovered, for a control over a colour or a
+  /// picture.
   final Color subtleBackgroundLightAlphaHover;
 
-  /// `colorSubtleBackgroundLightAlphaPressed`.
+  /// A see-through background while pressed, for a control over a colour or a
+  /// picture.
   final Color subtleBackgroundLightAlphaPressed;
 
-  /// `colorSubtleBackgroundLightAlphaSelected`.
+  /// A see-through background while selected, for a control over a colour or a
+  /// picture.
   final Color subtleBackgroundLightAlphaSelected;
 
-  /// `colorSubtleBackgroundInverted`.
+  /// As [subtleBackground], on a dark or a strong colour.
   final Color subtleBackgroundInverted;
 
-  /// `colorSubtleBackgroundInvertedHover`.
+  /// [subtleBackgroundInverted] while hovered.
   final Color subtleBackgroundInvertedHover;
 
-  /// `colorSubtleBackgroundInvertedPressed`.
+  /// [subtleBackgroundInverted] while pressed.
   final Color subtleBackgroundInvertedPressed;
 
-  /// `colorSubtleBackgroundInvertedSelected`.
+  /// [subtleBackgroundInverted] while selected.
   final Color subtleBackgroundInvertedSelected;
 
-  /// `colorTransparentBackground`.
+  /// A transparent background; it stays transparent while hovered or pressed.
   final Color transparentBackground;
 
-  /// `colorTransparentBackgroundHover`.
+  /// [transparentBackground] while hovered.
   final Color transparentBackgroundHover;
 
-  /// `colorTransparentBackgroundPressed`.
+  /// [transparentBackground] while pressed.
   final Color transparentBackgroundPressed;
 
-  /// `colorTransparentBackgroundSelected`.
+  /// [transparentBackground] while selected.
   final Color transparentBackgroundSelected;
 
-  /// `colorNeutralBackgroundDisabled`.
+  /// The background of something disabled.
   final Color neutralBackgroundDisabled;
 
-  /// `colorNeutralBackgroundDisabled2`.
+  /// The background of something disabled that has the colour of the surface.
   final Color neutralBackgroundDisabled2;
 
-  /// `colorNeutralBackgroundInvertedDisabled`.
+  /// The background of something disabled, on a dark or a strong colour.
   final Color neutralBackgroundInvertedDisabled;
 
-  /// `colorNeutralStencil1`.
+  /// The main colour of a [Fluent2Skeleton].
   final Color neutralStencil1;
 
-  /// `colorNeutralStencil2`.
+  /// The second colour of a [Fluent2Skeleton], for the animation.
   final Color neutralStencil2;
 
-  /// `colorNeutralStencil1Alpha`.
+  /// As [neutralStencil1], but see-through.
   final Color neutralStencil1Alpha;
 
-  /// `colorNeutralStencil2Alpha`.
+  /// As [neutralStencil2], but see-through.
   final Color neutralStencil2Alpha;
 
-  /// `colorBackgroundOverlay`.
+  /// The layer over the page behind a dialog.
   final Color backgroundOverlay;
 
-  /// `colorScrollbarOverlay`.
+  /// A scroll bar over the content.
   final Color scrollbarOverlay;
 
-  /// `colorBrandBackground`.
+  /// The background of a primary button.
   final Color brandBackground;
 
-  /// `colorBrandBackgroundHover`.
+  /// [brandBackground] while hovered.
   final Color brandBackgroundHover;
 
-  /// `colorBrandBackgroundPressed`.
+  /// [brandBackground] while pressed.
   final Color brandBackgroundPressed;
 
-  /// `colorBrandBackgroundSelected`.
+  /// [brandBackground] while selected.
   final Color brandBackgroundSelected;
 
-  /// `colorCompoundBrandBackground`.
+  /// The background of a selected control, such as a checked checkbox.
   final Color compoundBrandBackground;
 
-  /// `colorCompoundBrandBackgroundHover`.
+  /// [compoundBrandBackground] while hovered.
   final Color compoundBrandBackgroundHover;
 
-  /// `colorCompoundBrandBackgroundPressed`.
+  /// [compoundBrandBackground] while pressed.
   final Color compoundBrandBackgroundPressed;
 
-  /// `colorBrandBackgroundStatic`.
+  /// The brand colour as a background, in light and dark mode.
   final Color brandBackgroundStatic;
 
-  /// `colorBrandBackground2`.
+  /// A soft background in the brand colour.
   final Color brandBackground2;
 
-  /// `colorBrandBackground2Hover`.
+  /// [brandBackground2] while hovered.
   final Color brandBackground2Hover;
 
-  /// `colorBrandBackground2Pressed`.
+  /// [brandBackground2] while pressed.
   final Color brandBackground2Pressed;
 
-  /// `colorBrandBackground3Static`.
+  /// A darker brand colour as a background, in light and dark mode.
   final Color brandBackground3Static;
 
-  /// `colorBrandBackground4Static`.
+  /// A brand colour darker than [brandBackground3Static], in light and dark
+  /// mode.
   final Color brandBackground4Static;
 
-  /// `colorBrandBackgroundInverted`.
+  /// A white background for a button on the brand colour, in light and dark
+  /// mode.
   final Color brandBackgroundInverted;
 
-  /// `colorBrandBackgroundInvertedHover`.
+  /// [brandBackgroundInverted] while hovered.
   final Color brandBackgroundInvertedHover;
 
-  /// `colorBrandBackgroundInvertedPressed`.
+  /// [brandBackgroundInverted] while pressed.
   final Color brandBackgroundInvertedPressed;
 
-  /// `colorBrandBackgroundInvertedSelected`.
+  /// [brandBackgroundInverted] while selected.
   final Color brandBackgroundInvertedSelected;
 
-  /// `colorNeutralCardBackground`.
+  /// The background of a card that stands out from the surface.
   final Color neutralCardBackground;
 
-  /// `colorNeutralCardBackgroundHover`.
+  /// [neutralCardBackground] while hovered.
   final Color neutralCardBackgroundHover;
 
-  /// `colorNeutralCardBackgroundPressed`.
+  /// [neutralCardBackground] while pressed.
   final Color neutralCardBackgroundPressed;
 
-  /// `colorNeutralCardBackgroundSelected`.
+  /// [neutralCardBackground] while selected.
   final Color neutralCardBackgroundSelected;
 
-  /// `colorNeutralCardBackgroundDisabled`.
+  /// [neutralCardBackground] when disabled.
   final Color neutralCardBackgroundDisabled;
 
-  /// `colorNeutralStrokeAccessible`.
+  /// A clear border, such as that of a checkbox.
   final Color neutralStrokeAccessible;
 
-  /// `colorNeutralStrokeAccessibleHover`.
+  /// [neutralStrokeAccessible] while hovered.
   final Color neutralStrokeAccessibleHover;
 
-  /// `colorNeutralStrokeAccessiblePressed`.
+  /// [neutralStrokeAccessible] while pressed.
   final Color neutralStrokeAccessiblePressed;
 
-  /// `colorNeutralStrokeAccessibleSelected`.
+  /// [neutralStrokeAccessible] while selected.
   final Color neutralStrokeAccessibleSelected;
 
-  /// `colorNeutralStroke1`.
+  /// The border of a control, such as a button.
   final Color neutralStroke1;
 
-  /// `colorNeutralStroke1Hover`.
+  /// [neutralStroke1] while hovered.
   final Color neutralStroke1Hover;
 
-  /// `colorNeutralStroke1Pressed`.
+  /// [neutralStroke1] while pressed.
   final Color neutralStroke1Pressed;
 
-  /// `colorNeutralStroke1Selected`.
+  /// [neutralStroke1] while selected.
   final Color neutralStroke1Selected;
 
-  /// `colorNeutralStroke2`.
+  /// A line between two things, such as a divider.
   final Color neutralStroke2;
 
-  /// `colorNeutralStroke3`.
+  /// A line fainter than [neutralStroke2].
   final Color neutralStroke3;
 
-  /// `colorNeutralStroke4`.
+  /// A faint border of a control.
   final Color neutralStroke4;
 
-  /// `colorNeutralStroke4Hover`.
+  /// [neutralStroke4] while hovered.
   final Color neutralStroke4Hover;
 
-  /// `colorNeutralStroke4Pressed`.
+  /// [neutralStroke4] while pressed.
   final Color neutralStroke4Pressed;
 
-  /// `colorNeutralStroke4Selected`.
+  /// [neutralStroke4] while selected.
   final Color neutralStroke4Selected;
 
-  /// `colorNeutralStrokeSubtle`.
+  /// A border a little darker than the surface.
   final Color neutralStrokeSubtle;
 
-  /// `colorNeutralStrokeOnBrand`.
+  /// A border in the colour of the surface, on [brandBackground].
   final Color neutralStrokeOnBrand;
 
-  /// `colorNeutralStrokeOnBrand2`.
+  /// A white border, on [brandBackground].
   final Color neutralStrokeOnBrand2;
 
-  /// `colorNeutralStrokeOnBrand2Hover`.
+  /// [neutralStrokeOnBrand2] while hovered.
   final Color neutralStrokeOnBrand2Hover;
 
-  /// `colorNeutralStrokeOnBrand2Pressed`.
+  /// [neutralStrokeOnBrand2] while pressed.
   final Color neutralStrokeOnBrand2Pressed;
 
-  /// `colorNeutralStrokeOnBrand2Selected`.
+  /// [neutralStrokeOnBrand2] while selected.
   final Color neutralStrokeOnBrand2Selected;
 
-  /// `colorBrandStroke1`.
+  /// A border in the brand colour.
   final Color brandStroke1;
 
-  /// `colorBrandStroke2`.
+  /// A soft border in the brand colour.
   final Color brandStroke2;
 
-  /// `colorBrandStroke2Hover`.
+  /// [brandStroke2] while hovered.
   final Color brandStroke2Hover;
 
-  /// `colorBrandStroke2Pressed`.
+  /// [brandStroke2] while pressed.
   final Color brandStroke2Pressed;
 
-  /// `colorBrandStroke2Contrast`.
+  /// As [brandStroke2].
   final Color brandStroke2Contrast;
 
-  /// `colorCompoundBrandStroke`.
+  /// The border of a selected control, or of a text field with the focus.
   final Color compoundBrandStroke;
 
-  /// `colorCompoundBrandStrokeHover`.
+  /// [compoundBrandStroke] while hovered.
   final Color compoundBrandStrokeHover;
 
-  /// `colorCompoundBrandStrokePressed`.
+  /// [compoundBrandStroke] while pressed.
   final Color compoundBrandStrokePressed;
 
-  /// `colorNeutralStrokeDisabled`.
+  /// The border of something disabled.
   final Color neutralStrokeDisabled;
 
-  /// `colorNeutralStrokeDisabled2`.
+  /// A fainter border of something disabled.
   final Color neutralStrokeDisabled2;
 
-  /// `colorNeutralStrokeInvertedDisabled`.
+  /// The border of something disabled, on a dark or a strong colour.
   final Color neutralStrokeInvertedDisabled;
 
-  /// `colorTransparentStroke`.
+  /// A border that is transparent, except in high contrast.
   final Color transparentStroke;
 
-  /// `colorTransparentStrokeInteractive`.
+  /// As [transparentStroke], for a control.
   final Color transparentStrokeInteractive;
 
-  /// `colorTransparentStrokeDisabled`.
+  /// As [transparentStroke], for something disabled.
   final Color transparentStrokeDisabled;
 
-  /// `colorNeutralStrokeAlpha`.
+  /// A see-through border.
   final Color neutralStrokeAlpha;
 
-  /// `colorNeutralStrokeAlpha2`.
+  /// A see-through white border.
   final Color neutralStrokeAlpha2;
 
-  /// `colorStrokeFocus1`.
+  /// The inner line of the focus ring.
   final Color strokeFocus1;
 
-  /// `colorStrokeFocus2`.
+  /// The outer line of the focus ring.
   final Color strokeFocus2;
 
-  /// `colorNeutralShadowAmbient`.
+  /// The shadow all around a surface.
   final Color neutralShadowAmbient;
 
-  /// `colorNeutralShadowKey`.
+  /// The shadow below a surface.
   final Color neutralShadowKey;
 
-  /// `colorNeutralShadowAmbientLighter`.
+  /// A lighter [neutralShadowAmbient].
   final Color neutralShadowAmbientLighter;
 
-  /// `colorNeutralShadowKeyLighter`.
+  /// A lighter [neutralShadowKey].
   final Color neutralShadowKeyLighter;
 
-  /// `colorNeutralShadowAmbientDarker`.
+  /// A darker [neutralShadowAmbient].
   final Color neutralShadowAmbientDarker;
 
-  /// `colorNeutralShadowKeyDarker`.
+  /// A darker [neutralShadowKey].
   final Color neutralShadowKeyDarker;
 
-  /// `colorBrandShadowAmbient`.
+  /// As [neutralShadowAmbient], for something in the brand colour.
   final Color brandShadowAmbient;
 
-  /// `colorBrandShadowKey`.
+  /// As [neutralShadowKey], for something in the brand colour.
   final Color brandShadowKey;
 
-  /// `colorStatusSuccessBackground1`.
+  /// A faint green background, such as that of a message.
   final Color statusSuccessBackground1;
 
-  /// `colorStatusSuccessBackground2`.
+  /// A soft green background.
   final Color statusSuccessBackground2;
 
-  /// `colorStatusSuccessBackground3`.
+  /// A strong green background.
   final Color statusSuccessBackground3;
 
-  /// `colorStatusSuccessForeground1`.
+  /// A green text, on [statusSuccessBackground1].
   final Color statusSuccessForeground1;
 
-  /// `colorStatusSuccessForeground2`.
+  /// A green text, on [statusSuccessBackground2].
   final Color statusSuccessForeground2;
 
-  /// `colorStatusSuccessForeground3`.
+  /// A green text or icon on the surface.
   final Color statusSuccessForeground3;
 
-  /// `colorStatusSuccessForegroundInverted`.
+  /// A green text, on [neutralBackgroundInverted].
   final Color statusSuccessForegroundInverted;
 
-  /// `colorStatusSuccessBorderActive`.
+  /// A green border for something selected.
   final Color statusSuccessBorderActive;
 
-  /// `colorStatusSuccessBorder1`.
+  /// A soft green border.
   final Color statusSuccessBorder1;
 
-  /// `colorStatusSuccessBorder2`.
+  /// A strong green border.
   final Color statusSuccessBorder2;
 
-  /// `colorStatusWarningBackground1`.
+  /// A faint orange background, such as that of a message.
   final Color statusWarningBackground1;
 
-  /// `colorStatusWarningBackground2`.
+  /// A soft orange background.
   final Color statusWarningBackground2;
 
-  /// `colorStatusWarningBackground3`.
+  /// A strong orange background.
   final Color statusWarningBackground3;
 
-  /// `colorStatusWarningForeground1`.
+  /// An orange text, on [statusWarningBackground1].
   final Color statusWarningForeground1;
 
-  /// `colorStatusWarningForeground2`.
+  /// An orange text, on [statusWarningBackground2].
   final Color statusWarningForeground2;
 
-  /// `colorStatusWarningForeground3`.
+  /// An orange text or icon on the surface.
   final Color statusWarningForeground3;
 
-  /// `colorStatusWarningForegroundInverted`.
+  /// An orange text, on [neutralBackgroundInverted].
   final Color statusWarningForegroundInverted;
 
-  /// `colorStatusWarningBorderActive`.
+  /// An orange border for something selected.
   final Color statusWarningBorderActive;
 
-  /// `colorStatusWarningBorder1`.
+  /// A soft orange border.
   final Color statusWarningBorder1;
 
-  /// `colorStatusWarningBorder2`.
+  /// A strong orange border.
   final Color statusWarningBorder2;
 
-  /// `colorStatusDangerBackground1`.
+  /// A faint red background, such as that of a message.
   final Color statusDangerBackground1;
 
-  /// `colorStatusDangerBackground2`.
+  /// A soft red background.
   final Color statusDangerBackground2;
 
-  /// `colorStatusDangerBackground3`.
+  /// A strong red background.
   final Color statusDangerBackground3;
 
-  /// `colorStatusDangerForeground1`.
+  /// A red text, on [statusDangerBackground1].
   final Color statusDangerForeground1;
 
-  /// `colorStatusDangerForeground2`.
+  /// A red text, on [statusDangerBackground2].
   final Color statusDangerForeground2;
 
-  /// `colorStatusDangerForeground3`.
+  /// A red text or icon on the surface.
   final Color statusDangerForeground3;
 
-  /// `colorStatusDangerForegroundInverted`.
+  /// A red text, on [neutralBackgroundInverted].
   final Color statusDangerForegroundInverted;
 
-  /// `colorStatusDangerBorderActive`.
+  /// A red border for something selected.
   final Color statusDangerBorderActive;
 
-  /// `colorStatusDangerBorder1`.
+  /// A soft red border.
   final Color statusDangerBorder1;
 
-  /// `colorStatusDangerBorder2`.
+  /// A strong red border.
   final Color statusDangerBorder2;
 
-  /// `colorStatusDangerBackground3Hover`.
+  /// [statusDangerBackground3] while hovered.
   final Color statusDangerBackground3Hover;
 
-  /// `colorStatusDangerBackground3Pressed`.
+  /// [statusDangerBackground3] while pressed.
   final Color statusDangerBackground3Pressed;
 
-  /// Every colour by its field name, for a theme built from another
-  /// record ([Fluent2Colors.fromMap]) and for an app's own tools.
+  /// The colours by their names, for [Fluent2Colors.fromMap].
   Map<String, Color> toMap() => {
     'neutralForeground1': neutralForeground1,
     'neutralForeground1Hover': neutralForeground1Hover,
@@ -1107,10 +1108,8 @@ final class Fluent2Colors {
     'statusDangerBackground3Pressed': statusDangerBackground3Pressed,
   };
 
-  /// The colours [map] names, every field required: Fluent's alias tokens
-  /// set raw, each used as given. It keeps no brand ramp in step;
-  /// `Fluent2ThemeData.from(brand:)` builds a brand's colours from one
-  /// colour.
+  /// The colours from [map], which needs every name. To make all colours from
+  /// one brand colour, use [Fluent2ThemeData.from].
   factory Fluent2Colors.fromMap(Map<String, Color> map) => Fluent2Colors(
     neutralForeground1: map['neutralForeground1']!,
     neutralForeground1Hover: map['neutralForeground1Hover']!,
@@ -1339,8 +1338,7 @@ final class Fluent2Colors {
     statusDangerBackground3Pressed: map['statusDangerBackground3Pressed']!,
   );
 
-  /// Each colour of [a] blended toward [b]'s at [t], as `ColorScheme.lerp` blends
-  /// Material's.
+  /// Mixes [a] and [b]: [a] at 0, [b] at 1.
   static Fluent2Colors lerp(Fluent2Colors a, Fluent2Colors b, double t) {
     if (identical(a, b)) return a;
     return Fluent2Colors(
@@ -2841,15 +2839,13 @@ final class Fluent2Colors {
   ]);
 }
 
-/// Fluent 2's shared colour palette in one appearance: thirty-odd named
-/// hues (red, cranberry, pumpkin, marigold, forest, teal, steel, blue,
-/// navy, lavender, purple, grape, berry, pink, magenta, plum, beige, mink,
-/// platinum, anchor and the rest), each as backgrounds, a foreground and
-/// borders, as `@fluentui/tokens` names them without `color`
-/// (`colorPaletteRedBackground2` is [paletteRedBackground2]). The avatars'
-/// colours, the badges' and the tags' read them; the same in every preset.
+/// The named colours of a theme, such as red, teal and lavender, for avatars,
+/// badges and tags. Each has backgrounds, a text and borders.
+///
+/// The names are those of Fluent's own tokens, without `color`:
+/// `colorPaletteRedBackground2` is [paletteRedBackground2].
 final class Fluent2SharedColors with Diagnosticable {
-  /// A set of Fluent's shared palette colours, one per token.
+  /// Colours for every name.
   const Fluent2SharedColors({
     required this.paletteRedBackground1,
     required this.paletteRedBackground2,
@@ -3003,454 +2999,454 @@ final class Fluent2SharedColors with Diagnosticable {
     required this.paletteAnchorBorderActive,
   });
 
-  /// `colorPaletteRedBackground1`.
+  /// A faint red background, such as that of a message.
   final Color paletteRedBackground1;
 
-  /// `colorPaletteRedBackground2`.
+  /// A soft red background.
   final Color paletteRedBackground2;
 
-  /// `colorPaletteRedBackground3`.
+  /// A strong red background.
   final Color paletteRedBackground3;
 
-  /// `colorPaletteRedForeground1`.
+  /// A red text, on [paletteRedBackground1].
   final Color paletteRedForeground1;
 
-  /// `colorPaletteRedForeground2`.
+  /// A red text, on [paletteRedBackground2].
   final Color paletteRedForeground2;
 
-  /// `colorPaletteRedForeground3`.
+  /// A red text or icon on the surface.
   final Color paletteRedForeground3;
 
-  /// `colorPaletteRedBorderActive`.
+  /// A red border for something selected.
   final Color paletteRedBorderActive;
 
-  /// `colorPaletteRedBorder1`.
+  /// A soft red border.
   final Color paletteRedBorder1;
 
-  /// `colorPaletteRedBorder2`.
+  /// A strong red border.
   final Color paletteRedBorder2;
 
-  /// `colorPaletteGreenBackground1`.
+  /// A faint green background, such as that of a message.
   final Color paletteGreenBackground1;
 
-  /// `colorPaletteGreenBackground2`.
+  /// A soft green background.
   final Color paletteGreenBackground2;
 
-  /// `colorPaletteGreenBackground3`.
+  /// A strong green background.
   final Color paletteGreenBackground3;
 
-  /// `colorPaletteGreenForeground1`.
+  /// A green text, on [paletteGreenBackground1].
   final Color paletteGreenForeground1;
 
-  /// `colorPaletteGreenForeground2`.
+  /// A green text, on [paletteGreenBackground2].
   final Color paletteGreenForeground2;
 
-  /// `colorPaletteGreenForeground3`.
+  /// A green text or icon on the surface.
   final Color paletteGreenForeground3;
 
-  /// `colorPaletteGreenBorderActive`.
+  /// A green border for something selected.
   final Color paletteGreenBorderActive;
 
-  /// `colorPaletteGreenBorder1`.
+  /// A soft green border.
   final Color paletteGreenBorder1;
 
-  /// `colorPaletteGreenBorder2`.
+  /// A strong green border.
   final Color paletteGreenBorder2;
 
-  /// `colorPaletteDarkOrangeBackground1`.
+  /// A faint dark orange background, such as that of a message.
   final Color paletteDarkOrangeBackground1;
 
-  /// `colorPaletteDarkOrangeBackground2`.
+  /// A soft dark orange background.
   final Color paletteDarkOrangeBackground2;
 
-  /// `colorPaletteDarkOrangeBackground3`.
+  /// A strong dark orange background.
   final Color paletteDarkOrangeBackground3;
 
-  /// `colorPaletteDarkOrangeForeground1`.
+  /// A dark orange text, on [paletteDarkOrangeBackground1].
   final Color paletteDarkOrangeForeground1;
 
-  /// `colorPaletteDarkOrangeForeground2`.
+  /// A dark orange text, on [paletteDarkOrangeBackground2].
   final Color paletteDarkOrangeForeground2;
 
-  /// `colorPaletteDarkOrangeForeground3`.
+  /// A dark orange text or icon on the surface.
   final Color paletteDarkOrangeForeground3;
 
-  /// `colorPaletteDarkOrangeBorderActive`.
+  /// A dark orange border for something selected.
   final Color paletteDarkOrangeBorderActive;
 
-  /// `colorPaletteDarkOrangeBorder1`.
+  /// A soft dark orange border.
   final Color paletteDarkOrangeBorder1;
 
-  /// `colorPaletteDarkOrangeBorder2`.
+  /// A strong dark orange border.
   final Color paletteDarkOrangeBorder2;
 
-  /// `colorPaletteYellowBackground1`.
+  /// A faint yellow background, such as that of a message.
   final Color paletteYellowBackground1;
 
-  /// `colorPaletteYellowBackground2`.
+  /// A soft yellow background.
   final Color paletteYellowBackground2;
 
-  /// `colorPaletteYellowBackground3`.
+  /// A strong yellow background.
   final Color paletteYellowBackground3;
 
-  /// `colorPaletteYellowForeground1`.
+  /// A yellow text, on [paletteYellowBackground1].
   final Color paletteYellowForeground1;
 
-  /// `colorPaletteYellowForeground2`.
+  /// A yellow text, on [paletteYellowBackground2].
   final Color paletteYellowForeground2;
 
-  /// `colorPaletteYellowForeground3`.
+  /// A yellow text or icon on the surface.
   final Color paletteYellowForeground3;
 
-  /// `colorPaletteYellowBorderActive`.
+  /// A yellow border for something selected.
   final Color paletteYellowBorderActive;
 
-  /// `colorPaletteYellowBorder1`.
+  /// A soft yellow border.
   final Color paletteYellowBorder1;
 
-  /// `colorPaletteYellowBorder2`.
+  /// A strong yellow border.
   final Color paletteYellowBorder2;
 
-  /// `colorPaletteBerryBackground1`.
+  /// A faint berry background, such as that of a message.
   final Color paletteBerryBackground1;
 
-  /// `colorPaletteBerryBackground2`.
+  /// A soft berry background.
   final Color paletteBerryBackground2;
 
-  /// `colorPaletteBerryBackground3`.
+  /// A strong berry background.
   final Color paletteBerryBackground3;
 
-  /// `colorPaletteBerryForeground1`.
+  /// A berry text, on [paletteBerryBackground1].
   final Color paletteBerryForeground1;
 
-  /// `colorPaletteBerryForeground2`.
+  /// A berry text, on [paletteBerryBackground2].
   final Color paletteBerryForeground2;
 
-  /// `colorPaletteBerryForeground3`.
+  /// A berry text or icon on the surface.
   final Color paletteBerryForeground3;
 
-  /// `colorPaletteBerryBorderActive`.
+  /// A berry border for something selected.
   final Color paletteBerryBorderActive;
 
-  /// `colorPaletteBerryBorder1`.
+  /// A soft berry border.
   final Color paletteBerryBorder1;
 
-  /// `colorPaletteBerryBorder2`.
+  /// A strong berry border.
   final Color paletteBerryBorder2;
 
-  /// `colorPaletteLightGreenBackground1`.
+  /// A faint light green background, such as that of a message.
   final Color paletteLightGreenBackground1;
 
-  /// `colorPaletteLightGreenBackground2`.
+  /// A soft light green background.
   final Color paletteLightGreenBackground2;
 
-  /// `colorPaletteLightGreenBackground3`.
+  /// A strong light green background.
   final Color paletteLightGreenBackground3;
 
-  /// `colorPaletteLightGreenForeground1`.
+  /// A light green text, on [paletteLightGreenBackground1].
   final Color paletteLightGreenForeground1;
 
-  /// `colorPaletteLightGreenForeground2`.
+  /// A light green text, on [paletteLightGreenBackground2].
   final Color paletteLightGreenForeground2;
 
-  /// `colorPaletteLightGreenForeground3`.
+  /// A light green text or icon on the surface.
   final Color paletteLightGreenForeground3;
 
-  /// `colorPaletteLightGreenBorderActive`.
+  /// A light green border for something selected.
   final Color paletteLightGreenBorderActive;
 
-  /// `colorPaletteLightGreenBorder1`.
+  /// A soft light green border.
   final Color paletteLightGreenBorder1;
 
-  /// `colorPaletteLightGreenBorder2`.
+  /// A strong light green border.
   final Color paletteLightGreenBorder2;
 
-  /// `colorPaletteMarigoldBackground1`.
+  /// A faint marigold background, such as that of a message.
   final Color paletteMarigoldBackground1;
 
-  /// `colorPaletteMarigoldBackground2`.
+  /// A soft marigold background.
   final Color paletteMarigoldBackground2;
 
-  /// `colorPaletteMarigoldBackground3`.
+  /// A strong marigold background.
   final Color paletteMarigoldBackground3;
 
-  /// `colorPaletteMarigoldForeground1`.
+  /// A marigold text, on [paletteMarigoldBackground1].
   final Color paletteMarigoldForeground1;
 
-  /// `colorPaletteMarigoldForeground2`.
+  /// A marigold text, on [paletteMarigoldBackground2].
   final Color paletteMarigoldForeground2;
 
-  /// `colorPaletteMarigoldForeground3`.
+  /// A marigold text or icon on the surface.
   final Color paletteMarigoldForeground3;
 
-  /// `colorPaletteMarigoldBorderActive`.
+  /// A marigold border for something selected.
   final Color paletteMarigoldBorderActive;
 
-  /// `colorPaletteMarigoldBorder1`.
+  /// A soft marigold border.
   final Color paletteMarigoldBorder1;
 
-  /// `colorPaletteMarigoldBorder2`.
+  /// A strong marigold border.
   final Color paletteMarigoldBorder2;
 
-  /// `colorPaletteRedForegroundInverted`.
+  /// A red text, on [Fluent2Colors.neutralBackgroundInverted].
   final Color paletteRedForegroundInverted;
 
-  /// `colorPaletteGreenForegroundInverted`.
+  /// A green text, on [Fluent2Colors.neutralBackgroundInverted].
   final Color paletteGreenForegroundInverted;
 
-  /// `colorPaletteYellowForegroundInverted`.
+  /// A yellow text, on [Fluent2Colors.neutralBackgroundInverted].
   final Color paletteYellowForegroundInverted;
 
-  /// `colorPaletteDarkRedBackground2`.
+  /// A soft dark red background, such as that of an avatar.
   final Color paletteDarkRedBackground2;
 
-  /// `colorPaletteDarkRedForeground2`.
+  /// A dark red text, on [paletteDarkRedBackground2].
   final Color paletteDarkRedForeground2;
 
-  /// `colorPaletteDarkRedBorderActive`.
+  /// A strong dark red, for a border.
   final Color paletteDarkRedBorderActive;
 
-  /// `colorPaletteCranberryBackground2`.
+  /// A soft cranberry background, such as that of an avatar.
   final Color paletteCranberryBackground2;
 
-  /// `colorPaletteCranberryForeground2`.
+  /// A cranberry text, on [paletteCranberryBackground2].
   final Color paletteCranberryForeground2;
 
-  /// `colorPaletteCranberryBorderActive`.
+  /// A strong cranberry, for a border.
   final Color paletteCranberryBorderActive;
 
-  /// `colorPalettePumpkinBackground2`.
+  /// A soft pumpkin background, such as that of an avatar.
   final Color palettePumpkinBackground2;
 
-  /// `colorPalettePumpkinForeground2`.
+  /// A pumpkin text, on [palettePumpkinBackground2].
   final Color palettePumpkinForeground2;
 
-  /// `colorPalettePumpkinBorderActive`.
+  /// A strong pumpkin, for a border.
   final Color palettePumpkinBorderActive;
 
-  /// `colorPalettePeachBackground2`.
+  /// A soft peach background, such as that of an avatar.
   final Color palettePeachBackground2;
 
-  /// `colorPalettePeachForeground2`.
+  /// A peach text, on [palettePeachBackground2].
   final Color palettePeachForeground2;
 
-  /// `colorPalettePeachBorderActive`.
+  /// A strong peach, for a border.
   final Color palettePeachBorderActive;
 
-  /// `colorPaletteGoldBackground2`.
+  /// A soft gold background, such as that of an avatar.
   final Color paletteGoldBackground2;
 
-  /// `colorPaletteGoldForeground2`.
+  /// A gold text, on [paletteGoldBackground2].
   final Color paletteGoldForeground2;
 
-  /// `colorPaletteGoldBorderActive`.
+  /// A strong gold, for a border.
   final Color paletteGoldBorderActive;
 
-  /// `colorPaletteBrassBackground2`.
+  /// A soft brass background, such as that of an avatar.
   final Color paletteBrassBackground2;
 
-  /// `colorPaletteBrassForeground2`.
+  /// A brass text, on [paletteBrassBackground2].
   final Color paletteBrassForeground2;
 
-  /// `colorPaletteBrassBorderActive`.
+  /// A strong brass, for a border.
   final Color paletteBrassBorderActive;
 
-  /// `colorPaletteBrownBackground2`.
+  /// A soft brown background, such as that of an avatar.
   final Color paletteBrownBackground2;
 
-  /// `colorPaletteBrownForeground2`.
+  /// A brown text, on [paletteBrownBackground2].
   final Color paletteBrownForeground2;
 
-  /// `colorPaletteBrownBorderActive`.
+  /// A strong brown, for a border.
   final Color paletteBrownBorderActive;
 
-  /// `colorPaletteForestBackground2`.
+  /// A soft forest background, such as that of an avatar.
   final Color paletteForestBackground2;
 
-  /// `colorPaletteForestForeground2`.
+  /// A forest text, on [paletteForestBackground2].
   final Color paletteForestForeground2;
 
-  /// `colorPaletteForestBorderActive`.
+  /// A strong forest, for a border.
   final Color paletteForestBorderActive;
 
-  /// `colorPaletteSeafoamBackground2`.
+  /// A soft seafoam background, such as that of an avatar.
   final Color paletteSeafoamBackground2;
 
-  /// `colorPaletteSeafoamForeground2`.
+  /// A seafoam text, on [paletteSeafoamBackground2].
   final Color paletteSeafoamForeground2;
 
-  /// `colorPaletteSeafoamBorderActive`.
+  /// A strong seafoam, for a border.
   final Color paletteSeafoamBorderActive;
 
-  /// `colorPaletteDarkGreenBackground2`.
+  /// A soft dark green background, such as that of an avatar.
   final Color paletteDarkGreenBackground2;
 
-  /// `colorPaletteDarkGreenForeground2`.
+  /// A dark green text, on [paletteDarkGreenBackground2].
   final Color paletteDarkGreenForeground2;
 
-  /// `colorPaletteDarkGreenBorderActive`.
+  /// A strong dark green, for a border.
   final Color paletteDarkGreenBorderActive;
 
-  /// `colorPaletteLightTealBackground2`.
+  /// A soft light teal background, such as that of an avatar.
   final Color paletteLightTealBackground2;
 
-  /// `colorPaletteLightTealForeground2`.
+  /// A light teal text, on [paletteLightTealBackground2].
   final Color paletteLightTealForeground2;
 
-  /// `colorPaletteLightTealBorderActive`.
+  /// A strong light teal, for a border.
   final Color paletteLightTealBorderActive;
 
-  /// `colorPaletteTealBackground2`.
+  /// A soft teal background, such as that of an avatar.
   final Color paletteTealBackground2;
 
-  /// `colorPaletteTealForeground2`.
+  /// A teal text, on [paletteTealBackground2].
   final Color paletteTealForeground2;
 
-  /// `colorPaletteTealBorderActive`.
+  /// A strong teal, for a border.
   final Color paletteTealBorderActive;
 
-  /// `colorPaletteSteelBackground2`.
+  /// A soft steel background, such as that of an avatar.
   final Color paletteSteelBackground2;
 
-  /// `colorPaletteSteelForeground2`.
+  /// A steel text, on [paletteSteelBackground2].
   final Color paletteSteelForeground2;
 
-  /// `colorPaletteSteelBorderActive`.
+  /// A strong steel, for a border.
   final Color paletteSteelBorderActive;
 
-  /// `colorPaletteBlueBackground2`.
+  /// A soft blue background, such as that of an avatar.
   final Color paletteBlueBackground2;
 
-  /// `colorPaletteBlueForeground2`.
+  /// A blue text, on [paletteBlueBackground2].
   final Color paletteBlueForeground2;
 
-  /// `colorPaletteBlueBorderActive`.
+  /// A strong blue, for a border.
   final Color paletteBlueBorderActive;
 
-  /// `colorPaletteRoyalBlueBackground2`.
+  /// A soft royal blue background, such as that of an avatar.
   final Color paletteRoyalBlueBackground2;
 
-  /// `colorPaletteRoyalBlueForeground2`.
+  /// A royal blue text, on [paletteRoyalBlueBackground2].
   final Color paletteRoyalBlueForeground2;
 
-  /// `colorPaletteRoyalBlueBorderActive`.
+  /// A strong royal blue, for a border.
   final Color paletteRoyalBlueBorderActive;
 
-  /// `colorPaletteCornflowerBackground2`.
+  /// A soft cornflower background, such as that of an avatar.
   final Color paletteCornflowerBackground2;
 
-  /// `colorPaletteCornflowerForeground2`.
+  /// A cornflower text, on [paletteCornflowerBackground2].
   final Color paletteCornflowerForeground2;
 
-  /// `colorPaletteCornflowerBorderActive`.
+  /// A strong cornflower, for a border.
   final Color paletteCornflowerBorderActive;
 
-  /// `colorPaletteNavyBackground2`.
+  /// A soft navy background, such as that of an avatar.
   final Color paletteNavyBackground2;
 
-  /// `colorPaletteNavyForeground2`.
+  /// A navy text, on [paletteNavyBackground2].
   final Color paletteNavyForeground2;
 
-  /// `colorPaletteNavyBorderActive`.
+  /// A strong navy, for a border.
   final Color paletteNavyBorderActive;
 
-  /// `colorPaletteLavenderBackground2`.
+  /// A soft lavender background, such as that of an avatar.
   final Color paletteLavenderBackground2;
 
-  /// `colorPaletteLavenderForeground2`.
+  /// A lavender text, on [paletteLavenderBackground2].
   final Color paletteLavenderForeground2;
 
-  /// `colorPaletteLavenderBorderActive`.
+  /// A strong lavender, for a border.
   final Color paletteLavenderBorderActive;
 
-  /// `colorPalettePurpleBackground2`.
+  /// A soft purple background, such as that of an avatar.
   final Color palettePurpleBackground2;
 
-  /// `colorPalettePurpleForeground2`.
+  /// A purple text, on [palettePurpleBackground2].
   final Color palettePurpleForeground2;
 
-  /// `colorPalettePurpleBorderActive`.
+  /// A strong purple, for a border.
   final Color palettePurpleBorderActive;
 
-  /// `colorPaletteGrapeBackground2`.
+  /// A soft grape background, such as that of an avatar.
   final Color paletteGrapeBackground2;
 
-  /// `colorPaletteGrapeForeground2`.
+  /// A grape text, on [paletteGrapeBackground2].
   final Color paletteGrapeForeground2;
 
-  /// `colorPaletteGrapeBorderActive`.
+  /// A strong grape, for a border.
   final Color paletteGrapeBorderActive;
 
-  /// `colorPaletteLilacBackground2`.
+  /// A soft lilac background, such as that of an avatar.
   final Color paletteLilacBackground2;
 
-  /// `colorPaletteLilacForeground2`.
+  /// A lilac text, on [paletteLilacBackground2].
   final Color paletteLilacForeground2;
 
-  /// `colorPaletteLilacBorderActive`.
+  /// A strong lilac, for a border.
   final Color paletteLilacBorderActive;
 
-  /// `colorPalettePinkBackground2`.
+  /// A soft pink background, such as that of an avatar.
   final Color palettePinkBackground2;
 
-  /// `colorPalettePinkForeground2`.
+  /// A pink text, on [palettePinkBackground2].
   final Color palettePinkForeground2;
 
-  /// `colorPalettePinkBorderActive`.
+  /// A strong pink, for a border.
   final Color palettePinkBorderActive;
 
-  /// `colorPaletteMagentaBackground2`.
+  /// A soft magenta background, such as that of an avatar.
   final Color paletteMagentaBackground2;
 
-  /// `colorPaletteMagentaForeground2`.
+  /// A magenta text, on [paletteMagentaBackground2].
   final Color paletteMagentaForeground2;
 
-  /// `colorPaletteMagentaBorderActive`.
+  /// A strong magenta, for a border.
   final Color paletteMagentaBorderActive;
 
-  /// `colorPalettePlumBackground2`.
+  /// A soft plum background, such as that of an avatar.
   final Color palettePlumBackground2;
 
-  /// `colorPalettePlumForeground2`.
+  /// A plum text, on [palettePlumBackground2].
   final Color palettePlumForeground2;
 
-  /// `colorPalettePlumBorderActive`.
+  /// A strong plum, for a border.
   final Color palettePlumBorderActive;
 
-  /// `colorPaletteBeigeBackground2`.
+  /// A soft beige background, such as that of an avatar.
   final Color paletteBeigeBackground2;
 
-  /// `colorPaletteBeigeForeground2`.
+  /// A beige text, on [paletteBeigeBackground2].
   final Color paletteBeigeForeground2;
 
-  /// `colorPaletteBeigeBorderActive`.
+  /// A strong beige, for a border.
   final Color paletteBeigeBorderActive;
 
-  /// `colorPaletteMinkBackground2`.
+  /// A soft mink background, such as that of an avatar.
   final Color paletteMinkBackground2;
 
-  /// `colorPaletteMinkForeground2`.
+  /// A mink text, on [paletteMinkBackground2].
   final Color paletteMinkForeground2;
 
-  /// `colorPaletteMinkBorderActive`.
+  /// A strong mink, for a border.
   final Color paletteMinkBorderActive;
 
-  /// `colorPalettePlatinumBackground2`.
+  /// A soft platinum background, such as that of an avatar.
   final Color palettePlatinumBackground2;
 
-  /// `colorPalettePlatinumForeground2`.
+  /// A platinum text, on [palettePlatinumBackground2].
   final Color palettePlatinumForeground2;
 
-  /// `colorPalettePlatinumBorderActive`.
+  /// A strong platinum, for a border.
   final Color palettePlatinumBorderActive;
 
-  /// `colorPaletteAnchorBackground2`.
+  /// A soft anchor background, such as that of an avatar.
   final Color paletteAnchorBackground2;
 
-  /// `colorPaletteAnchorForeground2`.
+  /// An anchor text, on [paletteAnchorBackground2].
   final Color paletteAnchorForeground2;
 
-  /// `colorPaletteAnchorBorderActive`.
+  /// A strong anchor, for a border.
   final Color paletteAnchorBorderActive;
 
   @override
@@ -3836,8 +3832,7 @@ final class Fluent2SharedColors with Diagnosticable {
       );
   }
 
-  /// These colours with the given ones changed, as in
-  /// `shared.copyWith(paletteMarigoldBackground3: gold)`.
+  /// A copy with the given colours replaced.
   Fluent2SharedColors copyWith({
     Color? paletteRedBackground1,
     Color? paletteRedBackground2,
@@ -4278,8 +4273,7 @@ final class Fluent2SharedColors with Diagnosticable {
         paletteAnchorBorderActive ?? this.paletteAnchorBorderActive,
   );
 
-  /// Every colour by its field name, for a set built from another
-  /// ([Fluent2SharedColors.fromMap]) and for an app's own tools.
+  /// The colours by their names, for [Fluent2SharedColors.fromMap].
   Map<String, Color> toMap() => {
     'paletteRedBackground1': paletteRedBackground1,
     'paletteRedBackground2': paletteRedBackground2,
@@ -4433,7 +4427,7 @@ final class Fluent2SharedColors with Diagnosticable {
     'paletteAnchorBorderActive': paletteAnchorBorderActive,
   };
 
-  /// The colours [map] names, every field required, each used as given.
+  /// The colours from [map], which needs every name.
   factory Fluent2SharedColors.fromMap(Map<String, Color> map) =>
       Fluent2SharedColors(
         paletteRedBackground1: map['paletteRedBackground1']!,
@@ -4589,8 +4583,7 @@ final class Fluent2SharedColors with Diagnosticable {
         paletteAnchorBorderActive: map['paletteAnchorBorderActive']!,
       );
 
-  /// Each colour of [a] blended toward [b]'s at [t], as `ColorScheme.lerp` blends
-  /// Material's.
+  /// Mixes [a] and [b]: [a] at 0, [b] at 1.
   static Fluent2SharedColors lerp(
     Fluent2SharedColors a,
     Fluent2SharedColors b,

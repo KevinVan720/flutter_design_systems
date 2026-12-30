@@ -16,11 +16,11 @@ A range slider sets a lowest and a highest value on one track.
 - `required RawRangeValues values`: Lower and upper prices on the track.
 - `required ValueChanged<RawRangeValues>? onChanged`: Receives the updated bounds.
 - `String? semanticLabel`: Names the price range.
-- `double min = 0`: The low end of the rail.
+- `double min = 0`: The lowest value.
 - `double max = 100`: Largest allowed price.
-- `int? divisions`: How many steps the rail has; null is continuous.
-- `double minGap = 0`: The least the two may stand apart.
-- `ValueChanged<RawRangeValues>? onChangeEnd`: Told the span let go at.
+- `int? divisions`: The number of steps; any value when null.
+- `double minGap = 0`: The least distance between the two handles, in the slider's values.
+- `ValueChanged<RawRangeValues>? onChangeEnd`: Called with the range when the user is done.
 - `String Function(double)? valueLabel`: Formats the selected price in dollars.
 
 ## Choose a price range

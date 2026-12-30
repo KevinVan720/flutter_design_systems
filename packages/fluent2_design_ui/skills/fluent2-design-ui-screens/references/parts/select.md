@@ -18,9 +18,9 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required T? value`: Currently committed paper size.
 - `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `String? semanticLabel`: Visible name of the selection field.
-- `String? prompt`: The text before anything is chosen; null is "Select an option" in the app's language.
+- `String? prompt`: Shown while nothing is chosen; "Select an option" in the app's language when null.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
-- `Fluent2InputSize size = Fluent2InputSize.medium`: Fluent's `size`: how large it is drawn.
+- `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
 - `bool invalid = false`
 - `FocusNode? focusNode`
 - `bool autofocus = false`
@@ -33,12 +33,12 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `Fluent2Option<T>(value, label, …)`
 
-- `T value`: The value the option stands for.
-- `String label`: The option's words.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `Widget? icon`: The glyph before `label`; null shows none.
-- `String? secondary`: Quieter words at the option's end; null shows none.
-- `bool enabled = true`: False draws the option disabled; it cannot be chosen.
+- `T value`: The value it stands for.
+- `String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before `label`.
+- `String? secondary`: A second, grey text at the end.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Choose a paper size
 

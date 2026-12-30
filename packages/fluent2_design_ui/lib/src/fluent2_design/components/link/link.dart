@@ -7,28 +7,23 @@ import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../parts/words.dart';
 
-/// How a [Fluent2Link] reads: Fluent's default brand link, or `subtle` in
-/// the second text colour.
+/// The colour of a [Fluent2Link].
 enum Fluent2LinkAppearance {
-  /// A link in the brand colour.
+  /// The brand colour.
   brand,
 
-  /// A subtle link in the neutral text colour.
+  /// The second text colour.
   subtle,
 }
 
-/// Fluent 2's Link: words in the link text colour (`brandForegroundLink`, or the
-/// second text colour's link aliases when [appearance] is subtle), underlined
-/// under the pointer and while pressed, always underlined when [inline]
-/// (a link inside a sentence, which must not lean on colour alone); the
-/// keyboard's focus rings it. Null [onPressed] draws it disabled in the
-/// disabled text colour. Read as a link named by its text; Enter follows it.
+/// A text link. It is underlined while hovered or pressed; set [inline] for a link in a sentence, which is always
+/// underlined. A null [onPressed] disables it.
 ///
 /// ```dart
 /// Fluent2Link(Text('Open the brief'), onPressed: openBrief)
 /// ```
 class Fluent2Link extends StatelessWidget {
-  /// A link reading [text].
+  /// A link with [text].
   const Fluent2Link(
     this.text, {
     required this.onPressed,
@@ -42,26 +37,25 @@ class Fluent2Link extends StatelessWidget {
     super.key,
   });
 
-  /// The link's words.
+  /// The text.
   final Widget text;
 
-  /// Called when the link is pressed; null draws it disabled.
+  /// Called when pressed; null disables the link.
   final VoidCallback? onPressed;
 
-  /// Fluent's `appearance`: brand or subtle.
+  /// The colour: brand or subtle.
   final Fluent2LinkAppearance appearance;
 
-  /// A link inside running text: underlined at rest too.
+  /// Whether it is in a sentence. It is then always underlined and has no larger tap area.
   final bool inline;
 
-  /// The type the text takes; null is body1 (an inline link passes its
-  /// sentence's).
+  /// The text style; [Fluent2ThemeData.body1] when null. For a link in a sentence, pass the sentence's style.
   final TextStyle? style;
 
-  /// The most lines its text takes; null takes as many as they need.
+  /// The most lines; no limit when null.
   final int? maxLines;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; [text] when null.
   final String? semanticLabel;
 
   /// {@macro fluent2.focusNode}

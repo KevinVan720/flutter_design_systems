@@ -16,16 +16,16 @@ A date picker takes one day, chosen from a calendar or typed.
 
 - `required DateTime? value`: Selected due date.
 - `required ValueChanged<DateTime>? onChanged`: Receives the chosen day.
-- `String? semanticLabel`: What a screen reader calls the field; null reads the surrounding form field's label.
-- `String? hintText`: The text before a date is chosen; null is "Select a date..." in the app's language.
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in its place in the placeholder's type and text colour; `hintText` (or a `Text`'s words) still names the field to a screen reader.
+- `String? semanticLabel`: The name for a screen reader; when null, the surrounding form field's label.
+- `String? hintText`: Shown while no day is picked; "Select a date..." in the app's language when null.
+- `Widget? hint`: Shown instead of `hintText`, which still names the field for a screen reader.
 - `DateTime? firstDate`: Earliest available date.
 - `DateTime? lastDate`: Latest available date.
-- `DateTime? today`: The day the calendar marks as today; null is the clock's.
-- `String Function(DateTime)? format`: The text for a date; null is the locale's short date (Nov 4, 2026).
+- `DateTime? today`: The day marked as today; the current day when null.
+- `String Function(DateTime)? format`: Writes the day as text; when null, as "Nov 4, 2026" in the app's language.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
-- `Fluent2InputSize size = Fluent2InputSize.medium`: Fluent's `size`: how large it is drawn.
-- `bool invalid = false`: Whether it shows Fluent's invalid state, its edge in the danger colour.
+- `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
+- `bool invalid = false`: Whether it has a red border for an error.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

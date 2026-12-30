@@ -17,7 +17,7 @@ Circular progress shows in a small space that a task is running.
 - `Fluent2SpinnerSize size = Fluent2SpinnerSize.medium`: Sets the spinner size.
 - `Widget? label`: Names the operation while it is running.
 - `bool below = true`: Places the label beside or below the spinner.
-- `bool inverted = false`: Drawn on a brand fill.
+- `bool inverted = false`: Whether it is on the brand colour, which makes it light.
 - `double? value`: Sets determinate progress when a fraction is known.
 
 ## Its pieces
