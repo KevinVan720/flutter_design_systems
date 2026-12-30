@@ -399,53 +399,59 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
               },
               widget.style,
               hasErrorWidget: widget.error != null,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding:
-                          sized.padding(Directionality.of(context)) ??
-                          EdgeInsetsDirectional.only(start: pad),
-                      child: RawCapCenter(
-                        // Whether the options show under it.
-                        child: Semantics(
-                          expanded: field.isOpen,
-                          child: _BareField(
-                            controller: field.controller,
-                            focusNode: field.focusNode,
-                            minHeight: tall,
-                            textStyle: sized.textStyle,
-                            hint:
-                                widget.hint ??
-                                (widget.hintText == null
-                                    ? null
-                                    : Text(widget.hintText!)),
-                            semanticLabel:
-                                widget.semanticLabel ??
-                                widget.labelText ??
-                                keycapTextOf(widget.label),
-                            enabled: widget.enabled,
-                            onEditingComplete: field.submit,
+              // A press on the sign, or beside the words, is the field's.
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: widget.enabled ? field.focusNode.requestFocus : null,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding:
+                            sized.padding(Directionality.of(context)) ??
+                            EdgeInsetsDirectional.only(start: pad),
+                        child: RawCapCenter(
+                          // Whether the options show under it.
+                          child: Semantics(
+                            expanded: field.isOpen,
+                            child: _BareField(
+                              controller: field.controller,
+                              focusNode: field.focusNode,
+                              minHeight: tall,
+                              textStyle: sized.textStyle,
+                              hint:
+                                  widget.hint ??
+                                  (widget.hintText == null
+                                      ? null
+                                      : Text(widget.hintText!)),
+                              semanticLabel:
+                                  widget.semanticLabel ??
+                                  widget.labelText ??
+                                  keycapTextOf(widget.label),
+                              enabled: widget.enabled,
+                              onEditingComplete: field.submit,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  // The select's sign: a field that opens a list ends in it,
-                  // turned up while the list shows.
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: pad),
-                    child: KeycapListArrow(
-                      open: field.isOpen,
-                      child: keycapGlyph(
-                        context,
-                        RawGlyph.dropdown,
-                        size: 18,
-                        color: widget.enabled ? c.textMuted : c.textDisabled,
+                    // The select's sign: a field that opens a list ends in it,
+                    // turned up while the list shows.
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: pad),
+                      child: KeycapListArrow(
+                        open: field.isOpen,
+                        child: keycapGlyph(
+                          context,
+                          RawGlyph.dropdown,
+                          size: 18,
+                          color: widget.enabled ? c.textMuted : c.textDisabled,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
