@@ -435,7 +435,7 @@ class _Depth extends StatelessWidget {
     final shade = dark ? const Color(0xFF000000) : c.metalDark;
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           stops: const [0, .32, 1],

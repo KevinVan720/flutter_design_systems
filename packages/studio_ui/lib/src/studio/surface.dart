@@ -750,8 +750,9 @@ class _Outline {
       ? canvas.drawRRect(rrect!, paint)
       : canvas.drawPath(path, paint);
 
-  void clip(Canvas canvas) =>
-      rrect != null ? canvas.clipRRect(rrect!) : canvas.clipPath(path);
+  void clip(Canvas canvas) => rrect != null
+      ? canvas.clipRRect(RawClipRRect.outlineOf(rrect!))
+      : canvas.clipPath(path);
 
   // Its shadow in [color], or in [fade]'s colours, as soft as [sigma].
   void cast(Canvas canvas, Color color, double sigma, {_Fade? fade}) => _faded(
@@ -804,7 +805,7 @@ class _Outline {
       ..translate(at.dx, at.dy);
     draw(
       _soft.shift(-at),
-      ui.Gradient.linear(
+      RawGradient.linear(
         Offset(0, fade.top - at.dy),
         Offset(0, fade.foot - at.dy),
         fade.colors,
@@ -1079,7 +1080,7 @@ void _paintSocket(Canvas canvas, _Outline rest, StudioLight light) {
   cut.draw(
     canvas,
     Paint()
-      ..shader = ui.Gradient.linear(
+      ..shader = RawGradient.linear(
         cut.outerRect.topCenter,
         cut.outerRect.bottomCenter,
         [Color.lerp(floor, light.colors.slot, 0.5)!, floor],
@@ -1140,7 +1141,7 @@ void _gapLight(
         .draw(
           canvas,
           Paint()
-            ..shader = ui.Gradient.linear(cut.topCenter, cut.bottomCenter, [
+            ..shader = RawGradient.linear(cut.topCenter, cut.bottomCenter, [
               color.withValues(alpha: 0),
               color.withValues(alpha: color.a * 0.12),
               color,
@@ -1227,7 +1228,7 @@ void _backLight(Canvas canvas, _Outline body, Color color) {
   canvas.drawRect(
     box,
     Paint()
-      ..shader = ui.Gradient.linear(box.topCenter, box.bottomCenter, [
+      ..shader = RawGradient.linear(box.topCenter, box.bottomCenter, [
         color.withValues(alpha: color.a * 0.08),
         color.withValues(alpha: color.a * 0.3),
       ]),
@@ -1235,7 +1236,7 @@ void _backLight(Canvas canvas, _Outline body, Color color) {
   canvas.drawRect(
     foot,
     Paint()
-      ..shader = ui.Gradient.linear(
+      ..shader = RawGradient.linear(
         foot.topCenter,
         foot.bottomCenter,
         [
@@ -1435,7 +1436,7 @@ void _paintBody(
         body.draw(
           canvas,
           Paint()
-            ..shader = ui.Gradient.linear(
+            ..shader = RawGradient.linear(
               body.outerRect.topCenter,
               body.outerRect.topCenter + Offset(0, reach),
               [
@@ -1463,7 +1464,7 @@ void _paintBody(
             Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = s
-              ..shader = ui.Gradient.linear(
+              ..shader = RawGradient.linear(
                 body.outerRect.topCenter,
                 body.outerRect.bottomCenter,
                 [
@@ -1514,7 +1515,7 @@ void _fill(Canvas canvas, _Outline body, Color top, Color low) {
   body.draw(
     canvas,
     Paint()
-      ..shader = ui.Gradient.linear(
+      ..shader = RawGradient.linear(
         body.outerRect.topCenter,
         body.outerRect.bottomCenter,
         [top, low],
@@ -1562,7 +1563,7 @@ void _skirt(
   canvas.drawRect(
     box,
     Paint()
-      ..shader = LinearGradient(
+      ..shader = RawLinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
@@ -1597,7 +1598,7 @@ void _skirt(
     canvas.drawRRect(
       dish,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [low, top],
@@ -1673,9 +1674,8 @@ void _printedFrame(
 }
 
 // A line [width] wide (a pixel by default) inside the top (or the bottom) edge, following the
-// corners: the face and the face moved by [width], filled even-odd and clipped
-// to the face, which leaves the crescent between them. No path boolean is
-// computed per paint.
+// corners: what is outside the face moved by [width], clipped to the face, which leaves the
+// crescent between them.
 void _edgeLine(
   Canvas canvas,
   _Outline body,
@@ -1684,13 +1684,41 @@ void _edgeLine(
   double width = 1,
 }) {
   if (color.a == 0) return;
+  final moved = body.shift(Offset(0, top ? width : -width));
+  final paint = Paint()..color = color;
   canvas.save();
   body.clip(canvas);
-  final path = Path()
-    ..fillType = PathFillType.evenOdd
-    ..addPath(body.path, Offset.zero)
-    ..addPath(body.shift(Offset(0, top ? width : -width)).path, Offset.zero);
-  canvas.drawPath(path, Paint()..color = color);
+  if (moved.rrect case final hole?) {
+    // The sides below the corners lie on each other: between two pixels their soft
+    // edges would show as a line.
+    final box = body.outerRect.inflate(1);
+    final reach =
+        1 +
+        width +
+        (top
+            ? math.max(hole.tlRadiusY, hole.trRadiusY)
+            : math.max(hole.blRadiusY, hole.brRadiusY));
+    canvas.clipRect(
+      top
+          ? Rect.fromLTRB(box.left, box.top, box.right, box.top + reach)
+          : Rect.fromLTRB(box.left, box.bottom - reach, box.right, box.bottom),
+      doAntiAlias: false,
+    );
+    // Not a path: a browser would make a picture of it in every frame of a scroll.
+    canvas.drawDRRect(
+      RawClipRRect.outlineOf(body.inflate(width + 1).rrect!),
+      RawClipRRect.outlineOf(hole),
+      paint,
+    );
+  } else {
+    canvas.drawPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addPath(body.path, Offset.zero)
+        ..addPath(moved.path, Offset.zero),
+      paint,
+    );
+  }
   canvas.restore();
 }
 
@@ -2261,7 +2289,7 @@ class _LampPainter extends CustomPainter {
       c,
       r,
       Paint()
-        ..shader = ui.Gradient.radial(
+        ..shader = RawGradient.radial(
           c.translate(0, -r * 0.25),
           r,
           night
@@ -2318,7 +2346,7 @@ class _LampPainter extends CustomPainter {
       c,
       r,
       Paint()
-        ..shader = ui.Gradient.radial(
+        ..shader = RawGradient.radial(
           c.translate(-r * 0.12, -r * 0.2),
           r,
           [
@@ -2400,7 +2428,7 @@ class _LampPainter extends CustomPainter {
     canvas.drawPath(
       outline,
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           box.topCenter,
           box.bottomCenter,
           night
@@ -2447,7 +2475,7 @@ class _LampPainter extends CustomPainter {
     canvas.drawPath(
       outline,
       Paint()
-        ..shader = ui.Gradient.radial(
+        ..shader = RawGradient.radial(
           c.translate(-r * 0.12, -r * 0.2),
           math.max(box.width, box.height) / 2,
           [

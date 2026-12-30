@@ -264,7 +264,7 @@ class ClayGroove extends StatelessWidget {
           EdgeInsetsDirectional.only(start: indent, end: endIndent),
       child: Container(
         height: side?.width ?? 1,
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color:
               side?.color ??
               layered.sideColor ??

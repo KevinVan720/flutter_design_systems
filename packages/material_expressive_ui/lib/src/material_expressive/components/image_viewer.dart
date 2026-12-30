@@ -104,7 +104,10 @@ class ExpressiveThumbnail extends StatelessWidget {
             focused: states.contains(WidgetState.focused),
             shape: outline,
             child: DecoratedBox(
-              decoration: ShapeDecoration(shape: outline, shadows: own.shadows),
+              decoration: RawShapeDecoration(
+                shape: outline,
+                shadows: own.shadows,
+              ),
               child: DecoratedBox(
                 position: DecorationPosition.foreground,
                 decoration: ShapeDecoration(

@@ -37,8 +37,18 @@
 - The space after such a button in a `ClayTextField` is the same as above it, 4 px, for a finger and for a mouse, right
   to left too. It was 16.
 - At 200 % text size a `ClayTagInput` grows as a `ClayTextField` does, 72 high under a finger. It stayed 48.
+- A `ClayNumberField` is wider than its `width` where the number needs it. At 200 % text size it cut off a number of four
+  digits.
 - A `ClayDatePicker` and a `ClayDateRangePicker` show a `hint` given as a widget. They left it out.
 - An `IntrinsicHeight` round a row of `ClayStat`s with a `history` makes them equally high. It threw an error.
+- In a browser the page stands still for less time when a visit begins: the engine compiled a program for each kind of
+  soft shadow. The shadow of a part of clay, the light on its upper edge and the shade along its lower one are drawn
+  without a blur now (`paintBoxShadow` and `paintInnerShadow` of ui_core 3.22.0), and so are those of a slider's ball and
+  of the handles of a selection. They look the same.
+- The dots of a `ClayPageDots` for the other pages are a little darker in light mode, so that they are easy to see on a
+  phone too.
+- In a browser the gradients of a picker, a ruler and the focus are compiled sooner (`RawGradient` of ui_core 3.22.0).
+  They look the same.
 
 ## 5.9.1
 

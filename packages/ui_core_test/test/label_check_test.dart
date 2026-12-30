@@ -3,7 +3,8 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:material_ui/material_ui.dart'
     show Theme, ThemeData, VisualDensity;
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/rendering.dart'
+    show RenderProxyBox, RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,6 +77,23 @@ Widget _control(
   );
   if (face != null) inside = DecoratedBox(decoration: face, child: inside);
   return Semantics(button: true, label: name, child: inside);
+}
+
+// Lays its child out and doesn't paint it, as a toolbar does with a button it has
+// no room for.
+class _Unpainted extends SingleChildRenderObjectWidget {
+  const _Unpainted({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderUnpainted();
+}
+
+class _RenderUnpainted extends RenderProxyBox {
+  @override
+  bool paintsChild(RenderBox child) => false;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {}
 }
 
 // Roboto's cap height over its em.
@@ -507,6 +525,7 @@ void main() {
         ),
       ),
       Offstage(child: _control('Hidden', _words('Hidden'), nudge: 3)),
+      _Unpainted(child: _control('Unpainted', _words('Unpainted'), nudge: 3)),
     ]);
     expect(found, isEmpty);
   });

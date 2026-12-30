@@ -163,29 +163,23 @@ class _HandlePainter extends CustomPainter {
     final x = size.width / 2;
     const radius = 8.0;
     final head = Offset(x, size.height - radius - 5);
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTRB(x - 1, 0, x + 1, head.dy),
-          const Radius.circular(1),
-        ),
-        Paint()..color = stem,
-      )
-      ..drawCircle(
-        head.translate(0, 2),
-        radius,
-        Paint()
-          ..color = shade
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
-      )
-      ..drawCircle(head, radius, Paint()..color = fill)
-      ..drawCircle(
-        head.translate(-2.5, -2.5),
-        3,
-        Paint()
-          ..color = glow
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
-      );
+    void soft(Offset at, double r, Color color, double sigma) =>
+        paintSoftShadow(
+          canvas,
+          RRect.fromRectXY(Rect.fromCircle(center: at, radius: r), r, r),
+          color: color,
+          sigma: sigma,
+        );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(x - 1, 0, x + 1, head.dy),
+        const Radius.circular(1),
+      ),
+      Paint()..color = stem,
+    );
+    soft(head.translate(0, 2), radius, shade, 2);
+    canvas.drawCircle(head, radius, Paint()..color = fill);
+    soft(head.translate(-2.5, -2.5), 3, glow, 1.5);
   }
 
   @override

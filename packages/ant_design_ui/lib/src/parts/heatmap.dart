@@ -197,7 +197,7 @@ class AntHeatmap extends StatelessWidget {
                         height: 12,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
+                            gradient: RawLinearGradient(
                               begin: AlignmentDirectional.centerStart,
                               end: AlignmentDirectional.centerEnd,
                               colors: _sequence,

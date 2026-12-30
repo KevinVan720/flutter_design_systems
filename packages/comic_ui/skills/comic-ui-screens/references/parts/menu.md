@@ -23,12 +23,12 @@ A menu is a list of commands or choices that opens from a button.
 
 `ComicMenuItem<T>(value, label, …)`
 
-- `T value`: The value returned to the caller.
-- `String label`: Its visible and spoken name.
-- `Widget? labelWidget`: The label as a widget, drawn in its place: a `Text` is lettered as the string is; any other widget is laid out as given.
-- `Widget? icon`: An optional leading glyph.
+- `T value`: The value it stands for.
+- `String label`: The label.
+- `Widget? labelWidget`: A widget in place of `label`, which is still what a screen reader reads and what the user can type to find it.
+- `Widget? icon`: An icon before the label; null for none.
 - `bool enabled = true`: Whether it can be chosen.
-- `bool selected = false`: Whether it is the current option.
+- `bool selected = false`: Whether it is the current choice, with a check mark.
 
 Used with it: [`ComicButton`](button.md).
 

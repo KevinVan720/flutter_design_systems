@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../icons/marks.dart';
 import '../icons/icons.dart';
+import '../icons/marks.dart';
 import '../surface/face.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -45,7 +45,7 @@ class AntPopup extends StatelessWidget {
     final close = onClose;
     return part.surface(
       face,
-      child: ClipRRect(
+      child: RawClipRRect(
         borderRadius: part.cornersOf(face),
         child: Stack(
           children: [

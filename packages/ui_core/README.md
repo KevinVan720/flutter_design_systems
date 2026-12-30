@@ -1,7 +1,7 @@
 # ui_core
 
 Widgets without a design, for a Flutter design system of your own. ui_core handles taps, the keyboard, focus, screen
-readers and movement, and you draw every state. It depends on Flutter alone and needs neither Material nor Cupertino.
+readers and animation, and you draw every state. It depends on Flutter alone and needs neither Material nor Cupertino.
 
 The [design systems in this repository](https://github.com/wenkaifan0720/flutter_design_systems) are built on it and
 export it, so an app that uses one of them doesn't have to add it.
@@ -18,8 +18,8 @@ design system on it.
 
 ## A first widget
 
-`RawButton` handles the tap, the keyboard, focus, hover and what a screen reader says. Its builder draws each state. All
-widgets in ui_core work this way.
+`RawButton` handles the tap, the keyboard, focus, hover and what a screen reader says. Its builder draws the button, here
+in a darker blue while it is pressed and with a border for the keyboard focus. All widgets in ui_core work this way.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -57,19 +57,27 @@ class SaveButton extends StatelessWidget {
 }
 ```
 
-In the app, give Flutter's `WidgetsApp` the `RawWidgetsLocalizations.delegates`, which bring ui_core's own texts in 30
-languages.
+ui_core's own texts, such as "Next month", are in English. For 30 languages, add them to your app:
+
+```dart
+WidgetsApp(
+  color: const Color(0xFF2563EB),
+  localizationsDelegates: RawWidgetsLocalizations.delegates,
+  supportedLocales: RawWidgetsLocalizations.supportedLocales,
+  builder: (context, child) => const Placeholder(),
+)
+```
 
 ## Widgets
 
 | Group | Widgets |
 |---|---|
 | Actions | button, split button, toggle group, toolbar, slide or hold to confirm |
-| Inputs | text field, number field, password field, one-time code, combobox, select, tag input, mentions, checkbox group, radio group, slider, range slider, rating, color picker, calendar, date and time fields, wheel, ruler and dial pickers, form |
+| Inputs | text field, number field, password field, one-time code, combobox, select, tag input, mentions, checkbox group, radio group, slider, range slider, rating, colour picker, calendar, date and time fields, wheel, ruler and dial pickers, form |
 | Navigation | adaptive shell, tabs, pagination, command palette, menu bar, tour |
 | Containers | list row, disclosure, accordion, data table, tree, carousel, reorderable list, board, split view, swipe actions, pull to refresh, scroll area, chat message, code block |
 | Overlays | popover, menu, context menu, tooltip, dialog, bottom sheet, side sheet, toast, image viewer |
-| Feedback | progress, meter, gauge, counter, work mark, sound bars |
+| Feedback | progress, meter, gauge, counter, work mark (the state of a task), sound bars |
 | Charts | line, bar, area, scatter and pie chart, heatmap, stat |
 
 [Every widget](doc/widgets.md) lists them with their classes, beside Flutter's nearest one. There are also themes and

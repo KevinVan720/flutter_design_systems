@@ -1649,7 +1649,7 @@ Widget _drums(
             Positioned.fill(
               child: ShaderMask(
                 blendMode: BlendMode.dstIn,
-                shaderCallback: (bounds) => const LinearGradient(
+                shaderCallback: (bounds) => const RawLinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
@@ -1685,7 +1685,7 @@ Widget _housing(
       recessGlow: c.danger.withValues(alpha: error ? 0.85 : 0),
     ),
   ),
-  child: ClipRRect(
+  child: RawClipRRect(
     borderRadius: BorderRadius.circular(radius),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: StudioSpacing.small),
@@ -2029,7 +2029,7 @@ class _StudioColorPickerState extends State<StudioColorPicker> {
       ], const {}).reliefOn(c.recessDecoration.copyWith(radius: radius)),
       child: Padding(
         padding: const EdgeInsets.all(lip),
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius: BorderRadius.circular(radius - lip),
           child: child,
         ),
@@ -2120,7 +2120,7 @@ class _AreaPainter extends CustomPainter {
       ..drawRect(
         rect,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             colors: [
               const Color(0xFFFFFFFF),
               HSVColor.fromAHSV(1, hue, 1, 1).toColor(),
@@ -2130,7 +2130,7 @@ class _AreaPainter extends CustomPainter {
       ..drawRect(
         rect,
         Paint()
-          ..shader = const LinearGradient(
+          ..shader = const RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [Color(0x00000000), Color(0xFF000000)],
@@ -2186,7 +2186,7 @@ class _TrackPainter extends CustomPainter {
     }
     canvas.drawRect(
       rect,
-      Paint()..shader = LinearGradient(colors: colors).createShader(rect),
+      Paint()..shader = RawLinearGradient(colors: colors).createShader(rect),
     );
   }
 

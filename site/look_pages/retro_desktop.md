@@ -1,5 +1,15 @@
 The pixel typeface is for titles and buttons, and a clear one is for what people read. It suits a tool with several things open side by side, or an app that remembers old computers.
 
+## Build an app
+
+`RetroDesktopApp` takes the place of `MaterialApp`; for a router there is `RetroDesktopApp.router`. To keep your `MaterialApp`, put a `RetroDesktopHost` in its `builder:`.
+
+`RetroDesktopAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone and in the menu bar across the top from 1024 logical pixels wide. With `RetroDesktopAppShell.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `RetroDesktopScaffold`. With a `RetroDesktopDesktop` as its body the page is made of windows: side by side on 12 columns from 1024 wide, one under the other on a phone. Name the most important window in `active`; only that one has a striped title bar.
+
+A window's commands go in its `toolbar` and its counts in its `status`. Put fields in a `RawForm`. Its `submit()` checks them and shows each error under its field.
+
 ## Two old systems
 
 `RetroDesktopAppearance.platinum`, the default, has round buttons, striped title bars and a watch while the app is busy. `RetroDesktopAppearance.chisel` has square buttons with a double bevel, solid title bars and an hourglass.
@@ -35,26 +45,18 @@ RetroDesktopApp(
 | `scrollArrows` | Where the arrows of a scroll bar are. |
 | `strokes` | How thick the lines are. |
 | `focus` | How the focus shows. |
-| `shapes` | The corners. |
+| `shapes` | How round the corners are. |
 | `typeface` | Your own typefaces. |
 
-Every component has a `style`, which changes one of them or, from the theme, all of its kind.
+A component's `style` changes only that component. In the theme, a style changes all components of its kind.
 
-To change more, copy a component into your app and import `package:retro_desktop_ui/retro_desktop_parts.dart`, which has what it is drawn with.
-
-## Build an app
-
-`RetroDesktopAppShell` shows an app's main pages in a bar at the bottom of a phone and in the menu bar across the top from 1024 wide. With `RetroDesktopAppShell.branches` each keeps its own pages.
-
-Each page is a `RetroDesktopScaffold`. With a `RetroDesktopDesktop` as its body the page is made of windows: side by side on 12 columns from 1024 wide, one under the other on a phone. Name the most important window in `active`; only that one has a striped title bar.
-
-A window's commands go in its `toolbar` and its counts in its `status`. Fields take part in a `RawForm`, whose `submit()` checks them and shows each error under its field.
+To change more, copy a component's source into your app. What it is drawn with is in `package:retro_desktop_ui/retro_desktop_parts.dart`.
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core, which the package exports.
 - Give every control without text a `semanticLabel`.
-- A ring, or a dotted frame in Chisel, shows the focus. Tab and the arrow keys reach every control.
+- A ring, or a dotted frame in Chisel, shows the focus.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
 
 In a widget test that draws text, load the fonts first: `setUpAll(retroDesktopLoadFonts)`.

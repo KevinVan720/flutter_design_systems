@@ -1,7 +1,7 @@
 name: polariscope_ui
 description: >-
-  A design system for Flutter made of clear plastic with bands of rainbow colour in it, which bend and grow when it is
-  pressed.
+  A design system for Flutter that looks like clear plastic with bands of rainbow colour in it, which bend and grow
+  when it is pressed.
 version: 5.9.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/polariscope/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/

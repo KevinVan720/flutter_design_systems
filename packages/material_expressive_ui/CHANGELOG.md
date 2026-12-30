@@ -17,8 +17,12 @@
   density. It was 8 px higher.
 - At 200 % text size an `ExpressiveInputGroup` and an `ExpressiveMultiSelect` grow as an `ExpressiveTextField` does, to
   80. They stayed 56.
+- The numbers of an `ExpressiveRulerPicker` are whole in a browser. The bottom of the "g" in "60 kg" was cut off.
 - The gap round a picked point or cell in an area chart, a scatter chart and a heatmap shows the card or the colour
   the chart stands on, where it had the page's colour.
+- In a browser the page stands still for less time when a visit begins and when the first menu opens: the engine
+  compiled a program for each kind of soft shadow. The shadow of what is raised, in any shape, and in between while a
+  shape changes, is drawn without a blur now (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
 
 ## 5.6.3
 

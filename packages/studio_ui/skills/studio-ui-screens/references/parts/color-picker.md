@@ -1,4 +1,4 @@
-# Color picker: `StudioColorPicker`
+# Colour picker: `StudioColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

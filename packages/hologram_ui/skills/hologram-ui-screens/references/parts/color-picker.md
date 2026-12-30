@@ -1,4 +1,4 @@
-# Color picker: `HologramColorPicker`
+# Colour picker: `HologramColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

@@ -114,7 +114,7 @@ class AntImage extends StatelessWidget {
               ),
               corners: corners,
             ),
-            child: ClipRRect(
+            child: RawClipRRect(
               borderRadius: corners,
               child: Stack(
                 fit: StackFit.expand,

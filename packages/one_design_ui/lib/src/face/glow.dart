@@ -1,8 +1,8 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawGradient;
 
 import '../theme/colors.dart';
 import '../theme/feel.dart';
@@ -145,11 +145,11 @@ class OneGroundLook {
     }
     final middle = place.withinRect(box);
     if (fine) {
-      const steps = 14;
+      const steps = 11;
       canvas.drawRect(
         box,
         Paint()
-          ..shader = ui.Gradient.radial(
+          ..shader = RawGradient.radial(
             Offset.zero,
             _end,
             [

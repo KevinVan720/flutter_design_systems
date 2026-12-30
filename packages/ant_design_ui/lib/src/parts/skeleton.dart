@@ -406,25 +406,23 @@ class _Light extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final box = Offset.zero & size;
-    final paint = Paint();
-    if (low == high) {
-      paint.color = low;
-    } else {
-      paint.shader =
-          LinearGradient(
+    final box = corners.toRRect(Offset.zero & size).scaleRadii();
+    if (low == high) return canvas.drawRRect(box, Paint()..color = low);
+    // The canvas moves and not the gradient, which a browser would keep once for
+    // every place.
+    final moved = Offset(-3 * size.width * (1 - at.value), 0);
+    canvas
+      ..save()
+      ..translate(moved.dx, 0)
+      ..drawRRect(
+        box.shift(-moved),
+        Paint()
+          ..shader = RawLinearGradient(
             colors: [low, high, low],
             stops: const [0.25, 0.37, 0.63],
-          ).createShader(
-            Rect.fromLTWH(
-              -3 * size.width * (1 - at.value),
-              0,
-              size.width * 4,
-              size.height,
-            ),
-          );
-    }
-    canvas.drawRRect(corners.toRRect(box).scaleRadii(), paint);
+          ).createShader(Rect.fromLTWH(0, 0, size.width * 4, size.height)),
+      )
+      ..restore();
   }
 
   @override

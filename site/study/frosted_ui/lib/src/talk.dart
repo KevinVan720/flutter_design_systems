@@ -101,7 +101,7 @@ class _GoesOut extends StatelessWidget {
       // As large as the talk, for the light to lie where the page's lies.
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
-        shaderCallback: (rect) => LinearGradient(
+        shaderCallback: (rect) => RawLinearGradient(
           begin: top ? Alignment.topCenter : Alignment.bottomCenter,
           end: top ? Alignment.bottomCenter : Alignment.topCenter,
           colors: const [Color(0xff000000), Color(0x00000000)],

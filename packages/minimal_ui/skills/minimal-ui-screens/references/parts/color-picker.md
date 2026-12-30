@@ -1,4 +1,4 @@
-# Color picker: `MinimalColorPicker`
+# Colour picker: `MinimalColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

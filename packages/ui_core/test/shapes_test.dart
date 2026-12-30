@@ -136,6 +136,19 @@ void main() {
   });
 
   group("the round corner's fast path", () {
+    test('a line thicker than its part leaves nothing inside it', () {
+      for (final style in RawCornerStyle.values) {
+        final border = _border(style)
+            .copyWith(side: const BorderSide(width: 2));
+        for (final size in const [Size(1, 40), Size(40, 1), Size(0, 6)]) {
+          final rect = Offset.zero & size;
+          final inside = border.getInnerPath(rect).getBounds();
+          expect(inside.shortestSide, 0, reason: '${style.name} in $size');
+          expect(rect.inflate(.01).contains(inside.center), isTrue);
+        }
+      }
+    });
+
     test('a round corner at rest fills, strokes and clips as an RRect', () {
       final round = _border(RawCornerStyle.round);
       expect(

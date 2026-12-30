@@ -147,7 +147,7 @@ class _Picture extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ClipRRect(borderRadius: BorderRadius.circular(radius), child: child),
+        RawClipRRect(borderRadius: BorderRadius.circular(radius), child: child),
         IgnorePointer(
           child: AuroraFocusFrame(
             part: part,

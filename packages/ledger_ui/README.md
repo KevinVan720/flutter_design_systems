@@ -1,8 +1,8 @@
 # ledger_ui
 
 A design system for Flutter that looks like an account book: warm paper, thin lines in place of boxes, serif headings
-and amounts in columns. One large number is what a page is about, and dots lead from a name to its amount. It suits an
-app with money or records, such as a budget, invoices or a reading list.
+and amounts in columns. The most important number of a page is large, and dots lead from a name to its amount. It suits
+an app with money or records, such as a budget, invoices or a reading list.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/desktop_light.webp" width="71.9%" alt="Ledger on a 1024 × 768 desktop in light mode: a week as an open book, the hours of each day on one page and the entries on the other.">
@@ -13,9 +13,9 @@ app with money or records, such as a budget, invoices or a reading list.
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/phone_dark.webp" width="26%" alt="Ledger on a 402 × 874 phone in dark mode: a week's report in ruled rows, the hours of people and agents in serif numbers, then who worked on what.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger) · [API reference](https://pub.dev/documentation/ledger_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/) · [Try the sample app](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger) · [API reference](https://pub.dev/documentation/ledger_ui/latest/)
 
-[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger), a sample app, in light and dark mode:
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger), a sample app for planning a team's work, in light and dark mode:
 
 <p>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ledger&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ledger_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
@@ -37,12 +37,11 @@ app with money or records, such as a budget, invoices or a reading list.
 ## Install
 
 ```sh
-flutter pub add ledger_ui lucide_icons_flutter
+flutter pub add ledger_ui
 ```
 
-`lucide_icons_flutter` has the icons that the examples use.
-
-For a coding agent, the package has a skill: `dart run skills@ get --skill ledger-ui-screens` puts it in your app.
+For a coding agent there is a [skill](https://pub.dev/packages/skills), instructions that it reads:
+`dart run skills@ get --skill ledger-ui-screens`
 
 ## A first app
 
@@ -60,27 +59,34 @@ void main() => runApp(
 );
 ```
 
-`LedgerApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
-`WidgetsApp`, put a `LedgerHost` in the `builder:`.
+`LedgerApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:
+
+```dart
+MaterialApp(
+  builder: (context, child) => LedgerHost(currency: 'USD', child: child!),
+  home: const Placeholder(),
+)
+```
 
 ## Components
 
 | Group | Components |
 |---|---|
 | Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
-| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, colour picker, form field |
 | Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
-| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list (stays at its end), arriving text (text that streams in), code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
 | Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
-| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark (the state of a task), swap (one thing changes into another), meter |
 | Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-It also has `LedgerFigure`, `LedgerAmount` and `LedgerLeader` for money, `LedgerMonthRule` and `LedgerSeal`.
+It also has `LedgerFigure` for a large amount, `LedgerAmount` for one in a row, `LedgerLeaderLine`, a name and its
+amount with dots between them, and `LedgerSeal`, a stamp.
 
 ## Documentation
 
-- [Ledger's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/): its colours, what else can be changed, and how to build an
-  app with it.
+- [Ledger's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/): how to change its colours and shapes, and build
+  an app with it.
 - [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
 - [API reference](https://pub.dev/documentation/ledger_ui/latest/)
 

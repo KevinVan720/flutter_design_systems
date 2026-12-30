@@ -93,6 +93,7 @@ const List<Type> rawTypes = [
   RawCheckboxGroupDetails,
   RawCheckboxGroupItem,
   RawChipGroup,
+  RawClipRRect,
   RawCodeBlock,
   RawCodeBlockDetails,
   RawCodeLine,

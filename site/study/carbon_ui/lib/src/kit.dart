@@ -1816,7 +1816,7 @@ class _CarbonKit extends StudioKit {
 
   @override
   Widget lifted(BuildContext context, Widget child) => DecoratedBox(
-    decoration: BoxDecoration(
+    decoration: RawBoxDecoration(
       color: context.colors.layer01,
       border: Border.all(width: 2, color: context.colors.focus),
       boxShadow: [

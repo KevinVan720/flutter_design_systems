@@ -20,7 +20,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `List<Widget> actions = const []`: Buttons at the foot of the panel.
 - `ComicTone? tone`: Selects the panel’s tone.
 - `Widget? icon`: Adds an icon to the component.
-- `bool lettered = true`: Whether the title is set in capitals in the Bangers display face.
+- `bool lettered = true`: Whether the title is in capital letters, in the font for titles.
 
 ## Its pieces
 

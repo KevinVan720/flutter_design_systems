@@ -102,12 +102,12 @@ class NeumorphicBeadPainter extends CustomPainter {
       dark: (const Offset(1.5, 1.5), 4),
       lightColor: warm,
       surface: fill == null
-          ? LinearGradient(
+          ? RawLinearGradient(
               begin: c.light,
               end: -c.light,
               colors: [c.surfaceStart, c.surfaceEnd],
             ).createShader(box)
-          : LinearGradient(colors: [fill!, fill!]).createShader(box),
+          : RawLinearGradient(colors: [fill!, fill!]).createShader(box),
       flat: flat,
       elevation: elevation,
     );

@@ -103,7 +103,7 @@ class _FadeBox extends RenderProxyBox {
     final share = reach / size.width;
     final mask = layer ??= ShaderMaskLayer();
     mask
-      ..shader = LinearGradient(
+      ..shader = RawLinearGradient(
         colors: [
           full.withValues(alpha: 1 - _left / reach),
           full,

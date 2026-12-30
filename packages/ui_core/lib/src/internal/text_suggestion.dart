@@ -97,6 +97,7 @@ class SuggestionLine extends MultiChildRenderObjectWidget {
   SuggestionLine({
     super.key,
     required this.wordsEnd,
+    required this.onNarrower,
     required Widget text,
     required Widget button,
   }) : super(children: [text, button]);
@@ -104,9 +105,12 @@ class SuggestionLine extends MultiChildRenderObjectWidget {
   /// Where the text ends in its box.
   final double? Function() wordsEnd;
 
+  /// Called during layout when the button leaves the text less room.
+  final VoidCallback onNarrower;
+
   @override
   RenderSuggestionLine createRenderObject(BuildContext context) =>
-      RenderSuggestionLine(wordsEnd, Directionality.of(context));
+      RenderSuggestionLine(wordsEnd, onNarrower, Directionality.of(context));
 
   @override
   void updateRenderObject(
@@ -115,6 +119,7 @@ class SuggestionLine extends MultiChildRenderObjectWidget {
   ) {
     renderObject
       ..wordsEnd = wordsEnd
+      ..onNarrower = onNarrower
       ..textDirection = Directionality.of(context);
   }
 }
@@ -125,10 +130,14 @@ class RenderSuggestionLine extends RenderBox
         ContainerRenderObjectMixin<RenderBox, MultiChildLayoutParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, MultiChildLayoutParentData> {
   /// A line whose text ends at [wordsEnd].
-  RenderSuggestionLine(this.wordsEnd, this._textDirection);
+  RenderSuggestionLine(this.wordsEnd, this.onNarrower, this._textDirection);
 
   /// Where the text ends in its box.
   double? Function() wordsEnd;
+
+  /// Called during layout when the button leaves the text less room.
+  VoidCallback onNarrower;
+  double _buttonWidth = 0;
 
   /// The direction of the line.
   TextDirection get textDirection => _textDirection;
@@ -156,6 +165,8 @@ class RenderSuggestionLine extends RenderBox
   void performLayout() {
     _button.layout(constraints.loosen(), parentUsesSize: true);
     final button = _button.size;
+    if (button.width > _buttonWidth) onNarrower();
+    _buttonWidth = button.width;
     _text.layout(_forText(constraints, button.width), parentUsesSize: true);
     final text = _text.size;
     size = constraints.constrain(Size(text.width + button.width, text.height));

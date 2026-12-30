@@ -1,4 +1,4 @@
-# Color picker: `StreamlineColorPicker`
+# Colour picker: `StreamlineColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

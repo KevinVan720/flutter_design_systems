@@ -10,7 +10,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawPalette;
+import 'package:ui_core/ui_core.dart' show RawPalette, RawRadialGradient;
 
 import 'helpers/geometry.dart';
 import 'theme.dart';
@@ -158,7 +158,7 @@ Shader? neumorphicFormSurface(
       lo,
       hi,
     ]),
-    NeumorphicForm.dome => RadialGradient(
+    NeumorphicForm.dome => RawRadialGradient(
       center: Alignment(c.litAcross(.32) * 2 - 1, c.litDown(.32) * 2 - 1),
       radius: .95,
       colors: base == null
@@ -216,6 +216,16 @@ void neumorphicPaintRaised(
   final given = elevation.shadows;
   if (!flat && given != null) {
     for (final s in given) {
+      if (s.spreadRadius == 0 && s.blurStyle == BlurStyle.normal) {
+        neumorphicPaintSoft(
+          canvas,
+          shape,
+          s.offset,
+          s.color,
+          blur: s.blurSigma,
+        );
+        continue;
+      }
       canvas.drawPath(
         _spread(shape, box, s.spreadRadius).shift(s.offset),
         s.toPaint(),

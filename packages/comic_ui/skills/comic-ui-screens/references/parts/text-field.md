@@ -15,40 +15,40 @@ A text field takes an answer of a few words on one line.
 `ComicTextField(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `String? initialValue`: Initial text when no editing controller is supplied.
+- `String? initialValue`: The text at first, when there is no `controller`.
 - `String? hintText`: Shown while it is empty.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
 - `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
-- `ValueChanged<String>? onSubmitted`: Reports text submitted from the keyboard.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `Widget? trailing`: Content after the main words.
 - `Widget? leading`: Content before the main words.
-- `int maxLines = 1`: The most lines the field shows before it scrolls; above one it is a note box.
-- `int? minLines`: The fewest lines the field shows; null shows `maxLines` from the start.
-- `String? prefixText`: Text displayed before the editable value.
-- `TextInputType? keyboardType`: The keyboard requested for editing.
-- `TextDirection? textDirection`: The direction of the entered text, as `TextField.textDirection`; null follows the ambient `Directionality`.
-- `bool onPaper = false`: Uses the paper surface for a reply, in light mode.
-- `bool obscureText = false`: Hides entered text.
+- `int maxLines = 1`: The most lines it shows before it scrolls.
+- `int? minLines`: The least lines it shows; `maxLines` when null.
+- `String? prefixText`: A text before the user's text, such as a currency.
+- `TextInputType? keyboardType`: The on-screen keyboard to show.
+- `TextDirection? textDirection`: The direction of the text; the app's when null.
+- `bool onPaper = false`: Whether its background is the colour of paper, in light mode.
+- `bool obscureText = false`: Whether the text is hidden, as a password is.
 - `String? labelText`: Visible name of the editable field.
 - `String? helperText`: The help text under it.
-- `String? errorText`: The error message and invalid semantics, when present.
-- `bool enabled = true`: Whether input and selection are available.
+- `String? errorText`: The error text under it.
+- `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `TextInputAction? textInputAction`: The action shown on the keyboard.
-- `Iterable<String>? autofillHints`: Hints passed to the platform autofill service.
-- `List<TextInputFormatter>? inputFormatters`: Input formatters applied by Flutter's text editor.
+- `TextInputAction? textInputAction`: The button for done on an on-screen keyboard.
+- `Iterable<String>? autofillHints`: What the browser or the phone can fill in, such as `AutofillHints.email`.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
 - `bool password = false`: A password editor with a reveal control, initially hidden.
-- `(String, String)? revealLabels`: Spoken reveal and conceal labels, in that order.
-- `VoidCallback? onEditingComplete`: Replaces the editor's default focus traversal after submission.
-- `Widget Function(Widget)? decorate`: Decorates the editable input with application semantics.
-- `Widget Function(Widget)? failureLine`: Decorates the visible error line, for example as a live region.
-- `bool nameOnly = false`: Keeps the placeholder out of the editor's accessible name.
-- `bool showLabel = true`: False to retain the spoken label without drawing a separate line.
-- `bool required = false`: Whether it must be filled: a mark beside the label, and said aloud, as a `ComicDateField`'s and a `ComicFormField`'s are.
-- `FormFieldValidator<String>? validator`: Checks the text in the `RawForm` (or Flutter's `Form`) above, as `TextFormField`'s validator does: the text it returns show under the field, its border turns to the danger tone, and a failed submit moves focus here.
-- `FormFieldSetter<String>? onSaved`: Called with the text when the form above saves.
-- `AutovalidateMode? autovalidateMode`: When `validator` runs before the form is submitted; null: as the form says (after a failed submit, on each edit).
+- `(String, String)? revealLabels`: The names for a screen reader of the button that shows the password and of the one that hides it; in the app's language when null.
+- `VoidCallback? onEditingComplete`: Called on Enter in place of leaving the field.
+- `Widget Function(Widget)? decorate`: Wraps the text input, to give a screen reader your own name and hint with a `Semantics`; the field's own are then left out.
+- `Widget Function(Widget)? failureLine`: Wraps the error text, to change how a screen reader reads it.
+- `bool nameOnly = false`: Has no effect.
+- `bool showLabel = true`: Whether the label is shown.
+- `bool required = false`: Whether it must be filled in.
+- `FormFieldValidator<String>? validator`: Checks the text in a `RawForm` or a `Form`: it returns the error text, or null when all is well.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
+- `AutovalidateMode? autovalidateMode`: When the `validator` checks the text by itself; as the form says when null.
 
 Used with it: [`ComicButton`](button.md).
 

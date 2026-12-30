@@ -76,7 +76,7 @@ const double _dueBeadRing = 1.5;
 const double _limitOffOpacity = 0.45;
 
 /// Light at the top in [color], which fades out at [stop].
-LinearGradient _topSheen(Color color, double stop) => LinearGradient(
+LinearGradient _topSheen(Color color, double stop) => RawLinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
   colors: [color, color.withValues(alpha: 0)],
@@ -342,7 +342,7 @@ class FrostedPaceTick extends StatelessWidget {
       width: FrostedChromeMetrics.paceTick,
       height: height,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: t.colorScheme.paceTick,
           borderRadius: BorderRadius.circular(FrostedCorners.rFull),
           boxShadow: [
@@ -747,7 +747,7 @@ class FrostedTrack extends StatelessWidget {
                 Positioned.fill(
                   child: DecoratedBox(
                     decoration: trackCut == null
-                        ? BoxDecoration(
+                        ? RawBoxDecoration(
                             color: t.glass.track,
                             borderRadius: BorderRadius.circular(
                               FrostedCorners.rFull,
@@ -759,7 +759,7 @@ class FrostedTrack extends StatelessWidget {
                               ),
                             ],
                           )
-                        : ShapeDecoration(
+                        : RawShapeDecoration(
                             color: t.glass.track,
                             shape: trackCut,
                             shadows: [
@@ -1153,7 +1153,7 @@ class _BandBox extends StatelessWidget {
         radius: radius,
         shape: cut,
         gradients: [
-          LinearGradient(colors: [t.colorScheme.moneyInTint, _keptTo]),
+          RawLinearGradient(colors: [t.colorScheme.moneyInTint, _keptTo]),
         ],
         ring: _keptRing,
         clipChild: true,
@@ -1173,7 +1173,7 @@ class _BandBox extends StatelessWidget {
         radius: radius,
         shape: cut,
         gradients: [
-          LinearGradient(colors: [hue.b, hue.a]),
+          RawLinearGradient(colors: [hue.b, hue.a]),
           _topSheen(t.sheens.arriveSheen, 0.7),
         ],
         ring: t.sheens.arriveRing,
@@ -1639,7 +1639,7 @@ class FrostedBar extends StatelessWidget {
         2;
     final full = BorderRadius.circular(FrostedCorners.rFull);
     final track = DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: variant._glass ? t.glass.track : t.glass.tint,
         borderRadius: full,
         boxShadow: variant._glass
@@ -2130,7 +2130,7 @@ class FrostedDoneMark extends StatelessWidget {
                     width: FrostedChromeMetrics.doneCheck,
                     height: FrostedChromeMetrics.doneCheck,
                     child: DecoratedBox(
-                      decoration: BoxDecoration(
+                      decoration: RawBoxDecoration(
                         shape: BoxShape.circle,
                         gradient: t.colorScheme.buttonFill,
                         boxShadow: [
@@ -2192,12 +2192,12 @@ class _DoneRings extends CustomPainter {
       centre,
       half,
       Paint()
-        ..shader = RadialGradient(
+        ..shader = RawRadialGradient(
           colors: [_doneGlow, _doneGlow.withValues(alpha: 0)],
         ).createShader(Rect.fromCircle(center: centre, radius: half)),
     );
     final shader =
-        const LinearGradient(
+        const RawLinearGradient(
           colors: _doneRingStops,
           stops: [0, 0.5, 1],
         ).createShader(

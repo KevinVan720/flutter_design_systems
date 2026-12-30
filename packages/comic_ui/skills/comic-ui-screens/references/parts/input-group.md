@@ -13,18 +13,18 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `ComicInputGroup(…)`
 
-- `TextEditingController? controller`: The text; null creates a controller.
+- `TextEditingController? controller`: The controller for the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: Identifies the value and its unit.
-- `String? hintText`: Shown while it is empty.
-- `String? helperText`: The help text under it.
-- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `String? hintText`: A hint while it is empty.
+- `String? helperText`: A text below the field.
+- `String? errorText`: The error text under it, in place of `helperText`; null when there is no error.
 - `bool enabled = true`: Whether it can be used.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
-- `ValueChanged<String>? onSubmitted`: Told when the keyboard's done.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.
-- `List<TextInputFormatter>? inputFormatters`: Formatters on the text.
-- `List<Widget> leading = const []`: The add-on before the field, in reading order: a glyph, a unit's words, a button.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
+- `List<Widget> leading = const []`: What is before the text, such as an icon or a unit.
 - `List<Widget> trailing = const []`: Fixed kilogram unit beside the editable value.
 - `bool autofocus = false`
 

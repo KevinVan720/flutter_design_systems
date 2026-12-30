@@ -231,7 +231,7 @@ class FrostedRulerPicker extends StatelessWidget {
                     focused: states.contains(WidgetState.focused),
                     error: error,
                     padding: const EdgeInsets.all(_rim),
-                    child: ClipRRect(
+                    child: RawClipRRect(
                       borderRadius: BorderRadius.circular(
                         math.max(0, radius - _rim),
                       ),

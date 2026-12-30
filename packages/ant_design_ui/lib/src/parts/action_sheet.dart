@@ -95,7 +95,7 @@ class AntActionSheet extends StatelessWidget {
     final about = extra;
     return part.surface(
       face,
-      child: ClipRRect(
+      child: RawClipRRect(
         borderRadius: part.cornersOf(face),
         child: Column(
           mainAxisSize: MainAxisSize.min,

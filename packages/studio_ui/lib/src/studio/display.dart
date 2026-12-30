@@ -1275,7 +1275,7 @@ class StudioMedia extends StatelessWidget {
               ),
           child: Padding(
             padding: const EdgeInsets.all(inset - 1),
-            child: ClipRRect(
+            child: RawClipRRect(
               borderRadius: BorderRadius.circular(
                 StudioTheme.of(context).radiusDisplay - inset + 1,
               ),
@@ -1297,7 +1297,7 @@ class StudioMedia extends StatelessWidget {
                   const IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
+                        gradient: RawLinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.center,
                           colors: [Color(0x1FFFFFFF), Color(0x00FFFFFF)],

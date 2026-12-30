@@ -197,7 +197,7 @@ class _Elapsed extends StatelessWidget {
             // On the sky it thins out downwards, as the weather's degrees do.
             child: context.colors.isScene
                 ? ShaderMask(
-                    shaderCallback: (box) => const LinearGradient(
+                    shaderCallback: (box) => const RawLinearGradient(
                       begin: Alignment(0, -.2),
                       end: Alignment.bottomCenter,
                       colors: [Color(0xFFFFFFFF), Color(0xB3FFFFFF)],

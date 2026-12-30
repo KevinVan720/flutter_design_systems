@@ -344,15 +344,26 @@ class CarbonDecorationPainter extends CustomPainter {
     for (final s in decoration.shadows ?? const <BoxShadow>[]) {
       // A shadow's spread grows the outline it is cast from: without it a
       // ring cast as a spread (a colour's thumb) lay hidden under its part.
-      final cast = s.spreadRadius == 0
-          ? outline
-          : carbonOutlineOutside(
-              decoration,
-              rect,
-              s.spreadRadius,
-              textDirection,
-            );
-      canvas.drawPath(cast.shift(s.offset), s.toPaint());
+      final by = s.spreadRadius, box = rect.inflate(by);
+      final shape = decoration.shape;
+      final radii = decoration.radii.resolve(textDirection);
+      paintBoxShadow(
+        canvas,
+        shape != null || radii == BorderRadius.zero && !decoration.round
+            ? RRect.fromRectXY(box, 0, 0)
+            : decoration.round
+            ? RRect.fromRectAndRadius(
+                box,
+                Radius.circular(box.shortestSide / 2),
+              )
+            : RawCornerBorder.outsetRRect(radii.toRRect(rect), by),
+        s,
+        shape: by == 0 || shape == null
+            ? shape
+            : RawCornerBorder.maybeFrom(shape)?.outset(EdgeInsets.all(by)) ??
+                  shape,
+        textDirection: textDirection,
+      );
     }
     final fill = decoration.fill;
     if (fill != null && fill.a > 0) {

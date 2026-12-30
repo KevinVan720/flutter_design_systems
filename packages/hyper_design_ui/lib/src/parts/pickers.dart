@@ -36,7 +36,7 @@ class _Faded extends StatelessWidget {
       final share = whole <= 0 ? 0.0 : (length(whole) / whole).clamp(0.0, 0.5);
       const full = Color(0xFF000000);
       const clear = Color(0x00000000);
-      return LinearGradient(
+      return RawLinearGradient(
         begin: along ? Alignment.centerLeft : Alignment.topCenter,
         end: along ? Alignment.centerRight : Alignment.bottomCenter,
         colors: const [clear, clear, full, full, clear, clear],
@@ -914,7 +914,7 @@ class _WheelFade extends StatelessWidget {
         Color dim(double opacity) =>
             const Color(0xFF000000).withValues(alpha: opacity);
         final next = strong ? 0.7 : 0.26, far = strong ? 0.55 : 0.17;
-        return LinearGradient(
+        return RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [

@@ -130,7 +130,7 @@ class AntCard extends StatelessWidget {
     );
     return part.surface(
       face,
-      child: ClipRRect(
+      child: RawClipRRect(
         borderRadius: part.cornersOf(face),
         child: phone ? _phone(part) : _wide(part, face.line == null ? 0 : 1),
       ),

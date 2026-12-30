@@ -17,6 +17,8 @@
 
 ### Fixed
 
+- A sheet stays whole while a finger drags it on a phone, and as it opens and closes. Its light went down twice as far
+  as its text, which was left over the page's own, and an action sheet lost its text.
 - The arrows of a `HologramBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The digits of a time stand together: 8:30, not 8 : 30. The colon was further from an hour of one digit than from the

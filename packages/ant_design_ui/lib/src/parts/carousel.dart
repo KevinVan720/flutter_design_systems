@@ -103,7 +103,7 @@ class AntCarousel extends StatelessWidget {
     final corners = AntPart(context, layers, const {}).look.borderRadius;
     Widget cut(Widget child) => corners == null
         ? child
-        : ClipRRect(borderRadius: corners, child: child);
+        : RawClipRRect(borderRadius: corners, child: child);
     return RawCarousel(
       itemCount: itemCount,
       controller: controller,

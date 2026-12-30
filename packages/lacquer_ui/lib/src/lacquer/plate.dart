@@ -139,7 +139,7 @@ class LacquerPlatePainter extends CustomPainter {
       canvas.drawPath(
         field,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [

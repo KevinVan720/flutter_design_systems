@@ -110,7 +110,7 @@ class AntCommandPalette extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: phone ? double.infinity : 520),
       child: part.surface(
         face,
-        child: ClipRRect(
+        child: RawClipRRect(
           borderRadius: part.cornersOf(face),
           child: SafeArea(
             top: false,

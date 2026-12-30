@@ -6,7 +6,8 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show paintSoftShadow;
+import 'package:ui_core/ui_core.dart'
+    show paintSoftShadow, RawLinearGradient, RawRadialGradient;
 
 import '../material.dart';
 import '../theme.dart';
@@ -115,7 +116,7 @@ void paintApplianceBacklightPath(
       ),
       Paint()
         ..shader =
-            LinearGradient(
+            RawLinearGradient(
               begin: Alignment.bottomCenter,
               end: Alignment.topCenter,
               colors: [
@@ -191,7 +192,7 @@ void paintApplianceFocusLamp(Canvas canvas, Offset centre, Color light) {
     centre,
     r,
     Paint()
-      ..shader = RadialGradient(
+      ..shader = RawRadialGradient(
         colors: [
           Color.lerp(
             light,
@@ -313,7 +314,7 @@ class _Light extends CustomPainter {
           reach,
           Paint()
             ..shader =
-                RadialGradient(
+                RawRadialGradient(
                   colors: [
                     light.withValues(alpha: light.a * 0.8),
                     light.withValues(alpha: light.a * 0.45),

@@ -217,6 +217,13 @@ class _Acts extends InheritedWidget {
   static List<Widget> of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_Acts>()?.acts ?? const [];
 
+  /// Those that stand at the end of the tasks' controls. Beside an open task
+  /// there is room for the list's own controls only.
+  static List<Widget> besideControls(BuildContext context) {
+    final acts = of(context);
+    return acts.isEmpty || context.crew.c.draft != null ? const [] : acts;
+  }
+
   @override
   bool updateShouldNotify(_Acts old) => acts != old.acts;
 }

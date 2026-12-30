@@ -489,7 +489,7 @@ class FrostedCarouselView extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                 horizontal: FrostedSpacing.s4,
               ),
-              child: ClipRRect(
+              child: RawClipRRect(
                 borderRadius: BorderRadius.circular(
                   t.corner(RawCorner.large, FrostedCorners.r18),
                 ),
@@ -513,7 +513,7 @@ class FrostedCarouselView extends StatelessWidget {
         // shrank as it moved.
         Widget slides = SizedBox(height: height, child: viewport);
         if (viewportFraction >= 1) {
-          slides = ClipRRect(
+          slides = RawClipRRect(
             borderRadius: BorderRadius.circular(
               t.corner(RawCorner.large, FrostedCorners.r18),
             ),
@@ -741,7 +741,7 @@ class FrostedReorderableListView<T extends Object> extends StatelessWidget {
           child: Transform.scale(
             scale: 1 + .02 * animation.value,
             child: DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: RawBoxDecoration(
                 borderRadius: BorderRadius.circular(
                   t.corner(RawCorner.medium, FrostedCorners.r12),
                 ),

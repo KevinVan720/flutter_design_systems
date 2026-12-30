@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner, RawPaintsNothing;
+import 'package:ui_core/ui_core.dart'
+    show RawLinearGradient, RawCorner, RawPaintsNothing;
 
 import '../../chrome_metrics.dart';
 import '../../internal/in_field.dart';
@@ -38,7 +39,7 @@ enum FrostedButtonSize {
 
 // The light over a glass act shaded on another glass, in light mode: from
 // above, fading out before its foot.
-const LinearGradient _shadedLight = LinearGradient(
+const LinearGradient _shadedLight = RawLinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
   colors: [Color(0x66FFFFFF), Color(0x00FFFFFF)],

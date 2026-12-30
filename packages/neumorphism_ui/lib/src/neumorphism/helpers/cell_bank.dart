@@ -5,7 +5,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorners, RawStyleOf;
+import 'package:ui_core/ui_core.dart'
+    show RawCorners, RawLinearGradient, RawStyleOf;
 
 import '../chrome_metrics.dart';
 import '../frames.dart';
@@ -836,7 +837,7 @@ class _FadedScrollState extends State<_FadedScroll> {
       shaderCallback: (rect) {
         final w = rect.width <= 0 ? 1.0 : rect.width;
         final edge = (_fade / w).clamp(0.0, .5);
-        return LinearGradient(
+        return RawLinearGradient(
           colors: [
             Color(left ? 0x00000000 : 0xFF000000),
             const Color(0xFF000000),

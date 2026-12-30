@@ -469,15 +469,17 @@ class StudioHost extends StatelessWidget {
         StudioThemeData.anodised(wanted);
     final density = this.density;
     final data = density == null ? built : built.copyWith(density: density);
-    return AnimatedStudioTheme(
-      data: data,
-      child: StudioToaster(
-        child: Builder(
-          builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
-            value: _statusBarOver(context.studioTheme.colors.chassis),
-            child: ColoredBox(
-              color: context.studioTheme.colors.chassis,
-              child: child,
+    return RawGradientHost(
+      child: AnimatedStudioTheme(
+        data: data,
+        child: StudioToaster(
+          child: Builder(
+            builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+              value: _statusBarOver(context.studioTheme.colors.chassis),
+              child: ColoredBox(
+                color: context.studioTheme.colors.chassis,
+                child: child,
+              ),
             ),
           ),
         ),

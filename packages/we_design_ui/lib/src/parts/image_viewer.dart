@@ -118,7 +118,7 @@ class WeThumbnail extends StatelessWidget {
 // [picture] in its corners, darker under a finger.
 Widget _picture(WePart part, BorderRadius radius, Widget picture) => WeSurface(
   face: WeFace(corners: radius, veil: part.mask, focus: part.isFocused),
-  child: ClipRRect(
+  child: RawClipRRect(
     borderRadius: radius,
     child: SizedBox.expand(child: picture),
   ),
@@ -281,7 +281,7 @@ class _Layout extends StatelessWidget {
     // A tall or a zoomed picture is darker under them.
     Widget shade({required bool top, required Widget child}) => DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: RawLinearGradient(
           begin: top ? Alignment.topCenter : Alignment.bottomCenter,
           end: top ? Alignment.bottomCenter : Alignment.topCenter,
           colors: const [

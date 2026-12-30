@@ -1,4 +1,14 @@
-Text is large, and the green button says what a page is for. It suits a short task on a phone, such as a booking, a payment or a form.
+Text is large, and the main button is green. It suits a short task on a phone, such as a booking, a payment or a form.
+
+## Build an app
+
+`WeApp` takes the place of `MaterialApp`; for a router there is `WeApp.router`. To keep your `MaterialApp`, put a `WeHost` in its `builder:`.
+
+`WeScaffold` is the frame of an app. It shows the main pages in a bar at the bottom of a phone and at the side from 640 logical pixels wide. With `WeScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+A page that scrolls is a `CustomScrollView` with a `WeSliverAppBar` and a `WeSliverPage`. Its content is at most 1200 wide; give both `maxWidth: 760` for a form. Text and controls that are not in a group need 16 at the sides.
+
+Give a page one `WeButton.primary`, in the middle and not from side to side. `showWeToast` is for what went well; say what went wrong beside the field or in a `WeDialog`. `WeTextField` takes part in Flutter's `Form`.
 
 ## Rows from edge to edge
 
@@ -20,7 +30,7 @@ WeListGroup(
 
 ## Ask at the bottom of the window
 
-On a phone, choices come up where the thumb is: `showWeBottomSheet` for a form or a list, `showWeActionSheet` for one of a few actions. In a wide window the same calls show a dialog in the middle, and a menu where somebody pressed.
+On a phone, choices open at the bottom, near the thumb: `showWeBottomSheet` for a form or a list, `showWeActionSheet` for one of a few actions. In a wide window the same calls show a dialog in the middle, and a menu where somebody clicked.
 
 ```dart
 showWeActionSheet(
@@ -34,7 +44,7 @@ showWeActionSheet(
 
 ## Care mode
 
-WeUI has a second set of colours for people who read with difficulty. Text is darker, the green is deeper and buttons stand out more. Give people a switch for it:
+WeUI has a second set of colours for people who read with difficulty. Text is darker, the green is deeper and buttons are easier to see. Give people a switch for it:
 
 ```dart
 WeThemeData.light(care: true)
@@ -44,7 +54,7 @@ Somebody whose device asks for more contrast gets it without a switch.
 
 ## Another colour
 
-The main button, the open tab and what is switched on are green. A colour of your own takes its place everywhere:
+The main button, the open tab and what is switched on are green. For a colour of your own, set `accent` in the `theme` and the `darkTheme` of `WeApp`:
 
 ```dart
 WeThemeData.light(accent: const Color(0xFF1485EE))
@@ -52,11 +62,11 @@ WeThemeData.light(accent: const Color(0xFF1485EE))
 
 ## What WeUI doesn't have
 
-WeUI itself has about a third of these components. The others, such as the table, the charts and the calendar for a range of days, are drawn with its colours, lines, corners and sizes. A mouse and a keyboard are new to it too: a row turns a little darker under the pointer, and a line in the colour of the text shows the focus.
+WeUI itself has about a third of these components. The others, such as the table, the charts and the calendar for a range of days, are drawn with its colours, lines, corners and sizes. A mouse and a keyboard are new to it too: a row turns a little darker under the mouse, and a line in the colour of the text shows the focus.
 
 ## Change the rest
 
-A `style` changes one component or, from the theme, all of its kind:
+A component's `style` changes only that component. In the theme, a style changes all components of its kind:
 
 ```dart
 // Every card.
@@ -77,19 +87,11 @@ WeCard(
 
 `corners` on the theme sets those of buttons and fields.
 
-## Build an app
-
-`WeScaffold` shows an app's main pages in a bar at the bottom of a phone and at the side from 640 wide. With `WeScaffold.branches` each keeps its own pages.
-
-A page that scrolls is a `CustomScrollView` with a `WeSliverAppBar` and a `WeSliverPage`. Its content is at most 1200 wide; give both `maxWidth: 760` for a form. Text and controls that are not in a group need 16 at the sides.
-
-Give a page one `WeButton.primary`, in the middle and not from side to side. `showWeToast` is for what went well; say what went wrong beside the field or in a `WeDialog`. `WeTextField` takes part in Flutter's `Form`.
-
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core, which the package exports.
 - Give every control without text a `semanticLabel`.
-- A line in the colour of the text shows the focus. Tab and the arrow keys reach every control.
+- A line in the colour of the text shows the focus.
 - Pages work up to a text size of 200 %: controls get taller.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
 

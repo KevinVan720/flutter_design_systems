@@ -1016,7 +1016,7 @@ class _CardPainter extends CustomPainter {
     final face = outline.getOuterPath(frame, textDirection: direction);
     // The glint across its top.
     Paint glint(Color from, Color to) => Paint()
-      ..shader = LinearGradient(
+      ..shader = RawLinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [from, to],

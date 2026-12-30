@@ -9,7 +9,7 @@ import '../theme.dart';
 /// The theme's icon for a role, such as closing. In a right-to-left language an
 /// arrow is mirrored.
 class ComicGlyph extends StatelessWidget {
-  /// The theme's icon for [role].
+  /// The theme's icon for [glyph].
   const ComicGlyph(this.glyph, {super.key, this.size, this.color});
 
   /// The role.

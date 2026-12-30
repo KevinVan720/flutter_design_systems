@@ -9,6 +9,8 @@
   and no wider than the text, so that what stands between two of them is as far from a short word as from a long one.
   A tap beside a short word reaches its `RawButton` all the same, as far as the least width goes
   (`RawTapTargets.reachOn`), and half way to the next target at most.
+- `rangeWords`: the text of a field that shows a range, such as two dates. At a large text size it needs two lines on a
+  phone, and the first one ends after the dash, not inside a date.
 - `RawWholeInView` keeps all of a message field in view as it grows. A page that scrolls goes to the caret alone, and
   near the bottom of the window the send button under the text stayed out of sight.
 - `RawStatGroup` shows the numbers of the stats under it in one size: each `RawStatValue` with `fit` is shrunk as far as
@@ -34,7 +36,11 @@
   cut ones, an app's own. In a browser each is worked out once for its size and then drawn like a box, where the engine
   goes along the outline in script in every frame that scrolls it. Elsewhere it is `Canvas.drawPath`.
 - `paintInnerShadow` takes `clip`, and keeps the shade within the box or the shape by itself. A hard shade (`sigma` 0)
-  then needs no clip in a browser, which works one out in script for any shape but a round box, again in every frame.
+  then needs no clip in a browser, which works one out in script for any shape but a round box, again in every frame,
+  and compiles a program for what is drawn in it.
+- `RawClipRRect`: a `ClipRRect` for what scrolls or moves. Where a `ClipRRect` lies between two pixels, a browser draws
+  what is in it with another program than elsewhere, and the page stops while it compiles one. This clip takes the same
+  program everywhere. `RawClipRRect.outlineOf` gives the outline for a painter of your own.
 - `RawBoxDecoration` and `RawShapeDecoration`: a `BoxDecoration` and a `ShapeDecoration` that draw their shadows so, and
   `paintBoxShadow`, which draws one `BoxShadow` so, for a painter of your own.
 - `RawCornerBorder.maybeRRect`: any border that is a rounded rectangle, a pill or a circle, as an `RRect`.
@@ -61,6 +67,23 @@
 
 ### Fixed
 
+- A screen reader finds a card of a `RawBoard` that has moved to another place in its column where it is drawn. It found
+  it at its old place.
+- In a `RawCarousel` that loops the slide shown stays as others come and go, with its state, and a turn or a swipe goes
+  on. Another slide stood there for a frame, and the slide shown was built anew.
+- A screen reader hears which slide of a `RawCarousel` is there when the app has taken away the one shown.
+- An arrow key, Home or End that turns no slide of a `RawCarousel` leaves the focus on the control in the slide. With
+  `focusable: false` a key that turns gives it to the first control of the next slide, where it went to slides that
+  don't show it.
+- A `RawBottomSheetRoute`, a `RawSideSheetRoute`, a `RawImageViewerRoute` and a page swiped back stay open when the
+  system takes the finger away, such as for a call. A sheet goes back to the size it had, and the viewer to its picture.
+  They closed or moved on, as if the user had let go there.
+- A full swipe on a `RawSwipeActions` runs no action when the system takes the finger away, such as for a call. The row
+  goes back to where it was. It ran the action at the edge, a delete too.
+- A `RawSlideToConfirm` confirms nothing when the system takes the finger away, such as for a call, while the knob is at
+  the end. The knob goes back. It confirmed, as if the user had let go there.
+- A `RawSlideToConfirm` that the app turns off (`onConfirm: null`) while the knob is on its way or at the end goes back
+  to its start, and it can be removed while a finger is on it. Flutter reported an error then.
 - Enter or Space on a day of a `RawCalendarDatePicker` that can't be chosen calls no `onChanged` any more, in a calendar
   of one day, of a range and of several days. The controller had refused the day already, but what an app does on a
   choice, close a popover say, happened.
@@ -83,6 +106,21 @@
   takes. Nothing was marked there.
 - A `RawBoard` tells a screen reader the name of the card that is picked up or moved, from `labelOf`: "Picked up, Order
   paper, To do, 2 of 5".
+- The list of a `RawMentions` belongs to the text of its field. When the field got another controller while a search's
+  list was open, the list stayed and a choice threw a `RangeError`; when the field became read-only, a choice still
+  changed its text. The list also stands at its sign when something above the field grows, and a press beside it closes
+  it for that word: on a phone, where the field keeps the focus, it came back with the next build. A press in the field
+  leaves it open.
+- When the app changes the options of an open list, the highlight stays on its option, in `RawMentions`, `RawCombobox`
+  and `RawTagInput`. It went back to the first, so that Enter took another one than the one that was marked.
+- A `RawTextField` that is full (`maxLength`) shows no `suggestion`, and Tab leaves it. Tab did nothing there, as in a
+  field whose formatters take none of the suggested text.
+- The end of a long text stays in view when the button of a `suggestion` appears in a field of one line. The last
+  letters and the caret were cut off.
+- A `RawThumbnail` in a row without a width is as wide as its image is at that height. It threw an error unless the
+  image came from `RawViewerImage.builder`.
+- A `RawCornerBorder` with a side that is wider than the box, such as the bar of a progress bar that has just started,
+  stopped a debug build with an assertion.
 
 ## 3.21.0
 

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawLinearGradient;
 
 import '../kept_place.dart';
 
@@ -66,11 +67,11 @@ class _FadesUnderState extends State<FadesUnder> {
             valueListenable: _gone,
             builder: (context, gone, _) => DecoratedBox(
               decoration: BoxDecoration(
-                gradient: LinearGradient(
+                gradient: RawLinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    widget.ground.withValues(alpha: gone),
+                    widget.ground.withValues(alpha: (gone * 255).round() / 255),
                     widget.ground.withValues(alpha: 0),
                   ],
                 ),

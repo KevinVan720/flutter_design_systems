@@ -65,6 +65,22 @@ void main() {
     });
   }
 
+  testWidgets('a word of a name is never broken', (tester) async {
+    for (var scale = 1.0; scale < 1.3; scale += .02) {
+      await show(
+        tester,
+        WeSelect<int>(
+          labelText: 'Estimación',
+          items: const [WeSelectItem(value: 1, label: '1 h')],
+          value: 1,
+          onChanged: (_) {},
+        ),
+        scale: scale,
+      );
+      expect(_lines(tester, find.text('Estimación')), 1, reason: '$scale');
+    }
+  });
+
   testWidgets('the parts of a day and of a time stay together', (tester) async {
     for (final width in const [280.0, 320.0, 360.0]) {
       for (final (field, parts) in [

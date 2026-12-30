@@ -80,7 +80,9 @@ void main() {
       context,
       (context) => Column(
         mainAxisSize: MainAxisSize.min,
-        children: [for (final row in rows) Text(row)],
+        children: [
+          for (final row in rows) SizedBox(height: 44, child: Text(row)),
+        ],
       ),
     ),
   );

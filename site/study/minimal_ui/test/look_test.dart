@@ -50,6 +50,36 @@ void main() {
     });
   }
 
+  // In Spanish Console broke "Planificación" before its last letter and cut the
+  // name of the dates.
+  testWidgets("the projects' table has its stages and dates whole", (
+    tester,
+  ) async {
+    for (final language in StintLanguage.values) {
+      final w = StintWords(language);
+      for (final style in siteStyles.keys) {
+        for (final width in [1024.0, 1440.0]) {
+          final where = 'page=projects&lang=${language.name}&preset=$style';
+          await studio.open(tester, '$where&density=compact', width: width);
+          final own = {
+            w.due,
+            for (final stage in ProjectStage.values) w.stageName(stage),
+          };
+          for (final part in find.byType(RichText).evaluate()) {
+            final words = part.renderObject! as RenderParagraph;
+            final said = words.text.toPlainText();
+            if (!own.contains(said)) continue;
+            expect(
+              words.getMaxIntrinsicWidth(double.infinity),
+              lessThanOrEqualTo(words.size.width + .5),
+              reason: '"$said", $where at ${width.round()}',
+            );
+          }
+        }
+      }
+    }
+  });
+
   // Swiss poster set "132h 54m" on two lines beside "6 of 10" on one.
   for (final style in siteStyles.keys) {
     testWidgets('the report has each figure on one line in $style', (

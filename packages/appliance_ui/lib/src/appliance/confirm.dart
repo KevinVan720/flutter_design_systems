@@ -636,7 +636,7 @@ class _Catch extends CustomPainter {
       canvas.drawRRect(
         RRect.fromRectAndRadius(jaw, const Radius.circular(2)),
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [light, dark],

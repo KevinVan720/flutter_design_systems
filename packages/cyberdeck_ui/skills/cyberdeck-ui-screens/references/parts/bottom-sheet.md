@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showCyberdeckBottomSheet<T>(…)` gives `Future<T?>`: Shows `builder`'s content in a `CyberdeckSheet` standing on the shell's navigation bar only on phones (`< 600 px`)—covering any page footer below it, while toasts still keep clear of both—or as a centered `CyberdeckDialog` at tablet and desktop widths.
+`showCyberdeckBottomSheet<T>(…)` gives `Future<T?>`: Shows `builder`'s content in a `CyberdeckSheet` standing on the screen's bottom on phones (`< 600 px`), over the shell's navigation bar and any page footer, or as a centered `CyberdeckDialog` at tablet and desktop widths.
 
 - `required BuildContext context`: The context the sheet opens over.
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

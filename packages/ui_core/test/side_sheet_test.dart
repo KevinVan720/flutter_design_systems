@@ -338,6 +338,61 @@ void main() {
     expect(find.byKey(_panel), findsNothing);
   });
 
+  testWidgets('a drag whose finger the system takes away leaves it open', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(edge: RawSheetEdge.start));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final finger = await tester.startGesture(const Offset(250, 300));
+    for (var i = 0; i < 10; i++) {
+      await finger.moveBy(const Offset(-20, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(tester.getRect(find.byKey(_panel)).left, lessThan(-150));
+    await finger.cancel();
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(_panel)).left, 0);
+  });
+
+  testWidgets('taken away over a part that paints nothing, it stays too', (
+    tester,
+  ) async {
+    late RawSideSheetDetails sheet;
+    await tester.pumpWidget(
+      harness(
+        Builder(
+          builder: (context) => Center(
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).push(
+                RawSideSheetRoute<void>(
+                  edge: RawSheetEdge.start,
+                  semanticLabel: 'Filters',
+                  builder: (context, details) {
+                    sheet = details;
+                    return const SizedBox.expand(key: _panel);
+                  },
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final finger = await tester.startGesture(const Offset(250, 300));
+    for (var i = 0; i < 10; i++) {
+      await finger.moveBy(const Offset(-20, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(sheet.dragging, isTrue);
+    await finger.cancel();
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(_panel)).left, 0);
+  });
+
   testWidgets('let go part way, it settles from where it is: no frame '
       'jumps, back open or closed', (tester) async {
     await tester.pumpWidget(_app(edge: RawSheetEdge.start));

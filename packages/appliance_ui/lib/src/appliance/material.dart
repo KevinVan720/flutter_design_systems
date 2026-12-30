@@ -613,7 +613,7 @@ class _SocketPainter extends CustomPainter {
     final wall = RawCornerBorder.outsetRRect(key, _socketWall);
     final night = colors.brightness == Brightness.dark;
     final paint = Paint()
-      ..shader = LinearGradient(
+      ..shader = RawLinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
@@ -805,7 +805,7 @@ void paintApplianceSurface(
     Paint()
       ..shader = decoration.top == decoration.bottom
           ? null
-          : ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
+          : RawGradient.linear(rect.topCenter, rect.bottomCenter, [
               decoration.top,
               decoration.bottom,
             ])
@@ -1042,7 +1042,7 @@ void _paintShapedFace(
     Paint()
       ..shader = decoration.top == decoration.bottom
           ? null
-          : ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
+          : RawGradient.linear(rect.topCenter, rect.bottomCenter, [
               decoration.top,
               decoration.bottom,
             ])
@@ -1510,7 +1510,7 @@ class _HousingPainter extends CustomPainter {
       canvas.drawRect(
         rect,
         Paint()
-          ..shader = ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
+          ..shader = RawGradient.linear(rect.topCenter, rect.bottomCenter, [
             colors.housingTop,
             colors.housingBottom,
           ]),
@@ -1861,7 +1861,7 @@ class _LampPainter extends CustomPainter {
       c,
       r,
       Paint()
-        ..shader = ui.Gradient.radial(
+        ..shader = RawGradient.radial(
           c.translate(-r * 0.1, -r * 0.25),
           r * 1.1,
           lens,
@@ -1901,7 +1901,7 @@ class _LampPainter extends CustomPainter {
     canvas.drawPath(
       outline,
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = RawGradient.linear(
           rect.topCenter,
           rect.bottomCenter,
           [

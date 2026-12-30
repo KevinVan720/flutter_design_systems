@@ -80,7 +80,7 @@ class StudioMentions extends StatelessWidget {
       ),
       pieceDecoration: (mention) => BoxDecoration(
         borderRadius: BorderRadius.circular(theme.radiusCap + 1),
-        gradient: LinearGradient(
+        gradient: RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [top(mention), foot(mention)],

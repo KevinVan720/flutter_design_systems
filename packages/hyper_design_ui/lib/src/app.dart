@@ -443,16 +443,21 @@ class _HyperHostState extends State<HyperHost> {
   @override
   Widget build(BuildContext context) {
     final data = _themeIn(context);
-    return ScrollConfiguration(
-      behavior: widget.scrollBehavior,
-      child: HyperTheme(
-        data: data,
-        child: HyperFirstUse(
-          child: RawBackdropScope(
-            color: data.colors.page,
-            child: HyperLightScope(
-              child: HyperToaster(
-                child: FocusTraversalGroup(policy: _order, child: widget.child),
+    return RawGradientHost(
+      child: ScrollConfiguration(
+        behavior: widget.scrollBehavior,
+        child: HyperTheme(
+          data: data,
+          child: HyperFirstUse(
+            child: RawBackdropScope(
+              color: data.colors.page,
+              child: HyperLightScope(
+                child: HyperToaster(
+                  child: FocusTraversalGroup(
+                    policy: _order,
+                    child: widget.child,
+                  ),
+                ),
               ),
             ),
           ),

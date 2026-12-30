@@ -31,6 +31,7 @@ void main() {
     bool readOnly = false,
     double width = 300,
     int? maxLength,
+    List<TextInputFormatter>? formatters,
     TextDirection direction = TextDirection.ltr,
   }) => harness(
     textDirection: direction,
@@ -44,6 +45,7 @@ void main() {
               controller: text,
               maxLines: maxLines,
               maxLength: maxLength,
+              inputFormatters: formatters,
               readOnly: readOnly,
               hintText: 'Reply',
               onChanged: changes.add,
@@ -367,6 +369,71 @@ void main() {
     await tester.pump();
     expect(text.text, 'See yo');
   });
+
+  testWidgets('a full field shows no suggestion, and Tab leaves it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(field(maxLength: 10, button: true));
+    await tester.enterText(find.byType(EditableText), 'See you on');
+    guess.value = 'See you on Monday';
+    await tester.pumpAndSettle();
+    expect(told, isNull);
+    expect(find.byKey(const ValueKey('take')), findsNothing);
+    final focused = FocusManager.instance.primaryFocus;
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus, isNot(focused));
+    expect(text.text, 'See you on');
+  });
+
+  testWidgets('Tab leaves a field whose formatters take none of the words', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      field(
+        formatters: [
+          TextInputFormatter.withFunction(
+            (old, value) => value.text.length > 6 ? old : value,
+          ),
+        ],
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), 'See yo');
+    guess.value = 'See you on Monday';
+    await tester.pumpAndSettle();
+    final focused = FocusManager.instance.primaryFocus;
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus, isNot(focused));
+    expect(text.text, 'See yo');
+  });
+
+  for (final direction in TextDirection.values) {
+    testWidgets('the end of a long text stays in view when the button comes, '
+        '${direction.name}', (tester) async {
+      final words = direction == TextDirection.ltr
+          ? 'Dear Ada, we will see you there on'
+          : 'عزيزتي آدا سوف نراكم جميعا هناك في يوم';
+      await tester.pumpWidget(
+        field(button: true, maxLines: 1, direction: direction),
+      );
+      await tester.enterText(find.byType(EditableText), words);
+      await tester.pumpAndSettle();
+      Rect caret() => tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .renderEditable
+          .getLocalRectForCaret(TextPosition(offset: words.length));
+      double width() => tester.getSize(find.byType(EditableText)).width;
+      final before = width();
+      expect(caret().left, greaterThanOrEqualTo(0));
+      expect(caret().right, lessThanOrEqualTo(before));
+      guess.value = '$words Monday';
+      await tester.pumpAndSettle();
+      expect(width(), before - 30);
+      expect(caret().left, greaterThanOrEqualTo(0));
+      expect(caret().right, lessThanOrEqualTo(width()));
+    });
+  }
 
   testWidgets('an empty field shows the suggestion in place of its hint', (
     tester,

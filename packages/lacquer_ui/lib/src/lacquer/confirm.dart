@@ -619,7 +619,7 @@ class _SplitInk extends StatelessWidget {
     if (!split) return words;
     return ShaderMask(
       blendMode: BlendMode.srcIn,
-      shaderCallback: (box) => LinearGradient(
+      shaderCallback: (box) => RawLinearGradient(
         begin: AlignmentDirectional.centerStart,
         end: AlignmentDirectional.centerEnd,
         colors: [opened, opened, ahead, ahead],
@@ -740,7 +740,7 @@ class _GroovePainter extends CustomPainter {
       ..drawRect(
         Rect.fromLTWH(0, 0, size.width, edge + 4),
         Paint()
-          ..shader = const LinearGradient(
+          ..shader = const RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [Color(0x38000000), Color(0x00000000)],

@@ -47,25 +47,42 @@ class _Field extends StatelessWidget {
       decoration: const BoxDecoration(color: Color(0xFFDDDDDD)),
       child: SizedBox(
         height: high,
-        child: Row(children: [?start, const Spacer(), ?end]),
+        child: Row(
+          children: [
+            ?start,
+            const Spacer(),
+            if (end case final _Button button)
+              // As far from the end as from the top.
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  end: (high - _Button.side) / 2,
+                ),
+                child: button,
+              )
+            else
+              ?end,
+          ],
+        ),
       ),
     );
   }
 }
 
-// Its target is 44, higher than a pointer's field.
+// The area that can be pressed is 44 high, higher than a pointer's field.
 class _Button extends StatelessWidget {
   const _Button();
 
+  static const side = 20.0;
+
   @override
   Widget build(BuildContext context) => const RawTapTargetPadding(
-    minSize: Size.square(44),
+    minSize: Size(side, 44),
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: Color(0xFF3344AA),
         boxShadow: [BoxShadow(color: Color(0x88000000), blurRadius: 24)],
       ),
-      child: SizedBox.square(dimension: 20),
+      child: SizedBox.square(dimension: side),
     ),
   );
 }

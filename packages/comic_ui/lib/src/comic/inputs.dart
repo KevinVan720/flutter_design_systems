@@ -48,9 +48,8 @@ Color _inputInk(ComicColors c) => c.dark ? c.text : c.onPaper;
 TextStyle _inputText(ComicThemeData t) =>
     t.type.text(16, 1.3, weight: FontWeight.w600, color: _inputInk(t.colors));
 
-/// The text field's drawn frame for [states]: popped off its print while anything inside has focus, the
-/// danger tone when wrong, half strength when disabled. With [bleed] the child spans the frame's width, border and all,
-/// and keeps its parts off the border itself (a tag input's editor, which a suggestion list opens from).
+/// The border and background of a text field. With [bleed] its content reaches
+/// the border.
 Widget _fieldFrame(
   BuildContext context,
   Set<WidgetState> states,
@@ -134,13 +133,13 @@ Widget _fieldFrame(
   );
 }
 
-/// How high [_fieldFrame] draws a field of one line in [look].
+/// The height of a field with one line.
 double _frameHeight(BuildContext context, RawStyleOf look) => math.max(
   comicTargetOf(context),
   comicSideOf(look, ComicTrack.fieldHeight(context), vertical: true),
 );
 
-/// Tells [builder] whether a pointer rests on what it builds; the parts inside keep their own cursors and pointers.
+/// Tells [builder] whether a pointer is on it.
 class _Pointed extends StatefulWidget {
   const _Pointed({required this.builder});
 
@@ -163,7 +162,7 @@ class _PointedState extends State<_Pointed> {
   );
 }
 
-/// The label above, and the help or the error below, as the text field lays them.
+/// A label above a field, and its help or error text below.
 Widget _fieldColumn(
   ComicThemeData t, {
   required Widget child,
@@ -214,9 +213,9 @@ Widget _fieldColumn(
   );
 }
 
-/// The text field's editor without its frame: the frame is the row's own.
+/// A line of text to edit without a border, for a row that has its own.
 class ComicBareEditor extends StatelessWidget {
-  /// Creates a [ComicBareEditor].
+  /// A line to edit. Give it a [focusNode].
   const ComicBareEditor({
     super.key,
     required this.focusNode,
@@ -235,48 +234,48 @@ class ComicBareEditor extends StatelessWidget {
     this.height,
   });
 
-  /// The editor's focus.
+  /// The focus node.
   final FocusNode focusNode;
 
-  /// The text; null creates a controller.
+  /// The controller for the text; null creates one.
   final TextEditingController? controller;
 
-  /// The prompt.
+  /// A hint while it is empty.
   final String? hint;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader hears after the name.
+  /// What a screen reader reads after the name.
   final String? semanticHint;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Told each edit.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Told when the keyboard's done.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// In place of Flutter's own finish to the keyboard's done, which drops the focus: an editor that takes one value
-  /// after another (a tag input's) keeps it with `() {}`.
+  /// Called with Enter, before [onSubmitted]. Set it, also to an empty
+  /// function, to keep the focus in the field.
   final VoidCallback? onEditingComplete;
 
-  /// The keyboard the platform shows.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// Filters applied to each edit.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// {@macro comic.autofocus}
   final bool autofocus;
 
-  /// The text's style over the look's field words, such as the text style a field's style gives.
+  /// A text style over the usual one.
   final TextStyle? textStyle;
 
-  /// How high it is, its words in the middle: as high as the frame round it, so that all of the frame is its target.
-  /// Null: the least target.
+  /// The height; when null, that of the smallest area to press.
   final double? height;
 
   @override
@@ -416,7 +415,7 @@ class ComicBareEditor extends StatelessWidget {
   }
 }
 
-/// A focus node the caller may hold, else the row's own.
+/// Uses the focus node of the caller, or one of its own.
 mixin _OwnedFocus<W extends StatefulWidget> on State<W> {
   final FocusNode _owned = FocusNode();
   FocusNode? get callerFocus;
@@ -431,14 +430,13 @@ mixin _OwnedFocus<W extends StatefulWidget> on State<W> {
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-/// A password field with a visibility button that preserves the caret position.
-/// When [hideOnBlur] is true, leaving the field hides the password.
+/// A password field with a button that shows the password.
 ///
 /// ```dart
 /// ComicPasswordField(labelText: 'Password', controller: password, onSubmitted: (_) => signIn())
 /// ```
 class ComicPasswordField extends StatefulWidget {
-  /// Creates a [ComicPasswordField].
+  /// A password field.
   const ComicPasswordField({
     super.key,
     this.style,
@@ -459,51 +457,56 @@ class ComicPasswordField extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// This password field's style, over [ComicComponentThemes.textFieldStyle]: handed to its [ComicTextField], which reads it over its part theme.
+  /// Its style, over [ComicComponentThemes.textFieldStyle].
   ///
   /// Also uses `iconSize`.
   final ComicStyle? style;
 
-  /// The text; null creates a controller.
+  /// The controller for the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, above the frame.
+  /// The label.
   final String? labelText;
 
-  /// Shown while it is empty.
+  /// A hint while it is empty.
   final String? hintText;
 
-  /// The help text under it.
+  /// A text below the field.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Told each edit.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Told when the keyboard's done.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Hides a shown password again when focus leaves the field.
+  /// Whether the password is hidden again when the field loses the focus.
   final bool hideOnBlur;
 
-  /// What the platform's autofill offers.
+  /// What a password manager can fill in. Use [AutofillHints.newPassword] when
+  /// the user makes an account.
   final Iterable<String>? autofillHints;
 
-  /// The keyboard's action.
+  /// What the Enter key of an on-screen keyboard does.
   final TextInputAction? textInputAction;
 
-  /// Overrides the toggle's localized name for showing the password.
+  /// The name of the button that shows the password, for a screen reader; "Show
+  /// password" in the app's language when null.
   final String? showLabel;
 
-  /// Overrides the toggle's localized name for hiding it again.
+  /// The name of the button that hides it, for a screen reader; "Hide password"
+  /// in the app's language when null.
   final String? hideLabel;
 
   /// {@macro comic.autofocus}
@@ -641,15 +644,14 @@ class _ComicPasswordFieldState extends State<ComicPasswordField>
   }
 }
 
-/// A text field with optional leading and trailing widgets in a shared frame.
-/// The frame highlights when a child has focus. Tapping the frame or a
-/// noninteractive accessory focuses the text field.
+/// A text field with something before or after the text in the same border,
+/// such as a unit or a button.
 ///
 /// ```dart
 /// ComicInputGroup(labelText: 'Weight', leading: const [Icon(ComicGlyphs.search)], trailing: const [Text('kg')], keyboardType: TextInputType.number)
 /// ```
 class ComicInputGroup extends StatefulWidget {
-  /// Creates a [ComicInputGroup].
+  /// A field with [leading] and [trailing].
   const ComicInputGroup({
     super.key,
     this.style,
@@ -669,48 +671,52 @@ class ComicInputGroup extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// This input group's style, over [ComicComponentThemes.textFieldStyle]: text style and foreground (its text beside the entry); its size properties size the entry's frame, not its label.
+  /// Its style, over [ComicComponentThemes.textFieldStyle].
   ///
-  /// Also uses `iconSize`.
+  /// `textStyle` and `foregroundColor` are for what is before and after the
+  /// text. The sizes are those of the border, without the label. Also uses
+  /// `iconSize`.
   final ComicStyle? style;
 
-  /// The text; null creates a controller.
+  /// The controller for the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, above the frame.
+  /// The label.
   final String? labelText;
 
-  /// Shown while it is empty.
+  /// A hint while it is empty.
   final String? hintText;
 
-  /// The help text under it.
+  /// A text below the field.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Told each edit.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Told when the keyboard's done.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// The keyboard asked for.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// Formatters on the text.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// The add-on before the field, in reading order: a glyph, a unit's words, a button.
+  /// What is before the text, such as an icon or a unit.
   final List<Widget> leading;
 
-  /// The add-on after the field, in reading order: a glyph, a unit's words, a button.
+  /// What is after the text, such as a unit or a button.
   final List<Widget> trailing;
 
   /// {@macro comic.autofocus}
@@ -892,17 +898,17 @@ class _ComicInputGroupState extends State<ComicInputGroup>
   }
 }
 
-/// Several values chosen as tags in the text field's frame, with an editor after them that suggests more as you
-/// type, on the menu's raised part. Down or Up opens the suggestions (every option not yet chosen, until words are
-/// typed), and the keys wrap at their ends; Enter takes the highlighted suggestion (or, with [onCreate], the typed words);
-/// Backspace on an empty editor steps onto the tags, and Backspace or Delete removes one. The behaviour is the design
-/// ui_core's `RawTagInput`.
+/// A field for several values, which it shows as tags. A list below it suggests
+/// [options] while the user types.
+///
+/// To let the user add values of their own, set [onCreate]. Backspace in an
+/// empty field goes to the tags and then removes one.
 ///
 /// ```dart
 /// ComicMultiSelect<String>(labelText: 'Genres', values: genres, options: const ['Noir', 'Western', 'Horror'], onChanged: (next) => setState(() => genres = next))
 /// ```
 class ComicMultiSelect<T extends Object> extends StatefulWidget {
-  /// Creates a [ComicMultiSelect].
+  /// A field with the tags [values].
   const ComicMultiSelect({
     super.key,
     this.style,
@@ -924,57 +930,62 @@ class ComicMultiSelect<T extends Object> extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// This multi select's style, over [ComicComponentThemes.textFieldStyle]: its field's fill, border and words, as a text field reads them; textStyle sets the typed and the chosen words, iconSize each chosen value's cross; its size properties set its width, and a height is the frame's least, its chosen running onto more lines under it.
+  /// Its style, over [ComicComponentThemes.textFieldStyle].
   ///
-  /// Doesn't use `foreground`. Also uses `iconSize`.
+  /// `textStyle` is for the typed text and the tags, and `iconSize` for their
+  /// crosses. A height is the least height, because the field grows with its
+  /// tags. Doesn't use `foregroundColor`.
   final ComicStyle? style;
 
   /// The chosen values, in order.
   final List<T> values;
 
-  /// The new list after a tag is added or removed.
+  /// Called with the new list when a value was added or removed.
   final ValueChanged<List<T>> onChanged;
 
-  /// What typing suggests (less what is chosen).
+  /// The options that the list suggests. Those already chosen are left out.
   final Iterable<T> options;
 
-  /// Finds suggestions for the typed words, in place of filtering [options]. Only the latest words' answer shows;
-  /// while it is on its way the list says it is looking, and if it throws, the list says the search failed and offers
-  /// Try again, the editor keeping the focus.
+  /// Finds the options for the typed text, instead of [options].
+  ///
+  /// The list says when it is still searching. If the search throws an error,
+  /// the list has a button to try again.
   final FutureOr<Iterable<T>> Function(String query)? search;
 
-  /// How long typing rests before [search] runs: one search a pause, not one a letter. Null runs it at every change.
+  /// How long the user must stop typing before [search] runs; null searches
+  /// after every change.
   final Duration? debounceDuration;
 
-  /// A value's words; `toString` when null.
+  /// The text of a value; its `toString` when null.
   final String Function(T value)? displayStringForOption;
 
-  /// Makes a value of typed words, or null to refuse them; null takes suggestions only.
+  /// Makes a value from the typed text, or returns null to refuse it. When this
+  /// is null, only the options can be chosen.
   final T? Function(String text)? onCreate;
 
-  /// Its name, above the frame.
+  /// The label.
   final String? labelText;
 
-  /// The placeholder in the typing row while it is empty, under the chosen tags too, until [maxTags] are chosen.
+  /// A hint in the empty text line, until there are [maxTags] values.
   final String? hintText;
 
-  /// The help text under it.
+  /// A text below the field.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The most tags it takes; null for no limit.
+  /// The most values; null for no limit.
   final int? maxTags;
 
-  /// Whether a suggestion can be taken; null: all can. One that cannot shows in the secondary colour, and the keys, the
-  /// pointer and Enter pass over it.
+  /// Whether an option can be chosen; all can when null.
   final bool Function(T option)? isOptionEnabled;
 
-  /// The editor's caller-owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro comic.autofocus}
@@ -1222,8 +1233,7 @@ class _ComicMultiSelectState<T extends Object>
   }
 }
 
-/// One chosen value: the chip's drawn tab with a cross the pointer takes (the keyboard's Backspace and the screen
-/// reader's action are the tag input's own).
+/// A chosen value with a cross to remove it.
 class _ComicTag extends StatelessWidget {
   const _ComicTag({
     required this.shape,
@@ -1320,15 +1330,13 @@ class _ComicTag extends StatelessWidget {
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-/// A slider with two handles that select the ends of a range.
-/// Pressing or dragging the track moves the nearest handle. Each handle has
-/// its own keyboard focus and screen-reader label.
+/// A slider with two handles for the ends of a range.
 ///
 /// ```dart
 /// ComicRangeSlider(label: 'Price', values: const RawRangeValues(20, 80), max: 100, onChanged: (next) => setState(() => price = next))
 /// ```
 class ComicRangeSlider extends StatelessWidget {
-  /// Creates a [ComicRangeSlider]. Null [onChanged] disables it.
+  /// A slider with [values]. It is disabled without [onChanged].
   const ComicRangeSlider({
     super.key,
     this.style,
@@ -1348,42 +1356,44 @@ class ComicRangeSlider extends StatelessWidget {
          'a range slider has at least one division',
        );
 
-  /// This range slider's style, over [ComicComponentThemes.sliderStyle]: fill (the run between the thumbs), side or edge (the borders), text style (its text); its size properties set its length, its height staying its text's and track's.
+  /// Its style, over [ComicComponentThemes.sliderStyle].
   ///
-  /// Doesn't use `foreground` and `padding`.
+  /// `backgroundColor` is the colour between the handles. The sizes set only
+  /// its length. Doesn't use `foregroundColor` and `padding`.
   final ComicStyle? style;
 
-  /// Its name, above the rail.
+  /// The label.
   final String label;
 
-  /// The span.
+  /// The two ends of the range.
   final RawRangeValues values;
 
-  /// The new span; null disables it.
+  /// Called with the new range; null disables it.
   final ValueChanged<RawRangeValues>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The greatest value.
+  /// The highest value.
   final double max;
 
-  /// How many steps it snaps to; null: none.
+  /// The number of steps between [min] and [max]; null allows every value.
   final int? divisions;
 
-  /// A value's words; a whole number when null.
+  /// The text of a value; a whole number when null.
   final String Function(double value)? valueLabel;
 
-  /// What a screen reader calls the lower knob.
+  /// The name of the lower handle for a screen reader.
   final String? startLabel;
 
-  /// What a screen reader calls the upper knob.
+  /// The name of the higher handle for a screen reader.
   final String? endLabel;
 
-  /// Hides the label and the figures, keeping them for a screen reader.
+  /// Whether the label and the values are hidden. A screen reader still reads
+  /// them.
   final bool quiet;
 
-  /// Its width in a row that gives it none.
+  /// The width in a row that doesn't limit it.
   final double rowWidth;
 
   String _words(BuildContext context, double value) =>
@@ -1508,16 +1518,15 @@ class ComicRangeSlider extends StatelessWidget {
   }
 }
 
-/// The slider's knob: a caption-filled disc drawn round, a size larger while it is dragged, popped under the
-/// keyboard's focus.
+/// The handle of a slider.
 class _Knob extends StatelessWidget {
-  /// Creates a [_Knob].
+  /// A handle in [states].
   const _Knob({required this.states, this.enabled = true});
 
-  /// The handle's states.
+  /// The states.
   final Set<WidgetState> states;
 
-  /// Whether the handle takes input.
+  /// Whether it can be moved.
   final bool enabled;
 
   @override
@@ -1605,16 +1614,15 @@ class _RailInk extends CustomPainter {
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-/// A calendar for selecting a day, a range of dates or several days.
-/// The controller sets the selection mode. Arrow keys move by day or week,
-/// Page Up and Page Down move by month, and Home and End move to the bounds
-/// of the week.
+/// A calendar to choose a day, a range of days or several days.
+///
+/// The [controller] sets which of these it is, and has what was chosen.
 ///
 /// ```dart
 /// ComicCalendar(controller: calendar, onChanged: (day) => setState(() {}))
 /// ```
 class ComicCalendar extends StatelessWidget {
-  /// Creates a [ComicCalendar].
+  /// A calendar with a [controller]. It is disabled without [onChanged].
   const ComicCalendar({
     super.key,
     this.style,
@@ -1625,27 +1633,27 @@ class ComicCalendar extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// This calendar's style, over [ComicComponentThemes.datePickerStyle]: text style and foreground (the month and the weekdays).
+  /// Its style, over [ComicComponentThemes.datePickerStyle].
   ///
-  /// `padding` doesn't apply: the month's grid stands edge to edge in its space, its days on the target's pitch.
-  ///
-  /// Doesn't use `fill` and `edge`.
+  /// `textStyle` and `foregroundColor` are for the month and the weekdays.
+  /// Doesn't use `backgroundColor`, `sideColor` and `padding`.
   final ComicStyle? style;
 
-  /// The calendar's month, focus and choice.
+  /// The controller, with the month, the chosen days and the limits.
   final RawCalendarController controller;
 
-  /// Called with the chosen day after each choice (the [controller] holds the selection); null disables the
-  /// calendar.
+  /// Called with a day when it was pressed; null disables the calendar.
   final ValueChanged<DateTime>? onChanged;
 
-  /// How many months show side by side (they wrap on a narrow screen).
+  /// How many months it shows side by side. In a narrow place they are one
+  /// below the other.
   final int months;
 
-  /// The first column, Monday as 1 and Sunday as 7; null: the language's.
+  /// The first day of the week, [DateTime.monday] to [DateTime.sunday]; that of
+  /// the app's language when null.
   final int? firstWeekday;
 
-  /// Takes the keyboard's focus on first build.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   // Whether [month] is the one [after] the first that shows.
@@ -1819,11 +1827,9 @@ class ComicCalendar extends StatelessWidget {
   }
 }
 
-/// One day of a [ComicCalendar]: the date picker's cell. A chosen day, or a span's end, wears the caption fill and a
-/// heavy border; a day inside the span the reader's tint; today a dot under its number. Every day reserves the heavy border,
-/// so a choice never moves the rows.
+/// A day of a [ComicCalendar].
 class _CalendarDay extends StatelessWidget {
-  /// Creates a [_CalendarDay].
+  /// A day.
   const _CalendarDay({
     required this.day,
     required this.states,
@@ -1831,16 +1837,16 @@ class _CalendarDay extends StatelessWidget {
     required this.look,
   });
 
-  /// The calendar's style: its side borders a chosen day and its shape outlines every day, as Material's dayShape.
+  /// The style of the calendar.
   final RawStyleOf look;
 
-  /// The day's facts.
+  /// The date, and whether it is chosen, in the range, disabled or today.
   final RawCalendarDayDetails day;
 
-  /// Its press states.
+  /// The states, such as hovered and focused.
   final Set<WidgetState> states;
 
-  /// The day the calendar's weeks start on, which sets the day's column.
+  /// The first day of the week, which decides the column of the day.
   final int firstWeekday;
 
   @override
@@ -1958,9 +1964,7 @@ class _CalendarDay extends StatelessWidget {
   }
 }
 
-/// A resting day's share of its month's rules: its outline in the theme's shape, laid inside its edges, less its end
-/// and its foot where a day of the month follows there (that day's start or top is the rule between them). So two days
-/// meet on one rule, and the month's outer edges are each a day's own.
+/// Draws the thin lines between the days of a month.
 class _DayRule extends CustomPainter {
   _DayRule({
     required this.shape,
@@ -1973,7 +1977,7 @@ class _DayRule extends CustomPainter {
   final OutlinedBorder shape;
   final Color color;
 
-  /// Whether a day of the month follows at the day's end, and under it.
+  /// Whether there is another day after it, and below it.
   final bool after, below;
   final TextDirection direction;
 
@@ -2011,14 +2015,13 @@ class _DayRule extends CustomPainter {
       oldDelegate.direction != direction;
 }
 
-/// A span of days on a [ComicCalendar] in range mode, with the span written above it. The first press starts it, the
-/// second ends it; [onChanged] hears a whole span.
+/// A calendar for a range of days, with the range as a text above it.
 ///
 /// ```dart
 /// ComicDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2027), value: stay, onChanged: (next) => setState(() => stay = next))
 /// ```
 class ComicDateRangePicker extends StatefulWidget {
-  /// Creates a [ComicDateRangePicker].
+  /// A calendar for a range from [firstDate] to [lastDate].
   const ComicDateRangePicker({
     super.key,
     this.style,
@@ -2033,11 +2036,8 @@ class ComicDateRangePicker extends StatefulWidget {
     this.firstWeekday,
   });
 
-  /// This date range picker's style, over [ComicComponentThemes.datePickerStyle]: handed to its [ComicCalendar], which reads it over its part theme.
-  ///
-  /// `padding` doesn't apply: its months stand edge to edge, as the calendar's do.
-  ///
-  /// Doesn't use `fill` and `edge`.
+  /// Its style, over [ComicComponentThemes.datePickerStyle], as in
+  /// [ComicCalendar.style].
   final ComicStyle? style;
 
   /// The first day that can be chosen.
@@ -2046,28 +2046,29 @@ class ComicDateRangePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The span.
+  /// The chosen range; null for none.
   final RawDateRange? value;
 
-  /// Hears a whole span; null disables it.
+  /// Called with the range when both ends are chosen; null disables it.
   final ValueChanged<RawDateRange>? onChanged;
 
-  /// What is wrong, under the month, as a text field shows it: its month takes the danger
-  /// ink and says it is invalid. Empty, the ink alone (the words stand elsewhere). A [ComicFormField] round it does
-  /// the same with its own error.
+  /// The error text under it; null when there is no error. An empty text only
+  /// colours the calendar.
+  ///
+  /// In a [ComicFormField], give the error to that instead.
   final String? errorText;
 
-  /// How many months show side by side.
+  /// How many months it shows side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months or in a row over them, the one with the
-  /// days chosen marked. None by default.
+  /// Ranges to choose by name, such as "Last 7 days".
   final List<RawNamedDateRange> namedRanges;
 
-  /// Overrides the device's today.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// The first column, Monday as 1 and Sunday as 7; null: the language's.
+  /// The first day of the week, [DateTime.monday] to [DateTime.sunday]; that of
+  /// the app's language when null.
   final int? firstWeekday;
 
   @override
@@ -2216,9 +2217,10 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
   }
 }
 
-/// Raises a [ComicDateRangePicker] in the dialog and returns the confirmed span, or null on dismissal. Two months stand
-/// side by side where the window has the room for them, and the dialog is as wide as what it shows. [namedRanges] offers
-/// ranges by their names, as the picker's own do.
+/// Opens a dialog with a [ComicDateRangePicker], and completes with the range,
+/// or with null when the user cancels.
+///
+/// [namedRanges] are ranges to choose by name, such as "Last 7 days".
 ///
 /// ```dart
 /// final stay = await showComicDateRangePicker(context, firstDate: DateTime(2026), lastDate: DateTime(2027));
@@ -2285,15 +2287,13 @@ Future<RawDateRange?> showComicDateRangePicker(
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-/// One value off a turning drum, on ui_core's [RawPicker]: the rows roll past a caption band that holds the
-/// chosen one. A drag or a fling turns it; Up and Down step it, Page Up and Down by five, Home and End to the ends, and
-/// typing jumps to a value's words; a screen reader hears it as an adjustable value.
+/// A wheel to choose one of a few [values], such as a size or a number.
 ///
 /// ```dart
 /// ComicWheelPicker<int>(semanticLabel: 'Copies', values: const [1, 2, 3, 4, 5], value: copies, labelOf: (n) => '$n', onChanged: (n) => setState(() => copies = n))
 /// ```
 class ComicWheelPicker<T> extends StatefulWidget {
-  /// Creates a [ComicWheelPicker]. Null [onChanged] disables it.
+  /// A wheel with [values]. It is disabled without [onChanged].
   const ComicWheelPicker({
     super.key,
     this.style,
@@ -2308,28 +2308,31 @@ class ComicWheelPicker<T> extends StatefulWidget {
     this.autofocus = false,
   }) : assert(visible > 0 && visible % 2 == 1);
 
-  /// This wheel picker's style, over [ComicComponentThemes.timePickerStyle]: fill (the wheel), side or edge (its border), text style and foreground (the rows at rest).
+  /// Its style, over [ComicComponentThemes.timePickerStyle].
+  ///
+  /// `textStyle` is for all values, and `foregroundColor` for those that aren't
+  /// chosen.
   final ComicStyle? style;
 
-  /// What it picks, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The values on the drum, in order.
+  /// The values, in order.
   final List<T> values;
 
-  /// The chosen value (one of [values]).
+  /// The chosen value, which must be one of [values].
   final T value;
 
-  /// A value's words.
+  /// The text of a value.
   final String Function(T value) labelOf;
 
-  /// Each newly centred value; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// A row's height.
+  /// The height of a row.
   final double itemExtent;
 
-  /// How many rows show (odd: one in the band, the rest around it).
+  /// How many rows it shows. It must be an odd number.
   final int visible;
 
   /// The focus node; null creates one.
@@ -2373,7 +2376,7 @@ class ComicWheelPicker<T> extends StatefulWidget {
   }
 }
 
-/// The height of a wheel row's line of words at 1x: 18 px at a line height of 1.2.
+/// The height of the text in a row, at the normal text size.
 const double _wheelLine = 18 * 1.2;
 
 class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
@@ -2542,14 +2545,15 @@ class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
   }
 }
 
-/// A one-time code, one drawn box a digit, with the platform's one-time-code autofill. A paste fills it, a long press or
-/// a secondary click offers Paste, and a screen reader hears one field.
+/// A field for a code that was sent to the user, with a box for each digit.
+///
+/// The device can fill in a code from a text message.
 ///
 /// ```dart
 /// ComicInputOtp(labelText: 'Verification code', length: 6, onCompleted: verify)
 /// ```
 class ComicInputOtp extends StatefulWidget {
-  /// Creates a code input of [length] boxes.
+  /// A field for [length] digits.
   const ComicInputOtp({
     super.key,
     this.style,
@@ -2571,22 +2575,23 @@ class ComicInputOtp extends StatefulWidget {
     this.autofillHints = const [AutofillHints.oneTimeCode],
   }) : assert(length > 0);
 
-  /// Its visible and spoken label.
+  /// The label. It is also the name for a screen reader.
   final String labelText;
 
-  /// How many digits.
+  /// The number of digits.
   final int length;
 
-  /// Holds the digits, when the caller does.
+  /// The controller for the code; null creates one.
   final TextEditingController? controller;
 
-  /// Told each edit.
+  /// Called when the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// Told the keyboard's done.
+  /// Called with the code when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// The error text under it.
+  /// The error text under it; null when there is no error.
   final String? errorText;
 
   /// Whether it can be used.
@@ -2598,32 +2603,32 @@ class ComicInputOtp extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard's action key.
+  /// What the Enter key of an on-screen keyboard does.
   final TextInputAction textInputAction;
 
-  /// Told once each time every box is filled.
+  /// Called with the code when all boxes are filled.
   final ValueChanged<String>? onCompleted;
 
-  /// Called when editing is completed.
+  /// Called with Enter, before [onSubmitted]. When it is set, the field keeps
+  /// the focus.
   final VoidCallback? onEditingComplete;
 
-  /// Wraps the input, for application semantics.
+  /// Wraps the boxes in a widget of your own, such as a `Semantics`.
   final Widget Function(Widget input)? decorate;
 
-  /// Wraps the error line.
+  /// Wraps the error text in a widget of your own.
   final Widget Function(Widget line)? failureLine;
 
-  /// Filters applied before the digits-only rule.
+  /// Rules for what can be typed, before the field's own.
   final List<TextInputFormatter> inputFormatters;
 
-  /// What the platform may fill it with.
+  /// What the device can fill in.
   final Iterable<String> autofillHints;
 
   /// {@macro comic.style}
   ///
-  /// Its size properties size the row of boxes, each box as tall as asked; the label and the error line stand outside it.
-  ///
-  /// Doesn't use `foreground` and `padding`.
+  /// The width is that of all boxes together, and the height that of each box.
+  /// Doesn't use `foregroundColor` and `padding`.
   final ComicStyle? style;
 
   @override

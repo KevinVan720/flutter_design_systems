@@ -1,8 +1,10 @@
+ant_design_ui
 appliance_ui
 brutal_ui
 carbon_ui
 civic_ui
 clay_ui
+comic_ui
 cyberdeck_ui
 fluent2_design_ui
 frosted_ui
@@ -17,6 +19,8 @@ neumorphism_ui
 northern_lights_ui
 nothing_ui
 one_design_ui
+pixel_art_ui
+polariscope_ui
 retro_desktop_ui
 sketch_ui
 spectrum_ui

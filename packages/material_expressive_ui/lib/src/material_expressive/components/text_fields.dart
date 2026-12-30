@@ -2997,15 +2997,21 @@ class _RenderField extends RenderBox
     final outer = _shape.getOuterPath(rect, textDirection: _textDirection);
     // A style's elevation and shadows, under the container.
     if (_elevation > 0) {
-      _elevationPainter?.paintShadow(canvas, outer, _elevation);
+      _elevationPainter?.paintShapeShadow(
+        canvas,
+        _shape,
+        rect,
+        _elevation,
+        textDirection: _textDirection,
+      );
     }
     for (final shadow in _shadows ?? const <BoxShadow>[]) {
-      canvas.drawPath(
-        _shape.getOuterPath(
-          rect.shift(shadow.offset).inflate(shadow.spreadRadius),
-          textDirection: _textDirection,
-        ),
-        shadow.toPaint(),
+      paintBoxShadow(
+        canvas,
+        RRect.fromRectXY(rect.inflate(shadow.spreadRadius), 0, 0),
+        shadow,
+        shape: _shape,
+        textDirection: _textDirection,
       );
     }
     canvas.save();

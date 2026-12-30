@@ -650,7 +650,9 @@ class _ListPlace extends InheritedWidget {
 typedef _Word = ({RawMentionTrigger trigger, int start, int end, String query});
 
 class _RawMentionsState extends State<RawMentions> implements MentionsHost {
-  final Map<MentionsField, (TextEditingController, FocusNode)> _fields = {};
+  // What each field had when it was last heard from.
+  final Map<MentionsField, (TextEditingController, FocusNode, bool editable)>
+  _fields = {};
   final MenuController _popover = MenuController();
   final RawListKeys _keys = RawListKeys();
   RawSearchRun<RawMentionOption>? _run;
@@ -659,8 +661,10 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
   _Word? _word;
   // The line whose own list shows, in place of the sign's.
   RawMentionOption? _opened;
-  // The word Escape closed the list for.
+  // The word that Escape, Android's back or a press beside the list closed it for.
   int? _closedFor;
+  // A press on a field is being given out: it is not one beside the list.
+  bool _pressing = false;
   // The lines that match, when there is no search.
   List<RawMentionOption> _matches = const [];
   // The sign's box, in this one's.
@@ -668,6 +672,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
   ViewportOffset? _scroll;
   bool _looking = false;
   bool _placing = false;
+  bool _following = false;
 
   RawMentionsController? _mentionsOf(MentionsField field) =>
       switch (field.controller) {
@@ -678,13 +683,26 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
   @override
   void attach(MentionsField field) {
     final heard = _fields[field];
-    if (heard != null &&
-        identical(heard.$1, field.controller) &&
-        identical(heard.$2, field.focusNode)) {
-      return;
+    final editable = field.isEditable;
+    if (heard != null) {
+      final sameText = identical(heard.$1, field.controller);
+      if (!sameText || !identical(heard.$2, field.focusNode)) {
+        _forget(field);
+      } else {
+        if (editable != heard.$3) {
+          _fields[field] = (heard.$1, heard.$2, editable);
+          _changed();
+        }
+        return;
+      }
+      if (!sameText && identical(field, _field)) {
+        // The word was the other text's.
+        _field = null;
+        _closedFor = null;
+      }
+      _changed();
     }
-    if (heard != null) _forget(field);
-    _fields[field] = (field.controller, field.focusNode);
+    _fields[field] = (field.controller, field.focusNode, editable);
     field.controller.addListener(_changed);
     field.focusNode.addListener(_changed);
     final controller = _mentionsOf(field);
@@ -707,7 +725,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
   }
 
   void _forget(MentionsField field) {
-    final (controller, focusNode) = _fields.remove(field)!;
+    final (controller, focusNode, _) = _fields.remove(field)!;
     controller.removeListener(_changed);
     focusNode.removeListener(_changed);
     if (controller is RawMentionsController &&
@@ -742,10 +760,8 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
         if (i >= 0) _opened = trigger.options[i];
       }
     }
-    if (_run == null) {
-      _find();
-      _changed();
-    }
+    if (_run == null) _find();
+    _changed();
   }
 
   @override
@@ -933,6 +949,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
         if (at == null) return;
         if (at != _at) setState(() => _at = at);
         _hearScroll(_field?.editableText?.renderEditable.offset);
+        _follow();
         if (_popover.isOpen) return;
         _popover.open();
         rawAnnounce(
@@ -941,6 +958,20 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
         );
       })
       ..ensureVisualUpdate();
+  }
+
+  // The field can also move in a frame that builds nothing here, such as when
+  // something above it grows: the open list looks after each.
+  void _follow() {
+    if (_following) return;
+    _following = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _following = false;
+      if (!mounted || !_popover.isOpen) return;
+      final at = _signRect();
+      if (at != null && at != _at) setState(() => _at = at);
+      _follow();
+    });
   }
 
   Rect? _signRect() {
@@ -967,6 +998,27 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
         sign.bottom.clamp(seen.top, seen.bottom),
       ),
     );
+  }
+
+  // Before the list hears of a press beside it, in the same event.
+  @override
+  void pressed() {
+    _pressing = true;
+    scheduleMicrotask(() => _pressing = false);
+  }
+
+  bool _allows(RawOpenChangeRequest request) {
+    if (request.open) return true;
+    switch (request.reason) {
+      case RawOpenChangeReason.outsidePress:
+        if (_pressing) return false;
+        // On a phone the field keeps the focus: the word stays closed.
+        _closedFor = _word?.start;
+      case RawOpenChangeReason.back:
+        _closedFor = _word?.start;
+      case _:
+    }
+    return true;
   }
 
   void _dismiss() {
@@ -1158,6 +1210,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
     return RawOptionList<RawMentionOption>(
       keys: _keys,
       options: _lines,
+      foundFor: run == null ? (_opened, _word?.query) : run.found,
       start: 0,
       onSelected: _take,
       value: null,
@@ -1194,14 +1247,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
                 gap: widget.gap,
                 matchAnchorWidth: false,
               ),
-              onOpenChangeRequested: (request) {
-                // Android's back closes it for this word, as Escape does.
-                if (!request.open &&
-                    request.reason == RawOpenChangeReason.back) {
-                  _closedFor = _word?.start;
-                }
-                return true;
-              },
+              onOpenChangeRequested: _allows,
               anchorBuilder: (context, anchor) => const SizedBox.expand(),
               // A press in the list is a press in the field.
               overlayBuilder: (context, info) => TextFieldTapRegion(

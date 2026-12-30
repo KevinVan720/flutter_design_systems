@@ -41,6 +41,8 @@
 - The shadows a style gives cost a phone's browser less: the engine blurred each in passes of its own, again in every
   frame, also while a page only scrolled. They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look
   the same.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of its glow and list edges
+  are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
 
 ## 1.0.2
 

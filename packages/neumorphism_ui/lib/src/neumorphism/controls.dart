@@ -3066,7 +3066,7 @@ class _KeyBeadPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
-    final face = LinearGradient(
+    final face = RawLinearGradient(
       begin: c.light,
       end: -c.light,
       colors: [c.surfaceStart, c.surfaceEnd],

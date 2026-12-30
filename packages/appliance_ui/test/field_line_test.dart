@@ -91,6 +91,8 @@ void main() {
       'search field': () => ApplianceSearchField(controller: _words('')),
       'search field with words': () =>
           ApplianceSearchField(controller: _words('Hall')),
+      'search field with a button': () =>
+          ApplianceSearchField(controller: _words('Hall')),
       'input group': () => ApplianceInputGroup(controller: _words('Hall')),
       'date field': () => ApplianceDateField(
         value: DateTime(2026, 6, 18),
@@ -139,6 +141,42 @@ void main() {
       ),
     },
   );
+
+  // It has a label above it, so it can't be compared with a text field.
+  for (final direction in TextDirection.values) {
+    testWidgets(
+      "the button of a password field has the same space on three sides, ${direction.name}",
+      (tester) async {
+        await tester.pumpWidget(
+          ApplianceApp(
+            home: Directionality(
+              textDirection: direction,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: AppliancePasswordField(controller: _words('Hall')),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final surfaces = find.descendant(
+          of: find.byType(AppliancePasswordField),
+          matching: find.byType(AnimatedApplianceSurface),
+        );
+        final field = tester.getRect(surfaces.first);
+        final button = tester.getRect(surfaces.last);
+        final after = direction == TextDirection.rtl
+            ? button.left - field.left
+            : field.right - button.right;
+        expect(button.top - field.top, closeTo(after, .5));
+        expect(field.bottom - button.bottom, closeTo(after, .5));
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.macOS,
+      }),
+    );
+  }
 }
 
 TextEditingController _words(String text) {

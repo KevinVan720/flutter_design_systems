@@ -462,6 +462,14 @@ void main() {
     expect(find.byKey(const ValueKey('option-Paris')), findsOneWidget);
     expect(_seen['Vienna'], contains(WidgetState.selected));
     expect(_seen['Vienna'], contains(WidgetState.focused));
+    // One more before it: the highlight stays on its option.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(_seen['Paris'], contains(WidgetState.focused));
+    await tester.pumpWidget(page(const ['Oslo', 'Lisbon', 'Vienna', 'Paris']));
+    await tester.pumpAndSettle();
+    expect(_seen['Paris'], contains(WidgetState.focused));
+    expect(_seen['Vienna'], isNot(contains(WidgetState.focused)));
   });
 
   testWidgets('highlightFollowsPointer: the pointer moves the highlight, the '

@@ -16,15 +16,15 @@ A number field takes a number, typed or changed in steps.
 
 - `required int value`: Current number of copies.
 - `ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
-- `String? errorText`: What is wrong, under the stepper, as a text field shows it: its stepper takes the danger ink and says it is invalid.
+- `String? errorText`: The error text under it; null when there is no error.
 - `int? min`: Smallest quantity allowed.
 - `int? max`: Largest quantity allowed.
-- `int step = 1`: How far one press moves the count.
-- `String Function(int)? format`: Writes the count; null: the number in the reader's digits.
+- `int step = 1`: How much a button changes it.
+- `String Function(int)? format`: Writes the number; when null, as a number in the app's language.
 - `String? unit`: Identifies the quantity being adjusted.
 - `String? helperText`: The help text under it.
-- `String? lessLabel`: Overrides the localized decrease label.
-- `String? moreLabel`: Overrides the localized increase label.
+- `String? lessLabel`: The name for a screen reader of the button for less; in the app's language when null.
+- `String? moreLabel`: The name for a screen reader of the button for more; in the app's language when null.
 
 ## Choose a quantity
 

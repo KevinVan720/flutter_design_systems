@@ -1,8 +1,8 @@
 # spectrum_ui
 
-A design system for Flutter after Adobe's Spectrum 2: a grey frame round white panels, black headings and rounded
-buttons. Colour is kept for what people make and for the one button that a page is for. It suits an app in which people
-create or manage things, such as an editor or a library of pictures.
+A design system for Flutter based on Adobe's Spectrum 2: a grey frame round white panels, black headings and rounded
+buttons. Only the main button and what people make have colour. It suits an app in which people create or manage things,
+such as an editor or a library of pictures.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_light.webp" width="71.9%" alt="Adobe Spectrum on a 1024 × 768 desktop in light mode: a project's chat on a white sheet over a grey workspace, faint coloured light in the message field.">
@@ -13,9 +13,9 @@ create or manage things, such as an editor or a library of pictures.
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_dark.webp" width="26%" alt="Adobe Spectrum on a 402 × 874 phone in dark mode: a chat with an agent, with coloured light in the message field.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum) · [API reference](https://pub.dev/documentation/spectrum_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/) · [Try the sample app](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum) · [API reference](https://pub.dev/documentation/spectrum_ui/latest/)
 
-[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum), a sample app, in light and dark mode:
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum), a sample app for planning a team's work, in light and dark mode:
 
 <p>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
@@ -34,7 +34,7 @@ create or manage things, such as an editor or a library of pictures.
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=spectrum&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
 </p>
 
-An independent design system for Flutter after Adobe's Spectrum, not affiliated with or endorsed by Adobe.
+Not affiliated with or endorsed by Adobe.
 
 ## Install
 
@@ -42,7 +42,8 @@ An independent design system for Flutter after Adobe's Spectrum, not affiliated 
 flutter pub add spectrum_ui
 ```
 
-For a coding agent, the package has a skill: `dart run skills@ get --skill spectrum-ui-screens` puts it in your app.
+For a coding agent there is a [skill](https://pub.dev/packages/skills), instructions that it reads:
+`dart run skills@ get --skill spectrum-ui-screens`
 
 ## A first app
 
@@ -61,27 +62,33 @@ void main() => runApp(
 );
 ```
 
-`SpectrumApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
-`WidgetsApp`, put a `SpectrumHost` in the `builder:`.
+`SpectrumApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:
+
+```dart
+MaterialApp(
+  builder: (context, child) => SpectrumHost(child: child!),
+  home: const Placeholder(),
+)
+```
 
 ## Components
 
 | Group | Components |
 |---|---|
 | Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
-| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, colour picker, form field |
 | Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
-| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list (stays at its end), arriving text (text that streams in), code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
 | Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
-| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark (the state of a task), swap (one thing changes into another), meter |
 | Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
 It comes with 374 icons and 86 pictures for empty pages.
 
 ## Documentation
 
-- [Adobe Spectrum's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/): its colours, what else can be changed, and how to build an
-  app with it.
+- [Adobe Spectrum's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/): how to change its colours and shapes, and build
+  an app with it.
 - [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
 - [API reference](https://pub.dev/documentation/spectrum_ui/latest/)
 

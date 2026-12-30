@@ -269,15 +269,14 @@ void testActionSheetPlace({
 );
 
 /// Tests that on a phone the design system's sheet and its action sheet cover
-/// the navigation bar at the bottom of the screen.
+/// the navigation bar, and don't change while a finger drags them.
 ///
 /// [app], [open] and [openActions] are as in [testSheetPlace] and
 /// [testActionSheetPlace]. [overBar] makes a page of the design system's own
 /// shell, with its navigation bar under the body it is given.
 ///
-/// Over the bar each stands where it does in an app with no bar: what it holds
-/// is in the same place, clear of a phone's home bar. Its panel goes on past the
-/// screen, so no line is drawn along the bottom of the screen.
+/// Each has its content where it is in an app with no bar, above a phone's home
+/// bar, and draws no line along the bottom of the screen.
 ///
 /// ```dart
 /// testSheetOverBar(
@@ -304,6 +303,72 @@ void testSheetOverBar({
   required void Function(BuildContext context, List<String> rows) openActions,
 }) {
   const homeBar = 34.0;
+  for (final (name, show, first) in [
+    (
+      'a sheet',
+      (BuildContext context) => open(
+        context,
+        (_) => const SizedBox(
+          height: 420,
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            child: Text(_note),
+          ),
+        ),
+      ),
+      _note,
+    ),
+    (
+      'an action sheet',
+      (BuildContext context) => openActions(context, _manyRows),
+      _manyRows.first,
+    ),
+  ]) {
+    testWidgets('$name looks the same while a finger drags it', (tester) async {
+      debugDisableShadows = false;
+      try {
+        await _show(tester, app: app, open: show, window: _phone);
+        final words = find.textContaining(
+          RegExp(RegExp.escape(first), caseSensitive: false),
+        );
+        final sheet = await _drawn(tester);
+        final rest = await _overBoth(tester);
+        final top = tester.getRect(words).top;
+        final finger = await tester.startGesture(
+          sheet.topCenter + const Offset(0, 12),
+        );
+        for (var i = 0; i < 12; i++) {
+          await finger.moveBy(const Offset(0, 20));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await tester.pump(const Duration(milliseconds: 400));
+        final lower = (tester.getRect(words).top - top).round();
+        final held = await _overBoth(tester);
+        // Its handle may look different while it is held.
+        final body = Rect.fromLTRB(
+          sheet.left,
+          sheet.top + 48,
+          sheet.right,
+          _phone.height - lower,
+        );
+        final (through, other) = _changed(rest, held, body, lower);
+        expect(
+          through,
+          lessThan(.01),
+          reason: 'The page shows through it while it is dragged.',
+        );
+        expect(
+          other,
+          lessThan(.01),
+          reason: 'It looks different while it is dragged.',
+        );
+        await finger.up();
+        await tester.pumpAndSettle();
+      } finally {
+        debugDisableShadows = true;
+      }
+    });
+  }
   for (final (name, show, last) in [
     (
       'a sheet',
@@ -359,6 +424,56 @@ void testSheetOverBar({
       }
     });
   }
+}
+
+// The window over a white page and over a black one.
+typedef _Both = ({ByteData white, ByteData black, int width});
+
+Future<_Both> _overBoth(WidgetTester tester) async {
+  final (white, width, _) = await _picture(tester);
+  _pageColor.value = const Color(0xFF000000);
+  await tester.pump();
+  final (black, _, _) = await _picture(tester);
+  _pageColor.value = const Color(0xFFFFFFFF);
+  await tester.pump();
+  return (white: white, black: black, width: width);
+}
+
+// The share of the pixels in [body] through which more of the page shows once
+// the sheet is [lower], and the share of those that look different.
+(double through, double other) _changed(
+  _Both rest,
+  _Both held,
+  Rect body,
+  int lower,
+) {
+  final width = rest.width;
+  int page(_Both both, int at) => [
+    for (var i = 0; i < 3; i++)
+      (both.white.getUint8(at + i) - both.black.getUint8(at + i)).abs(),
+  ].reduce(math.max);
+  int between(ByteData one, int at, ByteData other, int below) => [
+    for (var i = 0; i < 3; i++)
+      (one.getUint8(at + i) - other.getUint8(below + i)).abs(),
+  ].reduce(math.max);
+  final barrier = page(rest, (8 * width + 8) * 4);
+  var all = 0, through = 0, other = 0;
+  for (var y = body.top.ceil(); y < body.bottom.floor(); y++) {
+    for (var x = body.left.ceil(); x < body.right.floor(); x++) {
+      final at = (y * width + x) * 4, below = at + lower * width * 4;
+      final shows = page(rest, at);
+      // The page beside a sheet that floats, and its shadow on it.
+      if (shows * 2 > barrier) continue;
+      all++;
+      if (page(held, below) > shows + _faint) through++;
+      if (between(rest.white, at, held.white, below) > _faint ||
+          between(rest.black, at, held.black, below) > _faint) {
+        other++;
+      }
+    }
+  }
+  expect(all, greaterThan(0), reason: 'No sheet is drawn.');
+  return (through / all, other / all);
 }
 
 // How far the last row of pixels is from what stands a little above it, 0 to
@@ -539,11 +654,14 @@ Future<(ByteData, int, int)> _picture(WidgetTester tester) async =>
 
 // A mark, a dot of the barrier or a glint is smaller than this, and no sheet.
 const _least = 24;
+// Two channels nearer than this look the same.
+const _faint = 10;
 late ValueNotifier<Color> _pageColor;
 const _window = ValueKey<String>('ui_core_test window');
 const _page = ValueKey<String>('ui_core_test page');
 const _note = 'Leave the parcel at the side door.';
 const _rows = ['Rename', 'Duplicate', 'Archive'];
+const _manyRows = [..._rows, 'Share', 'Print', 'Move', 'Pin', 'Download'];
 const _phone = Size(402, 874);
 const _narrow = [_phone, Size(599, 900)];
 const _wide = [

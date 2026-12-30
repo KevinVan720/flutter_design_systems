@@ -18,6 +18,7 @@
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The digits of a time and a date stand together under a finger too, and a day of one digit is as close to its slashes
   as one of two: 8:30, 8/20/2026. A press beside them goes to the nearest.
+- The numbers of an `AuroraRulerPicker` are whole in a browser. The bottom of the "g" in "60 kg" was cut off.
 - The example of `AuroraSurface` compiles.
 - Any button at the end of an `AuroraTextField` with several lines takes the height of one line, as an
   `AuroraFieldButton` does. An `AuroraIconButton` made a field of 46 one of 66.
@@ -27,6 +28,11 @@
   was 14 to 18. With a mouse an `AuroraButton` had only 2 px above it.
 - At 200 % text size an `AuroraNumberField`, an `AuroraDateField`, an `AuroraTimeField` and an `AuroraTagInput` grow as
   an `AuroraTextField` does, to 62. They were 46 to 56.
+- In a browser the first menu, sheet or dialog of a visit opens sooner: the engine compiled a program for each kind of
+  soft shadow, while the page stood still. The shadow and the glow of a surface are drawn without a blur now
+  (`paintBoxShadow` of ui_core 3.22.0) and look the same.
+- In a browser the gradients of charts, a skeleton and sound bars are compiled sooner (`RawGradient` of ui_core
+  3.22.0). They look the same.
 
 ## 1.0.2
 

@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showPolariscopeBottomSheet<T>(…)` gives `Future<T?>`: Shows `builder`'s content on a `PolariscopeSheet` rising from the screen's foot; it drags to its `snapSizes` and down to close.
+`showPolariscopeBottomSheet<T>(…)` gives `Future<T?>`: Opens a `PolariscopeSheet` with what `builder` builds, and completes with the value given to `Navigator.pop`.
 
 - `required BuildContext context`: A context under the app's navigator.
 - `required WidgetBuilder builder`: Builds the sheet's content.

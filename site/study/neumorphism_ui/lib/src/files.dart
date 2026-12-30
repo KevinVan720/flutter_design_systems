@@ -203,17 +203,17 @@ class _ViewerState extends State<_Viewer> {
                   ),
                 )
               : null;
-          final removeKey = NeumorphicButton(
+          Widget removeKey({bool wide = false}) => NeumorphicButton(
             isDestructiveAction: true,
             style: pairStyle,
-            wide: phone,
+            wide: wide,
             alignment: AlignmentDirectional.center,
             onPressed: remove,
             child: Text(w.removeFile),
           );
-          final closeKey = NeumorphicButton.filled(
+          Widget closeKey({bool wide = false}) => NeumorphicButton.filled(
             style: pairStyle,
-            wide: phone,
+            wide: wide,
             alignment: AlignmentDirectional.center,
             onPressed: shut,
             child: Text(w.close),
@@ -279,12 +279,11 @@ class _ViewerState extends State<_Viewer> {
               if (phone)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      Expanded(child: removeKey),
-                      Expanded(child: closeKey),
-                    ],
+                  child: StintPair(
+                    first: removeKey(wide: true),
+                    second: closeKey(wide: true),
+                    measureFirst: removeKey(),
+                    measureSecond: closeKey(),
                   ),
                 ),
             ],
@@ -311,7 +310,7 @@ class _ViewerState extends State<_Viewer> {
                 child: SingleChildScrollView(child: body),
               ),
             ],
-            actions: phone ? const [] : [removeKey, closeKey],
+            actions: phone ? const [] : [removeKey(), closeKey()],
           );
         },
       ),

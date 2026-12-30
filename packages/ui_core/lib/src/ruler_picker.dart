@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 
 import 'chart_scale.dart' show RawLinearScale, RawScaleTick;
 import 'gauge.dart' show RawGauge;
+import 'gradients.dart' show RawLinearGradient;
 import 'haptics.dart';
 import 'internal/drags.dart';
 import 'localizations.dart';
@@ -656,7 +657,7 @@ class _FootLine extends CustomPainter {
     canvas.drawRect(
       line,
       Paint()
-        ..shader = const LinearGradient(colors: [clear, clear])
+        ..shader = const RawLinearGradient(colors: [clear, clear])
             .createShader(line),
     );
   }

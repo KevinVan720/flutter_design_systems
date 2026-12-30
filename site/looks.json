@@ -12,6 +12,9 @@
       "default": "Default",
       "picture_book": "Picture book"
     },
+    "styleLines": {
+      "picture_book": "Everything is drawn with one thick pen and has a hard shadow, on cream paper in light mode and as chalk in dark mode."
+    },
     "styleCredits": {
       "picture_book": {
         "after": "Ant Design’s Illustration theme",
@@ -164,6 +167,13 @@
       "calculator": "Pocket calculator",
       "bakelite": "Bakelite"
     },
+    "styleLines": {
+      "lab": "Like a laboratory instrument: smooth white plastic with cobalt blue as the accent, small corners, lamps like rings and compact controls.",
+      "toy": "Like a child’s radio: yellow plastic with a rough surface, violet as the accent, the roundest corners and smooth knobs.",
+      "desk": "Like a mixing desk: dark grey plastic with holes, red as the accent, lamps like bars and compact controls.",
+      "calculator": "Like a pocket calculator: grey-beige plastic, round buttons, square lamps and an e-ink display.",
+      "bakelite": "Like a radio of the 1940s: polished plastic, golden brown in light mode and dark brown in dark mode, with brass and round corners."
+    },
     "styleCredits": {
       "bakelite": {
         "after": "Bevel",
@@ -294,6 +304,13 @@
       "newsprint": "Newsprint",
       "sticker": "Pop sticker",
       "building_blocks": "Building blocks"
+    },
+    "styleLines": {
+      "ledger": "For work: a short blue shadow, compact controls that don’t move when pressed, and an outline for the focus.",
+      "billboard": "Louder than the default: wide capital letters, thicker lines and a large striped shadow.",
+      "newsprint": "Like a newspaper: only the colours of ink and paper, with double lines and a shadow of printed dots.",
+      "sticker": "Round corners, buttons and chips with round ends, a heavy hatched shadow, and buttons that rise when pressed.",
+      "building_blocks": "Like toy bricks: small round corners and a short black shadow, on a page in a pale colour."
     },
     "styleCredits": {
       "building_blocks": {
@@ -592,6 +609,13 @@
       "portal": "Portal",
       "kiosk": "Kiosk"
     },
+    "styleLines": {
+      "quayside": "Sea green and soft: round fields and buttons, rounded checkboxes and lighter headings.",
+      "archive": "Like an archive: serif headings, square corners, large checkboxes, and thin lines around cards and under links.",
+      "wayfinding": "Like the signs in an airport: black text on yellow, square black and yellow buttons, and the letters of road signs.",
+      "portal": "For people who come back often: compact controls, small checkboxes, thin lines around cards and a light header.",
+      "kiosk": "For a touch screen in a public place: large text, very large controls and checkboxes, and thick borders around fields."
+    },
     "renamedStyles": {
       "transit": "wayfinding"
     },
@@ -699,6 +723,14 @@
       "candy": "Glossy candy",
       "paper": "Paper cut",
       "cushion": "Cushion"
+    },
+    "styleLines": {
+      "stone": "Calm and matt: flatter shapes with grey shadows, smaller corners and compact controls.",
+      "toy": "The roundest and thickest clay, with strong light, a soft shadow and buttons that are squashed when pressed.",
+      "studio": "For a design tool: light straight from above, a lighter shadow and wider buttons.",
+      "candy": "Like sweets: glossy shapes with a bright reflection, shadows in the button’s own colour and buttons with round ends.",
+      "paper": "Like layers of card: thin shapes with sharp dark shadows, light from above, small corners and a thin line around everything.",
+      "cushion": "Like a stitched cushion: a seam at the top and the bottom of everything, a wide soft shadow, very round corners and pale colours."
     },
     "styleCredits": {
       "cushion": {
@@ -842,6 +874,13 @@
       "manga_screentone": "Manga screentone",
       "noir_pulp": "Noir pulp"
     },
+    "styleLines": {
+      "daily_strip": "Thin lines, shade drawn with lines, a small shadow, small corners and compact controls.",
+      "saturday_adventure": "Thick marker lines, flat colours, a deep shadow straight down, jagged balloons and hand-lettered titles.",
+      "studio_press": "Shade in fine dots, light lines, balloons like clouds, and a main button whose colour is printed slightly beside its outline.",
+      "manga_screentone": "Like manga: black on white, fine dots, brush lines, square panels and oval balloons.",
+      "noir_pulp": "Like an old crime comic: crossed lines for shade, heavy brush lines and deep shadows, on aged paper."
+    },
     "paletteOptions": [
       {
         "id": "offset",
@@ -970,6 +1009,11 @@
       "quiet_ops": "Quiet ops",
       "neon_line": "Neon line",
       "clean_room": "Clean room"
+    },
+    "styleLines": {
+      "quiet_ops": "Calm: small cut corners, a faint grid of dots, and labels that aren’t in capitals.",
+      "neon_line": "Like neon tubes in dark mode: glowing edges, brackets at the corners of cards, and a grid of hexagons under thin lines.",
+      "clean_room": "Square corners, thicker lines and no patterns over the page."
     },
     "paletteOptions": [
       {
@@ -1106,12 +1150,12 @@
       ]
     },
     "styleLines": {
-      "desktop": "At home on Windows: its own typeface, a deeper blue, tighter corners and compact controls.",
-      "portal": "A customer’s portal in the brand’s green: corners twice as round, roomy controls and filled icons.",
-      "desk": "Tables all day: indigo, compact controls, small corners, a flat page and no motion.",
-      "editorial": "For long reading: larger type, more space, smooth corners and one deep red.",
-      "square": "A hard-edged tool: no rounding anywhere, heavier lines, plum and filled icons.",
-      "high_contrast": "For people with low vision: white lines and words on black, bright blue for what is chosen, yellow links and no shadow."
+      "desktop": "Like a Windows app: the Windows typeface, a deeper blue, smaller corners and compact controls.",
+      "portal": "For a company’s customers, in green: very round corners, tall controls and filled icons.",
+      "desk": "For work with tables all day: indigo, compact controls, small corners, a flat page and no animation.",
+      "editorial": "For long texts: larger letters, more space, smooth corners and a deep red.",
+      "square": "Square corners, thicker lines, plum as the accent and filled icons.",
+      "high_contrast": "For people with low vision: white lines and text on black, bright blue for what is selected, yellow links and no shadows."
     },
     "stylePalettes": {
       "high_contrast": []
@@ -1225,6 +1269,13 @@
       "thick": "Thick glass",
       "clear": "Clear"
     },
+    "styleLines": {
+      "studio": "For work: a plain background, compact controls, smaller corners, one typeface and fast animations.",
+      "wallpaper": "The thickest glass over a picture, with tall controls, rounder corners and the typeface Bricolage.",
+      "porcelain": "Solid panels on a plain background, in porcelain blue, with smaller corners and outlined fields and chips.",
+      "thick": "Thick glass with a fine grain and a soft edge, and tall controls that stand out more.",
+      "clear": "The thinnest glass with a bright edge over soft colours, with small checkboxes and slim controls."
+    },
     "paletteOptions": [
       {
         "id": "opal",
@@ -1333,12 +1384,12 @@
       "grand_piano": "Grand piano"
     },
     "styleLines": {
-      "parlour": "A front parlour: plum on cream, smaller corners and a deeper relief.",
-      "toybox": "A toy box: raspberry candy, the tallest and roundest keys, heavy words.",
-      "instrument": "A measuring instrument: steel blue on brushed metal, low keys and tight corners.",
-      "tidepool": "A tide pool: clear blue candy with full corners on a pinstriped page.",
-      "matte": "Unglazed clay: a dull warm brown on linen, a low relief and lighter words.",
-      "grand_piano": "A concert grand: black lacquer and ivory keys, a narrow light on tight corners, brass, and red felt for what deletes."
+      "parlour": "Plum on cream, with smaller corners and shapes that stand out more.",
+      "toybox": "Raspberry red, with the tallest and roundest buttons and heavy text.",
+      "instrument": "Steel blue on brushed metal, with low buttons and small corners.",
+      "tidepool": "Clear blue buttons with fully round corners, on a page with thin stripes.",
+      "matte": "Without gloss: a warm brown on linen, flatter shapes and lighter text.",
+      "grand_piano": "Like a grand piano: glossy black, ivory and brass, small corners, and red for what deletes."
     },
     "stylePalettes": {
       "grand_piano": []
@@ -1455,7 +1506,9 @@
       "head_up": "Head-up display"
     },
     "styleLines": {
-      "head_up": "A pilot’s instruments on the windscreen: one thin green line, square corners and nothing filled."
+      "head_up": "Like the display in a pilot’s windscreen: one thin green line, square corners and nothing filled.",
+      "full_projection": "All effects turned up: strong scan lines, light under every panel, split edges and more depth.",
+      "plain": "Only bright edges on faint panels, without scan lines or flicker."
     },
     "styleFonts": {
       "head_up": [
@@ -1589,9 +1642,9 @@
       "tint": "Tint"
     },
     "styleLines": {
-      "compact": "Corners half as round, compact controls and a bar that stays in its place.",
-      "square": "Black and white with no corner rounded, solid bars and no glass.",
-      "tint": "The page in the accent’s own colour, under white cards with rounder corners."
+      "compact": "Corners half as round, lower controls and a bar that is fixed to the bottom edge.",
+      "square": "Black and white, with square corners, solid bars and no glass.",
+      "tint": "A page in a tint of the accent colour, under white cards with rounder corners."
     },
     "paletteOptions": [
       {
@@ -1701,6 +1754,13 @@
       "retro": "Retro",
       "low_profile": "Low profile",
       "typewriter": "Typewriter"
+    },
+    "styleLines": {
+      "studio": "A dark grey main key among warm white ones in a stone-grey case, with wide low keys and no light.",
+      "arcade": "Like a gaming keyboard: dark, also in light mode, with a magenta key and magenta light through the labels.",
+      "retro": "Like an early computer: tall beige keys with round tops in a grey-beige case, and labels at the top of a key.",
+      "low_profile": "Like a laptop: flat keys in a silver case, a green main key and, in dark mode, white light through every label.",
+      "typewriter": "Like a typewriter: round cream keys with nickel rings in a sand-coloured case, and a red main key."
     },
     "stylesDark": [
       "arcade"
@@ -1825,7 +1885,11 @@
       "ocean_drive": "Ocean Drive"
     },
     "styleLines": {
-      "ocean_drive": "The hotels at the beach of Miami: pastel walls and awnings in light mode, their stepped lines in neon in dark mode."
+      "ocean_drive": "Like the hotels at Miami Beach: pastel colours in light mode and neon lines in dark mode.",
+      "salon": "The richest one: dark red lacquer and gold, a pattern around every panel, and everything a little larger.",
+      "brand_house": "Dark green lacquer and gold, with other typefaces, another pattern along the edges and a wider main button.",
+      "deco_office": "For work, with the least ornament: dark grey and silver-grey, plain lines, square corners and no animation.",
+      "silver": "Silver in place of brass. In light mode the paper is cool and the main button black, and red is only for what stops or deletes."
     },
     "stylePalettes": {
       "ocean_drive": [
@@ -2015,6 +2079,13 @@
       "plain": "Plain finance",
       "parcel": "Parcel"
     },
+    "styleLines": {
+      "accountant": "Like a bound account book: beige paper with thin lines and a red margin, two lines under every total, and square corners.",
+      "till": "Like a shop receipt: a monospaced typeface, dashes in place of dots, torn edges and compact square buttons.",
+      "banknote": "Like a banknote: fine wave patterns, an oval stamp, the roundest corners, tall controls and deeper shadows.",
+      "plain": "For a finance app without the account book: white, a sans-serif typeface, no dots from name to amount, and taller round buttons.",
+      "parcel": "Like a parcel in brown paper: typewriter text under serif headings, dashes in place of dots, torn edges and square corners."
+    },
     "styleCredits": {
       "parcel": {
         "after": "Ephemera’s Kraft theme",
@@ -2155,8 +2226,8 @@
       "soap": "Soap bubble"
     },
     "styleLines": {
-      "ice": "Milky and matt, so that nothing behind the glass keeps an edge.",
-      "soap": "Thin and clear, with a film’s colours along the rim while it is pressed."
+      "ice": "Milky glass: nothing behind it has a sharp edge.",
+      "soap": "Thin, clear glass, with the colours of a soap bubble along its edge while it is pressed."
     },
     "presetView": "page=chats&photo=1",
     "presetTouch": "Chats",
@@ -2275,6 +2346,13 @@
       "monochrome": "Monochrome",
       "vivid": "Vivid"
     },
+    "styleLines": {
+      "ledger": "For work: small corners, thin outlines on cards and rows, less space between rows and calm animations.",
+      "playground": "The largest corners, more space between rows, the typeface Jost, and avatars in the shape of a clover.",
+      "reader": "For long texts: smaller corners, calm animations, light headings and more space between lines.",
+      "monochrome": "Only black, white and greys, with small square corners, headings in Jost and black for what is selected.",
+      "vivid": "Strong orange, rounder corners, heavy headings, and buttons and avatars in the shape of a cookie."
+    },
     "paletteOptions": [
       {
         "id": "baseline",
@@ -2389,6 +2467,21 @@
       "control_room": "Control room",
       "data_centre": "Data centre",
       "e_reader": "E-reader"
+    },
+    "styleLines": {
+      "console": "Like a developer’s tool: cyan on blue-grey, the typeface Geist Mono, square corners and small controls.",
+      "paper": "A cream page with terracotta as the accent, round corners, tall controls, and space in place of lines between rows.",
+      "bento": "White boxes on a grey page, one for each group of rows, without lines, and buttons with round ends.",
+      "magazine": "Like a printed page: large headings in Bodoni Moda, square corners, a lot of space, and fields that are only a line.",
+      "flip_phone": "Like a phone’s menu from 2003: white square boxes with thin dark outlines on lavender, and lime for the second button.",
+      "dairy": "Like a milk carton: headings, labels and buttons in blue on butter yellow, or in butter yellow on dark brown in dark mode.",
+      "merge": "Like a code review: lists in boxes with a grey header, an orange line under the selected tab, blue links and one green button.",
+      "swiss_poster": "Like a concert poster: very large, heavy letters, the navigation at the side on solid red, and thick lines in place of boxes.",
+      "metro_map": "Like a map of the metro: a thick coloured line runs along every page, and an option looks like a stop on it.",
+      "pinboard": "Soft boxes the colour of sand on white, without lines, black for the page you are on and a single red.",
+      "control_room": "For screens that people watch all day: a dark side, white panels with small corners on grey, and a lot on each page.",
+      "data_centre": "Like the console of a cloud service: a dark bar at the top, white panels with round corners, and blue buttons with round ends.",
+      "e_reader": "Like an e-reader: a book typeface, dark outlines, no shadows, no animation, and light on dark for what is selected."
     },
     "styleCredits": {
       "bento": {
@@ -2937,6 +3030,14 @@
       "moonstone": "Moonstone",
       "hairline": "Hairline"
     },
+    "styleLines": {
+      "pillow": "Soft and round: buttons, chips and fields with round ends, wide soft shadows, tall controls and slow animations.",
+      "console": "For work: compact controls, small corners, short sharp shadows and fast animations.",
+      "pebble": "Like smooth stones: round checkboxes, tall rounded buttons and deep shadows.",
+      "linen": "Calm and roomy: tall controls, small corners, low soft shadows, and slim checkboxes and switches.",
+      "moonstone": "Made for dark mode first: buttons and fields that curve inwards, with a cool blue accent.",
+      "hairline": "Almost no shadows, and a thin line around everything in their place."
+    },
     "paletteOptions": [
       {
         "id": "porcelain",
@@ -3048,9 +3149,9 @@
       "quiet"
     ],
     "styleLines": {
-      "quiet": "A hazy night: half the light, no curtains and little drift.",
-      "line": "Light in the line alone, with nothing rising from it.",
-      "plain": "A night without lights."
+      "quiet": "The coloured light on the edges is half as strong and moves less.",
+      "line": "Only the thin bright line on the edges, without the colours that rise from it.",
+      "plain": "No coloured light at all."
     },
     "paletteOptions": [
       {
@@ -3169,8 +3270,8 @@
       "square": "Square"
     },
     "styleLines": {
-      "plain": "One plain typeface for the titles and the figures too.",
-      "square": "Corners of 4 px on every part, the buttons too."
+      "plain": "Titles and numbers in one plain typeface, without dots.",
+      "square": "Small corners everywhere, also on buttons."
     },
     "paletteOptions": [
       {
@@ -3309,7 +3410,7 @@
       "compact": "Compact"
     },
     "styleLines": {
-      "compact": "Smaller corners, titles without the room over them, and a bar that stays in its place."
+      "compact": "Smaller corners, no empty space above the titles, and a bar that is fixed to the bottom edge."
     },
     "paletteOptions": [
       {
@@ -3415,6 +3516,13 @@
       "chunky": "Chunky",
       "handheld": "Handheld",
       "one_ink": "One ink"
+    },
+    "styleLines": {
+      "quiet": "Buttons keep their shading. Windows are flat, without light or shadow.",
+      "plain": "Flat shapes and outlines, without shading or light.",
+      "chunky": "Larger pixels: lines, letters, icons and gaps are 1.5 times as large.",
+      "handheld": "The four greens of an old handheld console, with flat windows.",
+      "one_ink": "Like a receipt: one colour on plain paper. What is selected is filled, and everything else is an outline."
     },
     "stylesAlike": [
       "quiet",
@@ -3570,6 +3678,12 @@
       "plain": "Plain",
       "amber": "Amber"
     },
+    "styleLines": {
+      "vivid": "The most colour: a press goes through many bands, from yellow to pale green and pink.",
+      "quiet": "Fewer and softer bands of colour.",
+      "plain": "Greys in place of the rainbow colours. Outlines and a press still show.",
+      "amber": "Amber for the main button, what is selected and the focus, with calm bands."
+    },
     "stylesAlike": [
       "quiet"
     ],
@@ -3682,6 +3796,13 @@
       "one-bit": "One-bit",
       "workstation": "Workstation",
       "paper": "Paper"
+    },
+    "styleLines": {
+      "teal-desk": "Like a PC of the 1990s: square buttons with a double bevel on a teal desktop, and compact controls.",
+      "graphite": "Only greys, with thin bevels, sharper buttons, compact controls and a hatched desktop.",
+      "one-bit": "Only black and white: square corners on a checkered desktop, solid title bars, thick outlines and a dotted frame for the focus.",
+      "workstation": "Like a Unix workstation of the 1990s: clay-coloured panels with a hard bevel, orange around the active window and a teal desktop.",
+      "paper": "Softer: warm paper colours with terracotta, rounder corners, plain title bars, one typeface for everything and taller controls."
     },
     "styleCredits": {
       "workstation": {
@@ -3810,6 +3931,15 @@
       "blueprint": "Blueprint",
       "charcoal": "Charcoal",
       "screen_print": "Screen print"
+    },
+    "styleLines": {
+      "marker": "Like a felt marker on white paper: broad lines that you can see through, flat fills, round corners and large controls.",
+      "draftsman": "Like a technical drawing: thin steady lines on squared paper, square corners, crossed lines for shade and compact controls.",
+      "print_hand": "Neat printed letters in ballpoint on dotted paper, with round corners and dotted fills.",
+      "notebook": "Like a school notebook: lined paper with a margin, ballpoint, and cards with a hatched shadow.",
+      "blueprint": "Like a building plan: on white in light mode and on blue in dark mode, with a grid and lines that run past the corners.",
+      "charcoal": "Charcoal on tinted paper, or white chalk on black in dark mode, with soft broad lines.",
+      "screen_print": "Like a poster in three colours: blue lines and text, yellow buttons, mint tags, and a solid shadow slightly out of place."
     },
     "styleCredits": {
       "screen_print": {
@@ -3968,6 +4098,9 @@
       "default": "Default",
       "editing_suite": "Editing suite"
     },
+    "styleLines": {
+      "editing_suite": "For an app that edits pictures: grey square panels with gaps between them, sunken lists and a dark background on the selected tool."
+    },
     "styleCredits": {
       "editing_suite": {
         "after": "the first Spectrum",
@@ -4112,6 +4245,12 @@
       "plain": "Plain",
       "brushed": "Brushed"
     },
+    "styleLines": {
+      "vivid": "Brighter reflections on the chrome and a stronger lamp.",
+      "quiet": "Satin chrome with soft reflections.",
+      "plain": "Brushed chrome without reflections or ornament.",
+      "brushed": "Brushed aluminium: grey panels, small corners, no ornament and one accent colour."
+    },
     "stylesAlike": [
       "vivid",
       "quiet",
@@ -4228,6 +4367,14 @@
       "hi-fi": "Hi-fi",
       "field-recorder": "Field recorder"
     },
+    "styleLines": {
+      "broadcast-desk": "Like a desk in a radio station: blue-grey metal, amber light, a glowing display, small knobs and compact buttons.",
+      "valve-amp": "Like a valve amplifier: cream metal between wooden sides, large knobs and switches, and a warm red lamp.",
+      "synth": "Like a synthesizer: dark plastic, red digits, small knobs and large rubber buttons with lit labels.",
+      "lab-bench": "Like a measuring instrument: beige metal, a grey-green display, knobs with a scale and a green light.",
+      "hi-fi": "Like a hi-fi system: brushed silver metal between wooden sides, a cyan display, a large volume knob and small buttons.",
+      "field-recorder": "Like a portable recorder: black metal, violet light, small smooth knobs and rubber buttons with lit labels."
+    },
     "paletteOptions": [
       {
         "id": "anodised",
@@ -4338,6 +4485,13 @@
       "operator": "Operator",
       "bbs": "BBS",
       "modern_tui": "Modern TUI"
+    },
+    "styleLines": {
+      "soft_shell": "Rounded frames, round brackets, a cursor like a bar and more space between lines.",
+      "phosphor": "Like an old monitor: one glowing colour on black in dark mode, and printer paper with green stripes in light mode.",
+      "operator": "For a lot of information on a page: double frames, small letters, little space between lines and an underline as the cursor.",
+      "bbs": "Drawn with plain keyboard characters (ASCII): angle brackets, bars made of # and larger letters.",
+      "modern_tui": "Like today’s terminal apps: solid buttons without brackets, round switches and chips, and a cursor like a bar."
     },
     "renamedStyles": {
       "mainframe": "phosphor"
@@ -4485,7 +4639,7 @@
       "care": "Care mode"
     },
     "styleLines": {
-      "care": "WeUI’s care mode: stronger colours and heavier words, for people who read with difficulty."
+      "care": "WeUI’s care mode: stronger colours and heavier text, for people who read with difficulty."
     },
     "shipsPalettes": true,
     "paletteOptions": [
