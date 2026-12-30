@@ -94,12 +94,22 @@ class TermTextField extends StatefulWidget {
     this.textDirection,
     this.style,
     this.lines = 1,
+    this.maxLines,
     this.prefixText,
     this.suffixText,
     this.suffix,
     this.suggestion,
     this.framed = true,
   }) : assert(lines >= 1),
+       assert(
+         maxLines == null || maxLines >= lines,
+         'maxLines is no less than lines.',
+       ),
+       assert(
+         maxLines == null || maxLines == lines || framed && !obscureText,
+         'Only words that can be read, in a frame of their own, take more '
+         'lines.',
+       ),
        inline = false,
        labelCols = null;
 
@@ -150,6 +160,7 @@ class TermTextField extends StatefulWidget {
     this.suggestion,
   }) : inline = true,
        framed = true,
+       maxLines = null,
        lines = 1;
 
   /// Whether it stands on one line ([TermTextField.inline]) rather than in
@@ -265,6 +276,12 @@ class TermTextField extends StatefulWidget {
   /// area, Return starting a new line.
   final int lines;
 
+  /// The most lines the frame grows to: it is as high as its words from
+  /// [lines] up to here, and scrolls from there on. A message that starts on
+  /// one line has `maxLines: 6`; its [prompt] keeps to the first line and its
+  /// [suffix] to the last. Null: the frame keeps its [lines].
+  final int? maxLines;
+
   /// An add-on before the text typed, dim, ruled off from them:
   /// `https://`. It is not part of the value.
   final String? prefixText;
@@ -297,6 +314,7 @@ class TermTextField extends StatefulWidget {
       ..add(DiagnosticsProperty<Widget>('prompt', prompt, defaultValue: null))
       ..add(FlagProperty('inline', value: inline, ifTrue: 'inline'))
       ..add(IntProperty('lines', lines, defaultValue: 1))
+      ..add(IntProperty('maxLines', maxLines, defaultValue: null))
       ..add(StringProperty('prefixText', prefixText, defaultValue: null))
       ..add(StringProperty('suffixText', suffixText, defaultValue: null))
       ..add(StringProperty('suggestion', suggestion, defaultValue: null))
@@ -379,7 +397,9 @@ class _TermTextFieldState extends State<TermTextField> {
     // still the field's, so a tap anywhere in the frame reaches it.
     final lh = grid.lineHeight;
     final floor = termMinTapTargetSize(context).height;
-    final multiline = widget.lines > 1;
+    final most = widget.maxLines ?? widget.lines;
+    final grows = most > widget.lines;
+    final multiline = most > 1;
     final tall = widget.inline || !widget.framed
         ? math.max(lh, floor)
         : lh * (widget.lines + 2);
@@ -471,7 +491,7 @@ class _TermTextFieldState extends State<TermTextField> {
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       onEditingComplete: widget.onEditingComplete,
-      maxLines: widget.lines,
+      maxLines: most,
       minLines: widget.lines,
       style: fieldStyle,
       cursorWidth: 0,
@@ -619,8 +639,11 @@ class _TermTextFieldState extends State<TermTextField> {
 
             Widget rowIn(double width) {
               final (mostBefore, mostAfter) = addOnWidths(width);
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              final row = Row(
+                // A frame that grows is as high as its words are.
+                crossAxisAlignment: grows
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.stretch,
                 children: [
                   if (widget.prompt != null) ...[
                     Align(
@@ -658,10 +681,23 @@ class _TermTextFieldState extends State<TermTextField> {
                     SizedBox(width: grid.cellWidth),
                     addOn(widget.suffixText!, before: false, most: mostAfter),
                   ],
-                  if (widget.suffix != null) ...[
+                  if (widget.suffix != null && !grows) ...[
                     SizedBox(width: grid.cellWidth),
                     Center(widthFactor: 1, child: widget.suffix),
                   ],
+                ],
+              );
+              if (widget.suffix == null || !grows) return row;
+              // Beside words that grow it stands on the last line.
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(child: row),
+                  SizedBox(width: grid.cellWidth),
+                  SizedBox(
+                    height: lh + 2 * pad,
+                    child: Center(widthFactor: 1, child: widget.suffix),
+                  ),
                 ],
               );
             }
@@ -699,6 +735,8 @@ class _TermTextFieldState extends State<TermTextField> {
                 edge: own.sideColor,
                 style: own,
                 lines: widget.lines,
+                grows: grows,
+                padded: grows,
                 label: widget.label,
                 helper: widget.helper,
                 error: widget.error,
