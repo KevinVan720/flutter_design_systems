@@ -17,6 +17,10 @@
 - The words of a row in a menu, a select or a combobox can be read while it is held. They were grey on a darker grey, 4
   to 1.
 - The example of `MinimalToolbar` compiles, and the documentation says `RawTapTargets.sizeOn`, where it said `floorOn`.
+- The lists of a `MinimalCombobox` and a `MinimalMultiSelect` are a `MinimalSelect`'s: the value's row isn't filled as
+  the list opens, the keys' row has the ring, and the rows and their words stand in the same place.
+- The words of a row in a context menu, a `MinimalMenuBar` and the menu of a `MinimalSplitButton` stand in the middle of
+  the row by their capitals, as in a `MinimalMenu`. They were 1.5 px higher.
 
 ## 5.8.1
 

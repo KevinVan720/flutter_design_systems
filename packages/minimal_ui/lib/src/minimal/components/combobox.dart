@@ -28,8 +28,15 @@ import 'pressable.dart';
 
 String _text(Object option) => option.toString();
 
-/// The open list's inset inside its card.
-const EdgeInsets _cardInset = EdgeInsets.all(MinimalSpacing.s4);
+/// The open list's inset inside its card: its rim, and 4 px, as a select's.
+EdgeInsets _cardInset(BuildContext context, MinimalStyle? style) {
+  final t = context.minimalTheme;
+  final rim = RawStyleOf([
+    style,
+    t.components.menu,
+  ], const {}).borderSide(t.border, t.borderWidth);
+  return EdgeInsets.all(rim.width + MinimalSpacing.s4);
+}
 
 /// Space between the field's hairline and its chips, including wrapped rows.
 const EdgeInsets _tagBoxInset = EdgeInsets.all(MinimalSpacing.s4);
@@ -41,8 +48,27 @@ const double _tagWords = MinimalSpacing.s8;
 Widget _surface(BuildContext context, Widget list, MinimalStyle? style) =>
     Padding(
       padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
-      child: MinimalKitPanel(style: style, padding: _cardInset, child: list),
+      child: MinimalKitPanel(
+        style: style,
+        padding: _cardInset(context, style),
+        child: list,
+      ),
     );
+
+/// The outline of an option's row: the card's, moved in by [_cardInset].
+OutlinedBorder _rowShape(BuildContext context, MinimalStyle? style) {
+  final t = context.minimalTheme;
+  final card = RawStyleOf([style, t.components.menu], const {});
+  final rim = card.borderSide(t.border, t.borderWidth);
+  final room = card.paddingIn(context);
+  return MinimalShapes.inset(
+    card.outline(t, RawCorner.medium),
+    rim.width +
+        (room == null
+            ? MinimalSpacing.s4
+            : _startOf(room, Directionality.of(context))),
+  );
+}
 
 /// The start side of [padding] in [direction].
 double _startOf(EdgeInsetsGeometry padding, TextDirection direction) {
@@ -57,7 +83,10 @@ double _cardStart(BuildContext context, MinimalStyle? style) {
     style,
     t.components.menu,
   ], const {}).paddingIn(context);
-  return _startOf(card ?? _cardInset, Directionality.of(context));
+  return _startOf(
+    card ?? _cardInset(context, style),
+    Directionality.of(context),
+  );
 }
 
 /// The leading padding that aligns an option's label with the field value.
@@ -193,9 +222,10 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
       displayStringForOption: displayStringForOption,
       value: value,
       onSelected: onSelected,
-      // The pointer's row and the keys' are painted alike (the muted fill):
-      // one place, which the pointer moves, as in a native menu.
+      // One place, which the pointer and the keys move, as in a native menu;
+      // the keys' has the ring, as a select's.
       highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       requireSelection: requireSelection,
       controller: controller,
       focusNode: focusNode,
@@ -234,6 +264,8 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
         choosing: value != null,
         start: start,
         style: listStyle,
+        shape: _rowShape(context, listStyle),
+        ring: true,
       ),
       surfaceBuilder: (context, list) => _surface(context, list, listStyle),
       // Words no option fits say so where the rows would stand, quiet.
@@ -630,6 +662,7 @@ class _MinimalMultiSelectState<T extends Object>
       onChanged: _changed,
       // One place, as the combobox's.
       highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       options: widget.options,
       displayStringForOption: widget.displayStringForOption,
       onCreate: widget.onCreate,
@@ -672,6 +705,8 @@ class _MinimalMultiSelectState<T extends Object>
         label: Text(widget.displayStringForOption(option)),
         start: start,
         style: widget.listStyle,
+        shape: _rowShape(context, widget.listStyle),
+        ring: true,
       ),
       tagBuilder: (context, value, d) => tag(value, d),
       surfaceBuilder: (context, list) =>

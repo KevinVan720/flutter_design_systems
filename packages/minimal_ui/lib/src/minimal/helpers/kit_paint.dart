@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 import '../component_themes.dart';
 import '../glyphs.dart';
 import '../shapes.dart';
+import 'cap_label.dart';
 import 'slots.dart';
 import '../theme.dart';
 import 'styled.dart';
@@ -476,8 +477,12 @@ class MinimalKitRow extends StatelessWidget {
     this.destructive = false,
     this.start = MinimalSpacing.s8,
     this.style,
+    this.shape,
     this.ring = false,
   });
+
+  /// The outline of its fill and its ring; when null, [minimalKitRowShape].
+  final OutlinedBorder? shape;
 
   /// The row's states from its behaviour: focused (the active row), selected,
   /// disabled.
@@ -485,9 +490,8 @@ class MinimalKitRow extends StatelessWidget {
 
   /// Whether the row the keyboard is on wears Minimal's accent focus ring,
   /// drawn inside its edge so it fits between the rows above and below: a
-  /// menu's commands. The pointer's row keeps the muted fill alone. A list
-  /// whose keys stay in a text field (a combobox's, a multi-select's) leaves
-  /// the ring on the field.
+  /// menu's commands, and the options of a select, a combobox and a
+  /// multi-select. The pointer's row keeps the muted fill alone.
   final bool ring;
 
   /// What the row says.
@@ -524,10 +528,14 @@ class MinimalKitRow extends StatelessWidget {
   /// px rhythm.
   final MinimalStyle? style;
 
+  // A label that is a line of words stands by its capitals.
+  Widget _capitals(Widget words) =>
+      label is Text ? minimalCapLabel(words) : words;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final shape = minimalKitRowShape(t, style);
+    final shape = this.shape ?? minimalKitRowShape(t, style);
     final active =
         !MinimalKitStates(states).off &&
         (states.contains(WidgetState.focused) ||
@@ -580,11 +588,13 @@ class MinimalKitRow extends StatelessWidget {
             const SizedBox.square(dimension: MinimalSpacing.s8),
           ],
           Expanded(
-            child: minimalText(
-              label,
-              style: so.text(checked ? t.bodySmall.medium : t.bodySmall, ink),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: _capitals(
+              minimalText(
+                label,
+                style: so.text(checked ? t.bodySmall.medium : t.bodySmall, ink),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
           if (end != null) ...[

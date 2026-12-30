@@ -98,7 +98,11 @@ void main() {
       await tester.tap(find.byType(EditableText));
       await tester.pumpAndSettle();
       expect(_listed(_fruit), _fruit, reason: 'a press lists every option');
-      expect(_lit(tester, t, _fruit), 'Banana', reason: 'on the chosen one');
+      expect(
+        _lit(tester, t, _fruit),
+        isNull,
+        reason: "the chosen one has its check alone, as in a select's list",
+      );
 
       await _key(tester, LogicalKeyboardKey.arrowDown);
       expect(_lit(tester, t, _fruit), 'Blueberry');
@@ -141,7 +145,7 @@ void main() {
       );
       await tester.tap(find.byType(EditableText));
       await tester.pumpAndSettle();
-      expect(_lit(tester, t, _fruit), 'Banana');
+      expect(_lit(tester, t, _fruit), isNull);
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
       addTearDown(mouse.removePointer);
@@ -176,7 +180,7 @@ void main() {
       bool seen(String o) => _row(o).hitTestable().evaluate().isNotEmpty;
       expect(seen('Zone 21'), isTrue, reason: 'opens on its value, in view');
       expect(seen('Zone 1'), isFalse, reason: 'scrolled to it');
-      expect(_lit(tester, t, many), 'Zone 21');
+      expect(_lit(tester, t, many), isNull);
       for (var i = 0; i < 4; i++) {
         await _key(tester, LogicalKeyboardKey.arrowDown);
       }
