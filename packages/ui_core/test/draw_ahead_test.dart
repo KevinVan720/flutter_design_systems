@@ -1,5 +1,7 @@
 // RawDrawAhead: each piece is drawn once, unseen, after the first picture; a
 // finger goes first.
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -120,6 +122,73 @@ void main() {
     expect(await _frames(tester, 40), everyElement(isNull));
     await _untilDrawn(tester);
     expect(_drawn(tester), 'a');
+  });
+
+  testWidgets('it waits for a finger that stays down', (tester) async {
+    await tester.pumpWidget(_app());
+    await _untilDrawn(tester);
+    final finger = await tester.startGesture(const Offset(5, 5));
+    expect(await _frames(tester, 100), everyElement(isNull));
+    expect(SchedulerBinding.instance.hasScheduledFrame, isFalse);
+    await finger.up();
+    expect(await _frames(tester, 40), everyElement(isNull));
+    await _untilDrawn(tester);
+    expect(_drawn(tester), 'a');
+  });
+
+  testWidgets('it waits for a list that scrolls by itself', (tester) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: RawDrawAhead(
+          enabled: true,
+          pieces: [_piece('a'), _piece('b')],
+          child: ListView(
+            controller: scroll,
+            children: const [SizedBox(height: 5000)],
+          ),
+        ),
+      ),
+    );
+    await _untilDrawn(tester);
+    unawaited(
+      scroll.animateTo(
+        2000,
+        duration: const Duration(seconds: 2),
+        curve: Curves.linear,
+      ),
+    );
+    await _frames(tester, 2);
+    expect(await _frames(tester, 120), everyElement(isNull));
+    await _untilDrawn(tester);
+    expect(scroll.offset, 2000);
+  });
+
+  testWidgets('it waits for a page that comes in', (tester) async {
+    final navigator = GlobalKey<NavigatorState>();
+    Route<void> page() => PageRouteBuilder(
+      pageBuilder: (context, _, _) => const SizedBox.expand(),
+    );
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: RawDrawAhead(
+          enabled: true,
+          pieces: [_piece('a'), _piece('b')],
+          child: Navigator(
+            key: navigator,
+            onGenerateRoute: (settings) => page(),
+          ),
+        ),
+      ),
+    );
+    await _untilDrawn(tester);
+    unawaited(navigator.currentState!.push(page()));
+    await _frames(tester, 2);
+    expect(await _frames(tester, 38), everyElement(isNull));
+    await _untilDrawn(tester);
   });
 
   testWidgets('a mouse that only passes over breaks nothing off', (

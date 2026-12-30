@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/drawn_ahead.dart';
 import 'internal/flutter_portal.dart';
 
 /// Round a whole app whose parts blur what lies behind them
@@ -294,7 +295,7 @@ class _Scope extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderScope(color, pixels);
+      _RenderScope(color, pixels, ahead: DrawnAhead.of(context));
 
   @override
   void updateRenderObject(BuildContext context, _RenderScope renderObject) =>
@@ -304,7 +305,9 @@ class _Scope extends SingleChildRenderObjectWidget {
 }
 
 class _RenderScope extends RenderProxyBox {
-  _RenderScope(this._color, this._pixels);
+  _RenderScope(this._color, this._pixels, {required this.ahead});
+
+  final bool ahead;
 
   Color _color;
   set color(Color to) {
@@ -346,6 +349,7 @@ class _RenderScope extends RenderProxyBox {
     layer
       ..area = offset & size
       ..pixels = _pixels
+      ..ahead = ahead
       ..covers = _color.a == 1;
     context.pushLayer(layer, (context, offset) {
       context.addLayer(_groundOf(offset & size));
@@ -1027,6 +1031,11 @@ class _ScopeLayer extends ContainerLayer {
   double pixels = 1;
   bool covers = true;
 
+  // Whether it is drawn ahead, unseen: each pane is blurred in the first frame and
+  // gets its picture in the second. The engine draws that in a second place, with
+  // programs of its own, for which the page would wait later.
+  bool ahead = false;
+
   static int _blurs = 0, _alone = 0, _drawn = 0, _made = 0;
 
   int _turn = 0;
@@ -1375,7 +1384,7 @@ class _ScopeLayer extends ContainerLayer {
     }
     // Nothing moved for a few frames: cards get their picture now, as they may
     // be about to scroll over what stands still; one in a frame at most.
-    if (p.grouped && !_making && p._stood >= _still) {
+    if (ahead ? _turn > 1 : p.grouped && !_making && p._stood >= _still) {
       _making = true;
       p._look = _keep(p, behind, box);
       _drawn++;

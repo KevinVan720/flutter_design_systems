@@ -28,6 +28,13 @@
 - `RawBackdropBlurLayer`: the same for a render object that paints its glass itself. `RawPaintsNothing`: what a layout
   of an app's own says of itself, so that the glass standing in it knows that nothing lies under it.
 
+### Changed
+
+- `RawDrawAhead` draws nothing while a finger or a mouse button is down, a list scrolls or a page comes in, nor in the
+  40 frames after. It left 40 frames after a touch, and drew under a finger that stayed down longer and into a list that
+  was still running. A `RawBackdropScope` among its pieces makes the pictures it keeps in the piece's second frame: in a
+  CanvasKit build these are drawn in a second place, with programs of its own, for which the first scroll waited.
+
 ### Fixed
 
 - The parts of a `RawDateField` and a `RawTimeField` share one tap target, the field: a press beside them goes to the
