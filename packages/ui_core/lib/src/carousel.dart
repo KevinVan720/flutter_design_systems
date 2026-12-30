@@ -445,10 +445,13 @@ class _RawCarouselState extends State<RawCarousel> {
   int _slideOf(int page) =>
       _looping ? (page - _origin) % widget.itemCount : page;
 
+  // Whether it comes back to the page it was left on.
+  late final bool _keepsPlace = keepsOwnPlace(context);
+
   late final PageController _pages = PageController(
     initialPage: _pageFor(_page),
     viewportFraction: widget.viewportFraction,
-    keepPage: keepsOwnPlace(context),
+    keepPage: _keepsPlace,
   )..addListener(_moved);
   // The slide shown: the one its PageStorageKey remembers, the controller's,
   // or initialPage, to start.
@@ -500,7 +503,7 @@ class _RawCarouselState extends State<RawCarousel> {
 
   // The slide the PageView comes back to, where it keeps a place of its own.
   late final int? _remembered = () {
-    if (!keepsOwnPlace(context) || widget.itemCount == 0) return null;
+    if (!_keepsPlace || widget.itemCount == 0) return null;
     final page = PageStorage.maybeOf(context)?.readState(context);
     if (page is! double) return null;
     return _slideOf(page.round()).clamp(0, widget.itemCount - 1);
@@ -549,25 +552,27 @@ class _RawCarouselState extends State<RawCarousel> {
       final page = n == 0 ? 0 : _page.clamp(0, n - 1);
       final gone = page != _page;
       final looped = oldWidget.loop && oldWidget.itemCount > 1;
-      // Where it loops, pages and slides now pair differently: it stays on the
-      // slide shown. A swipe goes on, its page paired with that slide.
-      if (_looping && looped && _dragging && !gone) {
-        _origin = _at - page;
-      } else {
-        _origin = _rounds * n;
-        if (_looping || looped || gone) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted && _pages.hasClients) {
-              _pages.jumpToPage(_pageFor(_page));
-            }
-          });
-        }
+      // Where it loops, the page it is on is the slide shown from now on: that
+      // slide stays, with its state, and a swipe or a turn goes on.
+      if (_looping) _origin = _at - page;
+      // On pages without end it has to be far in to go back, and a page it
+      // comes back to is read as one of the first origin's.
+      final jumps = _looping
+          ? !looped || _keepsPlace && !_dragging
+          : looped || gone;
+      if (jumps) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_pages.hasClients) return;
+          if (_looping) _origin = _rounds * widget.itemCount;
+          _pages.jumpToPage(_pageFor(_page));
+        });
       }
       if (gone) {
         // The slide shown went: another one is.
         _page = page;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || n == 0 || _page != page) return;
+          rawAnnounce(context, _slideLabel(page, n));
           widget.controller?._show(page);
           widget.onPageChanged?.call(page);
         });
@@ -695,7 +700,7 @@ class _RawCarouselState extends State<RawCarousel> {
     if (!_looping) return _show(to, motion: motion);
     // Round the nearer way.
     final at = _at;
-    var by = to - at % n;
+    var by = to - _slideOf(at);
     if (by > n / 2) by -= n;
     if (by < -n / 2) by += n;
     return _show(at + by, motion: motion);
@@ -722,24 +727,60 @@ class _RawCarouselState extends State<RawCarousel> {
       return KeyEventResult.ignored;
     }
     if (isShortcutHeld || isTextFocused) return KeyEventResult.ignored;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.arrowRight) {
-      _turn(rtl ? -1 : 1);
-    } else if (key == LogicalKeyboardKey.arrowLeft) {
-      _turn(rtl ? 1 : -1);
-    } else if (key == LogicalKeyboardKey.home) {
-      _goTo(0);
-    } else if (key == LogicalKeyboardKey.end) {
-      _goTo(widget.itemCount - 1);
-    } else {
-      return KeyEventResult.ignored;
+    final n = widget.itemCount;
+    final step = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+    final (int, bool)? target = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowRight => (_page + step, true),
+      LogicalKeyboardKey.arrowLeft => (_page - step, true),
+      LogicalKeyboardKey.home => (0, false),
+      LogicalKeyboardKey.end => (n - 1, false),
+      _ => null,
+    };
+    if (target == null) return KeyEventResult.ignored;
+    final (to, isStep) = target;
+    final from = _page;
+    final slide = widget.loop && n > 0 ? to % n : to;
+    final turn = isStep ? _turn(to - from) : _goTo(to);
+    // Past the last slide, or there already, nothing turns, and a control in
+    // the slide keeps the focus. Else it goes with its slide: the focus stays
+    // here, not on what had it before, outside.
+    if (slide != from && slide >= 0 && slide < n) {
+      if (!node.hasPrimaryFocus) node.requestFocus();
+      if (!widget.focusable) unawaited(turn.whenComplete(_passFocusOn));
     }
-    // The slide goes with the control in it that has the focus: the focus
-    // stays here, not on what had it before, outside.
-    if (!node.hasPrimaryFocus) node.requestFocus();
     return KeyEventResult.handled;
   }
+
+  // Slides that are not focusable show no focus: once they stand still, it goes
+  // to the first control of the slide shown. Without one it waits here, for the
+  // next key.
+  void _passFocusOn() {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted ||
+            widget.focusable ||
+            !_slides.hasPrimaryFocus ||
+            !_pages.hasClients ||
+            _pages.position.isScrollingNotifier.value) {
+          return;
+        }
+        final shown = _slideKey(_at);
+        bool isShown(FocusNode node) {
+          var found = false;
+          node.context?.visitAncestorElements((element) {
+            found = element.widget.key == shown;
+            return !found && element != context;
+          });
+          return found;
+        }
+
+        _slides.traversalDescendants.where(isShown).firstOrNull?.requestFocus();
+      })
+      ..ensureVisualUpdate();
+  }
+
+  // The key of the slide on [page], of this carousel.
+  Key _slideKey(int page) => ValueKey((this, page));
 
   @override
   Widget build(BuildContext context) {
@@ -798,6 +839,7 @@ class _RawCarouselState extends State<RawCarousel> {
             final i = _slideOf(page);
             final slide = widget.itemBuilder(context, i);
             return Semantics(
+              key: _slideKey(page),
               container: true,
               label: _slideLabel(i, n),
               child: room == 0 && widget.slidePadding == EdgeInsets.zero

@@ -113,6 +113,26 @@ void main() {
       expect(told, [1]);
     });
 
+    testWidgets('with the slide shown gone, a screen reader hears which one is '
+        'there, loop: $loop', (tester) async {
+      count = 5;
+      await show(tester, carousel(loop: loop));
+      controller.jumpToPage(4);
+      await tester.pumpAndSettle();
+      tester.takeAnnouncements();
+      update(() => count = 2);
+      await tester.pumpAndSettle();
+      expect(tester.takeAnnouncements().map((a) => a.message), [
+        'Slide 2 of 2',
+      ]);
+      // The one shown is still there, and with none there is none to name.
+      for (final n in [4, 0]) {
+        update(() => count = n);
+        await tester.pumpAndSettle();
+        expect(tester.takeAnnouncements(), isEmpty);
+      }
+    });
+
     testWidgets('one slide left while a finger is on it, loop: $loop', (
       tester,
     ) async {
@@ -130,6 +150,205 @@ void main() {
       expect(controller.page, 0);
     });
   }
+
+  testWidgets('in a loop the slide shown stays as others come and go, in every '
+      'frame and with its state', (tester) async {
+    count = 5;
+    await show(
+      tester,
+      carousel(
+        loop: true,
+        itemBuilder: (_, i) => _Kept(key: ValueKey(i), slide: i),
+      ),
+    );
+    controller.jumpToPage(1);
+    await tester.pumpAndSettle();
+    final state = tester.state(find.byKey(const ValueKey(1)));
+    for (final n in [3, 7, 2, 4]) {
+      update(() => count = n);
+      for (var frame = 0; frame < 3; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(find.text('Slide 1').hitTestable(), findsOne, reason: '$n');
+        expect(controller.position.value, 1, reason: '$n');
+      }
+      expect(tester.state(find.byKey(const ValueKey(1))), same(state));
+    }
+    // Turns still find their way, round either end.
+    for (final to in [3, 0, 2]) {
+      controller.animateToPage(to).ignore();
+      await tester.pumpAndSettle();
+      expect(find.text('Slide $to').hitTestable(), findsOne);
+      expect(controller.page, to);
+    }
+  });
+
+  testWidgets('in a loop a turn goes on as a slide comes', (tester) async {
+    await show(tester, carousel(loop: true));
+    controller.animateToPage(1).ignore();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    final place = controller.position.value;
+    expect(place, inExclusiveRange(0, 1));
+    update(() => count = 4);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(controller.position.value, inExclusiveRange(place, 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Slide 1').hitTestable(), findsOne);
+    expect(told, [1]);
+  });
+
+  testWidgets('in a loop it comes back to its slide after others went', (
+    tester,
+  ) async {
+    count = 5;
+    final bucket = PageStorageBucket();
+    Widget page() => PageStorage(
+      bucket: bucket,
+      child: KeyedSubtree(
+        key: const PageStorageKey('slides'),
+        child: carousel(loop: true),
+      ),
+    );
+    await show(tester, page());
+    controller.jumpToPage(1);
+    await tester.pumpAndSettle();
+    update(() => count = 3);
+    await tester.pumpAndSettle();
+    expect(find.text('Slide 1').hitTestable(), findsOne);
+    await show(tester, const SizedBox());
+    await show(tester, page());
+    await tester.pumpAndSettle();
+    expect(find.text('Slide 1').hitTestable(), findsOne);
+  });
+
+  testWidgets(
+    'an arrow, Home or End that turns nothing leaves the focus on the '
+    'control in the slide',
+    (tester) async {
+      final nodes = [for (var i = 0; i < 3; i++) FocusNode()];
+      for (final node in nodes) {
+        addTearDown(node.dispose);
+      }
+      await show(
+        tester,
+        carousel(
+          itemBuilder: (_, i) =>
+              Focus(focusNode: nodes[i], child: Text('Buy $i')),
+        ),
+      );
+      for (final (slide, keys) in [
+        (2, [LogicalKeyboardKey.arrowRight, LogicalKeyboardKey.end]),
+        (0, [LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.home]),
+      ]) {
+        controller.jumpToPage(slide);
+        await tester.pumpAndSettle();
+        nodes[slide].requestFocus();
+        await tester.pump();
+        for (final key in keys) {
+          await tester.sendKeyEvent(key);
+          await tester.pumpAndSettle();
+          expect(controller.page, slide);
+          expect(nodes[slide].hasPrimaryFocus, isTrue, reason: '$key');
+        }
+      }
+      // One that turns takes it along: the control goes with its slide.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(controller.page, 1);
+      expect(nodes[1].hasFocus, isFalse);
+      expect(
+        FocusManager.instance.primaryFocus!.debugLabel,
+        'RawCarousel slides',
+      );
+    },
+  );
+
+  for (final still in [false, true]) {
+    testWidgets(
+      'focusable: false: an arrow gives the focus to the first control '
+      'of the next slide, Reduce Motion: $still',
+      (tester) async {
+        final nodes = [for (var i = 0; i < 4; i++) FocusNode()];
+        for (final node in nodes) {
+          addTearDown(node.dispose);
+        }
+        count = 4;
+        await tester.pumpWidget(
+          harness(
+            reduceMotion: still,
+            Align(
+              alignment: Alignment.topLeft,
+              child: carousel(
+                focusable: false,
+                // The third has none.
+                itemBuilder: (_, i) => i == 2
+                    ? const Text('Nothing to press')
+                    : Column(
+                        children: [
+                          Focus(focusNode: nodes[i], child: Text('Buy $i')),
+                          const Focus(child: Text('More')),
+                        ],
+                      ),
+              ),
+            ),
+          ),
+        );
+        nodes[0].requestFocus();
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        expect(controller.page, 1);
+        expect(nodes[1].hasPrimaryFocus, isTrue);
+        // Over a slide without one the arrows still work.
+        for (final page in [2, 3]) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+          await tester.pumpAndSettle();
+          expect(controller.page, page);
+        }
+        expect(nodes[3].hasPrimaryFocus, isTrue);
+        // Two at once: the last one's.
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.sendKeyEvent(LogicalKeyboardKey.home);
+        await tester.pumpAndSettle();
+        expect(controller.page, 0);
+        expect(nodes[0].hasPrimaryFocus, isTrue);
+      },
+    );
+  }
+
+  testWidgets('without slides it takes no other key', (tester) async {
+    final slides = FocusNode(), after = FocusNode();
+    addTearDown(slides.dispose);
+    addTearDown(after.dispose);
+    await show(
+      tester,
+      Column(
+        children: [
+          SizedBox(
+            width: 400,
+            height: 300,
+            child: RawCarousel(
+              focusNode: slides,
+              itemCount: 0,
+              itemBuilder: (_, i) => Text('Slide $i'),
+            ),
+          ),
+          Focus(focusNode: after, child: const Text('After')),
+        ],
+      ),
+    );
+    slides.requestFocus();
+    await tester.pump();
+    for (final key in [LogicalKeyboardKey.end, LogicalKeyboardKey.arrowRight]) {
+      await tester.sendKeyEvent(key);
+      await tester.pump();
+      expect(slides.hasPrimaryFocus, isTrue);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(after.hasPrimaryFocus, isTrue);
+  });
 
   testWidgets('on a spring it turns to a slide just added', (tester) async {
     for (final waits in [false, true]) {
@@ -206,4 +425,20 @@ void main() {
       expect((controller.page, outside.hasFocus), (page, false));
     }
   });
+}
+
+// A slide with a state.
+class _Kept extends StatefulWidget {
+  const _Kept({super.key, required this.slide});
+
+  final int slide;
+
+  @override
+  State<_Kept> createState() => _KeptState();
+}
+
+class _KeptState extends State<_Kept> {
+  @override
+  Widget build(BuildContext context) =>
+      Center(child: Text('Slide ${widget.slide}'));
 }

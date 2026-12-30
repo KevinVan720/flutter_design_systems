@@ -67,6 +67,12 @@
 
 ### Fixed
 
+- In a `RawCarousel` that loops the slide shown stays as others come and go, with its state, and a turn or a swipe goes
+  on. Another slide stood there for a frame, and the slide shown was built anew.
+- A screen reader hears which slide of a `RawCarousel` is there when the app has taken away the one shown.
+- An arrow key, Home or End that turns no slide of a `RawCarousel` leaves the focus on the control in the slide. With
+  `focusable: false` a key that turns gives it to the first control of the next slide, where it went to slides that
+  don't show it.
 - A `RawBottomSheetRoute`, a `RawSideSheetRoute`, a `RawImageViewerRoute` and a page swiped back stay open when the
   system takes the finger away, such as for a call. A sheet goes back to the size it had, and the viewer to its picture.
   They closed or moved on, as if the user had let go there.
