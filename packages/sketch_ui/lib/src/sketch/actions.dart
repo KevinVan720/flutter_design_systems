@@ -378,8 +378,9 @@ class SketchSplitButton extends StatelessWidget {
         ? const Color(0x00000000)
         : pen?.color ?? layered.sideColor ?? (_primary ? c.onAccent : c.pencil);
     final said = sketchStringOf(label);
+    final seed = sketchSeed('split$said');
     return SketchFrame(
-      seed: sketchSeed('split$said'),
+      seed: seed,
       decoration: ink,
       child: RawSplitButton(
         label: semanticLabel ?? said ?? '',
@@ -387,23 +388,28 @@ class SketchSplitButton extends StatelessWidget {
         actions: actions,
         menuLabel: menuLabel,
         minimumSize: Size(40, height),
-        layoutBuilder: (context, main, toggle) => IntrinsicHeight(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Flexible(child: main),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                child: SketchRule(
-                  color: rule,
-                  side: AxisDirection.left,
-                  seed: 0x7370,
-                  child: const SizedBox(width: 1.2),
+        // Each part's wash ends at the button's drawn line.
+        layoutBuilder: (context, main, toggle) => SketchHandClip(
+          seed: seed,
+          radii: ink.radii,
+          child: IntrinsicHeight(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: main),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  child: SketchRule(
+                    color: rule,
+                    side: AxisDirection.left,
+                    seed: 0x7370,
+                    child: const SizedBox(width: 1.2),
+                  ),
                 ),
-              ),
-              toggle,
-            ],
+                toggle,
+              ],
+            ),
           ),
         ),
         buttonBuilder: (context, details) {
