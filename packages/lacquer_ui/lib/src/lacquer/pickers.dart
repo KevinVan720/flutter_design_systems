@@ -1408,9 +1408,15 @@ _segmentWell(
                 child: Padding(
                   padding:
                       layered.padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(
-                        horizontal: LacquerSpacing.tight,
-                      ),
+                      // With the plaque's own room the first figure stands
+                      // where a text field's words do.
+                      EdgeInsetsDirectional.only(
+                        start:
+                            14 +
+                            theme.density.paddingDelta / 2 -
+                            LacquerSpacing.tight,
+                        end: LacquerSpacing.tight,
+                      ).resolve(Directionality.of(context)),
                   child: Row(
                     children: [
                       Expanded(
@@ -1436,71 +1442,66 @@ _segmentWell(
       final focused = segment.states.contains(WidgetState.focused);
       return MouseRegion(
         cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: RawTapTargets.of(context).touch.width,
-          ),
-          child: SizedBox(
-            height: height,
-            child: Center(
-              widthFactor: 1,
-              child: SizedBox(
-                height: plaque,
-                child: LacquerSpringValue(
-                  value: focused ? 1 : 0,
-                  spring: LacquerMotion.of(context).toggleSpring,
-                  spatial: false,
-                  builder: (context, t, child) {
-                    final ink = !enabled
-                        ? c.textDisabled
-                        : Color.lerp(
-                            segment.isPlaceholder ? c.textMuted : c.text,
-                            c.onLacquer,
-                            t,
-                          )!;
-                    return CustomPaint(
-                      painter: LacquerPlatePainter(
-                        lacquerPlaque(
-                          theme,
-                          const LacquerStateValues(
-                            hover: 0,
-                            press: 0,
-                            focus: 0,
-                            select: 0,
-                          ),
-                          shape: lacquerShape(theme, RawCorner.extraSmall),
-                          foregroundColor: ink,
-                          chosen: t,
+        child: SizedBox(
+          height: height,
+          child: Center(
+            widthFactor: 1,
+            child: SizedBox(
+              height: plaque,
+              child: LacquerSpringValue(
+                value: focused ? 1 : 0,
+                spring: LacquerMotion.of(context).toggleSpring,
+                spatial: false,
+                builder: (context, t, child) {
+                  final ink = !enabled
+                      ? c.textDisabled
+                      : Color.lerp(
+                          segment.isPlaceholder ? c.textMuted : c.text,
+                          c.onLacquer,
+                          t,
+                        )!;
+                  return CustomPaint(
+                    painter: LacquerPlatePainter(
+                      lacquerPlaque(
+                        theme,
+                        const LacquerStateValues(
+                          hover: 0,
+                          press: 0,
+                          focus: 0,
+                          select: 0,
                         ),
-                        Directionality.of(context),
+                        shape: lacquerShape(theme, RawCorner.extraSmall),
+                        foregroundColor: ink,
+                        chosen: t,
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: LacquerSpacing.small,
-                        ),
-                        child: Center(
-                          widthFactor: 1,
-                          child: Text(
-                            segment.text,
-                            style: theme.textTheme.body
-                                .copyWith(
-                                  color: ink,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                )
-                                .merge(
-                                  RawStyleOf([
-                                    style,
-                                    theme.textFieldStyle,
-                                  ], segment.states).textStyle,
-                                ),
-                          ),
+                      Directionality.of(context),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LacquerSpacing.tight,
+                      ),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Text(
+                          segment.text,
+                          style: theme.textTheme.body
+                              .copyWith(
+                                color: ink,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              )
+                              .merge(
+                                RawStyleOf([
+                                  style,
+                                  theme.textFieldStyle,
+                                ], segment.states).textStyle,
+                              ),
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
             ),
           ),

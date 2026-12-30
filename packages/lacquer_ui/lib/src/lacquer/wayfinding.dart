@@ -73,48 +73,54 @@ class LacquerBreadcrumb extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: RawChipGroup(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: LacquerSpacing.small,
-        children: [
-          for (final (i, crumb) in crumbs.indexed) ...[
-            if (i > 0)
-              ExcludeSemantics(
-                child: CustomPaint(
-                  size: const Size.square(8),
-                  painter: _LozengePainter(fill: layered.iconColor ?? c.metal),
-                ),
-              ),
-            if (i < crumbs.length - 1 && crumb.onPressed != null)
-              LacquerLink(crumb.label, onPressed: crumb.onPressed)
-            else
-              Semantics(
-                // The place the reader is: said as the current page. It
-                // stands in the room a link's plate takes round its words, so
-                // the lozenges stand evenly between the places.
-                selected: i == crumbs.length - 1,
-                child: Padding(
-                  padding:
-                      RawStyleOf([
-                        theme.textButtonStyle,
-                      ], const {}).padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(
-                        horizontal: LacquerSpacing.small,
-                        vertical: 2,
-                      ),
-                  child: lacquerText(
-                    crumb.label,
-                    style: theme.textTheme.body
-                        .copyWith(
-                          color: layered.foregroundColor ?? c.text,
-                          fontWeight: FontWeight.w500,
-                        )
-                        .merge(layered.textStyle),
+      child: RawTapTargetScope(
+        // A lozenge stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: RawChipGroup(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: LacquerSpacing.small,
+          children: [
+            for (final (i, crumb) in crumbs.indexed) ...[
+              if (i > 0)
+                ExcludeSemantics(
+                  child: CustomPaint(
+                    size: const Size.square(8),
+                    painter: _LozengePainter(
+                      fill: layered.iconColor ?? c.metal,
+                    ),
                   ),
                 ),
-              ),
+              if (i < crumbs.length - 1 && crumb.onPressed != null)
+                LacquerLink(crumb.label, onPressed: crumb.onPressed)
+              else
+                Semantics(
+                  // The place the reader is: said as the current page. It
+                  // stands in the room a link's plate takes round its words, so
+                  // the lozenges stand evenly between the places.
+                  selected: i == crumbs.length - 1,
+                  child: Padding(
+                    padding:
+                        RawStyleOf([
+                          theme.textButtonStyle,
+                        ], const {}).padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: LacquerSpacing.small,
+                          vertical: 2,
+                        ),
+                    child: lacquerText(
+                      crumb.label,
+                      style: theme.textTheme.body
+                          .copyWith(
+                            color: layered.foregroundColor ?? c.text,
+                            fontWeight: FontWeight.w500,
+                          )
+                          .merge(layered.textStyle),
+                    ),
+                  ),
+                ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

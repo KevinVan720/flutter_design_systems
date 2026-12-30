@@ -1,3 +1,12 @@
+## 5.10.2
+
+### Fixed
+
+- The lozenges of a `LacquerBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
+  the width of a tap target round it, which moved them away. It is as high to press as before.
+- The figures of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure
+  than from the minutes. A press beside them goes to the nearest.
+
 ## 5.10.1
 
 ### Fixed
