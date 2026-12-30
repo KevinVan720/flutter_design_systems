@@ -19,6 +19,9 @@
   80. They stayed 56.
 - The gap round a picked point or cell in an area chart, a scatter chart and a heatmap shows the card or the colour
   the chart stands on, where it had the page's colour.
+- In a browser the page stands still for less time when a visit begins and when the first menu opens: the engine
+  compiled a program for each kind of soft shadow. The shadow of what is raised, in any shape, and in between while a
+  shape changes, is drawn without a blur now (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
 
 ## 5.6.3
 

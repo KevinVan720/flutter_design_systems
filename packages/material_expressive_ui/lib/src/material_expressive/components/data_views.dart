@@ -1461,7 +1461,7 @@ class _ExpressiveDataInk {
     String title,
     List<(int?, String, String)> rows,
   ) => DecoratedBox(
-    decoration: BoxDecoration(
+    decoration: RawBoxDecoration(
       color: c.surfaceContainer,
       borderRadius: BorderRadius.circular(
         ExpressiveShapeTokens.cornerValueMedium,
