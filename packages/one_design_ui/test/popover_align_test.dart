@@ -1,7 +1,6 @@
 // What opens at the end of a page lines up with the end of what opens it.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:one_design_ui/one_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawOverlayAnchor, RawPopoverAlign;
 
 void main() {
   for (final align in [RawPopoverAlign.start, RawPopoverAlign.end]) {

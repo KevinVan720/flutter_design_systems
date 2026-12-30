@@ -25,7 +25,17 @@ export 'package:flutter/services.dart'
 export 'package:flutter/widgets.dart';
 // ui_core's types a page gives the parts, so that it needs no other import.
 export 'package:ui_core/ui_core.dart'
-    show RawRadioGroupTraversal, RawTapTargetScope, RawTapTargets;
+    show
+        RawBranchBackBehavior,
+        RawOtpController,
+        RawOverlayAnchor,
+        RawPopoverSide,
+        RawRadioGroupTraversal,
+        RawSheetEdge,
+        RawTapTargetScope,
+        RawTapTargets,
+        RawToastController,
+        RawWidgetsLocalizations;
 
 export 'src/app.dart'
     show PolariscopeApp, PolariscopeHost, PolariscopePageRoute;

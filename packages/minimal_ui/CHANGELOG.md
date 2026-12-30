@@ -7,6 +7,9 @@
 - The skill `minimal-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 - `MinimalDatePicker.selectable` says which days can be chosen, as `MinimalDateTimePicker.selectable` does.
+- The package's own import brings ui_core's `RawBranchBackBehavior`, `RawCorner`, `RawCornerScale`, `RawCorners`,
+  `RawShapeScheme`, `RawTabController`, `RawTapTargetScope`, `RawTimeOfDay` and `RawWidgetsLocalizations` too, so an app
+  needs no import of ui_core for them.
 
 ### Changed
 

@@ -3,7 +3,6 @@
 /// page.
 library;
 
-import 'package:ui_core/ui_core.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

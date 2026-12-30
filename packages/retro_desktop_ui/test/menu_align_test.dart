@@ -1,6 +1,5 @@
 // A menu lines up with the start of its control, or with its end.
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

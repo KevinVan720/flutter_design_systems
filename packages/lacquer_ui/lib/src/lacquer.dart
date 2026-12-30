@@ -4,17 +4,28 @@ library;
 // ui_core's types a page gives the parts, so that it needs no other import.
 export 'package:ui_core/ui_core.dart'
     show
+        RawBranchBackBehavior,
         RawCarouselController,
+        RawCorner,
+        RawCornerScale,
+        RawCorners,
+        RawDataTableController,
+        RawDensity,
         RawForm,
         RawGlyph,
         RawGlyphs,
         RawMotion,
         RawNamedPalette,
+        RawOtpController,
+        RawSheetEdge,
         RawStyle,
+        RawTapTargetScope,
         RawTextField,
         RawThemeExtension,
         RawThemeExtensions,
-        RawTypeface;
+        RawToastController,
+        RawTypeface,
+        RawWidgetsLocalizations;
 
 export 'lacquer/actions.dart';
 export 'lacquer/app.dart';

@@ -4,7 +4,7 @@ Widgets without a design, for a Flutter design system of your own. ui_core handl
 readers and animation, and you draw every state. It depends on Flutter alone and needs neither Material nor Cupertino.
 
 The [design systems in this repository](https://github.com/wenkaifan0720/flutter_design_systems) are built on it and
-export it, so an app that uses one of them doesn't have to add it.
+export what an app needs of it, so an app that uses one of them doesn't have to add it.
 
 ## Install
 

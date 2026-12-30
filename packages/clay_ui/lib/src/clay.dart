@@ -8,17 +8,27 @@ library;
 // ui_core's types a page gives the parts, so that it needs no other import.
 export 'package:ui_core/ui_core.dart'
     show
+        RawBranchBackBehavior,
         RawCarouselController,
+        RawCorner,
         RawCornerStyle,
+        RawCorners,
+        RawDataTableController,
         RawForm,
         RawFormField,
         RawGlyph,
         RawGlyphs,
+        RawHct,
         RawMotion,
         RawNamedPalette,
+        RawOtpController,
+        RawPopoverSide,
         RawRadioGroupTraversal,
+        RawSheetEdge,
+        RawTapTargetScope,
         RawTapTargets,
         RawTextField,
+        RawToastController,
         RawTypeface,
         RawWidgetsLocalizations;
 

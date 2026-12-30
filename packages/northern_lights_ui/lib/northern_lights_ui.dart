@@ -8,8 +8,13 @@ export 'package:ui_core/ui_core.dart'
     show
         RawButton,
         RawNamedDateRange,
+        RawOtpController,
+        RawOverlayAnchor,
+        RawPopoverSide,
+        RawSheetEdge,
         RawTapTargetScope,
         RawTapTargets,
+        RawToastController,
         RawWidgetsLocalizations;
 
 export 'src/app.dart';

@@ -3,7 +3,6 @@
 // words as written.
 import 'package:studio_ui/studio_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 const _cases = [
   (Locale('tr'), 'Bilgi', 'BİLGİ', 'işık ılgaz', 'İI'),

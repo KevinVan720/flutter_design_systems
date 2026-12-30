@@ -7,7 +7,6 @@
 // its naming to the field round it.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 Future<void> _show(WidgetTester tester, Locale locale, Widget child) async {
   tester.view.devicePixelRatio = 2;

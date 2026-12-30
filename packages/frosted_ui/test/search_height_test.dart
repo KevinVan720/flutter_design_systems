@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawTapTargetScope;
 
 void main() {
   testWidgets('a search field and the link that looks like one have the height '
