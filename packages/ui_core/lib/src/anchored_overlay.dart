@@ -95,8 +95,12 @@ enum RawPopoverFit {
   /// hold it and the other has more room, so a month never runs off the
   /// screen, or shrinks and scrolls, while the other side holds it. It is
   /// measured on the roomier side, so a surface that caps itself at
-  /// [RawPopoverInfo.maxSize] (scrolling where neither side holds it) still
-  /// shows its whole extent.
+  /// [RawPopoverInfo.maxSize] still shows its whole extent.
+  ///
+  /// Above or below an anchor where neither side holds it, it has the
+  /// screen's whole height and lies over the anchor as far as it must, so the
+  /// buttons at a picker's foot stay on the screen. Over an on-screen
+  /// keyboard it keeps to the roomier side, and what is typed stays in view.
   ///
   /// A surface that grows as it opens (a `SizeTransition`, an `Align` whose
   /// height factor follows [RawPopoverInfo.animation], an `AnimatedSize`)
@@ -286,6 +290,8 @@ class RawPopoverInfo {
   final Rect anchorRect;
 
   /// The most room it has on that side; a long surface scrolls within it.
+  /// With [RawPopoverFit.whole], where neither side holds it, the size of the
+  /// bounds.
   /// Placed by a [RawPopover.positionDelegate], which may put it anywhere,
   /// the size of the bounds it keeps to
   /// ([RawPopoverPositionContext.bounds]).
@@ -1065,10 +1071,11 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   double? _extent;
 
   // Told the surface's extent as it is laid out. On the wrong side for it,
-  // the surface waits unpainted for the next frame, built with it.
-  void _onExtent(double extent, bool wrongSide) {
+  // the surface waits unpainted for the next frame, built with it; with too
+  // little height it is built again too.
+  void _onExtent(double extent, bool isWrong) {
     _extent = extent;
-    if (!wrongSide) return;
+    if (!isWrong) return;
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         if (mounted) setState(() {});
@@ -1906,9 +1913,22 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       direction,
       extent: _extent,
     );
-    // Placed by the caller, anywhere in the bounds (over its anchor too): as
-    // large as the bounds, not one side's room.
-    final maxSize = delegate != null
+    // A field that is typed in stays in view over the on-screen keyboard.
+    final mayCover =
+        delegate == null &&
+        (_overlayView(context)?.viewInsets.bottom ?? 0) == 0;
+    final covers =
+        mayCover &&
+        rawCoversAnchor(
+          anchor,
+          bounds,
+          widget.placement,
+          direction,
+          extent: _extent,
+        );
+    // Placed by the caller, anywhere in the bounds (over its anchor too), or
+    // held by neither side: as large as the bounds, not one side's room.
+    final maxSize = delegate != null || covers
         ? bounds.size
         : rawOverlayMaxSize(anchor, bounds, side, gap, direction);
     final info = RawPopoverInfo(
@@ -2057,6 +2077,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       placed: _placed,
       outer: outer,
       clear: clear,
+      mayCover: mayCover,
+      covers: covers,
       // The caller's place.
       placeAt: delegate == null
           ? null
