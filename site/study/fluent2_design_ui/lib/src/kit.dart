@@ -1362,7 +1362,8 @@ class _FluentKit extends StudioKit {
     required Widget Function(Task task) card,
   }) => LayoutBuilder(
     builder: (context, box) {
-      const least = 240.0, gaps = 36.0;
+      const least = 240.0;
+      final gaps = 3 * context.t.spacing.m;
       // Where the stages don't all fit, they go on to the page's edges.
       final over = box.maxWidth >= 4 * least + gaps
           ? 0.0

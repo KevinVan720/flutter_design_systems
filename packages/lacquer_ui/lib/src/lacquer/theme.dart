@@ -162,7 +162,7 @@ class LacquerColors with Diagnosticable {
   /// A lacquer of the app's own, built on Laque noire's by [brightness]:
   /// [background] the page's lacquer, [metal] the brass and [lacquer] the main
   /// action's fill, each used as given. A colour left out stays Laque
-  /// noire's.
+  /// noire's. The border of an empty control ([lineStrong]) is of the [metal].
   ///
   /// The background's hue and tone carry the card's, the dialog's and the well's
   /// lacquer and the hairlines, each its own step from the page as in Laque
@@ -197,6 +197,7 @@ class LacquerColors with Diagnosticable {
       c = c.copyWith(
         metal: metal,
         accent: metal,
+        lineStrong: _strongLine(c, metal),
         onMetal: RawPalette.mostReadable(
           [
             c.onMetal,
@@ -209,6 +210,18 @@ class LacquerColors with Diagnosticable {
       );
     }
     return c;
+  }
+
+  // The border of an empty control in [metal]: as far in tone from it as [own]'s
+  // from its brass, and at least as clear on its lacquer as [own]'s.
+  static Color _strongLine(LacquerColors own, Color metal) {
+    final given = RawHct.fromColor(metal);
+    final line = RawHct.fromColor(own.lineStrong).tone;
+    final tone = given.tone + line - RawHct.fromColor(own.metal).tone;
+    final clearer = own.brightness == Brightness.dark
+        ? math.max(tone, line)
+        : math.min(tone, line);
+    return given.withTone(clearer.clamp(0.0, 100.0)).toColor();
   }
 
   // [own] moved onto [ground]: each lacquer and hairline its own step of tone
