@@ -47,6 +47,11 @@ Future<int> _inPageColour(
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
+  // Not by way of a layer: a phone's browser draws one in passes of its own.
+  expect(
+    find.byKey(const ValueKey('panel')),
+    isNot(paints..something((method, _) => method == #saveLayer)),
+  );
   final image = (await tester.runAsync(
     () => tester
         .renderObject<RenderRepaintBoundary>(find.byKey(const ValueKey('all')))

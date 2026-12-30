@@ -260,6 +260,22 @@ abstract class _AxesPainter extends CustomPainter {
       old.axisWidth != axisWidth;
 }
 
+// The points between one gap and the next.
+List<List<RawChartPoint>> _runs(List<RawChartPoint> points) {
+  final runs = <List<RawChartPoint>>[[]];
+  for (final p in points) {
+    if (p.y != null) {
+      runs.last.add(p);
+    } else if (runs.last.isNotEmpty) {
+      runs.add([]);
+    }
+  }
+  return [
+    for (final run in runs)
+      if (run.isNotEmpty) run,
+  ];
+}
+
 class _LinePainter extends _AxesPainter {
   _LinePainter({
     required super.details,
@@ -280,24 +296,60 @@ class _LinePainter extends _AxesPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    paintAxes(canvas);
     final d = details;
     final plot = d.plotArea;
     // Rings at the points when they stand apart enough to show them.
     final n = d.series.fold(0, (m, s) => math.max(m, s.points.length));
     final dotted = n > 1 && plot.width / (n - 1) >= 18;
-    for (final (i, s) in d.series.indexed) {
+    final lines = [
+      for (final s in d.series)
+        [
+          for (final run in _runs(s.points))
+            [for (final p in run) Offset(d.x.map(p.x), d.y.map(p.y!))],
+        ],
+    ];
+    final a = lit;
+    final picked = [
+      if (a != null)
+        for (final (i, s) in d.series.indexed)
+          if (a.index < s.points.length)
+            if (s.points[a.index] case RawChartPoint(:final x, y: final y?))
+              (i, Offset(d.x.map(x), d.y.map(y))),
+    ];
+    // Each point a small ring drawn by hand on the line.
+    final rings = [
+      if (dotted)
+        for (final (i, runs) in lines.indexed)
+          for (final run in runs)
+            if (run.length > 1)
+              for (final (k, o) in run.indexed)
+                if (!picked.contains((i, o)))
+                  (
+                    i,
+                    SketchPencil.disc(
+                      0x7069 + i * 131 + k,
+                      Rect.fromCircle(center: o, radius: 3.2),
+                      wobble: 0.4 * roughness,
+                    ),
+                  ),
+    ];
+    // The rings are cut free of the lines, on the page, a card or a colour of the
+    // app's own.
+    canvas.save();
+    clipOut(canvas, Offset.zero & size, [
+      for (final (_, ring) in rings) ring,
+      for (final (i, at) in picked)
+        SketchPencil.disc(
+          0x6861 + i,
+          Rect.fromCircle(center: at, radius: 6.5),
+          wobble: 0.6 * roughness,
+        ),
+    ]);
+    paintAxes(canvas);
+    for (final (i, runs) in lines.indexed) {
       final color = palette[i % palette.length];
-      final runs = <List<Offset>>[[]];
-      for (final p in s.points) {
-        if (p.y == null) {
-          if (runs.last.isNotEmpty) runs.add([]);
-          continue;
-        }
-        runs.last.add(Offset(d.x.map(p.x), d.y.map(p.y!)));
-      }
       final r = SketchRandom(i * 97 + 0x6c6e);
-      for (final run in runs.where((r) => r.isNotEmpty)) {
+      for (final run in runs) {
         if (filled && run.length > 1) {
           final under = Path()..moveTo(run.first.dx, base);
           for (final o in run) {
@@ -354,28 +406,9 @@ class _LinePainter extends _AxesPainter {
             ),
             Paint()..color = color,
           );
-        } else if (dotted) {
-          // Each point a small ring drawn by hand on the line.
-          for (final (k, o) in run.indexed) {
-            final ring = SketchPencil.disc(
-              0x7069 + i * 131 + k,
-              Rect.fromCircle(center: o, radius: 3.2),
-              wobble: 0.4 * roughness,
-            );
-            canvas
-              ..drawPath(ring, Paint()..color = colors.paper)
-              ..drawPath(
-                ring,
-                Paint()
-                  ..color = color
-                  ..style = PaintingStyle.stroke
-                  ..strokeWidth = 1.6,
-              );
-          }
         }
       }
     }
-    final a = lit;
     if (a != null) {
       final x = d.x.map(d.series[a.series].points[a.index].x);
       final p = Path();
@@ -394,29 +427,26 @@ class _LinePainter extends _AxesPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2,
       );
-      for (final (i, s) in d.series.indexed) {
-        if (a.index >= s.points.length) continue;
-        final pt = s.points[a.index];
-        if (pt.y == null) continue;
-        final at = Offset(d.x.map(pt.x), d.y.map(pt.y!));
-        canvas
-          ..drawPath(
-            SketchPencil.disc(
-              0x6861 + i,
-              Rect.fromCircle(center: at, radius: 6.5),
-              wobble: 0.6 * roughness,
-            ),
-            Paint()..color = colors.paper,
-          )
-          ..drawPath(
-            SketchPencil.disc(
-              0x646f + i,
-              Rect.fromCircle(center: at, radius: 4.5),
-              wobble: 0.5 * roughness,
-            ),
-            Paint()..color = palette[i % palette.length],
-          );
-      }
+    }
+    canvas.restore();
+    for (final (i, ring) in rings) {
+      canvas.drawPath(
+        ring,
+        Paint()
+          ..color = palette[i % palette.length]
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6,
+      );
+    }
+    for (final (i, at) in picked) {
+      canvas.drawPath(
+        SketchPencil.disc(
+          0x646f + i,
+          Rect.fromCircle(center: at, radius: 4.5),
+          wobble: 0.5 * roughness,
+        ),
+        Paint()..color = palette[i % palette.length],
+      );
     }
   }
 
@@ -1350,7 +1380,7 @@ class SketchPieChart extends StatelessWidget {
                   details: d,
                   palette: palette,
                   pattern: theme.effects.hatch.pattern,
-                  paper: rest.backgroundColor ?? c.paper,
+                  paper: rest.backgroundColor,
                   pencil: c.pencil,
                   accent: c.accent,
                   roughness: theme.effects.line,
@@ -1585,7 +1615,9 @@ class _PiePainter extends CustomPainter {
   final RawPieChartDetails details;
   final List<Color> palette;
   final SketchHatchPattern pattern;
-  final Color paper;
+
+  /// What stands under the hatching; null leaves the ground bare.
+  final Color? paper;
   final Color pencil;
 
   // The keys' focus: a pencil zigzag along the slice they are on.
@@ -1696,8 +1728,10 @@ class _PiePainter extends CustomPainter {
       final color = palette[i % palette.length];
       canvas
         ..save()
-        ..clipPath(path)
-        ..drawRect(outer, Paint()..color = paper);
+        ..clipPath(path);
+      if (paper case final paper?) {
+        canvas.drawRect(outer, Paint()..color = paper);
+      }
       sketchSeriesFill(
         canvas,
         outer,

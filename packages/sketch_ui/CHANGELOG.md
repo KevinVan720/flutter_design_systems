@@ -23,6 +23,8 @@
 - The lists of a `SketchCombobox` and a `SketchTagInput` mark their rows as a `SketchSelect`'s: the value has a tick
   alone, one row is shaded, and the keys' row has the zigzag under its words.
 - A press on the arrow of a `SketchCombobox` opens its list. It did nothing.
+- The rings of a line or area chart are open, and the hatching of a pie chart lies on what the chart stands on: a card
+  or a colour of your own shows there, where they were filled with the page's paper.
 
 ## 5.8.1
 
