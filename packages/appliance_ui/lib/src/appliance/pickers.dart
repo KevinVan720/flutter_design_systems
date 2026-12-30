@@ -46,8 +46,11 @@ ApplianceSurfaceDecoration _wellFace(
 }
 
 /// The plate an open list of suggestions stands on.
-Widget _plate(BuildContext context, Widget list) =>
-    ApplianceMenuPlate(scroll: false, child: list);
+// As far from its field as a select's, over it and under it.
+Widget _plate(BuildContext context, Widget list) => Padding(
+  padding: const EdgeInsets.symmetric(vertical: ApplianceSpacing.tight + 2),
+  child: ApplianceMenuPlate(scroll: false, child: list),
+);
 
 /// A combobox: a well that suggests as you type, the select's up-and-down
 /// legend at its end. The suggestions open on a plate under it, the one

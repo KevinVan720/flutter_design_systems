@@ -124,8 +124,7 @@ Future<List<String>> unreadStates(
     await mouse.moveTo(own.first.$2);
     await mouse.down(own.first.$2);
     await mouse.up();
-    await tester.pump();
-    await tester.pump(_settled);
+    await _rest(tester);
     await read('after a click on "${own.first.$1}"');
     final open = _words(tester).length;
     if (open > own.length) {
@@ -141,6 +140,16 @@ Future<List<String>> unreadStates(
 }
 
 const _settled = Duration(seconds: 1);
+
+/// To the end of what an input starts. A part may answer it a frame later, as
+/// the chosen row of a list does that lends its fill to another: that answer has
+/// its own time to end.
+Future<void> _rest(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(_settled);
+  await tester.pump(_settled);
+}
+
 const _away = Offset(790, 590);
 const _stops = 4;
 const _most = 8;
@@ -159,8 +168,7 @@ Future<void> _walkTheKeys(
       LogicalKeyboardKey.arrowDown,
     ]) {
       await tester.sendKeyEvent(key);
-      await tester.pump();
-      await tester.pump(_settled);
+      await _rest(tester);
       if (key == LogicalKeyboardKey.tab) {
         final focus = FocusManager.instance.primaryFocus;
         if (focus == null || !been.add(focus)) return;
@@ -171,8 +179,7 @@ Future<void> _walkTheKeys(
       );
     }
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pump();
-    await tester.pump(_settled);
+    await _rest(tester);
   }
 }
 
@@ -190,8 +197,7 @@ Future<void> _goOver(
     if (i >= words.length) return;
     final (word, at) = words[i];
     await mouse.moveTo(at);
-    await tester.pump();
-    await tester.pump(_settled);
+    await _rest(tester);
     await read('with the pointer on "$word"');
     await mouse.down(at);
     await tester.pump();
@@ -200,8 +206,7 @@ Future<void> _goOver(
     await read('with "$word" held');
     await mouse.moveTo(_away);
     await mouse.up();
-    await tester.pump();
-    await tester.pump(_settled);
+    await _rest(tester);
   }
 }
 

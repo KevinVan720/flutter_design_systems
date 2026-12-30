@@ -1367,8 +1367,7 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
                 states.contains(WidgetState.hovered) ||
                 states.contains(WidgetState.selected),
           ),
-          surfaceBuilder: (context, list) =>
-              SketchPanel(style: panel, child: list),
+          surfaceBuilder: (context, list) => _listSheet(panel, list),
           emptyBuilder: (context) => Padding(
             padding: const EdgeInsets.all(SketchSpacing.medium),
             child: Text(
@@ -1381,6 +1380,13 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
     );
   }
 }
+
+// The sheet of a field's options, as far from the field as a select's, over it
+// and under it.
+Widget _listSheet(RawStyleOf panel, Widget list) => Padding(
+  padding: const EdgeInsets.symmetric(vertical: SketchSpacing.tight),
+  child: SketchPanel(style: panel, child: list),
+);
 
 /// Tags typed in one pencil box: each value a small drawn tag with a key
 /// that removes it, the text after them narrowing [options] on a sheet of
@@ -1554,8 +1560,7 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
                   states.contains(WidgetState.hovered) ||
                   states.contains(WidgetState.selected),
             ),
-            surfaceBuilder: (context, list) =>
-                SketchPanel(style: panel, child: list),
+            surfaceBuilder: (context, list) => _listSheet(panel, list),
             tagBuilder: (context, value, tag) {
               final label = widget.displayStringForOption(value);
               final chip = RawStyleOf(

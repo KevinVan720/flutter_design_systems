@@ -391,8 +391,16 @@ class _StudioTextFieldState extends State<StudioTextField> {
       selectionControls: StudioTextSelectionControls.of(defaultTargetPlatform),
       magnifierConfiguration: StudioTextMagnifier.configuration,
       builder: (context, field) {
+        final height = layered.grownHeightOf(context, theme.controlHeight);
+        // Beside several lines it has the middle of a field of one line.
+        Widget beside(Widget child) => oneLine
+            ? child
+            : ConstrainedBox(
+                constraints: BoxConstraints(minHeight: height),
+                child: Center(widthFactor: 1, heightFactor: 1, child: child),
+              );
         final Widget entryBox = RawTextEntryBox(
-          minHeight: layered.grownHeightOf(context, theme.controlHeight),
+          minHeight: height,
           controller: _controller,
           maxLines: widget.maxLines,
           // Suggested words stand where the hint would.
@@ -454,31 +462,40 @@ class _StudioTextFieldState extends State<StudioTextField> {
                     size: layered.iconSize ?? 20,
                   ),
                   child: Row(
+                    // The suffix keeps to the last line, the icon to the first.
                     crossAxisAlignment: oneLine
                         ? CrossAxisAlignment.center
-                        : CrossAxisAlignment.start,
+                        : CrossAxisAlignment.end,
                     children: [
-                      if (widget.prefixIcon != null)
-                        Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            start: StudioSpacing.medium,
-                            top: oneLine ? 0 : StudioSpacing.medium,
-                          ),
-                          child: widget.prefixIcon,
-                        ),
                       Expanded(
-                        child: Padding(
-                          padding:
-                              layered.padding(Directionality.of(context)) ??
-                              const EdgeInsets.symmetric(
-                                horizontal: StudioSpacing.medium + 2,
+                        child: Row(
+                          crossAxisAlignment: oneLine
+                              ? CrossAxisAlignment.center
+                              : CrossAxisAlignment.start,
+                          children: [
+                            if (widget.prefixIcon != null)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: StudioSpacing.medium,
+                                ),
+                                child: beside(widget.prefixIcon!),
                               ),
-                          child: oneLine
-                              ? RawCapCenter(
+                            Expanded(
+                              child: Padding(
+                                padding:
+                                    layered.padding(
+                                      Directionality.of(context),
+                                    ) ??
+                                    const EdgeInsets.symmetric(
+                                      horizontal: StudioSpacing.medium + 2,
+                                    ),
+                                child: RawCapCenter(
                                   capHeightFactor: theme.capHeightFactor,
                                   child: entry,
-                                )
-                              : entry,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       if (widget.suffix != null)
@@ -486,9 +503,11 @@ class _StudioTextFieldState extends State<StudioTextField> {
                           padding: const EdgeInsetsDirectional.only(
                             end: StudioSpacing.medium,
                           ),
-                          child: DefaultTextStyle(
-                            style: theme.textTheme.secondary,
-                            child: widget.suffix!,
+                          child: beside(
+                            DefaultTextStyle(
+                              style: theme.textTheme.secondary,
+                              child: widget.suffix!,
+                            ),
                           ),
                         ),
                     ],

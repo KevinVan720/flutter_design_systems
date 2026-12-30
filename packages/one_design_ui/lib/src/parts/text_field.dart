@@ -383,7 +383,7 @@ class _OneTextFieldState extends State<OneTextField> {
     final row = Padding(
       padding: EdgeInsets.only(left: room.left, right: room.right),
       child: Row(
-        // A small button stands at the last of several lines.
+        // What stands at the end keeps to the last of several lines.
         crossAxisAlignment: oneLine
             ? CrossAxisAlignment.center
             : CrossAxisAlignment.end,
@@ -418,23 +418,23 @@ class _OneTextFieldState extends State<OneTextField> {
                   const SizedBox(width: 6),
                   beside(Text(_apart(after), style: quiet)),
                 ],
-                if (widget.trailing case final end? when !button) ...[
-                  const SizedBox(width: 10),
-                  beside(IconTheme.merge(data: glyphs, child: end)),
-                ],
               ],
             ),
           ),
-          if (button) ...[
-            const SizedBox(width: 4),
-            SizedBox(
-              height: oneLine ? null : line + 2 * room.bottom,
+          if (widget.trailing case final end?) ...[
+            SizedBox(width: button ? 4 : 10),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: oneLine ? 0 : line + 2 * room.bottom,
+              ),
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: onLine
-                    ? OneFieldEnd(child: widget.trailing!)
-                    : widget.trailing,
+                child: !button
+                    ? IconTheme.merge(data: glyphs, child: end)
+                    : onLine
+                    ? OneFieldEnd(child: end)
+                    : end,
               ),
             ),
           ],

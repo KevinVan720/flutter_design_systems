@@ -3,6 +3,8 @@
 ### Fixed
 
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- What stands at the end of a `PixelTextField` with several lines, a send button say, keeps to the last line. It stayed at
+  the top while the field grew.
 - `PixelDialPicker`: the pointer stands out from the knob's rim. Inside it, it lay on the figures of a value on two
   lines, such as "26.5 °C".
 - A date's window at larger pixels (`pixelSize: 3`) is as wide as a phone allows. Its month was cut, its weekdays ran

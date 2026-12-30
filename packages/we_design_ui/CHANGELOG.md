@@ -30,6 +30,8 @@
   were 6 lower.
 - `showWeActionSheet` at a desk opens under the button and no longer over it.
 - A letter in a `WeIconButton` takes the button's colour.
+- What stands at the end of a `WeTextField` with several lines, a send button say, keeps to the last line. It stayed at
+  the top while the field grew.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 1.0.1

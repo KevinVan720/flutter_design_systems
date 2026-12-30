@@ -425,17 +425,14 @@ class _WeTextFieldState extends State<WeTextField> {
           const SizedBox(width: 4),
           beside(Text(_apart(after), style: quiet)),
         ],
-        if (widget.trailing case final end? when !button) ...[
-          const SizedBox(width: 8),
-          beside(IconTheme.merge(data: glyphs, child: end)),
-        ],
         if (part.isError && widget.trailing == null) ...[
           const SizedBox(width: 8),
           beside(WeIcon(WeIcons.errorFilled, size: 24, color: c.danger)),
         ],
       ],
     );
-    // A button stands on the last line of several, where the text goes on.
+    // What stands at the end keeps to the last of several lines, where the text
+    // goes on.
     final line =
         MediaQuery.textScalerOf(context).scale(words.fontSize!) *
             words.height! +
@@ -446,20 +443,27 @@ class _WeTextFieldState extends State<WeTextField> {
         context,
         over: !oneLine,
         top: room.top,
-        child: button
+        child: widget.trailing != null
             ? Row(
                 crossAxisAlignment: oneLine
                     ? CrossAxisAlignment.center
                     : CrossAxisAlignment.end,
                 children: [
                   Expanded(child: text),
-                  const SizedBox(width: 4),
+                  SizedBox(width: button ? 4 : 8),
                   ConstrainedBox(
                     constraints: BoxConstraints(minHeight: line),
                     child: Center(
                       widthFactor: 1,
                       heightFactor: 1,
-                      child: level(widget.trailing!),
+                      child: level(
+                        button
+                            ? widget.trailing!
+                            : IconTheme.merge(
+                                data: glyphs,
+                                child: widget.trailing!,
+                              ),
+                      ),
                     ),
                   ),
                 ],

@@ -85,11 +85,45 @@ class _RowsState extends State<_Rows> {
   );
 }
 
+/// A line whose words change at once with the focus and whose ground fades, both a
+/// frame after the focus came.
+class _Later extends StatefulWidget {
+  const _Later();
+
+  @override
+  State<_Later> createState() => _LaterState();
+}
+
+class _LaterState extends State<_Later> {
+  var _on = false;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    onFocusChange: (on) => WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _on = on);
+    }),
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      color: _on ? _paper : _ink,
+      height: 40,
+      width: double.infinity,
+      child: Text(
+        'Review',
+        style: TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 16,
+          color: _on ? _ink : _paper,
+        ),
+      ),
+    ),
+  );
+}
+
 void main() {
   testStatesRead(
     loadFonts: _roboto,
     apps: const {'light': _app},
-    parts: {'rows': _Rows.new},
+    parts: {'rows': _Rows.new, 'a line that fades': _Later.new},
   );
 
   for (final (lost, state) in const [
