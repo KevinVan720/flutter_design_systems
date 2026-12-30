@@ -1,14 +1,48 @@
 The main button says what happens next. It suits a service that everybody has to be able to use, such as a permit, a booking or a health app.
 
+## Build an app
+
+`CivicApp` takes the place of `MaterialApp`; for a router there is `CivicApp.router`. To keep your `MaterialApp`, put a `CivicHost` in its `builder:`.
+
+For an app with several main pages, `CivicAppShell` shows them in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a navigation at the side from 1024. With `CivicAppShell.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open. For a page without a question, such as a list, use a `CivicScreen`.
+
+Civic's fields don't take part in a `Form`. Check the answers when the button is pressed, and give each field its error as `errorText`.
+
 ## A service, page by page
 
 A service is a row of pages: a start page with `CivicButton.start`, one page for each question, one to check the answers and one that says it is done.
 
-`CivicPageBody` is such a page: the way back, the errors, the heading, what is asked and its one `action`. It scrolls by itself.
+Such a page is a `CivicScaffold` with a `CivicPageBody`. It scrolls when it is long:
+
+```dart
+CivicScaffold(
+  topBar: CivicTopBar(
+    title: const Text('Parking permit'),
+    leading: CivicTopBar.autoLeading(context),
+  ),
+  body: CivicPageBody(
+    caption: const Text('Question 2 of 5'),
+    title: const Text('Your address'),
+    action: CivicButton(
+      onPressed: next,
+      child: const Text('Continue'),
+    ),
+    children: [
+      CivicTextField(
+        labelText: 'Street',
+        controller: street,
+        errorText: error,
+      ),
+    ],
+  ),
+)
+```
+
+`autoLeading` is a back button where there is a page to go back to. If a form has errors, list them at the top with a `CivicErrorSummary` as the `errorSummary`.
 
 ## Change the colours
 
-The buttons, links and marks are blue. For a colour of your own make a theme for light and one for dark mode; `danger`, `success` and `focus` are for the colours that carry a meaning:
+The buttons, links and marks are blue. `action` changes them; `danger`, `success` and `focus` change the colours for an error, for success and for the focus:
 
 ```dart
 CivicApp(
@@ -35,11 +69,11 @@ CivicApp(
 | `noticeRule` | How thick the line beside a hint, a warning or an error is. |
 | `underline` | The line under a link, and when it shows. |
 | `tabForm`, `tagForm` | Tabs with a line or a box, tags tinted or solid. |
-| `shapeScheme` | The corners. Fields and checkboxes stay square until the small one is over 4. |
+| `shapeScheme` | How around the corners are. Fields and checkboxes stay square unless the scheme's `small` corner is over 4. |
 | `density` | How tall controls and rows are. |
 | `glyphs` | Your own icons. |
 
-A `style` changes one component or, from the theme, all of its kind:
+A component's `style` changes only that component. In the theme, a style changes all components of its kind:
 
 ```dart
 CivicButton(
@@ -49,19 +83,13 @@ CivicButton(
 )
 ```
 
-To change more, copy a component into your app and import `package:civic_ui/civic_parts.dart`, which has what it is drawn with.
-
-## Build an app
-
-For an app with several main pages, `CivicAppShell` shows them in a bar at the bottom of a phone, in a rail from 600 wide and in a navigation at the side from 1024. With `CivicAppShell.branches` each keeps its own pages. A page that lists things is a `CivicScreen`.
-
-Civic's fields don't take part in a `Form`: check the answers when the button is pressed and give each problem to its field's `errorText`.
+To change more, copy a component's source into your app. What it is drawn with is in `package:civic_ui/civic_parts.dart`.
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core: run `flutter pub add ui_core` and import `package:ui_core/ui_core.dart`.
 - Give every control without text a `semanticLabel`.
-- Yellow over a dark bar shows the focus, in light and dark mode. Tab and the arrow keys reach every control.
+- The focused control is marked in yellow with a dark line, in light and dark mode.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
 
 In a widget test that draws text, load the fonts first: `setUpAll(civicLoadFonts)`.

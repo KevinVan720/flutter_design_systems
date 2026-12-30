@@ -1,5 +1,13 @@
 The light has several colours, with dark gaps between them. It suits an app that people work in for a while, such as a planner, an editor or a tool for developers.
 
+## Build an app
+
+`AuroraApp` takes the place of `MaterialApp`; for a router there is `AuroraApp.router`. To keep your `MaterialApp`, put an `AuroraHost` in its `builder:`.
+
+`AuroraScaffold` is the frame of an app. It shows the main pages in a floating bar at the bottom of a phone, in a rail on a tablet and in a column with names on a desktop. With `AuroraScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+There is no component for a whole page: put an `AuroraAppBar` over a scroll view, and keep its content at most 1200 wide, or 760 for a form. `AuroraTextField` takes part in Flutter's `Form`.
+
 ## The colours of the light
 
 Six sets come with the package:
@@ -11,7 +19,7 @@ Six sets come with the package:
 - **Fjord** is green and teal.
 - **Heather** is pink and violet.
 
-Choose one for the app, or give colours of your own. An edge holds eight, and a shorter list repeats:
+Choose one for the app, or give colours of your own. An edge has eight colours, and a shorter list repeats:
 
 ```dart
 AuroraThemeData.dark(lights: AuroraLights.fjord)
@@ -33,8 +41,9 @@ Errors stay red with every set.
 
 ```dart
 // The whole app.
-AuroraThemeData.dark(
+AuroraApp(
   effects: AuroraEffects.quiet,
+  home: const HomePage(),
 )
 
 // Every switch.
@@ -57,35 +66,29 @@ A set of your own changes only the values it gives:
 | Value | What it changes |
 | --- | --- |
 | `light` | How bright the light is: 1 as designed, 0 none. |
-| `reach` | How far the colours come in from an edge that opens. |
+| `reach` | How far the colours come in from an edge under the mouse. |
 | `rise` | How high the colours rise from the lower edge of something lit. |
 | `falloff` | How fast the colours fade with their depth: 1 is a wide soft haze, 4 a thin glow close to the edge. |
-| `drift` | How fast the colours of something running move. |
-| `curtain` | How high the curtain of light over a running panel hangs. |
+| `drift` | How fast the colours move on a card that is marked as running. |
+| `curtain` | How high the light over a running panel is. |
 
-Without light every state still shows: what is chosen is brighter, the main action a solid one, and an error is red. People who ask their system for more contrast get this form whatever the app sets.
+Without light every state still shows: what is chosen is brighter, the main button is solid and an error is red. People who ask their system for more contrast get no light, whatever the app sets.
 
 ## Give the light room
 
 - Let one thing on a page be lit all the time. A page has one main button.
-- Mark a card as running only while something runs in it. Its colours drift for as long as it says so.
+- Mark a card as running only while something runs in it. Its colours move for as long as it says so.
 - Keep the greys neutral when you change them. A tinted grey dulls the light on it.
 
-## Fingers and pointers
+## Touch and mouse
 
-A finger has no hover, so on a phone an edge opens where it is pressed. Buttons are 44 high for a finger and 38 for a mouse. A tap reaches at least 44 by 44, also on something small such as a checkbox or a page dot.
-
-## Build an app
-
-`AuroraScaffold` shows an app's main pages in a floating bar at the bottom of a phone, in a rail on a tablet and in a column with names on a desktop. With `AuroraScaffold.branches` each keeps its own pages.
-
-There is no component for a whole page: put an `AuroraAppBar` over a scroll view, and keep its content at most 1200 wide, or 760 for a form. `AuroraTextField` takes part in Flutter's `Form`.
+With a mouse the light comes to the edge that you point at, and on a touch screen to the edge that you press. Buttons are 44 high on a touch screen and 38 with a mouse. A tap reaches at least 44 by 44, also on something small such as a checkbox.
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core, which the package exports.
 - Give every control without text a `semanticLabel`.
-- A line of light on the edge shows the focus. Tab and the arrow keys reach every control.
-- With Reduce Motion the light stands still.
+- A line of light on the edge shows the focus.
+- With Reduce Motion the light doesn't move.
 
 In a widget test that draws text, load the fonts first: `setUpAll(auroraLoadFonts)`.

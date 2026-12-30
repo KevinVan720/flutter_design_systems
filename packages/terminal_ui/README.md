@@ -1,8 +1,8 @@
 # terminal_ui
 
 A design system for Flutter that looks like a program in a terminal: one typeface on a grid, frames drawn with lines and
-buttons in brackets. The chosen row is drawn in reverse, and actions show their keyboard shortcut. It suits a tool for
-people who like the keyboard, such as logs, a build server or a database.
+buttons in brackets. The selected row has its text and background colours swapped, and actions show their keyboard
+shortcut. It suits a tool for people who like the keyboard, such as logs, a build server or a database.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_light.webp" width="71.9%" alt="Terminal on a 1024 × 768 desktop in light mode: the running timer, questions from agents and a status line, in panes drawn with box lines.">

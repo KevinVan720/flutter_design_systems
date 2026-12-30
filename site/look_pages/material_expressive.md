@@ -1,5 +1,17 @@
 Size and shape say what matters most. It suits an Android app, or any app that should feel lively.
 
+## Build an app
+
+`ExpressiveApp` takes the place of `MaterialApp`; for a router there is `ExpressiveApp.router`. To keep your `MaterialApp`, put an `ExpressiveHost` in its `builder:`.
+
+`ExpressiveAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a rail with labels from 1200. With `ExpressiveAppShell.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is an `ExpressiveScaffold`. Its body scrolls by itself, so a `Row` in it can't stretch to the height of the page. A page's main action is its `floating` button, or in the `footer` of a form.
+
+`ExpressiveSwipeActions` hides a row's actions behind it, so give people with a mouse a button for them too.
+
+`ExpressiveTextField` takes part in a `Form` when it has a `validator`. For other controls, check the value when the form is sent and give the error as `errorText`; for a picker, to an `ExpressiveFormField` around it.
+
 ## Change the colours
 
 One colour makes a whole scheme, as in Material:
@@ -18,7 +30,7 @@ ExpressiveApp(
 )
 ```
 
-`variant` picks another of Material's nine ways to do that, and `contrastLevel` goes from -1 to 1. The colours for success and warning don't change, unless `harmonizeStatus` is true.
+`variant` changes how strong the colours are: `ExpressiveSchemeVariant.tonalSpot`, the default, is calm, `vibrant` is the strongest and `neutral` is mostly grey. There are nine, with Material's names. `contrastLevel` goes from -1 to 1. The colours for success and warning don't change, unless `harmonizeStatus` is true.
 
 ## Change the rest
 
@@ -26,13 +38,13 @@ ExpressiveApp(
 
 | Value | What it changes |
 | --- | --- |
-| `motion` | `ExpressiveMotion(scheme:)`: `expressive`, whose springs go a little too far, `standard` or `none`. |
-| `shapeScheme` | The corners: how round they are, and round, cut off, notched or stepped. |
+| `motion` | `ExpressiveMotion(scheme:)`: `expressive`, which bounces a little, `standard` or `none`. |
+| `shapeScheme` | The corners: how large they are, and their form, which is round, cut off, notched or stepped. |
 | `density` | How tall controls are: `ExpressiveDensity.comfortable` or `compact`. |
 | `type` | The text styles. `ExpressiveTextTheme.robotoFlex` and `jost` come with the package. |
 | `glyphs` | Your own icons. |
 
-A `style` changes one component or, from the theme, all of its kind. Any of the 35 shapes can be a component's, and it still changes when it is pressed:
+A component's `style` changes only that component. In the theme, a style changes all components of its kind. Any of the 35 shapes can be a component's, and it still changes when it is pressed:
 
 ```dart
 ExpressiveFilledButton(
@@ -48,23 +60,13 @@ ExpressiveFilledButton(
 )
 ```
 
-To change more, copy a component into your app and import `package:material_expressive_ui/material_expressive_parts.dart`, which has what it is drawn with.
-
-## Build an app
-
-`ExpressiveAppShell` shows an app's main pages in a bar at the bottom of a phone, in a rail from 600 wide and in a rail with labels from 1200. With `ExpressiveAppShell.branches` each keeps its own pages.
-
-Each page is an `ExpressiveScaffold`. Its body scrolls by itself, so a `Row` in it can't stretch to the height of the page. A page's main action is its `floating` button, or in the `footer` of a form.
-
-`ExpressiveSwipeActions` hides a row's actions behind it, so give people with a mouse a button for them too.
-
-`ExpressiveTextField` takes part in a `Form` when it has a `validator`. For other controls check the value when the form is sent and give the problem to `errorText`; a picker takes it from an `ExpressiveFormField` round it.
+To change more, copy a component's source into your app. What it is drawn with is in `package:material_expressive_ui/material_expressive_parts.dart`.
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core, which the package exports.
 - Give every control without text a `semanticLabel`.
-- A ring round the control shows the focus. Tab and the arrow keys reach every control.
+- A ring around the control shows the focus.
 - Roboto Flex has Latin, Greek and Cyrillic letters. Other scripts take the typefaces of the device.
 - The area that takes a tap is at least 48 by 48, as in Material; `RawTapTargetScope` makes it larger.
 

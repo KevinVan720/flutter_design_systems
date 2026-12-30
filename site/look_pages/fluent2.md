@@ -1,5 +1,15 @@
 The main button is blue, and people are shown by their faces. It suits an app for work with others, such as mail, a calendar, tasks or files.
 
+## Build an app
+
+`Fluent2App` takes the place of `MaterialApp`; for a router there is `Fluent2App.router`. To keep your `MaterialApp`, put a `Fluent2Host` in its `builder:`.
+
+`Fluent2AppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 640 logical pixels wide and in a pane at the side from 1024. With `Fluent2AppShell.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `Fluent2Scaffold`: a top bar, the content, at most 1120 wide, and a `footer` for its buttons. Its body scrolls by itself.
+
+In a `Fluent2Form`, `Fluent2Form.submit(context)` checks every `Fluent2TextFormField`, shows each error under its field and moves the focus to the first.
+
 ## Change the colours
 
 `brand` takes the place of Fluent's blue, in all the shades that Fluent uses:
@@ -43,30 +53,22 @@ Fluent2App(
 
 | Value | What it changes |
 | --- | --- |
-| `shapeScheme` | The corners. |
+| `shapeScheme` | How around the corners are. |
 | `strokes` | How thick lines, borders and the focus ring are. |
 | `shadows`, `brandShadows` | The shadows. `Fluent2Shadows.flat` has none. |
 | `typeface`, `monoTypeface` | Your own typefaces. |
-| `motion` | How things move. |
+| `motion` | The animations. `Fluent2MotionTokens.none` turns them off. |
 | `components` | A style for every component of one kind. |
 
 `density` on `Fluent2App` makes controls lower, and a component's own `style` changes that one.
 
-To change more, copy a component into your app and import `package:fluent2_design_ui/fluent2_design_parts.dart`, which has what it is drawn with.
-
-## Build an app
-
-`Fluent2AppShell` shows an app's main pages in a bar at the bottom of a phone, in a rail from 640 wide and in a pane at the side from 1024. With `Fluent2AppShell.branches` each keeps its own pages.
-
-Each page is a `Fluent2Scaffold`: a top bar, the content, at most 1120 wide, and a `footer` for its buttons. Its body scrolls by itself.
-
-In a `Fluent2Form`, `Fluent2Form.submit(context)` checks every `Fluent2TextFormField`, shows each error under its field and moves the focus to the first.
+To change more, copy a component's source into your app. What it is drawn with is in `package:fluent2_design_ui/fluent2_design_parts.dart`.
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core, which the package exports.
 - Give every control without text a `semanticLabel`.
-- A double ring shows the focus, on light and dark backgrounds. Tab and the arrow keys reach every control.
+- A double ring shows the focus, on light and dark backgrounds.
 - The few texts that only Fluent has are in English. Extend `Fluent2LocalizationsEn` for another language.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
 
