@@ -719,6 +719,11 @@ class StudioGroundScope extends InheritedWidget {
 // As much of a shader's colours as they are opaque.
 const _whole = Color(0xFFFFFFFF);
 
+// Three colours, one below the other, for the light along an edge.
+typedef _Fade = ({double top, double foot, List<Color> colors});
+
+const _fadeStops = [0.0, 0.55, 1.0];
+
 @immutable
 class _Outline {
   const _Outline.rrect(RRect this.rrect)
@@ -797,17 +802,20 @@ class _Outline {
   void clip(Canvas canvas) =>
       rrect != null ? canvas.clipRRect(rrect!) : canvas.clipPath(path);
 
-  // Its shadow in [color], or in [shader]'s colours, as soft as [sigma].
-  void cast(Canvas canvas, Color color, double sigma, {Shader? shader}) =>
-      paintSoftShadow(
-        canvas,
-        _soft,
-        color: color,
-        sigma: sigma,
-        shape: _drawnShape,
-        textDirection: direction,
-        shader: shader,
-      );
+  // Its shadow in [color], or in [fade]'s colours, as soft as [sigma].
+  void cast(Canvas canvas, Color color, double sigma, {_Fade? fade}) => _faded(
+    canvas,
+    fade,
+    (box, shader) => paintSoftShadow(
+      canvas,
+      box,
+      color: color,
+      sigma: sigma,
+      shape: _drawnShape,
+      textDirection: direction,
+      shader: shader,
+    ),
+  );
 
   // A soft line [width] wide along it.
   void glow(
@@ -815,17 +823,45 @@ class _Outline {
     Color color,
     double width,
     double sigma, {
-    Shader? shader,
-  }) => paintSoftBorder(
+    _Fade? fade,
+  }) => _faded(
     canvas,
-    _soft,
-    color: color,
-    width: width,
-    sigma: sigma,
-    shape: _drawnShape,
-    textDirection: direction,
-    shader: shader,
+    fade,
+    (box, shader) => paintSoftBorder(
+      canvas,
+      box,
+      color: color,
+      width: width,
+      sigma: sigma,
+      shape: _drawnShape,
+      textDirection: direction,
+      shader: shader,
+    ),
   );
+
+  // With a [fade], [draw] has the box at the canvas's own corner: a page that scrolls
+  // then draws the same points again.
+  void _faded(
+    Canvas canvas,
+    _Fade? fade,
+    void Function(RRect box, Shader? shader) draw,
+  ) {
+    if (fade == null) return draw(_soft, null);
+    final at = _soft.outerRect.topLeft;
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy);
+    draw(
+      _soft.shift(-at),
+      ui.Gradient.linear(
+        Offset(0, fade.top - at.dy),
+        Offset(0, fade.foot - at.dy),
+        fade.colors,
+        _fadeStops,
+      ),
+    );
+    canvas.restore();
+  }
 
   // Whether every corner is a full round end (a circle or a stadium): what is
   // set into the face (a mechanical cap's dish) follows the round.
@@ -1119,17 +1155,20 @@ void _gapLight(
     // Faint along the top lip and the sides' upper run, full along the
     // foot: light from under the key's front, not a line round it.
     final cut = rest.outerRect.inflate(_socketGap + 1.4);
-    const stops = [0.0, 0.55, 1.0];
     final lip = rest.shift(const Offset(0, 7.5)).inflate(_socketGap - 0.6);
     lip.cast(
       canvas,
       _whole,
       1.8,
-      shader: ui.Gradient.linear(cut.topCenter, lip.outerRect.bottomCenter, [
-        seam.withValues(alpha: 0),
-        seam.withValues(alpha: seam.a * 0.25),
-        seam,
-      ], stops),
+      fade: (
+        top: cut.top,
+        foot: lip.outerRect.bottom,
+        colors: [
+          seam.withValues(alpha: 0),
+          seam.withValues(alpha: seam.a * 0.25),
+          seam,
+        ],
+      ),
     );
     rest
         .inflate(_socketGap + 1.4)
@@ -1137,11 +1176,15 @@ void _gapLight(
           canvas,
           _whole,
           1.2,
-          shader: ui.Gradient.linear(cut.topCenter, cut.bottomCenter, [
-            seam.withValues(alpha: 0),
-            seam.withValues(alpha: seam.a * 0.1),
-            seam.withValues(alpha: seam.a * 0.9),
-          ], stops),
+          fade: (
+            top: cut.top,
+            foot: cut.bottom,
+            colors: [
+              seam.withValues(alpha: 0),
+              seam.withValues(alpha: seam.a * 0.1),
+              seam.withValues(alpha: seam.a * 0.9),
+            ],
+          ),
         );
     rest
         .inflate(_socketGap)
@@ -1152,7 +1195,7 @@ void _gapLight(
               color.withValues(alpha: 0),
               color.withValues(alpha: color.a * 0.12),
               color,
-            ], stops),
+            ], _fadeStops),
         );
     return;
   }
@@ -1167,15 +1210,14 @@ void _gapLight(
         canvas,
         _whole,
         1.4,
-        shader: ui.Gradient.linear(
-          box.topCenter,
-          box.bottomCenter,
-          [
+        fade: (
+          top: box.top,
+          foot: box.bottom,
+          colors: [
             seam.withValues(alpha: seam.a * 0.08),
             seam.withValues(alpha: seam.a * 0.3),
             seam.withValues(alpha: seam.a * 0.95),
           ],
-          const [0, 0.55, 1],
         ),
       );
   // The most along the foot, where the part stands off what it is set in.
@@ -1201,16 +1243,15 @@ void _recessLight(
     reach * 0.55,
     // The keyboard's light comes up along the recess's foot and is faint
     // against its upper walls: light, not a frame inside the recess.
-    shader: foot
-        ? ui.Gradient.linear(
-            box.topCenter,
-            box.bottomCenter,
-            [
+    fade: foot
+        ? (
+            top: box.top,
+            foot: box.bottom,
+            colors: [
               color.withValues(alpha: color.a * 0.1),
               color.withValues(alpha: color.a * 0.3),
               color.withValues(alpha: color.a * 0.9),
             ],
-            const [0, 0.55, 1],
           )
         : null,
   );
