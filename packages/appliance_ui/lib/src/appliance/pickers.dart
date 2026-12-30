@@ -13,13 +13,13 @@ import 'package:ui_core/ui_core.dart';
 
 import 'localizations.dart';
 import 'material.dart';
-import 'menus.dart';
 import 'select.dart';
 import 'shared/bare_field.dart';
 import 'shared/control_light.dart';
 import 'shared/corners.dart';
 import 'shared/field_frame.dart';
 import 'shared/glyphs.dart';
+import 'shared/option_row.dart';
 import 'shared/slot.dart';
 import 'shared/search_lines.dart';
 import 'text_field.dart' show ApplianceFieldMessage;
@@ -50,6 +50,26 @@ ApplianceSurfaceDecoration _wellFace(
 Widget _plate(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: ApplianceSpacing.tight + 2),
   child: ApplianceMenuPlate(scroll: false, child: list),
+);
+
+// An option of a list that opens under a field, as a select's.
+Widget _option(
+  BuildContext context,
+  String words,
+  Set<WidgetState> states, {
+  required bool chosen,
+}) => ApplianceOptionRow(
+  label: Text(words),
+  height: applianceOptionHeight(
+    applianceGrownHeight(context, ApplianceTheme.of(context).controlHeight),
+  ),
+  chosen: chosen,
+  lit:
+      !states.contains(WidgetState.disabled) &&
+      (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.focused) ||
+          states.contains(WidgetState.pressed)),
+  states: states,
 );
 
 /// A combobox: a well that suggests as you type, the select's up-and-down
@@ -242,6 +262,7 @@ class _ApplianceComboboxState<T extends Object>
         displayStringForOption: _words,
         requireSelection: widget.requireSelection,
         highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         controller: widget.controller,
         focusNode: _focus,
         semanticLabel:
@@ -254,11 +275,11 @@ class _ApplianceComboboxState<T extends Object>
           widget.emptyLabel ??
               RawWidgetsLocalizations.of(context).noResultsLabel,
         ),
-        optionBuilder: (context, option, states) => ApplianceMenuRow(
-          style: applianceOnTheWords,
-          label: Text(_words(option)),
-          states: states,
-          selected: option == widget.value,
+        optionBuilder: (context, option, states) => _option(
+          context,
+          _words(option),
+          states,
+          chosen: option == widget.value,
         ),
         fieldBuilder: (context, field) {
           final states = <WidgetState>{
@@ -546,6 +567,7 @@ class _ApplianceTagInputState<T extends Object>
           onCreate: widget.onCreate,
           displayStringForOption: _words,
           highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           maxTags: widget.maxTags,
           focusNode: _focus,
           semanticLabel:
@@ -554,11 +576,11 @@ class _ApplianceTagInputState<T extends Object>
               applianceTextOf(widget.label),
           deleteLabel: widget.deleteLabel,
           surfaceBuilder: _plate,
-          optionBuilder: (context, option, states) => ApplianceMenuRow(
-            style: applianceOnTheWords,
-            label: Text(_words(option)),
-            states: states,
-            selected: widget.values.contains(option),
+          optionBuilder: (context, option, states) => _option(
+            context,
+            _words(option),
+            states,
+            chosen: widget.values.contains(option),
           ),
           layoutBuilder: (context, tags, field) => GestureDetector(
             behavior: HitTestBehavior.opaque,

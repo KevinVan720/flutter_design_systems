@@ -16,6 +16,7 @@ import 'shared/corners.dart';
 import 'shared/field_frame.dart';
 import 'shared/glyphs.dart';
 import 'shared/keep_in_view.dart';
+import 'shared/option_row.dart';
 import 'shared/slot.dart';
 import 'shared/type_ahead.dart';
 import 'theme.dart';
@@ -679,9 +680,6 @@ class _SelectListState<T> extends State<_SelectList<T>> {
   @override
   Widget build(BuildContext context) {
     final items = widget.items;
-    final theme = ApplianceTheme.of(context);
-    final c = theme.colors;
-    final rowHeight = widget.rowHeight - ApplianceSpacing.tight;
     return ApplianceMenuPlate(
       maxHeight: widget.maxHeight,
       child: ApplianceTypeAhead(
@@ -712,83 +710,17 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                   semanticSelected: item.value == widget.value,
                   semanticLabel: applianceTextOf(item.label),
                   excludeSemantics: applianceTextOf(item.label) != null,
-                  builder: (context, states, _) {
-                    final row = RawStyleOf([theme.menuStyle], states);
-                    final chosen = item.value == widget.value;
-                    final lit =
+                  builder: (context, states, _) => ApplianceOptionRow(
+                    label: item.label,
+                    leading: item.leading,
+                    height: applianceOptionHeight(widget.rowHeight),
+                    chosen: item.value == widget.value,
+                    lit:
                         item.enabled &&
-                        (_lit == i || states.contains(WidgetState.pressed));
-                    final words =
-                        row.foregroundColor ??
-                        (item.enabled ? c.text : c.textDisabled);
-                    final face = ApplianceSurfaceDecoration(
-                      top: lit
-                          ? c.keyDownTop
-                          : c.keyDownTop.withValues(alpha: 0),
-                      bottom: lit
-                          ? c.keyDownBottom
-                          : c.keyDownBottom.withValues(alpha: 0),
-                      lift: lit ? -0.6 : 0,
-                      travel: lit ? 0.6 : 0,
-                      radius: BorderRadius.circular(
-                        ApplianceTheme.of(context).radiusTrough -
-                            ApplianceSpacing.tight,
-                      ),
-                      foreground: words,
-                    );
-                    return SizedBox(
-                      height: rowHeight,
-                      child: AnimatedApplianceSurface(
-                        decoration: row.backgroundColor == null
-                            ? face
-                            : row.on(face, colors: c),
-                        child: Padding(
-                          padding:
-                              row.padding(Directionality.of(context)) ??
-                              const EdgeInsets.symmetric(
-                                horizontal: ApplianceSpacing.medium,
-                              ),
-                          child: Row(
-                            children: [
-                              if (item.leading case final glyph?) ...[
-                                IconTheme.merge(
-                                  data: IconThemeData(size: 18, color: words),
-                                  child: glyph,
-                                ),
-                                const SizedBox(width: ApplianceSpacing.small),
-                              ],
-                              Expanded(
-                                child: applianceSlot(
-                                  item.label,
-                                  row.text(
-                                    theme.textTheme.body.copyWith(
-                                      color: words,
-                                      fontWeight: chosen
-                                          ? FontWeight.w600
-                                          : FontWeight.w400,
-                                    ),
-                                  ),
-                                  (words, style) => RawCapCenter(
-                                    capHeightFactor: theme.capHeightFactor,
-                                    child: Text(
-                                      words,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: style,
-                                    ),
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: ApplianceSpacing.medium),
-                              ApplianceLamp(lit: chosen),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
+                        (_lit == i || states.contains(WidgetState.pressed)),
+                    enabled: item.enabled,
+                    states: states,
+                  ),
                 ),
               ),
           ],
