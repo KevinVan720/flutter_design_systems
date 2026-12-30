@@ -5,12 +5,12 @@ import 'package:yaml/yaml.dart';
 
 import 'workspace.dart';
 
-/// One look's own page in tool/package_skills/looks: all that is written by
-/// hand for its skill.
+/// One look's own pages in tool/package_skills, looks/ and drawing/: all that
+/// is written by hand for its skill.
 class LookPage {
-  LookPage._(this.look, this._head, this.sections, this._looks);
+  LookPage._(this.look, this._head, this.sections, this.drawing, this._looks);
 
-  /// Reads [look]'s page.
+  /// Reads [look]'s pages.
   factory LookPage.read(Workspace workspace, String look) {
     final file = File(p.join(workspace.tool, 'looks', '$look.md'));
     final text = file.readAsStringSync();
@@ -19,10 +19,12 @@ class LookPage {
       dotAll: true,
     ).firstMatch(text);
     if (parts == null) throw FormatException('$look.md has no front matter');
+    final drawing = File(p.join(workspace.tool, 'drawing', '$look.md'));
     return LookPage._(
       look,
       loadYaml(parts[1]!) as YamlMap,
       split(parts[2]!, '## '),
+      split(drawing.readAsStringSync(), '## '),
       workspace.looks(look),
     );
   }
@@ -34,6 +36,9 @@ class LookPage {
 
   /// The page's sections by title.
   final Map<String, String> sections;
+
+  /// The sections of the look's page on drawing a widget of one's own.
+  final Map<String, String> drawing;
 
   /// Every look in site/looks.json.
   final Map<String, Map<String, Object?>> _looks;

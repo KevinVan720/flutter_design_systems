@@ -146,6 +146,7 @@ Future<Map<String, String>> buildSkill(
       ),
     ),
     'references/parts.md': _index(page, library, parts, more),
+    'references/drawing.md': _drawing(workspace, page, parts),
   };
 
   final standing = {
@@ -272,6 +273,55 @@ String _skill(Workspace workspace, LookPage page, List<DocsPart> parts) {
       'never': page.section('Never'),
       'check': page.section('Check'),
     }),
+  );
+}
+
+/// The components that show figures, so that nobody paints one of them.
+const _figures = [
+  'line-chart',
+  'area-chart',
+  'bar-chart',
+  'pie-chart',
+  'scatter-chart',
+  'heatmap',
+  'sparkline',
+  'gauge',
+  'meter',
+  'linear-progress',
+  'circular-progress',
+  'step-progress',
+  'stat-tile',
+  'counter',
+  'sound-bars',
+  'timeline',
+  'calendar',
+  'slider',
+  'range-slider',
+  'ruler-picker',
+  'dial-picker',
+];
+
+/// How a widget of one's own is painted: what every look shares, round the
+/// look's own page.
+String _drawing(Workspace workspace, LookPage page, List<DocsPart> parts) {
+  final widgets = {for (final part in parts) part.slug: part.widget};
+  const whole = 'One, whole';
+  return _tidy(
+    _fill(
+      File(p.join(workspace.tool, 'template', 'drawing.md')).readAsStringSync(),
+      {
+        ...page.fields,
+        'shown': {
+          for (final slug in _figures)
+            if (widgets[slug] case final widget?) '`$widget`',
+        }.join(', '),
+        'drawing': [
+          for (final MapEntry(key: title, value: text) in page.drawing.entries)
+            if (title != whole) '## $title\n\n$text',
+        ].join('\n\n'),
+        'whole': page.drawing[whole]!,
+      },
+    ),
   );
 }
 
