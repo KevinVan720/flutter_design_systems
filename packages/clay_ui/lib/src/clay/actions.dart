@@ -1,6 +1,5 @@
-/// Clay's other actions: keys moulded side by side in one slab (a button
-/// group), toggles that rise out of one groove (a toggle group), the split
-/// key, the link and the keycap that names a key.
+/// Claymorphism's other buttons: a button group, a toggle group, a button with
+/// a menu, a link, and the keys of a keyboard shortcut.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,13 +18,13 @@ import 'shared/glyph_slot.dart';
 import 'shared/slot.dart';
 import 'shared/mound.dart';
 
-/// The inset between a slab or a groove and the keys in it, all round.
+/// The space between the frame of a group and its buttons.
 const double _inset = 4;
 
-/// One key of a [ClayButtonGroup].
+/// One button in a [ClayButtonGroup].
 @immutable
 class ClayButtonGroupItem {
-  /// A key named [label] that does [onPressed]; null disables it.
+  /// A button with [label] that calls [onPressed]; null disables it.
   const ClayButtonGroupItem({
     required this.label,
     required this.onPressed,
@@ -33,41 +32,29 @@ class ClayButtonGroupItem {
     this.selected,
   });
 
-  /// What the key says; with [ClayButtonGroup.iconsOnly], what a screen
-  /// reader and the tooltip say.
+  /// The label. With [ClayButtonGroup.iconsOnly] it is the name for a screen
+  /// reader.
   final Widget label;
 
-  /// What the key does; null disables it.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The key's glyph, before its text: an [Icon] or any widget, drawn at
-  /// the key's icon size in its text colour.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether the key latches: on (true) it stays pressed into the slab, as
-  /// a key held down, and a screen reader hears it selected; off (false) it
-  /// stands at rest. Null: a plain key.
+  /// Whether the button stays down: true or false for one that toggles, null
+  /// for a plain button.
   final bool? selected;
 }
 
-/// Keys moulded side by side in one slab of clay, a groove between each: a
-/// toolbar. A key pressed dents its own part of the slab.
-///
-/// The slab stands a control's height, so a group sits level with the
-/// fields and keys beside it. Keys too wide for their row scroll along the
-/// slab.
-///
-/// The slab is one Tab stop: Tab enters on the key last used, else the
-/// first, and the next Tab leaves. Left and Right move between the keys,
-/// round the ends, mirrored right to left; Home and End go to the first and
-/// the last; keys that are off are passed over. It is one toolbar to a
-/// screen reader, named by [semanticLabel].
+/// Related buttons side by side in one frame, such as a toolbar. If they are
+/// too wide for the row, they scroll sideways.
 ///
 /// ```dart
 /// ClayButtonGroup(items: [ClayButtonGroupItem(label: const Text('Copy'), onPressed: () {}), ClayButtonGroupItem(label: const Text('Share'), onPressed: () {})])
 /// ```
 class ClayButtonGroup extends StatelessWidget {
-  /// A slab of [items].
+  /// A group of [items].
   const ClayButtonGroup({
     super.key,
     required this.items,
@@ -76,17 +63,18 @@ class ClayButtonGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The keys, in order.
+  /// The buttons, in order.
   final List<ClayButtonGroupItem> items;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the keys show their glyphs only (each item needs an icon).
+  /// Whether the buttons show only their icons. A button without an icon still
+  /// shows its label.
   final bool iconsOnly;
 
-  /// This group's own style, over [ClayThemeData.buttonGroupStyle]: `fill`
-  /// the slab, `foreground` the text.
+  /// The style; it overrides [ClayThemeData.buttonGroupStyle]. It is for the
+  /// frame and the labels.
   ///
   /// Also uses `tapTargetSize`.
   final ClayStyle? style;
@@ -379,7 +367,7 @@ class _KeyLabel extends StatelessWidget {
 /// One choice of a [ClayToggleGroup].
 @immutable
 class ClayToggle<T> {
-  /// A choice [value] named [label].
+  /// The choice [value], labelled [label].
   const ClayToggle({
     required this.value,
     required this.label,
@@ -390,29 +378,25 @@ class ClayToggle<T> {
   /// What choosing it means.
   final T value;
 
-  /// What it says; with [ClayToggleGroup.iconsOnly], what a screen reader
-  /// says.
+  /// The label. With [ClayToggleGroup.iconsOnly] it is the name for a screen
+  /// reader.
   final Widget label;
 
-  /// Its glyph: an [Icon] or any widget, drawn at the toggle's icon size in
-  /// its text colour.
+  /// An icon before the label.
   final Widget? icon;
 
   /// Whether it can be used.
   final bool enabled;
 }
 
-/// Toggles pressed into one groove: what is on rises out of it as clay,
-/// what is off lies in it. Any number at once (bold, italic), each a toggle
-/// a screen reader hears on or off; or one of several
-/// ([multiSelectionEnabled] false), a radio group: one Tab stop, on the
-/// choice, and arrows that choose as they move.
+/// Options in one frame, of which several can be on, such as bold and italic.
+/// With [multiSelectionEnabled] false, only one can.
 ///
 /// ```dart
 /// ClayToggleGroup<String>(toggles: const [ClayToggle(value: 'b', label: Text('Bold')), ClayToggle(value: 'i', label: Text('Italic'))], selected: const {'b'}, onSelectionChanged: (next) {})
 /// ```
 class ClayToggleGroup<T> extends StatelessWidget {
-  /// A groove of [toggles], [selected] on.
+  /// A group with [toggles], of which [selected] are on.
   const ClayToggleGroup({
     super.key,
     required this.toggles,
@@ -425,29 +409,29 @@ class ClayToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The toggles, in order.
+  /// The options, in order.
   final List<ClayToggle<T>> toggles;
 
   /// The values that are on.
   final Set<T> selected;
 
-  /// The new set of values on; null disables the group.
+  /// Called with the new values after a press; null disables all.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether any number may be on; false makes it one choice of several.
+  /// Whether several can be on at once.
   final bool multiSelectionEnabled;
 
-  /// Whether every toggle may be off at once.
+  /// Whether all can be off.
   final bool emptySelectionAllowed;
 
-  /// Whether the toggles show their glyphs only.
+  /// Whether only icons show.
   final bool iconsOnly;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// This group's own style, over [ClayThemeData.toggleGroupStyle]: `fill`
-  /// what is on.
+  /// The style; it overrides [ClayThemeData.toggleGroupStyle]. It is for the
+  /// options that are on.
   final ClayStyle? style;
 
   @override
@@ -623,19 +607,17 @@ class ClayToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// One action in a [ClaySplitButton]'s menu.
+/// An action in the menu of a [ClaySplitButton].
 typedef ClaySplitAction = RawSplitAction;
 
-/// A key with its menu beside it, moulded as one slab: the main action, a
-/// groove, then a narrow part with a chevron that opens the others. Each
-/// part dents on its own press. Coral when it is the screen's action
-/// ([ClaySplitButton.filled]), white clay otherwise.
+/// A button with a narrow one beside it that opens a menu with related
+/// [actions].
 ///
 /// ```dart
 /// ClaySplitButton(label: const Text('Save'), onPressed: () {}, actions: [ClaySplitAction(label: 'Save as copy', onPressed: () {})])
 /// ```
 class ClaySplitButton extends StatelessWidget {
-  /// A clay split key.
+  /// A button with [label] and a menu with [actions].
   const ClaySplitButton({
     super.key,
     required this.label,
@@ -645,7 +627,7 @@ class ClaySplitButton extends StatelessWidget {
     this.style,
   }) : filled = false;
 
-  /// A coral split key, for the one action a screen is for.
+  /// In the accent colour, for the main action of a screen.
   const ClaySplitButton.filled({
     super.key,
     required this.label,
@@ -655,23 +637,23 @@ class ClaySplitButton extends StatelessWidget {
     this.style,
   }) : filled = true;
 
-  /// The main action's words.
+  /// The label of the first button.
   final Widget label;
 
-  /// The main action; null disables the main part (the menu stays).
+  /// Called when the first button is pressed; null disables it, but not the
+  /// menu.
   final VoidCallback? onPressed;
 
   /// The menu's actions.
   final List<ClaySplitAction> actions;
 
-  /// What a screen reader calls the menu part.
+  /// The name of the menu's button for a screen reader.
   final String? menuLabel;
 
-  /// Whether it is the coral key.
+  /// Whether it has the accent colour.
   final bool filled;
 
-  /// This key's own style, over [ClayThemeData.splitButtonStyle]: `fill`
-  /// the slab, `foreground` the text.
+  /// The style; it overrides [ClayThemeData.splitButtonStyle].
   ///
   /// Also uses `tapTargetSize`.
   final ClayStyle? style;
@@ -789,16 +771,13 @@ class ClaySplitButton extends StatelessWidget {
   }
 }
 
-/// A link: words in the accent's text colour with a soft line under them, for a way
-/// somewhere else in running text or under a form. A press sinks the text
-/// a little and fills the line; under the keys a low mound of clay puffs up
-/// under them.
+/// A link, as underlined text.
 ///
 /// ```dart
 /// ClayLink(const Text('Forgot your password?'), onPressed: () {})
 /// ```
 class ClayLink extends StatelessWidget {
-  /// A link named [label] that does [onPressed]; null disables it.
+  /// A link with [label] as its text.
   const ClayLink(
     this.label, {
     super.key,
@@ -807,19 +786,19 @@ class ClayLink extends StatelessWidget {
     this.style,
   });
 
-  /// The text.
+  /// The text, usually a [Text].
   final Widget label;
 
-  /// What it does; null disables it.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// This link's own style, over [ClayThemeData.linkStyle].
+  /// The style; it overrides [ClayThemeData.linkStyle].
   ///
-  /// Doesn't use `fill`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `iconSize`. Also uses `tapTargetSize`.
+  /// Doesn't use `backgroundColor`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `iconSize`. Also uses `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -913,23 +892,23 @@ class ClayLink extends StatelessWidget {
   }
 }
 
-/// A keycap that names a key on the keyboard (⌘, K, Esc), as a shortcut is
-/// written beside a menu row or in help: a small raised volume of clay.
+/// A key of the keyboard, such as ⌘ or K, to show a shortcut in a menu or a
+/// help text.
 ///
 /// ```dart
 /// Row(children: [ClayKbd('⌘'), SizedBox(width: 4), ClayKbd('K')])
 /// ```
 class ClayKbd extends StatelessWidget {
-  /// A keycap reading [label].
+  /// A key called [label].
   const ClayKbd(this.label, {super.key, this.semanticLabel, this.style});
 
-  /// What is printed on the cap.
+  /// The text on the key.
   final String label;
 
   /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// This cap's own style, over [ClayThemeData.kbdStyle].
+  /// The style; it overrides [ClayThemeData.kbdStyle].
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;

@@ -6,30 +6,29 @@ import 'package:ui_core/ui_core.dart';
 import 'shared/menu.dart';
 import 'theme.dart';
 
-/// Clay's menu over a selection: Cut, Copy, Paste, Select all and what else the
-/// platform offers, in the app's language. On a phone or a tablet a row of menu
-/// rows above the selection, on a desktop a column of them at the pointer, both
-/// on Clay's raised menu panel.
+/// The menu for selected text, with Cut, Copy, Paste and what else the platform
+/// offers, in the user's language: a row above the text on a phone or a tablet,
+/// and a list at the pointer on a desktop.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: ClayTextSelectionMenu.editable)
 /// ```
 class ClayTextSelectionMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const ClayTextSelectionMenu({
     super.key,
     required this.anchors,
     required this.buttonItems,
   });
 
-  /// Where the selection is ([EditableTextState.contextMenuAnchors]).
+  /// Where the selected text is, from [EditableTextState.contextMenuAnchors].
   final TextSelectionToolbarAnchors anchors;
 
-  /// The entries ([EditableTextState.contextMenuButtonItems]).
+  /// The actions, from [EditableTextState.contextMenuButtonItems].
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection, for a field's
-  /// `contextMenuBuilder`.
+  /// The menu for the text in [editableTextState], as the `contextMenuBuilder`
+  /// of a field.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,
@@ -117,9 +116,8 @@ class ClayTextSelectionMenu extends StatelessWidget {
   }
 }
 
-/// Clay's selection handles: a soft round of the accent's clay, lit at its top
-/// and shaded under it, on a stem under each end of the selection. On a desktop
-/// there are none, as a pointer selects by dragging.
+/// The handles at the ends of selected text. A desktop has none. Claymorphism's
+/// fields have them already; use this for a text field of your own.
 ///
 /// ```dart
 /// RawTextField(selectionControls: ClayTextSelectionControls.forPlatform(defaultTargetPlatform))
@@ -141,8 +139,8 @@ abstract final class ClayTextSelectionControls {
     },
   );
 
-  /// The handles for [platform]: [touch] on Android, iOS and Fuchsia, none on
-  /// macOS, Windows and Linux.
+  /// The handles for [platform]: [touch] on Android, iOS and Fuchsia, and none
+  /// on a desktop.
   static TextSelectionControls forPlatform(TargetPlatform platform) =>
       switch (platform) {
         TargetPlatform.android ||
@@ -198,22 +196,20 @@ class _HandlePainter extends CustomPainter {
       oldDelegate.shade != shade;
 }
 
-/// Clay's lens over the text under a drag on Android and iOS: the menu panel's
-/// large round corners on a soft shade, placed and moved as the platform's own.
+/// The magnifier under the finger in a text field, on Android and iOS.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: ClayTextMagnifier.configuration)
 /// ```
 class ClayTextMagnifier extends StatelessWidget {
-  /// A lens over the drag [magnifierInfo] tells of.
+  /// A magnifier for the place in [magnifierInfo].
   const ClayTextMagnifier({
     super.key,
     required this.magnifierInfo,
     this.controller,
   });
 
-  /// The lens on Android and iOS, none elsewhere: a field's
-  /// `magnifierConfiguration`.
+  /// The magnifier for a field's `magnifierConfiguration`.
   static const TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(magnifierBuilder: _build);
 
@@ -229,10 +225,10 @@ class ClayTextMagnifier extends StatelessWidget {
     _ => null,
   };
 
-  /// Where the drag is, from the configuration's builder.
+  /// Where the finger is.
   final ValueNotifier<MagnifierInfo> magnifierInfo;
 
-  /// Shows and hides the lens, from the configuration's builder.
+  /// Shows and hides the magnifier.
   final MagnifierController? controller;
 
   @override

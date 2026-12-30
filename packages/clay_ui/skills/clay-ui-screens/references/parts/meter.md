@@ -19,7 +19,7 @@ A meter shows how much of a limited amount is in use.
 - `double? high`: Past this it turns to the danger red.
 - `String? valueText`: The value as text; null: a percentage.
 
-`ClayMeter.parts(…)`: A meter of several `parts`: pieces of clay lying one after the other in the groove, and under it a line for each with its name and its value. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
+`ClayMeter.parts(…)`: A meter with several `parts` of a whole, each in its own colour, with a row below for the name and the value of each. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
 
 Used with it: [`ClayButton`](button.md).
 

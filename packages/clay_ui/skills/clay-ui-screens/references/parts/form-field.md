@@ -15,16 +15,16 @@ A form field puts a label, a hint and an error message around one input.
 
 - `required Widget child`: The control.
 - `String? labelText`: The text above it.
-- `Widget? label`: The label above the field, as a widget: a `Text` takes Clay lettering.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? helperText`: Help under it.
-- `Widget? helper`: Help under the field, as a widget.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
-- `bool isRequired = false`: Whether it must be filled: a coral mark after the label.
+- `Widget? error`: A widget in place of `errorText`.
+- `bool isRequired = false`: Whether it must be filled in, which the label shows.
 - `bool enabled = true`: Whether it can be used.
-- `FocusNode? focusNode`: The control's focus, which a tap on the label asks for.
-- `bool? mergeSemantics`: Whether the control is one node that takes the label as its name (true) or a group the label names (false); null: ui_core reads what the child brings.
-- `bool inset = true`: Whether its label, help and error start where a text field's words do (`ClayMetrics.fieldInset` in), on the form's one label line, as in a form that has text fields; false starts them at the control's edge, as on a page with no text field (a Settings page).
+- `FocusNode? focusNode`: The focus node of `child`; a press on the label then moves the focus there.
+- `bool? mergeSemantics`: Whether a screen reader reads `child` and its texts as one; null decides it by itself.
+- `bool inset = true`: Whether the label, the help text and the error text begin where the text of a field does.
 
 Used with it: [`ClayTextField`](text-field.md).
 

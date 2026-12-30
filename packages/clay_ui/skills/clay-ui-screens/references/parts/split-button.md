@@ -18,7 +18,7 @@ A split button joins an action with a menu of its variants.
 - `required List<RawSplitAction> actions`: The menu's actions.
 - `String? menuLabel`: What a screen reader calls the menu part.
 
-`ClaySplitButton.filled(…)`: A coral split key, for the one action a screen is for.
+`ClaySplitButton.filled(…)`: In the accent colour, for the main action of a screen.
 
 ## Choose how to save
 

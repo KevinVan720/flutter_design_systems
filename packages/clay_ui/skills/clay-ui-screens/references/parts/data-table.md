@@ -15,7 +15,7 @@ A data table is a table whose rows people can sort.
 
 - `required ClayTableController<R> controller`: The rows and their state.
 - `required String Function(R, String) cell`: A cell's text: the row and the column's id.
-- `Widget Function(BuildContext, R, String)? cellBuilder`: A cell as a widget, over `cell`'s words: a tag, a glyph, a figure in a surface of its own.
+- `Widget Function(BuildContext, R, String)? cellBuilder`: Builds the content of a cell, in place of the text from `cell`.
 - `bool selectable = true`: Whether rows can be chosen.
 - `ValueChanged<R>? onActivate`: A row opened (Enter, or a double tap).
 - `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
@@ -29,7 +29,7 @@ A data table is a table whose rows people can sort.
 - `required String label`: The heading.
 - `Comparable<Object?> Function(R)? sortKey`: The value of a row to sort by; null for a column that can't be sorted.
 - `bool numeric = false`: Whether it holds numbers, for you to align them at the end.
-- `int flex = 1`: Its share of the table's width.
+- `int flex = 1`: Its share of the width.
 
 `ClayTableController<R>(…)`
 

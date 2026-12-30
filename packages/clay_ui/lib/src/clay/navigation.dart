@@ -1,10 +1,6 @@
-/// Clay's way round an app: a top bar on the background, a floating dock of
-/// places on a phone, a rail on a tablet, a sidebar on a desk, the scaffold
-/// that picks between them, and tabs.
-///
-/// One rule for a chosen place: on the background it rises as a white clay
-/// volume (a rail's, a sidebar's, a tab's); on a slab of clay (the dock) it
-/// takes the clay warmed toward the accent.
+/// Claymorphism's navigation: the bar at the top of a page, the bar, the rail
+/// and the sidebar with an app's destinations, the scaffold that chooses
+/// between them, and tabs.
 library;
 
 import 'dart:math' as math;
@@ -23,22 +19,17 @@ import 'shared/slot.dart';
 import 'shared/corners.dart';
 import 'shared/mound.dart';
 
-/// A Clay top bar, on the background: a back ball at its start, the place's
-/// [title], its [actions] at the end. The title keeps to one line and ends
-/// in an ellipsis where it is too long, and grows with the text size to
-/// 150%. [large] sets the title big under the bar on a phone and a tablet,
-/// on up to two lines; on a desk it stays on the bar's line. From 600 the
-/// bar stands on the page's column ([ClayMetrics.pageWidth]), over the body.
-/// On a [ClayScreen] held to a narrower column of its own
-/// ([ClayScreen.maxWidth]) the bar keeps to that column too: its actions end
-/// where the body ends, and a large title and what stands under the bar
-/// keep to it.
+/// The bar at the top of a page, with a back button, the [title] and buttons,
+/// [actions]. With [large] the title is below the bar in a larger size, except
+/// on a desktop.
+///
+/// It is as wide as the content of its [ClayScreen].
 ///
 /// ```dart
 /// ClayTopBar(title: const Text('Habits'), onBack: () {})
 /// ```
 class ClayTopBar extends StatelessWidget {
-  /// A bar titled [title].
+  /// A bar with [title].
   const ClayTopBar({
     super.key,
     required this.title,
@@ -50,8 +41,8 @@ class ClayTopBar extends StatelessWidget {
     this.style,
   });
 
-  /// The way back from a pushed page, by the route it is on: a back ball,
-  /// a close ball on a sheet, nothing at a root.
+  /// A back button for a page that was opened, a close button for one in a
+  /// sheet, and null for the first page of an app. For [leading].
   ///
   /// ```dart
   /// ClayTopBar(title: const Text('Edit habit'), leading: ClayTopBar.autoLeading(context))
@@ -89,32 +80,31 @@ class ClayTopBar extends StatelessWidget {
     );
   }
 
-  /// The place's name.
+  /// The title.
   final Widget title;
 
-  /// Called by the back ball; null shows none (unless [leading] is set).
+  /// Called by the back button; null shows none, unless you set [leading].
   final VoidCallback? onBack;
 
-  /// What stands at the bar's start instead of the back ball.
+  /// A widget at the start, in place of the back button.
   final Widget? leading;
 
-  /// Keys at the bar's end (Clay icon buttons).
+  /// Buttons at the end, usually [ClayIconButton]s.
   final List<Widget> actions;
 
-  /// Whether the title stands big under the bar (a place's root page).
+  /// Whether the title is below the bar in a larger size, for the first page of
+  /// a destination.
   final bool large;
 
-  /// Something under the bar: a search field, tabs.
+  /// A widget below the title, such as a search field or tabs.
   final Widget? bottom;
 
-  /// This bar's own style, over [ClayThemeData.topBarStyle]: `fill` its
-  /// background, `foreground` its title.
-  ///
-  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// The style; it overrides [ClayThemeData.topBarStyle]. Uses only
+  /// `backgroundColor`, `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final ClayStyle? style;
 
-  /// The bar's height, under the status bar.
+  /// The height, without the space for the phone's status bar.
   static const double height = 64;
 
   @override
@@ -272,11 +262,11 @@ class ClayTopBar extends StatelessWidget {
 
 // What ui_core's destination carries for a glyph Clay's places draw from their
 // own widget.
-/// One place of an app, for a [ClayNavigationBar], a [ClayNavigationRail],
+/// A destination of an app, for a [ClayNavigationBar], a [ClayNavigationRail],
 /// a [ClaySidebar] or a [ClayScaffold].
 @immutable
 class ClayDestination {
-  /// A place reading [label], marked by [icon].
+  /// A destination with [icon] and [label].
   const ClayDestination({
     required this.icon,
     required this.label,
@@ -284,17 +274,16 @@ class ClayDestination {
     this.key,
   });
 
-  /// A key for the place's control (a test finds it by it).
+  /// The key of its button, to find it in a test.
   final Key? key;
 
-  /// Its glyph: an [Icon] or any widget, drawn at the place's icon size in
-  /// its text colour.
+  /// The icon.
   final Widget icon;
 
-  /// Its glyph while it is the current place; null, [icon].
+  /// The icon while the destination is selected; null uses [icon].
   final Widget? selectedIcon;
 
-  /// Its name.
+  /// The label.
   final Widget label;
 }
 
@@ -644,15 +633,14 @@ void _ignore(int _) {}
 Widget _clamped(Widget child) =>
     MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child);
 
-/// A phone's places: a floating dock of white clay at the foot of the
-/// screen, glyph over name in each place, the current one on a warm raised
-/// pill; an [action] (the screen's one key, a coral ball) at its end.
+/// A bar with the app's destinations, for the bottom of a phone. A
+/// [ClayScaffold] has it already.
 ///
 /// ```dart
 /// ClayNavigationBar(destinations: const [ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')), ClayDestination(icon: Icon(LucideIcons.listChecks), label: Text('Habits'))], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class ClayNavigationBar extends StatelessWidget {
-  /// A dock of [destinations], [selectedIndex] current.
+  /// A bar with [destinations], of which [selectedIndex] is selected.
   const ClayNavigationBar({
     super.key,
     required this.destinations,
@@ -677,23 +665,23 @@ class ClayNavigationBar extends StatelessWidget {
   // The shell's tab bar, round the places alone (the action stands apart).
   final Widget Function(Widget places)? _group;
 
-  /// The places.
+  /// The destinations, in order.
   final List<ClayDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// A key at the dock's end.
+  /// The button for the app's main action, at the end of the bar.
   final Widget? action;
 
-  /// The dock's own style, over [ClayThemeData.navigationBarStyle]: `fill`
-  /// the current place's pill, `foreground` its text.
+  /// The style; it overrides [ClayThemeData.navigationBarStyle]. It is for the
+  /// selected destination.
   final ClayStyle? style;
 
-  /// The dock's height.
+  /// The height, without the safe area at the bottom of the phone.
   static const double height = 68;
 
   @override
@@ -797,14 +785,14 @@ class ClayNavigationBar extends StatelessWidget {
   }
 }
 
-/// A tablet's places: a column on the background at the start of the screen,
-/// glyph over name, the current glyph's pill risen as white clay.
+/// A narrow column with the app's destinations, for the side of a tablet. For a
+/// wide window, use a [ClaySidebar]. A [ClayScaffold] has both already.
 ///
 /// ```dart
 /// ClayNavigationRail(destinations: const [ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')), ClayDestination(icon: Icon(LucideIcons.listChecks), label: Text('Habits'))], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class ClayNavigationRail extends StatelessWidget {
-  /// A rail of [destinations], [selectedIndex] current.
+  /// A rail with [destinations], of which [selectedIndex] is selected.
   const ClayNavigationRail({
     super.key,
     required this.destinations,
@@ -824,22 +812,22 @@ class ClayNavigationRail extends StatelessWidget {
 
   final List<Widget>? _places;
 
-  /// The places.
+  /// The destinations, in order.
   final List<ClayDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What stands above the places: the app's mark, its one key.
+  /// A widget at the top, such as a logo or a button.
   final Widget? leading;
 
-  /// The rail's own style, over [ClayThemeData.navigationRailStyle].
+  /// The style; it overrides [ClayThemeData.navigationRailStyle].
   final ClayStyle? style;
 
-  /// The rail's width.
+  /// The width.
   static const double width = ClayMetrics.railWidth;
 
   @override
@@ -902,15 +890,14 @@ class ClayNavigationRail extends StatelessWidget {
   }
 }
 
-/// A desk's places: a quiet column on the background, a row per place, the
-/// current row risen as white clay; a [header] (the app's mark, its one key)
-/// above and a [footer] under.
+/// The wide navigation at the side of a desktop window, with a row for each
+/// destination. A [ClayScaffold] has it already.
 ///
 /// ```dart
 /// ClaySidebar(destinations: const [ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')), ClayDestination(icon: Icon(LucideIcons.listChecks), label: Text('Habits'))], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class ClaySidebar extends StatelessWidget {
-  /// A sidebar of [destinations], [selectedIndex] current.
+  /// A sidebar with [destinations], of which [selectedIndex] is selected.
   const ClaySidebar({
     super.key,
     required this.destinations,
@@ -932,33 +919,29 @@ class ClaySidebar extends StatelessWidget {
 
   final List<Widget>? _places;
 
-  /// The places.
+  /// The destinations, in order.
   final List<ClayDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What stands above the places.
+  /// A widget at the top, such as a logo or a button.
   final Widget? header;
 
-  /// What stands at the foot.
+  /// A widget at the bottom, such as the user's account.
   final Widget? footer;
 
-  /// The sidebar's own style, over [ClayThemeData.sidebarStyle].
+  /// The style; it overrides [ClayThemeData.sidebarStyle].
   final ClayStyle? style;
 
-  /// The sidebar's width at the reader's usual text size. With larger text
-  /// it grows, as Material's extended rail grows to its labels, up to the
-  /// width of Material's navigation drawer (360 at twice the text), so its
-  /// key, its places and its foot keep their words on a line. It is at most
-  /// the screen less 56, a strip of the page to press on.
+  /// The width. With a larger text size the sidebar gets wider, up to 360, but
+  /// it always leaves 56 of the screen.
   static const double width = ClayMetrics.sidebarWidth;
 
-  /// The width at the reader's text size: [width], and from there 96 more
-  /// by twice the text, while the screen has 56 more than that.
+  /// The width in the user's text size.
   static double _widthFor(BuildContext context) {
     final grown = MediaQuery.textScalerOf(context).scale(16) / 16 - 1;
     return math.min(
@@ -1041,27 +1024,19 @@ class ClaySidebar extends StatelessWidget {
   }
 }
 
-/// A Clay app's frame: the places as a floating dock on a phone (under
-/// 600 px), a rail on a tablet, a sidebar on a desk (from 1024 px), and the
-/// page beside them. Built on ui_core's adaptive shell at every width: the
-/// places are one tab stop, the arrows moving along them; a screen reader
-/// hears the dock's tabs, each with its place ("Tab 1 of 3"), and the
-/// sidebar as the navigation menu; toasts keep clear of the dock.
+/// The frame of an app with several destinations: a bar at the bottom of a
+/// phone, a rail on a tablet, and a sidebar in a window of 1024 or wider, with
+/// the page beside it.
 ///
-/// [ClayScaffold.branches] gives each place its own stack of pages: a page
-/// pushed with `Navigator.of(context).push` stands over its place, the rail
-/// or the sidebar still beside it while a phone's dock steps away
-/// ([hideBarOnPush]), and back pops it. Choosing the place again goes back
-/// to its first page. A page pushed on the app's root navigator covers the
-/// whole frame. [ClayScaffold] stands the app's own [body] under its
-/// [topBar] instead (an `IndexedStack`, or a router's branches), and hides
-/// the dock with [showNavigation] while a page of its own is pushed.
+/// [ClayScaffold.branches] gives each destination a navigator of its own, so
+/// that a page opened there keeps the navigation. With [ClayScaffold], you
+/// change the [body] yourself, such as with a router.
 ///
 /// ```dart
 /// ClayScaffold.branches(destinations: const [ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')), ClayDestination(icon: Icon(LucideIcons.listChecks), label: Text('Habits'))], selectedIndex: 0, onDestinationSelected: (index) {}, branches: [(context) => const Text('Today'), (context) => const Text('Habits')])
 /// ```
 class ClayScaffold extends StatelessWidget {
-  /// A frame round the app's own [body].
+  /// The navigation round a [body] of your own.
   const ClayScaffold({
     super.key,
     required Widget this.body,
@@ -1079,8 +1054,9 @@ class ClayScaffold extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// A frame whose places each keep their own stack of pages, starting on
-  /// its [branches] page (a [ClayScreen] with its own top bar).
+  /// A frame with a navigator for each destination, which begins with its page
+  /// in [branches]. A page opened there keeps the rail or the sidebar beside
+  /// it.
   const ClayScaffold.branches({
     super.key,
     required this.destinations,
@@ -1098,64 +1074,55 @@ class ClayScaffold extends StatelessWidget {
        topBar = null,
        showNavigation = true;
 
-  /// The page, or a router's branches; null with [branches].
+  /// The content of the page; null with [branches].
   final Widget? body;
 
-  /// The bar over [body]; null with [branches], whose pages bring their own.
+  /// The bar above the [body]; null with [branches], where each page has its
+  /// own.
   final Widget? topBar;
 
-  /// The app's places; none: a page with no places (a pushed page).
+  /// The destinations, in order; without any, the page has no navigation.
   final List<ClayDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen (the current one again included).
+  /// Called with the index of the pressed destination, also if it is selected
+  /// already.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Each place's first page; null with [body].
+  /// Builds the first page of each destination; null with [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators' keys, to push onto a place from outside (a
-  /// notification opening a record); null: the frame's own.
+  /// Keys for the navigators, to open a page from outside; null uses its own.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place at its first page: to the first place,
-  /// then out of the app.
+  /// Where going back leads from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether a phone's dock steps away while a page is pushed over a place
-  /// ([ClayScaffold.branches]); the rail and the sidebar stay.
+  /// Whether the bar of a phone is hidden while a page is open over the first
+  /// page of a destination.
   final bool hideBarOnPush;
 
-  /// The app's mark atop a rail or a sidebar: its name, or a small mark of
-  /// its own.
-  ///
-  /// It keeps its own size, at the start of a sidebar's head and in the
-  /// middle of a rail's. A rail is 96 wide and a sidebar 264, so a mark that
-  /// shows the app's name beside it on a sidebar reads its space with a
-  /// [LayoutBuilder]: `brand: LayoutBuilder(builder: (context, constraints) => constraints.maxWidth < 160 ? mark : Row(mainAxisSize: MainAxisSize.min, spacing: 12, children: [mark, const Text('Shelf')]))`.
+  /// The app's name or logo at the top of the rail and the sidebar. The rail is
+  /// 96 wide and the sidebar 264; use a [LayoutBuilder] to show the name only
+  /// where there is space for it.
   final Widget? brand;
 
-  /// The screen's one key: at the dock's end on a phone, under the brand on
-  /// a rail or a sidebar.
+  /// The button for the app's main action: at the end of the bar on a phone,
+  /// and below the [brand] in the rail and the sidebar.
   final Widget? action;
 
-  /// What stands at the sidebar's foot.
+  /// A widget at the bottom of the sidebar, such as the user's account.
   final Widget? sideFooter;
 
-  /// Whether a phone's dock shows over the app's own [body]: false while a
-  /// page of the app's is pushed over a place, and the dock steps away (the
-  /// rail and the sidebar stay).
+  /// Whether the bar on a phone shows. Set it to false while a page is open
+  /// over the first page of a destination. The rail and the sidebar always
+  /// show.
   final bool showNavigation;
 
-  /// Its own style, over [ClayThemeData.scaffoldStyle]: `fill` the background
-  /// the page and its navigation stand on. `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows` don't apply: a scaffold is the
-  /// page's background, and its places take the navigation parts' theme styles.
-  ///
-  /// Reads only `fill`.
+  /// The style; it overrides [ClayThemeData.scaffoldStyle]. Uses only
+  /// `backgroundColor`. The navigation has styles of its own in the theme.
   final ClayStyle? style;
 
   static RawNavigationMode _modeFor(double width) =>
@@ -1428,15 +1395,14 @@ class _Dock extends StatelessWidget {
   );
 }
 
-/// Clay's tabs: their names on the background, the current one on a white clay
-/// pill risen out of it, sliding from tab to tab. They fill their row below
-/// 600 px; above, they hug their names. The arrows move between them.
+/// Tabs side by side, of which one is selected. The arrow keys move between
+/// them.
 ///
 /// ```dart
 /// ClayTabBar(tabs: const [Text('Week'), Text('Month'), Text('Year')], selectedIndex: 0, onTap: (index) {})
 /// ```
 class ClayTabBar extends StatefulWidget {
-  /// Tabs named [tabs], [selectedIndex] current.
+  /// Tabs called [tabs], of which [selectedIndex] is selected.
   const ClayTabBar({
     super.key,
     required this.tabs,
@@ -1446,20 +1412,21 @@ class ClayTabBar extends StatefulWidget {
     this.style,
   });
 
-  /// The tabs' names, two or more.
+  /// The labels of the tabs, two or more.
   final List<Widget> tabs;
 
-  /// The current tab.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen.
+  /// Called with the index of the pressed tab.
   final ValueChanged<int> onTap;
 
-  /// Whether they fill their row; null: below 600 px of window.
+  /// Whether it fills the available width; null does so in a window under 600
+  /// wide.
   final bool? expand;
 
-  /// The tabs' own style, over [ClayThemeData.tabBarStyle]: `fill` the
-  /// pill, `foreground` the current name.
+  /// The style; it overrides [ClayThemeData.tabBarStyle]. It is for the
+  /// selected tab.
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;

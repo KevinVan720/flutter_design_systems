@@ -15,15 +15,15 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 `ClayGauge(…)`
 
 - `required double value`: The reading, held between min and max: 72.
-- `double min = 0`: The scale's least value.
-- `double max = 1`: The scale's greatest value.
-- `double? low`: Where the low zone ends; null: none.
-- `double? high`: Where the high zone starts; null: none.
-- `double? optimum`: The best value, which sets which zone is good; null: the middle.
+- `double min = 0`: The smallest value.
+- `double max = 1`: The largest value.
+- `double? low`: Values below this are low; null has no low range.
+- `double? high`: Values above this are high; null has no high range.
+- `double? optimum`: The best value, which decides which range is good; null uses the middle of the scale.
 - `String? label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
 - `RawChartValueFormat? valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
-- `String? semanticValue`: What a screen reader hears in place of the reading.
+- `String? semanticValue`: The value as a screen reader says it; null uses `valueFormat`.
 - `double size = 168`: The gauge's width. The arc is a groove pressed into the clay, the reading a coil of clay rolled along it, its ends round.
 
 Used with it: [`ClayButton`](button.md).

@@ -4,12 +4,9 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import 'message_under.dart';
 
-/// [child], a control of its own size (a number field, a time picker), with
-/// [errorText] under it in the danger text colour, as a text field has it.
-/// The control keeps the size and place it has alone (it fills a slot it
-/// filled, keeps its own width where it had it), and the same widgets stand
-/// with an error and without, so it keeps its focus as an error comes and
-/// goes.
+/// [child], a control with a size of its own, such as a number field, with
+/// [errorText] below it. The control keeps its size and its focus when an error
+/// comes or goes.
 Widget clayOwnSizeField({
   required Widget child,
   required String? errorText,
@@ -28,8 +25,7 @@ Widget clayOwnSizeField({
   child: child,
 );
 
-/// [error] as a field draws it under its control: a small step down, in the
-/// danger text colour.
+/// The text of an [error] below a control.
 Widget clayErrorLine(BuildContext context, Widget error) {
   final theme = ClayTheme.of(context);
   return Padding(
@@ -41,11 +37,9 @@ Widget clayErrorLine(BuildContext context, Widget error) {
   );
 }
 
-/// [child], the one button of a part with words of its own round it (a
-/// tray's hint), saying [errorText] and that it is wrong, or that a field
-/// round the part is. The words round it are read as their own, as they are
-/// without an error. Draws nothing: the part draws [clayErrorWords] under
-/// itself.
+/// [child], the only button of a component, such as of an area for files, with
+/// [errorText] for a screen reader. It doesn't draw the text; use
+/// [clayErrorWords] for that.
 Widget clayButtonWords({
   required Widget child,
   required String? errorText,
@@ -58,9 +52,8 @@ Widget clayButtonWords({
   child: child,
 );
 
-/// [errorText] drawn by a part whose button says it ([clayButtonWords]): out
-/// of the semantics tree where the platform takes announcements (the button
-/// announces it), else a live region, as a field's error line is.
+/// Draws the [errorText] of a component whose button has it already for a
+/// screen reader ([clayButtonWords]).
 Widget clayErrorWords(BuildContext context, String errorText) =>
     MediaQuery.supportsAnnounceOf(context)
     ? ExcludeSemantics(child: Text(errorText))

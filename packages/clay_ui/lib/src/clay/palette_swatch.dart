@@ -5,19 +5,9 @@ import 'package:ui_core/ui_core.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// [ClayThemeData.defaultPalette] or an app's own [RawNamedPalette], as a
-/// settings choice draws it beside the palette's name: a ball of clay in the
-/// palette's accent, as it shows in light or dark mode.
-///
-/// It is raised clay, as a key is: lit on its top and leading side, shaded on
-/// its lower trailing side and casting its shadow, so it keeps its round on
-/// the page's clay in light mode and, in dark mode, its lit edge stands apart from the
-/// dark background in its own hue. It takes the size of an icon where it stands
-/// (the ambient [IconTheme], 24 when none is set), so it goes where an icon
-/// goes: a radio option's `leadingOf`, a menu row's or a list tile's
-/// `leading`, or a segment's `icon`. The name beside it says which palette
-/// it is: the swatch itself is left out of the semantics tree unless given a
-/// [semanticLabel].
+/// A small preview of a colour palette, such as beside its name in a list of
+/// palettes: a round dot in its accent colour. It is as large as an icon, so it
+/// fits wherever an icon does.
 ///
 /// ```dart
 /// ClayRadioGroup<RawNamedPalette>(
@@ -29,7 +19,7 @@ import 'theme.dart';
 /// )
 /// ```
 class ClayPaletteSwatch extends StatelessWidget {
-  /// [palette]'s swatch, [size] across.
+  /// A preview of [palette].
   const ClayPaletteSwatch(
     this.palette, {
     super.key,
@@ -38,19 +28,16 @@ class ClayPaletteSwatch extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The palette it shows.
+  /// The palette.
   final RawNamedPalette palette;
 
-  /// Its width and height; null takes the ambient [IconTheme]'s size, 24
-  /// when none is set.
+  /// The width and height; null uses the size of the [IconTheme].
   final double? size;
 
-  /// Whether it shows the palette in light or dark mode; null follows the theme
-  /// in scope.
+  /// Whether it shows the palette in light or dark mode; null uses the theme's.
   final Brightness? brightness;
 
-  /// What a screen reader says for it alone; null leaves it out, for the
-  /// name beside it says it.
+  /// The name for a screen reader; null leaves it out.
   final String? semanticLabel;
 
   @override

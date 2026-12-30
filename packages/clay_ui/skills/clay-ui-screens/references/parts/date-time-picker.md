@@ -13,16 +13,16 @@ A date-time picker takes a day and a time as one answer.
 
 `ClayDateTimePicker(…)`
 
-- `required DateTime? value`: The day and time; null while there is none.
-- `required ValueChanged<DateTime?>? onChanged`: A day and a time committed or typed, or null when a figure is cleared; null turns the field off.
+- `required DateTime? value`: The date and time; null while something in it is missing.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the new date and time, or with null when something in it is cleared; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `String? labelText`: The label above it.
-- `Widget? label`: The label above the field, as a widget: a `Text` takes Clay lettering.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: Help under the field, as a widget.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
-- `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
+- `Widget? error`: A widget in place of `errorText`.
 - `DateTime? currentDate`: Today, marked in the calendar.
 - `ClayTime? initialTime = const ClayTime(hour: 9, minute: 0)`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
 - `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.

@@ -15,12 +15,12 @@ A range slider sets a lowest and a highest value on one track.
 
 - `required ClayRangeValues values`: The range's two ends.
 - `required ValueChanged<ClayRangeValues>? onChanged`: The new range as a ball moves; null turns the slider off.
-- `double min = 0`: The groove's start.
+- `double min = 0`: The smallest value.
 - `double max = 1`: The groove's end.
 - `int? divisions`: How many steps it snaps to; null: any value.
-- `double minGap = 0`: How near the two ends may come.
-- `ValueChanged<ClayRangeValues>? onChangeStart`: A drag begun.
-- `ValueChanged<ClayRangeValues>? onChangeEnd`: A drag ended.
+- `double minGap = 0`: The smallest distance between the two values.
+- `ValueChanged<ClayRangeValues>? onChangeStart`: Called when a drag begins.
+- `ValueChanged<ClayRangeValues>? onChangeEnd`: Called when a drag ends.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says each end.
 - `String? startLabel`: What a screen reader calls the lower ball; null: the text's own.
 - `String? endLabel`: What a screen reader calls the upper ball.

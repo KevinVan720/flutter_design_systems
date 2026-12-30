@@ -17,9 +17,9 @@ Chips are small labels that each turn a filter on or off.
 - `required Widget label`: Its text.
 - `bool selected = false`: Whether a filter chip is on.
 - `ValueChanged<bool>? onSelected`: Called with the new state of a filter chip; null with onPressed null turns it off.
-- `VoidCallback? onPressed`: Called when an action chip is pressed.
-- `VoidCallback? onDeleted`: Called by the remove key; null shows none.
-- `Widget? icon`: A glyph before its text (an off filter chip's; on, the check stands there).
+- `VoidCallback? onPressed`: Called when it is pressed; null for a chip that can't be pressed.
+- `VoidCallback? onDeleted`: Called when its remove button is pressed; null shows none.
+- `Widget? icon`: An icon before the label.
 - `FocusNode? focusNode`
 
 ## Filter saved items

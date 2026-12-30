@@ -1,25 +1,23 @@
-/// A page's own column, where its `ClayScreen` holds it narrower than the
-/// page's column (`ClayScreen.maxWidth`): its top bar reads it, so the
-/// bar's title, actions, large title and what stands under it keep to the
-/// same column as the body and the footer.
+/// The width of a page's content, for the bar at its top.
 library;
 
 import 'package:flutter/widgets.dart';
 
-/// The widest a page's own column stands, inside its margins, for the top
-/// bar over it; null: the page's column.
+/// Tells the bar at the top how wide the page's content is, so that its title
+/// and buttons align with it.
 class ClayPageColumn extends InheritedWidget {
-  /// A page whose column is at most [maxWidth] wide, over [child].
+  /// A page whose content is at most [maxWidth] wide.
   const ClayPageColumn({
     super.key,
     required this.maxWidth,
     required super.child,
   });
 
-  /// The widest the page's own column stands, inside its margins.
+  /// The largest width of the content; null uses the usual one.
   final double? maxWidth;
 
-  /// The column of the page [context] stands on; null: the page's column.
+  /// The largest width of the content of the page round [context]; null for the
+  /// usual one.
   static double? maxWidthOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ClayPageColumn>()?.maxWidth;
 
@@ -28,9 +26,8 @@ class ClayPageColumn extends InheritedWidget {
       oldWidget.maxWidth != maxWidth;
 }
 
-/// [child], which keeps the page's [margin] on each side, held to a column
-/// [maxWidth] wide at the start of the page's column; [child] itself when
-/// [maxWidth] is null.
+/// [child] in a column of at most [maxWidth], at the start of the page.
+/// [margin] is the space that [child] keeps at its sides.
 Widget clayOwnColumn({
   required double margin,
   required double? maxWidth,

@@ -5,10 +5,9 @@ import 'package:ui_core/ui_core.dart';
 import 'shared/settle.dart';
 import 'theme.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. The digits that change sink into the page and the new ones
-/// swell up in their places. A screen reader hears the
-/// value it lands on alone. Under Reduce Motion it changes in place.
+/// A number that moves to its new value, such as a balance or a score. Only the
+/// digits that differ change. A screen reader reads only the new value. With
+/// Reduce Motion it changes at once.
 ///
 /// ```dart
 /// const ClayCounter(value: 1204)
@@ -26,16 +25,14 @@ class ClayCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, such as with a unit and in the user's language; null
+  /// writes it as Dart does.
   final String Function(num value)? format;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The style of the digits, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [ClayThemeData.counterStyle].
-  ///
-  /// Reads only `motion`.
+  /// The style; it overrides [ClayThemeData.counterStyle]. Uses only `motion`.
   final ClayStyle? style;
 
   @override

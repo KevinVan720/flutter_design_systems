@@ -1,4 +1,4 @@
-/// What a list of options says while its search runs, and when it failed.
+/// The rows of a list while a search runs, and when it has failed.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -8,7 +8,7 @@ import '../feedback.dart' show ClaySpinner;
 import '../theme.dart';
 import 'menu.dart';
 
-/// A search on its way: a small spinner and its word.
+/// The row that shows that a search is running.
 Widget claySearching(BuildContext context) {
   final theme = ClayTheme.of(context);
   return Padding(
@@ -28,8 +28,7 @@ Widget claySearching(BuildContext context) {
   );
 }
 
-/// A search that failed: what happened, and Try again as an option row, marked
-/// while the keys are on it (the focus stays in the field).
+/// The row that shows that a search has failed, with an option to try again.
 Widget claySearchFailed(BuildContext context, RawSearchError error) {
   final theme = ClayTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);

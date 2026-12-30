@@ -1,5 +1,4 @@
-/// Clay's date-time picker: [ClayDateTimePicker], a day and a time typed in
-/// one well, or picked on one slab of clay and committed once.
+/// A field for a date and a time.
 library;
 
 import 'dart:math' as math;
@@ -22,28 +21,14 @@ import 'shared/slot.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// A day and a time as one value, such as when a call starts: typed into one
-/// well (the day's figures, then the time's, each a pill under focus), or
-/// picked on a slab of clay the ball at the well's end opens, with the month
-/// above the time and Cancel and OK under them.
-///
-/// The slab holds a draft: a day picked and a time typed change only the
-/// draft, OK (or Enter in the time) sends it to [onChanged] once, Cancel or
-/// Escape drops it. The well sends a value once both its day and its time
-/// are complete, and null when a figure is cleared. The day is kept between
-/// [firstDate] and [lastDate]; one typed outside them puts the well in
-/// error.
-///
-/// Tab goes through the day's figures and the time's, then to the ball. A
-/// screen reader hears the field's label and its value, the slab as a dialog
-/// and each day by its date. Right to left the figures and the month's days
-/// run from the right; at a large text size the time moves under the day.
+/// A field to type a date and a time in, with a button that opens a calendar.
+/// There OK sets both, and Cancel or Escape keeps the old value.
 ///
 /// ```dart
 /// ClayDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2026, 12, 31), onChanged: (when) {})
 /// ```
 class ClayDateTimePicker extends StatelessWidget {
-  /// A date-time field at [value].
+  /// A field with [value].
   const ClayDateTimePicker({
     super.key,
     required this.value,
@@ -61,11 +46,11 @@ class ClayDateTimePicker extends StatelessWidget {
     this.alwaysUse24HourFormat,
   });
 
-  /// The day and time; null while there is none.
+  /// The date and time; null while something in it is missing.
   final DateTime? value;
 
-  /// A day and a time committed or typed, or null when a figure is cleared;
-  /// null turns the field off.
+  /// Called with the new date and time, or with null when something in it is
+  /// cleared; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -77,31 +62,29 @@ class ClayDateTimePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label above the field, as a widget: a [Text] takes Clay lettering.
-  /// Used over [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under the field, as a widget. Used over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger text colour; it replaces the
-  /// help. Used over [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// The time the slab offers while [value] is null; null leaves it empty,
-  /// so OK waits for one to be typed.
+  /// The time that the calendar begins with while [value] is null; null leaves
+  /// it to be typed.
   final ClayTime? initialTime;
 
-  /// Whether the time is written in 24 hours; null: as the platform says.
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   @override

@@ -1,4 +1,4 @@
-/// Clay's gauge: [ClayGauge], a reading on an arc of clay.
+/// A value on a round scale.
 library;
 
 import 'dart:math' as math;
@@ -15,27 +15,18 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartValueFormat, RawGaugeDetails, RawMeterZone;
 
-/// A reading on an arc: a groove pressed into the clay from the lower left
-/// round the top to the lower right, and in it a coil of the accent's clay
-/// from the scale's least value to the reading, its ends round. The reading
-/// stands in the middle in large figures of one width, [label] under it, the
-/// scale's ends under the arc.
+/// A gauge: a round scale from [min] to [max] with a value on it and in its
+/// middle, such as a speed. It only shows the value; to choose one, use a
+/// [ClayDialPicker].
 ///
-/// With [low] or [high] (an HTML meter's marks) the coil takes the zone's
-/// colour in place of the accent: the success green where the reading is in
-/// the [optimum]'s zone, the butter clay a step from it, the danger red two
-/// steps from it.
-///
-/// Display only: no focus. A screen reader hears one node, [semanticLabel]
-/// (else [label]) and the reading as [valueFormat] writes it ("72 km/h"),
-/// else as a percentage of the scale. Right to left the arc runs the other
-/// way, as a progress bar fills.
+/// With [low] or [high], its colour says whether the value is good; see
+/// [optimum].
 ///
 /// ```dart
 /// ClayGauge(value: 72, max: 120, high: 100, label: 'Speed', valueFormat: RawChartValueFormat(suffix: ' km/h'))
 /// ```
 class ClayGauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge from [min] to [max], at [value].
   const ClayGauge({
     super.key,
     required this.value,
@@ -51,37 +42,39 @@ class ClayGauge extends StatelessWidget {
     this.size = 168,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The value.
   final double value;
 
-  /// The scale's least value.
+  /// The smallest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The largest value.
   final double max;
 
-  /// Where the low zone ends; null: none.
+  /// Values below this are low; null has no low range.
   final double? low;
 
-  /// Where the high zone starts; null: none.
+  /// Values above this are high; null has no high range.
   final double? high;
 
-  /// The best value, which sets which zone is good; null: the middle.
+  /// The best value, which decides which range is good; null uses the middle of
+  /// the scale.
   final double? optimum;
 
-  /// What it reads, under the reading ("Speed").
+  /// What it measures, below the value.
   final String? label;
 
-  /// How the reading and the scale's ends are written.
+  /// Writes the value and the ends of the scale, with their unit; null writes
+  /// the numbers in the user's language.
   final RawChartValueFormat? valueFormat;
 
   /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// What a screen reader hears in place of the reading.
+  /// The value as a screen reader says it; null uses [valueFormat].
   final String? semanticValue;
 
-  /// Its width; it stands a little shorter, the arc open at its foot.
+  /// The width.
   final double size;
 
   @override

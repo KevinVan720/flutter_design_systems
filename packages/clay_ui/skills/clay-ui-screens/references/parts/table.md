@@ -16,15 +16,15 @@ A table sets the same facts of several items side by side.
 
 - `required List<ClayTableColumn> columns`: The columns.
 - `required List<List<String>> rows`: The rows, a cell's text per column.
-- `Widget? Function(BuildContext, int, int)? cellBuilder`: A body cell as a widget, by its row and column (0 first), over its text in `rows`; null keeps the text.
+- `Widget? Function(BuildContext, int, int)? cellBuilder`: Builds the content of a cell in place of its text; null shows the text.
 - `double minColumnWidth = 96`: The narrowest a column may be before the table scrolls.
 
 ## Its pieces
 
 `ClayTableColumn(label, …)`
 
-- `String label`: Its heading.
-- `bool numeric = false`: Whether it holds figures: they stand at its end, in even widths.
+- `String label`: The label.
+- `bool numeric = false`: Whether it holds numbers, which are then at the end of the column.
 - `int flex = 1`: Its share of the width.
 
 Used with it: [`ClayButton`](button.md).
