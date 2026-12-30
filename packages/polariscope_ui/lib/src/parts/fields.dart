@@ -541,7 +541,8 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
             states: states,
           ),
           surfaceBuilder: (context, list) => Padding(
-            padding: const EdgeInsets.only(top: 6),
+            // On both sides: the list may open upwards.
+            padding: const EdgeInsets.symmetric(vertical: 6),
             child: AppContent(
               child: PolariscopeMenuSurface(
                 child: Padding(padding: const EdgeInsets.all(6), child: list),

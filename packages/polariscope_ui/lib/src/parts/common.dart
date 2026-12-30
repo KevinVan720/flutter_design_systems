@@ -60,6 +60,32 @@ WidgetStateMouseCursor? cursorOf(List<RawStyle?> layers) =>
             WidgetStateMouseCursor.clickable.resolve(states),
       );
 
+/// The arrow of a field that opens a list: [glyph], turned [up] while the list
+/// is open.
+class ListArrow extends StatelessWidget {
+  /// An arrow showing [glyph].
+  const ListArrow(this.glyph, {super.key, required this.up});
+
+  /// The arrow down.
+  final RawGlyph glyph;
+
+  /// Whether the list is open.
+  final bool up;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PolariscopeTheme.of(context);
+    return AnimatedRotation(
+      turns: up ? .5 : 0,
+      duration: rawReduceMotionOf(context)
+          ? Duration.zero
+          : theme.motion.release,
+      curve: Curves.easeOutCubic,
+      child: theme.glyphs.build(context, glyph),
+    );
+  }
+}
+
 /// A horizontal gap.
 class Gap extends StatelessWidget {
   /// A gap [size] wide (or tall in a column).

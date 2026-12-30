@@ -14,8 +14,10 @@ import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import '../theme/style.dart';
+import 'button.dart' show PolariscopeIconButton;
 import 'common.dart';
 import 'editing.dart';
+import 'entries.dart' show PolariscopeFieldButton;
 
 /// Where a field's text starts, with or without an error notch cut into
 /// its start edge: the notch's stress gathers before it, so the text never
@@ -472,17 +474,29 @@ class PolariscopeTextField extends StatelessWidget {
         (style.height ?? 22 / 15);
     final look = RawStyleOf([this.style, theme.textFieldStyle], const {});
     final room = fieldRoom(theme.density);
-    final v = trailing == null || (maxLines ?? 2) > 1
+    final reach = RawTapTargets.of(context).sizeOn().height;
+    final several = (maxLines ?? 2) > 1;
+    final v = trailing == null
         ? room
-        : math.max(
-            0.0,
-            room -
-                math.max(
-                      0.0,
-                      RawTapTargets.of(context).sizeOn().height - line,
-                    ) /
-                    2,
-          );
+        : math.max(0.0, room - math.max(0.0, reach - line) / 2);
+    // Over several lines, what stands at the start keeps to the first and what
+    // stands at the end to the last, each in the middle of a field of one line,
+    // this high.
+    final one = [
+      line + 2 * room,
+      heightOf(context, look, 46),
+      if (trailing is PolariscopeFieldButton ||
+          trailing is PolariscopeIconButton)
+        reach,
+    ].reduce(math.max);
+    // Room for several lines, unless it is told how few it begins with.
+    final high = heightOf(context, look, minLines == null && several ? 84 : 46);
+    Widget beside(Widget child) => several
+        ? ConstrainedBox(
+            constraints: BoxConstraints(minHeight: one),
+            child: Center(widthFactor: 1, heightFactor: 1, child: child),
+          )
+        : child;
     return PolariscopeField(
       labelText: label,
       helperText: helperText,
@@ -522,49 +536,76 @@ class PolariscopeTextField extends StatelessWidget {
           typing: true,
           enabled: enabled,
           error: field.states.contains(WidgetState.error),
-          // Room for several lines, unless it is told how few it begins with.
-          minHeight: heightOf(
-            context,
-            look,
-            minLines == null && (maxLines ?? 2) > 1 ? 84 : 46,
-          ),
+          minHeight: high,
           child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(kFieldNotchRoom, v, 14, v),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              kFieldNotchRoom,
+              several ? 0 : v,
+              14,
+              several ? 0 : v,
+            ),
             child: IconTheme.merge(
               data: IconThemeData(color: c.inkSoft, size: 20),
               child: Row(
-                crossAxisAlignment: (maxLines ?? 2) > 1
-                    ? CrossAxisAlignment.start
+                crossAxisAlignment: several
+                    ? CrossAxisAlignment.end
                     : CrossAxisAlignment.center,
                 children: [
-                  if (leading != null) ...[leading!, const Gap(10)],
                   Expanded(
-                    // Its words, typed or hinted, are relieved to the pane
-                    // like a key's: a press at them never runs through
-                    // them. A name for a screen reader joins the entry's own
-                    // node.
-                    child: Semantics(
-                      label: label == null ? semanticLabel : null,
-                      child: ReliefEditable(
-                        child: RawTextFieldHint(
-                          field: field,
-                          // The hint stands on the editable line's own strut,
-                          // so an empty field with a hint is as tall as one
-                          // with a value.
-                          // Suggested words stand where it would.
-                          hint: ReliefText(
-                            field.suggested != null ? '' : field.hintText ?? '',
-                            style: TextStyle(color: c.inkSoft),
-                            strutStyle: StrutStyle.fromTextStyle(
-                              field.style ?? style,
-                              forceStrutHeight: true,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: several ? high : 0,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: several
+                            ? CrossAxisAlignment.start
+                            : CrossAxisAlignment.center,
+                        children: [
+                          if (leading case final leading?) ...[
+                            beside(leading),
+                            const Gap(10),
+                          ],
+                          Expanded(
+                            // Its words, typed or hinted, are relieved to the
+                            // pane like a key's: a press at them never runs
+                            // through them. A name for a screen reader joins
+                            // the entry's own node.
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                vertical: several ? (one - line) / 2 : 0,
+                              ),
+                              child: Semantics(
+                                label: label == null ? semanticLabel : null,
+                                child: ReliefEditable(
+                                  child: RawTextFieldHint(
+                                    field: field,
+                                    // The hint stands on the editable line's
+                                    // own strut, so an empty field with a hint
+                                    // is as tall as one with a value.
+                                    // Suggested words stand where it would.
+                                    hint: ReliefText(
+                                      field.suggested != null
+                                          ? ''
+                                          : field.hintText ?? '',
+                                      style: TextStyle(color: c.inkSoft),
+                                      strutStyle: StrutStyle.fromTextStyle(
+                                        field.style ?? style,
+                                        forceStrutHeight: true,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
-                  if (trailing != null) ...[const Gap(8), trailing!],
+                  if (trailing case final trailing?) ...[
+                    const Gap(8),
+                    beside(trailing),
+                  ],
                 ],
               ),
             ),
@@ -796,7 +837,7 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
                       color: enabled ? c.inkSoft : c.annealedInk,
                       size: 20,
                     ),
-                    child: theme.glyphs.build(context, RawGlyph.dropdown),
+                    child: ListArrow(RawGlyph.dropdown, up: field.isOpen),
                   ),
                 ],
               ),
