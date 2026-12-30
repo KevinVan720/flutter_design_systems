@@ -335,7 +335,11 @@ class HologramLight with Diagnosticable {
       fill: u.fill,
       ink: u.ink,
       edge: u.edge,
-      outline: _bracketed.contains(kind) ? e.outline : 1,
+      outline: !_bracketed.contains(kind)
+          ? 1
+          : _raised.contains(kind)
+          ? math.max(_raisedOutline, e.outline)
+          : e.outline,
       sides: u.sides,
       bloom: u.bloom,
       bloomRadius: u.bloomRadius,
@@ -588,6 +592,10 @@ const Set<HologramSurfaceKind> _bracketed = {
   HologramSurfaceKind.float,
   HologramSurfaceKind.sheet,
 };
+
+// What floats keeps this much of its outline between the brackets at the least:
+// the words under it end there, and would be cut in the open.
+const double _raisedOutline = .35;
 
 // Planes and overlays, not controls: a key's burning base would read as
 // its focus bar.

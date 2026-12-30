@@ -5,6 +5,12 @@
 - `HologramThemeData.fullMaxRadius`: the most a round end's corner may be, on an icon button, a chip, a badge, a tag in a
   field and a slide to confirm. Null, as before, is half their height; with a small number they are as square as the rest.
 
+### Changed
+
+- With `HologramEffects.outline` under 1 what floats over the page, a menu, a popover, a list, a calendar, a dialog, keeps
+  a thin quiet line between its brackets. With brackets alone the words under it were cut in the open. What stands in the
+  page keeps its brackets alone.
+
 ### Fixed
 
 - With square panels a dialog, a sheet, an action sheet, a command palette, a board's cards and a toolbar are square too.
