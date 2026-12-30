@@ -6,7 +6,7 @@ import '../feedback.dart';
 import '../select.dart';
 import '../theme.dart';
 
-/// Says, in the list's panel, that a search is looking.
+/// The row that shows that a search is running.
 Widget keycapSearching(BuildContext context) {
   final theme = KeycapTheme.of(context);
   return SizedBox(
@@ -27,8 +27,7 @@ Widget keycapSearching(BuildContext context) {
   );
 }
 
-/// Says, in the list's panel, that a search failed, over a row to try
-/// again, lit while the keys are on it.
+/// The row that shows that a search has failed, with a button to try again.
 Widget keycapSearchFailed(BuildContext context, RawSearchError error) {
   final theme = KeycapTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);

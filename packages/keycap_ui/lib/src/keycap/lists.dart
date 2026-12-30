@@ -1,6 +1,4 @@
-/// Keycap's lists and cards are wells cut into the case: what is raised is
-/// pressed, what is sunk is read. A group's rows sit on one well's background,
-/// ruled apart; a pressed row's background darkens under the finger.
+/// Keycap's section headings, groups of rows, rows, lines and cards.
 library;
 
 import 'dart:math' as math;
@@ -16,14 +14,13 @@ import 'parts/row_toggle.dart';
 import 'parts/spring_value.dart';
 import 'theme.dart';
 
-/// The capitals printed on the case over a group, as a keyboard prints a
-/// cluster's name; a screen reader hears it as a heading.
+/// The heading of a section, with a [trailing] widget at its end.
 ///
 /// ```dart
 /// const KeycapSectionHeader(Text('Editor'))
 /// ```
 class KeycapSectionHeader extends StatelessWidget {
-  /// A header reading [text].
+  /// A heading with [text].
   const KeycapSectionHeader(
     this.text, {
     super.key,
@@ -32,21 +29,17 @@ class KeycapSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// The header's text: a [Text] is printed in capitals; any other widget
-  /// is laid out as given.
+  /// The heading, usually a [Text], which is shown in capital letters.
   final Widget text;
 
-  /// What a screen reader hears: [text]'s text when it is a [Text].
+  /// The name for a screen reader; null uses [text].
   final String? semanticLabel;
 
-  /// A text key or a count at its end.
+  /// A widget at the end, such as a button or a number.
   final Widget? trailing;
 
-  /// Overrides: [RawStyle.foregroundColor], [RawStyle.textStyle],
-  /// [RawStyle.padding].
-  ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// The style. Uses only `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -102,13 +95,13 @@ class KeycapSectionHeader extends StatelessWidget {
   }
 }
 
-/// A rule between rows.
+/// A line between rows, or with [vertical] between columns.
 ///
 /// ```dart
 /// const KeycapDivider(indent: 16)
 /// ```
 class KeycapDivider extends StatelessWidget {
-  /// A rule.
+  /// A line from [indent] to [endIndent].
   const KeycapDivider({
     super.key,
     this.indent = 0,
@@ -117,20 +110,18 @@ class KeycapDivider extends StatelessWidget {
     this.style,
   });
 
-  /// Space before it.
+  /// The space before the line.
   final double indent;
 
-  /// Space after it.
+  /// The space after the line.
   final double endIndent;
 
-  /// Whether it stands upright, between columns.
+  /// Whether the line is vertical.
   final bool vertical;
 
-  /// Overrides, over [KeycapThemeData.dividerStyle]: [RawStyle.sideColor] the
-  /// rule's colour, [RawStyle.side] its colour and width.
-  ///
-  /// Uses only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// The style; it overrides [KeycapThemeData.dividerStyle]. `side` or
+  /// `sideColor` is for the line. Uses only `sideColor`, `side`, `padding`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final KeycapStyle? style;
 
   @override
@@ -203,14 +194,14 @@ class _RowPlace extends InheritedWidget {
       old.first != first || old.last != last;
 }
 
-/// A group of rows on one well's background, ruled apart, with a [header]
-/// printed over it and a [footer] under it.
+/// A group of rows in one box, with lines between them, an optional [header]
+/// above and a [footer] below.
 ///
 /// ```dart
 /// KeycapListGroup(header: const Text('Account'), children: const [KeycapListTile(title: Text('Name'), trailingText: Text('Mira Okafor'))])
 /// ```
 class KeycapListGroup extends StatelessWidget {
-  /// A group of [children].
+  /// A group with the rows [children].
   const KeycapListGroup({
     super.key,
     required this.children,
@@ -220,22 +211,23 @@ class KeycapListGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The rows: usually [KeycapListTile]s.
+  /// The rows, usually [KeycapListTile]s.
   final List<Widget> children;
 
-  /// The capitals over the group.
+  /// The heading above the group, usually a [Text].
   final Widget? header;
 
-  /// A key at the header's end.
+  /// A widget at the end of the heading.
   final Widget? headerTrailing;
 
-  /// A note under the group.
+  /// A note below the group.
   final Widget? footer;
 
-  /// Overrides for the well, over [KeycapThemeData.wellStyle].
+  /// The style; it overrides [KeycapThemeData.wellStyle]. It is for the box
+  /// round the rows.
   ///
-  /// Doesn't use `foreground`, `overlay`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -327,16 +319,14 @@ class KeycapListGroup extends StatelessWidget {
   }
 }
 
-/// A row on a well's background: a [leading] glyph, a [title] and a [subtitle],
-/// and at its end a [trailing] control, [trailingText], or a chevron when it
-/// opens something. Pressed, its background darkens; [selected], it is highlighted in
-/// the modifier tint.
+/// A row of a list, with a [title], a [subtitle] below it and optional widgets
+/// at both ends. With [onTap] it can be pressed.
 ///
 /// ```dart
 /// KeycapListTile(title: const Text('Shortcuts'), leading: const Icon(LucideIcons.keyboard), onTap: openShortcuts)
 /// ```
 class KeycapListTile extends StatelessWidget {
-  /// A row.
+  /// A row with [title].
   const KeycapListTile({
     super.key,
     required this.title,
@@ -356,59 +346,57 @@ class KeycapListTile extends StatelessWidget {
     this.style,
   });
 
-  /// The row's text.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// The most lines [title] wraps to; when null, one (cut with an
-  /// ellipsis, as the subtitle is), and two once the reader has made text
-  /// larger, so large words still read.
+  /// The largest number of lines of the [title]; null is one, or two in a large
+  /// text size.
   final int? maxTitleLines;
 
-  /// A supporting line.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// A glyph at its start.
+  /// An icon or a small picture at the start.
   final Widget? leading;
 
-  /// A control at its end (a switch, a checkbox).
+  /// A widget at the end, such as a switch or a checkbox.
   final Widget? trailing;
 
-  /// A value at its end, printed on the row (a time, a count, a status
-  /// such as "Just now"): read, not pressed. One with no room beside the
-  /// title's longest word (an e-mail address) stands under the title, whole.
+  /// A value as text at the end. It goes below the title if there is too little
+  /// space.
   final Widget? trailingText;
 
-  /// The value a row that opens a choice holds ("Inbox", "Every minute"),
-  /// printed on a small alpha cap at its end ([KeycapValueCap]) that goes
-  /// down as the row is pressed. Only for a row whose [onTap] opens a
-  /// choice; a row that navigates or shows a status uses [trailingText].
+  /// The chosen value, such as "Daily", on a small button at the end. Use it
+  /// only if [onTap] opens a choice; otherwise use [trailingText].
   final Widget? value;
 
-  /// Called when the row is pressed; null for a row that is only read.
+  /// Called when the row is pressed; null for a row that isn't a button.
   final VoidCallback? onTap;
 
-  /// Whether the row is the chosen one (the note open beside the list).
+  /// Whether it is the selected row, such as the one whose details are beside
+  /// the list.
   final bool selected;
 
-  /// Whether a chevron says the row opens something; by [onTap] when null.
+  /// Whether an arrow at the end shows that the row opens something; null shows
+  /// it when there is an [onTap].
   final bool? showChevron;
 
-  /// Whether pressing it destroys something.
+  /// Whether the row destroys something. Its text is then red.
   final bool isDestructiveAction;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The most lines [subtitle] wraps to.
+  /// The largest number of lines of the [subtitle].
   final int maxSubtitleLines;
 
-  /// What a screen reader says for the row, when its text is not enough.
+  /// The name for a screen reader; null reads the texts of the row.
   final String? semanticLabel;
 
-  /// Overrides, over [KeycapThemeData.listTileStyle].
+  /// The style; it overrides [KeycapThemeData.listTileStyle].
   ///
-  /// Doesn't use `fill`, `edge`, `overlay`, `depth` and `shadows`. Also uses
-  /// `iconSize` and `mouseCursor`.
+  /// Doesn't use `backgroundColor`, `sideColor`, `overlayColor`, `depth` and
+  /// `shadows`. Also uses `iconSize` and `mouseCursor`.
   final KeycapStyle? style;
 
   @override
@@ -647,15 +635,13 @@ class KeycapListTile extends StatelessWidget {
   }
 }
 
-/// A card: a well cut into the case, holding one thing (a note, a
-/// summary). With [onTap] its background darkens as it is pressed and a focus
-/// band lights inside its edge.
+/// A card with [child]. With [onTap] it can be pressed.
 ///
 /// ```dart
 /// KeycapCard(onTap: open, child: Text(note.title))
 /// ```
 class KeycapCard extends StatelessWidget {
-  /// A card round [child].
+  /// A card with [child].
   const KeycapCard({
     super.key,
     required this.child,
@@ -665,25 +651,24 @@ class KeycapCard extends StatelessWidget {
     this.style,
   });
 
-  /// What the card holds.
+  /// The content.
   final Widget child;
 
-  /// The space round it; [defaultPadding] when null.
+  /// The space between the card's edge and [child]; null uses [defaultPadding].
   final EdgeInsetsGeometry? padding;
 
-  /// Called when the card is pressed.
+  /// Called when it is pressed; null for a card that isn't a button.
   final VoidCallback? onTap;
 
-  /// What a screen reader says for a pressable card.
+  /// The name for a screen reader. Used only with [onTap].
   final String? semanticLabel;
 
-  /// Overrides, over [KeycapThemeData.wellStyle].
-  ///
-  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding` and `mouseCursor`.
+  /// The style; it overrides [KeycapThemeData.wellStyle]. Uses only
+  /// `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `mouseCursor`.
   final KeycapStyle? style;
 
-  /// The space inside a card.
+  /// The space between a card's edge and its content by default.
   static const EdgeInsets defaultPadding = EdgeInsets.all(
     KeycapSpacing.regular,
   );
@@ -729,16 +714,14 @@ class KeycapCard extends StatelessWidget {
   }
 }
 
-/// The small alpha cap a row that opens a choice carries at its end, its
-/// legend the value the row holds ("Inbox"). It is pressed with its row:
-/// [pressed] takes it down onto its switch. The row is the tap target; the
-/// cap is what says the row is a key to press.
+/// The small button with the chosen value at the end of a row, for a row of
+/// your own. It can't be pressed itself; it goes down together with its row.
 ///
 /// ```dart
 /// KeycapValueCap(label: const Text('Inbox'), pressed: states.contains(WidgetState.pressed))
 /// ```
 class KeycapValueCap extends StatelessWidget {
-  /// A cap reading [label].
+  /// A small button with [label].
   const KeycapValueCap({
     super.key,
     required this.label,
@@ -747,22 +730,21 @@ class KeycapValueCap extends StatelessWidget {
     this.style,
   });
 
-  /// The value.
+  /// The chosen value, usually a [Text].
   final Widget label;
 
-  /// Overrides, over [KeycapThemeData.selectStyle], as a key's: fill (the
-  /// cap's top), foreground (its text), edge, side and shape.
+  /// The style; it overrides [KeycapThemeData.selectStyle].
   ///
   /// Also uses `motion`.
   final KeycapStyle? style;
 
-  /// Whether its row is held down.
+  /// Whether its row is pressed.
   final bool pressed;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The cap's height: a small key, under a row's.
+  /// The height.
   static const double height = 32;
 
   @override
@@ -860,10 +842,8 @@ class KeycapValueCap extends StatelessWidget {
   }
 }
 
-/// A row's text with its value cap at their end, or under them when the two
-/// don't fit side by side without breaking a word (large text on a phone):
-/// beside the cap the text takes the space left, never less than their
-/// longest word.
+/// The text of a row with its value at the end, or below it if there is too
+/// little space.
 class _WordsAndValue extends MultiChildRenderObjectWidget {
   _WordsAndValue({required Widget words, required Widget value})
     : super(children: [words, value]);
@@ -945,7 +925,7 @@ class _RenderWordsAndValue extends RenderBox
   double computeMaxIntrinsicHeight(double width) =>
       _height(width, (c, w) => c.getMaxIntrinsicHeight(w));
 
-  /// Lays both out by [layout] and returns the size and the two offsets.
+  /// The size, and the places of the text and the value.
   (Size, Offset, Offset) _arrange(
     BoxConstraints constraints,
     Size Function(RenderBox, BoxConstraints) layout,

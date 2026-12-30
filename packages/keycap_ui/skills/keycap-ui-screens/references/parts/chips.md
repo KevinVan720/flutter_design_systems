@@ -17,10 +17,10 @@ Chips are small labels that each turn a filter on or off.
 - `Widget label`: Its text.
 - `bool selected = false`: Whether it is latched.
 - `ValueChanged<bool>? onSelected`: Called with its new state when pressed; null: it does not latch.
-- `VoidCallback? onDeleted`: Called by its remove key; no remove key when null.
-- `String? deleteLabel`: The remove key's name for a screen reader.
-- `String? semanticLabel`: What a screen reader calls it: `label`'s text when it is a `Text`.
-- `Widget? icon`: A glyph before the text.
+- `VoidCallback? onDeleted`: Called when its remove button is pressed; null shows none.
+- `String? deleteLabel`: The name of the remove button for a screen reader; null uses a text in the user's language.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `Widget? icon`: An icon before the label.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node; null creates one.
 

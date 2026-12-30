@@ -1,7 +1,4 @@
-/// Keycap's choices are latching keys. A checkbox is a small key that
-/// latches down with a tick printed on it; a radio a round one with a dot;
-/// a switch a small key sliding along a slot cut into the case; a segmented
-/// button and a tab bar a row of keys, the chosen one latched.
+/// Keycap's checkbox, radio buttons, switch, segmented button and tabs.
 library;
 
 import 'dart:math' as math;
@@ -19,10 +16,8 @@ import 'parts/spring_value.dart';
 import 'lists.dart';
 import 'theme.dart';
 
-/// A checkbox: a small key that latches down when checked, a tick printed
-/// on it (a bar when [tristate] and mixed). It keeps its own size in any
-/// parent, as Material's `Checkbox` does: in a wider slot it stands at the
-/// slot's start.
+/// A checkbox without a label. With [tristate] it can also be partly checked.
+/// For several with labels, use a `KeycapCheckboxGroup`.
 ///
 /// ```dart
 /// KeycapCheckbox(value: images, onChanged: (v) => setState(() => images = v!))
@@ -41,16 +36,16 @@ class KeycapCheckbox extends StatelessWidget {
     this.isError = false,
   }) : assert(tristate || value != null);
 
-  /// Checked, unchecked, or (with [tristate]) null for mixed.
+  /// Whether it is checked; null for partly checked, with [tristate].
   final bool? value;
 
-  /// Called with the next value; null turns the checkbox off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether null (mixed) is one of its values.
+  /// Whether a press can also set it to null, for partly checked.
   final bool tristate;
 
-  /// What it checks, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -59,20 +54,18 @@ class KeycapCheckbox extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides for the key, over [KeycapThemeData.checkboxStyle] and
+  /// The style; it overrides [KeycapThemeData.checkboxStyle] and
   /// [KeycapThemeData.toggleStyle].
   ///
   /// Doesn't use `padding` and `textStyle`. Also uses `mouseCursor` and
   /// `motion`.
   final KeycapStyle? style;
 
-  /// Whether its value is wrong, as Material's `Checkbox.isError`: the key's
-  /// edge and focus ring in the danger text colour, heard as invalid. A
-  /// checkbox takes no message; a [KeycapField] round it gives one, and
-  /// marks it wrong as this does.
+  /// Whether it shows an error. For an error text too, put it into a
+  /// [KeycapField].
   final bool isError;
 
-  /// The key's side.
+  /// The width and height.
   static const double size = 24;
 
   bool? get _next => switch (value) {
@@ -132,22 +125,22 @@ class KeycapCheckbox extends StatelessWidget {
 
 /// The shapes of a [KeycapToggleKey].
 enum KeycapToggleShape {
-  /// A checkbox's small square key.
+  /// Square, as in a checkbox.
   square,
 
-  /// A radio's round key.
+  /// Round, as in a radio button.
   round,
 }
 
-/// A small latching key: a checkbox's or a radio's, public for a part of
-/// your own that latches. Up and alpha when off; latched part way down in
-/// the modifier plastic when on, its [legend] fading in on it.
+/// A small button that stays down while it is on, as in a checkbox, for a
+/// control of your own. It only draws the [states]; your control handles the
+/// presses.
 ///
 /// ```dart
 /// KeycapToggleKey(theme: theme, states: states, latched: on, shape: KeycapToggleShape.round, legend: (color, t) => dot)
 /// ```
 class KeycapToggleKey extends StatelessWidget {
-  /// A small latching key.
+  /// A small button in its [states].
   const KeycapToggleKey({
     super.key,
     required this.theme,
@@ -158,26 +151,26 @@ class KeycapToggleKey extends StatelessWidget {
     this.style,
   });
 
-  /// The theme it is drawn in.
+  /// The theme.
   final KeycapThemeData theme;
 
-  /// Its pressable's states.
+  /// Its states, such as hovered or pressed.
   final Set<WidgetState> states;
 
-  /// Whether it is latched down (on).
+  /// Whether it is on.
   final bool latched;
 
-  /// Square or round.
+  /// Whether it is square or round.
   final KeycapToggleShape shape;
 
-  /// The legend, in [Color] and faded in by the double (0 off, 1 on).
+  /// Builds the mark on it, in the given colour. The number is how far it is
+  /// on, from 0 to 1.
   final Widget Function(Color color, double t) legend;
 
-  /// Overrides for the key, over the theme's own for its [shape] (a
-  /// square's [KeycapThemeData.checkboxStyle], a round's
-  /// [KeycapThemeData.radioStyle]) and [KeycapThemeData.toggleStyle].
-  ///
-  /// Doesn't use `padding` and `textStyle`. Also uses `motion`.
+  /// The style; it overrides that of its [shape] in the theme,
+  /// [KeycapThemeData.checkboxStyle] or [KeycapThemeData.radioStyle], and then
+  /// [KeycapThemeData.toggleStyle]. Doesn't use `padding` and `textStyle`. Also
+  /// uses `motion`.
   final KeycapStyle? style;
 
   @override
@@ -266,16 +259,13 @@ class _TickPainter extends CustomPainter {
       old.t != t || old.color != color || old.mixed != mixed;
 }
 
-/// A radio: a round key that latches down, a dot printed on it, when its
-/// [value] is the group's. Most screens want [KeycapRadioGroup]. It keeps
-/// its own size in any parent, as Material's `Radio` does: in a wider slot
-/// it stands at the slot's start.
+/// A radio button. For a list of options with labels, use a [KeycapRadioGroup].
 ///
 /// ```dart
 /// KeycapRadio<String>(value: 'md', groupValue: format, onChanged: setFormat, semanticLabel: 'Markdown')
 /// ```
 class KeycapRadio<T> extends StatelessWidget {
-  /// A radio for [value].
+  /// A radio button for [value].
   const KeycapRadio({
     super.key,
     required this.value,
@@ -287,29 +277,30 @@ class KeycapRadio<T> extends StatelessWidget {
     this.isError = false,
   });
 
-  /// What this radio chooses.
+  /// The value it stands for.
   final T value;
 
-  /// What the group has chosen.
+  /// The chosen value of the group; the button is on when it equals [value]. In
+  /// a [RadioGroup] that of the group counts.
   final T? groupValue;
 
-  /// Called with [value] when it is chosen; null turns it off.
+  /// Called with [value] when it is chosen; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// What it chooses, for a screen reader.
+  /// The name for a screen reader, if no text beside it says it.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides for the key, over [KeycapThemeData.radioStyle] and
+  /// The style; it overrides [KeycapThemeData.radioStyle] and
   /// [KeycapThemeData.toggleStyle].
   ///
   /// Doesn't use `padding` and `textStyle`. Also uses `motion`.
   final KeycapStyle? style;
 
-  /// Whether the choice is wrong, as [KeycapCheckbox.isError]: the key's edge
-  /// and focus ring in the danger text colour, heard as invalid.
+  /// Whether it shows an error. For an error text too, put it into a
+  /// [KeycapField].
   final bool isError;
 
   @override
@@ -367,19 +358,14 @@ class _Dot extends StatelessWidget {
   );
 }
 
-/// A group of radios, each a round key with its text beside it and, with
-/// [secondaryOf], what shows after the text (a palette's swatches). Tab
-/// reaches the group once, at its choice (or its first open option); the
-/// arrows choose the next or the previous, wrap, pass over options that are
-/// off and run the other way right to left. A screen reader hears each row
-/// as a radio named by its text. Built on Flutter's `RadioGroup`, each row
-/// a `RawRadio`, with ui_core's `RawRadioGroupTraversal` inside.
+/// Radio buttons with labels, of which one can be chosen. The arrow keys choose
+/// the next or the previous one.
 ///
 /// ```dart
 /// KeycapRadioGroup<String>(options: const ['A4', 'Letter'], groupValue: paper, labelOf: (p) => p, onChanged: setPaper)
 /// ```
 class KeycapRadioGroup<T> extends StatelessWidget {
-  /// A group over [options].
+  /// Radio buttons for [options], of which [groupValue] is chosen.
   const KeycapRadioGroup({
     super.key,
     required this.options,
@@ -395,47 +381,42 @@ class KeycapRadioGroup<T> extends StatelessWidget {
     this.errorText,
   });
 
-  /// The choices.
+  /// The options, in order.
   final List<T> options;
 
   /// The chosen one.
   final T? groupValue;
 
-  /// A choice's text: what a screen reader hears, and what each row shows
-  /// unless [itemBuilder] gives it a widget.
+  /// Returns the label of an option.
   final String Function(T value) labelOf;
 
-  /// A choice's text as a widget, in place of [labelOf]'s [Text]: set in the
-  /// row's text style.
+  /// Builds the label of an option in place of the text from [labelOf]. A
+  /// screen reader still reads that text.
   final Widget Function(BuildContext context, T value)? itemBuilder;
 
-  /// Called with a new choice; null turns the group off.
+  /// Called with the value of the chosen option; null disables the group.
   final ValueChanged<T>? onChanged;
 
-  /// Whether a choice can be chosen.
+  /// Returns whether an option can be chosen; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// What shows after a choice's text, as `RadioListTile.secondary` does (a
-  /// palette's swatches); null, or null for a choice, shows nothing. A screen
-  /// reader hears the text alone, and a press on it chooses the choice.
+  /// Builds a widget after the label of an option, such as a small preview;
+  /// null shows none.
   final Widget? Function(T value)? secondaryOf;
 
-  /// A column of choices, or a row that wraps.
+  /// Whether it is a column or a row.
   final Axis direction;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides for the keys, over [KeycapThemeData.radioStyle] and
+  /// The style; it overrides [KeycapThemeData.radioStyle] and
   /// [KeycapThemeData.toggleStyle].
   ///
   /// Doesn't use `padding`. Also uses `motion`.
   final KeycapStyle? style;
 
-  /// What is wrong, under the choices after the error glyph, as a
-  /// [KeycapField] writes it: every key's edge turns to the danger text
-  /// colour and each choice is heard as invalid. Inside a [KeycapField],
-  /// leave it null and give the field the error.
+  /// The error text under it. In a [KeycapField], set the error there.
   final String? errorText;
 
   @override
@@ -547,11 +528,7 @@ class KeycapRadioGroup<T> extends StatelessWidget {
   }
 }
 
-/// A switch: a small 1.25u key, its sculpt showing, in a slot cut into the
-/// case. On, the key slides to the slot's end and the slot's background darkens
-/// to the modifier plastic, as a lit key's housing does. It keeps its own
-/// size in any parent, as Material's `Switch` does: in a wider slot (a
-/// [KeycapField] in a stretching column) it stands at the slot's start.
+/// A switch without a label. For a row with one, use a [KeycapSwitchListTile].
 ///
 /// ```dart
 /// KeycapSwitch(value: spellcheck, onChanged: (v) => setState(() => spellcheck = v), semanticLabel: 'Check spelling')
@@ -568,33 +545,33 @@ class KeycapSwitch extends StatelessWidget {
     this.style,
   });
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Called with the new value; null turns the switch off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// What it switches, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The switch's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [KeycapThemeData.switchStyle] and
-  /// [KeycapThemeData.toggleStyle]: [RawStyle.backgroundColor]
-  /// the key's plastic, [RawStyle.sideColor] the slot's edge.
+  /// The style; it overrides [KeycapThemeData.switchStyle] and
+  /// [KeycapThemeData.toggleStyle]. `backgroundColor` is for the knob, and
+  /// `sideColor` for the edge of the track.
   ///
   /// Doesn't use `padding` and `textStyle`. Also uses `mouseCursor`,
   /// `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
-  /// The slot's width.
+  /// The width.
   static const double width = 56;
 
-  /// The slot's height.
+  /// The height.
   static const double height = 28;
 
   @override
@@ -735,14 +712,14 @@ class _OwnSize extends StatelessWidget {
   );
 }
 
-/// One key in a [KeycapSegmentedButton] or a [KeycapTabBar].
+/// An option of a [KeycapSegmentedButton], or a tab of a [KeycapTabBar].
 ///
 /// ```dart
 /// const KeycapSegment(value: 'all', label: Text('All notes'))
 /// ```
 @immutable
 class KeycapSegment<T> {
-  /// A segment.
+  /// An option for [value] with [label].
   const KeycapSegment({
     required this.value,
     required this.label,
@@ -750,36 +727,28 @@ class KeycapSegment<T> {
     this.semanticLabel,
   });
 
-  /// What choosing it gives.
+  /// The value it stands for.
   final T value;
 
-  /// Its legend: a [Text], or any widget laid out as given.
+  /// The label, usually a [Text].
   final Widget label;
 
-  /// A glyph before the legend.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What a screen reader says, when [label] is not enough.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 }
 
-/// A row of keys a keyboard's pitch apart; the chosen one ([selected])
-/// latched down in the modifier plastic, its legend going down with it.
-/// One choice by default, as Material's `SegmentedButton`; several with
-/// [multiSelectionEnabled]. With one choice the keys are radios of one
-/// group: Tab reaches the row once, at its choice, and the arrows choose
-/// the next or the previous key and wrap. Below 600 wide the keys share the
-/// row's width; from 600 each hugs its legend. A legend never cuts short:
-/// when the keys' legends (long words, large text) don't fit the row, the
-/// keys reflow onto as few rows as hold them, each whole, the rows
-/// balanced (four keys: two and two, not three and one; five: three and
-/// two), and below 600 each row shares the row's width.
+/// Options side by side, of which one can be chosen, or several with
+/// [multiSelectionEnabled]. If they don't fit in one row, they are in several
+/// rows.
 ///
 /// ```dart
 /// KeycapSegmentedButton<String>(segments: sorts, selected: {sort}, onSelectionChanged: (s) => setSort(s.first))
 /// ```
 class KeycapSegmentedButton<T> extends StatelessWidget {
-  /// A row of keys.
+  /// A segmented button with [segments].
   const KeycapSegmentedButton({
     super.key,
     required this.segments,
@@ -793,34 +762,34 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
     this.style,
   }) : assert(segments.length >= 2);
 
-  /// The keys.
+  /// The options, in order.
   final List<KeycapSegment<T>> segments;
 
-  /// What is chosen.
+  /// The values of the chosen options.
   final Set<T> selected;
 
-  /// Called with the new choice; null turns the row off.
+  /// Called with the chosen values after a press; null disables it.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether several keys can be latched at once.
+  /// Whether several options can be chosen.
   final bool multiSelectionEnabled;
 
-  /// Whether every key can be let up.
+  /// Whether the last chosen option can be deselected.
   final bool emptySelectionAllowed;
 
-  /// Whether the keys share the row's width; by the screen's width when
-  /// null (below 600 they do).
+  /// Whether it fills the available width; null does this in a window under 600
+  /// wide.
   final bool? expand;
 
-  /// Whether the choices lie in one tray, the chosen one a key and the others
-  /// plain words, not each on a key; the theme's ([KeycapThemeData.tabTray])
-  /// when null.
+  /// Whether all options are on one recessed surface, where only the chosen one
+  /// looks like a button; null uses [KeycapThemeData.tabTray].
   final bool? tray;
 
-  /// The row's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides for the keys, over [KeycapThemeData.keyRowStyle].
+  /// The style; it overrides [KeycapThemeData.keyRowStyle]. It is for the
+  /// options.
   ///
   /// Also uses `iconSize`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
@@ -950,24 +919,23 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
   }
 }
 
-/// The tray a row of choices lies in: a well as a field's, let into the case,
-/// with the chosen one a key in it.
+/// The recessed surface behind the options of a segmented button, or behind
+/// tabs.
 ///
 /// ```dart
 /// KeycapTray(child: Row(children: keys))
 /// ```
 class KeycapTray extends StatelessWidget {
-  /// A tray round [child].
+  /// A recessed surface behind [child].
   const KeycapTray({super.key, required this.child});
 
-  /// The keys.
+  /// The options.
   final Widget child;
 
-  /// How far the keys stand in from the tray's edge.
+  /// The space between its edge and the options.
   static const double inset = 3;
 
-  /// How high it is round keys of [strength] in [theme]: as high as the other
-  /// controls of that strength, beside which it stands.
+  /// Its height for options of this [strength] in [theme].
   static double height(KeycapThemeData theme, KeycapStrength strength) =>
       keycapHeight(theme, strength);
 
@@ -984,14 +952,13 @@ class KeycapTray extends StatelessWidget {
   );
 }
 
-/// One key of a row (a segmented button's, a tab bar's), public for a row
-/// of your own.
+/// An option of a segmented button or of tabs, for a row of your own.
 ///
 /// ```dart
 /// KeycapRowKey(theme: theme, states: states, latched: chosen, segment: segment)
 /// ```
 class KeycapRowKey extends StatelessWidget {
-  /// A key in a row.
+  /// An option in its [states].
   const KeycapRowKey({
     super.key,
     required this.theme,
@@ -1002,23 +969,23 @@ class KeycapRowKey extends StatelessWidget {
     this.style,
   });
 
-  /// The theme it is drawn in.
+  /// The theme.
   final KeycapThemeData theme;
 
-  /// Its pressable's states.
+  /// Its states, such as hovered or pressed.
   final Set<WidgetState> states;
 
-  /// Whether it is latched (chosen).
+  /// Whether it is chosen.
   final bool latched;
 
-  /// Its legend.
+  /// Its label and its icon.
   final KeycapSegment<Object?> segment;
 
-  /// Whether it lies in a [KeycapTray]: a key where it is chosen, else plain
-  /// words.
+  /// Whether it is in a [KeycapTray], where only the chosen option looks like a
+  /// button.
   final bool tray;
 
-  /// Overrides, over [KeycapThemeData.keyRowStyle].
+  /// The style; it overrides [KeycapThemeData.keyRowStyle].
   ///
   /// Also uses `iconSize`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
@@ -1268,16 +1235,14 @@ double _rowKeyWidth(
   );
 }
 
-/// A tab bar: a row of keys, the current tab's latched. Below 600 wide the
-/// keys share the row; from 600 (or when a legend would not fit its share)
-/// each hugs its legend and the row scrolls. The arrows move
-/// between tabs and choose as they go. Built on ui_core's `RawTabBar`.
+/// Tabs side by side, of which one is selected. If there are too many for the
+/// width, they scroll.
 ///
 /// ```dart
 /// KeycapTabBar<String>(tabs: const [KeycapSegment(value: 'notes', label: Text('Notes')), KeycapSegment(value: 'tags', label: Text('Tags'))], value: tab, onChanged: setTab)
 /// ```
 class KeycapTabBar<T> extends StatelessWidget {
-  /// A tab bar.
+  /// A tab bar with [tabs].
   const KeycapTabBar({
     super.key,
     required this.tabs,
@@ -1288,24 +1253,23 @@ class KeycapTabBar<T> extends StatelessWidget {
     this.style,
   }) : assert(tabs.length >= 2);
 
-  /// The tabs.
+  /// The tabs, in order; at least two.
   final List<KeycapSegment<T>> tabs;
 
-  /// The current tab's value.
+  /// The value of the selected tab.
   final T value;
 
-  /// Called with the tab chosen.
+  /// Called with the value of the pressed tab; null disables the tabs.
   final ValueChanged<T>? onChanged;
 
-  /// Whether the tabs lie in one tray, the current one a key and the others
-  /// plain words, not each on a key; the theme's ([KeycapThemeData.tabTray])
-  /// when null.
+  /// Whether all tabs are on one recessed surface, where only the selected one
+  /// looks like a button; null uses [KeycapThemeData.tabTray].
   final bool? tray;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides for the keys, over [KeycapThemeData.keyRowStyle].
+  /// The style; it overrides [KeycapThemeData.keyRowStyle]. It is for the tabs.
   ///
   /// Also uses `iconSize`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
@@ -1459,16 +1423,14 @@ class _TabStripState<T> extends State<_TabStrip<T>>
   }
 }
 
-/// A row that is a switch: its [title] (and [subtitle]) and a
-/// [KeycapSwitch] at its end, the whole row taking the press, as Material's
-/// `SwitchListTile`. A screen reader hears one switch named by the row, and
-/// the row it outlines is the row a finger reaches.
+/// A row of a list with a switch at its end. A press anywhere on the row turns
+/// it on or off.
 ///
 /// ```dart
 /// KeycapSwitchListTile(title: const Text('Check spelling'), value: spellcheck, onChanged: (v) => setState(() => spellcheck = v))
 /// ```
 class KeycapSwitchListTile extends StatelessWidget {
-  /// A switch row reading [title].
+  /// A row with [title] and a switch.
   const KeycapSwitchListTile({
     super.key,
     required this.title,
@@ -1480,29 +1442,29 @@ class KeycapSwitchListTile extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides for the row, over [KeycapThemeData.switchListTileStyle] and
-  /// [KeycapThemeData.listTileStyle]: as [KeycapListTile.style].
+  /// The style; it overrides [KeycapThemeData.switchListTileStyle] and
+  /// [KeycapThemeData.listTileStyle].
   ///
-  /// Doesn't use `fill`, `edge`, `overlay`, `depth` and `shadows`. Also uses
-  /// `iconSize` and `mouseCursor`.
+  /// Doesn't use `backgroundColor`, `sideColor`, `overlayColor`, `depth` and
+  /// `shadows`. Also uses `iconSize` and `mouseCursor`.
   final KeycapStyle? style;
 
-  /// The row's text: the switch's name.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// A supporting line.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// A glyph at its start.
+  /// An icon at the start.
   final Widget? leading;
 
   /// Whether it is on.
   final bool value;
 
-  /// Called with the new value; null turns the row off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// How many lines the [subtitle] may take.
+  /// The largest number of lines of the [subtitle].
   final int maxSubtitleLines;
 
   @override

@@ -16,20 +16,20 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The label above the field.
-- `Widget? label`: The label as a widget, in place of `labelText`'s text.
-- `Widget? helper`: Help as a widget, in place of `helperText`'s.
-- `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
 - `String? hintText`: Shown while it is empty.
-- `Widget? hint`: The hint as a widget, in place of `hintText`'s text.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
-- `String? prefixText`: Text printed before the entry.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
+- `String? prefixText`: A text before the field, such as "https://".
 - `String? suffixText`: Text printed after it.
 - `ValueChanged<String>? onChanged`: Called when the text changes.
-- `ValueChanged<String>? onSubmitted`: Called when the reader submits.
+- `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
 - `TextInputType? keyboardType`: The keyboard to show.
-- `List<TextInputFormatter>? inputFormatters`: Rules for what may be entered.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
 - `bool enabled = true`: Whether it can be used.
 
 ## Weigh a parcel

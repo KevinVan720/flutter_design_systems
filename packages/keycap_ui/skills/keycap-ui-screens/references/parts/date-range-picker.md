@@ -18,13 +18,13 @@ A date range picker takes a first and a last day.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last.
 - `String? labelText`: The label above the key.
-- `Widget? label`: The label as a widget, in place of `labelText`'s text.
-- `Widget? helper`: Help as a widget, in place of `helperText`'s.
-- `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
-- `String? hintText`: What the key says before days are chosen; null says "Choose the days" in English and ui_core's `dateRangePickerHelpText` in another language.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `String? hintText`: Shown while no range is chosen; null uses a text in the user's language.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 - `DateTime? currentDate`: Today; the clock's when null.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 - `bool well = false`: Whether it lies in a well, as a form's text fields do, not on a key.

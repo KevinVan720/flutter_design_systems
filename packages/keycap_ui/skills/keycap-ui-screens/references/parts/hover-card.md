@@ -16,7 +16,7 @@ A hover card previews what is behind a name while someone points at it.
 - `required Widget child`: What a pointer rests on.
 - `required WidgetBuilder card`: What the card says.
 - `double width = 280`: Its width.
-- `MenuController? controller`: Opens and closes the card from outside: a tap on `child` opens it on a phone, where no pointer rests; null keeps one of its own.
+- `MenuController? controller`: Opens and closes the card, as with a tap on a phone; null creates one.
 
 Used with it: [`KeycapLink`](link.md).
 

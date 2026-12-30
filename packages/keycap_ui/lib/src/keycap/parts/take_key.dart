@@ -5,13 +5,13 @@ import 'package:ui_core/ui_core.dart';
 import '../cap.dart';
 import '../theme.dart';
 
-/// What takes the words a field suggests, behind them: a small
-/// key marked Tab, or on a phone one with an arrow.
+/// The button behind a suggested text that takes it: the name of the Tab key,
+/// or an arrow on a phone.
 class KeycapTakeKey extends StatelessWidget {
-  /// A key that calls [take].
+  /// A button that calls [take].
   const KeycapTakeKey({super.key, required this.take});
 
-  /// Takes the suggested words.
+  /// Takes the suggested text.
   final VoidCallback take;
 
   @override

@@ -17,7 +17,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - `required String semanticLabel`: What the picture shows, for a screen reader.
 - `ImageProvider<Object>? image`: The picture; the placeholder shows while it loads, if it fails and when there is none.
 - `double aspectRatio = 16 / 9`: Its width over its height.
-- `Widget? placeholder`: What shows until it loads (a glyph).
+- `Widget? placeholder`: A widget in place of the picture; null leaves the frame empty.
 
 Used with it: [`KeycapButton`](button.md), [`KeycapSlider`](slider.md).
 

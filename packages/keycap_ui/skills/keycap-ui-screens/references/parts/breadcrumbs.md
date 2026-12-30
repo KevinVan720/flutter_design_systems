@@ -14,15 +14,15 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 `KeycapBreadcrumb(…)`
 
 - `required List<KeycapCrumb> crumbs`: The pages, first to current.
-- `String? semanticLabel`: Its name, for a screen reader ("Breadcrumb").
+- `String? semanticLabel`: The name for a screen reader; null uses a text in the user's language.
 
 ## Its pieces
 
 `KeycapCrumb(label, …)`
 
-- `Widget label`: Its name.
-- `VoidCallback? onPressed`: Goes there; null for the current place (the last).
-- `String? semanticLabel`: What a screen reader calls it: `label`'s text when it is a `Text`.
+- `Widget label`: The label.
+- `VoidCallback? onPressed`: Called when it is pressed; null for the page the user is on.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
 Used with it: [`KeycapButton`](button.md).
 

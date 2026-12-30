@@ -1,5 +1,4 @@
-/// Keycap's text field: a small well cut into the case, the text sets on its
-/// background. Focus lights a band inside the well's edge; the well stays a well.
+/// Keycap's text field, and the label and the message of a field.
 library;
 
 import 'editing.dart';
@@ -20,19 +19,19 @@ import 'parts/small_key.dart';
 import 'parts/take_key.dart';
 import 'theme.dart';
 
-/// The text over a field, printed on the case.
+/// The label above a field, for a control of your own.
 ///
 /// ```dart
 /// const KeycapFieldLabel(Text('Title'))
 /// ```
 class KeycapFieldLabel extends StatelessWidget {
-  /// A label reading [label].
+  /// Shows [label].
   const KeycapFieldLabel(this.label, {super.key, this.enabled = true});
 
-  /// The label's text: a [Text], or any widget laid out as given.
+  /// The label, usually a [Text].
   final Widget label;
 
-  /// Whether the field it names is on.
+  /// Whether the field can be used; the label is fainter when not.
   final bool enabled;
 
   @override
@@ -59,14 +58,14 @@ class KeycapFieldLabel extends StatelessWidget {
   }
 }
 
-/// The line under a field: what is wrong ([errorText], announced as it
-/// appears), else a [helperText].
+/// The help text or the error text below a field, for a control of your own. A
+/// screen reader reads an error as soon as it appears.
 ///
 /// ```dart
 /// const KeycapFieldMessage(errorText: 'Give the folder a name.')
 /// ```
 class KeycapFieldMessage extends StatelessWidget {
-  /// A message under a field.
+  /// The [errorText] or, without one, the [helperText].
   const KeycapFieldMessage({
     super.key,
     this.helperText,
@@ -78,14 +77,13 @@ class KeycapFieldMessage extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with what was entered; an empty string marks the field
-  /// wrong without text.
+  /// The error text, shown in place of [helperText]. An empty one hides both.
   final String? errorText;
 
-  /// Help as a widget, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in place of [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
   @override
@@ -174,21 +172,18 @@ class _FaultLamp extends CustomPainter {
   bool shouldRepaint(_FaultLamp old) => old.color != color;
 }
 
-/// A text field: a well cut into the case, as tall as a key, with a
-/// [labelText] over it and a [helperText] or an [errorText] under it. Its
-/// text is centred on their capitals; focus lights a band inside the
-/// well's edge (the danger colour while [errorText] is set). With a
-/// [validator] it checks itself in a `RawForm`, as `TextFormField` does.
+/// A text field with a [labelText] above it and a [helperText] or an
+/// [errorText] below it. With [maxLines] above 1 it takes several lines. In a
+/// `RawForm` its [validator] checks the text.
 ///
-/// reset() clears the errors and the field's saved value. With a
-/// controller the text stays the controller's; to empty the field, clear
-/// the controller.
+/// A reset of the form removes the error, but not the text of a [controller]
+/// that you gave.
 ///
 /// ```dart
 /// KeycapTextField(labelText: 'Title', controller: title, onChanged: rename)
 /// ```
 class KeycapTextField extends StatefulWidget {
-  /// A text field.
+  /// A text field with a cursor.
   const KeycapTextField({
     super.key,
     this.controller,
@@ -234,26 +229,26 @@ class KeycapTextField extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Help as a widget, in place of [helperText]'s.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in place of [errorText]'s.
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// The whole text that the user is probably typing, or null. While the cursor
+  /// is at the end, the rest of it is shown after the text.
+  ///
+  /// Tab accepts it, Alt (Ctrl on Windows) with the arrow key one word of it,
+  /// and Escape hides it. On a phone, a small button accepts it.
   final String? suggestion;
 
-  /// The hint as a widget, in place of [hintText]'s text.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
@@ -262,78 +257,74 @@ class KeycapTextField extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// A glyph at the field's start (a search field's).
+  /// A widget before the text, such as an icon.
   final Widget? leading;
 
-  /// A glyph or a short word at the field's end.
+  /// A widget after the text, such as an icon or a unit.
   final Widget? trailing;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader submits.
+  /// Called with the text when it is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when the reader finishes editing.
+  /// Called when the user submits the text, before [onSubmitted]. Null also
+  /// moves the focus: to the next field for Next, and out of the field for
+  /// Done.
   final VoidCallback? onEditingComplete;
 
-  /// Checks the text in a `RawForm`, as `TextFormField`'s does: the
-  /// error it returns shows under the field, and the form's submit puts the
-  /// focus on the first wrong field. Null: no check.
+  /// Checks the text in a `RawForm`. It returns the error text, or null if
+  /// there is no error.
   final FormFieldValidator<String>? validator;
 
-  /// Called with the text when the form saves.
+  /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When the [validator] runs by itself: on the form's submit only when
-  /// null.
+  /// When the [validator] runs by itself; null runs it only when the form is
+  /// submitted.
   final AutovalidateMode? autovalidateMode;
 
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The action button of the on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalises.
+  /// Which letters the on-screen keyboard makes capitals.
   final TextCapitalization textCapitalization;
 
-  /// Whether the text is hidden (a password).
+  /// Whether the text is hidden, such as a password. For a button that shows
+  /// it, use a `KeycapPasswordField`.
   final bool obscureText;
 
-  /// What autofill may offer.
+  /// What the platform can fill in.
   final Iterable<String>? autofillHints;
 
-  /// Rules for what may be entered.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the text can be read and selected but not changed.
+  /// Whether the text can only be read and copied.
   final bool readOnly;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The most lines the field grows to; null for no limit.
+  /// The most lines it shows; null has no limit.
   final int? maxLines;
 
-  /// The fewest lines it shows.
+  /// The number of lines while it is empty.
   final int? minLines;
 
-  /// Overrides for the well, over [KeycapThemeData.textFieldStyle]:
-  /// [RawStyle.backgroundColor] its background, [RawStyle.foregroundColor] its text,
-  /// [RawStyle.textStyle] their style; [RawStyle.fixedSize], else
-  /// [RawStyle.minimumSize] (its height the theme's control height) under
-  /// [RawStyle.maximumSize], its size, a well drawn under 40 keeping a
-  /// target of 40 round it.
-  ///
-  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// The style; it overrides [KeycapThemeData.textFieldStyle]. Uses only
+  /// `backgroundColor`, `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
   @override

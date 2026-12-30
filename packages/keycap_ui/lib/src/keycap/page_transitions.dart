@@ -1,7 +1,4 @@
-/// How Keycap changes pages: the new page comes in a short way from the
-/// reading end and settles, the page beneath goes down a step, as a key
-/// does, and dims; back reverses it. A full-screen dialog rises from the
-/// keyboard's front edge.
+/// Keycap's page transitions.
 library;
 
 import 'dart:math' as math;
@@ -11,23 +8,20 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// Keycap's page change, for a `PageTransitionsTheme`: the new page comes
-/// [travel] pixels in from the reading end, opaque within the first tenth
-/// of its run (about 30 ms), and settles without a bounce; the page beneath moves
-/// [recede] pixels the other way and dims, as a key going down under a
-/// finger. Under Reduce Motion it is a plain fade.
+/// Keycap's page transition, for a `PageTransitionsTheme`: the new page moves in from the side, and the old one moves
+/// back a little. With Reduce Motion it only fades. For all platforms, use [keycapPageTransitions].
 ///
 /// ```dart
 /// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: keycapPageTransitions))
 /// ```
 class KeycapPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// Keycap's page change.
+  /// Keycap's page transition.
   const KeycapPageTransitionsBuilder();
 
-  /// How far the new page comes in.
+  /// How far the new page moves.
   static const double travel = 28;
 
-  /// How far the page beneath moves back.
+  /// How far the page below moves back.
   static const double recede = 10;
 
   @override
@@ -51,9 +45,8 @@ class KeycapPageTransitionsBuilder extends PageTransitionsBuilder {
   );
 }
 
-/// Keycap's page change for every platform, for a `PageTransitionsTheme`;
-/// on iOS wrapped in `SwipeBackPageTransitionsBuilder`, so a swipe
-/// from the screen's edge goes back.
+/// Keycap's page transition for each platform, for the `ThemeData` of a `MaterialApp`. Without it, a
+/// `MaterialPageRoute` uses Material's transitions. On iOS a swipe from the edge still goes back.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: keycapPageTransitions)))
@@ -176,14 +169,13 @@ class _PageSettleState extends State<_PageSettle> {
   }
 }
 
-/// A page for a `Navigator.pages` list or a router that changes in
-/// Keycap's way on every platform (iOS's edge swipe included).
+/// A page for a router, or for a `Navigator` with a list of pages. It opens with Keycap's transition.
 ///
 /// ```dart
 /// Navigator(pages: [KeycapPage(child: home)], onDidRemovePage: (page) {})
 /// ```
 class KeycapPage<T> extends Page<T> {
-  /// A page holding [child].
+  /// A page with [child].
   const KeycapPage({
     required this.child,
     this.fullscreenDialog = false,
@@ -196,8 +188,7 @@ class KeycapPage<T> extends Page<T> {
   /// The page's content.
   final Widget child;
 
-  /// Whether it rises as a whole-screen dialog, closed rather than gone back
-  /// from.
+  /// Whether it opens as a full-screen dialog, with a close button in place of back.
   final bool fullscreenDialog;
 
   @override
@@ -217,15 +208,14 @@ class KeycapPage<T> extends Page<T> {
   }
 }
 
-/// A page pushed in Keycap's way ([KeycapPageTransitionsBuilder]): an opaque
-/// page on the case, with iOS's swipe back from the leading edge on iOS. [KeycapApp] pushes every page on
-/// one; [KeycapPage] is the router's.
+/// A route that opens a page with Keycap's transition. On iOS a swipe from the edge goes back. [KeycapApp] uses it for
+/// its routes; for a router, use [KeycapPage].
 ///
 /// ```dart
 /// Navigator.of(context).push(KeycapPageRoute<void>(builder: (context) => const NotePage()))
 /// ```
 class KeycapPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
-  /// A route for the page [builder] builds.
+  /// A route to the page that [builder] builds.
   KeycapPageRoute({
     required this.builder,
     super.settings,

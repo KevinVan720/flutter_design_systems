@@ -1,6 +1,4 @@
-/// Keycap's app frame: [KeycapApp] (or a [KeycapHost] once over another
-/// app's navigator), and [KeycapPageRoute] (or [KeycapPage], a router's) the
-/// route a push raises a page on.
+/// Keycap's app, its host for another app, and its page route.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,21 +10,16 @@ import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
 
-/// A Keycap app: a [WidgetsApp] with Keycap installed, as `CupertinoApp`
-/// is Cupertino's. One import draws an app, with no Material app around it.
+/// An app in Keycap, as `CupertinoApp` is one in Cupertino. It uses [theme] or
+/// [darkTheme], as [brightness] or the platform says, and brings the
+/// background, the toasts, Keycap's page transitions and scrolling, and the
+/// texts of its components in the app's [locale].
 ///
-/// It mounts a [KeycapHost] over its navigator (the theme in light and dark
-/// mode, the case under every page, the toasts), pushes its [routes] and
-/// named routes on a [KeycapPageRoute] (Keycap's page change), and gives every
-/// part its localized strings: ui_core's [RawWidgetsLocalizations] and
-/// Flutter's widgets words, in ui_core's 30 languages. An app with Material or
-/// Cupertino widgets of its own gives their words itself. An app adds its
-/// languages through [localizationsDelegates] and [supportedLocales]
-/// (`RawWidgetsLocalizations.supportedLocales` holds ui_core's 30).
+/// [KeycapApp.router] is for an app with a router, such as go_router; its pages
+/// get Keycap's transitions with [KeycapPage].
 ///
-/// [theme] and [darkTheme] are the themes in light and dark mode (Keycap's own,
-/// classic, when null; an app's own from [KeycapThemeData.from]); the
-/// platform's appearance picks one unless [brightness] pins it.
+/// If you use Material or Cupertino widgets inside it, add their localizations
+/// to [localizationsDelegates].
 ///
 /// ```dart
 /// void main() => runApp(
@@ -38,12 +31,8 @@ import 'theme.dart';
 ///   ),
 /// );
 /// ```
-///
-/// A `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` takes Keycap as well:
-/// put a [KeycapHost] in its `builder:`.
 class KeycapApp extends StatefulWidget {
-  /// A Keycap app on a [Navigator]: [home], [routes] and the route
-  /// callbacks are [WidgetsApp]'s.
+  /// An app that opens with [home], or with [initialRoute] from [routes].
   const KeycapApp({
     super.key,
     this.navigatorKey,
@@ -82,8 +71,8 @@ class KeycapApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// A Keycap app on a [Router] ([routerConfig], or [routerDelegate] with
-  /// its parser and provider), as `WidgetsApp.router` is.
+  /// An app whose pages come from a [Router], with a [routerConfig] or a
+  /// [routerDelegate].
   const KeycapApp.router({
     super.key,
     this.routeInformationProvider,
@@ -122,122 +111,116 @@ class KeycapApp extends StatefulWidget {
        onUnknownRoute = null,
        navigatorObservers = null;
 
-  /// The navigator's key, as [WidgetsApp.navigatorKey].
+  /// The key of the app's navigator, to open pages from outside the widget
+  /// tree.
   final GlobalKey<NavigatorState>? navigatorKey;
 
-  /// The first page, as [WidgetsApp.home].
+  /// The first page.
   final Widget? home;
 
-  /// The named pages, as [WidgetsApp.routes]: each pushed on a
-  /// [KeycapPageRoute].
+  /// The named pages. Each opens with Keycap's page transition.
   final Map<String, WidgetBuilder>? routes;
 
-  /// The first route's name, as [WidgetsApp.initialRoute].
+  /// The name of the first route.
   final String? initialRoute;
 
-  /// Builds a route [routes] does not name, as [WidgetsApp.onGenerateRoute].
+  /// Builds a route that [routes] doesn't name.
   final RouteFactory? onGenerateRoute;
 
-  /// The first routes, as [WidgetsApp.onGenerateInitialRoutes].
+  /// The first routes, as in [WidgetsApp.onGenerateInitialRoutes].
   final InitialRouteListFactory? onGenerateInitialRoutes;
 
-  /// The route for a name nothing else builds, as
-  /// [WidgetsApp.onUnknownRoute].
+  /// Builds the route for a name that nothing else builds.
   final RouteFactory? onUnknownRoute;
 
-  /// Hears the navigator's notifications, as
-  /// [WidgetsApp.onNavigationNotification].
+  /// Called when a navigator inside the app says whether it can go back.
   final NotificationListenerCallback<NavigationNotification>?
   onNavigationNotification;
 
-  /// The navigator's observers, as [WidgetsApp.navigatorObservers].
+  /// The observers of the app's navigator.
   final List<NavigatorObserver>? navigatorObservers;
 
-  /// Where the router learns the route, as
-  /// [WidgetsApp.routeInformationProvider].
+  /// Where the router gets the route from, such as the address in a browser.
   final RouteInformationProvider? routeInformationProvider;
 
-  /// Reads the route, as [WidgetsApp.routeInformationParser].
+  /// Reads the route for the router.
   final RouteInformationParser<Object>? routeInformationParser;
 
-  /// Builds the pages, as [WidgetsApp.routerDelegate].
+  /// Builds the pages of a router.
   final RouterDelegate<Object>? routerDelegate;
 
-  /// Hands the system's back to the router, as
-  /// [WidgetsApp.backButtonDispatcher].
+  /// Gives the system's back button to the router.
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// The router's parts in one (a go_router's config), as
-  /// [WidgetsApp.routerConfig].
+  /// Everything for a router in one, such as that of go_router.
   final RouterConfig<Object>? routerConfig;
 
-  /// What stands between Keycap and the app's navigator or router (a
-  /// provider, a banner), as [WidgetsApp.builder]: built under the
-  /// [KeycapHost], so it reads the theme.
+  /// Builds what goes between Keycap and the pages, such as a provider or a
+  /// banner. The theme can be read there.
   final TransitionBuilder? builder;
 
-  /// The app's name to the platform, as [WidgetsApp.title].
+  /// The app's name for the platform, such as in the app switcher. For a name
+  /// in the user's language, use [onGenerateTitle].
   final String title;
 
-  /// Builds [title] in the app's language, as [WidgetsApp.onGenerateTitle].
+  /// Builds the [title] in the user's language.
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour to the platform (its task switcher); null is the
-  /// theme's accent key.
+  /// The app's colour in the platform's app switcher; null uses the accent
+  /// colour of [theme].
   final Color? color;
 
-  /// The theme in light mode; null is Keycap's own, classic ([KeycapThemeData.light]).
+  /// The theme in light mode; null uses [KeycapThemeData.light].
   final KeycapThemeData? theme;
 
-  /// The theme in dark mode; null is classic's ([KeycapThemeData.dark]). An app's
-  /// own brand gives both: [KeycapThemeData.from] with each brightness.
+  /// The theme in dark mode; null uses [KeycapThemeData.dark].
   final KeycapThemeData? darkTheme;
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// How tight the controls stand, as [KeycapHost.density].
+  /// How much space the controls take in Keycap's own themes; null follows the
+  /// platform. A [theme] or [darkTheme] of yours keeps its own density.
   final KeycapDensity? density;
 
-  /// The app's language, as [WidgetsApp.locale]; null follows the device.
+  /// The app's language; null follows the device.
   final Locale? locale;
 
-  /// The app's own text, before the ones the app adds itself (ui_core's),
-  /// as [WidgetsApp.localizationsDelegates].
+  /// Your own localizations. They come before those of ui_core and Keycap.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
-  /// Picks the language from the device's list, as
-  /// [WidgetsApp.localeListResolutionCallback].
+  /// Picks the language from the languages of the device.
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
-  /// Picks the language, as [WidgetsApp.localeResolutionCallback].
+  /// Picks the language from the first language of the device.
+  /// [localeListResolutionCallback] comes first.
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The languages the app speaks, as [WidgetsApp.supportedLocales].
+  /// The languages of the app. For all languages of ui_core, use
+  /// `RawWidgetsLocalizations.supportedLocales`.
   final Iterable<Locale> supportedLocales;
 
-  /// Shows the performance overlay, as [WidgetsApp.showPerformanceOverlay].
+  /// Whether Flutter's performance overlay shows.
   final bool showPerformanceOverlay;
 
-  /// Shows the semantics tree, as [WidgetsApp.showSemanticsDebugger].
+  /// Whether to show what a screen reader reads, over the app.
   final bool showSemanticsDebugger;
 
-  /// Shows the debug banner in a debug build, as
-  /// [WidgetsApp.debugShowCheckedModeBanner].
+  /// Whether the debug banner shows in a debug build.
   final bool debugShowCheckedModeBanner;
 
-  /// The app's key bindings, as [WidgetsApp.shortcuts].
+  /// The app's keyboard shortcuts, in place of Flutter's.
   final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// The app's actions, as [WidgetsApp.actions].
+  /// The app's actions for shortcuts, in place of Flutter's.
   final Map<Type, Action<Intent>>? actions;
 
-  /// The restoration scope's id, as [WidgetsApp.restorationScopeId].
+  /// The name under which the app's state is saved and restored; null saves
+  /// nothing.
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll (their physics, the devices that
-  /// drag them, their bar); null, Keycap's own: a fine bar in the theme's ink
-  /// on a desktop, the page stretching at its end on Android.
+  /// How the app's scroll views scroll. Null uses Keycap's way, with a thin
+  /// scroll bar on a desktop.
   final ScrollBehavior? scrollBehavior;
 
   @override
@@ -542,35 +525,17 @@ class _KeycapAppState extends State<KeycapApp> {
 }
 
 // Flutter's English widget words, read in the language's own direction.
-/// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
-/// Keycap's theme for the brightness asked for, its toasts, its porcelain page
-/// and the text colour an app's own text reads in. [KeycapApp] mounts one; under a
-/// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, give it the app's
-/// `builder:`.
+/// Gives an app Keycap's theme, background and toasts. [KeycapApp] has it
+/// already; in a `MaterialApp`, `CupertinoApp` or `WidgetsApp`, return it from
+/// the app's `builder`.
 ///
-/// ```dart
-/// WidgetsApp(color: const Color(0xFF0E7652), pageRouteBuilder: <T>(settings, builder) => KeycapPageRoute<T>(settings: settings, builder: builder), builder: (context, child) => KeycapHost(child: child!), home: const HomePage())
-/// ```
-
-/// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
-/// Keycap's theme for the brightness asked for, moving between light and dark mode
-/// on a calm spring, its toasts ([KeycapToaster]), the case every page stands
-/// on and the text colour an app's own text reads in. [KeycapApp] mounts one; under a
-/// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, give it the app's
-/// `builder:`.
-///
-/// Which theme: in light mode [theme], or, when it is null, Keycap's own
-/// ([KeycapThemeData.light]) at [density]; in dark mode [darkTheme], or Keycap's
-/// own in dark mode. A given [theme] or [darkTheme] is used whole: [density]
-/// doesn't change it. The window's width plays no part: a null [density]
-/// follows the platform (compact on a desktop, standard on a phone), as
-/// [KeycapThemeData.density] does.
+/// It uses [theme] or [darkTheme], as [brightness] or the platform says.
 ///
 /// ```dart
 /// WidgetsApp(color: const Color(0xFF2B6CB0), pageRouteBuilder: <T>(settings, builder) => KeycapPageRoute<T>(settings: settings, builder: builder), builder: (context, child) => KeycapHost(child: child!), home: const NotesPage())
 /// ```
 class KeycapHost extends StatelessWidget {
-  /// Keycap for [child].
+  /// Keycap's theme for [child].
   const KeycapHost({
     super.key,
     required this.child,
@@ -583,17 +548,17 @@ class KeycapHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The theme in light mode; Keycap's own ([KeycapThemeData.light]) when null.
+  /// The theme in light mode; null uses [KeycapThemeData.light].
   final KeycapThemeData? theme;
 
-  /// The theme in dark mode; Keycap's own ([KeycapThemeData.dark]) when null.
+  /// The theme in dark mode; null uses [KeycapThemeData.dark].
   final KeycapThemeData? darkTheme;
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// How tight the keys stand in the themes the host builds; by the platform
-  /// when null.
+  /// How much space the controls take in Keycap's own themes; null follows the
+  /// platform. A [theme] or [darkTheme] of yours keeps its own density.
   final KeycapDensity? density;
 
   @override

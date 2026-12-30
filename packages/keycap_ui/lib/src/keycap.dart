@@ -1,4 +1,4 @@
-/// Keycap: an app's controls as keycaps on a mechanical keyboard.
+/// Keycap, a design system with buttons like the keys of a mechanical keyboard.
 library;
 
 // ui_core's types a page gives the parts, so that it needs no other import.

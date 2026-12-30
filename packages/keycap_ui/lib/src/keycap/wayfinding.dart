@@ -1,7 +1,4 @@
-/// Keycap's wayfinding: [KeycapBreadcrumb] (the way here, printed on the
-/// case), [KeycapPagination] (page keys, the current one latched),
-/// [KeycapStepProgress] (where a job's steps stand) and [KeycapPageDots]
-/// (which of a few pages shows).
+/// Keycap's breadcrumb, pagination, progress through steps and page dots.
 library;
 
 import 'dart:math' as math;
@@ -17,31 +14,30 @@ import 'parts/small_key.dart';
 import 'parts/spring_value.dart';
 import 'theme.dart';
 
-/// One place on the way to a [KeycapBreadcrumb]'s current one.
+/// A page in a [KeycapBreadcrumb].
 @immutable
 class KeycapCrumb {
-  /// A place called [label]; [onPressed] goes back to it.
+  /// A page with [label].
   const KeycapCrumb(this.label, {this.onPressed, this.semanticLabel});
 
-  /// Its name.
+  /// The label.
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s text when it is a [Text].
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// Goes there; null for the current place (the last).
+  /// Called when it is pressed; null for the page the user is on.
   final VoidCallback? onPressed;
 }
 
-/// The way to where the reader is, printed on the case: each place before
-/// it in the muted text colour, a link back to it; the current place in the text colour,
-/// last. Below 600 wide only the place above shows, with a back chevron.
+/// The path to this page, with a link for each page above it. The last one is this page. In a window under 600 wide it
+/// shows only the page above, with a back arrow.
 ///
 /// ```dart
 /// KeycapBreadcrumb(crumbs: [KeycapCrumb(const Text('Folders'), onPressed: toFolders), KeycapCrumb(const Text('Garden'), onPressed: toGarden), const KeycapCrumb(Text('Seed list'))])
 /// ```
 class KeycapBreadcrumb extends StatelessWidget {
-  /// A breadcrumb of [crumbs], the last the current place.
+  /// A breadcrumb with [crumbs].
   const KeycapBreadcrumb({
     super.key,
     required this.crumbs,
@@ -49,18 +45,15 @@ class KeycapBreadcrumb extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.breadcrumbStyle], per state (the
-  /// current place is selected): [RawStyle.foregroundColor] a place's text,
-  /// [RawStyle.textStyle] their style.
-  ///
-  /// Uses only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
+  /// The style; it overrides [KeycapThemeData.breadcrumbStyle]. `foregroundColor` and `textStyle` are for the text, and
+  /// [WidgetState.selected] is this page. Uses only `foregroundColor`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `textStyle` and `mouseCursor`.
   final KeycapStyle? style;
 
-  /// The places, first to current.
+  /// The pages, from the first to this one.
   final List<KeycapCrumb> crumbs;
 
-  /// Its name, for a screen reader ("Breadcrumb").
+  /// The name for a screen reader; null uses a text in the user's language.
   final String? semanticLabel;
 
   @override
@@ -239,15 +232,14 @@ class _Crumb extends StatelessWidget {
   }
 }
 
-/// Pages of a long list: a key to the page before, keys for the pages near
-/// this one (the current latched down), a key to the page after. Below
-/// 600 wide, "Page 3 of 12" between the two arrow keys.
+/// Buttons for the pages of a long list: for the previous and the next page, and for those round the current one. In a
+/// window under 600 wide it says "Page 3 of 12" between two arrows.
 ///
 /// ```dart
 /// KeycapPagination(page: page, pageCount: 12, onPageChanged: (p) => setState(() => page = p))
 /// ```
 class KeycapPagination extends StatelessWidget {
-  /// Pagination at [page] (from 1) of [pageCount].
+  /// Buttons for [pageCount] pages, of which [page] is shown.
   const KeycapPagination({
     super.key,
     required this.page,
@@ -257,27 +249,25 @@ class KeycapPagination extends StatelessWidget {
     this.style,
   }) : assert(page >= 1 && page <= pageCount);
 
-  /// The current page, from 1.
+  /// The current page; the first one is 1.
   final int page;
 
   /// How many pages.
   final int pageCount;
 
-  /// Called with the page to go to; null turns it off.
+  /// Called with the page to show; null disables it.
   final ValueChanged<int>? onPageChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides for the page keys, over [KeycapThemeData.paginationStyle], as
-  /// a key's (the current page is selected): fill (the cap's top),
-  /// foreground (its figure), edge, side, shape; foreground also colours
-  /// "Page 3 of 12" below 600 wide.
+  /// The style; it overrides [KeycapThemeData.paginationStyle]. It is for the buttons, and [WidgetState.selected] is
+  /// the current page. `foregroundColor` is also for the text in a narrow window.
   ///
   /// Also uses `mouseCursor` and `motion`.
   final KeycapStyle? style;
 
-  /// A page key's side.
+  /// The width and height of a button.
   static const double keySide = 40;
 
   List<int?> _pages() {
@@ -474,17 +464,14 @@ class _PageKey extends StatelessWidget {
   }
 }
 
-/// Where a job's steps stand (share and export, a first run): each step a
-/// small well holding its number, a done step's well holding a tick on a
-/// tab of accent plastic, the current step's ringed in the accent, joined
-/// by a slot filled as far as the work has gone. Each step's name is under
-/// it from 600 wide; below, only the current one's, beside the count.
+/// How far a task with several steps is, such as an order: a number for each step, or a check once it is done. In a
+/// window under 600 wide it shows the name of the current step only.
 ///
 /// ```dart
 /// KeycapStepProgress(steps: const [Text('Format'), Text('Contents'), Text('Share')], currentStep: 1)
 /// ```
 class KeycapStepProgress extends StatelessWidget {
-  /// Progress through [steps], at [currentStep] (from 0).
+  /// The progress through [steps], at [currentStep].
   const KeycapStepProgress({
     super.key,
     required this.steps,
@@ -492,18 +479,16 @@ class KeycapStepProgress extends StatelessWidget {
     this.style,
   });
 
-  /// Each step's name: a [Text], or any widget laid out as given.
+  /// The names of the steps, in order.
   final List<Widget> steps;
 
-  /// Overrides, over [KeycapThemeData.stepProgressStyle]: [RawStyle.backgroundColor]
-  /// a done step's tab and the slot as far as the work has gone,
-  /// [RawStyle.sideColor] the current step's ring, [RawStyle.textStyle] the
-  /// steps' names.
+  /// The style; it overrides [KeycapThemeData.stepProgressStyle]. `backgroundColor` is for what is done, `sideColor`
+  /// for the ring of the current step, and `textStyle` for the names.
   ///
-  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
-  /// The step under way (from 0); [steps]' length once all are done.
+  /// The index of the current step, from 0; the number of [steps] when all are done.
   final int currentStep;
 
   @override
@@ -675,17 +660,14 @@ class KeycapStepProgress extends StatelessWidget {
   }
 }
 
-/// Which of a few pages shows (a carousel's, a first run's): small wells
-/// in a row, each at 3:1 at least on the case and on a panel, the current
-/// page's stretched and holding a tab of accent plastic. With [onPageChanged] the row is one control, at least 44 high: a
-/// tap on either side steps a page that way, the arrow keys (and Home and
-/// End) step it, and a screen reader adjusts it.
+/// A dot for each page, the current one longer and in the accent colour. With [onPageChanged], a press on one side or
+/// an arrow key goes one page that way.
 ///
 /// ```dart
 /// KeycapPageDots(pageCount: 4, page: page, onPageChanged: (i) => controller.animateToPage(i))
 /// ```
 class KeycapPageDots extends StatelessWidget {
-  /// Dots for [pageCount] pages at [page].
+  /// Dots for [pageCount] pages, of which [page] is shown.
   const KeycapPageDots({
     super.key,
     required this.pageCount,
@@ -697,16 +679,16 @@ class KeycapPageDots extends StatelessWidget {
   /// How many pages.
   final int pageCount;
 
-  /// The page showing, from 0.
+  /// The index of the current page, from 0.
   final int page;
 
-  /// Goes to a page; the dots only show when null.
+  /// Called with the index of the page to show; null only shows the dots.
   final ValueChanged<int>? onPageChanged;
 
-  /// Overrides, over [KeycapThemeData.pageDotsStyle]: [RawStyle.backgroundColor] the
-  /// page showing, [RawStyle.sideColor] the rest.
+  /// The style; it overrides [KeycapThemeData.pageDotsStyle]. `backgroundColor` is for the current dot, and `sideColor`
+  /// for the others.
   ///
-  /// Doesn't use `foreground`, `overlay`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -808,9 +790,7 @@ class KeycapPageDots extends StatelessWidget {
   }
 }
 
-/// [KeycapPageDots]' control: one target round the dots that steps a page
-/// toward the side tapped, by the arrow keys, or by a screen reader's
-/// adjust.
+/// Makes the dots one control, which goes one page forwards or backwards.
 class _DotsStepper extends StatefulWidget {
   const _DotsStepper({
     required this.count,

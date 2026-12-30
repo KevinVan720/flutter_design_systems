@@ -1,7 +1,4 @@
-/// Keycap's sliders and dials: [KeycapSlider] and [KeycapRangeSlider] (a
-/// small cap riding in a slot cut into the case), [KeycapRating] (stars
-/// printed on the case) and [KeycapWheelPicker] (columns turning in a
-/// well, the chosen row on a plate across them).
+/// Keycap's sliders, the rating with stars and the wheel picker.
 library;
 
 import 'dart:math' as math;
@@ -21,26 +18,23 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 export 'package:ui_core/ui_core.dart' show RawPickerColumn;
 
-/// The width a slider's cap takes to a finger: the minimum touch target, on every
-/// input, so a slider's ends line up with the fields round it.
+/// The width that a slider keeps for its knob, which is enough for a finger.
 double _reach(BuildContext context) => RawTapTargets.of(context).touch.width;
 
-/// A slider cap's size: a small key, taller than wide.
+/// The size of the knob of a slider.
 const Size _capSize = Size(24, 28);
 
-/// The slot's height.
+/// The height of a slider's line.
 const double _slot = 8;
 
-/// A value as a screen reader hears it, in the reader's digits.
+/// Writes a value for a screen reader, in the digits of the user's language.
 String Function(double value) _plain(BuildContext context) {
   final words = RawWidgetsLocalizations.of(context);
   return (v) =>
       words.formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 1);
 }
 
-/// The slot a slider's cap rides in: a groove cut into the case, the
-/// stretch from [start] to [end] (fractions from the start edge) lit by a
-/// bar of accent plastic lying in it, with [ticks] notches.
+/// Draws the line of a slider, in colour from [start] to [end].
 class _SlotPainter extends CustomPainter {
   _SlotPainter({
     required this.colors,
@@ -53,7 +47,7 @@ class _SlotPainter extends CustomPainter {
     required this.depth,
   });
 
-  /// How deep the slot is cut.
+  /// How deep the line is cut in.
   final double depth;
   final KeycapColors colors;
   final double start;
@@ -135,7 +129,7 @@ class _SlotPainter extends CustomPainter {
       old.colors != colors;
 }
 
-/// The small cap riding a slider's slot: down while it is held.
+/// The knob of a slider.
 class _Cap extends StatelessWidget {
   const _Cap({required this.states, required this.held, this.styles});
 
@@ -183,11 +177,8 @@ class _Cap extends StatelessWidget {
   }
 }
 
-/// A slider: a small key riding in a slot cut into the case, the slot lit
-/// by a bar of accent plastic up to it. Drag the key, or tap the slot to
-/// send it there; the arrows step it (by [divisions], else a hundredth).
-/// With [divisions] at most 20 the slot is notched. Built on ui_core's
-/// `RawValueHandle`.
+/// A slider to choose a value from [min] to [max]. The arrow keys move it too. It doesn't show the value; write it
+/// beside the slider if the user needs it.
 ///
 /// ```dart
 /// KeycapSlider(value: size, min: 12, max: 24, divisions: 6, semanticLabel: 'Text size', onChanged: (v) => setState(() => size = v))
@@ -211,31 +202,31 @@ class KeycapSlider extends StatefulWidget {
     this.mouseCursor,
   }) : assert(min < max, 'min is less than max');
 
-  /// Where the key is.
+  /// The value.
   final double value;
 
-  /// Called as it moves; null turns the slider off.
+  /// Called as the value changes; null disables the slider.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The most.
+  /// The largest value.
   final double max;
 
-  /// How many steps the slot has; smooth when null.
+  /// The number of steps; null moves freely.
   final int? divisions;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The value as text, for a screen reader ("16 pt").
+  /// Writes the value for a screen reader, such as "20 minutes"; null reads the number.
   final String Function(double value)? valueText;
 
-  /// Called as a drag starts.
+  /// Called when a drag begins.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as it ends.
+  /// Called with the value when a drag or a key has changed it.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -244,17 +235,12 @@ class KeycapSlider extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [KeycapThemeData.sliderStyle]: [RawStyle.backgroundColor] the
-  /// bar's plastic.
+  /// The style; it overrides [KeycapThemeData.sliderStyle]. `backgroundColor` is for the line up to the knob.
   ///
   /// Doesn't use `padding` and `textStyle`.
   final KeycapStyle? style;
 
-  /// The cursor over the track and the cap; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the track, a grab over the
-  /// cap, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor over it; a [WidgetStateMouseCursor] can differ by state. Null shows a hand, which grabs the knob.
   final MouseCursor? mouseCursor;
 
   @override
@@ -443,15 +429,14 @@ class _KeycapSliderState extends State<KeycapSlider> {
   }
 }
 
-/// A range: two small keys riding one slot, the stretch between them lit
-/// by a bar of accent plastic. Each key steps on its own; they keep
-/// [minGap] apart. Built on ui_core's `RawRangeSlider`.
+/// A slider with two knobs, for a range. A press on the line moves the nearer knob, and the arrow keys move the one
+/// with the focus.
 ///
 /// ```dart
 /// KeycapRangeSlider(values: range, min: 0, max: 1000, onChanged: (v) => setState(() => range = v))
 /// ```
 class KeycapRangeSlider extends StatelessWidget {
-  /// A range slider over [values].
+  /// A range slider at [values].
   const KeycapRangeSlider({
     super.key,
     required this.values,
@@ -468,40 +453,40 @@ class KeycapRangeSlider extends StatelessWidget {
     this.style,
   });
 
-  /// The range.
+  /// The two values.
   final RawRangeValues values;
 
-  /// Called as it changes; null turns it off.
+  /// Called when a knob moves; null disables the slider.
   final ValueChanged<RawRangeValues>? onChanged;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The most.
+  /// The largest value.
   final double max;
 
-  /// How many steps the slot has; smooth when null.
+  /// How many steps it has; null moves freely.
   final int? divisions;
 
-  /// The least space between the keys.
+  /// The smallest distance between the two values.
   final double minGap;
 
-  /// The lower key's name, for a screen reader.
+  /// The name of the lower knob for a screen reader; null uses a text in the user's language.
   final String? startLabel;
 
-  /// The upper key's.
+  /// The name of the upper knob for a screen reader; null uses a text in the user's language.
   final String? endLabel;
 
-  /// A value as text, for a screen reader.
+  /// Writes a value, also for a screen reader; null writes the number in the user's language.
   final String Function(double value)? valueText;
 
-  /// Called as a drag starts.
+  /// Called when a drag begins.
   final ValueChanged<RawRangeValues>? onChangeStart;
 
-  /// Called as it ends.
+  /// Called when a drag ends.
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
-  /// Overrides, over [KeycapThemeData.sliderStyle].
+  /// The style; it overrides [KeycapThemeData.sliderStyle]. `backgroundColor` is for the line between the knobs.
   ///
   /// Doesn't use `padding` and `textStyle`.
   final KeycapStyle? style;
@@ -567,17 +552,13 @@ class KeycapRangeSlider extends StatelessWidget {
   }
 }
 
-/// A rating: stars printed on the case, the chosen ones filled in the
-/// accent's colour, the rest outlined. A tap sets the star tapped; a drag
-/// sweeps; the arrows step it; a pointer over them previews, in a lighter
-/// text colour, what a tap would set. [readOnly] shows a rating that cannot be
-/// changed. Built on ui_core's `RawRating`.
+/// A rating with stars. A press, a drag or the arrow keys set it. With [readOnly] it only shows the rating.
 ///
 /// ```dart
 /// KeycapRating(value: 4, onChanged: (v) => setState(() => stars = v), semanticLabel: 'Rate this template')
 /// ```
 class KeycapRating extends StatelessWidget {
-  /// A rating at [value].
+  /// A rating of [value].
   const KeycapRating({
     super.key,
     required this.value,
@@ -590,31 +571,30 @@ class KeycapRating extends StatelessWidget {
     this.style,
   });
 
-  /// How many stars are filled.
+  /// The number of filled stars.
   final double value;
 
-  /// Called with the new value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// How many stars.
+  /// How many stars there are.
   final int itemCount;
 
-  /// Whether a half star can be set.
+  /// Whether half stars can be set.
   final bool allowHalf;
 
-  /// Whether it only shows.
+  /// Whether it only shows [value].
   final bool readOnly;
 
-  /// A star's size.
+  /// The width and height of a star.
   final double size;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [KeycapThemeData.sliderStyle]: [RawStyle.backgroundColor] the
-  /// filled stars' colour.
+  /// The style; it overrides [KeycapThemeData.sliderStyle]. `backgroundColor` is for the filled stars.
   ///
-  /// Doesn't use `foreground`, `edge`, `overlay`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `sideColor`, `overlayColor`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -769,16 +749,14 @@ class _Part extends CustomClipper<Rect> {
       old.fill != fill || old.direction != direction;
 }
 
-/// Columns of choices turning in a well (an hour and its minutes, a day of
-/// a month), the chosen row on a plate of modifier plastic across them. A
-/// fling settles on a row; Up and Down step; each column is one tab stop.
-/// Built on ui_core's `RawPicker`.
+/// Wheels to choose a value from each of a few short lists, such as an hour and a minute. The user drags a wheel,
+/// presses a row or uses the arrow keys. For a day or a time, use a `KeycapDatePicker` or a `KeycapTimePicker`.
 ///
 /// ```dart
 /// KeycapWheelPicker(columns: (s) => [RawPickerColumn(itemCount: 24, itemLabel: (i) => '$i'.padLeft(2, '0'), semanticLabel: 'Hour', looping: true)], selection: [hour], onChanged: (s) => setState(() => hour = s.first))
 /// ```
 class KeycapWheelPicker extends StatelessWidget {
-  /// A wheel picker.
+  /// A picker with [columns].
   const KeycapWheelPicker({
     super.key,
     required this.columns,
@@ -791,21 +769,20 @@ class KeycapWheelPicker extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.wheelPickerStyle]: [RawStyle.backgroundColor]
-  /// the plate across the chosen row; per row state (the chosen row is
-  /// selected) [RawStyle.foregroundColor] its text colour and [RawStyle.textStyle] its
-  /// style.
+  /// The style; it overrides [KeycapThemeData.wheelPickerStyle]. `backgroundColor` is for the chosen row.
+  /// `foregroundColor` and `textStyle` are for the text of the rows, and [WidgetState.selected] is the chosen one.
   ///
-  /// Doesn't use `overlay`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
-  /// The columns for a selection.
+  /// Returns the columns. It gets the chosen rows, because one column can depend on another, such as the days on the
+  /// month.
   final List<RawPickerColumn> Function(List<int> selection) columns;
 
-  /// The row chosen in each column.
+  /// The index of the chosen row in each column.
   final List<int> selection;
 
-  /// Called with the whole selection; null turns it off.
+  /// Called with the new [selection]; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
   /// How many rows show.
@@ -814,15 +791,14 @@ class KeycapWheelPicker extends StatelessWidget {
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Printed between the columns (":" between hours and minutes).
+  /// A widget between the columns, such as a colon between hours and minutes.
   final Widget? separator;
 
-  /// How many of the first columns [separator] joins; every column when
-  /// null. 2 joins hours and minutes and leaves a day period's column
-  /// apart, a gap before it.
+  /// How many of the first columns have the [separator] between them; null is all. With 2, a third column for AM and PM
+  /// has none before it.
   final int? separatedColumns;
 
-  /// A row's height.
+  /// The height of a row.
   static const double rowHeight = 40;
 
   @override

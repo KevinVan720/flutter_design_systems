@@ -19,8 +19,8 @@ A wheel picker turns through a list of values, one step at a time.
 - `required ValueChanged<List<int>>? onChanged`: Called with the whole selection; null turns it off.
 - `int visibleItemCount = 5`: How many rows show.
 - `String? semanticLabel`: Its name, for a screen reader.
-- `Widget? separator`: Printed between the columns (":" between hours and minutes).
-- `int? separatedColumns`: How many of the first columns `separator` joins; every column when null. 2 joins hours and minutes and leaves a day period's column apart, a gap before it.
+- `Widget? separator`: A widget between the columns, such as a colon between hours and minutes.
+- `int? separatedColumns`: How many of the first columns have the `separator` between them; null is all.
 
 ## Choose a day with a wheel
 

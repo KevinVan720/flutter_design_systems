@@ -1,6 +1,4 @@
-/// Keycap's other sheets: [KeycapSideSheet] (a panel sliding in from the
-/// side, for wide screens) and [KeycapActionSheet] (a short list of
-/// actions sliding up, a key to cancel under them).
+/// A sheet at the side of the screen, and a sheet with a few actions.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -18,16 +16,14 @@ import 'theme.dart';
 // The ui_core types these parts' APIs take, through the look's barrel.
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 
-/// A panel of keycap plastic sliding in from the screen's side (the end,
-/// by default): a [title] and a close key at its top, its [child]
-/// scrolling, [footer] keys sharing its foot. For a wide screen's details
-/// and filters; a phone uses [KeycapSheet].
+/// A sheet at the side of the screen, with a [title], a close button, a [child] and buttons in [footer]. Show it with
+/// [showKeycapSideSheet]. It is for a wide window; on a phone, use a [KeycapSheet].
 ///
 /// ```dart
 /// showKeycapSideSheet(context: context, title: const Text('Filters'), builder: (context) => filters)
 /// ```
 class KeycapSideSheet extends StatelessWidget {
-  /// A side sheet.
+  /// A side sheet with [child].
   const KeycapSideSheet({
     super.key,
     required this.child,
@@ -39,28 +35,26 @@ class KeycapSideSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content. It scrolls when it is too long.
   final Widget child;
 
-  /// Its name.
+  /// The title, usually a [Text].
   final Widget? title;
 
-  /// What a screen reader calls it: [title]'s text when it is a [Text].
+  /// The name for a screen reader; null uses the text of [title].
   final String? semanticLabel;
 
-  /// Called by its close key; shows one when given.
+  /// Called by the close button; null shows no close button.
   final VoidCallback? onClose;
 
-  /// Keys at its foot, sharing the row.
+  /// The buttons at the bottom, side by side.
   final List<Widget> footer;
 
-  /// The edge it stands on: the reading end by default, the right in
-  /// English and the left in Arabic.
+  /// The edge it slides in from; the end by default, which is the left in a right-to-left language.
   final RawSheetEdge edge;
 
-  /// Overrides, over [KeycapThemeData.dialogStyle].
-  ///
-  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// The style; it overrides [KeycapThemeData.dialogStyle]. Uses only `backgroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -185,9 +179,8 @@ class KeycapSideSheet extends StatelessWidget {
   }
 }
 
-/// Slides a [KeycapSideSheet] in from [edge] (the end, by default), the
-/// keyboard dimmed under it; a swipe toward its edge, Escape or a tap on
-/// the dimmed keyboard closes it.
+/// Shows a [KeycapSideSheet] over the page, and completes with the value it is closed with. A swipe to its edge, a
+/// press outside and Escape close it.
 ///
 /// ```dart
 /// showKeycapSideSheet(context: context, title: const Text('Filters'), builder: (context) => filters)
@@ -227,10 +220,10 @@ Future<T?> showKeycapSideSheet<T>({
   );
 }
 
-/// One action of a [KeycapActionSheet].
+/// An action of [showKeycapActionSheet].
 @immutable
 class KeycapSheetAction {
-  /// An action reading [label].
+  /// An action with [label].
   const KeycapSheetAction(
     this.label, {
     required this.onPressed,
@@ -239,31 +232,30 @@ class KeycapSheetAction {
     this.semanticLabel,
   });
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s text when it is a [Text].
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// What it does; the sheet closes first.
+  /// Called when it is pressed; [showKeycapActionSheet] closes the sheet first.
   final VoidCallback onPressed;
 
-  /// Whether it destroys something (printed in the danger text colour).
+  /// Whether it destroys something. Its button is then red.
   final bool isDestructiveAction;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 }
 
-/// A short list of actions on a panel at the keyboard's front edge (a
-/// note's "Share, Duplicate, Delete"), the one highlighted row on a plate, and a
-/// key under them to cancel. Opened by [showKeycapActionSheet].
+/// A few actions for one thing, at the bottom of a phone or in the middle of a wide window. Open it with
+/// [showKeycapActionSheet].
 ///
 /// ```dart
 /// KeycapActionSheet(actions: [KeycapSheetAction(const Text('Duplicate'), onPressed: duplicate)], onCancel: () => Navigator.pop(context))
 /// ```
 class KeycapActionSheet extends StatelessWidget {
-  /// An action sheet.
+  /// A sheet with [actions].
   const KeycapActionSheet({
     super.key,
     required this.actions,
@@ -274,24 +266,23 @@ class KeycapActionSheet extends StatelessWidget {
     this.style,
   });
 
-  /// The actions.
+  /// The actions, in order.
   final List<KeycapSheetAction> actions;
 
-  /// Closes it with nothing done.
+  /// Called when the button to cancel is pressed.
   final VoidCallback onCancel;
 
-  /// What the actions act on.
+  /// The title, such as what the actions are for.
   final Widget? title;
 
-  /// More text.
+  /// The text below the title.
   final Widget? message;
 
-  /// The cancel key's text; Keycap's "Cancel" when null.
+  /// The label of that button; null says "Cancel" in the user's language.
   final Widget? cancelLabel;
 
-  /// Overrides, over [KeycapThemeData.dialogStyle].
-  ///
-  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// The style; it overrides [KeycapThemeData.dialogStyle]. Uses only `backgroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -404,8 +395,10 @@ class KeycapActionSheet extends StatelessWidget {
   }
 }
 
-/// Slides a [KeycapActionSheet] up from the keyboard's front edge, or sets it in
-/// the middle of a window [dialogFrom] wide; an action closes it before it runs.
+/// Shows a [KeycapActionSheet] with [actions] at the bottom of the screen. The chosen action runs after the sheet has
+/// closed.
+///
+/// In a window of [dialogFrom] or wider it is in the middle, like a dialog; null keeps it at the bottom.
 ///
 /// ```dart
 /// showKeycapActionSheet(context: context, title: const Text('Garden plan'), actions: [KeycapSheetAction(const Text('Delete'), isDestructiveAction: true, onPressed: delete)])
