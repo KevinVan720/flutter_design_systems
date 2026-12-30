@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showPixelSideSheet<T>(…)` gives `Future<T?>`: Shows a `PixelSideSheet` holding `builder`'s content at `edge` over a dithered scrim, sliding in four frames (at once under Reduce Motion), `width` art pixels wide (less on a narrow screen).
+`showPixelSideSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the side of the window, with the content of `builder`.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

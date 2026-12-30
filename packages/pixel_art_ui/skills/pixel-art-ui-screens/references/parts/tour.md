@@ -16,20 +16,20 @@ A tour leads people through a screen, one part at a time.
 - `required List<PixelTourStep> steps`: The steps, `PixelTourStep`s in order: each a `target` (a GlobalKey on the part it points at), a `title`, a `body` and a `side`. The last has no target: its card stands in the middle of the screen.
 - `required int? step`: The step showing, or null while the tour is off.
 - `required ValueChanged<int?> onStepChanged`: Called with the next step, or null when the tour ends.
-- `required Widget child`: The screen it walks over.
-- `VoidCallback? onFinish`: Heard when the last step's Done is pressed.
-- `VoidCallback? onSkip`: Heard when Skip or Escape ends it.
+- `required Widget child`: The page.
+- `VoidCallback? onFinish`: Called when the user finishes the last step.
+- `VoidCallback? onSkip`: Called when the user skips the rest or presses Escape.
 
 ## Its pieces
 
 `PixelTourStep(…)`
 
-- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it points at; null, none: the card stands in the middle of the dithered screen.
-- `required Widget title`: The card's title.
-- `Widget? body`: The card's words.
-- `String? semanticLabel`: What a screen reader calls the step; null, its title's text.
-- `RawPopoverSide side = RawPopoverSide.below`: The side of the target the card takes, the other where there is no room.
-- `bool targetInteractive = false`: Whether a press reaches the target through the spotlight.
+- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget that the step is about; when null, the card is in the middle.
+- `required Widget title`: The title of the card.
+- `Widget? body`: The text of the card.
+- `String? semanticLabel`: The name for a screen reader; the text of `title` when null.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the target on which the card is, where it has space.
+- `bool targetInteractive = false`: Whether the target can be used during the step.
 
 Used with it: [`PixelButton`](button.md), [`PixelGrid`](drawn-in-pixels.md).
 
