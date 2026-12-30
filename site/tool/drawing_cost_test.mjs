@@ -61,10 +61,14 @@ const COSTLY = {
   hyper: {scrolled: {passes: 20}},
   // Flutter's own bars, which blur what is behind each by itself.
   cupertino: {scrolled: {screens: 3}, 'typed in': {passes: 12}},
+  // Its glass bends what is behind it. An iPhone Air draws 60 frames a second at 12 passes.
+  liquid_glass: {'typed in': {passes: 9}},
+  // The glow of its screen, which is the point of it: the whole window is blurred for each frame.
+  'terminal/phosphor': {scrolled: {screens: 4}, 'typed in': {passes: 9}},
 };
-// The most pictures for a step of the wheel, by look: [phone, desktop]. One is room for a word drawn at a new size. The looks named
-// here draw outlines that are no round box (a hand-drawn line, a key's side walls), and have about one more than
-// GitHub's machines count: lower a limit once one draws fewer. A Mac counts fewer (Comic 1.7 and 0.9, where GitHub
+// The most pictures for a step of the wheel, by look: [phone, desktop]. One is room for a word drawn at a new size. The
+// looks named here draw outlines that are no round box (a hand-drawn line, a key's side walls), and have about one more
+// than GitHub's machines count: lower a limit once one draws fewer. A Mac counts fewer (Comic 1.7 and 0.9, where GitHub
 // counts 3.7 and 1.5); why isn't known yet.
 const MOST = {
   appliance: [1, 3],
