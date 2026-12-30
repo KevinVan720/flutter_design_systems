@@ -325,7 +325,13 @@ class ClayButtonSurface extends StatelessWidget {
           layered,
           Size(
             layered.minimumSize?.width ?? height,
-            clayGrownHeight(context, layered.minimumSize?.height ?? height),
+            ClayInField.heightOf(
+              context,
+              clayGrownHeight(
+                context,
+                layered.minimumSize?.height ?? theme.controlHeight,
+              ),
+            ),
           ),
         ),
         child: AnimatedClaySurface(
@@ -791,3 +797,11 @@ final class _ClayTones extends RawStateTones {
   @override
   Color? overlay(Color foreground, Set<WidgetState> states) => null;
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool clayHasFace(Widget? child) => switch (child) {
+  ClayButton(:final _kind) => _kind != ClayButtonKind.text,
+  ClayIconButton(:final _kind) => _kind != _IconKind.plain,
+  _ => false,
+};

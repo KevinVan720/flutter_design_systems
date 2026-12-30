@@ -22,6 +22,8 @@
   They were 44.
 - An `ApplianceIconButton` or an `ApplianceButton` in an `ApplianceTextField` leaves the field's edge free, 4 px over
   and under it. It filled the field from edge to edge.
+- The space after such a button is the same as above it, 4 px, for a finger and for a mouse, right to left too. It was
+  12.
 - The holes of a perforated housing (`ApplianceTextureKind.perforated`) cost no more than a plain one while a page scrolls
   in a browser, which drew each of them anew in every frame.
 - An `IntrinsicHeight` round a row of `ApplianceStat`s with a `history` makes them equally high. It was an error in

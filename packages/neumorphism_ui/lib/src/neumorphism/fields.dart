@@ -502,6 +502,12 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
         ),
       ),
     );
+    final look = neumorphicStyleOf([widget.style, t.textFieldStyle], const {});
+    // The space after a button is in the row, beside the button; the field adds
+    // none.
+    final flush = widget.trailing == null || widget.suffix != null
+        ? 0.0
+        : neumorphicFieldSize(context, look, 0).flush;
     final line = Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -556,7 +562,7 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                   child: NeumorphicFieldBox(
                     style: widget.style,
                     states: states,
-                    padding: EdgeInsets.zero,
+                    padding: EdgeInsetsDirectional.only(end: flush),
                     child: child,
                   ),
                 ),
@@ -604,8 +610,16 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                       t.density.height(48),
                       neumorphicLineHeight(context, t.textTheme.body) + 16,
                     );
-                    Widget beside(Widget child) =>
-                        NeumorphicInField(most: control - 8, child: child);
+                    final groove = neumorphicFieldSize(context, look, control);
+                    Widget beside(Widget child) => NeumorphicInField(
+                      most: groove.height - 8,
+                      child: child,
+                    );
+                    final faced = neumorphicFaceEnd(context, widget.trailing, (
+                      height: groove.height,
+                      end: widget.suffix == null ? groove.end : 0,
+                      flush: 0,
+                    ));
                     // A link, an address or a number is written left to right in any page, its add-ons with it: set in a
                     // right-to-left page's direction, https:// your-home .com read ".com your-home //:https".
                     final leftToRight = const [
@@ -658,8 +672,19 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                           ),
                           if (widget.trailing != null)
                             Padding(
-                              padding: const EdgeInsetsDirectional.only(end: 6),
-                              child: Center(child: beside(widget.trailing!)),
+                              padding: EdgeInsetsDirectional.only(
+                                end: faced?.end ?? 6 - flush,
+                              ),
+                              // A button in a high field can be higher than the
+                              // line.
+                              child: OverflowBox(
+                                fit: OverflowBoxFit.deferToChild,
+                                minHeight: 0,
+                                maxHeight: double.infinity,
+                                child: neumorphicAtEnd(
+                                  beside(widget.trailing!),
+                                ),
+                              ),
                             ),
                           if (widget.suffix != null) ...[
                             line,

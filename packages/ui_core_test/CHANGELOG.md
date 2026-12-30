@@ -31,7 +31,8 @@
 - `field_height.dart` with `testFieldHeight`: a text field, a search field, a select, a tag input and a date field are as
   high as each other, with a button, a tag or a cross in them as without, at a finger's sizes as at a pointer's, at 200 %
   text size too. What lies in a field stands 4 px or more from its edge; `onEdge` names the fields in which it is joined
-  to it.
+  to it. A button with a surface of its own has as much space after it as above and below it, left to right and right to
+  left, and the text ends before it; `faces` names the widgets that draw this surface where its edges are soft or many.
 
 ### Changed
 

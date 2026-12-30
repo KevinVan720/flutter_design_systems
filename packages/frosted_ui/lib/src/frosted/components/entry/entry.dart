@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -408,9 +410,34 @@ class _FrostedInputGroupState extends State<FrostedInputGroup>
   @override
   FocusNode? focusNodeOf(FrostedInputGroup w) => w.focusNode;
 
+  // The style of the text field, which has the same height as this field.
+  FrostedStyleLayers _well(BuildContext context) {
+    final t = context.frostedTheme;
+    return FrostedStyleLayers(
+      null,
+      t.components.textField,
+      const <WidgetState>{},
+      t,
+    );
+  }
+
   Widget _addOn(BuildContext context, Widget child, {required bool start}) {
     final t = context.frostedTheme;
     final hairline = BorderSide(color: t.colorScheme.border);
+    final well = _well(context);
+    final high = math.max(
+      well.constraintsOr(frostedFieldHeight(context)).minHeight,
+      FrostedBreakpoints.hitTargetOf(context),
+    );
+    // The same space beside a button with a surface as above it, however large
+    // the area is that can be pressed and however wide the field's border.
+    final button = frostedFieldEnd(context, child, high);
+    final outer = button == null
+        ? FrostedChromeMetrics.fieldInset
+        : math.max(0.0, button.end - (well.at(const {}).side?.width ?? 0));
+    final inner = button == null
+        ? FrostedChromeMetrics.fieldInset
+        : math.max(0.0, button.end - button.air);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: t.glass.tint,
@@ -420,8 +447,9 @@ class _FrostedInputGroupState extends State<FrostedInputGroup>
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: FrostedChromeMetrics.fieldInset,
+        padding: EdgeInsetsDirectional.only(
+          start: start ? outer : inner,
+          end: start ? inner : outer,
         ),
         child: Center(
           widthFactor: 1,
@@ -435,8 +463,13 @@ class _FrostedInputGroupState extends State<FrostedInputGroup>
                 color: t.colorScheme.textTertiary,
               ),
               child: FrostedInField(
-                most: frostedFieldHeight(context) - 8,
-                child: child,
+                most: high - 8,
+                child: FrostedTargetSide(
+                  alignment: start
+                      ? AlignmentDirectional.centerStart
+                      : AlignmentDirectional.centerEnd,
+                  child: child,
+                ),
               ),
             ),
           ),
@@ -478,7 +511,11 @@ class _FrostedInputGroupState extends State<FrostedInputGroup>
         builder: (context, states, child) => frostedFieldFloor(
           context,
           ConstrainedBox(
-            constraints: BoxConstraints(minHeight: frostedFieldHeight(context)),
+            constraints: BoxConstraints(
+              minHeight: _well(context)
+                  .constraintsOr(frostedFieldHeight(context))
+                  .minHeight,
+            ),
             child: FrostedWell(
               focused: states.contains(WidgetState.focused),
               error: states.contains(WidgetState.error),

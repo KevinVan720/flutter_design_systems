@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
 import 'in_field.dart';
+import 'button.dart';
 import 'parts/backlight.dart';
 import 'fields.dart' show KeycapField;
 import 'parts/small_key.dart';
@@ -570,11 +571,19 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
                 ),
                 if (widget.trailing != null)
                   Padding(
-                    // A small key at the end sits in the well with equal room
+                    // A key at the end sits in the well with equal room
                     // round it, its corners concentric with the well's.
                     padding: EdgeInsetsDirectional.only(
                       end: switch (widget.trailing) {
                         final KeycapSmallKey key => (height - key.side) / 2,
+                        final key when keycapHasFace(key) =>
+                          KeycapInField.endOf(
+                            height,
+                            theme.controlHeight,
+                            target: key is KeycapIconButton
+                                ? RawTapTargets.of(context).sizeOn().width
+                                : 0,
+                          ),
                         _ => pad,
                       },
                     ),

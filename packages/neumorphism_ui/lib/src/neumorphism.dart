@@ -6,7 +6,8 @@ export 'neumorphism/chrome_items.dart';
 export 'neumorphism/host.dart';
 export 'neumorphism/app_host.dart';
 export 'neumorphism/app.dart';
-export 'neumorphism/controls.dart' hide NeumorphicTapSurface;
+export 'neumorphism/controls.dart'
+    hide NeumorphicTapSurface, neumorphicFaceEnd, neumorphicFieldSize;
 export 'neumorphism/frames.dart'
     hide
         neumorphicForegroundOn,

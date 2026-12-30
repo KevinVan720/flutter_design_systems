@@ -521,13 +521,26 @@ class _AntEntryBoxState extends State<AntEntryBox> {
         MediaQuery.textScalerOf(context).scale(style.fontSize!) *
             style.height! +
         room.vertical;
-    Widget beside(Widget child) => ConstrainedBox(
+    // The same space after a button with a surface as above it, however large
+    // the area is that can be pressed.
+    final own = widget.suffix;
+    final faced = antHasFace(own);
+    final sign = faced && (own! as AntButton).child == null;
+    final after = faced ? AntInField.endOf(high, part.height) : null;
+    final rtl = part.direction == TextDirection.rtl;
+    Widget beside(
+      Widget child, {
+      double most = double.infinity,
+      bool atEnd = false,
+    }) => ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: widget.multiline ? high : 0,
         maxHeight: high,
+        maxWidth: most,
       ),
       child: AntInField(
         most: high - 8,
+        atEnd: atEnd,
         child: Center(widthFactor: 1, heightFactor: 1, child: child),
       ),
     );
@@ -541,7 +554,10 @@ class _AntEntryBoxState extends State<AntEntryBox> {
           minHeight: least?.height ?? part.height,
         ),
         child: Padding(
-          padding: EdgeInsets.only(left: room.left, right: room.right),
+          padding: EdgeInsets.only(
+            left: rtl ? after ?? room.left : room.left,
+            right: rtl ? room.right : after ?? room.right,
+          ),
           child: Row(
             crossAxisAlignment: widget.multiline
                 ? CrossAxisAlignment.start
@@ -578,12 +594,14 @@ class _AntEntryBoxState extends State<AntEntryBox> {
                     ),
                   ),
                 ),
-              if (widget.suffix case final own?)
+              if (own != null)
                 AntReach(
-                  child: beside(
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 4),
-                      child: _aside(part, style, own),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: beside(
+                      _aside(part, style, own),
+                      most: sign ? high : double.infinity,
+                      atEnd: faced,
                     ),
                   ),
                 ),
@@ -628,7 +646,12 @@ class _AntEntryBoxState extends State<AntEntryBox> {
         if (widget.suffix case final own?)
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 8),
-            child: _aside(part, style, own),
+            // On a phone the field is as high as the button needs.
+            child: AntInField(
+              most: double.infinity,
+              atEnd: antHasFace(own),
+              child: _aside(part, style, own),
+            ),
           ),
       ],
     );

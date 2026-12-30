@@ -27,6 +27,12 @@
   `ComicTextField`, 40. They were 44. Inside a thick line a button makes an input group no higher.
 - A `ComicIconButton` in a `ComicTextField` or a `ComicInputGroup` stands clear of the field's thick line, with its
   print. It is smaller there, and so is its icon.
+- The space after a `ComicIconButton` or a `ComicButton` at the end of a `ComicTextField` or a `ComicInputGroup` is the
+  same as above it, for a finger and for a mouse, right to left too. It was 11 to 21 px where the button had 7 above it.
+- A `ComicButton` in a `ComicTextField` stands clear of the field's thick line, 35 high. It filled the field from edge
+  to edge.
+- A `ComicTextField` of several lines shows its `leading` and its `prefixText`, on the first line, and its `trailing`,
+  on the last. They were missing.
 - All of a `ComicInputGroup` and of a `ComicMultiSelect` is the target that a screen reader outlines, its thick line too,
   as a `ComicTextField` is. It was 40 in the middle of 48.
 - At 200 % text size a `ComicInputGroup` and a `ComicMultiSelect` grow as a `ComicTextField` does. They stayed 48.

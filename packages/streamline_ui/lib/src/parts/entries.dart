@@ -12,6 +12,7 @@ import '../material/paint.dart';
 import '../material/part.dart';
 import '../theme/theme.dart';
 import '../theme/style.dart';
+import 'button.dart';
 import 'common.dart';
 import 'field.dart';
 import 'in_field.dart';
@@ -1347,6 +1348,11 @@ class _InputGroupState extends State<StreamlineInputGroup> {
             0,
             switch (w.trailing) {
               StreamlineFieldButton() => fieldKeyEnd(error: error),
+              final t? when streamlineHasFace(t) => buttonEnd(
+                t,
+                m.theme.density.height(fieldHeight, least: 24),
+                error: error,
+              ),
               null => error ? Metal.windowJewelRoom + 4 : 9,
               _ => windowKeyEnd(error: error),
             },

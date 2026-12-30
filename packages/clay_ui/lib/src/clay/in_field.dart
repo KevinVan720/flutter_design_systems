@@ -18,6 +18,14 @@ class ClayInField extends InheritedWidget {
     context.dependOnInheritedWidgetOfExactType<ClayInField>()?.most ?? height,
   );
 
+  /// The space after a button at the end of a field [field] high: the same as
+  /// above and below it. [button] is its height by itself, [target] the width
+  /// that can be pressed when that is more.
+  static double endOf(double field, double button, {double target = 0}) {
+    final face = math.min(button, field - 8);
+    return math.max(0, (field - math.max(face, target)) / 2);
+  }
+
   @override
   bool updateShouldNotify(ClayInField old) => most != old.most;
 }

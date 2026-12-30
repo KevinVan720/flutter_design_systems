@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -8,6 +10,7 @@ import '../../parts/face.dart';
 import '../../internal/in_field.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
+import '../button/button.dart';
 import '../pressable/pressable.dart';
 
 /// How large a [FrostedIconButton] stands, a step of the theme's
@@ -379,4 +382,27 @@ class FrostedBadgeDot extends StatelessWidget {
       DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
     );
   }
+}
+
+/// The space after [button] at the end of a field [field] high: `end` is the
+/// same as above it. A round button is at the end of the area that can be
+/// pressed, which has `air` before it. Null for a widget without a surface of
+/// its own. Not exported.
+({double end, double air})? frostedFieldEnd(
+  BuildContext context,
+  Widget? button,
+  double field,
+) {
+  final own = switch (button) {
+    FrostedIconButton(:final size) => size.of(context),
+    _ => frostedButtonHeight(context, button),
+  };
+  if (own == null) return null;
+  final face = math.min(own, field - 8);
+  return (
+    end: (field - face) / 2,
+    air: button is FrostedIconButton
+        ? math.max(0, FrostedBreakpoints.hitTargetOf(context) - face)
+        : 0,
+  );
 }

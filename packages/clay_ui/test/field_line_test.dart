@@ -53,6 +53,10 @@ void main() {
       'text field': () => ClayTextField(controller: _words('')),
       'text field with a sign': () =>
           ClayTextField(controller: _words('Hall'), suffix: _sign),
+      'text field with a button of words': () => ClayTextField(
+        controller: _words('Hall'),
+        suffix: ClayButton(onPressed: () {}, child: const Text('Go')),
+      ),
       'text field with a button': () => ClayTextField(
         controller: _words('Hall'),
         suffix: ClayIconButton(icon: _sign, tooltip: 'Send', onPressed: () {}),

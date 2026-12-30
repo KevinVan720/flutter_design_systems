@@ -47,6 +47,10 @@ void main() {
       'text field': () => AuroraTextField(controller: _words('')),
       'text field with a sign': () =>
           AuroraTextField(controller: _words('Hall'), trailing: _sign),
+      'text field with a button of words': () => AuroraTextField(
+        controller: _words('Hall'),
+        trailing: AuroraButton(onPressed: () {}, child: const Text('Go')),
+      ),
       'text field with a button': () => AuroraTextField(
         controller: _words('Hall'),
         trailing: AuroraIconButton(

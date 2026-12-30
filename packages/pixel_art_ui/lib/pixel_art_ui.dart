@@ -26,7 +26,7 @@ export 'src/parts/actions.dart';
 export 'src/parts/animated_rows.dart';
 export 'src/parts/arriving_text.dart';
 export 'src/parts/board.dart';
-export 'src/parts/button.dart';
+export 'src/parts/button.dart' hide pixelHasFace;
 export 'src/parts/charts.dart' hide pixelSeriesRamps;
 export 'src/parts/chat.dart';
 export 'src/parts/choices.dart';

@@ -4,6 +4,10 @@
 /// What is in a field must not fill its whole height. For this, a field called `text field with a button` is compared
 /// with the one called `text field`, so give both.
 ///
+/// A button with a background or a border, with an icon or a text, must have the same space after it as above and below
+/// it, in both text directions, and the text must end before it. Give an icon button a child that draws nothing, such as
+/// a `SizedBox`: only its surface is measured.
+///
 /// ```dart
 /// testFieldHeight(
 ///   loadFonts: () => loadFontManifest(package: 'planner_ui'),
@@ -38,11 +42,15 @@ import 'package:ui_core/ui_core.dart' show RenderTapTargetPadding;
 ///
 /// What is in a field must be 4 pixels or more from the top or from the bottom; one that touches only one of them isn't
 /// found. [onEdge] names the fields in which it can touch both. [loadFonts] loads the design system's fonts.
+///
+/// The surface of a button is found in the picture, by its edges. Where these are soft or many, as with a shadow or a
+/// bevel, name in [faces] the widgets that draw it: the largest of them at the end of the field is measured.
 void testFieldHeight({
   required Widget Function(Widget child) app,
   required Map<String, Widget Function()> fields,
   required Future<void> Function() loadFonts,
   Set<String> onEdge = const {},
+  Set<Type> faces = const {},
 }) {
   assert(fields.length > 1, 'Name the fields that are as high as each other.');
   assert(
@@ -95,8 +103,7 @@ void testFieldHeight({
             case final plain when plain.isNotEmpty)
           name: plain.first,
   };
-  if (pairs.isEmpty) return;
-  for (final letters in const [1.0, 2.0]) {
+  for (final letters in pairs.isEmpty ? const <double>[] : const [1.0, 2.0]) {
     testWidgets(
       'what lies in a field leaves its edge free${letters == 1 ? '' : ', letters twice as large'}',
       (tester) async {
@@ -122,6 +129,75 @@ void testFieldHeight({
           isEmpty,
           reason: 'It stands $_free or more from the edge',
         );
+      },
+      variant: _sizes,
+    );
+  }
+  final buttons = {
+    for (final name in fields.keys)
+      if (name.split(' with a button') case [final plain, _]
+          when fields.containsKey(plain))
+        name: plain,
+  };
+  if (buttons.isEmpty) return;
+  for (final direction in TextDirection.values) {
+    testWidgets(
+      'a button with a face stands as far from the end as from the top, '
+      '${direction.name}',
+      (tester) async {
+        Widget turned(Widget child) =>
+            app(Directionality(textDirection: direction, child: child));
+        final apart = <String>[];
+        for (final MapEntry(key: name, value: plain) in buttons.entries) {
+          final empty = await _show(tester, turned, fields[plain]!, 1);
+          final without = await _picture(tester, empty);
+          final field = without.drawnBox;
+          final box = await _show(tester, turned, fields[name]!, 1);
+          final picture = await _picture(tester, box);
+          final rtl = direction == TextDirection.rtl;
+          if (field == null || !picture.hasEnd(field, atLeft: rtl)) continue;
+          var atLeft = rtl;
+          var face = faces.isEmpty
+              ? _faceIn(box, picture, without, field, atLeft: rtl)
+              : _boxOf(box, faces, field, atLeft: rtl);
+          if (face == null && faces.isNotEmpty) {
+            // An amount or an address reads from left to right in any language.
+            atLeft = !rtl;
+            face = _boxOf(box, faces, field, atLeft: atLeft);
+          }
+          if (face == null) {
+            if (faces.isNotEmpty) apart.add('$name: none of $faces in it');
+            continue;
+          }
+          final end = atLeft
+              ? face.left - field.left
+              : field.right - face.right;
+          final top = face.top - field.top, foot = field.bottom - face.bottom;
+          // Rounding to whole pixels can leave one pixel more below than above.
+          // A label can be above the field.
+          final over = (top - foot).abs() <= 1
+              ? (top + foot) / 2
+              : math.min(top, foot);
+          if ((end - over).abs() > .5) {
+            apart.add(
+              '$name: ${end.toStringAsFixed(1)} at its end, '
+              '${over.toStringAsFixed(1)} over it',
+            );
+          }
+          final words = _wordsIn(box);
+          final under = words == null
+              ? 0.0
+              : atLeft
+              ? face.right - words.left
+              : words.right - face.left;
+          if (under > .5) {
+            apart.add(
+              '$name: its words run ${under.toStringAsFixed(1)} under it',
+            );
+          }
+        }
+        await _clear(tester);
+        expect(apart, isEmpty);
       },
       variant: _sizes,
     );
@@ -197,6 +273,89 @@ double? _roomOfParts(RenderBox field) {
   return rooms.isEmpty ? null : rooms.reduce(math.min);
 }
 
+// The surface of the button in the second half of the field: the largest box
+// whose edges are seen above it and at both sides. The area that can be pressed
+// and the space for a shadow have no such edges.
+Rect? _faceIn(
+  RenderBox box,
+  _Picture picture,
+  _Picture without,
+  Rect field, {
+  required bool atLeft,
+}) {
+  final framed = <Rect>[];
+  void visit(RenderObject part) {
+    if (part is RenderBox && part.hasSize) {
+      final at = part.localToGlobal(Offset.zero, ancestor: box) & part.size;
+      final half = atLeft
+          ? at.right < field.center.dx
+          : at.left > field.center.dx;
+      if (half &&
+          at.shortestSide >= 20 &&
+          at.height <= field.height + .5 &&
+          picture.isFramed(at, without, field, atLeft: atLeft)) {
+        framed.add(at);
+      }
+    }
+    part.visitChildren(visit);
+  }
+
+  visit(box);
+  if (framed.isEmpty) return null;
+  double area(Rect box) => box.width * box.height;
+  framed.sort((a, b) => area(a).compareTo(area(b)));
+  // Take one that is as high as the field only when there is no lower one: an
+  // area that ends at a line in the field looks like a surface.
+  final lower = [
+    for (final at in framed)
+      if (at.height < field.height - .5) at,
+  ];
+  final faces = lower.isEmpty ? framed : lower;
+  // The space after or above a surface can end at the edge of the field, which
+  // is an edge too. Both start in the same place, and the surface is the
+  // smaller one.
+  double startOf(Rect box) => atLeft ? box.right : box.left;
+  final start = startOf(faces.last);
+  return faces.firstWhere((at) => (startOf(at) - start).abs() <= .5);
+}
+
+// The largest box of a widget of one of the [types] in the second half of the
+// field.
+Rect? _boxOf(
+  RenderBox box,
+  Set<Type> types,
+  Rect field, {
+  required bool atLeft,
+}) {
+  Rect? found;
+  for (final element
+      in find
+          .byWidgetPredicate((widget) => types.contains(widget.runtimeType))
+          .evaluate()) {
+    final part = element.renderObject! as RenderBox;
+    final at = part.localToGlobal(Offset.zero, ancestor: box) & part.size;
+    final half = atLeft
+        ? at.right < field.center.dx
+        : at.left > field.center.dx;
+    if (half && at.longestSide > (found?.longestSide ?? 0)) found = at;
+  }
+  return found;
+}
+
+Rect? _wordsIn(RenderBox box) {
+  Rect? found;
+  void visit(RenderObject part) {
+    if (part is RenderEditable) {
+      found = part.localToGlobal(Offset.zero, ancestor: box) & part.size;
+    } else {
+      part.visitChildren(visit);
+    }
+  }
+
+  visit(box);
+  return found;
+}
+
 Future<void> _clear(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 1));
@@ -232,6 +391,94 @@ class _Picture {
       if (onBlack.abs() > 8 || (onBlack + clearer).abs() > 8) return true;
     }
     return false;
+  }
+
+  // Whether two pixels beside each other look alike. A shadow changes little by
+  // little.
+  bool _alike(int x, int y, int otherX, int otherY) {
+    if (x < 0 || y < 0 || otherX >= width || otherY >= height) return false;
+    if (x >= width || y >= height || otherX < 0 || otherY < 0) return false;
+    final a = (y * width + x) * 4, b = (otherY * width + otherX) * 4;
+    for (var c = 0; c < 4; c++) {
+      if ((bytes.getUint8(a + c) - bytes.getUint8(b + c)).abs() > 8) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  bool _isNew(_Picture without, int x, int y) {
+    if (x < 0 || y < 0 || x >= width || y >= height) return false;
+    if (x >= without.width || y >= without.height) return true;
+    return _apart(without, x, y, y);
+  }
+
+  /// Whether [box] has edges above its middle and at both sides that aren't
+  /// there [without] the button, within a logical pixel. A box as high as
+  /// [field] shares the field's edges.
+  bool isFramed(
+    Rect box,
+    _Picture without,
+    Rect field, {
+    required bool atLeft,
+  }) {
+    final x = (box.center.dx * _ratio).floor();
+    final y = (box.center.dy * _ratio).floor();
+    bool down(double at) {
+      final line = (at * _ratio).round();
+      return [for (var i = line - 2; i < line + 2; i++) i].any(
+        (i) =>
+            !_alike(x, i, x, i + 1) &&
+            (_isNew(without, x, i) || _isNew(without, x, i + 1)),
+      );
+    }
+
+    bool across(double at) {
+      final line = (at * _ratio).round();
+      return [for (var i = line - 2; i < line + 2; i++) i].any(
+        (i) =>
+            !_alike(i, y, i + 1, y) &&
+            (_isNew(without, i, y) || _isNew(without, i + 1, y)),
+      );
+    }
+
+    final (start, end) = atLeft ? (box.right, box.left) : (box.left, box.right);
+    final high = (box.height - field.height).abs() <= .5;
+    final last = (end - (atLeft ? field.left : field.right)).abs() <= .5;
+    return across(start) &&
+        (high || down(box.top)) &&
+        (high && last || across(end));
+  }
+
+  /// Whether anything is drawn in the middle of [field]'s end.
+  bool hasEnd(Rect field, {required bool atLeft}) {
+    final y = (field.center.dy * _ratio).floor();
+    final x = atLeft
+        ? (field.left * _ratio).round()
+        : (field.right * _ratio).round() - 1;
+    return [for (var i = 0; i < 3; i++) atLeft ? x + i : x - i]
+        .any((x) => bytes.getUint8((y * width + x) * 4 + 3) > 8);
+  }
+
+  /// The box around all that is drawn, in logical pixels.
+  Rect? get drawnBox {
+    int? left, top, right, bottom;
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        if (bytes.getUint8((y * width + x) * 4 + 3) <= 64) continue;
+        left = math.min(left ?? x, x);
+        right = math.max(right ?? x, x);
+        top ??= y;
+        bottom = y;
+      }
+    }
+    if (left == null) return null;
+    return Rect.fromLTRB(
+      left / _ratio,
+      top! / _ratio,
+      (right! + 1) / _ratio,
+      (bottom! + 1) / _ratio,
+    );
   }
 
   /// The height of what is drawn, in logical pixels.

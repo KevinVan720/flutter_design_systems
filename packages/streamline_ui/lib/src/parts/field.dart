@@ -12,6 +12,7 @@ import '../material/part.dart';
 import '../theme/fonts.dart';
 import '../theme/theme.dart';
 import '../theme/style.dart';
+import 'button.dart';
 import 'common.dart';
 import 'entries.dart' show StreamlineFieldButton;
 import 'in_field.dart';
@@ -43,6 +44,18 @@ double windowKeyEnd({required bool error}) =>
 /// [windowKeyEnd] after a [StreamlineFieldButton], which is drawn 3 smaller on
 /// each side than its tap target.
 double fieldKeyEnd({required bool error}) => windowKeyEnd(error: error) - 3;
+
+/// The [windowKeyEnd] after a [button] with a surface, in a field that is
+/// [high]: the same space as above it. A round button is inside the 48 pixels
+/// that can be pressed.
+double buttonEnd(Widget button, double high, {required bool error}) {
+  final face = math.min(44.0, high - 16);
+  return math.max(
+    0,
+    math.max(windowKeyEnd(error: error), (high - face) / 2) -
+        (button is StreamlineIconButton ? (48 - face) / 2 : 0),
+  );
+}
 
 /// Tells the text of a field whether the list below it is [open], for a screen
 /// reader.
@@ -497,6 +510,8 @@ class StreamlineTextField extends StatelessWidget {
                 start: 18,
                 end: trailing is StreamlineFieldButton || trailing is ListKey
                     ? fieldKeyEnd(error: error)
+                    : streamlineHasFace(trailing)
+                    ? buttonEnd(trailing!, height, error: error)
                     : error
                     ? Metal.windowJewelRoom + 8
                     : 16,

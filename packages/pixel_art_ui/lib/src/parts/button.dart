@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -198,9 +200,21 @@ class _ButtonFace extends StatelessWidget {
             _ => ramp.onFace,
           });
     final glyphInk = disabled ? ink : look.glyph(ink);
-    final room =
+    final given =
         look.artPadding(grid, Directionality.of(context)) ??
         pixelRoom(theme, (left: 7, top: 3, right: 7, bottom: 3));
+    // In a field it has only as much space above and below its text as the
+    // field has room for.
+    final line = pixelLineArt(context, look.text(theme.textTheme.label));
+    final spare =
+        PixelInField.heightOf(context, line + given.top + given.bottom) - line;
+    final top = math.max(0, math.min(given.top, spare ~/ 2));
+    final room = (
+      left: given.left,
+      top: top,
+      right: given.right,
+      bottom: math.max(0, math.min(given.bottom, spare - top)),
+    );
     final u = grid.unit;
     final glyph = icon;
     final content = Row(
@@ -417,3 +431,11 @@ class PixelIconButton extends StatelessWidget {
       );
   }
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool pixelHasFace(Widget? child) => switch (child) {
+  PixelButton(:final _kind) => _kind != _Kind.text,
+  PixelIconButton(:final flat) => !flat,
+  _ => false,
+};

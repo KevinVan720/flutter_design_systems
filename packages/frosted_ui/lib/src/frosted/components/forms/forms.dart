@@ -383,17 +383,30 @@ class _FrostedTextFieldState extends State<FrostedTextField>
                 (style.height ?? 1.2))
             .roundToDouble();
     final room = layers.constraintsOr(frostedFieldHeight(context));
+    // The height of the field, which is at least the smallest height that can
+    // be pressed.
+    final high = math.max(
+      room.minHeight,
+      FrostedBreakpoints.hitTargetOf(context),
+    );
     // A style's own padding is the well's.
     final padded = layers.paddingIn(Directionality.of(context)) != null;
+    // A border from a style is inside this height.
+    final edge = layers.at(const {}).side?.width ?? 0;
     final over = multi && !padded
-        ? ((room.minHeight - line) / 2).clamp(0.0, double.infinity)
+        ? ((high - line) / 2 - edge).clamp(0.0, double.infinity)
         : 0.0;
+    // The same space after a button with a surface as above it.
+    final after = switch (frostedFieldEnd(context, widget.trailing, high)) {
+      (:final end, air: _) => math.max(0.0, end - edge),
+      null => FrostedChromeMetrics.fieldInset,
+    };
     // Beside several lines it has the middle of a field of one line.
     Widget beside(Widget child) => FrostedInField(
-      most: room.minHeight - 8,
+      most: high - 8,
       child: multi && !padded
           ? ConstrainedBox(
-              constraints: BoxConstraints(minHeight: room.minHeight),
+              constraints: BoxConstraints(minHeight: high - 2 * edge),
               child: Center(widthFactor: 1, heightFactor: 1, child: child),
             )
           : child,
@@ -451,9 +464,10 @@ class _FrostedTextFieldState extends State<FrostedTextField>
               focused: fieldFocus.hasFocus,
               error: fw.hasError || RawInputDecorator.isErrorOf(context),
               enabled: widget.enabled,
-              padding: const EdgeInsets.symmetric(
-                horizontal: FrostedChromeMetrics.fieldInset,
-              ),
+              padding: EdgeInsetsDirectional.only(
+                start: FrostedChromeMetrics.fieldInset,
+                end: after,
+              ).resolve(Directionality.of(context)),
               // The line answers taps from the well's top to its bottom.
               child: FrostedFieldLineBox(
                 child: Row(

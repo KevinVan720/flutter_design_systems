@@ -47,12 +47,17 @@ void main() {
     },
   );
   testFieldHeight(
+    faces: const {StudioSurface},
     loadFonts: () => loadFontManifest(package: 'studio_ui'),
     app: (child) => StudioApp(home: child),
     fields: {
       'text field': () => StudioTextField(controller: _words('')),
       'text field with a sign': () =>
           StudioTextField(controller: _words('Hall'), suffix: _sign),
+      'text field with a button of words': () => StudioTextField(
+        controller: _words('Hall'),
+        suffix: StudioButton(const Text('Go'), onPressed: () {}),
+      ),
       'text field with a button': () => StudioTextField(
         controller: _words('Hall'),
         suffix: StudioIconButton(
