@@ -618,25 +618,31 @@ class LacquerSplitButton extends StatelessWidget {
         actions: actions,
         menuLabel: menuLabel,
         minimumSize: Size(side, height),
-        layoutBuilder: (context, main, toggle) => IntrinsicHeight(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              main,
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: SizedBox(
-                  width: theme.stroke,
-                  child: ColoredBox(
-                    color: (look.brass ? c.inlayOnMetal : look.edge).withValues(
-                      alpha: 0.8,
+        // Each part lights up to the button's own outline.
+        layoutBuilder: (context, main, toggle) => ClipPath(
+          clipper: ShapeBorderClipper(
+            shape: shape,
+            textDirection: Directionality.of(context),
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                main,
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: SizedBox(
+                    width: theme.stroke,
+                    child: ColoredBox(
+                      color: (look.brass ? c.inlayOnMetal : look.edge)
+                          .withValues(alpha: 0.8),
                     ),
                   ),
                 ),
-              ),
-              toggle,
-            ],
+                toggle,
+              ],
+            ),
           ),
         ),
         buttonBuilder: (context, details) {
