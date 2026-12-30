@@ -16,6 +16,11 @@
   back. They faded with the bar and were gone for some 70 ms.
 - The words under the cursor's block can be read as it comes and goes: the value of a date field and of a select under
   a finger, and any control the keys come to. They faded with the block and were gone for some 80 ms.
+- The last word under a `TermLineChart` or a `TermAreaChart` ends where the axis does. It stood up to a letter past it.
+- A `TermCombobox` has the `▾` of a list at its end, as a `TermSelect` has.
+- A hint of two lines, in large text, no longer holds a field that grows two lines high once something is written.
+- A `TermTextField` tells a screen reader, and a browser, the frame it draws. It told them half a line more over it and
+  under it, so that a field at the foot of a page counted as covered by a phone's keyboard.
 
 ## 5.11.0
 
