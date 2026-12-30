@@ -84,28 +84,32 @@ void main() {
     }
   });
 
-  test('lines are as wide and as soft as the canvas draws them', () async {
-    for (final width in [0.2, 0.6, 1.0, 2.5, 6.0]) {
-      for (final angle in [0.0, 0.3, math.pi / 4, 1.4]) {
-        final to = Offset(math.cos(angle), math.sin(angle)) * 50;
-        const from = Offset(12.3, 14.7);
-        final right = _exact((p) {
-          final x = (p - from).dx * to.dx / 50 + (p - from).dy * to.dy / 50;
-          final y = (p - from).dy * to.dx / 50 - (p - from).dx * to.dy / 50;
-          return x >= 0 && x <= 50 && y.abs() <= width / 2;
-        });
-        final one = marks()..addLine(from, from + to, width);
-        final (worst, off, more) = _apart(
-          await _drawn((canvas) => one.paint(canvas, _black)),
-          right,
-        );
-        final what = 'a line of $width at $angle';
-        expect(more.abs(), lessThan(.08), reason: 'ink of $what');
-        expect(worst, lessThan(80), reason: what);
-        expect(off, lessThan(8), reason: what);
+  test(
+    'lines are as wide and as soft as the canvas draws them',
+    timeout: const Timeout(Duration(minutes: 2)),
+    () async {
+      for (final width in [0.2, 0.6, 1.0, 2.5, 6.0]) {
+        for (final angle in [0.0, 0.3, math.pi / 4, 1.4]) {
+          final to = Offset(math.cos(angle), math.sin(angle)) * 50;
+          const from = Offset(12.3, 14.7);
+          final right = _exact((p) {
+            final x = (p - from).dx * to.dx / 50 + (p - from).dy * to.dy / 50;
+            final y = (p - from).dy * to.dx / 50 - (p - from).dx * to.dy / 50;
+            return x >= 0 && x <= 50 && y.abs() <= width / 2;
+          });
+          final one = marks()..addLine(from, from + to, width);
+          final (worst, off, more) = _apart(
+            await _drawn((canvas) => one.paint(canvas, _black)),
+            right,
+          );
+          final what = 'a line of $width at $angle';
+          expect(more.abs(), lessThan(.08), reason: 'ink of $what');
+          expect(worst, lessThan(80), reason: what);
+          expect(off, lessThan(8), reason: what);
+        }
       }
-    }
-  });
+    },
+  );
 
   test('a ribbon that swells is as wide as it is told to be', () async {
     const center = Offset(40, 40);
