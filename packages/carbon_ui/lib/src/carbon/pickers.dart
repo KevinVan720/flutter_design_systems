@@ -473,7 +473,7 @@ const _calendarPlacement = RawPopoverPlacement(
   matchAnchorWidth: false,
   // Two months, and ranges with a name beside them.
   maxWidth: 1000,
-  preferredExtent: 380,
+  fit: RawPopoverFit.whole,
 );
 
 // A calendar with a Clear key under it, at its end, while the field holds a
