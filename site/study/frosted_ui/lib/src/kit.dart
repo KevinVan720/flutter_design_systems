@@ -130,6 +130,11 @@ class _FrostedKit extends StudioKit {
 
   // A page.
 
+  /// The page runs on under the field at its foot, and tells how high that is.
+  @override
+  double atFoot(BuildContext context, {required bool footer}) =>
+      MediaQuery.paddingOf(context).bottom;
+
   @override
   Widget page(
     BuildContext context, {
