@@ -180,7 +180,7 @@ class _Skyline extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 2),
                             child: Text(
-                              minutes[i] == 0 ? '' : w.duration(minutes[i]),
+                              minutes[i] == 0 ? '' : w.hours(minutes[i]),
                               style: small.copyWith(
                                 color: c.text,
                                 fontFeatures: const [
@@ -213,6 +213,7 @@ class _Skyline extends StatelessWidget {
                         const SizedBox(height: 6),
                         StintTitle(
                           name,
+                          among: names,
                           alignment: Alignment.center,
                           style: small.copyWith(
                             color: i == today ? c.text : null,

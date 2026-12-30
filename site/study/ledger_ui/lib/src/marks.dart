@@ -741,7 +741,7 @@ class _DayBars extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        minutes[i] == 0 ? '' : w.duration(minutes[i]),
+                        minutes[i] == 0 ? '' : w.hours(minutes[i]),
                         style: t.meta.copyWith(color: t.textSecondary),
                       ),
                     ),

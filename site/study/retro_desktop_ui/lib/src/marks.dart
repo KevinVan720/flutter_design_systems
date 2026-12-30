@@ -691,18 +691,34 @@ class _DayBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.desk, c = t.colors, w = context.words;
     final most = math.max(1, minutes.reduce(math.max));
+    // Where one number or name needs to be smaller, all of them are.
+    double widestOf(Iterable<String> texts, TextStyle style) => [
+      for (final text in texts)
+        widthOfAll(context, [TextSpan(text: text)], style),
+    ].reduce(math.max).ceilToDouble();
+    Widget fitted(String text, double width, TextStyle style) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: width,
+        child: Text(
+          text,
+          maxLines: 1,
+          softWrap: false,
+          textAlign: TextAlign.center,
+          style: style,
+        ),
+      ),
+    );
+    final number = t.textTheme.caption.copyWith(color: c.text);
+    final today = number.copyWith(fontWeight: FontWeight.w700);
+    final hours = [for (final day in minutes) day == 0 ? '' : w.hours(day)];
+    final hoursWidth = widestOf(hours, number);
+    final namesWidth = widestOf(names, today);
     Widget column(int i) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            minutes[i] == 0 ? '' : w.duration(minutes[i]),
-            maxLines: 1,
-            style: t.textTheme.caption.copyWith(color: c.text),
-          ),
-        ),
+        fitted(hours[i], hoursWidth, number),
         const SizedBox(height: 4),
         if (minutes[i] == 0)
           SizedBox(height: 1, child: ColoredBox(color: c.outline))
@@ -715,19 +731,7 @@ class _DayBars extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 4),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            names[i],
-            maxLines: 1,
-            style: i == lit
-                ? t.textTheme.caption.copyWith(
-                    color: c.text,
-                    fontWeight: FontWeight.w700,
-                  )
-                : t.textTheme.caption,
-          ),
-        ),
+        fitted(names[i], namesWidth, i == lit ? today : t.textTheme.caption),
       ],
     );
     return Semantics(

@@ -181,7 +181,7 @@ class _DayTubes extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 1),
                             child: Text(
-                              minutes[i] == 0 ? '' : w.duration(minutes[i]),
+                              minutes[i] == 0 ? '' : w.hours(minutes[i]),
                               style: small.copyWith(
                                 color: c.text,
                                 fontFeatures: const [
@@ -221,6 +221,7 @@ class _DayTubes extends StatelessWidget {
                         ),
                         StintTitle(
                           name,
+                          among: names,
                           alignment: Alignment.center,
                           style: i == today
                               ? _set(
