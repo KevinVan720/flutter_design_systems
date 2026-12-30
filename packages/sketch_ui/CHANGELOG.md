@@ -1,3 +1,13 @@
+## 5.8.2
+
+### Fixed
+
+- The slashes of a `SketchBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
+  width of a tap target round it, which moved them away. It is as high to press as before.
+- The last step of a `SketchBreadcrumb` is as far from its slash as the others. It was 2 px nearer.
+- The figures of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure
+  than from the minutes. A press beside them goes to the nearest.
+
 ## 5.8.1
 
 ### Fixed
