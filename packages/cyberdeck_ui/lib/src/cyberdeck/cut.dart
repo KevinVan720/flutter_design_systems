@@ -72,7 +72,8 @@ double cyberdeckScaledCut(
 
 /// The surface a part paints, alongside the default cut that sizes its pips.
 /// A part's own [cut] at [step] follows the theme's scheme
-/// ([cyberdeckScaledCut]).
+/// ([cyberdeckScaledCut]). The cut is [most] deep at the most, unless a style
+/// gives an outline of its own.
 ({OutlinedBorder border, double defaultCut}) cyberdeckCut(
   CyberdeckThemeData theme,
   RawCorner step, {
@@ -81,10 +82,14 @@ double cyberdeckScaledCut(
   BorderRadiusGeometry? borderRadius,
   RawCorners? own,
   double? cut,
+  double most = double.infinity,
 }) {
   final scale = theme.shapeScheme.corners;
-  final ownCut = cut == null ? null : cyberdeckScaledCut(theme, step, cut);
-  final defaultCut = ownCut ?? scale.radius(step);
+  final asked = cut == null
+      ? scale.radius(step)
+      : cyberdeckScaledCut(theme, step, cut);
+  final defaultCut = math.min(asked, most);
+  final ownCut = cut == null && asked <= most ? null : defaultCut;
   if (shape != null) {
     final corner = _asCorner(shape);
     return (
