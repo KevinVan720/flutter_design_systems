@@ -42,6 +42,46 @@ Widget _host(double top) => WidgetsApp(
 );
 
 void main() {
+  testWidgets('in a low window a date with a time keeps its buttons in view', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 660);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: expressivePages,
+        debugShowCheckedModeBanner: false,
+        builder: (context, app) => ExpressiveHost(
+          theme: baseline,
+          brightness: Brightness.light,
+          child: app!,
+        ),
+        home: Stack(
+          children: [
+            Positioned(
+              top: 250,
+              left: 16,
+              width: 360,
+              child: ExpressiveDateTimePicker(
+                label: 'Call at',
+                value: DateTime(2026, 9, 18, 9),
+                firstDate: DateTime(2026),
+                lastDate: DateTime(2027, 12, 31),
+                onChanged: (_) {},
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.byType(ExpressiveIconButton));
+    await tester.pumpAndSettle();
+    expect(find.text('OK').hitTestable(), findsOneWidget);
+    expect(tester.getRect(find.text('OK')).bottom, lessThan(660));
+  });
+
   for (final top in const [300.0, 400.0, 500.0, 600.0]) {
     testWidgets('a docked date picker ${top.toInt()} pt down a phone shows '
         'its whole calendar', (tester) async {

@@ -1909,6 +1909,7 @@ Future<bool?> _showMenuRoute(
   bool focusItem = false,
   VoidCallback? onShown,
   bool clearOfAnchor = false,
+  bool isWhole = false,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
   final ground = navigator.overlay!.context.findRenderObject()! as RenderBox;
@@ -1947,6 +1948,7 @@ Future<bool?> _showMenuRoute(
       focusItem: focusItem,
       onShown: onShown,
       clearOfAnchor: clearOfAnchor,
+      isWhole: isWhole,
       child: Builder(builder: content),
     ),
   );
@@ -2046,11 +2048,16 @@ class _MenuPopup extends StatefulWidget {
     this.onShown,
     this.onEscape,
     this.clearOfAnchor = false,
+    this.isWhole = false,
   });
 
   final Rect anchor;
   final ExpressiveMenuPosition position;
   final String? label;
+
+  /// Whether a popup that neither side of its anchor holds has the window's
+  /// height, over its anchor, rather than one side's: a picker with buttons.
+  final bool isWhole;
 
   /// Whether the popup keeps clear of its anchor (a popover, which
   /// explains or extends what opened it): below or above it whole, else on
@@ -2315,6 +2322,7 @@ class _MenuPopupState extends State<_MenuPopup>
           matchAnchorWidth: widget.matchAnchorWidth,
           maxHeight: widget.maxHeight,
           clearOfAnchor: widget.clearOfAnchor,
+          isWhole: widget.isWhole,
           keyboard: MediaQuery.viewInsetsOf(context).bottom,
           child: child,
         ),
@@ -2335,6 +2343,7 @@ class _MenuPlacement extends SingleChildRenderObjectWidget {
     required this.matchAnchorWidth,
     required this.maxHeight,
     required this.clearOfAnchor,
+    required this.isWhole,
     required this.keyboard,
     super.child,
   });
@@ -2346,6 +2355,7 @@ class _MenuPlacement extends SingleChildRenderObjectWidget {
   final bool matchAnchorWidth;
   final double? maxHeight;
   final bool clearOfAnchor;
+  final bool isWhole;
 
   /// What the on-screen keyboard takes off the window's foot.
   final double keyboard;
@@ -2356,6 +2366,7 @@ class _MenuPlacement extends SingleChildRenderObjectWidget {
         .._matchAnchorWidth = matchAnchorWidth
         .._maxHeight = maxHeight
         .._clearOfAnchor = clearOfAnchor
+        .._isWhole = isWhole
         .._keyboard = keyboard;
 
   @override
@@ -2371,6 +2382,7 @@ class _MenuPlacement extends SingleChildRenderObjectWidget {
       ..matchAnchorWidth = matchAnchorWidth
       ..maxHeight = maxHeight
       ..clearOfAnchor = clearOfAnchor
+      ..isWhole = isWhole
       ..keyboard = keyboard;
   }
 }
@@ -2443,6 +2455,13 @@ class _RenderMenuPlacement extends RenderBox
     markNeedsLayout();
   }
 
+  bool _isWhole = false;
+  set isWhole(bool value) {
+    if (value == _isWhole) return;
+    _isWhole = value;
+    markNeedsLayout();
+  }
+
   double _keyboard = 0;
   set keyboard(double value) {
     if (value == _keyboard) return;
@@ -2512,14 +2531,18 @@ class _RenderMenuPlacement extends RenderBox
     var menu = child.size;
     // A popover keeps clear of its anchor: on a side where it fits whole,
     // else on the roomier side, held to that side's room, never over what
-    // opened it.
+    // opened it. A picker with buttons stays whole, over it; what is typed
+    // stays in view over an on-screen keyboard.
     final clear =
         _clearOfAnchor &&
         (_position == ExpressiveMenuPosition.below ||
             _position == ExpressiveMenuPosition.above);
     final roomBelow = height - v - a.bottom;
     final roomAbove = a.top - v;
-    if (clear && menu.height > roomBelow && menu.height > roomAbove) {
+    if (clear &&
+        !(_isWhole && _keyboard == 0) &&
+        menu.height > roomBelow &&
+        menu.height > roomAbove) {
       child.layout(
         BoxConstraints(
           minWidth: width ?? 0,
@@ -3519,6 +3542,27 @@ Future<void> showExpressivePopover(
     content: (context) => ExpressivePopoverSurface(
       padding: padding,
       style: style,
+      child: builder(context),
+    ),
+  );
+}
+
+/// [showExpressivePopover] of a picker with buttons: whole in a low window, over
+/// what opened it as far as it must. Not exported.
+Future<void> showExpressivePickerPopover(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  String? label,
+}) async {
+  await _showMenuRoute(
+    context,
+    anchor: null,
+    position: ExpressiveMenuPosition.below,
+    label: label,
+    clearOfAnchor: true,
+    isWhole: true,
+    content: (context) => ExpressivePopoverSurface(
+      padding: EdgeInsets.zero,
       child: builder(context),
     ),
   );

@@ -78,7 +78,8 @@ export 'material_expressive/components/lists.dart';
 export 'material_expressive/components/loading.dart';
 export 'material_expressive/components/media.dart';
 export 'material_expressive/components/mentions.dart';
-export 'material_expressive/components/menus.dart';
+export 'material_expressive/components/menus.dart'
+    hide showExpressivePickerPopover;
 export 'material_expressive/components/nav.dart';
 export 'material_expressive/components/overlays.dart' hide expressiveSettleTime;
 export 'material_expressive/components/page.dart';

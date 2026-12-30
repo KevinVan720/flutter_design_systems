@@ -1,3 +1,10 @@
+## 5.6.3
+
+### Fixed
+
+- In a low window what an `ExpressiveDateTimePicker` opens stays whole, over its field where it has to. It shrank and
+  scrolled, and Cancel and OK were cut off.
+
 ## 5.6.2
 
 ### Fixed
