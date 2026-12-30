@@ -540,19 +540,19 @@ abstract final class PixelIcons {
     '............',
   ], directional: true);
 
-  /// A clock, the same as [clock]. For sliders, use [settings].
+  /// The icon `sliders-horizontal` of Pixelarticons, standing upright.
   static const PixelIconData sliders = PixelIconData('sliders', [
     '............',
-    '...######...',
+    '..#..#...#..',
+    '..#..#...#..',
+    '..#.###..#..',
     '..#......#..',
-    '.#...#....#.',
-    '.#...#....#.',
-    '.#...#....#.',
-    '.#....#...#.',
-    '.#.....#..#.',
-    '.#........#.',
-    '..#......#..',
-    '...######...',
+    '.....#...#..',
+    '.###.#......',
+    '..#..#..###.',
+    '..#..#...#..',
+    '..#..#...#..',
+    '..#..#...#..',
     '............',
   ]);
 
