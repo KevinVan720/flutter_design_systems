@@ -1,4 +1,4 @@
-/// An app's icon widget where a Brutal part puts its glyph.
+/// The icons of components.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -7,9 +7,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// The theme's glyph for [role] ([BrutalThemeData.glyphs]), at [size] in
-/// [color] when given, else the ambient [IconTheme]'s: how a Brutal part
-/// draws a close, a check, a chevron or any other glyph of its own.
+/// The theme's icon for [role] ([BrutalThemeData.glyphs]), in this [size] and
+/// [color], or those of the [IconTheme].
 Widget brutalGlyph(
   BuildContext context,
   RawGlyph role, {
@@ -24,57 +23,53 @@ Widget brutalGlyph(
   );
 }
 
-/// Brutal's own glyph roles, beside ui_core's shared ones: the previous and
-/// next page of a carousel, a pull to refresh, a date range, an empty state,
-/// a retry, a rating's mark, a file and an empty media frame.
+/// Names for icons that ui_core doesn't have.
 abstract final class BrutalGlyph {
-  /// A carousel's way back.
+  /// The previous page of a carousel.
   static const previous = RawGlyph('brutal.previous');
 
-  /// A carousel's way on.
+  /// The next page of a carousel.
   static const next = RawGlyph('brutal.next');
 
-  /// A pull to refresh, still to let go.
+  /// The arrow while the page is pulled down to load it again.
   static const pull = RawGlyph('brutal.pull');
 
-  /// A date range field.
+  /// The field for a range of dates.
   static const dateRange = RawGlyph('brutal.dateRange');
 
-  /// An empty state.
+  /// An empty list or page.
   static const empty = RawGlyph('brutal.empty');
 
-  /// A retry, after a search failed.
+  /// Trying again after an error.
   static const retry = RawGlyph('brutal.retry');
 
-  /// A rating's mark.
+  /// The mark of a rating.
   static const rating = RawGlyph('brutal.rating');
 
-  /// A file dropped or chosen.
+  /// A file.
   static const file = RawGlyph('brutal.file');
 
-  /// A media frame with nothing in it yet.
+  /// A picture that isn't there yet.
   static const image = RawGlyph('brutal.image');
 }
 
-/// [icon], an app's [Icon] or any widget, where a Brutal part draws its glyph:
-/// at [size] in [color] through the ambient [IconTheme], centred in a [size]
-/// square, so an image or a glyph of the app's own takes the space an [Icon]
-/// takes.
+/// An icon, or another widget in its place, in a square of this [size]. A
+/// picture then takes the same space as an [Icon].
 ///
 /// ```dart
 /// BrutalGlyphSlot(const Icon(LucideIcons.house), size: 22)
 /// ```
 class BrutalGlyphSlot extends StatelessWidget {
-  /// [icon] at [size], in [color] when given.
+  /// [icon] in this [size] and [color].
   const BrutalGlyphSlot(this.icon, {super.key, required this.size, this.color});
 
-  /// The app's icon.
+  /// The icon.
   final Widget icon;
 
-  /// Its side.
+  /// The width and height.
   final double size;
 
-  /// Its colour; null keeps the ambient icon colour.
+  /// The colour; null uses that of the [IconTheme].
   final Color? color;
 
   @override

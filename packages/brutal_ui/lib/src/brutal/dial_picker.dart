@@ -1,5 +1,4 @@
-/// Brutal's dial picker: [BrutalDialPicker], a value set round an arc, its
-/// figure written in the middle.
+/// [BrutalDialPicker], a value set on an arc.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,20 +14,14 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDialDetails;
 
-/// A value set round an arc, such as a heating's temperature: the slider's
-/// ruled track bent round three quarters of a circle on its hard shadow,
-/// inked in the text colour to the slider's square thumb, the value written
-/// in the headline's figures in the middle ([format]: "21 °C") with [label]
-/// under it, and the scale's ends under the arc's. Neo-brutalism has no dial
-/// of its own; this one is its slider bent round.
+/// A value that the user sets on an arc, such as the temperature of a room. The
+/// value is shown in the middle with [label] below it, and the ends of the
+/// scale below those of the arc.
 ///
-/// A press on the dial moves the thumb there and a drag carries it round;
-/// the thumb sinks onto its shadow while held. The arrow keys step it, Page
-/// Up and Page Down by [pageStep], Home and End to the ends; a screen reader
-/// hears a slider with [semanticLabel] (or [label]) and the value in
-/// [format]'s words. The keyboard's focus rings the thumb as it rings the
-/// slider's; inside a field in error the track's rule and the value take the
-/// danger colour. Right to left the scale runs the other way round.
+/// A tap moves the knob there, and it can be dragged. The arrow keys change the
+/// value by [step], Page Up and Page Down by [pageStep], and Home and End go to
+/// the ends. A screen reader reads [semanticLabel], or [label], and the value
+/// as [format] writes it.
 ///
 /// ```dart
 /// BrutalDialPicker(value: degrees, min: 10, max: 30, step: 0.5, label: 'Living room', format: (v, l) => '${l.formatDecimal(v)} °C', onChanged: (v) => setState(() => degrees = v))
@@ -36,7 +29,7 @@ export 'package:ui_core/ui_core.dart' show RawDialDetails;
 ///
 /// {@category Inputs}
 class BrutalDialPicker extends StatelessWidget {
-  /// A dial picker at [value].
+  /// A dial that shows [value].
   const BrutalDialPicker({
     super.key,
     required this.value,
@@ -55,41 +48,41 @@ class BrutalDialPicker extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The value, between [min] and [max].
+  /// The value, from [min] to [max].
   final double value;
 
-  /// Called with each new value; null turns the dial off.
+  /// Called with each new value; null disables the dial.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's lowest value.
+  /// The least value.
   final double min;
 
-  /// The scale's highest value.
+  /// The greatest value.
   final double max;
 
-  /// What the arrow keys and a drag move by.
+  /// The step of the arrow keys and of dragging.
   final double step;
 
-  /// What Page Up and Page Down move by; null: a tenth of the scale.
+  /// The step of Page Up and Page Down; null uses a tenth of the scale.
   final double? pageStep;
 
-  /// The value in words, written in the middle and at the arc's ends and
-  /// read to a screen reader; null writes the figure alone.
+  /// Writes the value for the screen and a screen reader; null writes the
+  /// number alone.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, written under it.
+  /// The label below the value.
   final String? label;
 
-  /// What the value is, for a screen reader; null: [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// The dial's side.
+  /// The width and height.
   final double size;
 
-  /// Called when a drag or a key starts to change the value.
+  /// Called when the user starts to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called when the user has finished changing the value.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.

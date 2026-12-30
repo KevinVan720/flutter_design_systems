@@ -1,25 +1,17 @@
 import 'package:flutter/widgets.dart';
 
-/// The text a content slot holds when it is a [Text]: its data, or its
-/// span's plain text; null for any other widget.
-///
-/// A part reads them where it needs its content as words: what a screen
-/// reader calls it, what type-ahead finds, the menu row a split button
-/// lists.
+/// The text of a [Text] widget; null for any other widget. It is used as the name for a screen reader or for typing in
+/// a list.
 String? brutalTextOf(Widget? slot) => switch (slot) {
   Text(:final String data) => data,
   Text(:final InlineSpan textSpan) => textSpan.toPlainText(),
   _ => null,
 };
 
-/// Draws a content slot in a part's words.
+/// A widget that the app gives as a label or a title.
 ///
-/// A [Text] of plain words is drawn by [words]: the part's own line (its
-/// lettering, its capitals on the box's middle, its style), with the Text's
-/// own style merged over [style] and its own lines, overflow and alignment. Any other widget (a [Text.rich], a row of
-/// a glyph and words, an image) is laid out as given, under [style],
-/// [maxLines] and [overflow] as its default text style and an icon theme in
-/// [style]'s colour at [iconSize].
+/// A plain [Text] is drawn by [words], with its own style over [style]. Any other widget stays as it is, with [style],
+/// [maxLines] and [overflow] as its default text style and [iconSize] for its icons.
 Widget brutalSlot(
   Widget slot,
   TextStyle style,

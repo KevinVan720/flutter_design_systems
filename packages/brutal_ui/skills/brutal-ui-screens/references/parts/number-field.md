@@ -19,7 +19,7 @@ A number field takes a number, typed or changed in steps.
 - `int min = 0`: Smallest quantity allowed.
 - `int max = 99`: Largest quantity allowed.
 - `String? semanticLabel`: Identifies the quantity being adjusted.
-- `String? errorText`: What is wrong, under it, as a text field shows it: its rules go red and the number says it is invalid.
+- `String? errorText`: The error text below it, with red borders.
 
 ## Choose a quantity
 

@@ -1,4 +1,4 @@
-/// A palette's swatch, for the choice that picks a palette.
+/// The colours of a palette as a small square.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -7,26 +7,16 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// A palette ([BrutalThemeData.defaultPalette] or an app's own [RawNamedPalette]) as a
-/// settings choice draws it beside the palette's name: its colours as flat
-/// stripes side by side in one square (the signal, the lead block, the
-/// page), ruled round in the text colour of the text beside it, as they show in light mode
-/// or in dark mode.
+/// The colours of a palette as stripes in a small square, for a list of palettes to choose from.
 ///
-/// Its rule takes the ambient [IconTheme]'s colour, the text colour a glyph in its
-/// place would have: text colour on a page, a menu or a segment, paper on a chosen
-/// (coloured) row. So it keeps its edge on every background in light and dark mode,
-/// however close its page stripe is to that background. It takes the size of an
-/// icon where it stands (the ambient [IconTheme]: a list tile's or a menu
-/// row's leading slot, a segment's icon), so it goes where an icon goes. The
-/// name beside it says which palette it is: the swatch itself is left out of
-/// the semantics tree unless given a [semanticLabel].
+/// It has the size and the border colour of an icon in its place, so it can stand where an icon does. A screen reader
+/// skips it unless it has a [semanticLabel].
 ///
 /// ```dart
 /// BrutalListTile(leading: BrutalPaletteSwatch(palette), title: palette.label, selected: palette.id == chosen.id, onTap: () => choose(palette))
 /// ```
 class BrutalPaletteSwatch extends StatelessWidget {
-  /// [palette]'s swatch, [size] across.
+  /// The colours of [palette] in a square of this [size].
   const BrutalPaletteSwatch(
     this.palette, {
     super.key,
@@ -35,19 +25,16 @@ class BrutalPaletteSwatch extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The palette it shows, its swatches as stripes in order from the start.
+  /// The palette. Its colours are the stripes, from the start.
   final RawNamedPalette palette;
 
-  /// Its width and height; null takes the ambient [IconTheme]'s size, 24
-  /// when none is set.
+  /// The width and height; null uses the size of the [IconTheme], or 24.
   final double? size;
 
-  /// Whether it shows the palette in light or dark mode; null follows the theme
-  /// in scope.
+  /// Whether the colours are those for light or dark mode; null uses the theme's.
   final Brightness? brightness;
 
-  /// What a screen reader says for it alone; null leaves it out, for the
-  /// name beside it says it.
+  /// The name for a screen reader; null when a text beside it says it.
   final String? semanticLabel;
 
   @override

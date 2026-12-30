@@ -1,4 +1,4 @@
-/// The theme of a route that stands over the page. Not exported.
+/// The theme of a dialog or another route over the page.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -6,12 +6,10 @@ import 'package:flutter/widgets.dart';
 import 'shared/on_ink.dart';
 import 'theme.dart';
 
-/// Dresses a route opened from [context]: in the app's theme as it is at every
-/// moment, or in the theme that stands between the app and [context].
+/// Gives a route opened from [context] the theme there, and keeps it up to date: when the app changes to dark mode, an
+/// open dialog does too.
 ///
-/// A copy of the theme, read as the route opens, leaves a dialog light in an app
-/// that turns dark under it. From a control on a row's ink the page's theme
-/// counts, not the ink's.
+/// Opened from a selected row, it gets the theme of the page.
 Widget Function(Widget child) brutalRouteTheme(
   BuildContext context, {
   bool rootNavigator = true,

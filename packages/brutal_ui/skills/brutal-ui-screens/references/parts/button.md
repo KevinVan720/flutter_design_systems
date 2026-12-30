@@ -23,9 +23,9 @@ A button runs an action on the current screen.
 - `VoidCallback? onLongPress`: Runs an alternate action on a held press.
 - `bool busy = false`: Suppresses activation while the action is in progress.
 
-`BrutalButton.filled(…)`: A screen's one main action: a surface in the signal colour.
+`BrutalButton.filled(…)`: The main action of a page, in the accent colour.
 
-`BrutalButton.text(…)`: A quiet action: its text on a 2 px rule, no frame and no shadow; a press thickens the rule.
+`BrutalButton.text(…)`: A less important action: only a label with a line under it, which a press makes thicker.
 
 ## Save a draft
 

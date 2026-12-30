@@ -18,9 +18,9 @@ A meter shows how much of a limited amount is in use.
 - `double max = 1`: The maximum value.
 - `double? high`: Sets the threshold for a high reading.
 - `String? valueText`: Supplies the text used to describe the amount.
-- `int cells = 10`: How many cells the scale has.
+- `int cells = 10`: The number of cells.
 
-`BrutalMeter.parts(…)`: A meter of several `parts`: flat blocks in the chart's colours in one ruled row, and under it each one's name and amount. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`, `cells`.
+`BrutalMeter.parts(…)`: A meter with several `parts`, each in its own colour and with its name and value below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`, `cells`.
 
 Used with it: [`BrutalButton`](button.md).
 

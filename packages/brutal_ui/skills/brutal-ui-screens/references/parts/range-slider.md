@@ -17,7 +17,7 @@ A range slider sets a lowest and a highest value on one track.
 - `required ValueChanged<BrutalRangeValues>? onChanged`: Receives the updated bounds.
 - `double min = 0`: The least value.
 - `double max = 1`: Largest allowed price.
-- `int? divisions`: How many steps it snaps to.
+- `int? divisions`: The number of steps; null for any value.
 - `String? startLabel`: Names the lower price.
 - `String? endLabel`: Names the upper price.
 - `String Function(double)? semanticFormatterCallback`: Formats the selected price in dollars.
@@ -26,8 +26,8 @@ A range slider sets a lowest and a highest value on one track.
 
 `BrutalRangeValues(start, end)`
 
-- `double start`: The lower end.
-- `double end`: The upper end.
+- `double start`: The lower value.
+- `double end`: The higher value.
 
 ## Choose a price range
 

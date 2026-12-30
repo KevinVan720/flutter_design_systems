@@ -1,5 +1,5 @@
-/// A neo-brutalist Flutter design system with square corners, hard offset
-/// shadows and flat colour blocks.
+/// A Flutter design system in the neo-brutalist style: square corners, hard
+/// shadows and flat colours.
 library;
 
 // ui_core's types a page gives the parts, so that it needs no other import.

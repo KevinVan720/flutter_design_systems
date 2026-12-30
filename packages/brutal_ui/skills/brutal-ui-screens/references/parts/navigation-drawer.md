@@ -17,16 +17,16 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<BrutalDestination> destinations`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? header`: What stands in the top cell: the app's name.
-- `Widget? footer`: What stands at the foot: the account.
+- `Widget? header`: What stands at the top, such as the name of the app.
+- `Widget? footer`: What stands at the bottom, such as the user's account.
 
 ## Its pieces
 
 `BrutalDestination(…)`
 
-- `required Widget icon`: Its glyph (usually an `Icon`), drawn at the cell's icon size in its text colour, as Flutter's `NavigationDestination.icon` is.
-- `Widget? selectedIcon`: Its glyph while chosen; null, `icon`.
-- `required Widget label`: Its name.
+- `required Widget icon`: The icon.
+- `Widget? selectedIcon`: The icon while the page is selected; null uses `icon`.
+- `required Widget label`: The name.
 
 ## Choose from a sidebar
 

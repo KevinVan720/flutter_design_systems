@@ -1,10 +1,6 @@
-/// Brutal's other text entries, each the field's square ruled box:
-/// [BrutalSearchField], [BrutalPasswordField], [BrutalInputGroup] (a field
-/// with add-on cells on shared rules), [BrutalCodeField] (a one-time code as
-/// a strip of cells), [BrutalCombobox] (a field that suggests),
-/// [BrutalTagInput] (values as tags in the box), [BrutalFormField] (a label,
-/// help and error round any control) and [BrutalFieldButton] (a glyph button
-/// inside a field).
+/// [BrutalSearchField], [BrutalPasswordField], [BrutalInputGroup],
+/// [BrutalCodeField], [BrutalCombobox], [BrutalTagInput], [BrutalFormField] and
+/// [BrutalFieldButton].
 library;
 
 import 'dart:math' as math;
@@ -37,18 +33,13 @@ import 'text_selection.dart';
 // through Brutal.
 export 'package:ui_core/ui_core.dart' show RawOtpController;
 
-/// A glyph button that stands inside a field's box: 32 px square, text colour with
-/// paper glyph under a press, the inset focus rule on the keyboard's.
-///
-/// Reads [style]'s `foreground` (the glyph at rest) and `iconSize`, then
-/// [BrutalThemeData.textFieldStyle]'s, as the box it stands in does. A
-/// press stays text colour.
+/// A small button inside a text field, with an icon only.
 ///
 /// ```dart
 /// BrutalFieldButton(icon: const Icon(LucideIcons.x), semanticLabel: 'Clear', onPressed: controller.clear)
 /// ```
 class BrutalFieldButton extends StatelessWidget {
-  /// A button of [icon] named [semanticLabel].
+  /// A button with an [icon].
   const BrutalFieldButton({
     super.key,
     required this.icon,
@@ -57,19 +48,20 @@ class BrutalFieldButton extends StatelessWidget {
     this.style,
   });
 
-  /// The glyph.
+  /// The icon.
   final Widget icon;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// What a press does; null disables it.
+  /// Called on a tap; null disables the button.
   final VoidCallback? onPressed;
 
   /// Its style, over [BrutalThemeData.textFieldStyle].
   ///
-  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Uses only `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `mouseCursor` and `tapTargetSize`. A pressed button keeps its
+  /// colours.
   final BrutalStyle? style;
 
   @override
@@ -131,17 +123,13 @@ class BrutalFieldButton extends StatelessWidget {
   }
 }
 
-/// A search box: the field with a magnifier at its start and, once it holds
-/// words, a button that clears them. A screen reader hears a search field.
-///
-/// Reads [style] as [BrutalTextField] does, then
-/// [BrutalThemeData.textFieldStyle].
+/// A text field for a search, with a search icon and a button that clears it.
 ///
 /// ```dart
 /// BrutalSearchField(hintText: 'Events, venues, who is on', onChanged: (q) => setState(() => query = q))
 /// ```
 class BrutalSearchField extends StatefulWidget {
-  /// A search field.
+  /// A field for a search.
   const BrutalSearchField({
     super.key,
     this.controller,
@@ -165,42 +153,41 @@ class BrutalSearchField extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// The grey words in the empty box; null says the reader's word for search
-  /// ([RawWidgetsLocalizations.searchFieldLabel], "Search").
+  /// The text in the empty field; null uses "Search" in the user's language.
   final String? hintText;
 
-  /// Called on every edit, and with '' when cleared.
+  /// Called on every change of the text, also when it is cleared.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's search key is pressed.
+  /// Called with the text when the user presses Enter.
   final ValueChanged<String>? onSubmitted;
 
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Whether it can be used.
+  /// Whether the field is enabled.
   final bool enabled;
 
-  /// What a screen reader calls it when [labelText] is not the name; the hint
-  /// otherwise.
+  /// The name for a screen reader; null uses [labelText], else the text of the
+  /// empty field.
   final String? semanticLabel;
 
-  /// The clear button's name; null says the reader's word
-  /// ([RawWidgetsLocalizations.clearButtonTooltip], "Clear").
+  /// The name of the button that clears the field; null uses "Clear" in the
+  /// user's language.
   final String? clearLabel;
 
-  /// Called when the search key finishes the edit, in place of the
-  /// platform's.
+  /// Called when the user presses Enter, instead of the usual action, which
+  /// leaves the field.
   final VoidCallback? onEditingComplete;
 
-  /// Wraps the editable in your own semantics in place of the field's name
+  /// Puts your own semantics around the input, instead of the name of the field
   /// ([BrutalTextField.decorate]).
   final Widget Function(Widget input)? decorate;
 
-  /// The box's style, over [BrutalThemeData.textFieldStyle].
+  /// Its style, over [BrutalThemeData.textFieldStyle].
   ///
   /// Also uses `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
@@ -332,17 +319,13 @@ class _BrutalSearchFieldState extends State<BrutalSearchField> {
   );
 }
 
-/// A password: the field with its text hidden and an eye button at its end
-/// that shows them.
-///
-/// Reads [style] as [BrutalTextField] does, then
-/// [BrutalThemeData.textFieldStyle].
+/// A text field for a password, with a button that shows it.
 ///
 /// ```dart
 /// const BrutalPasswordField(labelText: 'Password', helperText: 'At least 12 characters')
 /// ```
 class BrutalPasswordField extends StatelessWidget {
-  /// A password field.
+  /// A field for a password.
   const BrutalPasswordField({
     super.key,
     this.controller,
@@ -371,57 +354,56 @@ class BrutalPasswordField extends StatelessWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// Shown while it is empty.
+  /// The text in the empty field.
   final String? hintText;
 
-  /// The help text under it.
+  /// The help text below the field.
   final String? helperText;
 
-  /// The error text under it.
+  /// The error text below the field.
   final String? errorText;
 
-  /// Called on every edit.
+  /// Called on every change of the text.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action key is pressed.
+  /// Called with the text when the user presses Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// The keyboard's action key.
+  /// What Enter does on a phone's keyboard, such as "Next".
   final TextInputAction? textInputAction;
 
-  /// What autofill may offer: a saved password, or a new one.
+  /// What the device can fill in: a saved password, or a new one.
   final Iterable<String>? autofillHints;
 
-  /// Formatters run on every edit.
+  /// Change each text as it is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether it can be used.
+  /// Whether the field is enabled.
   final bool enabled;
 
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The eye button's names while the text is hidden and shown, in that
-  /// order (pass them in the app's language); null takes ui_core's.
+  /// The names of the button while the password is hidden and while it is
+  /// shown; null uses those in the user's language.
   final (String show, String hide)? revealLabels;
 
-  /// Wraps the editable in your own semantics in place of the field's name
-  /// and hint (a form library that names, hints and announces its fields):
-  /// the field then names nothing itself, so give the wrapper the name.
+  /// Puts your own semantics around the input, instead of the name and the hint
+  /// of the field, as for a form package that names its fields itself.
   final Widget Function(Widget input)? decorate;
 
-  /// Wraps the drawn error line in place of its live region (a form library
-  /// that announces the error itself).
+  /// Builds something around the error text, instead of announcing it, as for a
+  /// form package that does so itself.
   final Widget Function(Widget line)? failureLine;
 
-  /// Called when the keyboard's action key finishes the edit, in place of
-  /// the platform's (which lets go of the focus): move to the next field.
+  /// Called when the user presses Enter, instead of the usual action, which
+  /// leaves the field; for example to go to the next field.
   final VoidCallback? onEditingComplete;
 
-  /// The box's style, over [BrutalThemeData.textFieldStyle].
+  /// Its style, over [BrutalThemeData.textFieldStyle].
   ///
   /// Also uses `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
@@ -540,7 +522,7 @@ class BrutalPasswordField extends StatelessWidget {
   }
 }
 
-/// A bare one-line entry for a box the look draws round it.
+/// The input of a field with one line, without its box.
 class _Entry extends StatelessWidget {
   const _Entry({
     required this.controller,
@@ -562,20 +544,18 @@ class _Entry extends StatelessWidget {
   final bool enabled;
   final List<BrutalStyle?> layers;
 
-  /// What the box keeps over and under the entry inside its rules.
+  /// The space above and below the input, inside the border.
   final double inset;
   final String? hint;
   final String? semanticLabel;
 
-  /// Whether the list it suggests from is open (a tag input's entry); null
-  /// for an entry with no list.
+  /// Whether the list of suggestions is open; null for an input without one.
   final bool? expanded;
   final TextInputType? keyboardType;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
-  /// Given, Enter keeps the keyboard in the entry (Flutter's TextField lets
-  /// go of it otherwise).
+  /// When set, Enter doesn't leave the input.
   final VoidCallback? onEditingComplete;
 
   @override
@@ -635,21 +615,14 @@ class _Entry extends StatelessWidget {
   }
 }
 
-/// A field (or a select) and what stands round it, as one box's rules
-/// shared: [before] and [after] are words in cells of their own (`https://`,
-/// `.admit.events`, `kg`), apart from the entry on rules. A press anywhere
-/// in the box puts the caret in it.
-///
-/// Reads [style]'s `fill` (the entry's background), `edge`, `foreground` (the
-/// words), `padding` (the entry's), `minimumSize` and `textStyle` in its
-/// states, then [BrutalThemeData.textFieldStyle]'s. The add-on cells stay
-/// paper with muted words.
+/// A text field with fixed texts at its sides in the same box, such as
+/// `https://` or `kg`. A tap anywhere in the box goes to the input.
 ///
 /// ```dart
 /// const BrutalInputGroup(labelText: 'Your page', before: 'https://', after: '.admit.events', hintText: 'your-night')
 /// ```
 class BrutalInputGroup extends StatefulWidget {
-  /// A field with add-on cells.
+  /// A field with a text [before] and [after] the input.
   const BrutalInputGroup({
     super.key,
     this.controller,
@@ -673,37 +646,41 @@ class BrutalInputGroup extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// The box's style, over [BrutalThemeData.textFieldStyle].
+  /// Its style, over [BrutalThemeData.textFieldStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `padding` and `textStyle` for
+  /// the input, and `sideColor` and `minimumSize` for the box. The texts at the
+  /// sides keep their colours.
   final BrutalStyle? style;
 
-  /// Shown while it is empty.
+  /// The text in the empty field.
   final String? hintText;
 
-  /// The help text under it.
+  /// The help text below the field.
   final String? helperText;
 
-  /// The error text under it.
+  /// The error text below the field.
   final String? errorText;
 
-  /// The cell before the entry.
+  /// The text before the input.
   final String? before;
 
-  /// The cell after the entry.
+  /// The text after the input.
   final String? after;
 
-  /// The keyboard to show.
+  /// The keyboard that is shown.
   final TextInputType? keyboardType;
 
-  /// Called on every edit.
+  /// Called on every change of the text.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action key is pressed.
+  /// Called with the text when the user presses Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it can be used.
+  /// Whether the field is enabled.
   final bool enabled;
 
   @override
@@ -929,20 +906,17 @@ class _BrutalInputGroupState extends State<BrutalInputGroup> {
   }
 }
 
-/// A one-time code as a strip of square cells on shared rules, one a
-/// character, over one real input: paste, a code from a text message and
-/// Backspace work as in any field. The caret's cell carries a heavy bar at
-/// its foot; [obscureText] shows a square for each character.
+/// A field for a code that was sent to the user, with a cell for each
+/// character.
 ///
-/// Reads [style]'s `fill`, `edge` (the box and the rules between cells),
-/// `foreground` (the characters) and `textStyle` in its states, then
-/// [BrutalThemeData.textFieldStyle]'s.
+/// Pasting, filling in a code from a text message and Backspace work as in any
+/// field. [obscureText] shows squares instead of the characters.
 ///
 /// ```dart
 /// BrutalCodeField(labelText: 'Code from your bank', onCompleted: (code) => verify(code))
 /// ```
 class BrutalCodeField extends StatefulWidget {
-  /// A code of [length] characters.
+  /// A field for a code of [length] characters.
   const BrutalCodeField({
     super.key,
     this.length = 6,
@@ -964,58 +938,59 @@ class BrutalCodeField extends StatefulWidget {
     this.style,
   });
 
-  /// How many characters.
+  /// The number of characters.
   final int length;
 
-  /// The code. Yours to dispose; given none, it makes its own.
+  /// The code; null creates a controller. Dispose your own yourself.
   final RawOtpController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The text over the cells, and the field's name.
+  /// The label above the cells, and the name for a screen reader.
   final String? labelText;
 
-  /// The help text under it.
+  /// The help text below the cells.
   final String? helperText;
 
-  /// What is wrong, under the cells in red.
+  /// The error text below the cells.
   final String? errorText;
 
-  /// Called on every edit.
+  /// Called on every change of the code.
   final ValueChanged<String>? onChanged;
 
-  /// Called once every cell holds a character.
+  /// Called when all cells are filled.
   final ValueChanged<String>? onCompleted;
 
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Whether it can be used.
+  /// Whether the field is enabled.
   final bool enabled;
 
-  /// Whether the characters are hidden.
+  /// Whether squares are shown instead of the characters.
   final bool obscureText;
 
-  /// The keyboard's action key; null takes the platform's (done).
+  /// What Enter does on a phone's keyboard; null uses "Done".
   final TextInputAction? textInputAction;
 
-  /// Called with the code when the action key is pressed.
+  /// Called with the code when the user presses Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when the action key finishes the edit, in place of the
-  /// platform's.
+  /// Called when the user presses Enter, instead of the usual action, which
+  /// leaves the field.
   final VoidCallback? onEditingComplete;
 
-  /// Wraps the input in your own semantics in place of the field's name
+  /// Puts your own semantics around the input, instead of the name of the field
   /// ([BrutalTextField.decorate]).
   final Widget Function(Widget input)? decorate;
 
-  /// Wraps the drawn error line in place of its live region.
+  /// Builds something around the error text, instead of announcing it.
   final Widget Function(Widget line)? failureLine;
 
-  /// The cells' style, over [BrutalThemeData.textFieldStyle].
+  /// The style of the cells, over [BrutalThemeData.textFieldStyle].
   ///
+  /// Uses `backgroundColor`, `sideColor`, `foregroundColor` and `textStyle`.
   /// Doesn't use `padding`.
   final BrutalStyle? style;
 
@@ -1267,10 +1242,9 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
   }
 }
 
-/// The raised panel a field's suggestions stand on: a menu, so it reads
-/// [BrutalThemeData.menuStyle]'s `fill` and `edge`. It lies on [field]'s
-/// rule, below the field or above it, so the two meet on one rule as a
-/// select's list meets its button.
+/// The list of suggestions of a field, in the style of a menu
+/// ([BrutalThemeData.menuStyle]). Its border lies on that of the [field], above
+/// or below it.
 Widget _suggestions(BuildContext context, Widget list, {GlobalKey? field}) {
   final theme = BrutalTheme.of(context);
   final c = theme.colors;
@@ -1316,10 +1290,8 @@ Widget _suggestions(BuildContext context, Widget list, {GlobalKey? field}) {
   return _OnFieldRule(field: field, rule: theme.borderWidth, child: surface);
 }
 
-/// Moves its child by one [rule] onto [field]'s edge: up over the field's
-/// lower rule when it stands below the field, down over its upper rule
-/// when above. The autocomplete lays the list against the field's outer
-/// edge, on either side.
+/// Moves its child by the width of a border, so that the list and the [field]
+/// share one.
 class _OnFieldRule extends SingleChildRenderObjectWidget {
   const _OnFieldRule({
     required this.field,
@@ -1403,8 +1375,7 @@ class _RenderOnFieldRule extends RenderProxyBox {
   }
 }
 
-/// Holds one key for a field across its rebuilds, for its suggestions to
-/// find it by.
+/// Keeps a key for a field, by which its suggestions find it.
 class _FieldKey extends StatefulWidget {
   const _FieldKey({required this.builder});
 
@@ -1421,7 +1392,7 @@ class _FieldKeyState extends State<_FieldKey> {
   Widget build(BuildContext context) => widget.builder(context, _field);
 }
 
-/// What the suggestions say when nothing matches.
+/// What the list shows when nothing matches.
 Widget _nothing(BuildContext context, String words) {
   final theme = BrutalTheme.of(context);
   // The field's width, as the list it stands in for (the suggestions' room is
@@ -1435,27 +1406,21 @@ Widget _nothing(BuildContext context, String words) {
   );
 }
 
-/// A field that suggests: typing narrows a list of [options] dropped under
-/// it; the arrows move through it and Enter takes one. With
-/// [requireSelection] the text goes back to the chosen option when the field
-/// is left.
+/// A text field that suggests [options] while the user types. The arrow keys go
+/// through the list, and Enter takes one.
 ///
-/// With [search] the options come from a search that may take time and
-/// fail (a server's): it runs once typing rests for [debounceDuration], the
-/// list says "Loading" by a small spinner while it runs, and a failed one
-/// says so over a "Try again" row that Down reaches and Enter or a press
-/// runs, the keyboard staying in the field; only the latest words' result
-/// shows. The behaviour is ui_core's ([RawCombobox]).
+/// With [requireSelection] the field goes back to the selected option when the
+/// user leaves it with another text.
 ///
-/// The box reads [style] as [BrutalTextField] does, then
-/// [BrutalThemeData.textFieldStyle]; the list reads
-/// [BrutalThemeData.menuStyle], as every menu does.
+/// [search] finds the options instead, as on a server. It runs when typing has
+/// stopped for [debounceDuration]. The list says "Loading" meanwhile, and after
+/// an error it has a row "Try again".
 ///
 /// ```dart
 /// BrutalCombobox<String>(labelText: 'Venue', options: venues, displayStringForOption: (v) => v, value: venue, onSelected: (v) => setState(() => venue = v))
 /// ```
 class BrutalCombobox<T extends Object> extends StatelessWidget {
-  /// A combobox over [options].
+  /// A field that suggests [options].
   const BrutalCombobox({
     super.key,
     this.options = const [],
@@ -1479,65 +1444,65 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// What may be chosen, when there is no [search].
+  /// The options, when there is no [search].
   final Iterable<T> options;
 
-  /// Finds the options for the text typed, in place of filtering
-  /// [options]: a future for a search that takes time, which may fail.
+  /// Finds the options for a text, instead of [options].
   final RawOptionSearch<T>? search;
 
-  /// How long typing rests before [search] runs; null runs it at every
-  /// letter.
+  /// How long the user has to stop typing before [search] runs; null runs it
+  /// for every letter.
   final Duration? debounceDuration;
 
-  /// Each option's words.
+  /// The text of an option.
   final String Function(T option) displayStringForOption;
 
-  /// Whether an option may be taken; a disabled option stands grey in the
-  /// list, the keys pass it by and neither a press nor Enter takes it.
+  /// Whether an option can be selected; null allows all. One that can't is
+  /// grey, and the arrow keys skip it.
   final bool Function(T option)? isOptionEnabled;
 
-  /// The option chosen.
+  /// The selected option.
   final T? value;
 
-  /// Called with the option taken.
+  /// Called with the option that the user selects.
   final ValueChanged<T>? onSelected;
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// Shown while it is empty.
+  /// The text in the empty field.
   final String? hintText;
 
-  /// The help text under it.
+  /// The help text below the field.
   final String? helperText;
 
-  /// The error text under it.
+  /// The error text below the field.
   final String? errorText;
 
-  /// The label as a widget, over [labelText]; a [Text] reads as its text.
+  /// A label of your own, instead of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, over [hintText].
+  /// A widget in the empty field, instead of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, over [helperText].
+  /// A help text of your own, instead of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, over [errorText]; it marks the box as an error.
+  /// An error of your own, instead of [errorText].
   final Widget? error;
 
-  /// What the list says when nothing matches; null says the reader's word
-  /// ([RawWidgetsLocalizations.noResultsLabel], "No results").
+  /// The text when nothing matches; null uses "No results" in the user's
+  /// language.
   final String? emptyText;
 
-  /// Whether only an option may stand in the box.
+  /// Whether the field can only hold an option.
   final bool requireSelection;
 
-  /// Whether it can be used.
+  /// Whether the field is enabled.
   final bool enabled;
 
-  /// The box's style, over [BrutalThemeData.textFieldStyle].
+  /// The style of the field, over [BrutalThemeData.textFieldStyle]. The list
+  /// uses [BrutalThemeData.menuStyle].
   ///
   /// Also uses `iconSize`.
   final BrutalStyle? style;
@@ -1646,25 +1611,20 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
   }
 }
 
-/// Values as tags in one box, with a field after them that suggests from
-/// [options] (and, given [onCreate], makes a new value of its text on
-/// Enter or a comma). Each tag is a ruled cell with a cross that removes
-/// it; Backspace in the empty field takes the last.
+/// A field for several values, shown as tags, that suggests [options] while the
+/// user types.
 ///
-/// With [search] the suggestions come from a search that may take time and
-/// fail, as [BrutalCombobox]'s: "Loading" while it runs, a failure with
-/// "Try again" when it fails.
+/// [onCreate] can make a new value from the text on Enter or a comma. Each tag
+/// has a button that removes it, and Backspace in the empty field removes the
+/// last one.
 ///
-/// The box reads [style]'s `fill`, `edge`, `foreground` (the field's words)
-/// and `textStyle` in its states, then [BrutalThemeData.textFieldStyle]'s;
-/// the suggestions read [BrutalThemeData.menuStyle]. The tags stay paper
-/// cells, text colour while focused.
+/// [search] finds the options instead, as in a [BrutalCombobox].
 ///
 /// ```dart
 /// BrutalTagInput<String>(labelText: 'Kinds of night', values: kinds, options: allKinds, displayStringForOption: (k) => k, onChanged: (next) => setState(() => kinds = next))
 /// ```
 class BrutalTagInput<T extends Object> extends StatefulWidget {
-  /// Tags over [values].
+  /// A field with a tag for each of [values].
   const BrutalTagInput({
     super.key,
     required this.values,
@@ -1684,52 +1644,55 @@ class BrutalTagInput<T extends Object> extends StatefulWidget {
     this.style,
   });
 
-  /// Whether an option may be taken; a disabled option stands grey among the
-  /// suggestions, the keys pass it by and neither a press nor Enter takes it.
+  /// Whether an option can be selected; null allows all. One that can't is
+  /// grey, and the arrow keys skip it.
   final bool Function(T option)? isOptionEnabled;
 
-  /// The values chosen, as tags.
+  /// The values.
   final List<T> values;
 
-  /// Called with the new list.
+  /// Called with the new values.
   final ValueChanged<List<T>> onChanged;
 
-  /// What the field suggests, when there is no [search].
+  /// The options, when there is no [search].
   final Iterable<T> options;
 
-  /// Finds the suggestions for the text typed, in place of filtering
-  /// [options]: a future for a search that takes time, which may fail.
+  /// Finds the options for a text, instead of [options].
   final RawOptionSearch<T>? search;
 
-  /// How long typing rests before [search] runs; null runs it at every
-  /// letter.
+  /// How long the user has to stop typing before [search] runs; null runs it
+  /// for every letter.
   final Duration? debounceDuration;
 
-  /// Each value's words.
+  /// The text of a value.
   final String Function(T value) displayStringForOption;
 
-  /// Makes a value of words that match no option; null: only options.
+  /// Makes a value from a text that is no option; null allows only options.
   final T? Function(String text)? onCreate;
 
-  /// The label above it.
+  /// The label above the field.
   final String? labelText;
 
-  /// Shown while it is empty.
+  /// The text in the empty field.
   final String? hintText;
 
-  /// The help text under it.
+  /// The help text below the field.
   final String? helperText;
 
-  /// The error text under it.
+  /// The error text below the field.
   final String? errorText;
 
-  /// The most tags it holds.
+  /// The greatest number of tags; null for any.
   final int? maxTags;
 
-  /// Whether it can be used.
+  /// Whether the field is enabled.
   final bool enabled;
 
-  /// The box's style, over [BrutalThemeData.textFieldStyle].
+  /// The style of the field, over [BrutalThemeData.textFieldStyle]. The list
+  /// uses [BrutalThemeData.menuStyle].
+  ///
+  /// Uses `backgroundColor`, `sideColor`, `padding`, and `foregroundColor` and
+  /// `textStyle` for the input. The tags keep their colours.
   final BrutalStyle? style;
 
   @override
@@ -2192,12 +2155,8 @@ class _TagEnd extends CustomClipper<Path> {
       old.direction != direction;
 }
 
-/// A tag's target: its surface laid out [minSize] at least, as a
-/// [RawTapTargetPadding] stands it, so a [RawChipGroup] sees the surface inside it.
-/// A press in the space above or below the surface goes to the point of the surface
-/// straight across from it (over the cross, the cross), not to the surface's
-/// centre (the tag's words, which take no press); the surface's own semantics,
-/// its text and its cross's button, stay two nodes.
+/// The tap target of a tag. A tap above or below the tag goes to the nearest
+/// point of it, so that a tap over its button removes it.
 class _TagTarget extends SingleChildRenderObjectWidget {
   const _TagTarget({required this.minSize, required Widget super.child});
 
@@ -2259,24 +2218,18 @@ class _RenderTagTarget extends RenderTapTargetPadding {
   void describeSemanticsConfiguration(SemanticsConfiguration config) {}
 }
 
-/// A label, help and an error round any [child] that is not a field of the
-/// look's own (a segmented choice, a group of radios, a slider): the label
-/// 8 px over it, the help or the error 8 px under it. A screen reader hears
-/// the label as the control's name and the help or the error with it. A
-/// child of one control (a slider, a switch) is one node named by the label;
-/// a child of several (a stepper's buttons and number, segments, chips,
-/// radios) keeps each control's own node, so a tap through the semantics
-/// tree reaches the one under it, and the label names them as a group.
+/// A label, a help text and an error for a component that has none of its own,
+/// such as a slider or several radio buttons.
 ///
-/// A layout with no surface of its own: its label reads
-/// [BrutalThemeData.fieldLabelStyle] and its message
-/// [BrutalThemeData.fieldMessageStyle].
+/// A screen reader reads the label as the name of the component, and the help
+/// text or the error with it. For one with several controls, the label names
+/// them as a group.
 ///
 /// ```dart
 /// BrutalFormField(labelText: 'Seats', helperText: 'Standing has no seat number', child: BrutalSegmentedButton<String>(segments: const [BrutalSegment(value: 'stalls', label: Text('Stalls')), BrutalSegment(value: 'standing', label: Text('Standing'))], value: area, onChanged: (value) => setState(() => area = value)))
 /// ```
 class BrutalFormField extends StatelessWidget {
-  /// [child] with its label, help and error.
+  /// [child] with its texts.
   const BrutalFormField({
     super.key,
     required this.child,
@@ -2292,44 +2245,41 @@ class BrutalFormField extends StatelessWidget {
     this.style,
   });
 
-  /// The control.
+  /// The component.
   final Widget child;
 
   /// The label above it.
   final String? labelText;
 
-  /// The help text under it.
+  /// The help text below it.
   final String? helperText;
 
-  /// What is wrong, under it in red; null when nothing.
+  /// The error text below it; null for none.
   final String? errorText;
 
-  /// The label as a widget, over [labelText]; a [Text] reads as its text.
+  /// A label of your own, instead of [labelText].
   final Widget? label;
 
-  /// The help as a widget, over [helperText].
+  /// A help text of your own, instead of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, over [errorText]; it marks the box as an error.
+  /// An error of your own, instead of [errorText].
   final Widget? error;
 
-  /// Whether it must be answered: the label says so.
+  /// Whether an answer is needed, which the label says.
   final bool required;
 
-  /// Whether the control is on; off, the label is grey.
+  /// Whether the component is enabled. The label of a disabled one is grey.
   final bool enabled;
 
-  /// Whether the label, help and error join the control's own node: true
-  /// always (one node for the whole child), false never (the label names
-  /// the child as a group), null (the default) as the child's controls say:
-  /// one control joins, several keep their own nodes.
+  /// Whether a screen reader gets the texts and the component as one: true
+  /// always, false never. Null does so when the component is a single control.
   final bool? mergeSemantics;
 
-  /// Its label's style, over [BrutalThemeData.formFieldStyle] (then
-  /// [BrutalThemeData.fieldLabelStyle]): `foreground`, `padding` and
-  /// `textStyle`.
+  /// The style of the label, over [BrutalThemeData.formFieldStyle] and then
+  /// [BrutalThemeData.fieldLabelStyle].
   ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override

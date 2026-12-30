@@ -1,5 +1,5 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a list at the caret's line.
+/// Mentions and commands in a text field: people after `@`, and something to
+/// insert after `/`.
 library;
 
 import 'dart:math' as math;
@@ -19,22 +19,21 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Mentions and commands in a text field: people after `@`, and something to
+/// insert after `/`.
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes
-/// it for this word. What is chosen is one piece of the text, words on a flat
-/// block of colour: one Backspace takes it, and it is copied as its words.
+/// Typing one of the signs in [triggers] opens a list. The arrow keys and then
+/// Enter, Tab or a tap choose, and Escape closes it. What was chosen has a
+/// colour of its own in the text, and one Backspace deletes it.
 ///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces,
-/// with their places in the text.
+/// Give the text field a [RawMentionsController]; its `mentions` are what was
+/// chosen, with their places.
 ///
 /// ```dart
 /// BrutalMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: const BrutalTextField(labelText: 'Comment'))
 /// ```
 class BrutalMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Mentions for the text field in [child].
   const BrutalMentions({
     super.key,
     required this.triggers,
@@ -43,17 +42,19 @@ class BrutalMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs, and what each of them offers.
   final List<RawMentionTrigger> triggers;
 
-  /// A piece's own block of colour, for a person's or a project's; its words are black
-  /// or white, whichever reads on it. Null: [BrutalColors.lead].
+  /// The colour of a mention, as for a person or a project; null uses
+  /// [BrutalColors.lead]. Its text is black or white, whichever is easier to
+  /// read.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Holds the field.
+  /// What holds the text field.
   final Widget child;
 
-  /// Its style, over [BrutalThemeData.mentionsStyle] and [BrutalThemeData.menuStyle].
+  /// The style of the list, over [BrutalThemeData.mentionsStyle] and
+  /// [BrutalThemeData.menuStyle].
   ///
   /// Doesn't use `iconColor`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.

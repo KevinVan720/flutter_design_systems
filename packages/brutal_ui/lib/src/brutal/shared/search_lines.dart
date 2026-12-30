@@ -1,4 +1,4 @@
-/// What a floating list says while a search runs, and when it failed.
+/// What an open list shows while a search runs and after it failed.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -27,17 +27,14 @@ Widget _searchLine(BuildContext context, Widget lead, String words) {
   );
 }
 
-/// What the suggestions say while a search runs: a small spinner and
-/// "Loading".
+/// A small spinner and the text "Loading", while a search runs.
 Widget brutalSearching(BuildContext context) => _searchLine(
   context,
   const BrutalSpinner(size: 16),
   RawWidgetsLocalizations.of(context).loadingLabel,
 );
 
-/// What the suggestions say when a search failed: the failure, then "Try
-/// again" as a row, highlighted while the keys are on it (ui_core moves them there on
-/// Down), run by Enter or a press.
+/// The error and "Try again" as a row that can be chosen, after a search failed.
 Widget brutalSearchFailed(BuildContext context, RawSearchError failed) {
   final theme = BrutalTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);

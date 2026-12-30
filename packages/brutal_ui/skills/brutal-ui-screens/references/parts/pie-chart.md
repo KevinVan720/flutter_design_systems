@@ -17,16 +17,16 @@ A pie or donut chart shows how a whole is divided.
 - `required String semanticLabel`: Names the budget and plan.
 - `bool donut = false`: Draws an opening in the middle.
 - `double size = 180`: Sets the diameter of the chart.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the pie opens its slices as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the slices are: "Category"); none when null.
+- `bool showTableToggle = false`: Whether a button below the chart shows the values as a table.
+- `String? labelHeader`: The heading of the first column of the table, such as "Category"; null for none.
 
 ## Its pieces
 
 `BrutalSlice(label, value, …)`
 
-- `String label`: Its name, in the legend.
-- `double value`: Its amount; the chart sums them.
-- `Color? color`: Its colour; null takes the next of the block colours.
+- `String label`: The name in the legend.
+- `double value`: The size.
+- `Color? color`: The colour; null uses the next of blue, pink, that of the most important card, violet, the accent colour and that of the text.
 
 Used with it: [`BrutalButton`](button.md).
 

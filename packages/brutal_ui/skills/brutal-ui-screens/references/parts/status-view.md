@@ -16,7 +16,7 @@ A status view says what happened to a part of the page and what people can do ab
 - `required BrutalState state`: Chooses the error presentation.
 - `required Widget title`: Heading that describes the failure.
 - `Widget? message`: Why, and what to do next.
-- `Widget? icon`: A glyph in place of the state's own (not shown while loading).
+- `Widget? icon`: An icon instead of that of the `state`; not shown while loading.
 - `List<Widget> actions = const []`: Controls offered below the explanation.
 
 ## Its pieces

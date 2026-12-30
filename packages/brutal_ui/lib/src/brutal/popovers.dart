@@ -1,7 +1,5 @@
-/// Brutal's anchored and edge surfaces: a popover, a hover card and a
-/// on the foundation's anchored overlay, a tooltip on its tooltip; a side
-/// sheet on its side sheet route; and an action sheet on the look's bottom
-/// sheet.
+/// [BrutalPopover], [BrutalHoverCard], [BrutalTooltip], [showBrutalSideSheet],
+/// [showBrutalActionSheet] and [BrutalTour].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -20,9 +18,8 @@ import 'theme.dart';
 import 'shared/on_ink.dart';
 import 'shared/slot.dart';
 
-/// A raised ruled box: the popover's and the hover card's. Reads [style]'s
-/// `fill`, `edge`, `foreground`, `padding` and `textStyle`, then
-/// [BrutalThemeData.popoverStyle]'s.
+/// The box of a popover or a hover card, with the style of
+/// [BrutalThemeData.popoverStyle].
 Widget _box(
   BuildContext context,
   double width,
@@ -62,18 +59,17 @@ Widget _box(
   );
 }
 
-/// A raised box of anything, dropped from what [builder] draws when it
-/// calls `toggle`: focus moves into it and Tab stays there; Escape or a
-/// press outside closes it, and focus goes back.
+/// A box with any content that opens from a button. [builder] builds the
+/// button, with a function that opens and closes the box.
 ///
-/// Its box reads [style]'s `fill`, `edge`, `foreground`, `padding` and
-/// `textStyle`, then [BrutalThemeData.popoverStyle]'s.
+/// The keyboard focus goes into the box and stays there. Escape or a tap
+/// outside closes it, and the focus goes back.
 ///
 /// ```dart
 /// BrutalPopover(builder: (context, toggle, open) => BrutalButton(onPressed: toggle, child: const Text('Share')), content: (context, close) => BrutalButton(onPressed: close, child: const Text('Copy the link')))
 /// ```
 class BrutalPopover extends StatelessWidget {
-  /// A popover over [content], opened from [builder]'s anchor.
+  /// A box with [content] that opens from the button of [builder].
   const BrutalPopover({
     super.key,
     required this.builder,
@@ -84,24 +80,27 @@ class BrutalPopover extends StatelessWidget {
     this.style,
   });
 
-  /// The anchor; `toggle` opens and closes it, `open` says whether it is.
+  /// Builds the button, with a function that opens and closes the box and
+  /// whether it is open.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What it holds; `close` closes it.
+  /// Builds the content, with a function that closes the box.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// The widest it goes.
+  /// The greatest width.
   final double width;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether its end lines up with the button's end (a button at a page's end)
-  /// instead of its start with the start.
+  /// Whether the box lines up with the end of the button instead of its start.
   final bool alignEnd;
 
-  /// Its box's style, over [BrutalThemeData.popoverStyle].
+  /// The style of the box, over [BrutalThemeData.popoverStyle].
+  ///
+  /// Uses `backgroundColor`, `sideColor`, `foregroundColor`, `padding` and
+  /// `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -145,20 +144,17 @@ class BrutalPopover extends StatelessWidget {
   }
 }
 
-/// A raised box shown while the pointer rests on [child] (or the keyboard
-/// is on it, or after a long press): a preview of a person or a place.
-/// Focus stays on [child]; what it shows must also be reachable another
-/// way, as a screen reader never opens it. For a tap to open it too, give
-/// [child]'s press the [controller]'s `open`.
+/// A box that is shown while the pointer is over [child], while it has the
+/// keyboard focus, or after a long press, such as a preview of a person.
 ///
-/// Its box reads [style] as [BrutalPopover]'s does, then
-/// [BrutalThemeData.popoverStyle]'s.
+/// A screen reader never opens it, so its content must be found in another
+/// place too. To open it with a tap, call `open` of the [controller].
 ///
 /// ```dart
 /// BrutalHoverCard(content: (context) => const Text('A warehouse on the river, 400 standing'), child: BrutalLink(Text('The Shed'), onPressed: open))
 /// ```
 class BrutalHoverCard extends StatelessWidget {
-  /// A hover card of [content] on [child].
+  /// A box with [content] for [child].
   const BrutalHoverCard({
     super.key,
     required this.child,
@@ -168,20 +164,21 @@ class BrutalHoverCard extends StatelessWidget {
     this.style,
   });
 
-  /// The anchor.
+  /// What the box is about.
   final Widget child;
 
-  /// What it shows.
+  /// Builds the content.
   final WidgetBuilder content;
 
-  /// The widest it goes.
+  /// The greatest width.
   final double width;
 
-  /// Opens and closes the card from outside: a tap on [child] opens it on a
-  /// phone, where no pointer rests; null keeps one of its own.
+  /// Opens and closes the box from outside, as with a tap on a phone; null uses
+  /// one of its own.
   final MenuController? controller;
 
-  /// Its box's style, over [BrutalThemeData.popoverStyle].
+  /// The style of the box, over [BrutalThemeData.popoverStyle], as that of a
+  /// [BrutalPopover].
   final BrutalStyle? style;
 
   @override
@@ -229,21 +226,17 @@ class BrutalHoverCard extends StatelessWidget {
   }
 }
 
-/// A short label on a text-coloured slab over [child] (below it where there is no
-/// space above), on Flutter's [RawTooltip]: it shows after a pointer rests
-/// on [child] half a second, at once when the keys bring the focus there,
-/// or after a long press. The pointer may move onto it, Escape hides it,
-/// and it goes as the pointer or the focus leaves. A screen reader hears
-/// [message] as [child]'s tooltip.
+/// A short text above [child], or below it when there is no room above.
 ///
-/// Reads [style]'s `fill` (the slab), `foreground`, `padding` and
-/// `textStyle`, then [BrutalThemeData.tooltipStyle]'s.
+/// It is shown when the pointer has been over [child] for half a second, when
+/// [child] gets the keyboard focus, or after a long press. Escape hides it. A
+/// screen reader reads it with [child].
 ///
 /// ```dart
 /// BrutalTooltip(message: 'Doors open at 19:30', child: const Text('19:30'))
 /// ```
 class BrutalTooltip extends StatelessWidget {
-  /// [child] explained by [message].
+  /// A tooltip for [child].
   const BrutalTooltip({
     super.key,
     required this.message,
@@ -251,16 +244,16 @@ class BrutalTooltip extends StatelessWidget {
     this.style,
   });
 
-  /// The label.
+  /// The text.
   final String message;
 
-  /// What it explains.
+  /// What the text explains.
   final Widget child;
 
   /// Its style, over [BrutalThemeData.tooltipStyle].
   ///
-  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -342,13 +335,12 @@ class BrutalTooltip extends StatelessWidget {
   }
 }
 
-/// A tip's fade on ui_core's effects spring, following [RawTooltip]'s
-/// animation: in as it starts forward, out as it starts back.
+/// Lets the tooltip appear and go gradually.
 class _TipFade extends StatefulWidget {
   const _TipFade({required this.showing, required this.child});
 
-  /// How long the [RawTooltip] keeps a hidden tip in the overlay: longer
-  /// than the spring takes to fade it out (about 230 ms).
+  /// How long a hidden tooltip stays there: longer than it takes to go, about
+  /// 230 ms.
   static const AnimationStyle life = AnimationStyle(
     duration: Duration(milliseconds: 150),
     reverseDuration: Duration(milliseconds: 300),
@@ -410,18 +402,16 @@ class _TipFadeState extends State<_TipFade>
       FadeTransition(opacity: _opacity, child: widget.child);
 }
 
-/// Opens a panel the full height of the screen from its end edge (start,
-/// with [fromStart]) under the look's scrim: a title row with a square
-/// close cell, a rule, then [builder]'s content, scrolling. A drag toward
-/// the edge, Escape or a press on the scrim closes it.
+/// Opens a sheet at the end of the screen, or at the start with [fromStart], as
+/// high as the screen: a [title] with a close button, a line, and the content
+/// of [builder], which scrolls.
 ///
-/// Its panel reads [style]'s `fill`, `edge`, `foreground`, `padding` (round
-/// the content) and `textStyle` (the title), then
-/// [BrutalThemeData.sideSheetStyle]'s.
+/// A drag towards the edge, Escape or a tap outside closes it.
 ///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
-/// `shape`, `borderRadius`, `corners`, `padding`, `textStyle`, `depth`,
-/// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+/// [style] stands over [BrutalThemeData.sideSheetStyle]. It uses only
+/// `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`, `side`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `textStyle` for the title,
+/// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
 ///
 /// ```dart
 /// showBrutalSideSheet<void>(context: context, title: 'Filters', builder: (context) => filters)
@@ -576,10 +566,10 @@ class _SidePanel extends StatelessWidget {
   }
 }
 
-/// One choice in an action sheet.
+/// A choice of [showBrutalActionSheet].
 @immutable
 class BrutalSheetAction<T> {
-  /// A choice reading [label] that answers [value].
+  /// A choice with a [label] and its [value].
   const BrutalSheetAction({
     required this.label,
     required this.value,
@@ -587,32 +577,29 @@ class BrutalSheetAction<T> {
     this.isDestructiveAction = false,
   });
 
-  /// What it says.
+  /// The label.
   final Widget label;
 
-  /// What the sheet answers when it is chosen.
+  /// What the sheet returns when this is chosen.
   final T value;
 
   /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys: drawn in the danger colour.
+  /// Whether the choice destroys something. Its text then has the danger
+  /// colour.
   final bool isDestructiveAction;
 }
 
-/// Asks for one of [actions] from a sheet at the foot of a phone's screen, and
-/// in the middle of a window [dialogFrom] wide: [message] over the choices, stacked on rules
-/// in one box, and a cancel button under them ([cancelLabel]; null says the
-/// reader's word, [RawWidgetsLocalizations.cancelButtonLabel]). Answers the
-/// chosen action's value, or null when cancelled.
+/// Asks the user to choose one of [actions], in a sheet at the bottom of a
+/// phone or in the middle of a window of [dialogFrom] or wider. It returns the
+/// value of the choice, or null when the user cancels.
 ///
-/// Its rows read [style]'s `fill` (the box), `edge` (its rules),
-/// `foreground` (in each row's states), `padding`, `minimumSize` (a row's
-/// height), `textStyle` and `iconSize`, then
-/// [BrutalThemeData.actionSheetStyle]'s; the sheet round them is a
-/// [BrutalSheet] with the [title] and a close cell.
+/// [message] stands above the choices and a cancel button below them
+/// ([cancelLabel]; null uses "Cancel" in the user's language).
 ///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
+/// [style] is for the rows, over [BrutalThemeData.actionSheetStyle]. It uses
+/// only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`, `side`,
 /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
 /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder`
 /// and `foregroundBuilder`.
@@ -757,11 +744,11 @@ Future<T?> showBrutalActionSheet<T>({
 // Tour
 // ---------------------------------------------------------------------------
 
-/// One step of a [BrutalTour]: the part it points at and what its card says.
+/// A step of a [BrutalTour].
 @immutable
 class BrutalTourStep {
-  /// A step pointing at [target]; with none its card stands in the middle of
-  /// the screen (a welcome, a last word).
+  /// A step about [target]. Without one the box stands in the middle of the
+  /// screen, as for a welcome.
   const BrutalTourStep({
     this.target,
     required this.title,
@@ -771,48 +758,42 @@ class BrutalTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the part the step points at; null: no part.
+  /// The key of what the step is about; null for none.
   final GlobalKey? target;
 
-  /// What the step is about: its card's title, and the name a screen reader
-  /// hears with the step's place ("Search, Step 1 of 3").
+  /// The title, which a screen reader reads with the number of the step.
   final String title;
 
-  /// What the card says.
+  /// The text.
   final String body;
 
-  /// A picture over the title; null: none.
+  /// A picture above the title.
   final Widget? media;
 
-  /// The side of the target the card stands on; it flips to the other side
-  /// when that one lacks room.
+  /// The side of the target where the box stands. It changes when there is no
+  /// room.
   final RawPopoverSide side;
 
-  /// Whether the target takes pointers through the spotlight.
+  /// Whether the target can be used during the step.
   final bool targetInteractive;
 }
 
-/// A tour: walks a person through a screen a step at a time, each part it points at cut out of the dim
-/// in a square spotlight ruled round like every box, and the popover's
-/// raised box beside it with the step's place, its title and words, and Skip,
-/// Back and Next as Brutal's text button, button and filled button.
+/// A tour that explains a page step by step. The rest of the page gets darker,
+/// and a box beside each target has a title, a text and the buttons Skip, Back
+/// and Next.
 ///
-/// [step] is the step shown, null for none: the page holds it, as a tab
-/// bar's index. Next moves on and finishes on the last step ([onFinish]),
-/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
-/// calls [onStepChanged] with the step to show, null when it ends. The
-/// target is scrolled into view and followed through scrolls and resizes;
-/// the card stands beside it on [BrutalTourStep.side], flipping when that
-/// side lacks room, mirrored right to left. Focus moves into the card on
-/// Next, Tab stays inside it, and returns to where it was when the tour
-/// ends; each step is announced with its title and its place, and the
-/// screen behind is hidden from a screen reader.
+/// Your app holds the current [step], and null shows no tour. [onStepChanged]
+/// is called with the next one, [onFinish] after the last, and [onSkip] when
+/// the user skips the tour or presses Escape.
+///
+/// The page scrolls to each target. The keyboard focus stays in the box until
+/// the tour ends.
 ///
 /// ```dart
 /// BrutalTour(steps: [BrutalTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
 /// ```
 class BrutalTour extends StatelessWidget {
-  /// A tour of [child] through [steps], at [step].
+  /// A tour of [child].
   const BrutalTour({
     super.key,
     required this.steps,
@@ -823,22 +804,22 @@ class BrutalTour extends StatelessWidget {
     this.onSkip,
   });
 
-  /// The steps, in order.
+  /// The steps, in their order.
   final List<BrutalTourStep> steps;
 
-  /// The step shown; null: no tour.
+  /// The index of the step shown; null for no tour.
   final int? step;
 
-  /// Called with the step to show next; null when the tour ends.
+  /// Called with the index of the next step, or with null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done ends the tour on its last step.
+  /// Called when the user finishes the last step.
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour early.
+  /// Called when the user skips the tour or presses Escape.
   final VoidCallback? onSkip;
 
-  /// The screen the tour walks.
+  /// The page.
   final Widget child;
 
   @override

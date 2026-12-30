@@ -3,10 +3,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// Resolves the rule separately from the rest of the surface.
+/// The border from the styles of a component, apart from the rest.
 extension BrutalStateRule on RawStyleOf {
-  /// Error rules keep the danger text colour. Disabled rules fade the app text colour
-  /// toward paper. A colour explicitly supplied for that state wins.
+  /// The colour of the border. With an error it is the danger colour, and when disabled a paler one, unless the style
+  /// gives one for that state.
   Color? ruleColor(BrutalColors colors) {
     final line = side?.color;
     final rim = sideColor;
@@ -24,7 +24,7 @@ extension BrutalStateRule on RawStyleOf {
     return Color.lerp(app, colors.paper.withValues(alpha: app.a), .45);
   }
 
-  /// Width of the supplied rule, including an explicitly absent side.
+  /// The width of the border, or [fallback] when the styles have none.
   double ruleWidth(double fallback) {
     final line = side;
     if (line == null) return fallback;

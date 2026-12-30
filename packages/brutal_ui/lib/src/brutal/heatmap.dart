@@ -1,4 +1,4 @@
-/// Brutal's heatmap: [BrutalHeatmap], values in a grid of ruled blocks.
+/// [BrutalHeatmap], values in a grid.
 library;
 
 import 'dart:math' as math;
@@ -15,34 +15,23 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartInteraction, RawChartValueFormat, RawHeatmapCell;
 
-/// Values in a grid of rows by columns (hours by days, weeks by months),
-/// drawn as Brutal draws a table of blocks: square cells sharing the text
-/// colour's rules at the theme's rule width, the whole grid on the theme's
-/// hard shadow, each cell in one of five steps of the blue block from the
-/// surface (on a scale that crosses zero, the values under it step toward
-/// the pink block). A missing value is the paper, crossed out. The rows'
-/// names stand at the start, the columns' under the grid; a legend of the
-/// five steps sits under it.
+/// Values in a grid, such as hours for each weekday: the larger a value, the
+/// stronger the colour, in five steps of blue. Below zero the steps are pink.
 ///
-/// A mouse picks the cell under it, a finger scrubs, a tap holds; the
-/// picked cell turns to the signal block and lifts off the grid on its own
-/// shadow, a step further out, and a ruled block reads it. The keyboard
-/// (one tab stop): the arrows move a cell at a time past empty ones, Home
-/// and End to a row's ends (with Control the grid's), Escape lets go;
-/// Brutal's focus mark stands on the chart while the keys are on it. A
-/// screen reader hears [semanticLabel] and the grid in a sentence, or the
-/// picked cell; "Show data table" calls [onShowTable].
+/// A cell without a value is crossed out. The pointer, a finger or the arrow
+/// keys select a cell, and its value is shown beside it. A screen reader reads
+/// a sentence about the grid, or the selected cell.
 ///
-/// {@category Charts}
-///
-/// In a card that opens on a tap, give [interaction]
-/// [RawChartInteraction.dragOnly] so the tap reaches the card.
+/// In a card that opens on a tap, give [interaction] the value
+/// [RawChartInteraction.dragOnly].
 ///
 /// ```dart
 /// BrutalHeatmap(semanticLabel: 'Glasses by hour', rowLabels: const ['Mon', 'Tue'], columnLabels: const ['8 AM', '12 PM', '4 PM'], values: const [[1, 3, 2], [0, 4, null]])
 /// ```
+///
+/// {@category Charts}
 class BrutalHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a list per row.
+  /// A heatmap of [values].
   const BrutalHeatmap({
     super.key,
     required this.values,
@@ -61,42 +50,41 @@ class BrutalHeatmap extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The values, a list per row, each in column order; null, a cell with
-  /// no value.
+  /// The values, a list for each row; null for a cell without one.
   final List<List<double?>> values;
 
-  /// Each row's name ("Mon").
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// Each column's name ("9 AM").
+  /// The names of the columns.
   final List<String> columnLabels;
 
-  /// Its name, said first ("Glasses by hour").
+  /// The name for a screen reader, such as "Glasses by hour".
   final String semanticLabel;
 
-  /// The colour scale's least value; null: the least value given.
+  /// The value with the palest colour; null uses the least one.
   final double? min;
 
-  /// The colour scale's greatest value; null: the greatest value given.
+  /// The value with the strongest colour; null uses the greatest one.
   final double? max;
 
-  /// How a value is written in the readout, the legend and what a screen
-  /// reader hears.
+  /// How a value is written.
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader, in place of the counts.
+  /// A sentence about the values for a screen reader; null uses a count of
+  /// them.
   final String? semanticSummary;
 
-  /// Whether the legend of steps stands under the grid.
+  /// Whether the five colours are explained below the grid.
   final bool showLegend;
 
-  /// Called with the cell picked, or null when none is.
+  /// Called with the selected cell, or null for none.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Which touches and clicks pick a cell.
+  /// Which taps and drags select a cell.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Shows the values as a table, for a screen reader; null doesn't offer it.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -535,8 +523,8 @@ Widget _block(BrutalThemeData theme, Widget child) => IgnorePointer(
   ),
 );
 
-/// Places the readout above the cell it reads (below when there is no
-/// room), clear of a finger, inside the heatmap.
+/// Puts the box with the value above its cell, or below it when there is no
+/// room.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -566,7 +554,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked cell in words, in a ruled block.
+/// The box with the value of the selected cell.
 class _Readout extends StatelessWidget {
   const _Readout({required this.words});
 

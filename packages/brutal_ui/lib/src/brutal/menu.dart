@@ -1,12 +1,9 @@
-/// Brutal's menus: [BrutalMenu], a list of [BrutalMenuItem]s that drops
-/// from whatever opens it, drawn on [BrutalMenuPanel] (a raised ruled box)
-/// in [BrutalMenuRow]s (text colour when chosen or pressed, a rule round the row,
-/// inside its edges, where the pointer or the keyboard is). The split button, the menu
-/// bar, the palette, the combobox and the tag input draw their lists with
-/// them. In a menu the pointer and the keyboard are one: the pointer's move
-/// takes the keyboard to its row, so one row is highlighted; a menu a pointer opened
-/// lights none until the pointer moves onto one or a key is pressed (ui_core
-/// keeps the keys on the menu's surface until then).
+/// [BrutalMenu] and [BrutalContextMenu], with [BrutalMenuPanel] and
+/// [BrutalMenuRow], from which other lists are made too.
+///
+/// The pointer takes the keyboard focus with it, so that only one row is
+/// highlighted. After a tap no row is, until the pointer moves onto one or a
+/// key is pressed.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -24,14 +21,14 @@ import 'theme.dart';
 import 'shared/on_ink.dart';
 import 'shared/slot.dart';
 
-/// One command in a [BrutalMenu].
+/// An item of a [BrutalMenu].
 ///
 /// ```dart
 /// BrutalMenuItem(label: Text('Share'), icon: const Icon(LucideIcons.share2), onPressed: share)
 /// ```
 @immutable
 class BrutalMenuItem {
-  /// A command reading [label]; a null [onPressed] shows it disabled.
+  /// An item with a [label].
   const BrutalMenuItem({
     required this.label,
     required this.onPressed,
@@ -42,58 +39,45 @@ class BrutalMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// The text.
+  /// The label.
   final Widget label;
 
-  /// What choosing it does; null disables it.
+  /// Called when the item is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is the choice in force, in a menu, a context menu or a menu bar:
-  /// its text bold with a square mark at the row's end, as a select's chosen
-  /// item, and a screen reader says so. Null where the item is no choice.
+  /// Whether the item is the current choice; its text is then bold, with a mark
+  /// at the end. Null for an item that is no choice.
   final bool? checked;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The keys that run it, shown at the row's end as written (`⌘S`); see
-  /// [activator].
+  /// The shortcut shown at the end, as a text such as `⌘S`. See [activator].
   final String? shortcut;
 
-  /// The shortcut that runs it, shown at the row's end in the platform's
-  /// order and the reader's words when there is no [shortcut] (ui_core's
-  /// [rawShortcutLabel]: `⌘S` on a Mac, `Ctrl+S` elsewhere). It only
-  /// shows the keys: binding them is the app's.
+  /// The shortcut shown at the end when there is no [shortcut], as the platform
+  /// writes it: `⌘S` on a Mac and `Ctrl+S` elsewhere. The menu only shows it;
+  /// your app has to react to it.
   final MenuSerializableShortcut? activator;
 
-  /// What its row shows at its end: [shortcut], else [activator]'s keys.
+  /// The shortcut as text: [shortcut], or else [activator].
   String? shortcutLabel(BuildContext context) {
     final keys = activator;
     return shortcut ?? (keys == null ? null : rawShortcutLabel(context, keys));
   }
 
-  /// Whether it destroys something: its text in the danger colour.
+  /// Whether the item destroys something. Its text then has the danger colour.
   final bool isDestructiveAction;
 }
 
-/// A menu's raised box: the surface in the look's rule over its hard shadow,
-/// its rows apart on rules, scrolling inside once it is taller than
-/// [maxHeight].
-///
-/// Its [BrutalMenuRow]s light one row, the keyboard's: a pointer moving onto
-/// a row takes the keyboard there. Opened by a pointer's press, it lights no
-/// row until the pointer moves onto one or a key is pressed: ui_core's
-/// surface holds the keys until then, Down going to the first row and Up to
-/// the last.
-///
-/// Reads [style]'s `fill` and `edge` (the box and the rules between rows),
-/// then [BrutalThemeData.menuStyle]'s.
+/// The box of a menu, with a hard shadow and lines between its rows. It scrolls
+/// when it is higher than [maxHeight].
 ///
 /// ```dart
 /// BrutalMenuPanel(children: [for (final item in items) row(item)])
 /// ```
 class BrutalMenuPanel extends StatelessWidget {
-  /// A panel round [children].
+  /// A box with [children].
   const BrutalMenuPanel({
     super.key,
     required this.children,
@@ -102,18 +86,19 @@ class BrutalMenuPanel extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, top to bottom; a rule stands between each two.
+  /// The rows, from the top.
   final List<Widget> children;
 
-  /// The tallest it stands before it scrolls.
+  /// The greatest height, above which the box scrolls.
   final double maxHeight;
 
-  /// The narrowest it stands.
+  /// The least width.
   final double minWidth;
 
   /// Its style, over [BrutalThemeData.menuStyle].
   ///
-  /// Doesn't use `foreground`, `padding` and `textStyle`.
+  /// Uses `backgroundColor`, and `sideColor` for the border and the lines.
+  /// Doesn't use `foregroundColor`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -188,19 +173,12 @@ class _OnPanel extends InheritedWidget {
   bool updateShouldNotify(_OnPanel oldWidget) => false;
 }
 
-/// A menu row with a label, an optional [icon] and a [trailing] widget.
+/// A row of a menu, with a label, an [icon] and something at the end.
 ///
-/// A selected or pressed row fills with text colour. A destructive row uses the
-/// danger colour and a disabled row uses muted text colour. A rule round the row,
-/// inset, in its own text colour marks the row the keyboard is on (paper on a
-/// filled row). Moving the pointer inside a [BrutalMenuPanel] transfers
-/// keyboard focus to that row.
-///
-/// Reads [style]'s `fill` and `foreground` in its states, `padding`,
-/// `minimumSize` (its height), `textStyle` and `iconSize`, then
-/// [BrutalThemeData.menuStyle]'s.
+/// A selected or pressed row has its colours turned over, and the one with the
+/// keyboard focus has a border inside.
 class BrutalMenuRow extends StatelessWidget {
-  /// A row reading [label].
+  /// A row with a [label] in these [states].
   const BrutalMenuRow({
     super.key,
     required this.label,
@@ -213,32 +191,34 @@ class BrutalMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// The text.
+  /// The label.
   final Widget label;
 
-  /// Its states, from the pressable under it.
+  /// The states, from the button around it.
   final Set<WidgetState> states;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What stands at the row's end: a shortcut, a chevron.
+  /// A widget at the end, such as a shortcut or an arrow.
   final Widget? trailing;
 
-  /// Whether it destroys something.
+  /// Whether the row destroys something.
   final bool isDestructiveAction;
 
-  /// Whether it is on: a square mark at its start. A list's chosen row is
-  /// also [WidgetState.selected] in [states], which text colours it.
+  /// Whether there is a mark at the start. For the selected row of a list, put
+  /// [WidgetState.selected] into [states].
   final bool checked;
 
-  /// Whether it is a menu's choice in force: its text bold, with a square mark
-  /// at its end, so that every row's text begins on one edge.
+  /// Whether the row is the current choice of a menu: its text is bold, with a
+  /// mark at the end, so that all labels start on one line.
   final bool chosen;
 
   /// Its style, over [BrutalThemeData.menuStyle].
   ///
-  /// Doesn't use `edge`. Also uses `iconSize`.
+  /// Uses `backgroundColor` and `foregroundColor` for its states, `padding`,
+  /// the height of `minimumSize`, `textStyle` and `iconSize`. Doesn't use
+  /// `sideColor`.
   final BrutalStyle? style;
 
   @override
@@ -412,24 +392,17 @@ class BrutalMenuRow extends StatelessWidget {
   }
 }
 
-/// A menu of [items] that drops from what [builder] draws. [builder] gets
-/// a callback that opens and closes it and whether it is open; give that
-/// callback to the trigger's `onPressed`.
+/// A menu that opens from a button. [builder] builds the button, with a
+/// function that opens and closes the menu.
 ///
-/// Enter, Space or Down on the trigger opens it with the keyboard on the
-/// first item. Up and Down move through the items, round from the end to the
-/// start; Home and End go to the ends; a typed letter goes to the next item
-/// starting with it; Enter runs one and closes it; Escape closes it and the
-/// focus goes back to the trigger.
-///
-/// Its [style] reaches its panel and rows ([BrutalMenuPanel],
-/// [BrutalMenuRow]), over [BrutalThemeData.menuStyle].
+/// Enter, Space or Down opens it from the button. The arrow keys, Home, End and
+/// typing move through it, and Escape closes it.
 ///
 /// ```dart
 /// BrutalMenu(items: [BrutalMenuItem(label: Text('Share'), onPressed: share), BrutalMenuItem(label: Text('Delete'), onPressed: delete, isDestructiveAction: true)], builder: (context, toggle, open) => BrutalIconButton(onPressed: toggle, tooltip: 'More', icon: const Icon(LucideIcons.ellipsis)))
 /// ```
 class BrutalMenu extends StatelessWidget {
-  /// A menu of [items] opened from [builder]'s trigger.
+  /// A menu with [items].
   const BrutalMenu({
     super.key,
     required this.items,
@@ -439,22 +412,21 @@ class BrutalMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The commands, top to bottom.
+  /// The items, from the top.
   final List<BrutalMenuItem> items;
 
-  /// Draws the trigger, given the callback that opens the menu and whether
-  /// it is open.
+  /// Builds the button, with a function that opens and closes the menu and
+  /// whether it is open.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the menu's end edge lines up with the trigger's (a trigger at a
-  /// bar's end); its start edge otherwise.
+  /// Whether the menu lines up with the end of the button instead of its start.
   final bool alignEnd;
 
-  /// Its style, over [BrutalThemeData.menuStyle].
+  /// The style of the box and its rows, over [BrutalThemeData.menuStyle].
   ///
   /// Also uses `iconSize` and `mouseCursor`.
   final BrutalStyle? style;
@@ -589,16 +561,14 @@ class _MenuListState extends State<_MenuList> {
   }
 }
 
-/// A menu at the pointer: a right click, a long press, or the keyboard's
-/// menu key (Shift+F10) on [child] opens [items] there, on Brutal's menu
-/// panel. Up and Down move through the rows, Enter runs one, Escape closes
-/// it and the focus goes back.
+/// A menu that opens at the pointer, on a right click, a long press, or
+/// Shift+F10 on [child].
 ///
 /// ```dart
 /// BrutalContextMenu(items: [BrutalMenuItem(label: Text('Copy'), onPressed: copy)], child: BrutalMessageBubble(side: RawChatSide.incoming, text: 'On my way'))
 /// ```
 class BrutalContextMenu extends StatelessWidget {
-  /// [items] for a menu at the pointer over [child].
+  /// A menu for [child].
   const BrutalContextMenu({
     super.key,
     required this.items,
@@ -607,16 +577,17 @@ class BrutalContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The commands, top to bottom.
+  /// The items, from the top.
   final List<BrutalMenuItem> items;
 
-  /// What it is the menu of.
+  /// What the menu is for.
   final Widget child;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style, over [BrutalThemeData.menuStyle] (see [BrutalMenu.style]).
+  /// The style of the box and its rows, over [BrutalThemeData.menuStyle], as in
+  /// a [BrutalMenu].
   final BrutalStyle? style;
 
   @override

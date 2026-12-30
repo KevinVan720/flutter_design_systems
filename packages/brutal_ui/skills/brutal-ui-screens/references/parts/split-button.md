@@ -16,20 +16,20 @@ A split button joins an action with a menu of its variants.
 - `required VoidCallback? onPressed`: Saves the current draft.
 - `required List<BrutalMenuItem> actions`: Supplies the alternate save action.
 - `required Widget child`: The widget shown on the control.
-- `bool filled = false`: Whether the halves are a screen's main action, in the signal colour.
+- `bool filled = false`: Whether both are in the accent colour, for the main action of a page.
 - `String? menuLabel`: Names the control that opens the alternate action.
 
 ## Its pieces
 
 `BrutalMenuItem(…)`
 
-- `required Widget label`: The text.
-- `required VoidCallback? onPressed`: What choosing it does; null disables it.
-- `Widget? icon`: A glyph before the text.
-- `bool? checked`: Whether it is the choice in force, in a menu, a context menu or a menu bar: its text bold with a square mark at the row's end, as a select's chosen item, and a screen reader says so.
-- `String? shortcut`: The keys that run it, shown at the row's end as written (`⌘S`); see `activator`.
-- `MenuSerializableShortcut? activator`: The shortcut that runs it, shown at the row's end in the platform's order and the reader's words when there is no `shortcut` (ui_core's `rawShortcutLabel`: `⌘S` on a Mac, `Ctrl+S` elsewhere).
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger colour.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when the item is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
+- `bool? checked`: Whether the item is the current choice; its text is then bold, with a mark at the end.
+- `String? shortcut`: The shortcut shown at the end, as a text such as `⌘S`.
+- `MenuSerializableShortcut? activator`: The shortcut shown at the end when there is no `shortcut`, as the platform writes it: `⌘S` on a Mac and `Ctrl+S` elsewhere.
+- `bool isDestructiveAction = false`: Whether the item destroys something.
 
 ## Choose how to save
 

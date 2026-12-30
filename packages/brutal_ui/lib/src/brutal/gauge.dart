@@ -1,4 +1,4 @@
-/// Brutal's gauge: [BrutalGauge], a reading on a heavy ruled arc.
+/// [BrutalGauge], a value on an arc.
 library;
 
 import 'dart:math' as math;
@@ -14,29 +14,22 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartValueFormat, RawGaugeDetails, RawMeterZone;
 
-/// A reading on an arc, drawn as Brutal draws a bar: a heavy band on the
-/// surface, ruled in the text colour at the theme's rule width, on the
-/// theme's hard shadow (to the left, right to left), filled to the reading
-/// in the blue block with a rule across the band where the fill ends; the
-/// reading in heavy tabular figures inside the arc, [label] under it, the
-/// scale's ends under the arc's.
+/// A value on an arc, such as a speed, with the value and its [label] in the
+/// middle and the ends of the scale below.
 ///
-/// With [low] or [high] (an HTML meter's marks) the fill takes the zone's
-/// block: blue where the reading is in the [optimum]'s zone, the signal a
-/// step from it, the danger block two steps from it.
+/// With [low] or [high] the arc takes the colour of the zone: blue where the
+/// best value is, the accent colour in the next zone, and the danger colour in
+/// the one after it.
 ///
-/// {@category Charts}
-///
-/// Display only: no focus. A screen reader hears one node, [semanticLabel]
-/// (else [label]) and the reading as [valueFormat] writes it ("72 km/h"),
-/// else as a percentage of the scale. Right to left the arc runs the other
-/// way, as a progress bar fills.
+/// The user can't change it; for that, use a [BrutalDialPicker].
 ///
 /// ```dart
 /// BrutalGauge(value: 72, max: 120, high: 100, label: 'Speed', valueFormat: RawChartValueFormat(suffix: ' km/h'))
 /// ```
+///
+/// {@category Charts}
 class BrutalGauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge that shows [value], from [min] to [max].
   const BrutalGauge({
     super.key,
     required this.value,
@@ -52,37 +45,38 @@ class BrutalGauge extends StatelessWidget {
     this.size = 168,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The value, kept between [min] and [max].
   final double value;
 
-  /// The scale's least value.
+  /// The least value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The greatest value.
   final double max;
 
-  /// Where the low zone ends; null: none.
+  /// Where the low zone ends; null for none.
   final double? low;
 
-  /// Where the high zone starts; null: none.
+  /// Where the high zone starts; null for none.
   final double? high;
 
-  /// The best value, which sets which zone is good; null: the middle.
+  /// The best value, which says which zone is good; null uses the middle.
   final double? optimum;
 
-  /// What it reads, under the reading ("Speed").
+  /// The label below the value.
   final String? label;
 
-  /// How the reading and the scale's ends are written.
+  /// How the value and the ends of the scale are written.
   final RawChartValueFormat? valueFormat;
 
   /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// What a screen reader hears in place of the reading.
+  /// What a screen reader reads instead of the value.
   final String? semanticValue;
 
-  /// Its width; it stands a little shorter, the arc open at its foot.
+  /// The width. The height is a little less, because the arc is open at the
+  /// bottom.
   final double size;
 
   @override

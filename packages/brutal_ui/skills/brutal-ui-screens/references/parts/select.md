@@ -18,21 +18,21 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required T? value`: Currently committed paper size.
 - `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `String? labelText`: Visible name of the selection field.
-- `String? hintText`: Shown while nothing is chosen.
-- `String? helperText`: The help text under it.
-- `String? errorText`: The error text under it.
-- `Widget? label`: The label as a widget, over `labelText`; a `Text` reads as its text.
-- `Widget? hint`: The hint as a widget, over `hintText`.
-- `Widget? helper`: The help as a widget, over `helperText`.
-- `Widget? error`: The error as a widget, over `errorText`; it marks the box as an error.
+- `String? hintText`: The text while nothing is selected.
+- `String? helperText`: The help text below the field.
+- `String? errorText`: The error text below the field.
+- `Widget? label`: A label of your own, instead of `labelText`.
+- `Widget? hint`: A widget while nothing is selected, instead of `hintText`.
+- `Widget? helper`: A help text of your own, instead of `helperText`.
+- `Widget? error`: An error of your own, instead of `errorText`.
 - `FocusNode? focusNode`
 
 ## Its pieces
 
 `BrutalSelectItem<T>(…)`
 
-- `required T value`: What choosing it sets.
-- `required Widget label`: What it says.
+- `required T value`: The value.
+- `required Widget label`: The label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size
