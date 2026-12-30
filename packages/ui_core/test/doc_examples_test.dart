@@ -1325,6 +1325,10 @@ final Map<String, DocExample> _examples = {
     builder: (context, details) => const Text('See you at six'),
   ),
   'RawStatValue': (context) => const RawStatValue(child: Text(r'$12,400')),
+  'RawTapTargets.inLine': (context) => RawTapTargetScope(
+    targets: RawTapTargets.of(context).inLine,
+    child: const Text('Files / A / Drafts'),
+  ),
   'RawStatGroup': (context) => const RawStatGroup(
     child: Row(
       children: [
