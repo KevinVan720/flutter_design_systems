@@ -196,22 +196,24 @@ void main() {
             offset: by,
             spread: spread,
             outside: true,
+            pixelRatio: _ratio,
           ),
         );
-        // Beyond the pixels its edge runs through.
+        // Beyond the pixels its edge runs through. These boxes' sides lie
+        // between two, so the pixels on either side of them are whole.
         bool Function(int) where(RRect edge, {required bool within}) => (i) {
           final at = Offset(i % _side + 0.5, i ~/ _side + 0.5) / _ratio;
           return edge.contains(at) == within;
         };
         expect(
-          _apart(round, right, where(box.inflate(0.8), within: false)),
+          _apart(round, right, where(box.inflate(0.3), within: false)),
           lessThan(6),
         );
         expect(
           _apart(
             round,
             Float32List(right.length),
-            where(box.deflate(0.8), within: true),
+            where(box.deflate(0.3), within: true),
           ),
           0,
         );

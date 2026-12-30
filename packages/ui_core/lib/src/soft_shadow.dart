@@ -22,7 +22,9 @@ import 'package:flutter/painting.dart';
 /// It lies under the whole box, as a shadow drawn with a blur does. With
 /// [outside] nothing is drawn within [box], for a box that lets show what is
 /// behind it, a pane of glass say: no layer is needed to take the shadow out from
-/// under it.
+/// under it. Its inner edge is then one pixel of the screen wide, as the box's own
+/// is: [pixelRatio] is how many of them a logical pixel has
+/// (`MediaQuery.devicePixelRatioOf`), 3 where it isn't said, as on most phones.
 ///
 /// ```dart
 /// paintSoftShadow(
@@ -43,11 +45,18 @@ void paintSoftShadow(
   Offset offset = Offset.zero,
   double spread = 0,
   bool outside = false,
+  double pixelRatio = 3,
 }) {
   final cast = (spread == 0 ? box : box.inflate(spread)).shift(offset);
   if (color.a <= 0 || cast.isEmpty) return;
   if (outside && !box.isEmpty) {
-    _paintRings(canvas, box, _SoftBox(cast, math.max(sigma, 0.01)), color);
+    _paintRings(
+      canvas,
+      box,
+      _SoftBox(cast, math.max(sigma, 0.01)),
+      color,
+      0.5 / pixelRatio,
+    );
     return;
   }
   if (sigma <= 0) {
@@ -421,9 +430,15 @@ void _paintNet(
 }
 
 // The shadow round [box] alone: rings of points, each further out than the last.
-// The first two are half a pixel apart, across the box's edge, which so is as
-// smooth as the box's own.
-void _paintRings(Canvas canvas, RRect box, _SoftBox soft, Color color) {
+// The first two are [half] on either side of the box's edge, which so is as smooth
+// as the box's own.
+void _paintRings(
+  Canvas canvas,
+  RRect box,
+  _SoftBox soft,
+  Color color,
+  double half,
+) {
   final cast = soft.box, reach = 3 * soft.sigma;
   final far =
       reach +
@@ -437,10 +452,10 @@ void _paintRings(Canvas canvas, RRect box, _SoftBox soft, Color color) {
   final step = math.max(_step(soft.sigma, color.a), 0.5);
   final count = math.min(_most, (far / step).ceil());
   final rings = [
-    -0.25,
-    0.25,
+    -half,
+    half,
     for (var i = 1; i <= count; i++)
-      if (far * i / count > 0.25) far * i / count,
+      if (far * i / count > half) far * i / count,
   ];
   final edge = _edge(box, soft, step);
   final places = Float32List(edge.length * rings.length * 2);
