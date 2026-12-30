@@ -351,7 +351,7 @@ class FrostedPaceTick extends StatelessWidget {
       width: FrostedChromeMetrics.paceTick,
       height: height,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: t.colorScheme.paceTick,
           borderRadius: BorderRadius.circular(FrostedCorners.rFull),
           boxShadow: [
@@ -764,7 +764,7 @@ class FrostedTrack extends StatelessWidget {
                 Positioned.fill(
                   child: DecoratedBox(
                     decoration: trackCut == null
-                        ? BoxDecoration(
+                        ? RawBoxDecoration(
                             color: t.glass.track,
                             borderRadius: BorderRadius.circular(
                               FrostedCorners.rFull,
@@ -776,7 +776,7 @@ class FrostedTrack extends StatelessWidget {
                               ),
                             ],
                           )
-                        : ShapeDecoration(
+                        : RawShapeDecoration(
                             color: t.glass.track,
                             shape: trackCut,
                             shadows: [
@@ -1663,7 +1663,7 @@ class FrostedBar extends StatelessWidget {
         2;
     final full = BorderRadius.circular(FrostedCorners.rFull);
     final track = DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: variant._glass ? t.glass.track : t.glass.tint,
         borderRadius: full,
         boxShadow: variant._glass
@@ -2159,7 +2159,7 @@ class FrostedDoneMark extends StatelessWidget {
                     width: FrostedChromeMetrics.doneCheck,
                     height: FrostedChromeMetrics.doneCheck,
                     child: DecoratedBox(
-                      decoration: BoxDecoration(
+                      decoration: RawBoxDecoration(
                         shape: BoxShape.circle,
                         gradient: t.colorScheme.buttonFill,
                         boxShadow: [

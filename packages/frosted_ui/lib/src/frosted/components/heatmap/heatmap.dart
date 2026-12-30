@@ -482,14 +482,13 @@ class _HeatPainter extends CustomPainter {
     if (d.active case final a? when d.valueAt(a) != null) {
       final box = piece(a);
       final (hue, _) = _step(t, d.valueAt(a)!, lo, hi);
-      canvas
-        ..drawRRect(
-          box.inflate(5),
-          Paint()
-            ..color = hue.a.withValues(alpha: 0.35)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-        )
-        ..drawRRect(box.inflate(2.5), Paint()..color = t.charts.endRing);
+      paintSoftShadow(
+        canvas,
+        box.inflate(5),
+        color: hue.a.withValues(alpha: 0.35),
+        sigma: 4,
+      );
+      canvas.drawRRect(box.inflate(2.5), Paint()..color = t.charts.endRing);
       _glassCell(canvas, box, t, hue, 1);
     }
     _paintLabels(canvas, d, rowLabels, columnLabels, labels, scaler);

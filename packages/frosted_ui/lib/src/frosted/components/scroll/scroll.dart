@@ -755,7 +755,7 @@ class FrostedReorderableListView<T extends Object> extends StatelessWidget {
           child: Transform.scale(
             scale: 1 + .02 * animation.value,
             child: DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: RawBoxDecoration(
                 borderRadius: BorderRadius.circular(
                   t.corner(RawCorner.medium, FrostedCorners.r12),
                 ),

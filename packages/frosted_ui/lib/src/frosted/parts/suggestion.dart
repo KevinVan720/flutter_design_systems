@@ -49,7 +49,7 @@ class _Take extends StatelessWidget {
             height: height,
             constraints: BoxConstraints(minWidth: touch ? 34 : 0),
             padding: EdgeInsets.symmetric(horizontal: touch ? 9 : 7),
-            decoration: BoxDecoration(
+            decoration: RawBoxDecoration(
               color: t.glass.fillHigh,
               borderRadius: BorderRadius.circular(
                 touch ? height / 2 : t.corner(RawCorner.small, 6),

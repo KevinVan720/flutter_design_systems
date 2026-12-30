@@ -594,13 +594,12 @@ class _RenderRise extends RenderBox {
         );
     }
     for (final s in shadows.reversed) {
-      if (s.color.a == 0) continue;
-      canvas.drawPath(
-        _outline.getOuterPath(
-          box.shift(s.offset).inflate(s.spreadRadius),
-          textDirection: _textDirection,
-        ),
-        s.toPaint(),
+      paintBoxShadow(
+        canvas,
+        RRect.fromRectXY(box.inflate(s.spreadRadius), 0, 0),
+        s,
+        shape: _outline,
+        textDirection: _textDirection,
       );
     }
     if (cutOut) {
@@ -1797,12 +1796,12 @@ class _FacePainter extends CustomPainter {
         // A spread grows the cut's corners with its sides, as an RRect's
         // inflate does, so a hard spread line runs concentric to the face.
         final grown = FrostedStyleLayers.around(cut, s.spreadRadius)!;
-        canvas.drawPath(
-          grown.getOuterPath(
-            rect.inflate(s.spreadRadius).shift(s.offset),
-            textDirection: dir,
-          ),
-          s.toPaint(),
+        paintBoxShadow(
+          canvas,
+          RRect.fromRectXY(rect.inflate(s.spreadRadius), 0, 0),
+          s,
+          shape: grown,
+          textDirection: dir,
         );
       }
       canvas.restore();

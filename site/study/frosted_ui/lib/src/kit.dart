@@ -1416,7 +1416,7 @@ class _FrostedKit extends StudioKit {
     return Transform.rotate(
       angle: -.02,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: t.colorScheme.surface,
           borderRadius: BorderRadius.circular(context.corners.large),
           border: Border.all(color: t.glass.rim),

@@ -718,7 +718,7 @@ class FrostedStyled extends StatelessWidget {
     if (fill != null || side != null || shape != null || shadows != null) {
       final outline = shape ?? const RoundedRectangleBorder();
       out = DecoratedBox(
-        decoration: ShapeDecoration(
+        decoration: RawShapeDecoration(
           color: fill,
           shadows: shadows,
           shape: side == null ? outline : outline.copyWith(side: side),
