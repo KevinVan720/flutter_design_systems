@@ -9,7 +9,8 @@
 - No corner of a `MinimalMessageBubble` is rounder than the bubble, and none of a `MinimalPaletteSwatch` rounder than a
   small control's: in a square theme both are square.
 - What stands outside an edge follows its corner: the keyboard's ring round a square button, and the rim of a square
-  `MinimalBadge`, are square. They were rounded by their distance.
+  `MinimalBadge`, are square, and round a cut corner the ring runs along the cut. They were rounded, or cut deeper, by
+  their distance.
 - In a `MinimalSegmentedButton` whose style gives it one corner all round, full for a pill, the chosen segment has it all
   round, as with a `shape`. Its corners inside the strip kept Minimal's own, so a pill had two different ends.
 - The boxes of a `MinimalInputOtp` keep their width where the text fields' style gives a least height alone,

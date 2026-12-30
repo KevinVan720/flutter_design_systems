@@ -496,12 +496,15 @@ Decoration minimalFrame(
   );
 }
 
-/// [shape] with [side] on it. Outside the edge a rounded rectangle's own
-/// border adds its distance to every corner, so round a square part it would
-/// be round; ui_core's keeps a square corner square.
+/// [shape] with [side] on it. Outside the edge Flutter's own borders add their
+/// distance to every corner, so round a square part a line would be round, and
+/// round a cut corner cut too deep; ui_core's keeps a square corner square and
+/// runs along a cut one.
 OutlinedBorder minimalRimmed(OutlinedBorder shape, BorderSide side) =>
-    (shape is RoundedRectangleBorder && side.strokeOutset > 0
-            ? RawCornerBorder(borderRadius: shape.borderRadius)
+    (side.strokeOutset > 0 &&
+                (shape is RoundedRectangleBorder ||
+                    shape is BeveledRectangleBorder)
+            ? RawCornerBorder.maybeFrom(shape)!
             : shape)
         .copyWith(side: side);
 
