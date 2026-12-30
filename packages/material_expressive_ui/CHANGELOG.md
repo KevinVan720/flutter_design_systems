@@ -9,6 +9,8 @@
 
 - The README says where an app's own fallback fonts go: into the typefaces given to `ExpressiveTextTheme`. It named a
   property that does not exist.
+- The content of an `ExpressiveScaffold` may get short while the page still runs from a fling, under a large bar that
+  stays. In a debug build that was the error "Build scheduled during frame."
 
 ## 5.6.3
 
