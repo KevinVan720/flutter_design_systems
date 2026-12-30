@@ -178,6 +178,31 @@ void main() {
     );
   });
 
+  testWidgets("a key's edge on a line of the page's ground is its own", (
+    tester,
+  ) async {
+    expect(
+      await _drawnFaults(tester, const [
+        RowField('Open studio', ring: 40),
+        SizedBox(height: 8),
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: -20,
+              right: -20,
+              bottom: -1,
+              height: 1,
+              child: ColoredBox(color: Color(0xFFCCCCCC)),
+            ),
+            RowField('Fieldwork', ring: 40),
+          ],
+        ),
+      ]),
+      isEmpty,
+    );
+  });
+
   testWidgets('two faces of two heights are told as drawn', (tester) async {
     expect(
       await _drawnFaults(tester, const [
