@@ -453,9 +453,13 @@ class _DisclosureWell extends StatelessWidget {
     final c = theme.colors;
     // A group sits in a well below the page (law 3), not on a raised card.
     return GlossSurface(
-      decoration: GlossSurfaceDecoration.well(
-        c,
-        radius: glossCorner(theme, RawCorner.medium),
+      decoration: glossCutLike(
+        context,
+        GlossSurfaceDecoration.well(
+          c,
+          radius: glossCorner(theme, RawCorner.medium),
+        ),
+        RawStyleOf([style, theme.disclosureGroupStyle], const {}),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: GlossSpacing.medium),
@@ -2215,9 +2219,7 @@ class _GlossSkeletonState extends State<GlossSkeleton>
           child: GlossSurface(
             decoration: well,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(
-                round ?? widget.height / 2,
-              ),
+              borderRadius: BorderRadius.circular(round ?? widget.height / 2),
               child: AnimatedBuilder(
                 animation: _sweep,
                 builder: (context, _) => DecoratedBox(

@@ -1870,6 +1870,9 @@ class _GlossTabBarState extends State<GlossTabBar>
     widget.onTap(_tabs.index);
   }
 
+  // How far in its trough a tab lies.
+  static const double _inset = 3;
+
   @override
   void didUpdateWidget(GlossTabBar old) {
     super.didUpdateWidget(old);
@@ -1945,7 +1948,7 @@ class _GlossTabBarState extends State<GlossTabBar>
     final slot =
         widest * MediaQuery.textScalerOf(context).scale(1) +
         2 * GlossSpacing.large;
-    const inset = 3.0;
+    const inset = _inset;
     return LayoutBuilder(
       builder: (context, box) {
         final natural = !fill && tabs.any((t) => t is! Text);
@@ -2023,11 +2026,15 @@ class _GlossTabBarState extends State<GlossTabBar>
           focused: details.states.contains(WidgetState.focused),
           pressed: details.states.contains(WidgetState.pressed),
           inside: true,
-          corners: glossCornersOf(
-            theme,
-            layered,
-            RawCorner.full,
-            Directionality.of(context),
+          // The glaze lies where the chosen tab's plate does.
+          corners: glossCornersInset(
+            glossCornersOf(
+              theme,
+              layered,
+              RawCorner.full,
+              Directionality.of(context),
+            ),
+            _inset,
           ),
           child: Center(
             child: Padding(

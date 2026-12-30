@@ -464,9 +464,13 @@ class GlossDataTable<R> extends StatelessWidget {
       },
     );
     // The rows sit in a well below the page (law 3), not on a raised card.
-    var card = GlossSurfaceDecoration.well(
-      c,
-      radius: glossCorner(theme, RawCorner.medium),
+    var card = glossCutLike(
+      context,
+      GlossSurfaceDecoration.well(
+        c,
+        radius: glossCorner(theme, RawCorner.medium),
+      ),
+      frame,
     );
     if (frame.backgroundColor != null) {
       card = card.glazed(frame.backgroundColor!);
