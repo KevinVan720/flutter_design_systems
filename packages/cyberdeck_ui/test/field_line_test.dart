@@ -68,6 +68,8 @@ void _test(CyberdeckThemeData Function() theme) {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'cyberdeck_ui'),
     app: (child) => CyberdeckApp(theme: theme(), home: child),
+    // A button in an input group is its end piece.
+    onEdge: const {'input group with a button'},
     fields: {
       'text field': () => CyberdeckTextField(controller: _words('')),
       'text field with a sign': () =>

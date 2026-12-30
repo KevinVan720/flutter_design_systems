@@ -44,6 +44,8 @@ void _test(CivicThemeData Function() theme) {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'civic_ui'),
     app: (child) => CivicApp(theme: theme(), home: child),
+    // A unit is the field's end piece, as high as the field, as on GOV.UK.
+    onEdge: const {'text field with a sign'},
     fields: {
       'text field': () => CivicTextField(controller: _words('')),
       'text field with a sign': () =>

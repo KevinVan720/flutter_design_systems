@@ -40,6 +40,8 @@ void _test(TermThemeData Function() theme) {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'terminal_ui'),
     app: (child) => TermApp(theme: theme(), home: child),
+    // The times it takes stand in its edge.
+    onEdge: const {'time field'},
     fields: {
       'text field': () => TermTextField(controller: _words('')),
       'text field with a sign': () =>
