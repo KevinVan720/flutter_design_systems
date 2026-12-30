@@ -18,9 +18,18 @@ import 'corners.dart';
 /// a row's own inset, its text starts where a field's do.
 const double clayMenuInset = ClaySpacing.tight;
 
-/// The panel's corner radius in [theme] (its large step); a row's is this
-/// less [clayMenuInset], so the two curves run side by side.
-double clayMenuRadius(ClayThemeData theme) => theme.shapeScheme.corners.large;
+/// The panel's corner radius in [theme]: its large step, as far as a row can
+/// follow it. A row's is this less [clayMenuInset], so the two curves run side
+/// by side.
+double clayMenuRadius(ClayThemeData theme) => clayPanelRadius(
+  theme.shapeScheme.corners.large,
+  height: clayMenuRowHeight(theme),
+  inset: clayMenuInset,
+);
+
+/// How tall a row of a menu or a palette is in [theme].
+double clayMenuRowHeight(ClayThemeData theme) =>
+    theme.density.height(ClayMetrics.controlHeight - 4, least: 16);
 
 /// One row of a [ClayMenuList].
 @immutable
@@ -475,9 +484,7 @@ class ClayMenuRow extends StatelessWidget {
         : c.text;
     final weight = chosen ? FontWeight.w600 : FontWeight.w400;
     return SizedBox(
-      height:
-          height ??
-          theme.density.height(ClayMetrics.controlHeight - 4, least: 16),
+      height: height ?? clayMenuRowHeight(theme),
       child: AnimatedClaySurface(
         decoration: well.copyWith(
           color: show ? null : well.color.withValues(alpha: 0),

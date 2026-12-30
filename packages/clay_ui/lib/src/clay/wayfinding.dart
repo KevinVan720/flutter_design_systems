@@ -76,12 +76,14 @@ class ClayBreadcrumb extends StatelessWidget {
           children: [
             for (final (i, crumb) in crumbs.indexed) ...[
               if (i > 0)
-                ExcludeSemantics(
-                  child: clayGlyph(
-                    context,
-                    RawGlyph.chevronEnd,
-                    size: 16,
-                    color: c.textSecondary,
+                IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: clayGlyph(
+                      context,
+                      RawGlyph.chevronEnd,
+                      size: 16,
+                      color: c.textSecondary,
+                    ),
                   ),
                 ),
               if (i < crumbs.length - 1 && crumb.onPressed != null)
@@ -1193,7 +1195,11 @@ ClaySurfaceDecoration _paletteFace(ClayThemeData theme, RawStyleOf layered) =>
     clayStyledDecoration(
       clayMenuDecoration(theme).copyWith(
         color: layered.backgroundColor,
-        radius: clayCornerRadius(theme, layered, RawCorner.extraLarge),
+        radius: clayPanelRadius(
+          theme.shapeScheme.corners.extraLarge,
+          height: clayMenuRowHeight(theme),
+          inset: ClaySpacing.small,
+        ),
       ),
       theme,
       layered,

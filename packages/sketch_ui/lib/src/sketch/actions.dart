@@ -117,6 +117,7 @@ class SketchButtonGroup extends StatelessWidget {
           child: SketchHandClip(
             seed: sketchSeed(items.map((i) => i.label).join()) ^ 0x636c,
             radii: ink.radii,
+            shape: ink.shape,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: IntrinsicHeight(
@@ -392,6 +393,7 @@ class SketchSplitButton extends StatelessWidget {
         layoutBuilder: (context, main, toggle) => SketchHandClip(
           seed: seed,
           radii: ink.radii,
+          shape: ink.shape,
           child: IntrinsicHeight(
             child: Row(
               mainAxisSize: MainAxisSize.min,

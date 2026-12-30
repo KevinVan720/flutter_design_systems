@@ -10,10 +10,12 @@
 ### Fixed
 
 - The slashes of a `SketchBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
-  width of a tap target round it, which moved them away. It is as high to press as before.
+  width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The last step of a `SketchBreadcrumb` is as far from its slash as the others. It was 2 px nearer.
 - The figures of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure
   than from the minutes. A press beside them goes to the nearest.
+- What a pointer and a press bring on a half of a `SketchSplitButton`, in a `SketchButtonGroup` and in a
+  `SketchSegmentedButton` keeps to the `shape` a style gives them. It filled the corners outside it.
 - The number of a step in a `SketchStepProgress` can be read as the step is reached, while its circle fills.
 
 ## 5.8.1

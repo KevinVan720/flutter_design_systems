@@ -811,6 +811,7 @@ class SketchSegmentedButton<T> extends StatelessWidget {
             bottomLeft: less(outer.bottomLeft),
             bottomRight: less(outer.bottomRight),
           ),
+          shape: ink.shape,
           inset: inset,
           child: _Segments(
             expand: expand,

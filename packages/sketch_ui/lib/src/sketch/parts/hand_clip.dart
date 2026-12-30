@@ -9,15 +9,17 @@ import 'package:flutter/widgets.dart';
 import '../pencil.dart';
 import '../theme.dart';
 
-/// [child] cut to a hand-drawn box (or a loop, with [radii]) inside its own
-/// box, from [seed]: what [child] paints is cut, never where it is tapped (a
-/// tap anywhere in the box reaches [child], as a screen reader outlines it).
+/// [child] cut to a hand-drawn box (or a loop, with [radii]; or the frame's own
+/// [shape]) inside its own box, from [seed]: what [child] paints is cut, never
+/// where it is tapped (a tap anywhere in the box reaches [child], as a screen
+/// reader outlines it).
 class SketchHandClip extends StatelessWidget {
   /// Cuts [child] by hand.
   const SketchHandClip({
     super.key,
     required this.seed,
     this.radii = BorderRadius.zero,
+    this.shape,
     this.inset = 0,
     required this.child,
   });
@@ -27,6 +29,9 @@ class SketchHandClip extends StatelessWidget {
 
   /// Its corners.
   final BorderRadiusGeometry radii;
+
+  /// The shape a style gives the frame round it, in place of [radii].
+  final ShapeBorder? shape;
 
   /// How far inside the box the edge is drawn (clear of a frame's line round
   /// it); [child] still fills the box.
@@ -40,6 +45,8 @@ class SketchHandClip extends StatelessWidget {
     clipper: _HandClipper(
       seed,
       radii.resolve(Directionality.of(context)),
+      shape,
+      Directionality.of(context),
       SketchTheme.of(context).effects.line,
       inset,
     ),
@@ -78,10 +85,19 @@ class _RenderHandClip extends RenderClipPath {
 }
 
 class _HandClipper extends CustomClipper<Path> {
-  _HandClipper(this.seed, this.radii, this.roughness, this.inset);
+  _HandClipper(
+    this.seed,
+    this.radii,
+    this.shape,
+    this.direction,
+    this.roughness,
+    this.inset,
+  );
 
   final int seed;
   final BorderRadius radii;
+  final ShapeBorder? shape;
+  final TextDirection direction;
   final double roughness;
   final double inset;
 
@@ -108,6 +124,9 @@ class _HandClipper extends CustomClipper<Path> {
   Path getClip(Size size) {
     final box = (Offset.zero & size).deflate(inset);
     if (box.isEmpty) return Path();
+    if (shape case final shape?) {
+      return shape.getOuterPath(box, textDirection: direction);
+    }
     if (box.isEmpty || roughness <= 0) {
       return Path()..addRRect(radii.toRRect(box));
     }
@@ -135,6 +154,8 @@ class _HandClipper extends CustomClipper<Path> {
   bool shouldReclip(_HandClipper old) =>
       old.seed != seed ||
       old.radii != radii ||
+      old.shape != shape ||
+      old.direction != direction ||
       old.roughness != roughness ||
       old.inset != inset;
 }

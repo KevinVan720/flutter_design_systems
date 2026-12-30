@@ -129,7 +129,8 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final dir = Directionality.of(context);
-    final grouped = _InAccordion.of(context);
+    final panel = _InAccordion.of(context);
+    final grouped = panel != null;
     final layered = RawStyleOf([
       widget.style,
       theme.disclosureStyle,
@@ -177,53 +178,63 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
               color: c.focus,
               border: rowBorder,
               spec: const CyberdeckPipSpec.cut(10),
-              child: ColoredBox(
-                // Held, twice the pointer's wash: a finger draws no hover.
-                color: cyberdeckOverlay(
-                  layered,
-                  states,
-                  pressed
-                      ? c.text.withValues(alpha: 0.12)
-                      : hovered
-                      ? c.text.withValues(alpha: 0.06)
-                      : c.surface.withValues(alpha: 0),
+              // The wash keeps to the panel's cut corners. The pips stand in
+              // them, over the clip.
+              child: ClipPath(
+                clipper: _HeaderClipper(
+                  panel?.border ?? border,
+                  dir,
+                  isFirst: panel?.isFirst ?? true,
+                  isLast: (panel?.isLast ?? true) && !details.isExpanded,
                 ),
-                child: Padding(
-                  padding:
-                      layered.padding(dir) ??
-                      const EdgeInsets.symmetric(
-                        horizontal: CyberdeckSpacing.regular,
-                        vertical: CyberdeckSpacing.medium,
-                      ),
-                  child: Row(
-                    children: [
-                      cyberdeckGlyph(
-                        context,
-                        details.isExpanded
-                            ? RawGlyph.expand
-                            : RawGlyph.chevronEnd,
-                        size: layered.iconSize ?? 16,
-                        color: fg ?? c.lineText,
-                      ),
-                      const SizedBox(width: CyberdeckSpacing.small),
-                      Expanded(
-                        child: cyberdeckText(
+                child: ColoredBox(
+                  // Held, twice the pointer's wash: a finger draws no hover.
+                  color: cyberdeckOverlay(
+                    layered,
+                    states,
+                    pressed
+                        ? c.text.withValues(alpha: 0.12)
+                        : hovered
+                        ? c.text.withValues(alpha: 0.06)
+                        : c.surface.withValues(alpha: 0),
+                  ),
+                  child: Padding(
+                    padding:
+                        layered.padding(dir) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: CyberdeckSpacing.regular,
+                          vertical: CyberdeckSpacing.medium,
+                        ),
+                    child: Row(
+                      children: [
+                        cyberdeckGlyph(
                           context,
-                          widget.title,
-                          caps: true,
-                          inherit: false,
-                          style: cyberdeckTextOf(
-                            cyberdeckLabelStyle(
-                              context,
-                              fg == null
-                                  ? theme.textTheme.label
-                                  : theme.textTheme.label.copyWith(color: fg),
+                          details.isExpanded
+                              ? RawGlyph.expand
+                              : RawGlyph.chevronEnd,
+                          size: layered.iconSize ?? 16,
+                          color: fg ?? c.lineText,
+                        ),
+                        const SizedBox(width: CyberdeckSpacing.small),
+                        Expanded(
+                          child: cyberdeckText(
+                            context,
+                            widget.title,
+                            caps: true,
+                            inherit: false,
+                            style: cyberdeckTextOf(
+                              cyberdeckLabelStyle(
+                                context,
+                                fg == null
+                                    ? theme.textTheme.label
+                                    : theme.textTheme.label.copyWith(color: fg),
+                              ),
+                              layered.textStyle,
                             ),
-                            layered.textStyle,
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -262,16 +273,64 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
   }
 }
 
-// Marks the disclosures of a CyberdeckAccordion: the accordion's panel holds
-// them and their headers are headings.
+// Marks a disclosure of a CyberdeckAccordion: the accordion's panel, of the shape
+// [border], holds it, and its header is a heading.
 class _InAccordion extends InheritedWidget {
-  const _InAccordion({required super.child});
+  const _InAccordion({
+    required this.border,
+    required this.isFirst,
+    required this.isLast,
+    required super.child,
+  });
 
-  static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_InAccordion>() != null;
+  final OutlinedBorder border;
+  final bool isFirst;
+  final bool isLast;
+
+  static _InAccordion? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InAccordion>();
 
   @override
-  bool updateShouldNotify(_InAccordion old) => false;
+  bool updateShouldNotify(_InAccordion old) =>
+      old.border != border || old.isFirst != isFirst || old.isLast != isLast;
+}
+
+// A header's part of a panel of the shape [border]: with the panel's upper
+// corners where it is the first in it, and the lower ones where it is the last.
+class _HeaderClipper extends CustomClipper<Path> {
+  const _HeaderClipper(
+    this.border,
+    this.direction, {
+    required this.isFirst,
+    required this.isLast,
+  });
+
+  final OutlinedBorder border;
+  final TextDirection direction;
+  final bool isFirst;
+  final bool isLast;
+
+  @override
+  Path getClip(Size size) {
+    // The panel goes on past the header, further than a corner reaches.
+    final on = size.longestSide;
+    return border.getOuterPath(
+      Rect.fromLTRB(
+        0,
+        isFirst ? 0 : -on,
+        size.width,
+        isLast ? size.height : size.height + on,
+      ),
+      textDirection: direction,
+    );
+  }
+
+  @override
+  bool shouldReclip(_HeaderClipper old) =>
+      old.border != border ||
+      old.direction != direction ||
+      old.isFirst != isFirst ||
+      old.isLast != isLast;
 }
 
 /// An accordion: [children] ([CyberdeckDisclosure]s, each with its own
@@ -363,18 +422,21 @@ class CyberdeckAccordion<T> extends StatelessWidget {
               width: theme.stroke,
             ),
           ),
-          child: _InAccordion(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, child) in children.indexed) ...[
-                  if (i > 0)
-                    SizedBox(height: 1, child: ColoredBox(color: c.rule)),
-                  child,
-                ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, child) in children.indexed) ...[
+                if (i > 0)
+                  SizedBox(height: 1, child: ColoredBox(color: c.rule)),
+                _InAccordion(
+                  border: border,
+                  isFirst: i == 0,
+                  isLast: i == children.length - 1,
+                  child: child,
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ),
