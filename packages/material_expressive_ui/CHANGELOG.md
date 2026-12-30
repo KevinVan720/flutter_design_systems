@@ -5,7 +5,7 @@
 - In an `ExpressiveBoard` the focus ring round a column's first card is whole; the cards' list cut a pixel of it. The
   place that opens for a card has the card's shape, also where a style gives it one.
 - The focus ring keeps its distance along a cut corner, as it does round a round one.
-- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- A tap on an iPhone's status bar leads the page, or what is in an open sheet, to its top, as in the phone's own apps.
 
 ## 5.6.2
 

@@ -51,6 +51,8 @@
   scrolls the frame round it ended at the list's edges.
 - A tap on an iPhone's status bar leads the first page of a branch of `RawAdaptiveShell.branches` to its top, whether the
   design system has a screen that answers the tap or not.
+- With a `RawBottomSheetRoute` open, a tap on an iPhone's status bar leads what is in the sheet to its top. It did
+  nothing.
 
 ## 3.20.0
 

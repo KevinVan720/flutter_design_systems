@@ -16,7 +16,8 @@ import 'platform.dart';
 /// status bar covers (the top of [MediaQuery.paddingOf]) and scrolls only when
 /// a hit test at the window's top left corner reaches that mark: a screen
 /// under another, or not at the window's top, or with no status bar above it,
-/// is left. The mark lets taps through to [child]. The platform is
+/// is left. The mark lets taps through to [child]. With a sheet of ui_core's open
+/// (`RawBottomSheetRoute`) the tap scrolls what is in the sheet. The platform is
 /// [RawPlatformScope.of]'s, as `Scaffold`'s is `ThemeData.platform`.
 ///
 /// ```dart
@@ -42,11 +43,53 @@ class RawStatusBarScrollToTop extends StatefulWidget {
       _RawStatusBarScrollToTopState();
 }
 
+/// A sheet's: it scrolls what is on [controller], which the sheet gives its scroll
+/// view, on the primary one and on those that [follow]. Not exported.
+class SheetStatusBarScrollToTop extends RawStatusBarScrollToTop {
+  /// Scrolls what is in a sheet to its top on a status-bar tap.
+  const SheetStatusBarScrollToTop({
+    super.key,
+    required this.controller,
+    required super.child,
+  });
+
+  /// The sheet's own controller.
+  final ScrollController controller;
+
+  /// Has the tap lead what scrolls by [more] to its top too, where [context] is in
+  /// a sheet, and returns what ends that. For a part of ui_core that scrolls by
+  /// a controller of its own.
+  static VoidCallback? follow(
+    BuildContext context,
+    List<ScrollController> more,
+  ) {
+    final sheet = context
+        .dependOnInheritedWidgetOfExactType<_SheetTap>()
+        ?.followers;
+    if (sheet == null) return null;
+    sheet.addAll(more);
+    return () => sheet.removeAll(more);
+  }
+}
+
+// What else scrolls in a sheet.
+class _SheetTap extends InheritedWidget {
+  const _SheetTap({required this.followers, required super.child});
+
+  final Set<ScrollController> followers;
+
+  @override
+  bool updateShouldNotify(_SheetTap oldWidget) =>
+      followers != oldWidget.followers;
+}
+
 class _RawStatusBarScrollToTopState extends State<RawStatusBarScrollToTop>
     with WidgetsBindingObserver {
   // The strip under the status bar, which only a screen in front has at the
   // window's origin (Scaffold's _HitTestableAtOrigin).
   final GlobalKey _statusBar = GlobalKey(debugLabel: 'status bar');
+
+  final Set<ScrollController> _followers = {};
 
   @override
   void initState() {
@@ -69,8 +112,13 @@ class _RawStatusBarScrollToTopState extends State<RawStatusBarScrollToTop>
   @override
   void handleStatusBarTap() {
     super.handleStatusBarTap();
-    final controller = PrimaryScrollController.maybeOf(context);
-    if (controller != null && controller.hasClients && _inFront()) {
+    final controllers = {
+      ?PrimaryScrollController.maybeOf(context),
+      if (widget case SheetStatusBarScrollToTop(:final controller)) controller,
+      ..._followers,
+    }.where((controller) => controller.hasClients);
+    if (controllers.isEmpty || !_inFront()) return;
+    for (final controller in controllers) {
       controller.animateTo(
         0.0,
         duration: const Duration(milliseconds: 1000),
@@ -105,7 +153,10 @@ class _RawStatusBarScrollToTopState extends State<RawStatusBarScrollToTop>
       alignment: Alignment.topLeft,
       fit: StackFit.passthrough,
       children: [
-        widget.child,
+        if (widget is SheetStatusBarScrollToTop)
+          _SheetTap(followers: _followers, child: widget.child)
+        else
+          widget.child,
         if (apple)
           Positioned(
             top: 0,

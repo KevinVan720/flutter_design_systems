@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'status_bar.dart' show SheetStatusBarScrollToTop;
+
 /// The inside of a dialog, a sheet or a popover: a [top] (its title), a
 /// [child] that scrolls (what it holds) and a [bottom] (its buttons).
 ///
@@ -141,6 +143,8 @@ class _RawScrollingBodyState extends State<RawScrollingBody> {
   final GlobalKey _body = GlobalKey();
   final GlobalKey _held = GlobalKey();
   ScrollPosition? _child;
+  // In a sheet: ends that a tap on an iPhone's status bar leads it to its top.
+  VoidCallback? _unfollow;
 
   void _match() {
     final like =
@@ -148,7 +152,12 @@ class _RawScrollingBodyState extends State<RawScrollingBody> {
         (widget.childMayScroll
             ? PrimaryScrollController.maybeOf(context)
             : null);
-    if (like == _like) return;
+    if (like != _like) _renew(like);
+    _unfollow?.call();
+    _unfollow = SheetStatusBarScrollToTop.follow(context, [_together, _apart]);
+  }
+
+  void _renew(ScrollController? like) {
     _like = like;
     final old = [_together, _apart];
     _together = _LikeController(like);
@@ -174,6 +183,7 @@ class _RawScrollingBodyState extends State<RawScrollingBody> {
 
   @override
   void dispose() {
+    _unfollow?.call();
     _together.dispose();
     _apart.dispose();
     super.dispose();
