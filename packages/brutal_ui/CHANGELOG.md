@@ -13,6 +13,7 @@
 
 - The slashes of a `BrutalBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
+- The numbers of a `BrutalRulerPicker` are whole in a browser. The foot of the "g" in "60 kg" was cut off.
 - The words of a part that turns black, or back, can be read all the way: a `BrutalListTile`, a `BrutalDisclosure`,
   segments, a button group, toggles, tabs and the navigation's places. They changed at once while the black faded in,
   and were gone for some 60 ms at every tap.

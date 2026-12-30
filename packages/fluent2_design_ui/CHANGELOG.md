@@ -21,6 +21,7 @@
 - In a browser the page no longer stands still for about a second at the first menu of a visit, while the engine
   compiled seven programs for its shadow. The shadow of a menu, a list, a sheet, a dialog, a card or a toast is drawn
   without a blur now (`RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0) and looks the same.
+- The figures of a time and a date stand together: 8:30, not 8 : 30.
 
 ## 5.9.2
 
