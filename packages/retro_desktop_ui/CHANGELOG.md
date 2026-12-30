@@ -19,6 +19,9 @@
 - A button in a `RetroDesktopTextField` or a `RetroDesktopInputGroup` takes the field's height. Under a pointer it made
   the field 4 px higher. A `RetroDesktopDateTimePicker` is as high as the other fields, and so is a `RetroDesktopSelect`
   under a finger.
+- Under a pointer a `RetroDesktopDateField` and a `RetroDesktopTimeField` are drawn as high as a
+  `RetroDesktopTextField`. They were 2 px lower. At 200 % text size a `RetroDesktopSelect` is as high as the other
+  fields under a finger; it was 4 px higher.
 
 ### Added
 

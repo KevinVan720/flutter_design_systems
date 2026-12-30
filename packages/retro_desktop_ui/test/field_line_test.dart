@@ -36,6 +36,8 @@ void main() {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'retro_desktop_ui'),
     app: (child) => RetroDesktopApp(home: child),
+    // A button fills the sunken edge, as in Windows 95.
+    onEdge: const {'text field with a button', 'input group with a button'},
     fields: {
       'text field': () => RetroDesktopTextField(controller: _words('')),
       'text field with a sign': () =>

@@ -375,7 +375,7 @@ Widget _pickedField(
       (body.height ?? 1.3);
   final tall = RetroDesktopReach.padsAcross(context)
       ? math.max(lineHeight + 12, RetroDesktopReach.least(context))
-      : lineHeight + 12;
+      : lineHeight + 14;
   final shape = t.shapes.styled(
     t.textFieldTheme.shape?.resolve(const {}),
     t.shapes.small,
@@ -408,8 +408,8 @@ Widget _pickedField(
           RetroDesktopSpacing.s6,
           RetroDesktopSpacing.s6,
         ),
-        child: SizedBox(
-          height: tall - 12,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: tall - 12),
           child: Row(
             children: [
               // Its capitals on the box's middle, as a text field's line.
@@ -1827,6 +1827,12 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
         );
     // As high as a field's one line inside its rim.
     final high = retroDesktopEntryHeight(context);
+    // Larger letters make the box as high as a field with them, no higher.
+    final less =
+        RetroDesktopReach.padsAcross(context) &&
+            MediaQuery.textScalerOf(context).scale(14) > 14
+        ? 2.0
+        : 0.0;
     final press = Builder(
       builder: (context) => RetroDesktopPressable(
         focusNode: widget.focusNode,
@@ -1879,8 +1885,8 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             choice(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: RetroDesktopSpacing.s6,
+                              padding: EdgeInsets.symmetric(
+                                vertical: RetroDesktopSpacing.s6 - less,
                               ),
                             ),
                             const SizedBox(width: RetroDesktopSpacing.s6),
@@ -1916,11 +1922,11 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
                   style: widget.style,
                   // Its words start where a field's do (8 in): stacked in one
                   // column, a field and a popup read as one.
-                  padding: const EdgeInsetsDirectional.fromSTEB(
+                  padding: EdgeInsetsDirectional.fromSTEB(
                     RetroDesktopSpacing.s8,
-                    RetroDesktopSpacing.s8,
+                    RetroDesktopSpacing.s8 - less,
                     RetroDesktopSpacing.s12,
-                    RetroDesktopSpacing.s8,
+                    RetroDesktopSpacing.s8 - less,
                   ),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minHeight: high - 16),
