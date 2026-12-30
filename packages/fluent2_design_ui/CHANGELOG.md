@@ -14,10 +14,10 @@
 
 - `Fluent2Gauge` shows success and danger in the lighter colours in dark mode, as Fluent's own charts and
   `Fluent2ProgressBar` do. The deep ones were hard to see on the dark track.
-
-## 5.9.2
 - A `Fluent2IconButton` in a `Fluent2TextField` or a `Fluent2InputGroup` takes the field's height, 32. It made the field 34.
   With compact density a `Fluent2DateTimePicker` is as high as the other fields, too.
+
+## 5.9.2
 
 ### Fixed
 

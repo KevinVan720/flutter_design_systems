@@ -24,6 +24,8 @@
 - At 200 % text size a `KeycapDatePicker`, a `KeycapTimePicker` and a `KeycapTagInput` are as high as a
   `KeycapTextField`, 72 under a finger. They were 68 to 84.
 
+## 5.9.1
+
 ### Fixed
 
 - With several lines in a `KeycapTextField` the `trailing` keeps to the last one, and the words stand in the middle of

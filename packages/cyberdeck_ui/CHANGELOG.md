@@ -21,6 +21,8 @@
 - A button in a `CyberdeckTextField`, a `CyberdeckInputGroup` or a `CyberdeckDateTimePicker` takes the field's height,
   and so does the cross of a search field and the eye of a password. Under a pointer it made a field of 36 one of 40.
 
+## 5.11.1
+
 ### Fixed
 
 - With `CyberdeckFocus.outline` a field with the focus has one frame, its own edge in the outline. It had a second frame

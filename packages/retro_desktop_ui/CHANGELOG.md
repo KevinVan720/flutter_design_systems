@@ -23,6 +23,8 @@
   `RetroDesktopTextField`. They were 2 px lower. At 200 % text size a `RetroDesktopSelect` is as high as the other
   fields under a finger; it was 4 px higher.
 
+## 5.10.0
+
 ### Added
 
 - `RetroDesktopTextField.maxLines` and `RetroDesktopTextArea.maxLines`: the box is as high as its words from `lines` up
