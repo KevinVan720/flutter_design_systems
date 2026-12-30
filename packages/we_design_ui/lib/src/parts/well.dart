@@ -243,7 +243,8 @@ class _WeWellState extends State<WeWell> {
     final Widget box = ConstrainedBox(
       constraints: BoxConstraints(
         minWidth: part.look.minimumSize?.width ?? 0,
-        minHeight: part.look.minimumSize?.height ?? part.rowHeight,
+        minHeight:
+            part.look.minimumSize?.height ?? weFieldHeight(context, part),
       ),
       child: Padding(
         padding: room,
