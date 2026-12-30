@@ -1279,8 +1279,10 @@ class NeumorphicBreadcrumb extends StatelessWidget {
       style,
       t.breadcrumbStyle,
     ], NeumorphicStatesScope.of(context));
+    // As wide as its words: a chevron stands as far from a short step as from a long one.
     final floor =
-        look.tapTargetSize ?? NeumorphicChromeMetrics.targetOf(context);
+        look.tapTargetSize ??
+        Size(0, NeumorphicChromeMetrics.targetOf(context).height);
     // The links take the trail's style over their own.
     final link = NeumorphicStyle.layered([style, t.breadcrumbStyle]);
     return Semantics(

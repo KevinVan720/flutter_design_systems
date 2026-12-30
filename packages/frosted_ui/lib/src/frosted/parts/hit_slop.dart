@@ -41,13 +41,26 @@ class FrostedHitSlop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawTapTargetPadding(
-    minSize: Size.square(target ?? FrostedBreakpoints.hitTargetOf(context)),
+    minSize: switch (target) {
+      final side? => Size.square(side),
+      null => _least(context),
+    },
     alignment:
         FrostedTargetSide.maybeOf(context) ??
         alignment ??
         AlignmentDirectional.center,
     child: child,
   );
+
+  // The least target in force, which has no width in a line of words
+  // ([RawTapTargets.inLine]).
+  static Size _least(BuildContext context) {
+    final height = FrostedBreakpoints.hitTargetOf(context);
+    final width = RawTapTargets.maybeOf(context)
+        ?.sizeOn(RawPlatformScope.of(context))
+        .width;
+    return Size(width ?? height, height);
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

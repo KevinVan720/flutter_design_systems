@@ -1,3 +1,18 @@
+## 3.22.0
+
+### Added
+
+- `RawTapTargets.inLine`: tap targets for controls in a line of words, the steps of a breadcrumb say: as high as ever and
+  no wider than the words, so that what stands between two of them is as far from a short word as from a long one.
+
+### Fixed
+
+- The parts of a `RawDateField` and a `RawTimeField` share one tap target, the field: a press beside them goes to the
+  nearest, or to the first empty one. It always went to the first. So the least size their builders read has no width
+  any more (`RawTapTargets.inLine`), which had moved the figures of a time apart: 8 : 30.
+- The numbers of a `RawRulerPicker` are whole in a browser under a mask that fades the scale out. A "g" had lost its
+  foot.
+
 ## 3.21.0
 
 ### Added

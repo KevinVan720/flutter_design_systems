@@ -1,3 +1,13 @@
+## 5.9.2
+
+### Fixed
+
+- The arrows of a `ClayBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
+  width of a tap target round it, which moved them away. It is as high to press as before.
+- The last step of a `ClayBreadcrumb` is as far from its arrow as the others. It was 4 px nearer.
+- The figures of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure
+  than from the minutes. A press beside them goes to the nearest.
+
 ## 5.9.1
 
 ### Fixed

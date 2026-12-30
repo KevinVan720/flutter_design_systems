@@ -1,0 +1,392 @@
+/// Two tests a design system runs on what stands between two words of one line: the arrow
+/// between the steps of a breadcrumb, and the colon of a time or the strokes of a date.
+///
+/// Each stands in the middle of its gap, after a short word as after a long one. A step or
+/// a figure that takes a tap target's width round it pushes its own neighbours away; put
+/// `RawTapTargets.inLine` round the line instead.
+///
+/// ```dart
+/// testCrumbGaps(
+///   loadFonts: () => loadFontManifest(package: 'planner_ui'),
+///   app: (child) => PlannerApp(home: child),
+///   breadcrumb: (words) => PlannerBreadcrumb(
+///     crumbs: [
+///       for (final word in words) PlannerCrumb(label: word, onPressed: () {}),
+///     ],
+///   ),
+/// );
+/// testTypedGaps(
+///   loadFonts: () => loadFontManifest(package: 'planner_ui'),
+///   app: (child) => PlannerApp(home: child),
+///   textField: (words) => PlannerTextField(controller: words),
+///   times: {
+///     'time field': (hour, minute) => PlannerTimeField(
+///       value: PlannerTime(hour: hour, minute: minute),
+///       onChanged: (_) {},
+///     ),
+///   },
+/// );
+/// ```
+library;
+
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawDateField, RawTimeField;
+
+/// A breadcrumb whose steps are [words], each a link but the last.
+typedef BreadcrumbOf = Widget Function(List<String> words);
+
+/// A text field with the text of [words] in it, and no label.
+typedef TextFieldOf = Widget Function(TextEditingController words);
+
+/// A field with the time [hour]:[minute] in it.
+typedef TimeFieldOf = Widget Function(int hour, int minute);
+
+/// A field with the date [day] in it.
+typedef DateFieldOf = Widget Function(DateTime day);
+
+/// Tests that what stands between two steps of [breadcrumb] is in the middle, [within] that
+/// many pixels, and as far from a step of one letter as from one of ten; with a finger and
+/// with a pointer, left to right and right to left, at 200 % text size too (and twice
+/// [within], as an arrow that is a letter has more room on one side).
+///
+/// [loadFonts] loads the design system's own fonts first
+/// (`loadFontManifest(package: …)`).
+void testCrumbGaps({
+  required Widget Function(Widget child) app,
+  required BreadcrumbOf breadcrumb,
+  required Future<void> Function() loadFonts,
+  double within = .5,
+}) {
+  const words = ['HHHH', 'H', 'HHHHHHHHHH', 'HH'];
+  setUpAll(loadFonts);
+  for (final direction in TextDirection.values) {
+    for (final letters in const [1.0, 2.0]) {
+      testWidgets(
+        'breadcrumb: its arrows stand in the middle, ${direction.name}'
+        '${letters == 1 ? '' : ', letters twice as large'}',
+        (tester) async {
+          await _show(
+            tester,
+            app(
+              Directionality(
+                textDirection: direction,
+                child: Center(child: breadcrumb(words)),
+              ),
+            ),
+            letters: letters,
+          );
+          final steps = [
+            for (final word in words) _box(tester, _paragraphs(tester, word)),
+          ]..sort((a, b) => a.left.compareTo(b.left));
+          final gaps = await _gaps(tester, steps);
+          final room = [for (final gap in gaps) (gap.before + gap.after) / 2];
+          final drawn = gaps.join(', ');
+          for (final (i, gap) in gaps.indexed) {
+            expect(
+              (gap.before - gap.after).abs() / 2,
+              lessThanOrEqualTo(within * letters + .05),
+              reason: 'arrow ${i + 1} is out of the middle: $drawn',
+            );
+          }
+          expect(
+            room.reduce(math.max) - room.reduce(math.min),
+            lessThanOrEqualTo(2 * within * letters + .05),
+            reason: 'one arrow has more room than another: $drawn',
+          );
+        },
+        variant: _hands,
+      );
+    }
+  }
+}
+
+/// Tests that the colon of each of [times], and each stroke of each of [dates], is as close to the
+/// figures before it as to those after it, [within] that many pixels, and no further from either
+/// than one figure is wide; with one figure and with two, with a finger and with a pointer.
+/// None of them is a 1 at an edge: in figures of one width it has more room on its left.
+///
+/// With a [textField], each field is as high as that one, and its first figure starts where
+/// the words of that one do.
+///
+/// [times] are built on ui_core's `RawTimeField` and [dates] on its `RawDateField`. [open] opens
+/// what holds one, where a press has to do so first.
+///
+/// [loadFonts] loads the design system's own fonts first
+/// (`loadFontManifest(package: …)`).
+void testTypedGaps({
+  required Widget Function(Widget child) app,
+  Map<String, TimeFieldOf> times = const {},
+  Map<String, DateFieldOf> dates = const {},
+  required Future<void> Function() loadFonts,
+  TextFieldOf? textField,
+  Future<void> Function(WidgetTester tester)? open,
+  double within = .5,
+}) {
+  assert(times.isNotEmpty || dates.isNotEmpty, 'Name a field.');
+  setUpAll(loadFonts);
+  for (final (String name, Type type, String says, bool long, Widget field) in [
+    for (final MapEntry(key: name, value: field) in times.entries) ...[
+      (name, RawTimeField, '18:08', true, field(18, 8)),
+      (name, RawTimeField, '8:08', true, field(8, 8)),
+      (name, RawTimeField, '8:08 AM', false, field(8, 8)),
+    ],
+    for (final MapEntry(key: name, value: field) in dates.entries) ...[
+      (name, RawDateField, '10/8/2026', true, field(DateTime(2026, 10, 8))),
+      (name, RawDateField, '8/20/2026', true, field(DateTime(2026, 8, 20))),
+    ],
+  ]) {
+    testWidgets(
+      '$name: what is between the figures of $says is as close to both',
+      (tester) async {
+        tester.platformDispatcher.alwaysUse24HourFormatTestValue = long;
+        addTearDown(tester.platformDispatcher.clearAlwaysUse24HourTestValue);
+        await _show(
+          tester,
+          app(Center(child: SizedBox(width: 300, child: field))),
+        );
+        if (open != null) {
+          await open(tester);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+        }
+        final figures = [
+          for (final part in _paragraphs(
+            tester,
+            RegExp(r'^\d+$'),
+            within: find.byType(type).first,
+          ))
+            _box(tester, [part]),
+        ]..sort((a, b) => a.left.compareTo(b.left));
+        expect(figures, hasLength(type == RawTimeField ? 2 : 3));
+        final gaps = await _gaps(tester, figures);
+        final drawn = gaps.join(', ');
+        for (final gap in gaps) {
+          expect(
+            (gap.before - gap.after).abs() / 2,
+            lessThanOrEqualTo(within + .05),
+            reason: 'out of the middle: $drawn',
+          );
+          expect(
+            math.max(gap.before, gap.after),
+            lessThanOrEqualTo(
+              _figure(tester, within: find.byType(type).first) + .05,
+            ),
+            reason: 'the figures fall apart: $drawn',
+          );
+        }
+      },
+      variant: _hands,
+    );
+  }
+  if (textField == null) return;
+  for (final (String name, Widget field) in [
+    for (final MapEntry(key: name, value: field) in times.entries)
+      (name, field(10, 8)),
+    for (final MapEntry(key: name, value: field) in dates.entries)
+      (name, field(DateTime(2026, 10, 8))),
+  ]) {
+    testWidgets('$name: it starts where a text field does, and is as high', (
+      tester,
+    ) async {
+      final words = TextEditingController(text: '10');
+      addTearDown(words.dispose);
+      final typed = GlobalKey(), text = GlobalKey();
+      await _show(
+        tester,
+        app(
+          Center(
+            child: SizedBox(
+              width: 300,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  KeyedSubtree(key: typed, child: field),
+                  KeyedSubtree(key: text, child: textField(words)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final figures = tester.getRect(
+        find.descendant(of: find.byKey(typed), matching: find.text('10')),
+      );
+      final line = tester.getRect(
+        find.descendant(
+          of: find.byKey(text),
+          matching: find.byWidgetPredicate((w) => w is EditableText),
+        ),
+      );
+      final box = tester.getRect(find.byKey(typed));
+      final beside = tester.getRect(find.byKey(text));
+      expect(
+        figures.left - box.left,
+        moreOrLessEquals(line.left - beside.left, epsilon: within + .05),
+        reason: 'the first figure and the words of a text field',
+      );
+      expect(
+        box.height,
+        moreOrLessEquals(beside.height, epsilon: within + .05),
+        reason: 'the height of the two fields',
+      );
+    }, variant: _hands);
+  }
+}
+
+// How wide one figure is.
+double _figure(WidgetTester tester, {required Finder within}) => [
+  for (final part in _paragraphs(tester, RegExp(r'^\d+$'), within: within))
+    _box(tester, [part]).width / part.text.toPlainText().length,
+].reduce(math.max);
+
+const _hands = TargetPlatformVariant({
+  TargetPlatform.iOS,
+  TargetPlatform.macOS,
+});
+
+const _ratio = 3.0;
+
+Future<void> _show(
+  WidgetTester tester,
+  Widget app, {
+  double letters = 1,
+}) async {
+  tester.view
+    ..physicalSize = const Size(1000, 800) * _ratio
+    ..devicePixelRatio = _ratio;
+  tester.platformDispatcher.textScaleFactorTestValue = letters;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  await tester.pumpWidget(app);
+  // What a design system draws with may still have to load.
+  for (var i = 0; i < 3; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+}
+
+// The paragraphs whose whole text is [text], or matches it.
+Iterable<RenderParagraph> _paragraphs(
+  WidgetTester tester,
+  Pattern text, {
+  Finder? within,
+}) => tester
+    .renderObjectList<RenderParagraph>(
+      within == null
+          ? find.byType(RichText)
+          : find.descendant(of: within, matching: find.byType(RichText)),
+    )
+    .where(
+      (p) =>
+          text.matchAsPrefix(p.text.toPlainText())?.end ==
+          p.text.toPlainText().length,
+    );
+
+// A word's box, down to the line it stands on: an underline is no part of it.
+Rect _box(WidgetTester tester, Iterable<RenderParagraph> words) {
+  expect(words, isNotEmpty, reason: 'a word is not on the page');
+  final word = words.first;
+  final foot = word.getDryBaseline(word.constraints, TextBaseline.alphabetic);
+  return MatrixUtils.transformRect(
+    word.getTransformTo(null),
+    Offset.zero & Size(word.size.width, foot ?? word.size.height),
+  );
+}
+
+// The room before what stands between two words, and after it.
+@immutable
+class _Gap {
+  const _Gap(this.before, this.after);
+
+  final double before;
+  final double after;
+
+  @override
+  String toString() =>
+      '${before.toStringAsFixed(1)} | ${after.toStringAsFixed(1)}';
+}
+
+// The gaps between [words], each split by what is drawn in it, from ink to ink.
+Future<List<_Gap>> _gaps(WidgetTester tester, List<Rect> words) async {
+  final view = tester.binding.renderViews.first;
+  final layer = view.debugLayer! as OffsetLayer;
+  final (width, bytes) = (await tester.runAsync(() async {
+    final image = await layer.toImage(view.paintBounds);
+    final bytes = (await image.toByteData())!;
+    final width = image.width;
+    image.dispose();
+    return (width, bytes);
+  }))!;
+  Rect drawn(Rect r) => Rect.fromLTRB(
+    r.left * _ratio,
+    r.top * _ratio,
+    r.right * _ratio,
+    r.bottom * _ratio,
+  );
+  return [
+    for (var i = 0; i + 1 < words.length; i++)
+      _gap(bytes, width, drawn(words[i]), drawn(words[i + 1])),
+  ];
+}
+
+// The gap between the words in [a] and [b], each read in its own rows. The ground of a row
+// is what is right beside them: a letter keeps a little room in its own box.
+_Gap _gap(ByteData bytes, int width, Rect a, Rect b) {
+  int at(int x, int y) => bytes.getUint32((y * width + x) * 4);
+  int apart(int one, int other) {
+    var sum = 0;
+    for (final shift in const [24, 16, 8]) {
+      sum += ((one >> shift & 0xff) - (other >> shift & 0xff)).abs();
+    }
+    return sum;
+  }
+
+  final from = a.right.ceil(), to = b.left.floor();
+  if (to - from < 2) fail('The words touch');
+  // Two of each side: a slanted letter reaches past its box.
+  final beside = [
+    for (final x in [from, from + 2, to - 1, to - 3]) x.clamp(from, to - 1),
+  ];
+  // The columns inked in [area], against the strongest of them.
+  (int, int) ink(Rect area) {
+    final start = area.left.floor(), end = area.right.ceil();
+    final strong = List.filled(end - start, 0);
+    for (var y = area.top.floor(); y < area.bottom.ceil(); y++) {
+      for (var x = start; x < end; x++) {
+        final least = [
+          for (final ground in beside) apart(at(x, y), at(ground, y)),
+        ].reduce(math.min);
+        strong[x - start] = math.max(strong[x - start], least);
+      }
+    }
+    final most = strong.reduce(math.max);
+    if (most < 16) fail('Nothing is drawn between two words');
+    bool inked(int v) => v > most / 2;
+    return (
+      start + strong.indexWhere(inked),
+      start + strong.lastIndexWhere(inked) + 1,
+    );
+  }
+
+  final (_, wordEnds) = ink(a);
+  final (wordStarts, _) = ink(b);
+  final (signStarts, signEnds) = ink(
+    Rect.fromLTRB(
+      from.toDouble(),
+      math.min(a.top, b.top),
+      to.toDouble(),
+      math.max(a.bottom, b.bottom),
+    ),
+  );
+  return _Gap(
+    (signStarts - wordEnds) / _ratio,
+    (wordStarts - signEnds) / _ratio,
+  );
+}

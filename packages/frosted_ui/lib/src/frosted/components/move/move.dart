@@ -142,11 +142,15 @@ class FrostedBreadcrumb extends StatelessWidget {
       explicitChildNodes: true,
       // The crumbs stand 6 apart, their targets taking the room between
       // them (ui_core's chip group).
-      child: RawChipGroup(
-        spacing: FrostedSpacing.s6,
-        runSpacing: FrostedSpacing.s4,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: children,
+      child: RawTapTargetScope(
+        // An arrow stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: RawChipGroup(
+          spacing: FrostedSpacing.s6,
+          runSpacing: FrostedSpacing.s4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: children,
+        ),
       ),
     );
   }

@@ -293,8 +293,12 @@ Widget hyperSegmentWell(
   final line = painter.height;
   painter.dispose();
   // As tall as a field with a line of text, in large text too.
-  final reach = RawTapTargets.of(context).sizeOn().height;
-  final above = math.max(4.0, (line + 30 - math.max(reach, line + 4)) / 2);
+  final tallest = [
+    RawTapTargets.of(context).sizeOn().height,
+    line + 4,
+    if (icon != null) hyperKeyExtent(context),
+  ].reduce(math.max);
+  final above = math.max(4.0, (line + 30 - tallest) / 2);
   return HyperWell(
     layers: layers,
     enabled: enabled,
@@ -362,32 +366,17 @@ Widget hyperDateSegment(
   final part = HyperPart(context, layers, {if (!enabled) WidgetState.disabled});
   final c = part.colors;
   final here = segment.states.contains(WidgetState.focused);
-  // An hour of one figure stands at the colon after it, not in the middle of
-  // the room for two.
-  final narrow =
-      segment.type == RawDateSegmentType.hour && segment.text.length == 1;
   return RawTapTargetPadding(
-    // No room beside a part: it would spread the figures. A press beside them all
-    // goes to the first.
-    minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
     child: HyperWellSpot(
       active: here,
-      child: ConstrainedBox(
-        // One figure is as wide to hit as two.
-        constraints: BoxConstraints(minWidth: narrow ? 0 : 24),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: _segmentPad,
-            vertical: 2,
-          ),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Text(
-              segment.text,
-              style: _segmentText(part, segment.isPlaceholder ? c.hint : c.ink),
-            ),
-          ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: _segmentPad,
+          vertical: 2,
+        ),
+        child: Text(
+          segment.text,
+          style: _segmentText(part, segment.isPlaceholder ? c.hint : c.ink),
         ),
       ),
     ),

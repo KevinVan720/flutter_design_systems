@@ -70,103 +70,107 @@ class StudioBreadcrumb extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: RawChipGroup(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: StudioSpacing.tight,
-        children: [
-          for (final (i, crumb) in crumbs.indexed) ...[
-            if (i > 0)
-              ExcludeSemantics(
-                child: StudioGlyph(
-                  RawGlyph.chevronEnd,
-                  size:
-                      RawStyleOf([
-                        style,
-                        theme.components.breadcrumb,
-                      ], const {}).iconSize ??
-                      StudioIconSizes.small,
-                  color: c.legendMuted,
+      child: RawTapTargetScope(
+        // An arrow stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: RawChipGroup(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: StudioSpacing.tight,
+          children: [
+            for (final (i, crumb) in crumbs.indexed) ...[
+              if (i > 0)
+                ExcludeSemantics(
+                  child: StudioGlyph(
+                    RawGlyph.chevronEnd,
+                    size:
+                        RawStyleOf([
+                          style,
+                          theme.components.breadcrumb,
+                        ], const {}).iconSize ??
+                        StudioIconSizes.small,
+                    color: c.legendMuted,
+                  ),
                 ),
-              ),
-            if (i == crumbs.length - 1 || crumb.onPressed == null)
-              Semantics(
-                // The page you are on.
-                selected: i == crumbs.length - 1,
-                child: Padding(
-                  padding:
-                      RawStyleOf(
-                        [style, theme.components.breadcrumb],
-                        const {WidgetState.selected},
-                      ).padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(
-                        horizontal: StudioSpacing.hair,
-                      ),
-                  child: StudioSlotText(
-                    crumb.label,
-                    style:
+              if (i == crumbs.length - 1 || crumb.onPressed == null)
+                Semantics(
+                  // The page you are on.
+                  selected: i == crumbs.length - 1,
+                  child: Padding(
+                    padding:
                         RawStyleOf(
                           [style, theme.components.breadcrumb],
                           const {WidgetState.selected},
-                        ).text(
-                          theme.textTheme.secondary.copyWith(
-                            color: c.legend,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        ).padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: StudioSpacing.hair,
                         ),
-                  ),
-                ),
-              )
-            else
-              RawButton(
-                onPressed: crumb.onPressed,
-                semanticLabel: studioPlainText(crumb.label),
-                excludeSemantics: true,
-                role: RawButtonRole.link,
-                builder: (context, states, _) {
-                  final layered = RawStyleOf([
-                    style,
-                    theme.components.breadcrumb,
-                  ], states);
-                  return RawTapTargetPadding(
-                    minSize: studioMinTapTargetSize(
-                      context,
-                      layered.tapTargetSize,
-                    ),
-                    child: AnimatedStudioSurface(
-                      style: layered,
-                      states: states,
-                      // An app's outline, line, relief and shadows on the
-                      // recess a press shows.
-                      decoration: layered.frameOn(
-                        c.recessDecoration.copyWith(
-                          radius: theme.radiusSmall,
-                          presence: states.contains(WidgetState.pressed)
-                              ? 1
-                              : 0,
-                          focus: studioEdgeLight(c, states),
-                        ),
-                      ),
-                      child: Padding(
-                        padding:
-                            layered.padding(Directionality.of(context)) ??
-                            const EdgeInsets.symmetric(
-                              horizontal: StudioSpacing.hair,
-                            ),
-                        child: StudioSlotText(
-                          crumb.label,
-                          style: layered.text(
+                    child: StudioSlotText(
+                      crumb.label,
+                      style:
+                          RawStyleOf(
+                            [style, theme.components.breadcrumb],
+                            const {WidgetState.selected},
+                          ).text(
                             theme.textTheme.secondary.copyWith(
-                              color: layered.foregroundColor ?? c.legendMuted,
+                              color: c.legend,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                    ),
+                  ),
+                )
+              else
+                RawButton(
+                  onPressed: crumb.onPressed,
+                  semanticLabel: studioPlainText(crumb.label),
+                  excludeSemantics: true,
+                  role: RawButtonRole.link,
+                  builder: (context, states, _) {
+                    final layered = RawStyleOf([
+                      style,
+                      theme.components.breadcrumb,
+                    ], states);
+                    return RawTapTargetPadding(
+                      minSize: studioMinTapTargetSize(
+                        context,
+                        layered.tapTargetSize,
+                      ),
+                      child: AnimatedStudioSurface(
+                        style: layered,
+                        states: states,
+                        // An app's outline, line, relief and shadows on the
+                        // recess a press shows.
+                        decoration: layered.frameOn(
+                          c.recessDecoration.copyWith(
+                            radius: theme.radiusSmall,
+                            presence: states.contains(WidgetState.pressed)
+                                ? 1
+                                : 0,
+                            focus: studioEdgeLight(c, states),
+                          ),
+                        ),
+                        child: Padding(
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              const EdgeInsets.symmetric(
+                                horizontal: StudioSpacing.hair,
+                              ),
+                          child: StudioSlotText(
+                            crumb.label,
+                            style: layered.text(
+                              theme.textTheme.secondary.copyWith(
+                                color: layered.foregroundColor ?? c.legendMuted,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  );
-                },
-              ),
+                    );
+                  },
+                ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

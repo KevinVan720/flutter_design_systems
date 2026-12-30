@@ -107,90 +107,103 @@ class ApplianceBreadcrumb extends StatelessWidget {
       label:
           semanticLabel ?? ApplianceLocalizations.of(context).breadcrumbLabel,
       explicitChildNodes: true,
-      child: RawChipGroup(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        runSpacing: ApplianceSpacing.tight,
-        children: [
-          for (final (i, crumb) in crumbs.indexed) ...[
-            if (i > 0)
-              ExcludeSemantics(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ApplianceSpacing.tight,
-                  ),
-                  child: _Chevron(color: c.textDisabled),
-                ),
-              ),
-            if (i == last || crumb.onPressed == null)
-              Semantics(
-                label: applianceTextOf(crumb.label),
-                // The page you are on.
-                selected: i == last,
-                child: ExcludeSemantics(
-                  excluding: applianceTextOf(crumb.label) != null,
-                  child: applianceSlot(
-                    crumb.label,
-                    t.secondary.copyWith(
-                      color: c.text,
-                      fontWeight: FontWeight.w600,
+      child: RawTapTargetScope(
+        // An arrow stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: RawChipGroup(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: ApplianceSpacing.tight,
+          children: [
+            for (final (i, crumb) in crumbs.indexed) ...[
+              if (i > 0)
+                ExcludeSemantics(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ApplianceSpacing.tight,
                     ),
-                    (words, style) => Text(words, style: style),
+                    child: _Chevron(color: c.textDisabled),
                   ),
                 ),
-              )
-            else
-              RawButton(
-                onPressed: crumb.onPressed,
-                role: RawButtonRole.link,
-                semanticLabel: applianceTextOf(crumb.label),
-                excludeSemantics: applianceTextOf(crumb.label) != null,
-                builder: (context, states, _) {
-                  final layered = RawStyleOf([style, theme.linkStyle], states);
-                  final ink =
-                      layered.foregroundColor ??
-                      (states.contains(WidgetState.pressed)
-                          ? c.text
-                          : c.textMuted);
-                  return applianceTapTarget(
-                    context,
-                    layered,
-                    child: AnimatedApplianceSurface(
-                      decoration: ApplianceSurfaceDecoration(
-                        top: c.surface.withValues(alpha: 0),
-                        bottom: c.surface.withValues(alpha: 0),
-                        lift: 0,
-                        radius: BorderRadius.circular(
-                          applianceTightCorner(theme, ApplianceSpacing.tight),
-                        ),
-                        foreground: ink,
-                        focus: states.contains(WidgetState.focused)
-                            ? c.focus
-                            : c.focus.withValues(alpha: 0),
+              if (i == last || crumb.onPressed == null)
+                Semantics(
+                  label: applianceTextOf(crumb.label),
+                  // The page you are on.
+                  selected: i == last,
+                  child: ExcludeSemantics(
+                    excluding: applianceTextOf(crumb.label) != null,
+                    child: Padding(
+                      // The room a link has beside its words.
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ApplianceSpacing.nudge,
                       ),
-                      child: Padding(
-                        padding:
-                            layered.padding(Directionality.of(context)) ??
-                            const EdgeInsets.symmetric(
-                              horizontal: ApplianceSpacing.nudge,
-                            ),
-                        child: applianceSlot(
-                          crumb.label,
-                          layered.text(
-                            t.secondary.copyWith(
-                              color: ink,
-                              decoration: TextDecoration.underline,
-                              decorationColor: c.hairline,
-                            ),
+                      child: applianceSlot(
+                        crumb.label,
+                        t.secondary.copyWith(
+                          color: c.text,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        (words, style) => Text(words, style: style),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                RawButton(
+                  onPressed: crumb.onPressed,
+                  role: RawButtonRole.link,
+                  semanticLabel: applianceTextOf(crumb.label),
+                  excludeSemantics: applianceTextOf(crumb.label) != null,
+                  builder: (context, states, _) {
+                    final layered = RawStyleOf([
+                      style,
+                      theme.linkStyle,
+                    ], states);
+                    final ink =
+                        layered.foregroundColor ??
+                        (states.contains(WidgetState.pressed)
+                            ? c.text
+                            : c.textMuted);
+                    return applianceTapTarget(
+                      context,
+                      layered,
+                      child: AnimatedApplianceSurface(
+                        decoration: ApplianceSurfaceDecoration(
+                          top: c.surface.withValues(alpha: 0),
+                          bottom: c.surface.withValues(alpha: 0),
+                          lift: 0,
+                          radius: BorderRadius.circular(
+                            applianceTightCorner(theme, ApplianceSpacing.tight),
                           ),
-                          (words, style) => Text(words, style: style),
+                          foreground: ink,
+                          focus: states.contains(WidgetState.focused)
+                              ? c.focus
+                              : c.focus.withValues(alpha: 0),
+                        ),
+                        child: Padding(
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              const EdgeInsets.symmetric(
+                                horizontal: ApplianceSpacing.nudge,
+                              ),
+                          child: applianceSlot(
+                            crumb.label,
+                            layered.text(
+                              t.secondary.copyWith(
+                                color: ink,
+                                decoration: TextDecoration.underline,
+                                decorationColor: c.hairline,
+                              ),
+                            ),
+                            (words, style) => Text(words, style: style),
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                },
-              ),
+                    );
+                  },
+                ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

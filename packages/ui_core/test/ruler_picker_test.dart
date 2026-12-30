@@ -279,6 +279,22 @@ void main() {
       expect(_state(tester).value, 100);
     });
 
+    // In a browser a layer with a mask, an opacity or a filter ends where its
+    // lowest words are measured to end, a pixel above where they are drawn.
+    testWidgets('its scale is drawn as far as its foot', (tester) async {
+      await tester.pumpWidget(harness(const _Ruler()));
+      final scale = find.descendant(
+        of: find.byType(RawRulerPicker),
+        matching: find.byType(CustomPaint),
+      );
+      final box = tester.getSize(scale.first);
+      expect(box, const Size(300, 80));
+      expect(
+        scale.first,
+        paints..rect(rect: Rect.fromLTWH(0, box.height - 1, box.width, 1)),
+      );
+    });
+
     testWidgets('200% text: the ticks and the label lay out', (tester) async {
       await tester.pumpWidget(harness(const _Ruler(), textScale: 2));
       expect(tester.takeException(), isNull);

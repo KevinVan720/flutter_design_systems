@@ -1123,6 +1123,13 @@ Widget _timeWell(
   final room =
       look.artPadding(grid, Directionality.of(context)) ??
       pixelRoom(theme, pixelInsetsFor(Directionality.of(context), 4, 3, 4, 3));
+  // A segment's target reaches into the well's room above and below its line,
+  // so the well stays as high as a text field's.
+  final body = theme.textTheme.body;
+  final line = (body.fontSize ?? 14) * (body.height ?? 1);
+  final reach = RawTapTargets.of(context).sizeOn().height;
+  double beside(num room) =>
+      grid.ceilExtent(math.max(0, room * u - math.max(0, reach - line) / 2));
   return PixelFocusMark(
     shown: states.contains(WidgetState.focused),
     child: PixelPaint(
@@ -1141,9 +1148,9 @@ Widget _timeWell(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           room.left * u,
-          room.top * u,
+          beside(room.top),
           room.right * u,
-          room.bottom * u,
+          beside(room.bottom),
         ),
         child: segments,
       ),

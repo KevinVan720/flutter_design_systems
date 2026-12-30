@@ -1096,65 +1096,73 @@ class PixelBreadcrumb extends StatelessWidget {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final grid = PixelGrid.of(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final look = PixelStyleOf([style, theme.breadcrumbStyle], const {});
     final words = look.text(theme.textTheme.body);
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: grid.art(3),
-        runSpacing: grid.art(2),
-        children: [
-          for (final (i, crumb) in crumbs.indexed)
-            // The chevron stays with the step it leads to.
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (i > 0) ...[
-                  ExcludeSemantics(
-                    child: PixelIcon(
-                      PixelIcons.chevronEnd,
-                      color: look.iconColor ?? c.textMuted,
+      child: RawTapTargetScope(
+        // An arrow stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          // A letter keeps an empty pixel after it, whichever way the steps go.
+          spacing: grid.art(rtl ? 3 : 2),
+          runSpacing: grid.art(2),
+          children: [
+            for (final (i, crumb) in crumbs.indexed)
+              // The chevron stays with the step it leads to.
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (i > 0) ...[
+                    ExcludeSemantics(
+                      child: PixelIcon(
+                        PixelIcons.chevronEnd,
+                        color: look.iconColor ?? c.textMuted,
+                      ),
                     ),
-                  ),
-                  const PixelGapX(3),
-                ],
-                Flexible(
-                  child: i < crumbs.length - 1 && crumb.onPressed != null
-                      ? PixelLink(
-                          Text(
-                            crumb.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          onPressed: crumb.onPressed,
-                          style: PixelStyle(
-                            textStyle: WidgetStatePropertyAll(words),
-                          ),
-                        )
-                      : Semantics(
-                          selected: i == crumbs.length - 1,
-                          child: Padding(
-                            // Level with the links, which keep a line under
-                            // them.
-                            padding: EdgeInsets.only(bottom: grid.unit),
-                            child: PixelText(
+                    PixelGapX(rtl ? 2 : 3),
+                  ],
+                  Flexible(
+                    child: i < crumbs.length - 1 && crumb.onPressed != null
+                        ? PixelLink(
+                            Text(
                               crumb.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: words.copyWith(
-                                color: look.words(
-                                  i == crumbs.length - 1 ? c.text : c.textMuted,
+                            ),
+                            onPressed: crumb.onPressed,
+                            style: PixelStyle(
+                              textStyle: WidgetStatePropertyAll(words),
+                            ),
+                          )
+                        : Semantics(
+                            selected: i == crumbs.length - 1,
+                            child: Padding(
+                              // Level with the links, which keep a line under
+                              // them.
+                              padding: EdgeInsets.only(bottom: grid.unit),
+                              child: PixelText(
+                                crumb.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: words.copyWith(
+                                  color: look.words(
+                                    i == crumbs.length - 1
+                                        ? c.text
+                                        : c.textMuted,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                ),
-              ],
-            ),
-        ],
+                  ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

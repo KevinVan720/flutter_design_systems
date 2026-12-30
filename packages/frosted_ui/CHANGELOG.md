@@ -1,3 +1,10 @@
+## 5.11.2
+
+### Fixed
+
+- The arrows of a `FrostedBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
+  width of a tap target round it, which moved them away. It is as high to press as before.
+
 ## 5.11.1
 
 ### Changed

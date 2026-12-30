@@ -1,3 +1,12 @@
+## 2.13.0
+
+### Added
+
+- `even_gaps.dart` with `testCrumbGaps` and `testTypedGaps`: the arrow between two steps of a breadcrumb stands in the
+  middle, as far from a step of one letter as from one of ten, and the colon of a time and the strokes of a date as close
+  to the figures before as after. A time or date field is as high as a text field, and its first figure starts where the
+  words of one do. It needs ui_core 3.22.0.
+
 ## 2.12.0
 
 ### Added

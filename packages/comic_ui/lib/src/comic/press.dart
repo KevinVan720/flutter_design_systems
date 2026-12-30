@@ -53,18 +53,22 @@ const RawTapTargets comicTapTargets = RawTapTargets(pointer: Size.square(40));
 
 /// The least target at [context]: the smallest target in force for what reaches the controls there (40 under Comic's own
 /// smallest targets). None inside a row that takes the press itself (a check row's box).
-double comicTargetOf(BuildContext context) => ComicRowMark.inRow(context)
-    ? 0
-    : RawTapTargets.of(context).sizeOn().shortestSide;
+double comicTargetOf(BuildContext context) =>
+    ComicRowMark.inRow(context) ? 0 : RawTapTargets.of(context).sizeOn().height;
 
 /// The least target [look] asks at [context]: its `tapTargetSize`, never under the smallest target in force there
 /// ([comicTargetOf]): an app's size can raise it, not lower it.
 Size comicTargetSizeOf(BuildContext context, RawStyleOf? look) {
-  final floor = comicTargetOf(context);
+  final floor = ComicRowMark.inRow(context)
+      ? Size.zero
+      : RawTapTargets.of(context).sizeOn();
   final asked = look?.tapTargetSize;
   return asked == null
-      ? Size.square(floor)
-      : Size(math.max(asked.width, floor), math.max(asked.height, floor));
+      ? floor
+      : Size(
+          math.max(asked.width, floor.width),
+          math.max(asked.height, floor.height),
+        );
 }
 
 /// The curve every change of a part's state moves on: a quick cut that lands without a drift.

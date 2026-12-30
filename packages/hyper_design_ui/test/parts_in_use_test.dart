@@ -888,6 +888,91 @@ void main() {
     await clear(tester);
   });
 
+  testWidgets('on a black page what is under a pointer is seen', (
+    tester,
+  ) async {
+    final theme = HyperThemeData.dark();
+    await show(
+      tester,
+      theme: theme,
+      HyperPagination(page: 0, pageCount: 3, onChanged: (_) {}),
+    );
+    final step = tester.getCenter(find.byType(HyperIcon).last);
+    Future<double> under(Offset at, Offset beside) async {
+      final mouse = await _over(tester, at);
+      final color = await _at(tester, beside);
+      await mouse.removePointer();
+      return color.r;
+    }
+
+    final number = await under(
+      tester.getCenter(find.text('2')),
+      _beside(tester, '2'),
+    );
+    expect(
+      number,
+      closeTo(await under(step, step - const Offset(12, 0)), 0.005),
+    );
+    expect(number, greaterThan(0.05));
+    await clear(tester);
+  });
+
+  testWidgets("the keyboard's line round a page's number stays inside it", (
+    tester,
+  ) async {
+    await show(
+      tester,
+      HyperPagination(page: 1, pageCount: 3, onChanged: (_) {}),
+    );
+    final before = await seen(tester);
+    for (var i = 0; i < 3; i++) {
+      await _key(tester, LogicalKeyboardKey.tab);
+    }
+    final number = _rings(tester, find.byType(HyperPagination)).single;
+    final after = await seen(tester);
+    final beside = number.inflate(8);
+    expect(changed(tester, before, after, number), greaterThan(40));
+    for (final strip in [
+      Rect.fromLTRB(beside.left, beside.top, number.left, beside.bottom),
+      Rect.fromLTRB(number.right, beside.top, beside.right, beside.bottom),
+    ]) {
+      expect(changed(tester, before, after, strip, least: 60), 0);
+    }
+    await clear(tester);
+  });
+
+  testWidgets('a chosen word of a group keeps its ground until it is pressed', (
+    tester,
+  ) async {
+    for (final theme in [HyperThemeData.light(), HyperThemeData.dark()]) {
+      await show(
+        tester,
+        theme: theme,
+        HyperToggleGroup(
+          options: const [
+            HyperSegment(value: 0, label: 'List'),
+            HyperSegment(value: 1, label: 'Grid'),
+          ],
+          selected: const {0},
+          onSelectionChanged: (_) {},
+        ),
+      );
+      final place = _beside(tester, 'List');
+      final rest = await _at(tester, place);
+      final mouse = await _over(tester, tester.getCenter(find.text('List')));
+      expect(await _at(tester, place), rest);
+      await mouse.down(tester.getCenter(find.text('List')));
+      await wait(tester);
+      expect(await _at(tester, place), isNot(rest));
+      await mouse.cancel();
+      await mouse.removePointer();
+      await _key(tester, LogicalKeyboardKey.tab);
+      expect(_rings(tester, find.byType(HyperToggleGroup<int>)), hasLength(1));
+      expect(await _at(tester, place), rest);
+    }
+    await clear(tester);
+  });
+
   test("the keyboard's line round a nearly square corner is nearly square", () {
     HyperOutline round(double radius) =>
         HyperOutline(const Rect.fromLTWH(0, 0, 80, 40), radius).deflate(-3.75);

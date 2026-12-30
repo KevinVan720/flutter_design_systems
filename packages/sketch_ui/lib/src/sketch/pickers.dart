@@ -1411,7 +1411,7 @@ _segmentBox(
         hovered: states.contains(WidgetState.hovered),
         isError: faulty,
         seed: seed,
-        padding: const EdgeInsetsDirectional.only(start: 10, end: 12),
+        padding: const EdgeInsetsDirectional.only(start: 11, end: 12),
         child: Row(
           children: [
             Expanded(
@@ -1429,13 +1429,11 @@ _segmentBox(
         Text(literal, style: figures.copyWith(color: c.textMuted)),
     segment: (context, segment) {
       final on = segment.states.contains(WidgetState.focused);
-      final touch = RawTapTargets.of(context).touch;
-      // Each segment answers a finger in a 40 dp box; its wash hugs the
+      // Each segment answers a finger over 40 dp of height; its wash hugs the
       // figures.
       return ConstrainedBox(
         constraints: BoxConstraints(
-          minWidth: touch.width,
-          minHeight: touch.height,
+          minHeight: RawTapTargets.of(context).touch.height,
         ),
         child: Center(
           widthFactor: 1,

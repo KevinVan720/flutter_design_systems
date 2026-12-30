@@ -82,89 +82,93 @@ class LedgerBreadcrumb extends StatelessWidget {
       label: LedgerLocalizations.of(context).breadcrumb,
       // The steps and slashes stand face to face, a way back's target
       // reaching into the room between (ui_core's RawChipGroup).
-      child: RawChipGroup(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          for (final (i, c) in crumbs.indexed)
-            if (i == crumbs.length - 1 || c.onTap == null)
-              Semantics(
-                label: c.label,
-                value: i == crumbs.length - 1
-                    ? LedgerLocalizations.of(context).currentPage
-                    : null,
-                excludeSemantics: true,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // A long step wraps in its run rather than overflow it.
-                    Flexible(
-                      child: Text(
-                        upperCaseFor(
-                          c.label,
-                          Localizations.maybeLocaleOf(context),
-                        ),
-                        style: so.textStyleIn(
-                          t.meta.medium,
-                          so.foregroundColor ?? t.textPrimary,
+      child: RawTapTargetScope(
+        // A slash stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: RawChipGroup(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            for (final (i, c) in crumbs.indexed)
+              if (i == crumbs.length - 1 || c.onTap == null)
+                Semantics(
+                  label: c.label,
+                  value: i == crumbs.length - 1
+                      ? LedgerLocalizations.of(context).currentPage
+                      : null,
+                  excludeSemantics: true,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // A long step wraps in its run rather than overflow it.
+                      Flexible(
+                        child: Text(
+                          upperCaseFor(
+                            c.label,
+                            Localizations.maybeLocaleOf(context),
+                          ),
+                          style: so.textStyleIn(
+                            t.meta.medium,
+                            so.foregroundColor ?? t.textPrimary,
+                          ),
                         ),
                       ),
-                    ),
-                    if (i < crumbs.length - 1) slash,
-                  ],
-                ),
-              )
-            else
-              // A way back carries the slash after it inside its target, so
-              // the room a short step's target needs past its words falls
-              // after the slash, never between the step and its slash: the
-              // slashes stand evenly between the steps.
-              RawTapTargetPadding(
-                minSize: so.tapTargetSize,
-                alignment: i == 0
-                    ? AlignmentDirectional.centerStart
-                    : AlignmentDirectional.center,
-                child: LedgerPressable(
-                  onTap: c.onTap,
-                  role: LedgerPressRole.link,
-                  semanticLabel: c.label,
-                  child: Builder(
-                    builder: (context) {
-                      final hot = LedgerPressStates.isHot(context);
-                      return Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: LedgerSurface(
-                              style: LedgerSurfaceStyle(
-                                foregroundColor: hot
-                                    ? t.textPrimary
-                                    : so.foregroundColor ?? t.textSecondary,
-                              ),
-                              builder: (context, s, _) => Text(
-                                upperCaseFor(
-                                  c.label,
-                                  Localizations.maybeLocaleOf(context),
+                      if (i < crumbs.length - 1) slash,
+                    ],
+                  ),
+                )
+              else
+                // A way back carries the slash after it inside its target, so
+                // the room a short step's target needs past its words falls
+                // after the slash, never between the step and its slash: the
+                // slashes stand evenly between the steps.
+                RawTapTargetPadding(
+                  minSize: so.tapTargetSize,
+                  alignment: i == 0
+                      ? AlignmentDirectional.centerStart
+                      : AlignmentDirectional.center,
+                  child: LedgerPressable(
+                    onTap: c.onTap,
+                    role: LedgerPressRole.link,
+                    semanticLabel: c.label,
+                    child: Builder(
+                      builder: (context) {
+                        final hot = LedgerPressStates.isHot(context);
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: LedgerSurface(
+                                style: LedgerSurfaceStyle(
+                                  foregroundColor: hot
+                                      ? t.textPrimary
+                                      : so.foregroundColor ?? t.textSecondary,
                                 ),
-                                semanticsLabel: c.label,
-                                style: so
-                                    .textStyleIn(t.meta, s.foregroundColor)
-                                    .copyWith(
-                                      decoration: hot
-                                          ? TextDecoration.underline
-                                          : TextDecoration.none,
-                                      decorationColor: s.foregroundColor,
-                                    ),
+                                builder: (context, s, _) => Text(
+                                  upperCaseFor(
+                                    c.label,
+                                    Localizations.maybeLocaleOf(context),
+                                  ),
+                                  semanticsLabel: c.label,
+                                  style: so
+                                      .textStyleIn(t.meta, s.foregroundColor)
+                                      .copyWith(
+                                        decoration: hot
+                                            ? TextDecoration.underline
+                                            : TextDecoration.none,
+                                        decorationColor: s.foregroundColor,
+                                      ),
+                                ),
                               ),
                             ),
-                          ),
-                          slash,
-                        ],
-                      );
-                    },
+                            slash,
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
-        ],
+          ],
+        ),
       ),
     );
     final room = so.padding(Directionality.of(context));

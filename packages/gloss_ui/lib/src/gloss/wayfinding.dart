@@ -77,41 +77,45 @@ class GlossBreadcrumb extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: RawChipGroup(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        // Wrapped rows stand one target apart: the links' targets meet.
-        children: [
-          for (final (i, crumb) in crumbs.indexed)
-            // A separator wraps with the place it leads to, so a wrapped
-            // breadcrumb never ends a row on one.
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (i > 0)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: GlossMetrics.borderPadding,
-                    ),
-                    child: ExcludeSemantics(
-                      child: GlossRoleIcon(
-                        rtl
-                            ? LucideIcons.chevronLeft
-                            : LucideIcons.chevronRight,
-                        size: 14,
-                        color: c.textSecondary,
-                        shadows: [
-                          Shadow(
-                            color: c.letterpress,
-                            offset: Offset(0, c.letterpressBelow ? 1 : -1),
-                          ),
-                        ],
+      child: RawTapTargetScope(
+        // An arrow stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: RawChipGroup(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          // Wrapped rows stand one target apart: the links' targets meet.
+          children: [
+            for (final (i, crumb) in crumbs.indexed)
+              // A separator wraps with the place it leads to, so a wrapped
+              // breadcrumb never ends a row on one.
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (i > 0)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: GlossMetrics.borderPadding,
+                      ),
+                      child: ExcludeSemantics(
+                        child: GlossRoleIcon(
+                          rtl
+                              ? LucideIcons.chevronLeft
+                              : LucideIcons.chevronRight,
+                          size: 14,
+                          color: c.textSecondary,
+                          shadows: [
+                            Shadow(
+                              color: c.letterpress,
+                              offset: Offset(0, c.letterpressBelow ? 1 : -1),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                Flexible(child: _place(context, theme, i, crumb)),
-              ],
-            ),
-        ],
+                  Flexible(child: _place(context, theme, i, crumb)),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

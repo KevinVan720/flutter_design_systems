@@ -83,36 +83,40 @@ class CivicBreadcrumbs extends StatelessWidget {
       explicitChildNodes: true,
       // The places and chevrons stand 4 apart face to face, a link's target
       // reaching into the room between (ui_core's RawChipGroup).
-      child: RawChipGroup(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: CivicSpacing.s4,
-        children: [
-          for (final (i, item) in items.indexed) ...[
-            if (i > 0)
-              ExcludeSemantics(
-                child: CivicGlyph(
-                  RawGlyph.chevronEnd,
-                  size: _chevron,
-                  applyTextScaling: true,
-                  color: so.iconColor ?? t.textSecondary,
+      child: RawTapTargetScope(
+        // An arrow stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: RawChipGroup(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: CivicSpacing.s4,
+          children: [
+            for (final (i, item) in items.indexed) ...[
+              if (i > 0)
+                ExcludeSemantics(
+                  child: CivicGlyph(
+                    RawGlyph.chevronEnd,
+                    size: _chevron,
+                    applyTextScaling: true,
+                    color: so.iconColor ?? t.textSecondary,
+                  ),
                 ),
-              ),
-            if (item.onPressed case final go?)
-              CivicLink.quiet(
-                onPressed: go,
-                url: item.url,
-                textStyle: ink == null ? small : small.copyWith(color: ink),
-                child: item.labelWidget ?? Text(item.label),
-              )
-            else
-              civicText(
-                item.labelWidget ?? Text(item.label),
-                small.copyWith(
-                  color: ink ?? so.textStyle?.color ?? t.textPrimary,
+              if (item.onPressed case final go?)
+                CivicLink.quiet(
+                  onPressed: go,
+                  url: item.url,
+                  textStyle: ink == null ? small : small.copyWith(color: ink),
+                  child: item.labelWidget ?? Text(item.label),
+                )
+              else
+                civicText(
+                  item.labelWidget ?? Text(item.label),
+                  small.copyWith(
+                    color: ink ?? so.textStyle?.color ?? t.textPrimary,
+                  ),
                 ),
-              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

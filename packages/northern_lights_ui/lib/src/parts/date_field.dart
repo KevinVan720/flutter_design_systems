@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -120,12 +118,6 @@ class AuroraDateField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first:
-                    (Directionality.of(context) == TextDirection.rtl
-                        ? words.dateFieldPattern.endsWith('y')
-                        : words.dateFieldPattern.startsWith('y'))
-                    ? '0000'
-                    : '00',
               ),
               literalBuilder: (context, literal) =>
                   auroraDateLiteral(context, layers, literal, enabled: enabled),
@@ -250,7 +242,6 @@ class AuroraTimeField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first: auroraFirstOfTime(context, words, value, long: long),
               ),
               literalBuilder: (context, literal) =>
                   auroraDateLiteral(context, layers, literal, enabled: enabled),
@@ -274,28 +265,7 @@ class AuroraTimeField extends StatelessWidget {
   }
 }
 
-/// What the first part of a time field that shows [value] is as wide as. Not
-/// exported.
-String auroraFirstOfTime(
-  BuildContext context,
-  RawWidgetsLocalizations words,
-  AuroraTimeOfDay? value, {
-  required bool long,
-}) {
-  // The figures run left to right in any language, so from right to left the
-  // minutes stand first.
-  if (Directionality.of(context) == TextDirection.rtl) return '00';
-  final pattern = words.timeFieldPattern(alwaysUse24HourFormat: long);
-  if (pattern.startsWith('a')) return words.anteMeridiemAbbreviation;
-  if (value == null || !RegExp('^[hHkK](?![hHkK])').hasMatch(pattern)) {
-    return '00';
-  }
-  final hour = long ? value.hour : (value.hour + 11) % 12 + 1;
-  return hour < 10 ? '0' : '00';
-}
-
-/// The box round the parts of a date or a time, the first of which is as wide
-/// as [first]. Not exported.
+/// The box round the parts of a date or a time. Not exported.
 Widget auroraSegmentWell(
   BuildContext context,
   List<AuroraStyle?> layers,
@@ -305,35 +275,12 @@ Widget auroraSegmentWell(
   VoidCallback? onOpen,
   bool enabled = true,
   bool wrong = false,
-  String first = '00',
 }) {
   final part = AuroraPart(context, layers, {
     if (!enabled) WidgetState.disabled,
   });
-  // The first part's words stand where a field's do, whatever room to hit the
-  // part has round it.
-  final painter = TextPainter(
-    text: TextSpan(
-      // In the reader's digits, as the part is.
-      text: first.replaceAll(
-        '0',
-        RawWidgetsLocalizations.of(context).formatDecimal(0),
-      ),
-      style: DefaultTextStyle.of(context).style
-          .merge(_segmentText(part, part.colors.ink)),
-    ),
-    textDirection: TextDirection.ltr,
-    textScaler: MediaQuery.textScalerOf(context),
-  )..layout();
-  final box = painter.width + 6;
-  painter.dispose();
-  final target = RawTapTargets.of(context).sizeOn().width;
-  final room = first.length == 1 && !part.isTouch
-      ? target - box
-      : first.length == 4
-      ? _besideTwo(context, part)
-      : (math.max(target, box) - box) / 2;
-  final double start = math.max(1, 11 - math.max(0, room));
+  // The first part's words stand where a field's do: 3 in from their own wash.
+  const start = 11.0;
   return AuroraWell(
     layers: layers,
     enabled: enabled,
@@ -399,66 +346,25 @@ Widget auroraDateSegment(
   });
   final c = part.colors;
   final here = segment.states.contains(WidgetState.focused);
-  // An hour of one figure stands at the colon after it, not in the middle of
-  // the room for two. Under a finger that room is wide, and it stays.
-  final narrow =
-      !part.isTouch &&
-      segment.type == RawDateSegmentType.hour &&
-      segment.text.length == 1;
-  // The four figures of a year are as wide as a finger needs. They have the room
-  // two figures have beside them all the same, so that the strokes of a date
-  // stand in the middle between its parts.
-  final beside = segment.type == RawDateSegmentType.year
-      ? _besideTwo(context, part)
-      : 0.0;
   return RawTapTargetPadding(
-    alignment: narrow ? Alignment.centerRight : Alignment.center,
-    child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: beside),
-      child: AuroraWellSpot(
-        active: here,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: here ? c.chosenOver : null,
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: ConstrainedBox(
-            // One figure is as wide to hit as two.
-            constraints: BoxConstraints(minWidth: narrow ? 0 : 24),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
-              child: Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: Text(
-                  segment.text,
-                  style: _segmentText(
-                    part,
-                    segment.isPlaceholder ? c.inkFaint : c.ink,
-                  ),
-                ),
-              ),
+    child: AuroraWellSpot(
+      active: here,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: here ? c.chosenOver : null,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+          child: Text(
+            segment.text,
+            style: _segmentText(
+              part,
+              segment.isPlaceholder ? c.inkFaint : c.ink,
             ),
           ),
         ),
       ),
     ),
   );
-}
-
-// The room either side of a part of two figures, in the width a finger or a
-// pointer needs.
-double _besideTwo(BuildContext context, AuroraPart part) {
-  final painter = TextPainter(
-    text: TextSpan(
-      text: RawWidgetsLocalizations.of(context).formatDecimal(0) * 2,
-      style: DefaultTextStyle.of(context).style
-          .merge(_segmentText(part, part.colors.ink)),
-    ),
-    textDirection: TextDirection.ltr,
-    textScaler: MediaQuery.textScalerOf(context),
-  )..layout();
-  final two = math.max(24, painter.width + 6);
-  painter.dispose();
-  return math.max(0, (RawTapTargets.of(context).sizeOn().width - two) / 2);
 }

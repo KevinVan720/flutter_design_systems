@@ -959,38 +959,17 @@ Widget _segment(
   if (highlight != null && pane != null) {
     words = Relief(ground: Color.alphaBlend(highlight, pane), child: words);
   }
-  // Each segment takes a tap over the reach a finger or a pointer needs
-  // round its figures; the window gives up its own room above and below
-  // for it (_segmentWindow).
+  // Each segment takes a tap over the height a finger or a pointer needs; the
+  // window gives up its own room above and below for it (_segmentWindow).
   return RawTapTargetPadding(
-    child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: _besideFigures(context, style)),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: highlight,
-          borderRadius: BorderRadius.circular(cornerOf(theme, 6)),
-        ),
-        child: words,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: highlight,
+        borderRadius: BorderRadius.circular(cornerOf(theme, 6)),
       ),
+      child: words,
     ),
   );
-}
-
-// The room beside a segment that brings two figures to the reach's width. The
-// four of a year are as wide without it: they have it too, so that the strokes
-// of a date stand in the middle between its parts.
-double _besideFigures(BuildContext context, TextStyle style) {
-  final painter = TextPainter(
-    text: TextSpan(
-      text: RawWidgetsLocalizations.of(context).formatDecimal(0) * 2,
-      style: DefaultTextStyle.of(context).style.merge(style),
-    ),
-    textScaler: MediaQuery.textScalerOf(context),
-    textDirection: TextDirection.ltr,
-  )..layout();
-  final two = painter.width + 4;
-  painter.dispose();
-  return math.max(0, (RawTapTargets.of(context).sizeOn().width - two) / 2);
 }
 
 Widget _literal(BuildContext context, String literal, bool enabled) {
@@ -1016,10 +995,14 @@ Widget _segmentWindow(
   final theme = PolariscopeTheme.of(context);
   final c = theme.colors;
   final room = fieldRoom(theme.density);
-  // A segment's target (24 tall at rest) reaches into the window's room
-  // above and below it, so the window stays as tall as a text field's.
+  // A segment's target reaches into the window's room above and below its
+  // line, so the window stays as tall as a text field's.
+  final body = theme.textTheme.body;
+  final line =
+      MediaQuery.textScalerOf(context).scale(body.fontSize ?? 15) *
+      (body.height ?? 22 / 15);
   final reach = RawTapTargets.of(context).sizeOn().height;
-  final v = math.max(0.0, room - math.max(0.0, reach - 24) / 2);
+  final v = math.max(0.0, room - math.max(0.0, reach - line) / 2);
   return FieldWindow(
     kind: kind,
     focused: focusedIn(states),

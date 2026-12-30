@@ -141,6 +141,23 @@ class RawTapTargets with Diagnosticable {
   static RawTapTargets? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RawTapTargetScope>()?.targets;
 
+  /// These for controls that stand in a line of words, the steps of a
+  /// breadcrumb or the parts of a date: as high as ever, and as wide as their
+  /// words alone.
+  ///
+  /// A least width stands round a short word as empty room, so that what comes
+  /// between two words, an arrow or a colon, is further from a short one than
+  /// from a long one. Put a [RawTapTargetScope] with these round the line:
+  ///
+  /// ```dart
+  /// RawTapTargetScope(
+  ///   targets: RawTapTargets.of(context).inLine,
+  ///   child: const Text('Files / A / Drafts'),
+  /// )
+  /// ```
+  RawTapTargets get inLine =>
+      copyWith(touch: Size(0, touch.height), pointer: Size(0, pointer.height));
+
   /// This with the given fields changed.
   RawTapTargets copyWith({Size? touch, Size? pointer, RawInput? input}) =>
       RawTapTargets(

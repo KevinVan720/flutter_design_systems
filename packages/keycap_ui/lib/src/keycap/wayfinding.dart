@@ -100,20 +100,24 @@ class KeycapBreadcrumb extends StatelessWidget {
       container: true,
       label: semanticLabel,
       explicitChildNodes: true,
-      child: RawChipGroup(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          for (final (i, crumb) in crumbs.indexed) ...[
-            if (i > 0) ExcludeSemantics(child: sep),
-            _Crumb(
-              label: crumb.label,
-              semanticLabel: crumb.semanticLabel,
-              style: style,
-              onPressed: i == crumbs.length - 1 ? null : crumb.onPressed,
-              current: i == crumbs.length - 1,
-            ),
+      child: RawTapTargetScope(
+        // An arrow stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: RawChipGroup(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            for (final (i, crumb) in crumbs.indexed) ...[
+              if (i > 0) ExcludeSemantics(child: sep),
+              _Crumb(
+                label: crumb.label,
+                semanticLabel: crumb.semanticLabel,
+                style: style,
+                onPressed: i == crumbs.length - 1 ? null : crumb.onPressed,
+                current: i == crumbs.length - 1,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

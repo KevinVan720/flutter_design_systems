@@ -1,3 +1,10 @@
+## 5.10.1
+
+### Fixed
+
+- The marks of a `RetroDesktopBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
+  the width of a tap target round it, which moved them away. It is as high to press as before.
+
 ## 5.10.0
 
 ### Added

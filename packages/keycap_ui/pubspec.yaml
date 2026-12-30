@@ -1,7 +1,7 @@
 name: keycap_ui
 description: >-
   Flutter widgets that look and press like the keys of a mechanical keyboard, in light and dark mode, with ready-made colour sets or your own colours.
-version: 5.9.1
+version: 5.9.2
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/keycap/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/keycap_ui
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.21.0
+  ui_core: ^3.22.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -42,7 +42,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.12.0
+  ui_core_test: ^2.13.0
 
 flutter:
   fonts:

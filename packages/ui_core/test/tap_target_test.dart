@@ -97,6 +97,18 @@ void main() {
       expect(inside.pointer, const Size.square(24));
     });
 
+    test('in a line of words: as high as ever, no width of their own', () {
+      const targets = RawTapTargets(touch: Size(44, 40), input: RawInput.touch);
+      expect(
+        targets.inLine,
+        const RawTapTargets(
+          touch: Size(0, 40),
+          pointer: Size(0, 24),
+          input: RawInput.touch,
+        ),
+      );
+    });
+
     test('equality, copyWith and diagnostics', () {
       const a = RawTapTargets.material;
       expect(a, RawTapTargets.fallback.copyWith(touch: const Size.square(48)));

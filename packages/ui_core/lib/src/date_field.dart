@@ -24,7 +24,8 @@ import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'internal/segments.dart';
 import 'localizations.dart';
-import 'tap_target.dart' show RawTapTargetPadding;
+import 'tap_target.dart'
+    show RawTapTargetPadding, RawTapTargetScope, RawTapTargets;
 
 /// A time of day with no date: an hour (0–23), a minute and a second.
 ///
@@ -161,9 +162,13 @@ class RawDateSegmentDetails {
   final Set<WidgetState> states;
 }
 
-/// Paints one segment of a date or time field. A segment is a tap target: a
-/// design system gives its visible box the minimum tap-target size
-/// ([RawTapTargetPadding]).
+/// Paints one segment of a date or time field.
+///
+/// The field is one tap target that its segments share: a press beside them
+/// goes to the nearest. So the least size a builder reads
+/// ([RawTapTargets.of], [RawTapTargetPadding]) has the height of a tap target
+/// and no width ([RawTapTargets.inLine]), and the segments of a date stand as
+/// close as its text is written.
 ///
 /// {@category Forms & fields}
 typedef RawDateSegmentBuilder = Widget Function(
@@ -1705,6 +1710,42 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     return digitsOf(l, v, width: part.width >= 2 ? 2 : 1);
   }
 
+  // A press on the segment [type].
+  void _press(RawDateSegmentType type) {
+    final node = _nodes[type]!;
+    if (!enabled) return;
+    if (node.hasFocus) {
+      _gap = null;
+      _openInput();
+    } else {
+      node.requestFocus();
+    }
+  }
+
+  // A press beside the segments, at [position] on the screen: to the first
+  // empty one while there is one, else to the nearest.
+  void _pressBeside(Offset position) {
+    final empty = _segments.where((p) => values[p.type!] == null);
+    if (empty.isNotEmpty) {
+      if (_focused == null) _focus(empty.first.type!);
+      return;
+    }
+    // On its own line first, where they stand on more than one.
+    bool nearer(PatternPart a, PatternPart b) {
+      double off(double at, double from, double to) =>
+          (at - at.clamp(from, to)).abs();
+      final x = _nodes[a.type!]!.rect, y = _nodes[b.type!]!.rect;
+      final line =
+          off(position.dy, x.top, x.bottom) - off(position.dy, y.top, y.bottom);
+      return line != 0
+          ? line < 0
+          : off(position.dx, x.left, x.right) <
+                off(position.dx, y.left, y.right);
+    }
+
+    _press(_segments.reduce((a, b) => nearer(b, a) ? b : a).type!);
+  }
+
   Widget _segment(
     BuildContext context,
     PatternPart part,
@@ -1722,46 +1763,43 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     final up = enabled ? stepFrom(part, 1) : null;
     final down = enabled ? stepFrom(part, -1) : null;
     String say(int v) => spoken(part, v, l);
-    void tap() {
-      if (!enabled) return;
-      if (node.hasFocus) {
-        _gap = null;
-        _openInput();
-      } else {
-        node.requestFocus();
-      }
-    }
+    void tap() => _press(type);
 
-    final face = segmentBuilder(
-      context,
-      RawDateSegmentDetails(
-        type: type,
-        text: empty ? _placeholder(type, l) : _text(part, l),
-        isPlaceholder: empty,
-        states: states,
-      ),
+    final details = RawDateSegmentDetails(
+      type: type,
+      text: empty ? _placeholder(type, l) : _text(part, l),
+      isPlaceholder: empty,
+      states: states,
     );
-    return Semantics(
-      container: true,
-      label: _label(type, l),
-      value: value == null ? l.emptyValueLabel : say(value),
-      increasedValue: up == null ? null : say(up),
-      decreasedValue: down == null ? null : say(down),
-      onIncrease: up == null ? null : () => _step(part, 1),
-      onDecrease: down == null ? null : () => _step(part, -1),
-      onTap: enabled ? tap : null,
-      enabled: enabled,
-      child: Focus(
-        focusNode: node,
-        canRequestFocus: enabled,
-        skipTraversal: !enabled,
-        autofocus: autofocus && part == _segments.first,
-        onKeyEvent: (_, event) => _onKey(type, event),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTap: enabled ? tap : null,
-          child: ExcludeSemantics(child: face),
+    // The parts share one target, the field, so none has a width to keep.
+    return RawTapTargetScope(
+      targets: RawTapTargets.of(context).inLine,
+      child: Semantics(
+        container: true,
+        label: _label(type, l),
+        value: value == null ? l.emptyValueLabel : say(value),
+        increasedValue: up == null ? null : say(up),
+        decreasedValue: down == null ? null : say(down),
+        onIncrease: up == null ? null : () => _step(part, 1),
+        onDecrease: down == null ? null : () => _step(part, -1),
+        onTap: enabled ? tap : null,
+        enabled: enabled,
+        child: Focus(
+          focusNode: node,
+          canRequestFocus: enabled,
+          skipTraversal: !enabled,
+          autofocus: autofocus && part == _segments.first,
+          onKeyEvent: (_, event) => _onKey(type, event),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: enabled ? tap : null,
+            child: ExcludeSemantics(
+              child: Builder(
+                builder: (context) => segmentBuilder(context, details),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -1888,17 +1926,8 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
-            // A tap off the segments goes to the first empty one, or the
-            // first.
-            onTap: enabled
-                ? () {
-                    if (_focused != null) return;
-                    final first = _segments.firstWhere(
-                      (p) => values[p.type!] == null,
-                      orElse: () => _segments.first,
-                    );
-                    _focus(first.type!);
-                  }
+            onTapUp: enabled
+                ? (press) => _pressBeside(press.globalPosition)
                 : null,
             child: frameBuilder?.call(context, states, segments) ?? segments,
           ),

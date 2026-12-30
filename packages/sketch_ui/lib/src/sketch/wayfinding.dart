@@ -80,39 +80,47 @@ class SketchBreadcrumb extends StatelessWidget {
     final trail = Semantics(
       container: true,
       explicitChildNodes: true,
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: SketchSpacing.small,
-        children: [
-          for (final (i, crumb) in crumbs.indexed) ...[
-            if (i > 0)
-              ExcludeSemantics(
-                child: CustomPaint(
-                  size: const Size(8, 16),
-                  painter: _SlashPainter(
-                    color: side?.style == BorderStyle.none
-                        ? const Color(0x00000000)
-                        : side?.color ?? layered.sideColor ?? c.disabledLine,
-                    width: side?.width ?? 1.3,
-                    seed: i,
-                    roughness: theme.effects.line,
+      child: RawTapTargetScope(
+        // A slash stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: SketchSpacing.small,
+          children: [
+            for (final (i, crumb) in crumbs.indexed) ...[
+              if (i > 0)
+                ExcludeSemantics(
+                  child: CustomPaint(
+                    size: const Size(8, 16),
+                    painter: _SlashPainter(
+                      color: side?.style == BorderStyle.none
+                          ? const Color(0x00000000)
+                          : side?.color ?? layered.sideColor ?? c.disabledLine,
+                      width: side?.width ?? 1.3,
+                      seed: i,
+                      roughness: theme.effects.line,
+                    ),
                   ),
                 ),
-              ),
-            if (i < crumbs.length - 1 && crumb.onPressed != null)
-              SketchLink(Text(crumb.label), onPressed: crumb.onPressed)
-            else
-              Semantics(
-                selected: i == crumbs.length - 1,
-                child: Text(
-                  crumb.label,
-                  style: theme.textTheme.strong
-                      .merge(layered.textStyle)
-                      .copyWith(color: layered.foregroundColor ?? c.text),
+              if (i < crumbs.length - 1 && crumb.onPressed != null)
+                SketchLink(Text(crumb.label), onPressed: crumb.onPressed)
+              else
+                Semantics(
+                  selected: i == crumbs.length - 1,
+                  child: Padding(
+                    // The room a link has beside its words.
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Text(
+                      crumb.label,
+                      style: theme.textTheme.strong
+                          .merge(layered.textStyle)
+                          .copyWith(color: layered.foregroundColor ?? c.text),
+                    ),
+                  ),
                 ),
-              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
     return room == null ? trail : Padding(padding: room, child: trail);

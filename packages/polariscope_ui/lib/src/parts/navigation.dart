@@ -912,65 +912,69 @@ class PolariscopeBreadcrumb extends StatelessWidget {
       container: true,
       label: semanticLabel,
       explicitChildNodes: true,
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        runSpacing: 4,
-        children: [
-          for (final (i, crumb) in crumbs.indexed) ...[
-            if (i > 0)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: ExcludeSemantics(
-                  child: PolariscopeIcon(
-                    PolariscopeIcons.chevronEnd,
-                    size: 16,
-                    color: c.inkFaint,
-                  ),
-                ),
-              ),
-            if (i == crumbs.length - 1 || crumb.onPressed == null)
-              Semantics(
-                // The current page, as aria-current marks it.
-                selected: i == crumbs.length - 1,
-                // As far from the chevrons as a crumb's words.
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  child: relieved(
-                    Text(crumb.label),
-                    theme.textTheme.body.copyWith(
-                      color: c.ink,
-                      fontVariations: const [FontVariation.weight(600)],
-                    ),
-                    maxLines: 1,
-                  ),
-                ),
-              )
-            else
-              RawButton(
-                onPressed: crumb.onPressed,
-                semanticLabel: crumb.label,
-                excludeSemantics: true,
-                role: RawButtonRole.link,
-                // A crumb is a piece of the plastic round its words, as a
-                // link is: loaded under the pointer, and underlined.
-                builder: (context, states, _) => RawTapTargetPadding(
-                  child: MouldedItem(
-                    states: states,
-                    radius: cornerOf(PolariscopeTheme.of(context), 6),
-                    inset: 0,
-                    child: _Underlined(
-                      label: crumb.label,
-                      lit:
-                          states.contains(WidgetState.hovered) ||
-                          pressedIn(states) ||
-                          focusedIn(states),
-                      style: theme.textTheme.body.copyWith(color: c.inkSoft),
+      child: RawTapTargetScope(
+        // An arrow stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 4,
+          children: [
+            for (final (i, crumb) in crumbs.indexed) ...[
+              if (i > 0)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: ExcludeSemantics(
+                    child: PolariscopeIcon(
+                      PolariscopeIcons.chevronEnd,
+                      size: 16,
+                      color: c.inkFaint,
                     ),
                   ),
                 ),
-              ),
+              if (i == crumbs.length - 1 || crumb.onPressed == null)
+                Semantics(
+                  // The current page, as aria-current marks it.
+                  selected: i == crumbs.length - 1,
+                  // As far from the chevrons as a crumb's words.
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: relieved(
+                      Text(crumb.label),
+                      theme.textTheme.body.copyWith(
+                        color: c.ink,
+                        fontVariations: const [FontVariation.weight(600)],
+                      ),
+                      maxLines: 1,
+                    ),
+                  ),
+                )
+              else
+                RawButton(
+                  onPressed: crumb.onPressed,
+                  semanticLabel: crumb.label,
+                  excludeSemantics: true,
+                  role: RawButtonRole.link,
+                  // A crumb is a piece of the plastic round its words, as a
+                  // link is: loaded under the pointer, and underlined.
+                  builder: (context, states, _) => RawTapTargetPadding(
+                    child: MouldedItem(
+                      states: states,
+                      radius: cornerOf(PolariscopeTheme.of(context), 6),
+                      inset: 0,
+                      child: _Underlined(
+                        label: crumb.label,
+                        lit:
+                            states.contains(WidgetState.hovered) ||
+                            pressedIn(states) ||
+                            focusedIn(states),
+                        style: theme.textTheme.body.copyWith(color: c.inkSoft),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

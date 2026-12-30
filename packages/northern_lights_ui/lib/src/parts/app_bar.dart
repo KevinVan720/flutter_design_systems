@@ -199,37 +199,41 @@ class AuroraBreadcrumb extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        runSpacing: 4,
-        children: [
-          for (final (index, crumb) in crumbs.indexed)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (index > 0)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: ExcludeSemantics(
-                      child: AuroraIcon(
-                        AuroraIcons.chevronEnd,
-                        size: 15,
-                        color: c.inkFaint,
+      child: RawTapTargetScope(
+        // An arrow stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 4,
+          children: [
+            for (final (index, crumb) in crumbs.indexed)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (index > 0)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: ExcludeSemantics(
+                        child: AuroraIcon(
+                          AuroraIcons.chevronEnd,
+                          size: 15,
+                          color: c.inkFaint,
+                        ),
                       ),
                     ),
+                  Flexible(
+                    child: _crumb(
+                      context,
+                      layers,
+                      crumb,
+                      first: index == 0,
+                      last: index == crumbs.length - 1,
+                    ),
                   ),
-                Flexible(
-                  child: _crumb(
-                    context,
-                    layers,
-                    crumb,
-                    first: index == 0,
-                    last: index == crumbs.length - 1,
-                  ),
-                ),
-              ],
-            ),
-        ],
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -521,6 +521,13 @@ class NeumorphicPageHead extends StatelessWidget {
       style,
       t.headingStyle,
     ], NeumorphicStatesScope.of(context));
+    final alone = overline == null && subtitle == null;
+    final name = neumorphicText(
+      title,
+      style: t.textTheme.page
+          .merge(look.textStyle)
+          .copyWith(color: look.foregroundColor),
+    );
     final words = NeumorphicColumn(
       gap: t.desk ? 8 : 4,
       children: [
@@ -531,12 +538,7 @@ class NeumorphicPageHead extends StatelessWidget {
                 .merge(look.textStyle)
                 .copyWith(color: look.foregroundColor),
           ),
-        neumorphicText(
-          title,
-          style: t.textTheme.page
-              .merge(look.textStyle)
-              .copyWith(color: look.foregroundColor),
-        ),
+        if (alone && trailing != null) neumorphicLabel(name) else name,
         if (subtitle != null)
           neumorphicText(
             subtitle!,
@@ -556,7 +558,10 @@ class NeumorphicPageHead extends StatelessWidget {
             fill: 0,
             gap: 16,
             fillShare: .5,
-            align: NeumorphicFitAlign.bottom,
+            // In one line, the middle of the title; under more, the foot of the head.
+            align: alone
+                ? NeumorphicFitAlign.center
+                : NeumorphicFitAlign.bottom,
             // A key at the head's end stands its face on the end keyline.
             children: [
               words,

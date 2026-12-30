@@ -399,7 +399,7 @@ abstract final class FrostedBreakpoints {
   static double hitTargetOf(BuildContext context) =>
       (RawTapTargets.maybeOf(context) ?? _targetsOf(context))
           .sizeOn(RawPlatformScope.of(context))
-          .shortestSide;
+          .height;
 
   /// The finger's minimum in force at [context] on every platform: what an
   /// entry (a composer, a search pill) keeps under a pointer too, so it has

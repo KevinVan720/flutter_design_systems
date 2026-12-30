@@ -79,59 +79,63 @@ class BrutalBreadcrumb extends StatelessWidget {
       label: semanticLabel ?? BrutalLocalizations.of(context).breadcrumbLabel,
       // A chip group: each link's target takes the room between the words,
       // so the crumbs and their slashes stand the look's spacing apart.
-      child: RawChipGroup(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: BrutalSpacing.small,
-        runSpacing: BrutalSpacing.tight,
-        children: [
-          for (final (i, crumb) in crumbs.indexed) ...[
-            if (i > 0)
-              ExcludeSemantics(
-                child: Text(
-                  '/',
-                  style: style.copyWith(
-                    color: layered.foregroundColor ?? c.textMuted,
-                  ),
-                ),
-              ),
-            if (i == crumbs.length - 1 || crumb.onPressed == null)
-              // The page you are on. Its words are its face, in a slot as
-              // tall as its links' targets, so a path that wraps keeps one
-              // rhythm and one start when the page takes a line of its own.
-              RawTapTargetPadding(
-                minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
-                child: Semantics(
-                  selected: i == crumbs.length - 1,
-                  child: brutalSlot(
-                    crumb.label,
-                    style.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: layered.foregroundColor,
+      child: RawTapTargetScope(
+        // A slash stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: RawChipGroup(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: BrutalSpacing.small,
+          runSpacing: BrutalSpacing.tight,
+          children: [
+            for (final (i, crumb) in crumbs.indexed) ...[
+              if (i > 0)
+                ExcludeSemantics(
+                  child: Text(
+                    '/',
+                    style: style.copyWith(
+                      color: layered.foregroundColor ?? c.textMuted,
                     ),
-                    (w, s) => Text(w, style: s),
                   ),
                 ),
-              )
-            else
-              BrutalLink(
-                crumb.label,
-                onPressed: crumb.onPressed,
-                style: BrutalStyle(
-                  // A crumb is bare words at rest: under a pointer it takes
-                  // the heavy rule a link's goes to.
-                  textStyle: WidgetStateProperty.resolveWith(
-                    (states) => brutalPointed(states)
-                        ? style.copyWith(
-                            color: null,
-                            decoration: TextDecoration.underline,
-                            decorationThickness: theme.borderWidth * 2,
-                          )
-                        : style.copyWith(color: null),
+              if (i == crumbs.length - 1 || crumb.onPressed == null)
+                // The page you are on. Its words are its face, in a slot as
+                // tall as its links' targets, so a path that wraps keeps one
+                // rhythm and one start when the page takes a line of its own.
+                RawTapTargetPadding(
+                  minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+                  child: Semantics(
+                    selected: i == crumbs.length - 1,
+                    child: brutalSlot(
+                      crumb.label,
+                      style.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: layered.foregroundColor,
+                      ),
+                      (w, s) => Text(w, style: s),
+                    ),
+                  ),
+                )
+              else
+                BrutalLink(
+                  crumb.label,
+                  onPressed: crumb.onPressed,
+                  style: BrutalStyle(
+                    // A crumb is bare words at rest: under a pointer it takes
+                    // the heavy rule a link's goes to.
+                    textStyle: WidgetStateProperty.resolveWith(
+                      (states) => brutalPointed(states)
+                          ? style.copyWith(
+                              color: null,
+                              decoration: TextDecoration.underline,
+                              decorationThickness: theme.borderWidth * 2,
+                            )
+                          : style.copyWith(color: null),
+                    ),
                   ),
                 ),
-              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

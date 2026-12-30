@@ -69,88 +69,92 @@ class TermBreadcrumb extends StatelessWidget {
         // A cell either side of each '/': a short crumb's target, wider
         // than its words, takes the cells round it rather than pushing one
         // neighbour away.
-        child: RawChipGroup(
-          spacing: context.termGrid.cellWidth,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            for (final (i, crumb) in crumbs.indexed) ...[
-              if (i > 0)
-                ExcludeSemantics(
-                  child: Text(
-                    '/',
-                    style: theme.textStyle
-                        .merge(rest.textStyle)
-                        .copyWith(color: rest.sideColor ?? theme.rule),
+        child: RawTapTargetScope(
+          // A slash stands as far from a short step as from a long one.
+          targets: RawTapTargets.of(context).inLine,
+          child: RawChipGroup(
+            spacing: context.termGrid.cellWidth,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              for (final (i, crumb) in crumbs.indexed) ...[
+                if (i > 0)
+                  ExcludeSemantics(
+                    child: Text(
+                      '/',
+                      style: theme.textStyle
+                          .merge(rest.textStyle)
+                          .copyWith(color: rest.sideColor ?? theme.rule),
+                    ),
                   ),
-                ),
-              if (i == crumbs.length - 1 || crumb.onPressed == null)
-                Semantics(
-                  label: crumb.label,
-                  excludeSemantics: true,
-                  child: Text(
-                    crumb.label,
-                    style: theme.boldStyle.merge(rest.textStyle),
-                  ),
-                )
-              else
-                TermTapTarget(
-                  size: rest.tapTargetSize,
-                  child: RawButton(
-                    onPressed: crumb.onPressed,
-                    role: RawButtonRole.link,
-                    semanticLabel: crumb.label,
+                if (i == crumbs.length - 1 || crumb.onPressed == null)
+                  Semantics(
+                    label: crumb.label,
                     excludeSemantics: true,
-                    mouseCursor: termMouseCursor([
-                      style,
-                      TermTheme.of(context).components.breadcrumb,
-                    ], enabled: crumb.onPressed != null),
-                    builder: (context, states, _) {
-                      final own = RawStyleOf([
+                    child: Text(
+                      crumb.label,
+                      style: theme.boldStyle.merge(rest.textStyle),
+                    ),
+                  )
+                else
+                  TermTapTarget(
+                    size: rest.tapTargetSize,
+                    child: RawButton(
+                      onPressed: crumb.onPressed,
+                      role: RawButtonRole.link,
+                      semanticLabel: crumb.label,
+                      excludeSemantics: true,
+                      mouseCursor: termMouseCursor([
                         style,
-                        theme.components.breadcrumb,
-                      ], states);
-                      // A press: the crumb in inverse video. The keyboard's
-                      // focus: the cursor behind it, half a cell past it.
-                      final lit = states.contains(WidgetState.pressed);
-                      final focused =
-                          !lit && states.contains(WidgetState.focused);
-                      final ink = own.foregroundColor ?? theme.accent;
-                      // A crumb's words are the accent's already: under the
-                      // pointer they take the text's own colour, underlined
-                      // as a link's are.
-                      final over = termHovered(states) && !lit && !focused;
-                      final words = lit
-                          ? theme.background
-                          : termCursorTextColor(
-                              theme,
-                              over
-                                  ? own.foregroundColor ?? theme.foreground
-                                  : ink,
-                              focused ? 1 : 0,
-                            );
-                      return TermCursorSpan(
-                        focus: focused ? 1 : 0,
-                        child: ColoredBox(
-                          color: lit ? ink : const Color(0x00000000),
-                          child: Text(
-                            crumb.label,
-                            style: theme.textStyle
-                                .merge(rest.textStyle)
-                                .copyWith(
-                                  color: words,
-                                  decoration: over
-                                      ? TextDecoration.underline
-                                      : null,
-                                  decorationColor: words,
-                                ),
+                        TermTheme.of(context).components.breadcrumb,
+                      ], enabled: crumb.onPressed != null),
+                      builder: (context, states, _) {
+                        final own = RawStyleOf([
+                          style,
+                          theme.components.breadcrumb,
+                        ], states);
+                        // A press: the crumb in inverse video. The keyboard's
+                        // focus: the cursor behind it, half a cell past it.
+                        final lit = states.contains(WidgetState.pressed);
+                        final focused =
+                            !lit && states.contains(WidgetState.focused);
+                        final ink = own.foregroundColor ?? theme.accent;
+                        // A crumb's words are the accent's already: under the
+                        // pointer they take the text's own colour, underlined
+                        // as a link's are.
+                        final over = termHovered(states) && !lit && !focused;
+                        final words = lit
+                            ? theme.background
+                            : termCursorTextColor(
+                                theme,
+                                over
+                                    ? own.foregroundColor ?? theme.foreground
+                                    : ink,
+                                focused ? 1 : 0,
+                              );
+                        return TermCursorSpan(
+                          focus: focused ? 1 : 0,
+                          child: ColoredBox(
+                            color: lit ? ink : const Color(0x00000000),
+                            child: Text(
+                              crumb.label,
+                              style: theme.textStyle
+                                  .merge(rest.textStyle)
+                                  .copyWith(
+                                    color: words,
+                                    decoration: over
+                                        ? TextDecoration.underline
+                                        : null,
+                                    decorationColor: words,
+                                  ),
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

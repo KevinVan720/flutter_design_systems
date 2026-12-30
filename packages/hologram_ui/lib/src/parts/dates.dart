@@ -1112,7 +1112,8 @@ Widget _timeWell(
       child: Padding(
         padding:
             look.padding(Directionality.of(context)) ??
-            const EdgeInsetsDirectional.symmetric(horizontal: 4),
+            // With the 4 round its figures, a text field's 14.
+            const EdgeInsets.symmetric(horizontal: 10),
         child: segments,
       ),
     ),
@@ -1120,8 +1121,7 @@ Widget _timeWell(
 }
 
 // A time segment: its figures, the one the keys are on lit as a chosen
-// segment is. Each takes a finger's room (the field's height, and as wide),
-// its light only round its figures.
+// segment is. A press takes the field's height, its light only its figures'.
 Widget _timeSegment(
   BuildContext context,
   RawDateSegmentDetails segment, {
@@ -1148,7 +1148,6 @@ Widget _timeSegment(
   );
   return ConstrainedBox(
     constraints: BoxConstraints(
-      minWidth: theme.density.height(theme.controlHeight),
       minHeight: theme.density.height(theme.controlHeight),
     ),
     child: Center(
