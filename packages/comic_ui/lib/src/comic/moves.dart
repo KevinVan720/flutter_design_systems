@@ -1142,11 +1142,7 @@ class ComicBreadcrumb extends StatelessWidget {
             ),
             onPressed: items[i].onPressed,
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: comicTargetOf(context),
-                // The first step's words stand on the keyline; its room after them keeps it at the floor.
-                minWidth: i == 0 ? comicTargetOf(context) : 0,
-              ),
+              constraints: BoxConstraints(minHeight: comicTargetOf(context)),
               child: Padding(
                 padding:
                     look.padding(Directionality.of(context)) ??
@@ -1172,31 +1168,34 @@ class ComicBreadcrumb extends StatelessWidget {
         label: semanticLabel ?? ComicLocalizations.of(context).breadcrumbs,
         container: true,
         explicitChildNodes: true,
-        // Each step stands at its floor with its side room inside: a tap and a screen reader reach the same box. The steps
-        // stand face to face, a target reaching into the room between (ui_core's RawChipGroup). A step after the first
+        // Each step is as high as the least target with its side room inside: a tap and a screen reader reach the same box.
+        // It has no least width, so an arrow stands as far from a short step as from a long one. A step after the first
         // leads with its separator, so a run that wraps starts with the chevron on the trail's keyline and none ends on one.
-        child: RawChipGroup(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          runSpacing: 0,
-          children: [
-            for (var i = 0; i < items.length; i++)
-              if (i == 0)
-                step(i)
-              else
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ExcludeSemantics(
-                      child: ComicGlyph(
-                        RawGlyph.chevronEnd,
-                        size: 16,
-                        color: c.textSecondary,
+        child: RawTapTargetScope(
+          targets: RawTapTargets.of(context).inLine,
+          child: RawChipGroup(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: 0,
+            children: [
+              for (var i = 0; i < items.length; i++)
+                if (i == 0)
+                  step(i)
+                else
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ExcludeSemantics(
+                        child: ComicGlyph(
+                          RawGlyph.chevronEnd,
+                          size: 16,
+                          color: c.textSecondary,
+                        ),
                       ),
-                    ),
-                    step(i),
-                  ],
-                ),
-          ],
+                      step(i),
+                    ],
+                  ),
+            ],
+          ),
         ),
       ),
     );
