@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'parts/chart_gels.dart';
+import 'parts/gels.dart';
 import 'parts/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -362,13 +363,13 @@ void _paintLabels(
 }
 
 /// The gel of [value] between [lo] and [hi]: a step of jade from pale to
-/// full, or, when the scale runs either side of zero, from lagoon blue
-/// through pale to jade.
+/// full, or, when the scale runs either side of zero, from the set's second gel
+/// (a blue beside jade) through pale to jade.
 Color _stepColor(GlossColors c, double value, double lo, double hi) {
   final pale = Color.lerp(c.well, c.jade, 0.14)!;
   if (lo < 0 && hi > 0) {
     return value < 0
-        ? Color.lerp(pale, glossSeriesGels(c)[1], value / lo)!
+        ? Color.lerp(pale, glossGels(c)[1], value / lo)!
         : Color.lerp(pale, c.jade, value / hi)!;
   }
   final f = hi <= lo ? 1.0 : ((value - lo) / (hi - lo)).clamp(0.0, 1.0);
