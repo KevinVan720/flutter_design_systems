@@ -968,7 +968,7 @@ class DropKey extends StatelessWidget {
         reactive: v.enabled,
         paint: (c, s, over) => m.catalin(
           c,
-          m.frame(c, stadium(Offset.zero & s), 2.6, true),
+          m.frame(c, m.end(Offset.zero & s), 2.6, true),
           m.colors.neutral,
           PV(press: v.press, enabled: v.enabled, touch: over.touch),
         ),

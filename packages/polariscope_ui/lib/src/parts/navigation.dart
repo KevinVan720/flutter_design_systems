@@ -191,12 +191,13 @@ class _Plate extends StatelessWidget {
   /// The place keyboard focus is on, or null.
   final int? focused;
 
-  static const double radius = 22;
   static const double pad = 6;
 
   @override
   Widget build(BuildContext context) {
-    final c = PolariscopeTheme.of(context).colors;
+    final theme = PolariscopeTheme.of(context);
+    final c = theme.colors;
+    final radius = cornerOf(theme, 22);
     final n = places.length;
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -228,8 +229,8 @@ class _Plate extends StatelessWidget {
                         ? const SizedBox.shrink()
                         : Positioned.fromRect(
                             rect: rect,
-                            child: const SelectionPrint(
-                              radius: radius - pad,
+                            child: SelectionPrint(
+                              radius: math.max(0, radius - pad),
                               inset: 0,
                             ),
                           ),
@@ -955,7 +956,7 @@ class PolariscopeBreadcrumb extends StatelessWidget {
                 builder: (context, states, _) => RawTapTargetPadding(
                   child: MouldedItem(
                     states: states,
-                    radius: 6,
+                    radius: cornerOf(PolariscopeTheme.of(context), 6),
                     inset: 0,
                     child: _Underlined(
                       label: crumb.label,
@@ -1103,7 +1104,7 @@ class PolariscopePagination extends StatelessWidget {
               kind: PolariscopePagination,
               mould: Mould(
                 ground: groundOf(context),
-                radius: 12,
+                radius: cornerOf(PolariscopeTheme.of(context), 12),
                 annealed: off,
                 print: on ? MouldPrint(color: c.key) : null,
               ),
@@ -1133,7 +1134,7 @@ class PolariscopePagination extends StatelessWidget {
               kind: PolariscopePagination,
               mould: Mould(
                 ground: groundOf(context),
-                radius: 20,
+                radius: roundEnd(PolariscopeTheme.of(context), 20),
                 annealed: off,
               ),
               pressed: pressedIn(details.states),

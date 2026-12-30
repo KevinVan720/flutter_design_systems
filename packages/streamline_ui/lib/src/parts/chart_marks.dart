@@ -771,7 +771,8 @@ class _TagPainter extends CustomPainter {
   final Metal m;
 
   @override
-  void paint(Canvas c, Size s) => m.panel(c, rr(Offset.zero & s, 11), 2.4);
+  void paint(Canvas c, Size s) =>
+      m.panel(c, rr(Offset.zero & s, m.corner(11)), 2.4);
 
   @override
   bool shouldRepaint(_TagPainter old) => old.m != m;

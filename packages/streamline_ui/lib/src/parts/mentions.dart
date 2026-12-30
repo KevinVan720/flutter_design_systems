@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/metal.dart';
 import '../theme/fonts.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -83,7 +84,7 @@ class StreamlineMentions extends StatelessWidget {
       pieceDecoration: (mention) => BoxDecoration(
         color: colour(mention)
             .withValues(alpha: theme.colors.isLight ? 0.13 : 0.2),
-        borderRadius: const BorderRadius.all(Radius.circular(5)),
+        borderRadius: BorderRadius.circular(Metal.of(context).corner(5)),
       ),
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(

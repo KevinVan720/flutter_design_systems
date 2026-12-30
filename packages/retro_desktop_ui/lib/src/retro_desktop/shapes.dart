@@ -986,6 +986,13 @@ class RetroDesktopShapes with Diagnosticable {
         ),
       );
     }
+    // Any other corner with a size, an app's own cut or notch, moves with the
+    // sides too; a capsule, a circle and a star stay.
+    if (outline is BeveledRectangleBorder || outline is RawCornerBorder) {
+      return RawCornerBorder.maybeFrom(outline)!
+          .copyWith(side: BorderSide.none)
+          .outset(EdgeInsets.all(amount));
+    }
     return outline.copyWith(side: BorderSide.none);
   }
 

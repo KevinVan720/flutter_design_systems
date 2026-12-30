@@ -51,6 +51,24 @@ class Metal {
   /// The theme's palette.
   final StreamlineColors colors;
 
+  /// [r] with round ends of [most] at most, and of the theme's
+  /// [StreamlineShapes.fullMaxRadius].
+  RRect end(Rect r, {double most = double.infinity}) =>
+      rr(r, math.min(most, theme.shapes.fullMaxRadius ?? most));
+
+  /// [r] with a key's corners: the theme's [StreamlineShapes.key], else round
+  /// ends of [most] at most.
+  RRect key(Rect r, {double most = double.infinity}) =>
+      switch (theme.shapes.key) {
+        final key? => rr(r, key),
+        null => end(r, most: most),
+      };
+
+  /// A small part's corner of [own], less under a
+  /// [StreamlineShapes.fullMaxRadius] of 24.
+  double corner(double own) =>
+      own * math.min(1, (theme.shapes.fullMaxRadius ?? 24) / 24);
+
   /// Whether this is the dark theme.
   final bool night;
 
@@ -530,8 +548,8 @@ class Metal {
       f.top + f.height * 0.24,
       topLeft: f.tlRadius,
       topRight: f.trRadius,
-      bottomLeft: const Radius.circular(6),
-      bottomRight: const Radius.circular(6),
+      bottomLeft: Radius.circular(corner(6)),
+      bottomRight: Radius.circular(corner(6)),
     );
     c.rrect(
       gloss,
@@ -983,7 +1001,7 @@ class Metal {
   }) {
     final base = rr(
       Rect.fromCenter(center: s.center(Offset.zero), width: 40, height: 40),
-      10,
+      corner(10),
     );
     gap(c, base, v.focus);
     final inner = base.deflate(2.6);
@@ -996,7 +1014,7 @@ class Metal {
       inner.top + d,
       inner.right,
       inner.bottom - skirt + d,
-      const Radius.circular(7),
+      Radius.circular(corner(7)),
     );
     final side = Rect.fromLTRB(
       inner.left + 1,
@@ -1005,7 +1023,7 @@ class Metal {
       inner.bottom,
     );
     c.rrect(
-      RRect.fromRectAndRadius(side, const Radius.circular(6)),
+      RRect.fromRectAndRadius(side, Radius.circular(corner(6))),
       vgrad(side, [chrome[3], chrome[2], darken(chrome[3], 0.3)]),
       within: inner,
     );
@@ -1659,8 +1677,8 @@ class Metal {
       );
     }
     const lip = 8.0;
-    final rl = Radius.circular(first ? 8 : 3);
-    final rr2 = Radius.circular(last ? 8 : 3);
+    final rl = Radius.circular(corner(first ? 8 : 3));
+    final rr2 = Radius.circular(corner(last ? 8 : 3));
     c.save();
     c.clipRect(k.inflate(1));
     final front = RRect.fromLTRBAndCorners(
@@ -1688,8 +1706,8 @@ class Metal {
       k.bottom - lip + d,
       topLeft: rl,
       topRight: rr2,
-      bottomLeft: const Radius.circular(5),
-      bottomRight: const Radius.circular(5),
+      bottomLeft: Radius.circular(corner(5)),
+      bottomRight: Radius.circular(corner(5)),
     );
     c.rrect(
       face,
@@ -1751,7 +1769,7 @@ class Metal {
   /// The bank a row of piano keys sits in: a bezel (or a seat) with a dark
   /// floor.
   RRect pianoBank(Canvas c, Rect r, bool seated) {
-    final face = frame(c, rr(r, 12), 3.4, seated);
+    final face = frame(c, rr(r, corner(12)), 3.4, seated);
     c.rrect(face, Ink(gapColor));
     innerShadowAll(c, face, 2, const Color(0xCC000000), dy: 1.2);
     return face;

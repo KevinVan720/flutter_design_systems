@@ -132,7 +132,7 @@ class PolariscopeBadge extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: ink,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(roundEnd(theme, 10)),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -225,7 +225,11 @@ class PolariscopeTag extends StatelessWidget {
     final mark = icon;
     return Moulding(
       kind: PolariscopeTag,
-      mould: Mould(ground: groundOf(context), radius: 9, residual: 0.8),
+      mould: Mould(
+        ground: groundOf(context),
+        radius: cornerOf(theme, 9),
+        residual: 0.8,
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 28),
         child: Padding(
@@ -732,7 +736,12 @@ class PolariscopeSkeleton extends StatelessWidget {
           kind: PolariscopeSkeleton,
           mould: Mould(
             ground: groundOf(context),
-            radius: circle ? height / 2 : math.min(height / 2, 8),
+            radius: circle
+                ? height / 2
+                : math.min(
+                    height / 2,
+                    cornerOf(PolariscopeTheme.of(context), 8),
+                  ),
             residual: 0.6,
           ),
         ),
@@ -1058,7 +1067,7 @@ class _PartsMeter extends StatelessWidget {
             if (picked && focusedIn(details.states)) WidgetState.focused,
           },
           hovered: picked,
-          radius: 10,
+          radius: cornerOf(theme, 10),
           inset: 0,
           child: ConstrainedBox(
             constraints: BoxConstraints(

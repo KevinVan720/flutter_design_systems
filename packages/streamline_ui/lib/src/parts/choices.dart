@@ -746,7 +746,7 @@ class StreamlineChip extends StatelessWidget {
                 final face = m.frame(
                   cv,
                   corner == null
-                      ? stadium(Offset.zero & s)
+                      ? m.key(Offset.zero & s)
                       : rr(Offset.zero & s, math.min(corner, s.height / 2)),
                   3,
                   seated,

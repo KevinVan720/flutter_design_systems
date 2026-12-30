@@ -10,6 +10,7 @@ import 'parts/caps.dart';
 import 'parts/common.dart';
 import 'parts/face.dart';
 import 'pixels.dart';
+import 'press.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
@@ -116,11 +117,13 @@ class RetroDesktopBoard<T extends Object> extends StatelessWidget {
       columnSpacing: RetroDesktopSpacing.s12,
       itemSpacing: RetroDesktopSpacing.s8,
       itemsPadding: const EdgeInsets.all(RetroDesktopSpacing.s8),
-      // The place it goes to, in the highlight.
+      // The place it goes to, in the highlight and the card's own outline.
       slotBuilder: (context) => DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: c.highlightContainer,
-          border: Border.all(color: c.highlight, width: t.strokes.hairline),
+          shape: _outline(context, t).copyWith(
+            side: BorderSide(color: c.highlight, width: t.strokes.hairline),
+          ),
         ),
       ),
       columnBuilder: (context, column, cards) => retroDesktopSunkenBox(
@@ -139,6 +142,18 @@ class RetroDesktopBoard<T extends Object> extends StatelessWidget {
           _card(context, details, itemBuilder(context, item)),
     );
   }
+
+  OutlinedBorder _outline(
+    BuildContext context,
+    RetroDesktopThemeData t, [
+    Set<WidgetState> states = const {},
+  ]) => retroDesktopOutlineOf(
+    context,
+    own: t.shapes.medium,
+    style: style,
+    component: t.boardTheme.over(t.cardTheme),
+    states: states,
+  );
 
   Widget _card(
     BuildContext context,
@@ -178,7 +193,16 @@ class RetroDesktopBoard<T extends Object> extends StatelessWidget {
     return RetroDesktopPixelPaint(
       foreground: true,
       painter: _Dots(held ? c.text : const Color(0x00000000)),
-      child: Opacity(opacity: held ? .82 : 1, child: face),
+      child: Opacity(
+        opacity: held ? .82 : 1,
+        // The board's own press offers a surface no ring to draw.
+        child: RetroDesktopHighlight(
+          shape: _outline(context, t, states),
+          focused: states.contains(WidgetState.focused),
+          insideColor: t.focus.dotted ? c.text : null,
+          child: face,
+        ),
+      ),
     );
   }
 

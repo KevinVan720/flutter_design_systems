@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
+import 'dressed.dart' show roundEnd;
 import 'moulding.dart';
 import 'relief.dart';
 import 'selection.dart';
@@ -67,7 +68,9 @@ class MouldedItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final off = states.contains(WidgetState.disabled);
-    final r = circle ? 1e4 : (radius - inset).clamp(0.0, double.infinity);
+    final r = circle
+        ? roundEnd(PolariscopeTheme.of(context))
+        : (radius - inset).clamp(0.0, double.infinity);
     // A chosen round item is small and all print: the pointer's field spans
     // it wherever the pointer rests, so its fringes end at the print's own
     // edge, never in a circle drawn inside it. One tree either way, so a

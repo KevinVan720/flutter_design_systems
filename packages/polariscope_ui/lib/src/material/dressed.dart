@@ -162,15 +162,7 @@ PolariscopeThemeData _themeOf(
             small: line(t.small),
             caption: line(t.caption),
           ),
-    shapes: corner == null
-        ? null
-        : PolariscopeShapes(
-            control: corner,
-            small: corner,
-            field: corner,
-            plate: corner,
-            dialog: corner,
-          ),
+    shapes: corner == null ? null : _OneCorner(corner, app.shapes),
     effects: bands == null ? effects : effects.copyWith(bands: bands),
   );
 }
@@ -184,6 +176,35 @@ double _contrast(Color a, Color b) {
 Color wordsOn(Color ink) => ink.computeLuminance() > 0.18
     ? const Color(0xFF0B0D10)
     : const Color(0xFFFBFBF9);
+
+// A part's own corner from its style. What has a corner of its own in it, a
+// calendar's keys, keeps the [app]'s.
+class _OneCorner extends PolariscopeShapes {
+  _OneCorner(double corner, this.app)
+    : super(
+        control: corner,
+        small: corner,
+        field: corner,
+        plate: corner,
+        dialog: corner,
+        fullMaxRadius: app.fullMaxRadius,
+      );
+
+  final PolariscopeShapes app;
+}
+
+/// The corner of a part whose own is [own] with the look's shapes: in
+/// proportion to a control's in the app's theme.
+double cornerOf(PolariscopeThemeData theme, double own) {
+  final shapes = theme.shapes;
+  final control = shapes is _OneCorner ? shapes.app.control : shapes.control;
+  return own * control / 14;
+}
+
+/// The radius of a round end: [half] the part's height, at most the theme's
+/// [PolariscopeShapes.fullMaxRadius].
+double roundEnd(PolariscopeThemeData theme, [double half = 1e4]) =>
+    math.min(half, theme.shapes.fullMaxRadius ?? half);
 
 /// A part's corner radius from its style layers: `borderRadius` (its top
 /// start corner), else [fallback].

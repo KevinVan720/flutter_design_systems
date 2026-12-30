@@ -190,6 +190,35 @@ void main() {
     });
   });
 
+  // The room at a segment's sides goes with the density; the row must count what it takes.
+  for (final density in const [
+    RetroDesktopDensity.compact,
+    RetroDesktopDensity.standard,
+    RetroDesktopDensity.comfortable,
+  ]) {
+    testWidgets('every word whole at any width at $density', (tester) async {
+      _view(tester, 1440);
+      for (var width = 150.0; width <= 330; width += 2) {
+        await tester.pumpWidget(
+          retroDesktopApp(
+            Builder(
+              builder: (context) => RetroDesktopTheme(
+                data: RetroDesktopTheme.of(context).copyWith(density: density),
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: SizedBox(width: width, child: _segments(_english)),
+                ),
+              ),
+            ),
+          ),
+        );
+        for (final w in _english) {
+          _expectWhole(tester, w, row: true);
+        }
+      }
+    });
+  }
+
   group('every word whole', () {
     for (final (name, words) in [
       ('Arabic', _arabic),

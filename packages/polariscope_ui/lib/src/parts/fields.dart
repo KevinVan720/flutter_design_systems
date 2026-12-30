@@ -621,7 +621,11 @@ class _Tag extends StatelessWidget {
     return SizedBox(
       height: h,
       child: Moulding(
-        mould: Mould(ground: groundOf(context), radius: h / 2, residual: 0.6),
+        mould: Mould(
+          ground: groundOf(context),
+          radius: roundEnd(theme, h / 2),
+          residual: 0.6,
+        ),
         focused: focused,
         enabled: enabled,
         child: Padding(
@@ -924,7 +928,7 @@ class PolariscopeRating extends StatelessWidget {
             kind: PolariscopeRating,
             mould: Mould(
               ground: onChanged == null ? c.annealed : groundOf(context),
-              radius: size / 2 + 6,
+              radius: roundEnd(PolariscopeTheme.of(context), size / 2 + 6),
               residual: 0.5,
               annealed: onChanged == null,
             ),

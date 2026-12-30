@@ -190,7 +190,7 @@ class _Panel extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final r = rr(Offset.zero & s, 28);
+    final r = rr(Offset.zero & s, m.corner(28));
     if (focus > 0) m.footLamp(c, r, focus);
     final face = m.bezel(c, r, 3, shadow: 1.5);
     if (focus > 0) m.rimLamp(c, r, face, focus);

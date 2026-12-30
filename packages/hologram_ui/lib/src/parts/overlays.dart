@@ -425,7 +425,10 @@ class _SheetLight extends StatelessWidget {
       look,
       hologramRounder(theme.panelRadius, 6),
     );
-    final past = radius + 2;
+    // As far as its corners go there, with whole brackets too.
+    final past = (look.effects ?? theme.effects).outline < 1
+        ? hologramBracket(Size.infinite, radius)
+        : radius + 2;
     return ClipRect(
       clipper: _OpenEdgeClip(edge),
       child: Stack(

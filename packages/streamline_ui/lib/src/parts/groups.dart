@@ -30,11 +30,13 @@ double _rimOf(BuildContext context, Type kind) =>
 
 /// The shape of key [i] of [n] across a shared face of height [h] in a [rim]:
 /// round at the face's ends, nearly square where a chrome post stands.
-RRect _keyShape(Rect r, int i, int n, double h, double rim, bool rtl) {
-  final end = Radius.circular(
-    math.max(0, math.min(h / 2, keyCorner(h + 2 * rim) - rim)),
+RRect _keyShape(Metal m, Rect r, int i, int n, double h, double rim, bool rtl) {
+  final round = math.min(
+    keyCorner(h + 2 * rim),
+    m.theme.shapes.fullMaxRadius ?? double.infinity,
   );
-  const post = Radius.circular(3);
+  final end = Radius.circular(math.max(0, math.min(h / 2, round - rim)));
+  final post = Radius.circular(m.corner(3));
   final start = rtl ? i == n - 1 : i == 0;
   final last = rtl ? i == 0 : i == n - 1;
   return RRect.fromRectAndCorners(
@@ -80,7 +82,7 @@ class _SharedBezelPainter extends CustomPainter {
   void paint(Canvas c, Size s) {
     final face = m.frame(
       c,
-      rr(Offset.zero & s, keyCorner(s.height)),
+      m.end(Offset.zero & s, most: keyCorner(s.height)),
       _rim,
       seated,
     );
@@ -121,6 +123,7 @@ class _SlotKey extends StatelessWidget {
       states: states,
       paint: (c, s, v) {
         final key = _keyShape(
+          m,
           Offset.zero & s,
           index,
           count,
@@ -742,7 +745,7 @@ class _InkReflectionPainter extends CustomPainter {
 void _lampBehind(Canvas c, Metal m, Size s, double focus) {
   if (focus <= 0) return;
   final b = Rect.fromLTRB(-6, -5.5, s.width + 6, s.height + 9.5);
-  final r = rr(b, 9);
+  final r = rr(b, m.corner(9));
   final h = b.height;
   c
     ..save()

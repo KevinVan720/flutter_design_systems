@@ -680,7 +680,13 @@ class _InputGroupState extends State<RetroDesktopInputGroup> {
           enabled: widget.enabled,
           isError: errorWords != null || RawInputDecorator.isErrorOf(context),
           builder: (context, states, child) => RetroDesktopHighlight(
-            shape: t.shapes.small,
+            shape: retroDesktopOutlineOf(
+              context,
+              own: t.shapes.small,
+              style: widget.style,
+              component: t.textFieldTheme,
+              states: states,
+            ),
             focused: states.contains(WidgetState.focused),
             child: Opacity(
               opacity: widget.enabled ? 1 : .5,
@@ -1102,7 +1108,12 @@ class _ListField extends StatelessWidget {
           if (!enabled) WidgetState.disabled,
         };
         return RetroDesktopHighlight(
-          shape: t.shapes.small,
+          shape: retroDesktopOutlineOf(
+            context,
+            own: t.shapes.small,
+            component: t.textFieldTheme,
+            states: states,
+          ),
           focused: focusNode.hasFocus,
           child: Opacity(
             opacity: enabled ? 1 : .5,

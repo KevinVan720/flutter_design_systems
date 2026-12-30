@@ -211,7 +211,7 @@ class StreamlineTextTheme with Diagnosticable {
 }
 
 /// The corner radii and bezel widths of Streamline's parts. Keys and chips
-/// are stadiums.
+/// have round ends unless [key] or [fullMaxRadius] says otherwise.
 ///
 /// {@category Theme}
 @immutable
@@ -224,6 +224,8 @@ class StreamlineShapes with Diagnosticable {
     this.row = 12,
     this.dialog = 24,
     this.bezel = 3,
+    this.key,
+    this.fullMaxRadius,
   });
 
   /// A text field's window.
@@ -247,6 +249,20 @@ class StreamlineShapes with Diagnosticable {
   /// width for its face. A part set in a seat has no bezel of its own.
   final double bezel;
 
+  /// A button's, an icon button's and a chip's corner. Null, the look's own:
+  /// round ends.
+  final double? key;
+
+  /// The most a round end's corner may be: a key's, a chip's, a tag's, a
+  /// badge's, a floating action button's, a navigation bar's place's and a
+  /// calendar's day's. Null, the look's own: half their height, however tall
+  /// they are.
+  ///
+  /// Under 24, half of a tall key's height, the corners of the small parts, a
+  /// tick box, a segment, a key's cap, a page's number, shrink alike: at 12
+  /// they have half of theirs, at 0 none.
+  final double? fullMaxRadius;
+
   /// A copy with the given values replaced.
   StreamlineShapes copyWith({
     double? field,
@@ -255,6 +271,8 @@ class StreamlineShapes with Diagnosticable {
     double? row,
     double? dialog,
     double? bezel,
+    double? key,
+    double? fullMaxRadius,
   }) => StreamlineShapes(
     field: field ?? this.field,
     card: card ?? this.card,
@@ -262,6 +280,8 @@ class StreamlineShapes with Diagnosticable {
     row: row ?? this.row,
     dialog: dialog ?? this.dialog,
     bezel: bezel ?? this.bezel,
+    key: key ?? this.key,
+    fullMaxRadius: fullMaxRadius ?? this.fullMaxRadius,
   );
 
   @override
@@ -272,10 +292,13 @@ class StreamlineShapes with Diagnosticable {
       other.menu == menu &&
       other.row == row &&
       other.dialog == dialog &&
-      other.bezel == bezel;
+      other.bezel == bezel &&
+      other.key == key &&
+      other.fullMaxRadius == fullMaxRadius;
 
   @override
-  int get hashCode => Object.hash(field, card, menu, row, dialog, bezel);
+  int get hashCode =>
+      Object.hash(field, card, menu, row, dialog, bezel, key, fullMaxRadius);
 }
 
 /// How compact Streamline's controls stand: ui_core's density.
