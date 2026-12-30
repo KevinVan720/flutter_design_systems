@@ -449,7 +449,7 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
               ),
             ),
           ),
-          ...after,
+          for (final own in after) fluent2InField(context, own, m.height),
         ],
       ),
     );
