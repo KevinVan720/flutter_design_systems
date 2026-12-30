@@ -202,7 +202,7 @@ class CivicBoard<T extends Object> extends StatelessWidget {
           shown: states.contains(WidgetState.focused),
           shape: shape,
           child: DecoratedBox(
-            decoration: ShapeDecoration(
+            decoration: RawShapeDecoration(
               color: Color.lerp(face, t.surface, .6 * w.clamp(0.0, 1.0)),
               shape: shape.copyWith(
                 side: so.side ?? BorderSide(color: so.sideColor ?? t.rule),

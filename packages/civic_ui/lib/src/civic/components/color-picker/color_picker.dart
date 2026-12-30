@@ -506,7 +506,7 @@ class _Thumb extends StatelessWidget {
           builder: (context, p, _) => Container(
             width: 24 + 4 * p,
             height: 24 + 4 * p,
-            decoration: BoxDecoration(
+            decoration: RawBoxDecoration(
               color: color,
               border: Border.all(color: const Color(0xFFFFFFFF), width: 3),
               boxShadow: [

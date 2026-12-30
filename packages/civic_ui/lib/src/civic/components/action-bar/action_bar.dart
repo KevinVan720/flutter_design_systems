@@ -116,7 +116,7 @@ class _CivicActionBarState extends State<CivicActionBar> {
       so,
       DecoratedBox(
         decoration: civicGivesOutline(so)
-            ? ShapeDecoration(
+            ? RawShapeDecoration(
                 color: so.backgroundColor ?? t.surface,
                 shape: civicShape(
                   t,
@@ -126,7 +126,7 @@ class _CivicActionBarState extends State<CivicActionBar> {
                 ),
                 shadows: so.shadows,
               )
-            : BoxDecoration(
+            : RawBoxDecoration(
                 color: so.backgroundColor ?? t.surface,
                 border: Border(
                   top: BorderSide(

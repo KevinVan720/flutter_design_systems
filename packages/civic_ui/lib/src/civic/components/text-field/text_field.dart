@@ -837,7 +837,7 @@ class _TakeKey extends StatelessWidget {
           padding: const EdgeInsetsDirectional.only(start: CivicSpacing.s8),
           child: DecoratedBox(
             // A small key on its edge, no taller than a line of the text.
-            decoration: ShapeDecoration(
+            decoration: RawShapeDecoration(
               color: t.secondaryFill,
               shape: t.shapeScheme.corners.border(RawCorner.extraSmall),
               shadows: [

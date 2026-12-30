@@ -61,7 +61,7 @@ class CivicTag extends StatelessWidget {
     return civicSized(
       so,
       DecoratedBox(
-        decoration: ShapeDecoration(
+        decoration: RawShapeDecoration(
           color: so.backgroundColor ?? fill,
           shape: civicShape(
             t,

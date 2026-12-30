@@ -584,7 +584,7 @@ class _Grabber extends StatelessWidget {
           height: CivicSpacing.s24,
           child: Center(
             child: DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: RawBoxDecoration(
                 color: Color.lerp(t.rule, t.focusBar, focus),
                 borderRadius: BorderRadius.circular(
                   t.shapeScheme.corners.extraSmall,
@@ -630,7 +630,7 @@ class _SidePanel extends StatelessWidget {
     const margin = CivicSpacing.s24;
     final hairline = BorderSide(color: so.sideColor ?? t.rule);
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.background,
         border: Border(
           right: left ? hairline : BorderSide.none,

@@ -148,7 +148,7 @@ class CivicCard extends StatelessWidget {
       role: CivicMotionRole.press,
       effects: true,
       builder: (context, w, _) => DecoratedBox(
-        decoration: ShapeDecoration(
+        decoration: RawShapeDecoration(
           // A pointer greys the face toward the ground it stands on.
           color: Color.lerp(
             so.backgroundColor ?? t.background,

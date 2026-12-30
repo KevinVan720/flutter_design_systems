@@ -92,7 +92,7 @@ class CivicBadge extends StatelessWidget {
     final plate = count == 0
         ? null
         : DecoratedBox(
-            decoration: ShapeDecoration(
+            decoration: RawShapeDecoration(
               color:
                   so.backgroundColor ??
                   (needsAction ? t.danger : t.textPrimary),

@@ -473,7 +473,7 @@ class _DotPainter extends CustomPainter {
 
 // Civic's readout card: the page's white, a small corner and a soft shadow,
 // as its charts' readout.
-ShapeDecoration _card(CivicThemeData t) => ShapeDecoration(
+ShapeDecoration _card(CivicThemeData t) => RawShapeDecoration(
   color: t.background,
   shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(t.shapeScheme.corners.small),
