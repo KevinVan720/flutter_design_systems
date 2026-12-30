@@ -43,13 +43,6 @@
   was still running. A `RawBackdropScope` among its pieces makes the pictures it keeps in the piece's second frame: in a
   CanvasKit build these are drawn in a second place, with programs of its own, for which the first scroll waited.
 
-### Changed
-
-- `RawDrawAhead` draws nothing while a finger or a mouse button is down, a list scrolls or a page comes in, nor in the
-  40 frames after. It left 40 frames after a touch, and drew under a finger that stayed down longer and into a list that
-  was still running. A `RawBackdropScope` among its pieces makes the pictures it keeps in the piece's second frame: in a
-  CanvasKit build these are drawn in a second place, with programs of its own, for which the first scroll waited.
-
 ### Fixed
 
 - A phone's bar that a `RawAdaptiveShell` has taken away leaves nothing behind. Its shadow, or a page's fade under it, still
