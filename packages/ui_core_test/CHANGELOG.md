@@ -21,6 +21,7 @@
   every frame: the shadow of a pill, a key or any outline that is no large round box. Not counted unless it is given.
   `paintSoftShadow`, `RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0 draw the same without. It then
   names, too, what makes its `Vertices` anew when it only moves, as a list's rows do in every frame of a scroll.
+- `testSelectBesideCombobox` presses the sign at the end of a combobox too: its list opens, as on a press on its words.
 
 ### Changed
 

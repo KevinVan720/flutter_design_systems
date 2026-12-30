@@ -40,6 +40,8 @@ import 'src/internal/drawn_shapes.dart';
 /// * A page that builds its options anew while the list is open keeps the mark.
 /// * The first row and the last keep to the round corners of their list, a menu's
 ///   and a palette's too ([testRowCorners]).
+/// * A press on the sign at the end of a combobox opens its list, as a press on
+///   its words does.
 ///
 /// [app] makes the design system's app, light or dark, with a home. [select] and
 /// [combobox] take the same options, all of one length, and the one that is the
@@ -69,6 +71,19 @@ void testSelectBesideCombobox({
     },
     palette: palette,
   );
+  testWidgets("a press on the sign at a combobox's end opens its list", (
+    tester,
+  ) async {
+    for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
+      final page = _Page(field: () => combobox(_words, _words[1]));
+      expect(
+        await _opensAtItsEnd(tester, app(Brightness.light, page), kind),
+        isTrue,
+        reason: 'With a ${kind.name}.',
+      );
+    }
+  }, variant: computer);
+
   for (final brightness in Brightness.values) {
     Future<_List> open(WidgetTester tester, ValueGetter<Widget> field) =>
         _List.open(tester, app(brightness, _Page(field: field)));
@@ -319,6 +334,34 @@ void testRowCorners({
       }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
     }
   }
+}
+
+// Presses the sign at the end of [app]'s field, and says whether a list opened.
+Future<bool> _opensAtItsEnd(
+  WidgetTester tester,
+  Widget app,
+  PointerDeviceKind kind,
+) async {
+  tester.view
+    ..devicePixelRatio = 1
+    ..physicalSize = const Size(400, 700);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(const SizedBox.expand());
+  await tester.pumpWidget(app);
+  await tester.pump(const Duration(seconds: 1));
+  final box = find.byKey(_field);
+  final text = find.descendant(of: box, matching: find.byType(EditableText));
+  await tester.tapAt(
+    Offset(tester.getRect(box).right - 14, tester.getRect(text).center.dy),
+    kind: kind,
+  );
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  final opened = find.text(_words.last).evaluate().isNotEmpty;
+  await tester.pumpWidget(const SizedBox.expand());
+  await tester.pump(const Duration(seconds: 1));
+  return opened;
 }
 
 const List<String> _words = ['Amber', 'Birch', 'Coral', 'Dusty'];
