@@ -473,9 +473,11 @@ class StreamlineTextField extends StatelessWidget {
           // As high as a field of one line.
           final height = heightOf(context, look, fieldHeight);
           final shown = field.style ?? style;
+          // A line is laid out on whole pixels.
           final line =
-              MediaQuery.textScalerOf(context).scale(shown.fontSize ?? 16) *
-              (shown.height ?? 1.35);
+              (MediaQuery.textScalerOf(context).scale(shown.fontSize ?? 16) *
+                      (shown.height ?? 1.35))
+                  .roundToDouble();
           // Over several lines, what stands at the start and the error jewel are on
           // the first, and the key at the end is on the last: each has the middle of
           // a field of one line.
