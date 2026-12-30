@@ -20,6 +20,9 @@
   it. It was 1 px from it.
 - At 200 % text size an `AuroraNumberField`, an `AuroraDateField`, an `AuroraTimeField` and an `AuroraTagInput` grow as
   an `AuroraTextField` does, to 62. They were 46 to 56.
+- In a browser the first menu, sheet or dialog of a visit opens sooner: the engine compiled a program for each kind of
+  soft shadow, while the page stood still. The shadow and the glow of a surface are drawn without a blur now
+  (`paintBoxShadow` of ui_core 3.22.0) and look the same.
 
 ## 1.0.2
 
