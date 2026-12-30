@@ -28,6 +28,7 @@
 
 - The `semanticLabel` of a `GlassSidebarItem`, a `GlassColumnItem` and a `GlassListRow` is said in place of the row's
   words, as documented. The words and the count were said after it once more.
+- **The example of `GlassEditMenu` compiles.**
 
 ## 1.0.1
 

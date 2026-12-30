@@ -124,7 +124,7 @@ class GlassEditMenuItem {
 /// RawTextField(
 ///   controller: controller,
 ///   contextMenuBuilder: (context, editableTextState) => GlassEditMenu.editableText(editableTextState: editableTextState),
-///   builder: (context, field) => field,
+///   builder: (context, field) => field.editableText,
 /// )
 /// ```
 ///
