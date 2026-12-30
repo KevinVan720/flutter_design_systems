@@ -380,12 +380,22 @@ class _FrostedTextFieldState extends State<FrostedTextField>
     // one line stands on its centre by alignment. Several lines start
     // where the one line stands: half the well's room over the line.
     final line =
-        MediaQuery.textScalerOf(context).scale(style.fontSize ?? 16) *
-        (style.height ?? 1.2);
+        (MediaQuery.textScalerOf(context).scale(style.fontSize ?? 16) *
+                (style.height ?? 1.2))
+            .roundToDouble();
     final room = layers.constraintsOr(frostedFieldHeight(context));
-    final over = multi
+    // A style's own padding is the well's.
+    final padded = layers.paddingIn(Directionality.of(context)) != null;
+    final over = multi && !padded
         ? ((room.minHeight - line) / 2).clamp(0.0, double.infinity)
         : 0.0;
+    // Beside several lines it has the middle of a field of one line.
+    Widget beside(Widget child) => multi && !padded
+        ? ConstrainedBox(
+            constraints: BoxConstraints(minHeight: room.minHeight),
+            child: Center(widthFactor: 1, heightFactor: 1, child: child),
+          )
+        : child;
     final maxLength = widget.maxLength;
     // The label, the well and the help or error are drawn in the text field's
     // builder: a tap or a long press anywhere on the field reaches it, as on
@@ -449,55 +459,71 @@ class _FrostedTextFieldState extends State<FrostedTextField>
                 focused: fieldFocus.hasFocus,
                 error: fw.hasError || RawInputDecorator.isErrorOf(context),
                 enabled: widget.enabled,
-                padding: EdgeInsets.symmetric(
+                padding: const EdgeInsets.symmetric(
                   horizontal: FrostedChromeMetrics.fieldInset,
-                  vertical: over,
                 ),
                 // The line answers taps from the well's top to its bottom.
                 child: FrostedFieldLineBox(
                   child: Row(
+                    // What stands at the end keeps to the last line, what
+                    // stands before the words to the first.
                     crossAxisAlignment: multi
-                        ? CrossAxisAlignment.start
+                        ? CrossAxisAlignment.end
                         : CrossAxisAlignment.center,
                     children: [
-                      if (widget.leading case final leading?) ...[
-                        DefaultTextStyle.merge(
-                          style: style.c(t.colorScheme.textTertiary),
-                          child: IconTheme.merge(
-                            data: IconThemeData(
-                              size: layers.iconSize ?? FrostedIconSize.i18,
-                              color: t.colorScheme.textTertiary,
-                            ),
-                            child: leading,
-                          ),
-                        ),
-                        const SizedBox(width: FrostedSpacing.s8),
-                      ],
                       Expanded(
-                        child: FrostedFieldTarget(
-                          label: fw.labelPlainText,
-                          // The field round it names the node.
-                          ownNode: false,
-                          child: frostedOpenEntry(
-                            context,
-                            DefaultTextStyle(
-                              style: frostedMaterialBodyStyle(t),
-                              child: frostedCapCentredEntry(
-                                style,
-                                one: !multi,
-                                frostedFieldHint(
-                                      t,
-                                      hintText: widget.hintText,
-                                      hint: widget.hint,
-                                      style: style,
-                                      hintStyle: style.c(
-                                        t.colorScheme.textTertiary,
+                        child: Row(
+                          crossAxisAlignment: multi
+                              ? CrossAxisAlignment.start
+                              : CrossAxisAlignment.center,
+                          children: [
+                            if (widget.leading case final leading?) ...[
+                              beside(
+                                DefaultTextStyle.merge(
+                                  style: style.c(t.colorScheme.textTertiary),
+                                  child: IconTheme.merge(
+                                    data: IconThemeData(
+                                      size:
+                                          layers.iconSize ??
+                                          FrostedIconSize.i18,
+                                      color: t.colorScheme.textTertiary,
+                                    ),
+                                    child: leading,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: FrostedSpacing.s8),
+                            ],
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(vertical: over),
+                                child: FrostedFieldTarget(
+                                  label: fw.labelPlainText,
+                                  // The field round it names the node.
+                                  ownNode: false,
+                                  child: frostedOpenEntry(
+                                    context,
+                                    DefaultTextStyle(
+                                      style: frostedMaterialBodyStyle(t),
+                                      child: frostedCapCentredEntry(
+                                        style,
+                                        frostedFieldHint(
+                                              t,
+                                              hintText: widget.hintText,
+                                              hint: widget.hint,
+                                              style: style,
+                                              hintStyle: style.c(
+                                                t.colorScheme.textTertiary,
+                                              ),
+                                            )?.call(context, field) ??
+                                            field.editableText,
                                       ),
-                                    )?.call(context, field) ??
-                                    field.editableText,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                       // A trailing key keeps to the field's end keyline.
@@ -505,28 +531,34 @@ class _FrostedTextFieldState extends State<FrostedTextField>
                       // of its own, so the entry's node stays the field's.
                       if (widget.trailing case final trailing?) ...[
                         const SizedBox(width: FrostedSpacing.s8),
-                        FrostedTargetSide(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: Semantics(
-                            container: true,
-                            child: layers.iconSize == null
-                                ? trailing
-                                : IconTheme.merge(
-                                    data: IconThemeData(size: layers.iconSize),
-                                    child: trailing,
-                                  ),
+                        beside(
+                          FrostedTargetSide(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: Semantics(
+                              container: true,
+                              child: layers.iconSize == null
+                                  ? trailing
+                                  : IconTheme.merge(
+                                      data: IconThemeData(
+                                        size: layers.iconSize,
+                                      ),
+                                      child: trailing,
+                                    ),
+                            ),
                           ),
                         ),
                       ]
                       // Wrong, the field shows the danger's mark at its end; the
                       // message under it says what is wrong.
                       else
-                        _ErrorMarkSlot(
-                          shown:
-                              fw.hasError ||
-                              RawInputDecorator.isErrorOf(context),
-                          gap: FrostedSpacing.s8,
-                          mark: _errorMark(t),
+                        beside(
+                          _ErrorMarkSlot(
+                            shown:
+                                fw.hasError ||
+                                RawInputDecorator.isErrorOf(context),
+                            gap: FrostedSpacing.s8,
+                            mark: _errorMark(t),
+                          ),
                         ),
                     ],
                   ),
