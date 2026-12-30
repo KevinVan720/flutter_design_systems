@@ -168,6 +168,10 @@ class _LedgerMultiSelectState<T extends Object>
     // A tag's run: the pill, or the floor where it is taller.
     final pill = _Tag._pillOf(context);
     final row = math.max(floor.height, pill);
+    // The line that is typed, where the reader's letters make it the higher one.
+    final line =
+        MediaQuery.textScalerOf(context).scale(words.fontSize ?? 16) *
+        (words.height ?? 1.2);
     final input = RawTagInput<T>(
       values: widget.values,
       // One row is current, the pointer's or the keyboard's: its words
@@ -250,7 +254,7 @@ class _LedgerMultiSelectState<T extends Object>
                   : math.max(
                       0,
                       (ledgerGrownHeight(context, LedgerTextField.heightOf(t)) -
-                              row) /
+                              math.max(row, line.ceilToDouble())) /
                           2,
                     ),
             ),

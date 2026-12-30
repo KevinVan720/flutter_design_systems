@@ -17,6 +17,7 @@ import 'lettering.dart';
 import 'signature.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'parts/on_glass.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
@@ -1358,7 +1359,7 @@ class StudioMeter extends StatelessWidget {
                       axis: axis,
                       rtl: Directionality.of(context) == TextDirection.rtl,
                       lit: layered.backgroundColor ?? c.readoutLit,
-                      danger: c.litReadout ? c.dangerLegend : c.danger,
+                      danger: c.redOnGlass(),
                       off: Color.lerp(c.readout, c.readoutLit, 0.1)!,
                     ),
                   ),

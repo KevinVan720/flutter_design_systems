@@ -190,6 +190,17 @@ class RetroDesktopIconButton extends StatelessWidget {
   }
 }
 
+/// [child] beside the words of a field whose line is [height] high: no higher
+/// than that, a button with its target too, and an icon button square. Not
+/// exported.
+Widget retroDesktopInField(Widget child, double height) => ConstrainedBox(
+  constraints: BoxConstraints(
+    maxHeight: height,
+    maxWidth: child is RetroDesktopIconButton ? height : double.infinity,
+  ),
+  child: child,
+);
+
 /// The look's small triangle: a tree's disclosure, a popup's arrows, a scroll bar's.
 ///
 /// ```dart
@@ -919,12 +930,16 @@ class _TextFieldState extends State<RetroDesktopTextField> {
           top: lines > 1 ? RetroDesktopSpacing.s8 + RetroDesktopSpacing.px : 0,
         );
         // Beside a box that grows from one line, in the middle of a line.
+        // No higher than that line, a button with its target too.
         Widget onLine(Widget child) => grows
-            ? ConstrainedBox(
-                constraints: BoxConstraints(minHeight: tall),
-                child: Center(widthFactor: 1, heightFactor: 1, child: child),
+            ? SizedBox(
+                height: tall,
+                child: Center(
+                  widthFactor: 1,
+                  child: retroDesktopInField(child, tall),
+                ),
               )
-            : Padding(padding: edge, child: child);
+            : Padding(padding: edge, child: retroDesktopInField(child, tall));
         final beside = lines > 1 || grows
             ? CrossAxisAlignment.start
             : CrossAxisAlignment.center;

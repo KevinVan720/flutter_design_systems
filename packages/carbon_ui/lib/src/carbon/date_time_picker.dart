@@ -291,7 +291,12 @@ Widget _box(
             child: parts,
           ),
         ),
-        ?end,
+        // As high as the field at most, whatever its size elsewhere.
+        if (end != null)
+          ConstrainedBox(
+            constraints: BoxConstraints.loose(Size.square(theme.fieldHeight)),
+            child: end,
+          ),
       ],
     ),
   );
@@ -317,7 +322,10 @@ Widget _segment(BuildContext context, RawDateSegmentDetails segment) {
   final enabled = !segment.states.contains(WidgetState.disabled);
   final touch = RawTapTargets.of(context).touch;
   return ConstrainedBox(
-    constraints: BoxConstraints(minWidth: touch.width, minHeight: touch.height),
+    constraints: BoxConstraints(
+      minWidth: touch.width,
+      minHeight: RawTapTargets.of(context).sizeOn().height,
+    ),
     child: Center(
       widthFactor: 1,
       heightFactor: 1,

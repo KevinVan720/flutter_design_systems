@@ -9,6 +9,9 @@
 
 - The slashes of an `AntBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
+- A button at the end of an `AntInput` takes the field's height. It made the field up to 18 px higher.
+- An `AntButton` in an `AntInput` is a small one, 24 high in a field of 32, and leaves the field's edge free.
+- At 200 % text size an `AntMultiSelect` is as high as an `AntInput`. It was 2 px higher.
 
 ## 1.2.0
 

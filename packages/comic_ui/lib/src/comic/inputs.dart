@@ -15,6 +15,7 @@ import 'controls.dart';
 import 'parts/cap_label.dart';
 import 'parts/day_color.dart';
 import 'parts/field_icon.dart';
+import 'parts/in_field.dart';
 import 'parts/lamp_line.dart';
 import 'parts/list_open.dart';
 import 'parts/lettering.dart' show comicCalendarScaleMost, comicDisplayFor;
@@ -89,7 +90,7 @@ Widget _fieldFrame(
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: math.max(comicTargetOf(context), t.density.height(48)),
+              minHeight: ComicTrack.fieldHeight(context),
             ),
             child: Padding(
               // Its words on the field's keyline, the rim counted in.
@@ -264,7 +265,12 @@ class ComicBareEditor extends StatelessWidget {
     final words =
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 16) *
         (style.height ?? 1.3);
-    final reach = math.max(0.0, (comicTargetOf(context) - words) / 2);
+    // The target, as far as the frame round it lets: a compact field's is as high as the target itself.
+    final target = math.min(
+      comicTargetOf(context),
+      ComicTrack.fieldHeight(context) - 2 * t.borderWidth(2.5),
+    );
+    final reach = math.max(0.0, (target - words) / 2);
     return Semantics(
       label: semanticLabel ?? hint,
       hint: semanticHint ?? (semanticLabel == null ? null : hint),
@@ -778,6 +784,10 @@ class _ComicInputGroupState extends State<ComicInputGroup>
       widget.style,
       t.components.textFieldStyle,
     ], const {});
+    // As high as the frame inside its rim at most, a button with its target too.
+    final inside =
+        ComicTrack.fieldHeight(context) -
+        2 * comicBorderSide(t, look, c.darkModeLine).width;
     Widget addOn(Widget part) => comicIconSized(
       look,
       DefaultTextStyle.merge(
@@ -788,7 +798,10 @@ class _ComicInputGroupState extends State<ComicInputGroup>
           ),
           look,
         ),
-        child: part,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: inside),
+          child: ComicInField(most: inside - 8, child: part),
+        ),
       ),
     );
     return _fieldColumn(
@@ -1127,6 +1140,7 @@ class _ComicMultiSelectState<T extends Object>
                   style: widget.style,
                   Column(
                     mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (tags.isNotEmpty)

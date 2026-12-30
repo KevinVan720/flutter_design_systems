@@ -15,6 +15,8 @@
 - A short step of a `WeBreadcrumb` is easier to press: a tap beside its word reaches it.
 - In a `WeCommandPalette` the grey of the last row keeps to the round corners. It ran out past them.
 - The marks of a `WeDialPicker` are as dark as the long ones of a `WeRulerPicker`. In the dark they were hardly seen.
+- At 200 % text size a `WeDateField`, a `WeTimeField` and a `WeTagInput` grow as a `WeTextField` does, to 80. They were
+  56 to 76.
 
 ## 1.0.2
 

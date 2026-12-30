@@ -354,3 +354,14 @@ WeStyle? weBoxlessStyle(WeStyle? style) => style?.copyWith(
   side: const WidgetStatePropertyAll(null),
   shadows: const WidgetStatePropertyAll(null),
 );
+
+/// How high a field of one line is: a row's height, and more where the reader's
+/// letters are larger. Not exported.
+double weFieldHeight(BuildContext context, WePart part) {
+  final words = part.theme.textTheme.body;
+  return math.max(
+    part.rowHeight,
+    MediaQuery.textScalerOf(context).scale(words.fontSize!) * words.height! +
+        32,
+  );
+}

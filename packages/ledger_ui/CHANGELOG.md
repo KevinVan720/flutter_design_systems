@@ -12,6 +12,7 @@
 - A page scrolls with a growing message until the whole `LedgerComposer` is in view. The assistant's, whose buttons stand
   under the words, had them out of sight near a window's foot.
 - The README gives `LedgerThemeData.from` its `text`, where it said `ink`, and the example of `LedgerMentions` compiles.
+- At 200 % text size a `LedgerMultiSelect` with a tag is as high as the other fields. It was 4 px higher.
 
 ## 5.8.1
 

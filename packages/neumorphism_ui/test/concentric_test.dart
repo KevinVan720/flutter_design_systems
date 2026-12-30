@@ -677,7 +677,9 @@ Future<(List<String>, int)> _platesInHolder(
     final want = math.max(NeumorphicRadii.least, holderRadius - d);
     final got = _radiusAt(plate, at);
     measured++;
-    if (!((got - want).abs() <= .75)) {
+    // A pill bends more than a corner that follows its holder's: nothing meets.
+    final pill = got >= plate.box.height / 2 - .75 && got >= want;
+    if (!pill && (got - want).abs() > .75) {
       faults.add(
         '${plate.by} in ${holder.by}, $where: corner ${f(got)}, the holder\'s ${f(holderRadius)} less ${f(d)} '
         'is ${f(want)}',

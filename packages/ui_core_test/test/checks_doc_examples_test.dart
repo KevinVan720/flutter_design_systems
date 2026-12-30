@@ -12,6 +12,7 @@ import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/drawn.dart';
 import 'package:ui_core_test/even_gaps.dart';
+import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
 import 'package:ui_core_test/figures.dart';
 import 'package:ui_core_test/guidelines.dart';
@@ -1134,6 +1135,25 @@ void _evenGaps() {
   );
 }
 
+/// The field_height library's example.
+void _fieldHeight() {
+  testFieldHeight(
+    loadFonts: () => loadFontManifest(package: 'planner_ui'),
+    app: (child) => PlannerApp(home: child),
+    fields: {
+      'text field': () => const PlannerTextField(),
+      'text field with a button': () => PlannerTextField(
+        trailing: PlannerIconButton(semanticLabel: 'Send', onPressed: () {}),
+      ),
+      'tag input with a tag': () => PlannerTagInput(
+        options: const ['Hall'],
+        values: const ['Hall'],
+        onChanged: (_) {},
+      ),
+    },
+  );
+}
+
 /// The field_line library's example.
 void _fieldLine() {
   testFieldLine(
@@ -1572,6 +1592,7 @@ void main() {
     expect(_selectBesideCombobox, isNotNull);
     expect(_selectKeys, isNotNull);
     expect(_evenGaps, isNotNull);
+    expect(_fieldHeight, isNotNull);
     expect(_fieldLine, isNotNull);
     expect(_messageInView, isNotNull);
     expect(_statesRead, isNotNull);

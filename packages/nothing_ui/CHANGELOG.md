@@ -12,6 +12,8 @@
 - The strokes of a date are as close to a day or a month of one figure as to one of two. A press beside the figures goes
   to the nearest.
 - The number of a step in a `NothingStepProgress` can be read as the step is reached, while its circle fills.
+- At 200 % text size a `NothingNumberField`, a `NothingDateField`, a `NothingTimeField` and a `NothingTagInput` are as
+  high as a `NothingTextField`, 63. They were 56 to 80.
 - Under a phone's floating bar a soft shade lies along the window's foot, as in Nothing's own apps, so that the page
   shows less round the bar.
 

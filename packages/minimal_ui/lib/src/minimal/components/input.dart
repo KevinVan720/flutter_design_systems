@@ -24,6 +24,7 @@ import '../localizations.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
 import '../helpers/message_reveal.dart';
+import 'icon_button.dart';
 import 'pressable.dart';
 
 /// Minimal's text field: a 32 px box (the control height a md button
@@ -596,13 +597,22 @@ class _MinimalTextFieldState extends State<MinimalTextField>
           : 0.0;
       // Beside several lines it has the middle of a field of one line.
       Widget beside(Widget child) => multiline && !padded
-          ? ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: height - 2 * t.borderWidth,
-              ),
-              child: Center(widthFactor: 1, heightFactor: 1, child: child),
+          ? SizedBox(
+              height: height - 2 * t.borderWidth,
+              child: Center(widthFactor: 1, child: child),
             )
-          : child;
+          : ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: height - 2 * t.borderWidth,
+              ),
+              child: child,
+            );
+      // A button is a square inside the rim, whatever its size elsewhere.
+      final square = BoxConstraints(
+        maxWidth: trailing is MinimalIconButton
+            ? height - 2 * t.borderWidth
+            : double.infinity,
+      );
       final inset = t.density.padding(
         EdgeInsets.only(
           left: MinimalFieldMetrics.inset,
@@ -723,7 +733,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
                   height: height - 2 * t.borderWidth,
                   MinimalTapAlignment(
                     alignment: AlignmentDirectional.centerEnd,
-                    child: trailing,
+                    child: ConstrainedBox(constraints: square, child: trailing),
                   ),
                 ),
               ),

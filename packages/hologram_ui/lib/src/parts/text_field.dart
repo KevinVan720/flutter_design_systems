@@ -9,7 +9,12 @@ import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/effects.dart';
 import '../theme/theme.dart';
-import 'common.dart' show HologramPointed, hologramCorner, hologramGlyphSize;
+import 'common.dart'
+    show
+        HologramPointed,
+        hologramCorner,
+        hologramFieldHeight,
+        hologramGlyphSize;
 import 'editing.dart';
 
 /// A form field's frame: the label over the control, the help or the error
@@ -437,9 +442,7 @@ class _HologramTextFieldState extends State<HologramTextField> {
         final end = details.isError
             ? HologramTheme.glyph(context, RawGlyph.error)
             : widget.trailing;
-        final height =
-            look.minimumSize?.height ??
-            theme.density.height(theme.controlHeight);
+        final height = hologramFieldHeight(context, look);
         final padding = look.padding(Directionality.of(context));
         final oneLine = widget.maxLines == 1;
         final air = padding == null ? 9.0 : 0.0;

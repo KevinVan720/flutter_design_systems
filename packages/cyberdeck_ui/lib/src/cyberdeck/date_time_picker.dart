@@ -320,7 +320,17 @@ Widget _well(
                       child: parts,
                     ),
                   ),
-                  ?end,
+                  // As high as the field at most, whatever its target.
+                  if (end != null)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: cyberdeckGrownHeight(
+                          context,
+                          theme.controlHeight,
+                        ),
+                      ),
+                      child: end,
+                    ),
                 ],
               ),
             ),

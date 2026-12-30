@@ -179,17 +179,28 @@ class PolariscopeNumberField extends StatelessWidget {
                 typing: true,
                 enabled: enabled,
                 error: error,
-                minHeight: heightOf(context, look, 46),
+                minHeight: oneLineField(context, look),
                 child: Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(
                     error ? kFieldNotchRoom : 14,
-                    room,
+                    0,
                     8,
-                    room,
+                    0,
                   ),
                   child: Row(
                     children: [
-                      Expanded(child: field),
+                      Expanded(
+                        // The room over and under the number is its own: the keys
+                        // are as high as the window lets them.
+                        child: Padding(
+                          // Its line is 2 higher than a text field's, about the same
+                          // middle.
+                          padding: EdgeInsets.symmetric(
+                            vertical: math.max(0, room - 2),
+                          ),
+                          child: field,
+                        ),
+                      ),
                       const Gap(8),
                       decrement,
                       const Gap(4),
@@ -553,6 +564,7 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
             typing: true,
             builder: (context, focused) => FieldWindow(
               kind: PolariscopeTagInput,
+              minHeight: oneLineField(context, look),
               focused: focused,
               typing: true,
               enabled: enabled,
@@ -577,7 +589,7 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
                       constraints: BoxConstraints(
                         // The hint of an empty field has the whole line.
                         minWidth: tags.isEmpty ? double.infinity : 96,
-                        minHeight: heightOf(context, look, 46) - 14,
+                        minHeight: oneLineField(context, look) - 14,
                       ),
                       child: IntrinsicWidth(
                         child: Padding(

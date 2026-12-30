@@ -684,7 +684,7 @@ void main() {
             for (var x = 0; x < radius; x++) {
               final dx = radius - (x + .25), dy = radius - (y + .25);
               final distance = Offset(dx, dy).distance;
-              if ((distance - radius).abs() < .85 ||
+              if ((distance - radius).abs() < 1 ||
                   (distance - radius).abs() > 2) {
                 continue;
               }

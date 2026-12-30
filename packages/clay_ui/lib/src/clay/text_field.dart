@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
+import 'in_field.dart';
 import 'shared/corners.dart';
 import 'shared/error_rims.dart';
 import 'shared/pointed_well.dart';
@@ -548,12 +549,15 @@ class _ClayTextFieldState extends State<ClayTextField> {
           ),
         );
         // Beside several lines it has the middle of a field of one line.
-        Widget beside(Widget child) => oneLine
-            ? child
-            : ConstrainedBox(
-                constraints: BoxConstraints(minHeight: sized.minHeight),
-                child: Center(widthFactor: 1, heightFactor: 1, child: child),
-              );
+        Widget beside(Widget child) => ClayInField(
+          most: sized.minHeight - 8,
+          child: oneLine
+              ? child
+              : ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: sized.minHeight),
+                  child: Center(widthFactor: 1, heightFactor: 1, child: child),
+                ),
+        );
         final field = MouseRegion(
           cursor: widget.enabled
               ? SystemMouseCursors.text

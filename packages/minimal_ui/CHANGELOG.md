@@ -14,6 +14,9 @@
 - An arrow key goes on from the value in the list of a `MinimalSelect` that a click opened, as it does in one opened from the
   keyboard. The first press landed on the value itself, as if it had done nothing.
 - In a `MinimalMenu` with a chosen item the arrow keys go on from that item, too.
+- A `MinimalIconButton` in a `MinimalTextField` or a `MinimalInputGroup` takes the field's height, and a
+  `MinimalMultiSelect` is as high under a pointer as the other fields. They were 2 to 4 px higher.
+- At 200 % text size a `MinimalNumberField` is as high as the other fields under a finger, 52. It was 48.
 - The words of a row in a menu, a select or a combobox can be read while it is held. They were grey on a darker grey, 4
   to 1.
 - The example of `MinimalToolbar` compiles, and the documentation says `RawTapTargets.sizeOn`, where it said `floorOn`.

@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
 import 'glyphs.dart';
+import 'parts/in_field.dart';
 import 'parts/track.dart';
 import 'component_themes.dart';
 import 'styled.dart';
@@ -46,7 +47,7 @@ Color _faceInk(BuildContext context, ComicColors c, Color? fill) => !c.dark
     ? c.darkModeLine
     : c.text;
 
-// Marks retain a four-pixel reading gutter within the caller's outline.
+// Marks retain a four-pixel reading gutter within the caller's outline, two in a field.
 // Their hit target grows with the face.
 double _markExtent(
   double base,
@@ -55,9 +56,9 @@ double _markExtent(
   BorderSide rim,
   TextDirection direction, {
   bool vertical = false,
+  double clearance = 4,
 }) {
   final dimensions = shape?.dimensions.resolve(direction) ?? EdgeInsets.zero;
-  const clearance = 4.0;
   final body = shape is CircleBorder || shape is StadiumBorder
       ? (glyph + 2 * clearance) * math.sqrt2
       : glyph + 2 * clearance + 2 * comicCornerInset(shape, direction);
@@ -763,24 +764,30 @@ class ComicIconButton extends StatelessWidget {
           final rim = off && look.side == null && look.sideColor == null
               ? given.copyWith(color: comicDisabledInk(c))
               : given;
+          final side = ComicInField.heightOf(context, t.density.height(size));
+          final (glyph, clearance) = ComicInField.isRound(context)
+              ? (look.iconSize ?? 18.0, 2.0)
+              : (look.iconSize ?? 20.0, 4.0);
           return AnimatedComicShape(
             shape: comicPartShape(t, look, RawCorner.small),
             builder: (context, shape) => comicOwnSize(
               width: _markExtent(
-                comicSideOf(look, t.density.height(size), vertical: false),
-                look.iconSize ?? 20,
+                comicSideOf(look, side, vertical: false),
+                glyph,
                 shape,
                 rim,
                 Directionality.of(context),
                 vertical: false,
+                clearance: clearance,
               ),
               height: _markExtent(
-                comicSideOf(look, t.density.height(size), vertical: true),
-                look.iconSize ?? 20,
+                comicSideOf(look, side, vertical: true),
+                glyph,
                 shape,
                 rim,
                 Directionality.of(context),
                 vertical: true,
+                clearance: clearance,
               ),
               // An inked face stands on its print and sinks onto it (law 4); a disabled one has none, nor has a
               // bare glyph styled without a rim (a field's reveal, a chip's close).
@@ -811,7 +818,7 @@ class ComicIconButton extends StatelessWidget {
                           padding: shape?.dimensions ?? EdgeInsets.zero,
                           child: ComicGlyphBox(
                             icon,
-                            size: look.iconSize ?? 20,
+                            size: glyph,
                             color:
                                 look.iconColor ??
                                 look.foregroundColor ??
@@ -1439,7 +1446,10 @@ class ComicTextField extends StatelessWidget {
                               Expanded(child: input),
                               if (trailing != null) ...[
                                 const SizedBox(width: ComicSpace.close),
-                                trailing,
+                                ComicInField(
+                                  most: tall - 2 * rim.width - 8,
+                                  child: trailing,
+                                ),
                               ],
                             ],
                           ),
@@ -3261,7 +3271,7 @@ class ComicNumberField extends StatelessWidget {
       sink: false,
       onPressed: more ? _step(step) : _step(-step),
       // The trough is the surface, so a cell's slot in it is its whole target wide (the trough has no room beside it
-      // for a target to stand out into), the cell's mark centred in it.
+      // for a target to stand out into) and as high as the trough inside its rim, the cell's mark centred in it.
       builder: (context, states) => SizedBox(
         width: math.max(side, comicTargetOf(context)),
         height: side,
@@ -3292,6 +3302,10 @@ class ComicNumberField extends StatelessWidget {
         .letter(28, lineHeight: 1.3)
         .merge(look.textStyle)
         .copyWith(color: ink);
+    Widget slot(bool more) => ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: side),
+      child: end(more),
+    );
     // Its keys hold the count: in a field in error each says it is invalid, as the field's node does.
     final Widget track = ComicValueError(
       error: comicFieldInError(context),
@@ -3302,9 +3316,13 @@ class ComicNumberField extends StatelessWidget {
         equal: false,
         grow: const {1},
         cells: [
-          end(false),
+          slot(false),
           ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 64, maxWidth: 140),
+            constraints: BoxConstraints(
+              minWidth: 64,
+              maxWidth: 140,
+              maxHeight: ComicTrack.fieldHeight(context),
+            ),
             child: Padding(
               padding:
                   look.padding(Directionality.of(context)) ??
@@ -3350,7 +3368,7 @@ class ComicNumberField extends StatelessWidget {
               ),
             ),
           ),
-          end(true),
+          slot(true),
         ],
       ),
     );

@@ -120,7 +120,10 @@ class NothingNumberField extends StatelessWidget {
     final line = theme.textTheme.body;
     final over = math.max(
       0.0,
-      (nothingWellHeight(context, part) - line.fontSize! * line.height!) / 2,
+      (nothingWellHeight(context, part) -
+              MediaQuery.textScalerOf(context).scale(line.fontSize!) *
+                  line.height!) /
+          2,
     );
     final own =
         part.look.padding(part.direction) != null ||

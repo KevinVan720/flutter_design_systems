@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
+import 'in_field.dart';
 
 enum _Kind { key, primary, text }
 
@@ -362,10 +363,9 @@ class PixelIconButton extends StatelessWidget {
             : look.glyph(onFill ?? (selected ? c.fill.shade : c.text));
         // As tall as a text key beside it: a script whose lines stand taller
         // (Arabic, Thai) or large text grows both alike.
-        final face = pixelKeyFace(
+        final face = PixelInField.heightOf(
           context,
-          theme,
-          look.text(theme.textTheme.label),
+          pixelKeyFace(context, theme, look.text(theme.textTheme.label)),
         );
         return RawTapTargetPadding(
           child: PixelFocusMark(

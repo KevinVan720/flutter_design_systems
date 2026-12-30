@@ -399,11 +399,13 @@ class _Fluent2InputGroupState extends State<Fluent2InputGroup> {
         child: Row(
           spacing: t.spacing.xs,
           children: [
-            ?widget.leading,
+            if (widget.leading case final own?)
+              fluent2InField(context, own, 32),
             if (widget.prefix != null) words(widget.prefix!),
             Expanded(child: field),
             if (widget.suffix != null) words(widget.suffix!),
-            ?widget.trailing,
+            if (widget.trailing case final own?)
+              fluent2InField(context, own, 32),
           ],
         ),
       ),

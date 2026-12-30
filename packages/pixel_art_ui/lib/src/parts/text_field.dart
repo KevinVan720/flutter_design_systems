@@ -19,6 +19,7 @@ import 'common.dart';
 import 'editing.dart';
 import 'field.dart';
 import 'focus.dart';
+import 'in_field.dart';
 import 'select.dart';
 
 part 'tag_input.dart';
@@ -419,6 +420,12 @@ class _PixelTextFieldState extends State<PixelTextField> {
             ? PixelIcon(PixelIcons.error, color: c.danger.face)
             : widget.trailing;
         final oneLine = widget.maxLines == 1;
+        final least = look.artMinimumSize(grid) ?? (24, pixelLeast(theme, 20));
+        // The well of one line, in art pixels.
+        final well = math.max(
+          least.$2,
+          room.top + room.bottom + pixelLineArt(context, style),
+        );
         // The well's room above and below what it holds.
         Widget inRoom(Widget child) => Padding(
           padding: EdgeInsets.only(top: room.top * u, bottom: room.bottom * u),
@@ -427,7 +434,7 @@ class _PixelTextFieldState extends State<PixelTextField> {
         return PixelFocusMark(
           shown: states.contains(WidgetState.focused),
           child: PixelPaint(
-            minSize: look.artMinimumSize(grid) ?? (24, pixelLeast(theme, 20)),
+            minSize: least,
             painter: (canvas) => canvas.well(
               colors: c,
               effects: look.relief(theme.relief),
@@ -502,9 +509,12 @@ class _PixelTextFieldState extends State<PixelTextField> {
                       child: Center(
                         widthFactor: 1,
                         heightFactor: 1,
-                        child: IconTheme.merge(
-                          data: IconThemeData(color: glyphInk),
-                          child: end,
+                        child: PixelInField(
+                          most: well - 4 - theme.relief.band,
+                          child: IconTheme.merge(
+                            data: IconThemeData(color: glyphInk),
+                            child: end,
+                          ),
                         ),
                       ),
                     ),

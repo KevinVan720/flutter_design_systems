@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nothing_ui/nothing_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
+import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
 
 // [mark] in the button that a field has at its end.
@@ -75,6 +76,91 @@ void main() {
       // pixels, and Linux draws letters on whole ones: a third of a pixel more.
       within: .7,
     );
+    testFieldHeight(
+      loadFonts: nothingLoadFonts,
+      app: (child) => NothingApp(home: child),
+      fields: {
+        'text field': () => NothingTextField(controller: _words('')),
+        'text field with a sign': () =>
+            NothingTextField(controller: _words('Hall'), trailing: _sign),
+        'text field with a button': () => NothingTextField(
+          controller: _words('Hall'),
+          trailing: NothingIconButton(
+            icon: _sign,
+            semanticLabel: 'Send',
+            onPressed: () {},
+          ),
+        ),
+        'message field': () => NothingTextField(
+          controller: _words('Hall'),
+          minLines: 1,
+          maxLines: 6,
+        ),
+        'message field with a button': () => NothingTextField(
+          controller: _words('Hall'),
+          minLines: 1,
+          maxLines: 6,
+          trailing: NothingIconButton(
+            icon: _sign,
+            semanticLabel: 'Send',
+            onPressed: () {},
+          ),
+        ),
+        'search field': () => NothingSearchField(controller: _words('')),
+        'search field with words': () =>
+            NothingSearchField(controller: _words('Hall')),
+        'password field': () =>
+            NothingPasswordField(controller: _words('Hall')),
+        'number field': () => NothingNumberField(value: 2, onChanged: (_) {}),
+        'date field': () =>
+            NothingDateField(value: DateTime(2026, 6, 18), onChanged: (_) {}),
+        'date picker': () => NothingDatePicker(
+          value: DateTime(2026, 6, 18),
+          onChanged: (_) {},
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+        ),
+        'date range picker': () => NothingDateRangePicker(
+          value: null,
+          onChanged: (_) {},
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+        ),
+        'date and time field': () => NothingDateTimePicker(
+          value: DateTime(2026, 6, 18),
+          onChanged: (_) {},
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+        ),
+        'time field': () => NothingTimeField(value: null, onChanged: (_) {}),
+        'tag input': () =>
+            NothingTagInput<String>(values: const [], onChanged: (_) {}),
+        'tag input with a tag': () =>
+            NothingTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
+        'combobox': () => NothingCombobox<String>(
+          options: const ['Hall'],
+          onSelected: (_) {},
+        ),
+        'combobox with a value': () => NothingCombobox<String>(
+          options: const ['Hall'],
+          value: 'Hall',
+          onSelected: (_) {},
+        ),
+        'select': () => NothingSelect<String>(
+          items: [const NothingSelectItem(value: 'Hall', label: 'Hall')],
+          value: 'Hall',
+          onChanged: (_) {},
+        ),
+        'text field with a field\'s button': () => NothingTextField(
+          controller: _words('Hall'),
+          trailing: NothingFieldButton(
+            icon: _sign,
+            semanticLabel: 'Send',
+            onPressed: () {},
+          ),
+        ),
+      },
+    );
   });
 
   group('with a mouse,', () {
@@ -92,3 +178,11 @@ void main() {
     );
   });
 }
+
+TextEditingController _words(String text) {
+  final words = TextEditingController(text: text);
+  addTearDown(words.dispose);
+  return words;
+}
+
+const Widget _sign = SizedBox.square(dimension: 16);

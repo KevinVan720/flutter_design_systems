@@ -342,7 +342,7 @@ class _HyperTextFieldState extends State<HyperTextField> {
           ? EdgeInsetsDirectional.fromSTEB(16, 15, end ?? 16, 15)
           : EdgeInsetsDirectional.fromSTEB(14, 9, end ?? 14, 9),
     );
-    final line = _lineHeight(context, words);
+    final line = hyperLineHeight(context, words);
     // One line fills a field for several as it does a field for one, so that
     // the last of several stands as far from the foot.
     final more = oneLine
@@ -573,18 +573,6 @@ Widget hyperEntry(
     details.editableText,
   ],
 );
-
-// How high a line of [words] is.
-double _lineHeight(BuildContext context, TextStyle words) {
-  final painter = TextPainter(
-    text: TextSpan(text: '0', style: words),
-    textDirection: TextDirection.ltr,
-    textScaler: MediaQuery.textScalerOf(context),
-  )..layout();
-  final height = painter.height;
-  painter.dispose();
-  return height;
-}
 
 // [words] in the direction of their own first letter, whatever the field's:
 // "https://" stays as written from right to left.

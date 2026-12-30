@@ -17,6 +17,10 @@
   engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are drawn
   without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same, on keycaps with continuous or cut corners too.
 - A press on the arrow of a `KeycapCombobox` opens its list. It did nothing.
+- A `KeycapIconButton` or a `KeycapButton` in a `KeycapTextField` leaves the field's edge free, 4 px over and under it.
+  It filled the field from edge to edge.
+- At 200 % text size a `KeycapDatePicker`, a `KeycapTimePicker` and a `KeycapTagInput` are as high as a
+  `KeycapTextField`, 72 under a finger. They were 68 to 84.
 
 ## 5.9.1
 

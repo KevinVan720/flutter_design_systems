@@ -31,6 +31,10 @@
 - The words of a row in a `FrostedMenuBar`, a `FrostedContextMenu`, a `FrostedSplitButton`'s menu and a `FrostedCommand`
   stand in the middle of the row by their capitals, as in a `FrostedMenu`.
 - A press at the edge of a `FrostedMultiSelect`'s well goes to its field, as in a `FrostedTextField`. It did nothing.
+- A `FrostedMultiSelect` is as high as a `FrostedTextField` under a pointer, 36, with a tag as without one. It was 40,
+  and 44 with a tag.
+- A `FrostedIconButton` in a `FrostedTextField` or a `FrostedInputGroup` leaves the field's edge free, 4 px over and
+  under it. It was 1 px from it.
 
 ## 5.11.1
 

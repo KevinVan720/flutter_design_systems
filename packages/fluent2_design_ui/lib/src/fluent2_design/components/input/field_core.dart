@@ -26,6 +26,7 @@ import '../../parts/windows.dart';
 import '../../parts/words.dart';
 import '../../styled.dart';
 import '../../theme.dart';
+import '../button/button.dart';
 import '../icon/icon.dart';
 import '../pressable/pressable.dart';
 import 'context_menu.dart';
@@ -776,6 +777,26 @@ Fluent2FieldColors fluent2FieldColors(
           : c.transparentStroke;
       return (fill: fill, side: stroke, bottom: stroke);
   }
+}
+
+/// [child], which stands beside the words of a field [height] tall at the usual density:
+/// no taller than the field is inside its strokes, a button with its target too, and
+/// an icon button a square of that height.
+Widget fluent2InField(BuildContext context, Widget child, double height) {
+  // A roomier density adds its room round what is in the field, and large
+  // letters make a line higher than it.
+  final inside = math.max(
+    math.min(height, context.fluent2Theme.density.height(height, least: 20)) -
+        2 * Fluent2ChromeMetrics.hairline,
+    MediaQuery.textScalerOf(context).scale(20),
+  );
+  return ConstrainedBox(
+    constraints: BoxConstraints(
+      maxWidth: child is Fluent2IconButton ? inside : double.infinity,
+      maxHeight: inside,
+    ),
+    child: child,
+  );
 }
 
 /// Fluent's field frame: the surface's fill at the field's corner (4; none

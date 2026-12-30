@@ -147,6 +147,20 @@ class _BareField extends StatelessWidget {
 
 // The frame round a field and what it holds: a control's, lit when
 // anything inside has the focus.
+// As tall as a text field: its height, and the words' growth with the
+// reader's text size.
+double _frameHeight(BuildContext context, RawStyleOf look) {
+  final theme = HologramTheme.of(context);
+  final body = theme.textTheme.body;
+  final line = (body.fontSize ?? 15) * (body.height ?? 1.4);
+  final grown =
+      MediaQuery.textScalerOf(context).scale(body.fontSize ?? 15) *
+          (body.height ?? 1.4) -
+      line;
+  return look.minimumSize?.height ??
+      theme.density.height(theme.controlHeight) + (grown > 0 ? grown : 0);
+}
+
 Widget _groupFrame(
   BuildContext context,
   Set<WidgetState> states,
@@ -156,14 +170,6 @@ Widget _groupFrame(
 }) {
   final theme = HologramTheme.of(context);
   final look = RawStyleOf(layers, states);
-  // As tall as a text field: its height, and the words' growth with the
-  // reader's text size.
-  final body = theme.textTheme.body;
-  final line = (body.fontSize ?? 15) * (body.height ?? 1.4);
-  final grown =
-      MediaQuery.textScalerOf(context).scale(body.fontSize ?? 15) *
-          (body.height ?? 1.4) -
-      line;
   return HologramSurface(
     kind: HologramSurfaceKind.control,
     states: states,
@@ -171,11 +177,7 @@ Widget _groupFrame(
     effects: look.effects,
     radius: theme.controlRadius,
     child: ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight:
-            look.minimumSize?.height ??
-            theme.density.height(theme.controlHeight) + (grown > 0 ? grown : 0),
-      ),
+      constraints: BoxConstraints(minHeight: _frameHeight(context, look)),
       child: Padding(
         padding:
             look.padding(Directionality.of(context)) ??
@@ -216,6 +218,10 @@ class _FieldTag extends StatelessWidget {
     final c = theme.colors;
     final delete = onDeleted;
     final off = dim ?? delete == null;
+    // A finger's key is as high as the tag, so a field is no higher with one.
+    final air = delete != null && RawTapTargets.of(context).sizeOn().height > 26
+        ? 0.0
+        : 3.0;
     return HologramSurface(
       kind: HologramSurfaceKind.chip,
       states: {if (focused) WidgetState.focused, if (off) WidgetState.disabled},
@@ -224,9 +230,9 @@ class _FieldTag extends StatelessWidget {
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
           10,
-          3,
+          air,
           delete == null ? 10 : 4,
-          3,
+          air,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -451,27 +457,32 @@ class _HologramTagInputState<T extends Object>
             states,
             layers,
             child,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           ),
-          child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ...tags,
-              // The words take the rest of the line, or a line of their
-              // own.
-              RawTapTargetPadding(
-                alignment: AlignmentDirectional.centerStart,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    // The hint of an empty field has the whole line.
-                    minWidth: tags.isEmpty ? double.infinity : 0,
+          // In the middle, where the reader's letters make the field higher.
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ...tags,
+                // The words take the rest of the line, or a line of their
+                // own.
+                RawTapTargetPadding(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      // The hint of an empty field has the whole line.
+                      minWidth: tags.isEmpty ? double.infinity : 0,
+                    ),
+                    child: IntrinsicWidth(stepWidth: 120, child: field),
                   ),
-                  child: IntrinsicWidth(stepWidth: 120, child: field),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -582,6 +593,15 @@ class _HologramInputGroupState extends State<HologramInputGroup> {
     final c = theme.colors;
     final layers = [widget.style, theme.inputGroupStyle, theme.textFieldStyle];
     final enabled = widget.enabled;
+    // The room over and under the words is theirs: what stands beside them is as
+    // high as the frame at most, so the group is no higher with a button in it.
+    final look = RawStyleOf(layers, const {});
+    final own = look.padding(Directionality.of(context));
+    final room = theme.density.padding(
+      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    );
+    final air = own == null ? room.top : 0.0;
+    final tall = _frameHeight(context, look) - (own?.vertical ?? 0);
     Widget addOn(Widget part) => DefaultTextStyle(
       style: theme.textTheme.body.copyWith(
         color: enabled ? c.inkMuted : c.inkFaint,
@@ -591,7 +611,10 @@ class _HologramInputGroupState extends State<HologramInputGroup> {
           color: enabled ? c.inkMuted : c.inkFaint,
           size: hologramGlyphSize(context, 18),
         ),
-        child: part,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: tall),
+          child: part,
+        ),
       ),
     );
     final lead = widget.leading;
@@ -600,19 +623,22 @@ class _HologramInputGroupState extends State<HologramInputGroup> {
       children: [
         if (lead != null) ...[addOn(lead), const SizedBox(width: 8)],
         Expanded(
-          child: _BareField(
-            controller: _text,
-            focusNode: _focus,
-            hintText: widget.hintText,
-            enabled: enabled,
-            keyboardType: widget.keyboardType,
-            onChanged: widget.onChanged,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: air),
+            child: _BareField(
+              controller: _text,
+              focusNode: _focus,
+              hintText: widget.hintText,
+              enabled: enabled,
+              keyboardType: widget.keyboardType,
+              onChanged: widget.onChanged,
+            ),
           ),
         ),
         if (end != null) ...[const SizedBox(width: 8), addOn(end)],
       ],
     );
-    final own = widget.textDirection;
+    final direction = widget.textDirection;
     return HologramField(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -623,11 +649,16 @@ class _HologramInputGroupState extends State<HologramInputGroup> {
         focusNode: _focus,
         enabled: enabled,
         isError: widget.errorText != null,
-        builder: (context, states, child) =>
-            _groupFrame(context, states, layers, child),
-        child: own == null
+        builder: (context, states, child) => _groupFrame(
+          context,
+          states,
+          layers,
+          child,
+          padding: EdgeInsets.symmetric(horizontal: room.left),
+        ),
+        child: direction == null
             ? row
-            : Directionality(textDirection: own, child: row),
+            : Directionality(textDirection: direction, child: row),
       ),
     );
   }

@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
+import 'in_field.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/pointed_well.dart';
 import 'shared/corners.dart';
@@ -728,6 +729,10 @@ class _ClayInputGroupState extends State<ClayInputGroup>
         child: LayoutBuilder(
           builder: (context, box) {
             final scaler = _addOnScaler(context, theme, box.maxWidth);
+            Widget beside(Widget child) => ClayInField(
+              most: clayGrownHeight(context, theme.controlHeight) - 8,
+              child: child,
+            );
             return Row(
               children: [
                 if (widget.prefixText != null)
@@ -750,7 +755,7 @@ class _ClayInputGroupState extends State<ClayInputGroup>
                             ? theme.colors.textSecondary
                             : theme.colors.textDisabled,
                       ),
-                      child: widget.leading!,
+                      child: beside(widget.leading!),
                     ),
                   ),
                 Expanded(
@@ -795,7 +800,7 @@ class _ClayInputGroupState extends State<ClayInputGroup>
                     padding: const EdgeInsetsDirectional.only(
                       end: ClaySpacing.tight,
                     ),
-                    child: widget.trailing,
+                    child: beside(widget.trailing!),
                   ),
                 if (widget.suffixText != null)
                   _addOn(
@@ -1440,15 +1445,22 @@ class ClayCombobox<T extends Object> extends StatelessWidget {
 /// The slot a tag or the tag input's line stands in: a finger's height (the
 /// minimum touch target, on every input, so the rows keep one rhythm), so the key that
 /// removes a tag and the line itself each take a whole tap.
-double _tagSlot(BuildContext context) => RawTapTargets.of(context).touch.height;
+double _tagSlot(BuildContext context) =>
+    clayGrownHeight(context, RawTapTargets.of(context).touch.height);
 
 /// A tag's pill: a control's height less the space round it in the well.
-double _tagHeight(ClayThemeData theme) => theme.controlHeight - 14;
+double _tagHeight(BuildContext context, ClayThemeData theme) =>
+    clayGrownHeight(context, theme.controlHeight) - 14;
 
 /// How far a tag stands in from the well's border: the same at its start as
 /// above and below it, so the pill sits evenly in the well's corner.
 double _tagInset(BuildContext context, ClayThemeData theme) =>
-    (math.max(theme.controlHeight, _tagSlot(context)) - _tagHeight(theme)) / 2;
+    (math.max(
+          clayGrownHeight(context, theme.controlHeight),
+          _tagSlot(context),
+        ) -
+        _tagHeight(context, theme)) /
+    2;
 
 /// Values held as small clay pills raised out of a well, with a line after
 /// them that suggests and makes more. Enter, or a comma, makes the typed
@@ -1702,7 +1714,9 @@ class _TagWellState extends State<_TagWell> {
             : SystemMouseCursors.basic,
         child: ConstrainedBox(
           constraints: layered.boxOf(
-            BoxConstraints(minHeight: theme.controlHeight),
+            BoxConstraints(
+              minHeight: clayGrownHeight(context, theme.controlHeight),
+            ),
           ),
           child: ClayPointedWell(
             enabled: widget.enabled,
@@ -1726,7 +1740,9 @@ class _TagWellState extends State<_TagWell> {
                     horizontal: _tagInset(context, theme),
                     vertical: math.max(
                       0,
-                      (theme.controlHeight - _tagSlot(context)) / 2,
+                      (clayGrownHeight(context, theme.controlHeight) -
+                              _tagSlot(context)) /
+                          2,
                     ),
                   ),
               child: RawChipGroup(
@@ -1780,7 +1796,7 @@ class _Tag extends StatelessWidget {
       maxLines: 1,
     )..layout();
     final height = math.max(
-      _tagHeight(theme),
+      _tagHeight(context, theme),
       line.height + 2 * ClaySpacing.tight,
     );
     line.dispose();
@@ -1791,7 +1807,7 @@ class _Tag extends StatelessWidget {
     return SizedBox(
       height: math.max(
         _tagSlot(context),
-        height + _tagSlot(context) - _tagHeight(theme),
+        height + math.min(12, _tagSlot(context) - _tagHeight(context, theme)),
       ),
       child: Stack(
         alignment: AlignmentDirectional.centerStart,

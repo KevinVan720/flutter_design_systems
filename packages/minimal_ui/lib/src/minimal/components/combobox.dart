@@ -39,7 +39,7 @@ EdgeInsets _cardInset(BuildContext context, MinimalStyle? style) {
 }
 
 /// Space between the field's hairline and its chips, including wrapped rows.
-const EdgeInsets _tagBoxInset = EdgeInsets.all(MinimalSpacing.s4);
+const double _tagBoxInset = MinimalSpacing.s4;
 
 /// The space before a tag's words, inside its hairline.
 const double _tagWords = MinimalSpacing.s8;
@@ -519,11 +519,6 @@ class _MinimalMultiSelectState<T extends Object>
     // layout, which draws the box); their words start on the tags' words:
     // the box's rim and inset, a tag's hairline and its leading air.
     final tagBox = RawStyleOf([widget.style, t.components.textField], const {});
-    final inset =
-        tagBox.borderSide(t.border, t.borderWidth).width +
-        (tagBox.paddingIn(context) ?? _tagBoxInset)
-            .resolve(Directionality.of(context))
-            .top;
     final height =
         tagBox.minimumSize?.height ??
         minimalGrownHeight(
@@ -533,22 +528,24 @@ class _MinimalMultiSelectState<T extends Object>
     // A run can grow to the editable line before the nominal control height,
     // especially at 200% text or compact density. Its chips fill that line.
     final entryLine = minimalLineHeight(context, t.body);
-    final tagHeight = math.max(
-      math.max(entryLine, MinimalIconSize.i14 + 2 * t.hairline),
-      height - 2 * inset,
-    );
+    final least = math.max(entryLine, MinimalIconSize.i14 + 2 * t.hairline);
+    final rim = tagBox.borderSide(t.border, t.borderWidth).width;
+    // Less room round them in a field too low for it, so it is no higher.
+    final room =
+        tagBox.paddingIn(context) ??
+        EdgeInsets.all(
+          ((height - 2 * rim - least) / 2)
+              .clamp(0.0, _tagBoxInset)
+              .floorToDouble(),
+        );
+    final inset = rim + room.resolve(Directionality.of(context)).top;
+    final tagHeight = math.max(least, height - 2 * inset);
     // The tap floor where the field stands: inside it the field's own parts
     // read none, so its runs of tags space themselves by this one.
     final tapFloor = minimalTapTargetHeight(context);
     final start = _rowStart(
       context,
-      tagBox.borderSide(t.border, t.borderWidth).width +
-          _startOf(
-            tagBox.paddingIn(context) ?? _tagBoxInset,
-            Directionality.of(context),
-          ) +
-          t.hairline +
-          _tagWords,
+      rim + _startOf(room, Directionality.of(context)) + t.hairline + _tagWords,
       widget.listStyle,
     );
 
@@ -646,7 +643,7 @@ class _MinimalMultiSelectState<T extends Object>
           ),
           child: MinimalTapReach(
             child: Padding(
-              padding: so.paddingIn(context) ?? _tagBoxInset,
+              padding: so.paddingIn(context) ?? room,
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: child,

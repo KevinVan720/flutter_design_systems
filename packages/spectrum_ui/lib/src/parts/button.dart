@@ -414,7 +414,8 @@ class _SpectrumPendingState extends State<SpectrumPending> {
 
 /// The [icon] and the [words] of a control on its face: the icon as high as a
 /// line of the words and beside the first one, the words in the middle of the
-/// control's height. A [ring] covers them. Not exported.
+/// control's height, which is its size's or [high]. A [ring] covers them. Not
+/// exported.
 Widget spectrumLabel(
   SpectrumPart part, {
   required Widget? icon,
@@ -425,6 +426,7 @@ Widget spectrumLabel(
   int? maxLines,
   Widget? ring,
   Widget? after,
+  double? high,
 }) {
   final least = part.look.minimumSize;
   final size = part.look.iconSize ?? part.line;
@@ -457,8 +459,9 @@ Widget spectrumLabel(
             ],
           );
   }
-  final height = least?.height ?? part.height;
-  final over = (part.height - part.line) / 2;
+  final own = high ?? part.height;
+  final height = least?.height ?? own;
+  final over = (own - part.line) / 2;
   // An icon alone has the same room on all sides.
   final before = words == null
       ? over

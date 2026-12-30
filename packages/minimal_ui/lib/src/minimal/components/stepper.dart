@@ -244,7 +244,7 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
           Size(
             0,
             math.max(
-              rest,
+              minimalGrownHeight(context, rest),
               minimalLineHeight(context, style) + 2 * MinimalSpacing.s4,
             ),
           ),

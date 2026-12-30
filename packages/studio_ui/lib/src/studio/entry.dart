@@ -20,6 +20,7 @@ import 'lettering.dart';
 import 'button.dart';
 import 'parts/control_light.dart';
 import 'parts/field_frame.dart';
+import 'parts/in_field.dart';
 import 'parts/searching.dart';
 import 'parts/stepper_glyph.dart';
 import 'select.dart';
@@ -606,7 +607,10 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
             size: layered.iconSize ?? StudioIconSizes.medium,
             color: theme.colors.onDisplayMuted,
           ),
-          child: Center(widthFactor: 1, child: child),
+          child: StudioInField(
+            most: layered.grownHeightOf(context, theme.controlHeight) - 8,
+            child: Center(widthFactor: 1, child: child),
+          ),
         ),
       ),
     );
@@ -1695,10 +1699,13 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
                 child: Padding(
                   padding:
                       layered.padding(Directionality.of(context)) ??
-                      const EdgeInsets.all(StudioMetrics.recessInset),
+                      const EdgeInsets.symmetric(
+                        horizontal: StudioMetrics.recessInset,
+                      ),
+                  // A run is as high as the window, its plates set in from the
+                  // window's edge, so their crosses' targets reach that far.
                   child: RawChipGroup(
                     spacing: StudioSpacing.tight,
-                    runSpacing: StudioSpacing.tight,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       ...tags,
@@ -1780,7 +1787,6 @@ class _Plate extends StatelessWidget {
   final VoidCallback onDeleted;
 
   // A pointer's plate: small, engraved.
-  static const double _face = 32;
   static const double _cross = 28;
 
   @override
@@ -1793,19 +1799,22 @@ class _Plate extends StatelessWidget {
       color: ink,
       fontWeight: FontWeight.w500,
     );
-    // A finger's plate is a key as tall as the window's line, its target
-    // over the floor; a pointer's is the small engraved plate.
-    final reach = floor.height >= _face
-        ? math.max(floor.height, theme.controlHeight)
-        : _face;
-    final faceHeight = math.max(
-      reach,
+    // The plate is as tall as the window's line inside the window's recess; its
+    // cross's target is as tall as the window.
+    final reach = [
+      floor.height,
+      RawControlBox.grownHeight(
+        context,
+        theme.controlHeight,
+        theme.textTheme.body,
+      ),
       MediaQuery.textScalerOf(context).scale(style.fontSize!) *
               (style.height ?? 1.2) +
-          2 * StudioSpacing.tight,
-    );
+          2 * (StudioSpacing.tight + StudioMetrics.recessInset),
+    ].reduce(math.max);
+    final faceHeight = reach - 2 * StudioMetrics.recessInset;
     return SizedBox(
-      height: faceHeight,
+      height: reach,
       child: Stack(
         alignment: AlignmentDirectional.centerStart,
         children: [

@@ -251,9 +251,13 @@ class _AntMultiSelectState<T extends Object> extends State<AntMultiSelect<T>> {
   }
 
   // A tag is 8 lower than the box; 2 and the box's line are round it.
-  double _tagHeight(AntPart part) =>
-      MediaQuery.textScalerOf(context)
-          .scale(part.isMobile ? 24 : part.height - 8);
+  double _tagHeight(AntPart part) {
+    final scaler = MediaQuery.textScalerOf(context);
+    if (part.isMobile) return scaler.scale(24);
+    final words = part.words;
+    final line = words.fontSize! * words.height!;
+    return scaler.scale(line) + part.height - line - 8;
+  }
 
   // Words in a line no higher than a tag.
   TextStyle _low(AntPart part, TextStyle style) => style.copyWith(

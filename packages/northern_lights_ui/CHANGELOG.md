@@ -12,6 +12,12 @@
 - The figures of a time and a date stand together under a finger too, and a day of one figure is as close to its strokes
   as one of two: 8:30, 8/20/2026. A press beside them goes to the nearest.
 - The example of `AuroraSurface` compiles.
+- Any button at the end of an `AuroraTextField` with several lines takes the height of one line, as an
+  `AuroraFieldButton` does. An `AuroraIconButton` made a field of 46 one of 66.
+- An `AuroraIconButton` or an `AuroraButton` in an `AuroraTextField` leaves the field's edge free, 4 px over and under
+  it. It was 1 px from it.
+- At 200 % text size an `AuroraNumberField`, an `AuroraDateField`, an `AuroraTimeField` and an `AuroraTagInput` grow as
+  an `AuroraTextField` does, to 62. They were 46 to 56.
 
 ## 1.0.2
 

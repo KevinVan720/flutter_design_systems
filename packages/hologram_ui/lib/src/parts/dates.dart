@@ -684,9 +684,7 @@ class _PickerWell extends StatelessWidget {
           effects: look.effects,
           radius: hologramRadiusOf(look, theme.controlRadius),
           child: RawControlBox(
-            minHeight:
-                look.minimumSize?.height ??
-                theme.density.height(theme.controlHeight),
+            minHeight: hologramFieldHeight(context, look),
             child: Padding(
               padding:
                   look.padding(Directionality.of(context)) ??
@@ -1107,8 +1105,7 @@ Widget _timeWell(
     effects: look.effects,
     radius: hologramRadiusOf(look, theme.controlRadius),
     child: RawControlBox(
-      minHeight:
-          look.minimumSize?.height ?? theme.density.height(theme.controlHeight),
+      minHeight: hologramFieldHeight(context, look),
       child: Padding(
         padding:
             look.padding(Directionality.of(context)) ??
@@ -1148,7 +1145,7 @@ Widget _timeSegment(
   );
   return ConstrainedBox(
     constraints: BoxConstraints(
-      minHeight: theme.density.height(theme.controlHeight),
+      minHeight: hologramFieldHeight(context, const RawStyleOf([], {})),
     ),
     child: Center(
       widthFactor: 1,

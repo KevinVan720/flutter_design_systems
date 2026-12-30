@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'in_field.dart';
 import 'shared/control_light.dart';
 import 'material.dart';
 import 'theme.dart';
@@ -433,12 +434,15 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
       layered.minimumSize?.height ?? theme.controlHeight,
     );
     // Beside several lines it has the middle of a field of one line.
-    Widget beside(Widget child) => oneLine
-        ? child
-        : ConstrainedBox(
-            constraints: BoxConstraints(minHeight: height),
-            child: Center(widthFactor: 1, heightFactor: 1, child: child),
-          );
+    Widget beside(Widget child) => ApplianceInField(
+      most: height - 8,
+      child: oneLine
+          ? child
+          : ConstrainedBox(
+              constraints: BoxConstraints(minHeight: height),
+              child: Center(widthFactor: 1, heightFactor: 1, child: child),
+            ),
+    );
     Widget frame(Widget entry) {
       final Widget editable = RawTextEntryBox(
         minHeight: height,

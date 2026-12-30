@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:one_design_ui/one_design_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
+import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
 
 // [mark] in the button that a field has at its end.
@@ -104,6 +105,96 @@ void main() {
       fields: _fields,
       messageFields: _messageFields,
     );
+    testFieldHeight(
+      loadFonts: oneLoadFonts,
+      app: (child) => OneApp(home: child),
+      fields: {
+        'text field': () => OneTextField(controller: _words('')),
+        'text field with a sign': () =>
+            OneTextField(controller: _words('Hall'), trailing: _sign),
+        'text field with a button': () => OneTextField(
+          controller: _words('Hall'),
+          trailing: OneIconButton(
+            icon: _sign,
+            semanticLabel: 'Send',
+            onPressed: () {},
+          ),
+        ),
+        'message field': () =>
+            OneTextField(controller: _words('Hall'), minLines: 1, maxLines: 6),
+        'message field with a button': () => OneTextField(
+          controller: _words('Hall'),
+          minLines: 1,
+          maxLines: 6,
+          trailing: OneIconButton(
+            icon: _sign,
+            semanticLabel: 'Send',
+            onPressed: () {},
+          ),
+        ),
+        'password field': () => OnePasswordField(controller: _words('Hall')),
+        'number field': () => OneNumberField(value: 2, onChanged: (_) {}),
+        'date field': () =>
+            OneDateField(value: DateTime(2026, 6, 18), onChanged: (_) {}),
+        'date picker': () => OneDatePicker(
+          value: DateTime(2026, 6, 18),
+          onChanged: (_) {},
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+        ),
+        'date range picker': () => OneDateRangePicker(
+          value: null,
+          onChanged: (_) {},
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+        ),
+        'date and time field': () => OneDateTimePicker(
+          value: DateTime(2026, 6, 18),
+          onChanged: (_) {},
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+        ),
+        'time field': () => OneTimeField(value: null, onChanged: (_) {}),
+        'tag input': () =>
+            OneTagInput<String>(values: const [], onChanged: (_) {}),
+        'tag input with a tag': () =>
+            OneTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
+        'combobox': () => OneCombobox<String>(
+          options: const ['Hall'],
+          onSelected: (_) {},
+          displayStringForOption: (o) => o,
+        ),
+        'combobox with a value': () => OneCombobox<String>(
+          options: const ['Hall'],
+          value: 'Hall',
+          onSelected: (_) {},
+          displayStringForOption: (o) => o,
+        ),
+        'select': () => OneSelect<String>(
+          items: [const OneSelectItem(value: 'Hall', label: 'Hall')],
+          value: 'Hall',
+          onChanged: (_) {},
+        ),
+        'text field with a field\'s button': () => OneTextField(
+          controller: _words('Hall'),
+          trailing: OneFieldButton(
+            icon: _sign,
+            semanticLabel: 'Send',
+            onPressed: () {},
+          ),
+        ),
+      },
+    );
+    // One UI draws its search bar in a height of its own.
+    testFieldHeight(
+      loadFonts: oneLoadFonts,
+      app: (child) => OneApp(home: child),
+      fields: {
+        'search field': () => OneSearchField(controller: _words('')),
+        'search field with words': () =>
+            OneSearchField(controller: _words('Hall')),
+      },
+    );
   });
 
   group('with a mouse,', () {
@@ -147,3 +238,11 @@ void main() {
     }),
   );
 }
+
+TextEditingController _words(String text) {
+  final words = TextEditingController(text: text);
+  addTearDown(words.dispose);
+  return words;
+}
+
+const Widget _sign = SizedBox.square(dimension: 16);

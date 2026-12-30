@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -337,3 +339,14 @@ TextStyle auroraAvatarLetters(AuroraPart part, double size) => part.text(
   ),
   part.ink(part.colors.ink),
 );
+
+/// How high a field of one line is: a control's height, and more where the reader's
+/// letters are larger. Not exported.
+double auroraFieldHeight(BuildContext context, AuroraPart part) {
+  final words = part.theme.textTheme.body;
+  return math.max(
+    part.height + (part.isTouch ? 2 : 4),
+    MediaQuery.textScalerOf(context).scale(words.fontSize!) * words.height! +
+        22,
+  );
+}

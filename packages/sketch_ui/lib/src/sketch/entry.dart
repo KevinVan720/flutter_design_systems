@@ -4,6 +4,8 @@
 /// pencil line round it, in the accent with focus and twice after a key.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -1522,6 +1524,10 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
     final words = RawWidgetsLocalizations.of(context);
     final layers = [widget.style, theme.tagInputStyle, theme.textFieldStyle];
     final rest = RawStyleOf(layers, const {});
+    // A line of tags, each with its cross's target, makes the field no higher
+    // than another.
+    final tall = math.max(32.0, RawTapTargets.of(context).sizeOn().height);
+    final room = ((theme.controlHeight - tall) / 2).clamp(0.0, 7.0);
     final menu = [widget.menuStyle, theme.menuStyle];
     final panel = RawStyleOf(menu, const {});
     // Its own error, or the field's round it (a form field's).
@@ -1644,10 +1650,11 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
               focusShown: shown,
               isError: wrong,
               seed: sketchSeed('tags${widget.labelText}'),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: room),
               child: Wrap(
                 spacing: SketchSpacing.small,
                 runSpacing: SketchSpacing.small,
+                runAlignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   ...tags,

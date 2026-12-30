@@ -560,12 +560,16 @@ class _Entry extends StatelessWidget {
     this.onEditingComplete,
     this.layers = const [],
     this.expanded,
+    this.inset = 0,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool enabled;
   final List<BrutalStyle?> layers;
+
+  /// What the box keeps over and under the entry inside its rules.
+  final double inset;
   final String? hint;
   final String? semanticLabel;
 
@@ -598,7 +602,7 @@ class _Entry extends StatelessWidget {
               context,
               layered.minimumSize?.height ?? theme.controlHeight,
             ) -
-            2 * theme.borderWidth,
+            2 * (theme.borderWidth + inset),
         controller: controller,
         hint: hint == null
             ? null
@@ -1889,15 +1893,18 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
                   ),
                 ),
                 child: Padding(
-                  // The first line of tags stands as far under the box's rule
-                  // as from its sides: the look's tight spacing here and the
-                  // same again in each tag's slot.
+                  // A line of tags is as high as the field's one line of
+                  // words, so the box is no higher with them, and the first
+                  // tag stands as far from its start as from its top.
                   padding:
                       layered.padding(Directionality.of(context)) ??
-                      const EdgeInsetsDirectional.only(
-                        start: BrutalSpacing.small,
-                        top: BrutalSpacing.tight,
+                      EdgeInsetsDirectional.only(
+                        start: tags.isEmpty
+                            ? BrutalSpacing.small
+                            : _Tag.inset(context),
+                        top: tags.isEmpty ? 0 : _Tag.room(context),
                         end: BrutalSpacing.small,
+                        bottom: tags.isEmpty ? 0 : _Tag.room(context),
                       ),
                   // A chip group: each tag's target takes the room between the
                   // faces, so the tags' runs stand the look's spacing apart.
@@ -1907,7 +1914,7 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
                     // the room between gives its node the look's tap floor
                     // where the line and the rule under it come to less.
                     runSpacing: math.max(
-                      0.0,
+                      _Tag.between(context),
                       RawTapTargets.of(context).sizeOn().height -
                           (theme.controlHeight - theme.borderWidth),
                     ),
@@ -1951,6 +1958,7 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
               focusNode: field.focusNode,
               enabled: widget.enabled,
               layers: layers,
+              inset: widget.values.isEmpty ? 0 : _Tag.room(context),
               hint: widget.values.isEmpty ? widget.hintText : null,
               semanticLabel: widget.labelText,
               expanded: field.isOpen,
@@ -1995,8 +2003,48 @@ class _Tag extends StatelessWidget {
   final bool enabled;
   final VoidCallback onDeleted;
 
-  // The face's height, and the cross's cell.
-  static const double _face = 28;
+  // The face's height, and the cross's cell: a finger's, and a pointer's in
+  // its lower field.
+  static double _faceOf(BuildContext context) =>
+      BrutalTheme.of(context).controlHeight > 40 ? 28 : 24;
+
+  // How far the face stands in from the field's rule.
+  static double inset(BuildContext context) {
+    final theme = BrutalTheme.of(context);
+    return (theme.controlHeight - _faceOf(context)) / 2 - 2 * theme.borderWidth;
+  }
+
+  // From one line of faces [outer] high to the next: the look's tight spacing
+  // round each, so a line never sits on the line before, or the tap floor
+  // where that is taller.
+  static double _pitchOf(BuildContext context, double outer) => math.max(
+    RawTapTargets.of(context).sizeOn().height,
+    outer + 2 * BrutalSpacing.tight,
+  );
+
+  // The slot of a face [outer] high: that, no higher than the field is inside
+  // its rules.
+  static double _slotOf(BuildContext context, double outer) => math.max(
+    outer,
+    math.min(_pitchOf(context, outer), outer + 2 * inset(context)),
+  );
+
+  // Between the faces of two lines of tags.
+  static double between(BuildContext context) {
+    final theme = BrutalTheme.of(context);
+    final outer = _faceOf(context) + 2 * theme.borderWidth;
+    return _pitchOf(context, outer) - outer;
+  }
+
+  // What is left of the field's height over and under a line of slots.
+  static double room(BuildContext context) {
+    final theme = BrutalTheme.of(context);
+    final outer = _faceOf(context) + 2 * theme.borderWidth;
+    return math.max(
+      0,
+      outer / 2 + inset(context) - _slotOf(context, outer) / 2,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2008,12 +2056,8 @@ class _Tag extends StatelessWidget {
         ? c.paper
         : c.foreground;
     final rule = enabled ? theme.ruleColor : c.disabled;
-    // The face is 28 tall inside its rules. It stands in a slot that keeps
-    // the look's tight spacing above and below it (so a line of tags never
-    // sits on the box's rule, nor on the line before), or the tap floor where
-    // that is taller; a chip group lets the slot reach into the room between
-    // its runs. The cross's target is the floor's square at the chip's end,
-    // over its cell and the label's end, reaching above and below the face.
+    // The cross's target is the floor's square at the chip's end, over its
+    // cell and the label's end, reaching above and below the face.
     final floor = RawTapTargets.of(context).sizeOn();
     final style = theme.textTheme.label.copyWith(
       fontSize: 14,
@@ -2021,9 +2065,10 @@ class _Tag extends StatelessWidget {
       color: words,
     );
     // The face grows with its words.
-    final face = RawControlBox.grownHeight(context, _face, style);
+    final side = _faceOf(context);
+    final face = RawControlBox.grownHeight(context, side, style);
     final outer = face + 2 * theme.borderWidth;
-    final slot = math.max(floor.height, outer + 2 * BrutalSpacing.tight);
+    final slot = _slotOf(context, outer);
     final reach = math.max(floor.height, outer);
     final over = (reach - outer) / 2;
     return _TagTarget(
@@ -2056,7 +2101,7 @@ class _Tag extends StatelessWidget {
                   ),
                   BrutalRule(vertical: true, color: rule),
                   SizedBox(
-                    width: _face,
+                    width: side,
                     child: Center(
                       child: brutalGlyph(
                         context,
@@ -2098,7 +2143,7 @@ class _Tag extends StatelessWidget {
                         child: Align(
                           alignment: AlignmentDirectional.centerEnd,
                           child: SizedBox.square(
-                            dimension: _face,
+                            dimension: side,
                             child: ColoredBox(
                               color: focused ? c.paper : c.foreground,
                               child: Center(

@@ -583,41 +583,44 @@ class _SpectrumFieldBoxState extends State<SpectrumFieldBox> {
           minWidth: part.look.minimumSize?.width ?? part.height,
           minHeight: part.look.minimumSize?.height ?? part.heightOf(context),
         ),
-        child: Padding(
-          padding: widget.isMultiline
-              ? const EdgeInsets.symmetric(vertical: 2)
-              : EdgeInsets.zero,
-          child: Row(
-            crossAxisAlignment: widget.isMultiline
-                ? CrossAxisAlignment.start
-                : CrossAxisAlignment.center,
-            children: [
-              SizedBox(width: room?.left ?? 2 + (own?.start ?? side)),
-              if (widget.leading case final lead?) beside(lead),
-              Expanded(child: widget.child),
-              if (wrong)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(start: part.gap),
-                  child: Transform.translate(
-                    offset: Offset(
-                      part.direction == TextDirection.ltr
-                          ? part.iconInset
-                          : -part.iconInset,
-                      0,
-                    ),
-                    child: beside(
-                      SpectrumIcon(
-                        SpectrumIcons.alertTriangle,
-                        size: part.line,
-                        color: c.negative[900],
-                      ),
+        child: Row(
+          crossAxisAlignment: widget.isMultiline
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          children: [
+            SizedBox(width: room?.left ?? 2 + (own?.start ?? side)),
+            if (widget.leading case final lead?) beside(lead),
+            // Clear of the edge's lines, which are drawn over the box.
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: widget.isMultiline ? 2 : 0,
+                ),
+                child: widget.child,
+              ),
+            ),
+            if (wrong)
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: part.gap),
+                child: Transform.translate(
+                  offset: Offset(
+                    part.direction == TextDirection.ltr
+                        ? part.iconInset
+                        : -part.iconInset,
+                    0,
+                  ),
+                  child: beside(
+                    SpectrumIcon(
+                      SpectrumIcons.alertTriangle,
+                      size: part.line,
+                      color: c.negative[900],
                     ),
                   ),
                 ),
-              if (widget.trailing case final end?) beside(end),
-              SizedBox(width: room?.right ?? 2 + (own?.end ?? side)),
-            ],
-          ),
+              ),
+            if (widget.trailing case final end?) beside(end),
+            SizedBox(width: room?.right ?? 2 + (own?.end ?? side)),
+          ],
         ),
       ),
     );

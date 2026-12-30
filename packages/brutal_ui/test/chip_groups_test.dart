@@ -90,8 +90,8 @@ void main() {
     final b = _tag(tester, 'Organ');
     // A pointer's floor (24) is under the faces: each tag's slot keeps the
     // look's tight spacing above and below it, so the runs stand the small
-    // spacing apart and the first run the small spacing under the box's
-    // rule, as from its sides, never their rules on each other.
+    // spacing apart and the first run the tight spacing under the box's
+    // rule, as from its sides: one line of tags is as high as a text field.
     expect(
       b.top - a.bottom,
       moreOrLessEquals(BrutalSpacing.small, epsilon: .5),
@@ -107,7 +107,7 @@ void main() {
     final rule = BrutalThemeData.light().borderWidth;
     expect(
       a.top - (box.top + rule),
-      moreOrLessEquals(BrutalSpacing.small, epsilon: .5),
+      moreOrLessEquals(BrutalSpacing.tight, epsilon: .5),
     );
     expect(
       a.top - (box.top + rule),

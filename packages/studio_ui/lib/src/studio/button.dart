@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'parts/control_light.dart';
+import 'parts/in_field.dart';
 import 'parts/named_key.dart';
 
 import 'surface.dart';
@@ -184,7 +185,7 @@ class StudioButton extends StatelessWidget {
           child: ConstrainedBox(
             constraints: layered.grownBox(
               context,
-              Size(0, theme.controlHeight),
+              Size(0, StudioInField.heightOf(context, theme.controlHeight)),
             ),
             child: AnimatedStudioSurface(
               seated: true,
@@ -437,7 +438,9 @@ class StudioIconButton extends StatelessWidget {
                 focused: states.contains(WidgetState.focused),
               ),
         );
-        final side = layered.minimumSize?.height ?? theme.controlHeight;
+        final side =
+            layered.minimumSize?.height ??
+            StudioInField.heightOf(context, theme.controlHeight);
         return RawTapTargetPadding(
           minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
           child: SizedBox.fromSize(

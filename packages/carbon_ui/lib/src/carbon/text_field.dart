@@ -14,7 +14,6 @@ import 'parts/words.dart';
 import 'parts/field_box.dart'
     show CarbonOwnFocus, carbonFieldFocus, carbonFieldDecoration;
 import 'layer.dart';
-import 'parts/field_row.dart';
 import 'parts/styled.dart';
 import 'theme.dart';
 import 'parts/field_text.dart';
@@ -486,6 +485,20 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
       context,
       layered.minimumSize?.height ?? theme.fieldHeight,
     );
+    // What stands beside the words is as high as one line of the field, so the field is
+    // no higher with it; a key is a square of that height, whatever its size elsewhere.
+    Widget beside(Widget child) => SizedBox(
+      height: height,
+      child: Center(
+        widthFactor: 1,
+        child: child is CarbonIconButton
+            ? ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: height),
+                child: child,
+              )
+            : child,
+      ),
+    );
     return RawTextField(
       controller: _controller,
       focusNode: _focus,
@@ -578,8 +591,10 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
                   ),
                   // In a field of several lines, what stands beside them is on the
                   // first, as the send button of IBM's chat field is.
-                  child: CarbonFieldRow(
-                    line: oneLine ? null : height,
+                  child: Row(
+                    crossAxisAlignment: oneLine
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
                     children: [
                       if (widget.leading != null)
                         Padding(
@@ -595,7 +610,7 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
                                       ? c.iconSecondary
                                       : c.iconDisabled),
                             ),
-                            child: widget.leading!,
+                            child: beside(widget.leading!),
                           ),
                         ),
                       Expanded(
@@ -621,10 +636,12 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
                                 ? pad
                                 : CarbonSpacing.spacing03,
                           ),
-                          child: CarbonIcon(
-                            CarbonIcons.warningFilled,
-                            size: 16,
-                            color: c.supportError,
+                          child: beside(
+                            CarbonIcon(
+                              CarbonIcons.warningFilled,
+                              size: 16,
+                              color: c.supportError,
+                            ),
                           ),
                         ),
                       if (widget.trailing != null)
@@ -645,7 +662,7 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
                                         ? c.iconPrimary
                                         : c.iconDisabled),
                               ),
-                              child: widget.trailing!,
+                              child: beside(widget.trailing!),
                             ),
                           ),
                         ),

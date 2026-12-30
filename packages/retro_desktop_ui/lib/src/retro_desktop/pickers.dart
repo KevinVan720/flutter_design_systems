@@ -910,12 +910,12 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
           style: style,
           padding: const EdgeInsetsDirectional.fromSTEB(
             RetroDesktopSpacing.s8,
+            0,
             RetroDesktopSpacing.s2,
-            RetroDesktopSpacing.s2,
-            RetroDesktopSpacing.s2,
+            0,
           ),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: tall - 4),
+            constraints: BoxConstraints(minHeight: tall),
             child: Row(
               children: [
                 Expanded(
@@ -925,7 +925,11 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: RetroDesktopSpacing.s6),
-                trailing,
+                // As high as the field at most, whatever its target.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: tall),
+                  child: trailing,
+                ),
               ],
             ),
           ),
@@ -1080,7 +1084,9 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
           alwaysUse24HourFormat: alwaysUse24HourFormat,
           semanticLabel: labelText ?? semanticLabel,
           autofocus: autofocus,
-          frameBuilder: box.frame,
+          // As much room round it as round the other fields, on a desk.
+          frameBuilder: (context, states, parts) =>
+              RetroDesktopReach(child: box.frame(context, states, parts)),
           literalBuilder: box.literal,
           segmentBuilder: box.segment,
           // The time's line under the day's, where both do not fit.

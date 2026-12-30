@@ -14,10 +14,8 @@ import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import '../theme/style.dart';
-import 'button.dart' show PolariscopeIconButton;
 import 'common.dart';
 import 'editing.dart';
-import 'entries.dart' show PolariscopeFieldButton;
 
 /// Where a field's text starts, with or without an error notch cut into
 /// its start edge: the notch's stress gathers before it, so the text never
@@ -465,38 +463,23 @@ class PolariscopeTextField extends StatelessWidget {
     final style = theme.textTheme.body.copyWith(
       color: enabled ? c.ink : c.annealedInk,
     );
-    // A trailing key (drawn as tall as the words' line) takes a tap over a
-    // finger's or a pointer's reach, which reaches into the window's room
-    // above and below the line: the window stays as tall as a field's
-    // without a key.
     final line =
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 15) *
         (style.height ?? 22 / 15);
     final look = RawStyleOf([this.style, theme.textFieldStyle], const {});
     final room = fieldRoom(theme.density);
-    final reach = RawTapTargets.of(context).sizeOn().height;
     final several = (maxLines ?? 2) > 1;
-    final v = trailing == null
-        ? room
-        : math.max(0.0, room - math.max(0.0, reach - line) / 2);
-    // Over several lines, what stands at the start keeps to the first and what
-    // stands at the end to the last, each in the middle of a field of one line,
-    // this high.
-    final one = [
-      line + 2 * room,
-      heightOf(context, look, 46),
-      if (trailing is PolariscopeFieldButton ||
-          trailing is PolariscopeIconButton)
-        reach,
-    ].reduce(math.max);
+    // What stands beside the words, a key with its reach too, is as high as a
+    // field of one line at most, which is this high: the window is no taller with
+    // it. Over several lines, what stands at the start keeps to the first and what
+    // stands at the end to the last.
+    final one = math.max(line + 2 * room, heightOf(context, look, 46));
     // Room for several lines, unless it is told how few it begins with.
     final high = heightOf(context, look, minLines == null && several ? 84 : 46);
-    Widget beside(Widget child) => several
-        ? ConstrainedBox(
-            constraints: BoxConstraints(minHeight: one),
-            child: Center(widthFactor: 1, heightFactor: 1, child: child),
-          )
-        : child;
+    Widget beside(Widget child) => ConstrainedBox(
+      constraints: BoxConstraints(minHeight: several ? one : 0, maxHeight: one),
+      child: Center(widthFactor: 1, heightFactor: 1, child: child),
+    );
     return PolariscopeField(
       labelText: label,
       helperText: helperText,
@@ -540,10 +523,10 @@ class PolariscopeTextField extends StatelessWidget {
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
               kFieldNotchRoom,
-              several ? 0 : v,
+              0,
               // A combobox's arrow stands where a select's does.
               trailing is ListArrow ? 10 : 14,
-              several ? 0 : v,
+              0,
             ),
             child: IconTheme.merge(
               data: IconThemeData(color: c.inkSoft, size: 20),
@@ -573,7 +556,7 @@ class PolariscopeTextField extends StatelessWidget {
                             // the entry's own node.
                             child: Padding(
                               padding: EdgeInsets.symmetric(
-                                vertical: several ? (one - line) / 2 : 0,
+                                vertical: several ? (one - line) / 2 : room,
                               ),
                               child: Semantics(
                                 label: label == null ? semanticLabel : null,
@@ -811,7 +794,7 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
             focused: focusedIn(states) || field.isOpen,
             enabled: enabled,
             error: errorText != null,
-            minHeight: heightOf(context, look, 46),
+            minHeight: oneLineField(context, look),
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                 kFieldNotchRoom,

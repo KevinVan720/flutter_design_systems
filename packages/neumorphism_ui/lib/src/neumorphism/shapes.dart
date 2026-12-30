@@ -255,6 +255,14 @@ class NeumorphicStadiumBorder extends NeumorphicBorder {
   int get hashCode => Object.hash(side, maxRadius, _end);
 }
 
+/// The pill of a chip in a field: its words keep clear of an end of 16, half of a chip's height, at any text size. A
+/// rounder one's keep further from it, and the chip would be higher. Not exported.
+NeumorphicStadiumBorder neumorphicChipPill(double maxRadius) =>
+    NeumorphicStadiumBorder._(
+      maxRadius: maxRadius,
+      end: math.min(maxRadius, 16),
+    );
+
 /// A circle for square marks only. Use [fit] with the final mark size before
 /// adding [dimensions] to its content padding.
 ///

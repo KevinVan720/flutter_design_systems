@@ -153,6 +153,11 @@ whether its list was opened with a click, with Return or with Space.
 stands in the middle of its field, that a button beside it has the same middle, and that in a message field of several
 lines it keeps to the last one, at 100 % and at 200 % text size, and at a finger's sizes as at a pointer's.
 
+`package:ui_core_test/field_height.dart` tests every field of one line: `testFieldHeight` holds that a text field, a search
+field, a select, a tag input and a date field are as high as each other, with a button, a tag or a cross in them as
+without, at a finger's sizes as at a pointer's, at 100 % and at 200 % text size. What lies in a field leaves its edge
+free.
+
 `package:ui_core_test/even_gaps.dart` tests what stands between two words of one line: `testCrumbGaps` holds that the
 arrow between two steps of a breadcrumb is in the middle, as far from a short step as from a long one, and that they
 stand on one line, and `testTypedGaps` that the colon of a time and the strokes of a date are as close to the figures before as after, and that

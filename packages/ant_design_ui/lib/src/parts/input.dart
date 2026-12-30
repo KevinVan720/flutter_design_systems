@@ -14,6 +14,7 @@ import 'button.dart';
 import 'common.dart';
 import 'compact.dart';
 import 'field.dart';
+import 'in_field.dart';
 
 /// A field for text: a white box with a grey line, which turns blue under a
 /// pointer and gets a pale band while it is typed in.
@@ -503,6 +504,28 @@ class _AntEntryBoxState extends State<AntEntryBox> {
       size: part.type.small.fontSize!,
       color: c.textQuaternary,
     );
+    final room = part.padding(
+      EdgeInsets.symmetric(
+        horizontal: antFieldEdge(part, widget.variant),
+        vertical: (part.height - line).clamp(0, 99) / 2,
+      ),
+    );
+    // What stands beside the words has the middle of their first line and is no
+    // higher than a field of one line, a button too.
+    final high =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) *
+            style.height! +
+        room.vertical;
+    Widget beside(Widget child) => ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: widget.multiline ? high : 0,
+        maxHeight: high,
+      ),
+      child: AntInField(
+        most: high - 8,
+        child: Center(widthFactor: 1, heightFactor: 1, child: child),
+      ),
+    );
     final box = AntSurface(
       face: corners == null || face.corners != null
           ? face
@@ -513,42 +536,50 @@ class _AntEntryBoxState extends State<AntEntryBox> {
           minHeight: least?.height ?? part.height,
         ),
         child: Padding(
-          padding: part.padding(
-            EdgeInsets.symmetric(
-              horizontal: antFieldEdge(part, widget.variant),
-              vertical: (part.height - line).clamp(0, 99) / 2,
-            ),
-          ),
+          padding: EdgeInsets.only(left: room.left, right: room.right),
           child: Row(
             crossAxisAlignment: widget.multiline
                 ? CrossAxisAlignment.start
                 : CrossAxisAlignment.center,
             children: [
               if (widget.prefix case final own?)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 4),
-                  child: _aside(part, style, own),
+                beside(
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 4),
+                    child: _aside(part, style, own),
+                  ),
                 ),
-              Expanded(child: entry),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(top: room.top, bottom: room.bottom),
+                  child: entry,
+                ),
+              ),
               if (cross != null)
                 AntReach(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 4),
-                    child: cross,
+                  child: beside(
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 4),
+                      child: cross,
+                    ),
                   ),
                 ),
               if (count != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 4),
-                  child: ExcludeSemantics(
-                    child: DefaultTextStyle(style: note, child: count),
+                beside(
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: ExcludeSemantics(
+                      child: DefaultTextStyle(style: note, child: count),
+                    ),
                   ),
                 ),
               if (widget.suffix case final own?)
                 AntReach(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 4),
-                    child: _aside(part, style, own),
+                  child: beside(
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 4),
+                      child: _aside(part, style, own),
+                    ),
                   ),
                 ),
             ],

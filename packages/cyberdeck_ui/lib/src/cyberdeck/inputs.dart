@@ -392,6 +392,12 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
       theme.inputGroupStyle,
       theme.textFieldStyle,
     ], const {});
+    // What stands beside the words is no higher than the group, a button with its
+    // target too.
+    final tall = cyberdeckGrownHeight(
+      context,
+      entry.minimumSize?.height ?? theme.controlHeight,
+    );
     // The label's words, said by the field: the label drawn over it is quiet.
     final name = widget.labelText ?? cyberdeckSemanticLabelOf(widget.label);
     final body = RawInputGroup(
@@ -470,11 +476,14 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
                                 horizontal: CyberdeckSpacing.medium,
                               ),
                               child: Center(
-                                child: DefaultTextStyle(
-                                  style: theme.textTheme.mono.copyWith(
-                                    color: c.textMuted,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(maxHeight: tall),
+                                  child: DefaultTextStyle(
+                                    style: theme.textTheme.mono.copyWith(
+                                      color: c.textMuted,
+                                    ),
+                                    child: widget.prefix!,
                                   ),
-                                  child: widget.prefix!,
                                 ),
                               ),
                             ),
@@ -493,11 +502,14 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
                                 horizontal: CyberdeckSpacing.medium,
                               ),
                               child: Center(
-                                child: DefaultTextStyle(
-                                  style: theme.textTheme.mono.copyWith(
-                                    color: c.textMuted,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(maxHeight: tall),
+                                  child: DefaultTextStyle(
+                                    style: theme.textTheme.mono.copyWith(
+                                      color: c.textMuted,
+                                    ),
+                                    child: widget.suffix!,
                                   ),
-                                  child: widget.suffix!,
                                 ),
                               ),
                             ),
@@ -516,10 +528,7 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
       child: cyberdeckSized(
         entry,
         RawTextEntryBox(
-          minHeight: cyberdeckGrownHeight(
-            context,
-            entry.minimumSize?.height ?? theme.controlHeight,
-          ),
+          minHeight: tall,
           child: Padding(
             padding:
                 entry.padding(Directionality.of(context)) ??

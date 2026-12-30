@@ -14,6 +14,8 @@
 - The words of a part that turns black, or back, can be read all the way: a `BrutalListTile`, a `BrutalDisclosure`,
   segments, a button group, toggles, tabs and the navigation's places. They changed at once while the black faded in,
   and were gone for some 60 ms at every tap.
+- A `BrutalTagInput` is as high as a `BrutalTextField`, with a tag as without one: 48 under a finger, 40 under a
+  pointer. It was 4 to 8 px higher. So is a `BrutalDateTimePicker`.
 - A series has the same colour in every chart: blue, pink, the lead block's colour, violet, the signal. In
   `BrutalScatter` and in the parts of a meter the third and the fourth stood the other way round, and the fifth was
   blue again.

@@ -49,6 +49,22 @@ double heightOf(BuildContext context, RawStyleOf look, double base) =>
 double fieldRoom(PolariscopeDensity density) =>
     math.max(0, 12 - (46 - density.height(46, least: 24)) / 2);
 
+/// How high a field of one line is: a control's height, and more where the reader's
+/// letters are larger.
+double oneLineField(
+  BuildContext context, [
+  RawStyleOf look = const RawStyleOf([], {}),
+]) {
+  final theme = PolariscopeTheme.of(context);
+  final body = theme.textTheme.body;
+  return math.max(
+    heightOf(context, look, 46),
+    MediaQuery.textScalerOf(context).scale(body.fontSize ?? 15) *
+            (body.height ?? 22 / 15) +
+        2 * fieldRoom(theme.density),
+  );
+}
+
 /// A pressable part's cursor from its style [layers]; the platform's when
 /// none gives one.
 WidgetStateMouseCursor? cursorOf(List<RawStyle?> layers) =>

@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'surface.dart';
 import 'theme.dart';
+import 'parts/on_glass.dart';
 
 export 'package:ui_core/ui_core.dart'
     show
@@ -1313,7 +1314,7 @@ class _StudioDataInk {
   // An unlit lamp, as the look's level meter shows one.
   Color get _off => Color.lerp(c.readout, c.readoutLit, 0.1)!;
 
-  Color get _danger => c.litReadout ? c.dangerLegend : c.danger;
+  Color get _danger => c.redOnGlass();
 
   // A lit lamp's glow: on the dark glass only.
   void _glow(Canvas canvas, Path lamp, Color light) {

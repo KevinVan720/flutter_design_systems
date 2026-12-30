@@ -14,6 +14,7 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'common.dart';
 import 'field.dart';
+import 'in_field.dart';
 import 'menus.dart';
 import 'rim_scroll.dart';
 
@@ -1376,7 +1377,10 @@ class _InputGroupState extends State<StreamlineInputGroup> {
               ],
               if (w.trailing case final t?) ...[
                 const Gap(6),
-                AppContent.orWords(t, key: t is StreamlineFieldButton),
+                StreamlineInField(
+                  most: m.theme.density.height(fieldHeight, least: 24) - 16,
+                  child: AppContent.orWords(t, key: t is StreamlineFieldButton),
+                ),
               ],
               if (w.suffix == null && w.trailing == null) const Gap(9),
             ],

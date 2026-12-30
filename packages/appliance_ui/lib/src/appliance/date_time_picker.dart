@@ -385,7 +385,11 @@ class _CalendarKey extends StatelessWidget {
             ? ApplianceSurfaceDecoration.keyDown(c, radius: theme.radiusKey)
             : ApplianceSurfaceDecoration.key(c, radius: theme.radiusKey);
         return SizedBox.square(
-          dimension: _key,
+          // In a pointer's lower field, as high as it lets.
+          dimension: math.min(
+            _key,
+            theme.controlHeight - 2 * ApplianceSpacing.tight,
+          ),
           child: AnimatedApplianceSurface(
             decoration: base.copyWith(
               foreground: enabled ? c.textMuted : c.textDisabled,
@@ -430,9 +434,10 @@ Widget _segment(BuildContext context, RawDateSegmentDetails segment) {
   final c = theme.colors;
   final on = segment.states.contains(WidgetState.focused);
   final enabled = !segment.states.contains(WidgetState.disabled);
-  final touch = RawTapTargets.of(context).touch;
   return ConstrainedBox(
-    constraints: BoxConstraints(minHeight: touch.height - 8),
+    constraints: BoxConstraints(
+      minHeight: RawTapTargets.of(context).sizeOn().height - 8,
+    ),
     child: Center(
       widthFactor: 1,
       heightFactor: 1,

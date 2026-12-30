@@ -21,6 +21,10 @@
   keyboard. The first press landed on the value itself, as if it had done nothing.
 - A figure too long for its place in a `PolariscopeStat` steps down whole, as in the other design systems. It broke into
   two lines.
+- A button in a `PolariscopeTextField` takes the field's height, 46. A `PolariscopeIconButton` made it 54, and one with
+  several lines 62. A `PolariscopeNumberField` is 46 high, too; it was 48.
+- At 200 % text size a `PolariscopeSelect`, a `PolariscopeTagInput` and a `PolariscopeDateField` are as high as a
+  `PolariscopeTextField`, 68. They were 46 to 70.
 
 ## 5.8.0
 

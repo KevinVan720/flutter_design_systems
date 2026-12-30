@@ -614,9 +614,13 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
         ),
       ),
     ).height;
+    final least = keycapControlSize(
+      sized,
+      Size(0, sized.minimumSize?.height ?? theme.controlHeight),
+    ).height;
     final inset = math.max(
       KeycapSpacing.hairline,
-      (tall - RawTapTargets.of(context).touch.height) / 2,
+      (least - RawTapTargets.of(context).touch.height) / 2,
     );
     return KeycapField(
       labelText: widget.labelText,

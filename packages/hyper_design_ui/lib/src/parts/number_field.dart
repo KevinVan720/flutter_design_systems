@@ -119,7 +119,7 @@ class HyperNumberField extends StatelessWidget {
     final line = theme.textTheme.body;
     final over = math.max(
       0.0,
-      (part.height(54) - line.fontSize! * line.height!) / 2,
+      (hyperFieldHeight(context, part) - hyperLineHeight(context, line)) / 2,
     );
     final ownRoom = part.look.padding(Directionality.of(context));
     return hyperField(
