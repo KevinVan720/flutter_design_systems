@@ -26,8 +26,8 @@
 - Scrolling keycaps with continuous or cut corners, or with the matte grain of `KeycapFinish.pbt`, is much less work for
   a phone's browser. Every outline and every speck was worked out anew in each frame. They look the same; the specks
   are as many, in other places.
-- A first visit in a phone's browser stands still for less long: the gradients of the keycaps are drawn with programs the
-  browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of the keycaps are drawn with
+  shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
 
 ## 5.9.1
 
