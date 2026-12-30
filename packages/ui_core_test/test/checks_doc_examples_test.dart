@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
+import 'package:ui_core_test/even_gaps.dart';
 import 'package:ui_core_test/field_line.dart';
 import 'package:ui_core_test/figures.dart';
 import 'package:ui_core_test/guidelines.dart';
@@ -23,6 +24,7 @@ import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/round_ends.dart';
 import 'package:ui_core_test/select_beside_combobox.dart';
+import 'package:ui_core_test/select_keys.dart';
 import 'package:ui_core_test/sheet.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/states_read.dart';
@@ -1041,6 +1043,92 @@ void _selectBesideCombobox() {
   );
 }
 
+/// The select_keys library's example.
+void _selectKeys() {
+  testSelectKeys(
+    app: (home) => PlannerApp(home: home),
+    select: (options, value, onChanged) =>
+        PlannerSelect(options: options, value: value, onChanged: onChanged),
+  );
+}
+
+/// A step of a [PlannerBreadcrumb].
+class PlannerCrumb {
+  /// A step.
+  const PlannerCrumb({required this.label, required this.onPressed});
+
+  /// Its name.
+  final String label;
+
+  /// Called on a press.
+  final VoidCallback onPressed;
+}
+
+/// The way to a page.
+class PlannerBreadcrumb extends StatelessWidget {
+  /// A breadcrumb.
+  const PlannerBreadcrumb({super.key, required this.crumbs});
+
+  /// Its steps.
+  final List<PlannerCrumb> crumbs;
+
+  @override
+  Widget build(BuildContext context) =>
+      Row(children: [for (final crumb in crumbs) Text(crumb.label)]);
+}
+
+/// A time of a [PlannerTimeField].
+class PlannerTime {
+  /// A time.
+  const PlannerTime({required this.hour, required this.minute});
+
+  /// Its hour and its minute.
+  final int hour, minute;
+}
+
+/// A field for a time.
+class PlannerTimeField extends StatelessWidget {
+  /// A field.
+  const PlannerTimeField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// The time in it.
+  final PlannerTime value;
+
+  /// Told of a new one.
+  final ValueChanged<PlannerTime> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Text('${value.hour}:${value.minute}');
+}
+
+/// The even_gaps library's example.
+void _evenGaps() {
+  testCrumbGaps(
+    loadFonts: () => loadFontManifest(package: 'planner_ui'),
+    app: (child) => PlannerApp(home: child),
+    breadcrumb: (words) => PlannerBreadcrumb(
+      crumbs: [
+        for (final word in words) PlannerCrumb(label: word, onPressed: () {}),
+      ],
+    ),
+  );
+  testTypedGaps(
+    loadFonts: () => loadFontManifest(package: 'planner_ui'),
+    app: (child) => PlannerApp(home: child),
+    textField: (words) => PlannerTextField(controller: words),
+    times: {
+      'time field': (hour, minute) => PlannerTimeField(
+        value: PlannerTime(hour: hour, minute: minute),
+        onChanged: (_) {},
+      ),
+    },
+  );
+}
+
 /// The field_line library's example.
 void _fieldLine() {
   testFieldLine(
@@ -1450,6 +1538,8 @@ void main() {
     expect(_actionSheet, isNotNull);
     expect(_menuSheet, isNotNull);
     expect(_selectBesideCombobox, isNotNull);
+    expect(_selectKeys, isNotNull);
+    expect(_evenGaps, isNotNull);
     expect(_fieldLine, isNotNull);
     expect(_messageInView, isNotNull);
     expect(_statesRead, isNotNull);
