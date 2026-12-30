@@ -27,7 +27,8 @@
   web engine blurs for each `BackdropFilter` by itself in every frame, also under a `BackdropGroup` and also while only a
   caret blinks. Under a scope each pane knows what was painted behind it. What stays the same is blurred once and kept,
   for all panes that see it, so that cards scroll over a still background without a blur; where something moves, a pane
-  is blurred from a drawing a few pixels across. Glass over what can't be read, a platform view say, blurs as before.
+  is blurred from a drawing a few pixels across, once for the panes of a `BackdropGroup` that blur alike. Glass over what
+  can't be read, a platform view say, blurs as before.
   Everywhere but on the web they are a `ColoredBox`, their child, and a `BackdropFilter` in a clip.
 - `RawBackdropBlurLayer`: the same for a render object that paints its glass itself. `RawPaintsNothing`: what a layout
   of an app's own says of itself, so that the glass standing in it knows that nothing lies under it.

@@ -368,9 +368,10 @@ void main() {
     }
     await drag.up();
     await tester.pumpAndSettle();
-    // The page rests: its picture is made between the frames.
+    // The page has rested for long: its picture is made in one of the next frames.
     final made = RawBackdropScope.debugFrame.made;
-    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(seconds: 5));
+    await _frames(tester, 4);
     expect(RawBackdropScope.debugFrame.made - made, 1);
     for (final value in ['ab', 'abc', 'abcd']) {
       words.value = value;
@@ -914,6 +915,49 @@ void main() {
         ],
       );
     });
+  });
+
+  testWidgets('a page that stops for a moment is not kept', (tester) async {
+    _size(tester);
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      _app([
+        ListView.builder(
+          controller: scroll,
+          itemCount: 40,
+          itemBuilder: (context, i) => SizedBox(
+            height: 40,
+            child: ColoredBox(color: Colors.primaries[i % 18]),
+          ),
+        ),
+        for (final (i, grouped) in [false, true].indexed)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 200.0 * i,
+            height: 60,
+            child: _glass(grouped: grouped),
+          ),
+      ]),
+    );
+    await _frames(tester, 20);
+    await tester.pump(const Duration(seconds: 2));
+    scroll.jumpTo(10);
+    await tester.pump();
+    final made = RawBackdropScope.debugFrame.made;
+    for (var i = 0; i < 8; i++) {
+      scroll.jumpTo(20 + 17.3 * i);
+      // The scroll bar goes, a caret blinks.
+      await _frames(tester, 20);
+      await tester.pump(const Duration(milliseconds: 900));
+    }
+    expect(RawBackdropScope.debugFrame.made, made);
+    // It rests for long: a caret costs no blur any more.
+    await tester.pump(const Duration(seconds: 5));
+    await _frames(tester, 6);
+    final still = RawBackdropScope.debugFrame;
+    expect((still.blurs, still.alone, still.kept), (0, 0, 2));
   });
 
   testWidgets('glass of one group sees nothing of the other', (tester) async {

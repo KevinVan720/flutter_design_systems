@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'internal/drawn_ahead.dart';
@@ -693,6 +694,11 @@ class RawBackdropBlurLayer extends ContainerLayer {
   int _seen = -1, _stood = 0;
   List<_Op> _behind = const [];
 
+  // Whether that has moved or changed on the page since it is there, as under a bar
+  // of a page that scrolls, and when it did so last.
+  bool _slid = false;
+  Duration _since = Duration.zero;
+
   // Whether it is in a layer of its own ([_Wrap.apart]).
   bool _apart = false;
 
@@ -981,13 +987,18 @@ class _Op {
 
   bool get known => picture != null || look != null;
 
-  bool same(_Op o) =>
+  bool same(_Op o) => identical(look, o.look) && known && _stands(o);
+
+  bool _stands(_Op o) =>
       identical(picture, o.picture) &&
-      identical(look, o.look) &&
+      identical(pane, o.pane) &&
       _pane == o._pane &&
-      known &&
       space.near(o.space) &&
       _sameWraps(wraps, o.wraps);
+
+  // Whether it lies where [o] lay, a frame before. A pane under which nothing
+  // moves may have got its picture since.
+  bool rests(_Op o) => same(o) || pane != null && !pane!._slid && _stands(o);
 }
 
 bool _sameOps(List<_Op> a, List<_Op> b) {
@@ -1536,6 +1547,13 @@ class _ScopeLayer extends ContainerLayer {
       if (!o.known) return;
     }
     final stands = p._seen == _turn - 1 && _sameOps(behind, p._behind);
+    final now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
+    if (!stands) {
+      p._since = now;
+      // Not so for a card that itself moves over what stands still.
+      p._slid =
+          p._slid || p._behind.any((was) => !_all.any((o) => o.rests(was)));
+    }
     p
       .._seen = _turn
       .._stood = stands ? p._stood + 1 : 0
@@ -1549,8 +1567,11 @@ class _ScopeLayer extends ContainerLayer {
       }
     }
     // Nothing moved for a few frames: cards get their picture now, as they may
-    // be about to scroll over what stands still; one in a frame at most.
-    if (ahead ? _turn > 1 : p.grouped && !_making && p._stood >= _still) {
+    // be about to scroll over what stands still; one in a frame at most. Where the
+    // page moves under the pane it may only have stopped for a moment, and the
+    // picture would be made for nothing, in the middle of a scroll.
+    final rests = p._slid ? now - p._since >= _long : p.grouped;
+    if (ahead ? _turn > 1 : rests && !_making && p._stood >= _still) {
       _making = true;
       p._look = _keep(p, behind, box);
       _drawn++;
@@ -1558,10 +1579,11 @@ class _ScopeLayer extends ContainerLayer {
     }
     p._look = _Fresh(this, behind, p.sigma, p.colors, apart: p._apart);
     _blurs++;
-    _moving.add((p, box));
+    if (!p._slid) _moving.add((p, box));
   }
 
   static const int _still = 3;
+  static const Duration _long = Duration(seconds: 5);
 
   // The panes that were blurred for the last frame alone. Once the page rests
   // they get a picture too, one at a time and between the frames: the engine
