@@ -1,3 +1,10 @@
+## 5.11.2
+
+### Fixed
+
+- A page scrolls with a growing message until the whole `FrostedComposer` is in view. The assistant's, whose buttons stand
+  under the words, had them out of sight near a window's foot.
+
 ## 5.11.1
 
 ### Changed
