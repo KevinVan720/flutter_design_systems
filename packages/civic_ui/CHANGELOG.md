@@ -11,6 +11,9 @@
   width of a tap target round it, which moved them away. It is as high to press as before.
 - With a finger the figures of a time and a date stand together, as under a pointer: 8:30, not 8 : 30. A press beside
   them goes to the nearest.
+- A chosen `CivicIconButton` keeps its blue under a pointer and a press, with the veil over it. The veil took the
+  blue's place, and in dark mode the glyph was lost as it was chosen.
+- In dark mode the part of a date or a time that takes the typing can be read as the yellow comes.
 
 ## 5.9.1
 
