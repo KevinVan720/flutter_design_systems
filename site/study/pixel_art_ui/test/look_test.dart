@@ -79,6 +79,33 @@ void main() {
     expect(count.right, lessThan(views.right - 4));
   });
 
+  testWidgets("a page's name is no smaller than the words under it", (
+    tester,
+  ) async {
+    for (final scale in ['1', '1.5', '2']) {
+      for (final (query, name, under) in [
+        ('page=detail', w.taskDetail, w.title),
+        ('page=time', w.nameOf(Place.time), null),
+        ('page=settings', w.settings, w.appearance),
+      ]) {
+        await studio.open(tester, '$query&scale=$scale', width: 402);
+        double high(String words) => tester
+            .renderObject<RenderParagraph>(drawn(words).first)
+            .text
+            .style!
+            .fontSize!;
+        final line = tester.renderObject<RenderParagraph>(drawn(name).first);
+        expect(line.didExceedMaxLines, isFalse, reason: '$name at $scale');
+        if (under == null) continue;
+        expect(
+          high(name),
+          greaterThanOrEqualTo(high(under)),
+          reason: '$name at $scale',
+        );
+      }
+    }
+  });
+
   testWidgets('what everybody does now is read whole on a small phone', (
     tester,
   ) async {
