@@ -453,9 +453,13 @@ class _DisclosureWell extends StatelessWidget {
     final c = theme.colors;
     // A group sits in a well below the page (law 3), not on a raised card.
     return GlossSurface(
-      decoration: GlossSurfaceDecoration.well(
-        c,
-        radius: glossCorner(theme, RawCorner.medium),
+      decoration: glossCutLike(
+        context,
+        GlossSurfaceDecoration.well(
+          c,
+          radius: glossCorner(theme, RawCorner.medium),
+        ),
+        RawStyleOf([style, theme.disclosureGroupStyle], const {}),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: GlossSpacing.medium),
