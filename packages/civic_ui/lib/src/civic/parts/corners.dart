@@ -71,14 +71,14 @@ OutlinedBorder civicShapeOf(
   return t.shapeScheme.corners.borderOf(held, side: side);
 }
 
-/// The outline of a field, a select or a check's box: an app's when its style
+/// The outline of a field or a select: an app's when its style
 /// gives one, else [CivicThemeData.shapeScheme]'s. Null draws it square, as
 /// Civic's own scale does.
 ///
 /// Civic's fields are square beside buttons rounded by 4, so a field starts
 /// to round where an app's small step passes that, and from 8 is as round as
 /// a button. [most] is the roundest it gets: half a field's one line, or a
-/// quarter of a check's box, which never turns into a radio.
+/// quarter of a check's box ([civicBoxOutline]).
 OutlinedBorder? civicFieldOutline(
   CivicThemeData t,
   RawStyleOf so, {
@@ -94,6 +94,32 @@ OutlinedBorder? civicFieldOutline(
   return radius <= 0
       ? null
       : corners.copyWith(small: radius).border(RawCorner.small);
+}
+
+/// The outline of a check's box [side] across: [civicFieldOutline]'s, a
+/// quarter of the box at the most. Where a style names a step of the scale for
+/// it, the box is as round as that step up to a third of it, so on a rounder
+/// scale it keeps its corners and never turns into a radio. A radius, a shape
+/// and round ends that an app asks for are drawn as given.
+OutlinedBorder? civicBoxOutline(CivicThemeData t, RawStyleOf so, double side) {
+  if (!civicGivesOutline(so)) return civicFieldOutline(t, so, most: side / 4);
+  double held(double step) => math.min(step, side / 3);
+  final corners = t.shapeScheme.corners;
+  return civicShape(
+    t.copyWith(
+      shapeScheme: t.shapeScheme.copyWith(
+        corners: corners.copyWith(
+          extraSmall: held(corners.extraSmall),
+          small: held(corners.small),
+          medium: held(corners.medium),
+          large: held(corners.large),
+          extraLarge: held(corners.extraLarge),
+        ),
+      ),
+    ),
+    so,
+    RawCorner.none,
+  );
 }
 
 /// The outline of what a field opens under it, a list or a calendar: a control's

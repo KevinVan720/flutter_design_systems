@@ -103,6 +103,24 @@ void main() {
     );
   });
 
+  testWidgets('a check with a step of the scale for its box stays a box', (
+    tester,
+  ) async {
+    Future<double> radius(double small) => _radius(
+      tester,
+      _with(small).copyWith(
+        checkboxStyle: CivicStyle.from(
+          corners: const RawCorners.all(RawCorner.small),
+        ),
+      ),
+      _parts['a checkbox']!,
+    );
+    expect(await radius(4), 4);
+    expect(await radius(8), 8);
+    // A third of a box of 24.
+    expect(await radius(16), 8);
+  });
+
   testWidgets("a field's own style wins over the scale", (tester) async {
     expect(
       await _radius(
