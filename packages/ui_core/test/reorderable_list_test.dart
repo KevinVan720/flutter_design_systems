@@ -216,6 +216,38 @@ void main() {
     expect(_host.items, ['two', 'three', 'one', 'four']);
   });
 
+  testWidgets('a screen reader finds the items where they are drawn as one is '
+      'dragged and moved', (tester) async {
+    final semantics = tester.ensureSemantics();
+    void compare(String when, List<String> items) {
+      for (final item in items) {
+        final node = tester.getSemantics(find.text('drag $item'));
+        expect(
+          globalRect(node, tester.view.devicePixelRatio).top,
+          closeTo(tester.getTopLeft(find.text('drag $item')).dy, 3),
+          reason: '$item, $when',
+        );
+      }
+    }
+
+    await tester.pumpWidget(harness(const _Host()));
+    compare('at first', _host.items);
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('drag one')),
+    );
+    await tester.pump();
+    for (var i = 0; i < 5; i++) {
+      await finger.moveBy(const Offset(0, 21));
+      await tester.pump(const Duration(milliseconds: 100));
+      compare('dragged, $i', ['two', 'three', 'four']);
+    }
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(_host.items, ['two', 'three', 'one', 'four']);
+    compare('let go', _host.items);
+    semantics.dispose();
+  });
+
   testWidgets('a finger that the system takes away moves no item', (
     tester,
   ) async {

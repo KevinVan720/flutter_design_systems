@@ -67,6 +67,8 @@
 
 ### Fixed
 
+- A screen reader finds a card of a `RawBoard` that has moved to another place in its column where it is drawn. It found
+  it at its old place.
 - In a `RawCarousel` that loops the slide shown stays as others come and go, with its state, and a turn or a swipe goes
   on. Another slide stood there for a frame, and the slide shown was built anew.
 - A screen reader hears which slide of a `RawCarousel` is there when the app has taken away the one shown.
