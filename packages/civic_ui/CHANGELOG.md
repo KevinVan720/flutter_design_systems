@@ -16,6 +16,7 @@
 - A chosen `CivicIconButton` keeps its blue under a pointer and a press, with the veil over it. The veil took the
   blue's place, and in dark mode the glyph was lost as it was chosen.
 - In dark mode the part of a date or a time that takes the typing can be read as the yellow comes.
+- The examples of `CivicMentions` and `CivicToolbar` compile. Each gave a part an argument it does not have.
 
 ## 5.9.1
 
