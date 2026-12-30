@@ -79,7 +79,7 @@ void main() {
       await _frame(tester);
     }
     expect(tester.takeException(), isNull);
-    expect(drawn, inInclusiveRange(60, 140), reason: 'two frames for each');
+    expect(drawn, inInclusiveRange(20, 40), reason: 'two frames for each');
     await _frame(tester);
     expect(SchedulerBinding.instance.hasScheduledFrame, isFalse);
     await clear(tester);

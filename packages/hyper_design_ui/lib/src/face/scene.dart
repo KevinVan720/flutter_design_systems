@@ -189,6 +189,7 @@ class HyperGrounded extends StatefulWidget {
     required this.backdrop,
     this.paints = true,
     this.place,
+    this.picture,
     required this.child,
   });
 
@@ -203,6 +204,9 @@ class HyperGrounded extends StatefulWidget {
   /// past each other whole.
   final Object? place;
 
+  /// Where the ground is kept, when another keeps it.
+  final HyperPicture? picture;
+
   /// What stands on it.
   final Widget child;
 
@@ -211,18 +215,21 @@ class HyperGrounded extends StatefulWidget {
 }
 
 class _HyperGroundedState extends State<HyperGrounded> {
-  final HyperPicture _picture = HyperPicture();
+  late final HyperPicture? _own = widget.picture == null
+      ? HyperPicture()
+      : null;
+  HyperPicture get _picture => _own ?? widget.picture!;
 
   @override
   void dispose() {
-    _picture.dispose();
+    _own?.dispose();
     super.dispose();
   }
 
   void _tell() {
     final backdrop = widget.backdrop;
     if (backdrop != null && widget.paints) {
-      HyperFirstUse.sceneIn(context, backdrop);
+      HyperFirstUse.sceneIn(context, backdrop, _picture);
     }
   }
 
