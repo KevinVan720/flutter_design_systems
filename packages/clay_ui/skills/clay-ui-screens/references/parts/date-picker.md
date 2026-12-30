@@ -19,13 +19,13 @@ A date picker takes one day, chosen from a calendar or typed.
 - `required DateTime firstDate`: The first day it offers.
 - `required DateTime lastDate`: The last day it offers.
 - `String? labelText`: The label above the field.
-- `Widget? label`: The label above the field, as a widget: a `Text` takes Clay lettering.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
-- `Widget? hint`: The hint in the empty field, as a widget.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: Help under the field, as a widget.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
-- `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
+- `Widget? error`: A widget in place of `errorText`.
 - `DateTime? currentDate`: Today; null: the clock's.
 
 ## Set a due date

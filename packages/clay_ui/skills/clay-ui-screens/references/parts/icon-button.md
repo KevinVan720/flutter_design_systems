@@ -16,13 +16,13 @@ An icon button is a button with a symbol in place of words.
 - `required VoidCallback? onPressed`: Called on a press; null turns the ball off.
 - `required Widget icon`: The icon.
 - `required String tooltip`: What the ball does, for a screen reader.
-- `bool? isSelected`: Whether a toggling ball is on (warmed toward the accent); null for a ball that does not toggle, as `IconButton.isSelected`.
+- `bool? isSelected`: Whether it is on; null for a button that isn't switched on and off.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
-`ClayIconButton.filled(…)`: A coral ball: a screen's one action, when it is a glyph. Without `isSelected`.
+`ClayIconButton.filled(…)`: A round button in the accent colour, for the one main action on a screen. Without `isSelected`.
 
-`ClayIconButton.plain(…)`: A bare glyph: on a top bar, at a field's end.
+`ClayIconButton.plain(…)`: An icon without a surface, for a bar or beside a field.
 
 ## Add a day
 

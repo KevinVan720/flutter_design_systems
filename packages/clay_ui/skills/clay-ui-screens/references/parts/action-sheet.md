@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showClayActionSheet<T>(…)` gives `Future<T?>`: Shows a Clay action sheet: a slab floating up from the foot of the screen, or in the middle of a window `dialogFrom` wide, with its `title`, `message` and a key per action, and a second slab under it holding Cancel.
+`showClayActionSheet<T>(…)` gives `Future<T?>`: Shows `actions` in a sheet with a Cancel button, and completes with the value of the chosen one, or with null.
 
 - `required BuildContext context`
 - `required List<ClaySheetAction<T>> actions`: Lists the choices in reading order.
@@ -25,10 +25,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `ClaySheetAction<T>(…)`
 
-- `required Widget label`: Its text.
-- `required T value`: What choosing it gives back.
-- `Widget? icon`: Its glyph, before the text: an `Icon` or any widget.
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger text colour.
+- `required Widget label`: The label.
+- `required T value`: The value that `showClayActionSheet` completes with when it is chosen.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether it destroys something.
 - `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`ClayButton`](button.md).

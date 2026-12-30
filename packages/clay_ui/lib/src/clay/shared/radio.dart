@@ -1,23 +1,16 @@
-/// One choice of a Clay radio group, on Flutter's own: a [RawRadio] in the
-/// group's [RadioGroup], drawn by the part that holds it.
+/// A radio button for components that choose one of several options.
 library;
 
 import 'package:flutter/widgets.dart';
 
-/// One choice of a radio group: Flutter's [RawRadio] for [value] in the
-/// [RadioGroup] round it, with a focus node of its own. A screen reader hears
-/// it as one node, a radio saying [label], checked or not, one of a group.
-/// [builder] draws its surface from the radio's states (disabled, hovered,
-/// focused, selected, and pressed while a press is down on it); the surface
-/// takes no press and no focus of its own. `ClayRadioGroup`, a
-/// `ClaySegmentedButton`'s segments and a one-choice `ClayToggleGroup` each
-/// draw their choices with it, inside ui_core's `RawRadioGroupTraversal`.
+/// A radio button that [builder] draws, for a component of your own that
+/// chooses one of several options. It needs a [RadioGroup] above it.
 ///
 /// ```dart
 /// ClayGroupRadio<String>(value: 'week', label: 'Week', builder: (context, states) => Text(states.contains(WidgetState.selected) ? 'Week, chosen' : 'Week'))
 /// ```
 class ClayGroupRadio<T> extends StatefulWidget {
-  /// The choice of [value], read as [label].
+  /// A radio button for [value].
   const ClayGroupRadio({
     super.key,
     required this.value,
@@ -30,17 +23,16 @@ class ClayGroupRadio<T> extends StatefulWidget {
   /// The value it stands for.
   final T value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String label;
 
-  /// Whether it can be chosen; a group that takes no choice turns each off.
+  /// Whether it can be chosen.
   final bool enabled;
 
-  /// Whether a press on it when chosen takes the choice away (the group's
-  /// `onChanged` hears null).
+  /// Whether a press on the chosen one deselects it.
   final bool toggleable;
 
-  /// Draws its surface from its states.
+  /// Draws the radio button in its states.
   final Widget Function(BuildContext context, Set<WidgetState> states) builder;
 
   @override

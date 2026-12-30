@@ -12,10 +12,10 @@ A file upload takes a file from someone’s device.
 - `List<ClayFile> files = const []`: The files chosen.
 - `ValueChanged<ClayFile>? onRemove`: Takes a file out; null: files stay.
 - `String? labelText`: The text above the tray.
-- `String? hintText`: What the tray says: what it takes.
-- `String? chooseLabel`: The key's words.
-- `String? errorText`: What is wrong, under the tray, as a text field shows it: the tray takes the danger tint and its key says it is invalid.
-- `bool dragging = false`: Whether a dragged file is over the tray: the well takes the face a focused field's well has, until the file leaves or is let go.
+- `String? hintText`: The text in the area, such as which files it takes.
+- `String? chooseLabel`: The label of the button; null uses `ClayLocalizations.chooseFilesLabel`.
+- `String? errorText`: The error text under it.
+- `bool dragging = false`: Whether a file is being dragged over it.
 
 ## Its pieces
 
@@ -23,7 +23,7 @@ A file upload takes a file from someone’s device.
 
 - `required String name`: Its name.
 - `required int bytes`: Its size in bytes.
-- `double? progress`: How far its upload has gone, 0 to 1; null once it is up.
+- `double? progress`: How much of it is uploaded, 0 to 1; null when it isn't uploading.
 
 ## Attach a file
 

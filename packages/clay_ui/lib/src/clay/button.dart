@@ -1,5 +1,4 @@
-/// Clay's keys: a coral volume for the one action a screen is for, white clay
-/// for the others, words alone for the least, and a round ball for a glyph.
+/// Claymorphism's buttons.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,31 +14,26 @@ import 'shared/mound.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
 
-/// The three kinds of Clay key, for [ClayButtonSurface].
+/// The kind of a button.
 enum ClayButtonKind {
-  /// White clay: any action that is not the screen's one.
+  /// A raised button, for any action that isn't the main one.
   clay,
 
-  /// The coral accent: the one action a screen is for.
+  /// In the accent colour, for the main action of a screen.
   filled,
 
-  /// Words with no key: the least action.
+  /// Without a surface, for a less important action.
   text,
 }
 
-/// A Clay key with its text: white clay by default, the coral accent with
-/// [ClayButton.filled] for the one action a screen is for, and words alone
-/// with [ClayButton.text] for the least. A press squashes the key into the
-/// background: it lowers, its shadow tightens and its shade deepens.
-///
-/// A null [onPressed] turns it off: the key settles flat on the background and
-/// its text greys.
+/// A button. [ClayButton.filled] is for the main action of a screen, and
+/// [ClayButton.text], without a surface, for less important ones.
 ///
 /// ```dart
 /// ClayButton.filled(onPressed: () {}, child: const Text('Add habit'))
 /// ```
 class ClayButton extends StatelessWidget {
-  /// A white clay key: any action that is not the screen's one.
+  /// A raised button, for any action that isn't the main one.
   const ClayButton({
     required this.child,
     super.key,
@@ -52,9 +46,9 @@ class ClayButton extends StatelessWidget {
     this.onLongPress,
   }) : _kind = ClayButtonKind.clay;
 
-  /// The coral key: the one action a screen is for. With
-  /// [isDestructiveAction] it is moulded in the danger colour, for a
-  /// dialog's confirm.
+  /// A button in the accent colour, for the main action of a screen. With
+  /// [isDestructiveAction] it is red, such as for the button that deletes in a
+  /// dialog.
   const ClayButton.filled({
     required this.child,
     super.key,
@@ -67,9 +61,8 @@ class ClayButton extends StatelessWidget {
     this.onLongPress,
   }) : _kind = ClayButtonKind.filled;
 
-  /// Words with no key: the least action, a link-like one, and a destructive
-  /// one where it lives. Its text stands on the keyline; its tap target
-  /// reaches round them.
+  /// A button without a surface, for less important actions, such as in a row
+  /// or a toast.
   const ClayButton.text({
     required this.child,
     super.key,
@@ -82,23 +75,25 @@ class ClayButton extends StatelessWidget {
     this.onLongPress,
   }) : _kind = ClayButtonKind.text;
 
-  /// The text on the key.
+  /// The label, usually a [Text].
   final Widget child;
 
-  /// Called on a press; null turns the key off.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Called on a long press.
+  /// Called when it is held.
   final VoidCallback? onLongPress;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether the action destroys something: danger words, or a danger key
-  /// under [ClayButton.filled].
+  /// Whether the action destroys something, such as deleting. The label is then
+  /// red, or with [ClayButton.filled] the whole button.
   final bool isDestructiveAction;
 
-  /// This key's own style, over [ClayThemeData]'s part theme for its kind.
+  /// The style; it overrides the one for this kind of button in the theme:
+  /// [ClayThemeData.buttonStyle], [ClayThemeData.filledButtonStyle] or
+  /// [ClayThemeData.textButtonStyle].
   ///
   /// Also uses `alignment`, `mouseCursor` and `tapTargetSize`.
   final ClayStyle? style;
@@ -111,14 +106,11 @@ class ClayButton extends StatelessWidget {
 
   final ClayButtonKind _kind;
 
-  /// A [ClayStyle] from single values, as Material's
-  /// `ElevatedButton.styleFrom`, for [style] or a part theme: the [fill] and
-  /// [foreground] hold in every state, as Clay answers a press, a hover and
-  /// focus with its relief and glow rather than a tint; disabled, the key lies
-  /// flat in its fill and its text fades, unless [disabledForeground] says
-  /// otherwise. [depth] scales how far the key stands from the background (0
-  /// flat), [shadows] cast in place of the clay's own, and the rest are
-  /// [RawStyle]'s.
+  /// Makes a style for [style] or the theme from single values, as Material's
+  /// `ElevatedButton.styleFrom`. [fill] and [foreground] are the same in every
+  /// state; only a disabled button is fainter, unless [disabledForeground] is
+  /// given. [depth] is how far the button is raised: 1 is the default, and 0 is
+  /// flat.
   ///
   /// ```dart
   /// ClayButton.filled(onPressed: () {}, style: ClayButton.styleFrom(fill: const Color(0xFF2F9E8F), shape: const StadiumBorder()), child: const Text('Save'))
@@ -219,14 +211,13 @@ class ClayButton extends StatelessWidget {
   }
 }
 
-/// A Clay key's surface in [states], with no press handling of its own: for a
-/// part whose control is ui_core's (a dialog's keys) or the app's own.
+/// The surface of a button, without the pressing, for a control of your own.
 ///
 /// ```dart
 /// const ClayButtonSurface(states: {}, kind: ClayButtonKind.filled, child: Text('Save'))
 /// ```
 class ClayButtonSurface extends StatelessWidget {
-  /// The surface of a key of [kind] reading [child].
+  /// The surface of a button of [kind] with [child] on it.
   const ClayButtonSurface({
     super.key,
     required this.child,
@@ -237,22 +228,22 @@ class ClayButtonSurface extends StatelessWidget {
     this.style,
   });
 
-  /// The text on the key.
+  /// The label.
   final Widget child;
 
-  /// The key's states.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// Its kind.
+  /// The kind of button.
   final ClayButtonKind kind;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
   /// Whether the action destroys something.
   final bool isDestructiveAction;
 
-  /// The key's own style, over [ClayThemeData]'s part theme for its kind.
+  /// The style; it overrides the one for this [kind] of button in the theme.
   ///
   /// Also uses `alignment` and `tapTargetSize`.
   final ClayStyle? style;
@@ -447,24 +438,24 @@ class ClayButtonSurface extends StatelessWidget {
   }
 }
 
-/// A 0 to 1 press depth on Clay's press spring, for a part that draws its
-/// own press (words, a row).
+/// Tells its [builder] how far something is pressed in, for a widget of your
+/// own that is pressed like Claymorphism's buttons.
 ///
 /// ```dart
 /// ClayPressDepth(pressed: false, builder: (depth) => Opacity(opacity: 1 - depth / 4, child: const Text('Undo')))
 /// ```
 class ClayPressDepth extends StatefulWidget {
-  /// [builder] at the depth of [pressed].
+  /// Pressed in as [pressed] says.
   const ClayPressDepth({
     super.key,
     required this.pressed,
     required this.builder,
   });
 
-  /// Whether the part is held down.
+  /// Whether it is pressed.
   final bool pressed;
 
-  /// Builds the part at a press depth, 0 (up) to 1 (all the way in).
+  /// Builds the widget; `depth` is from 0 to 1, for fully pressed in.
   final Widget Function(double depth) builder;
 
   @override
@@ -512,10 +503,8 @@ class _ClayPressDepthState extends State<ClayPressDepth>
   );
 }
 
-/// Words with no clay of their own: under the pointer or the keys a low
-/// mound of clay comes up beneath them, a little wider than they are, as a
-/// row's does; focused, its rim catches the focus glow. Nothing drawn round
-/// the words.
+/// The light surface behind a text button while the mouse is over it or it has
+/// the focus.
 class _Puff extends StatelessWidget {
   const _Puff({required this.states, required this.child});
 
@@ -557,18 +546,17 @@ class _Puff extends StatelessWidget {
 
 enum _IconKind { clay, filled, plain }
 
-/// A round Clay ball holding a glyph: white clay by default, coral with
-/// [ClayIconButton.filled], or a bare glyph with [ClayIconButton.plain] (on
-/// a bar, beside a field). [isSelected] holds a toggling ball on: it warms
-/// toward the accent. Its [tooltip] stands over it on a hover, a long press
-/// or the focus, as `IconButton.tooltip` does, and names it to a screen
-/// reader and to `find.byTooltip`.
+/// A round button with only an icon. [ClayIconButton.filled] is for the main
+/// action of a screen, and [ClayIconButton.plain], without a surface, for a bar
+/// or a field.
+///
+/// With [isSelected] it is a button that is switched on and off.
 ///
 /// ```dart
 /// ClayIconButton(onPressed: () {}, icon: const Icon(IconData(0x41)), tooltip: 'Edit')
 /// ```
 class ClayIconButton extends StatelessWidget {
-  /// A white clay ball.
+  /// A raised button.
   const ClayIconButton({
     super.key,
     required this.onPressed,
@@ -580,7 +568,7 @@ class ClayIconButton extends StatelessWidget {
     this.autofocus = false,
   }) : _kind = _IconKind.clay;
 
-  /// A coral ball: a screen's one action, when it is a glyph.
+  /// A round button in the accent colour, for the one main action on a screen.
   const ClayIconButton.filled({
     super.key,
     required this.onPressed,
@@ -592,7 +580,7 @@ class ClayIconButton extends StatelessWidget {
   }) : isSelected = null,
        _kind = _IconKind.filled;
 
-  /// A bare glyph: on a top bar, at a field's end.
+  /// An icon without a surface, for a bar or beside a field.
   const ClayIconButton.plain({
     super.key,
     required this.onPressed,
@@ -604,21 +592,20 @@ class ClayIconButton extends StatelessWidget {
     this.autofocus = false,
   }) : _kind = _IconKind.plain;
 
-  /// Called on a press; null turns the ball off.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What the ball does: shown in a [ClayTooltip] over it, and its name to
-  /// a screen reader.
+  /// What the button does, shown in a [ClayTooltip]. It is also the name for a
+  /// screen reader.
   final String tooltip;
 
-  /// Whether a toggling ball is on (warmed toward the accent); null for a
-  /// ball that does not toggle, as `IconButton.isSelected`.
+  /// Whether it is on; null for a button that isn't switched on and off.
   final bool? isSelected;
 
-  /// This ball's own style, over [ClayThemeData.iconButtonStyle].
+  /// The style; it overrides [ClayThemeData.iconButtonStyle].
   ///
   /// Doesn't use `padding` and `textStyle`. Also uses `mouseCursor` and
   /// `tapTargetSize`.

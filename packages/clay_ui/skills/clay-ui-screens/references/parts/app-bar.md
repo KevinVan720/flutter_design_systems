@@ -15,11 +15,11 @@ An app bar names the current page and holds its main actions.
 `ClayTopBar(…)`
 
 - `required Widget title`: The place's name.
-- `VoidCallback? onBack`: Called by the back ball; null shows none (unless `leading` is set).
-- `Widget? leading`: What stands at the bar's start instead of the back ball.
+- `VoidCallback? onBack`: Called by the back button; null shows none, unless you set `leading`.
+- `Widget? leading`: A widget at the start, in place of the back button.
 - `List<Widget> actions = const []`: Keys at the bar's end (icon buttons).
-- `bool large = false`: Whether the title stands big under the bar (a place's root page).
-- `Widget? bottom`: Something under the bar: a search field, tabs.
+- `bool large = false`: Whether the title is below the bar in a larger size, for the first page of a destination.
+- `Widget? bottom`: A widget below the title, such as a search field or tabs.
 
 Used with it: [`ClayButton`](button.md).
 

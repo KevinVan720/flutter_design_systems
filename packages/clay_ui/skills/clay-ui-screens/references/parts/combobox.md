@@ -15,25 +15,25 @@ A combobox is a field that suggests matching items from a list as people type.
 `ClayCombobox<T>(…)`
 
 - `Iterable<T> options = const []`: The options, filtered by the text typed.
-- `RawOptionSearch<T>? search`: Finds the options for a query itself (a server's search), instead of filtering `options`.
+- `RawOptionSearch<T>? search`: Finds the options for what is typed, in place of `options`, such as on a server.
 - `T? value`: The option taken.
 - `ValueChanged<T>? onSelected`: An option taken.
-- `String Function(T)? displayStringForOption`: An option's words; null: its `toString`.
-- `bool Function(T)? isOptionEnabled`: Whether an option can be taken; null: all can.
-- `bool requireSelection = false`: Whether the field must hold an option's words when it loses the focus.
-- `Duration? debounceDuration`: How long the typing rests before `search` runs; null runs it at once.
+- `String Function(T)? displayStringForOption`: The text of an option; null uses its `toString`.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.
+- `bool requireSelection = false`: Whether it can only hold an option, and not other text.
+- `Duration? debounceDuration`: How long to wait after typing before `search` is called; null doesn't wait.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: The label above the field.
-- `Widget? label`: The label above the field, as a widget: a `Text` takes Clay lettering.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
-- `Widget? hint`: The hint in the empty field, as a widget.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: Help under the field, as a widget.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
-- `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
+- `Widget? error`: A widget in place of `errorText`.
 - `bool enabled = true`: Whether it can be used.
-- `String? semanticLabel`: The name for a screen reader; null uses `labelText`.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 
 ## Find a city
 

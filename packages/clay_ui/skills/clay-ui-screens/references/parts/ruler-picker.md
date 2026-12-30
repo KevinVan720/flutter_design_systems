@@ -13,16 +13,16 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 
 `ClayRulerPicker(…)`
 
-- `required double value`: The value under the peg.
-- `required ValueChanged<double>? onChanged`: Called with each new value: a step crossed while the scale moves, a key, a screen reader's increase or decrease.
-- `double min = 0`: The scale's least value.
-- `double max = 100`: The scale's greatest value.
-- `double step = 1`: The values it settles on: every `step` from `min`.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with the new value; null disables it.
+- `double min = 0`: The smallest value.
+- `double max = 100`: The largest value.
+- `double step = 1`: The distance from one step to the next.
 - `int majorEvery = 10`: How many steps from one labelled tick to the next: 10.
 - `String Function(double, RawWidgetsLocalizations)? format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
 - `String? semanticLabel`: What a screen reader calls the slider: Weight. The scale slides along a well pressed into the clay under a coral peg.
-- `ValueChanged<double>? onChangeStart`: A drag or a fling begun.
-- `ValueChanged<double>? onChangeEnd`: A drag or a fling settled.
+- `ValueChanged<double>? onChangeStart`: Called with the value when a drag begins to move it.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when the ruler has stopped.
 - `FocusNode? focusNode`
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

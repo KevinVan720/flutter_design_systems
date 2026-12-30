@@ -3,13 +3,9 @@ import 'package:flutter/widgets.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// [face] for a part in error ([error]) and with the keys on it ([focused]).
-/// Clay draws no line for either. In error its clay takes the danger tint,
-/// and a well presses deeper; focused, it swells or glows as any part does
-/// ([ClaySurfaceDecoration.focus], in [focusColor], else the face's own), so
-/// the error and the focus both read. The message under the part says the
-/// error in words. [tint] overrides how far a well's clay goes toward the
-/// danger colour: a small well with no words in it (a box, a ring) takes more.
+/// [face] for a component with an [error] or with the keyboard focus. An error
+/// makes its colour more red, by [tint] if given, and the focus gives it a
+/// light in [focusColor].
 ClaySurfaceDecoration clayErrorFace(
   ClaySurfaceDecoration face,
   ClayColors colors, {

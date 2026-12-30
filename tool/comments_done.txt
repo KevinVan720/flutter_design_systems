@@ -2,6 +2,7 @@ appliance_ui
 brutal_ui
 carbon_ui
 civic_ui
+clay_ui
 cyberdeck_ui
 fluent2_design_ui
 frosted_ui

@@ -16,7 +16,7 @@ A skeleton shows the shape of content that is still loading.
 
 - `double? width`: Its width; null spans its parent.
 - `double height = 16`: Its height.
-- `double? radius`: Its corners; null: half its height.
+- `double? radius`: The corner radius; null rounds the ends fully.
 
 Used with it: [`ClayButton`](button.md).
 

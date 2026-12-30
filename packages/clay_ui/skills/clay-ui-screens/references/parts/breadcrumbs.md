@@ -19,8 +19,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `ClayCrumb(…)`
 
-- `required Widget label`: Its name.
-- `VoidCallback? onPressed`: Goes there; null for the place the reader is.
+- `required Widget label`: Its label.
+- `VoidCallback? onPressed`: Called when it is pressed; null for the page the user is on.
 
 Used with it: [`ClayButton`](button.md).
 

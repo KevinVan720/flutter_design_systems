@@ -15,15 +15,15 @@ A pie or donut chart shows how a whole is divided.
 
 - `required List<RawPieSlice> slices`: The slices, clockwise from twelve o'clock.
 - `required String semanticLabel`: The chart's name, said first.
-- `String Function(double)? formatValue`: The values in words; null: the reader's numbers.
-- `String? centerLabel`: What the hole says while nothing is picked (a total).
-- `String? centerCaption`: A word under `centerLabel`.
+- `String Function(double)? formatValue`: Writes a value; null writes the number in the user's language.
+- `String? centerLabel`: The text in the hole while no slice is picked, such as the total; null shows none.
+- `String? centerCaption`: A smaller text under `centerLabel`.
 - `double size = 200`: The donut's side.
-- `double holeRadius = 0.58`: The hole, a share of the radius; 0 for a pie.
-- `String? semanticSummary`: What a screen reader hears of the data; null: a sentence built from it.
-- `ValueChanged<int?>? onActiveSliceChanged`: The picked slice changed.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `double holeRadius = 0.58`: The size of the hole, from 0 for none to 1.
+- `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `ValueChanged<int?>? onActiveSliceChanged`: Called with the index of the slice that is picked, or with null when none is.
+- `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
+- `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.
 
 Used with it: [`ClayButton`](button.md).
 

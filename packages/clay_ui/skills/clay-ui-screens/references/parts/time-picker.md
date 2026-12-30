@@ -15,9 +15,9 @@ A time picker takes a time of day.
 
 - `required ClayTime value`: The chosen time.
 - `required ValueChanged<ClayTime>? onChanged`: A time chosen; null disables it.
-- `int minuteInterval = 5`: The minutes it steps by.
+- `int minuteInterval = 5`: The step between minutes.
 - `String? semanticLabel`: What a screen reader calls it.
-- `String? errorText`: What is wrong, under it, as a text field shows it: the pill takes the danger tint.
+- `String? errorText`: The error text under it.
 
 ## Set a reminder time
 

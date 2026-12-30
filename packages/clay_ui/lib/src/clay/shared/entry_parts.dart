@@ -1,5 +1,5 @@
-/// What Clay's typed-in fields share: the well a line of words is typed in,
-/// and the input itself, with no decoration of its own.
+/// What Claymorphism's fields share: the surface, the text input, the label and
+/// the messages.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,9 +17,8 @@ import 'error_rims.dart';
 import 'pointed_well.dart';
 import '../text_selection.dart';
 
-/// The well a field is typed in, for its [states] (focused, disabled,
-/// error): the text field's own, coloured by [fill] and glowing in [edge] under focus
-/// when a style gives them.
+/// The surface of a field in its [states]. [fill] is its colour, and [edge]
+/// that of its light with the focus.
 ClaySurfaceDecoration clayEntryDecoration(
   ClayThemeData theme,
   Set<WidgetState> states, {
@@ -46,19 +45,19 @@ ClaySurfaceDecoration clayEntryDecoration(
   );
 }
 
-/// Keeps [builder] rebuilt as [focusNode] gains and loses the focus.
+/// Calls [builder] again when [focusNode] gets or loses the focus.
 class ClayOnFocus extends StatelessWidget {
-  /// Rebuilds [builder] with [focusNode]'s focus.
+  /// A builder for [focusNode].
   const ClayOnFocus({
     super.key,
     required this.focusNode,
     required this.builder,
   });
 
-  /// The focus it follows.
+  /// The focus node.
   final FocusNode focusNode;
 
-  /// Builds with whether [focusNode] has the focus.
+  /// Builds the content, with whether [focusNode] has the focus.
   final Widget Function(BuildContext context, bool focused) builder;
 
   @override
@@ -68,10 +67,9 @@ class ClayOnFocus extends StatelessWidget {
   );
 }
 
-/// A line of words typed into a Clay well: Clay's body style, the coral
-/// caret, the hint in second text colour, centred on the line's capitals.
+/// The text input of Clay's fields.
 class ClayEntryText extends StatelessWidget {
-  /// An input over [controller] and [focusNode].
+  /// An input with [controller] and [focusNode].
   const ClayEntryText({
     super.key,
     required this.controller,
@@ -105,26 +103,26 @@ class ClayEntryText extends StatelessWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint in the empty field, as a widget. Used over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// Each change of the text.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Enter, for a field that gives up the focus after it.
+  /// Called on Enter, for a field that then loses the focus.
   final ValueChanged<String>? onSubmitted;
 
-  /// Enter, for a field that keeps the focus after it (a combobox, a tag
-  /// input, the palette's search): never given with [onSubmitted].
+  /// Called on Enter, for a field that keeps the focus. Don't give it with
+  /// [onSubmitted].
   final VoidCallback? onEditingComplete;
 
-  /// Whether the text is hidden (a password).
+  /// Whether the text is hidden, such as a password.
   final bool obscureText;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be read and copied but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
   /// Whether it takes the focus when it first appears.
@@ -133,33 +131,31 @@ class ClayEntryText extends StatelessWidget {
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The action button of the on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// What the text may be.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// What autofill may offer.
+  /// What the platform can fill in.
   final Iterable<String>? autofillHints;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Over Clay's body style.
+  /// The text style; what it leaves out comes from the theme.
   final TextStyle? textStyle;
 
-  /// Where the text stands on the line.
+  /// How the text is aligned.
   final TextAlign textAlign;
 
-  /// How tall the editable stands, its line centred in it; null: a
-  /// control's height. The editable is what a tap reaches, so it spans the
-  /// well it is typed in, not only its line.
+  /// The height of the area that can be pressed; null uses the height of a
+  /// control.
   final double? minHeight;
 
-  /// Whether its name and its text make one node of their own. False where
-  /// a [ClayFieldDecorator] makes the field's node and keys stand beside the
-  /// input (a password's reveal key): the input is then the field's node,
-  /// named and hinted by the decorator.
+  /// Whether the name and the text are one item for a screen reader. Set it to
+  /// false in a [ClayFieldDecorator] with a button beside the input, such as
+  /// for a password.
   final bool mergeSemantics;
 
   @override
@@ -239,11 +235,10 @@ class ClayEntryText extends StatelessWidget {
       mergeSemantics ? MergeSemantics(child: child) : child;
 }
 
-/// A one-line well: [leading], the text, [trailing], at a control's
-/// height, the text cursor over it and a tap anywhere on it putting the
-/// caret in.
+/// A field of one line: [leading], the text and [trailing]. A press anywhere on
+/// it puts the cursor into the text.
 class ClayEntryWell extends StatelessWidget {
-  /// A well around [child].
+  /// A field around [child].
   const ClayEntryWell({
     super.key,
     required this.decoration,
@@ -256,29 +251,31 @@ class ClayEntryWell extends StatelessWidget {
     this.style,
   });
 
-  /// How the well is painted ([clayEntryDecoration]).
+  /// How the surface is drawn; [clayEntryDecoration] gives that of a text
+  /// field.
   final ClaySurfaceDecoration decoration;
 
   /// The text ([ClayEntryText]).
   final Widget child;
 
-  /// The focus a tap on the well asks for.
+  /// The focus node of the text, which gets the focus when the field is
+  /// pressed.
   final FocusNode? focusNode;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Before the text: a glyph.
+  /// An icon before the text.
   final Widget? leading;
 
-  /// After the text: a key, a unit.
+  /// A button or a unit after the text.
   final Widget? trailing;
 
-  /// Its height; null: a control's.
+  /// The height; null uses the height of a control.
   final double? height;
 
-  /// The part's style: the well's sizes, the padding round its text and its
-  /// leading icon's size.
+  /// The style, for the size of the field, the space round its text and the
+  /// size of the icon.
   final RawStyleOf? style;
 
   @override
@@ -346,12 +343,12 @@ class ClayEntryWell extends StatelessWidget {
   }
 }
 
-/// A groove across a well: the line where an add-on meets the text.
+/// A line between the text of a field and a widget beside it.
 class ClayWellSeam extends StatelessWidget {
-  /// A seam [height] tall.
+  /// A line of the given [height].
   const ClayWellSeam({super.key, this.height = 24});
 
-  /// How tall it runs.
+  /// The height.
   final double height;
 
   @override
@@ -370,17 +367,14 @@ class ClayWellSeam extends StatelessWidget {
   }
 }
 
-/// The label above one of Clay's fields and its help or error under it, read
-/// with the field: a [RawInputDecorator] gives the field's node the label as
-/// its name and the error and help as its hint, so a screen reader on the
-/// field hears them, and never lands on them alone. Clay's text fields,
-/// selects, comboboxes, tag inputs and pickers stand in it.
+/// The label above a control, and the help text or the error text below it, for
+/// a control of your own. A screen reader reads them together with the control.
 ///
 /// ```dart
 /// ClayFieldDecorator(labelText: 'Habit name', helperText: 'Shown on Today', child: ClayEntryWell(decoration: decoration, child: field))
 /// ```
 class ClayFieldDecorator extends StatelessWidget {
-  /// [child] with its text.
+  /// A label and a message for [child].
   const ClayFieldDecorator({
     super.key,
     required this.child,
@@ -396,41 +390,39 @@ class ClayFieldDecorator extends StatelessWidget {
     this.style,
   });
 
-  /// The field.
+  /// The control.
   final Widget child;
 
   /// The label above it.
   final String? labelText;
 
-  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under the field, as a widget. Used over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The field's focus. The caller's, who disposes it.
+  /// The focus node of the control. Dispose it yourself.
   final FocusNode? focusNode;
 
-  /// What stands at the end of the line under the field (a count).
+  /// A widget at the end of the line below the control, such as a counter.
   final Widget? end;
 
-  /// The text's own style under the field, over
-  /// [ClayThemeData.fieldMessageStyle]: `foreground` the help (an error keeps
-  /// the danger text colour), `textStyle` their surface.
-  ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// The style of the text below the control; it overrides
+  /// [ClayThemeData.fieldMessageStyle]. An error keeps its red. Uses only
+  /// `foregroundColor`, `padding` and `textStyle`.
   final ClayStyle? style;
 
   @override

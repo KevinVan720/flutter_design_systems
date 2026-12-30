@@ -1,4 +1,4 @@
-/// Clay's heatmap: [ClayHeatmap], a grid of values as steps of clay.
+/// Values by row and column, each in a stronger or weaker colour.
 library;
 
 import 'dart:math' as math;
@@ -19,31 +19,16 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartInteraction, RawChartValueFormat, RawHeatmapCell;
 
-/// A grid of values (hours by weekdays, days by weeks) as small raised
-/// pillows of clay, each in a step of the accent from pale to full as its
-/// value rises (from a second hue through pale to the accent when the scale
-/// runs either side of zero), a cell with no value a dimple pressed into the
-/// clay. The [rowLabels] stand at the reading start, the [columnLabels]
-/// under the grid (as many as fit side by side), and a legend of five steps
-/// from [min] to [max] under them.
-///
-/// A mouse shows the cell under it and a slab of the inverse clay reads it
-/// ("Mon, 9 AM: 4"); a tap holds a cell, a finger scrubs a row, and the
-/// picked pillow rises. The keyboard (one tab stop) moves a cell at a time
-/// past empty ones, Home and End to the row's ends (with Control, the
-/// grid's), Escape lets go; its focus is the pillow the keys are on rising, its rim catching the focus glow.
-/// A screen reader hears [semanticLabel] and the data in a sentence, or
-/// the picked cell; "Show data table" calls [onShowTable]. Colour is never
-/// the only channel: the readout and the table say each value.
-///
-/// In a card that opens on a tap, give [interaction]
-/// [RawChartInteraction.dragOnly] so the tap reaches the card.
+/// A heatmap: values by row and column, each a square whose colour gets
+/// stronger as its value rises. If there are values below zero too, those have
+/// a second colour. The pointer, a tap or the arrow keys pick a cell and show
+/// its value.
 ///
 /// ```dart
 /// ClayHeatmap(semanticLabel: 'Glasses by hour', rowLabels: const ['Mon', 'Tue'], columnLabels: const ['8 AM', '12 PM', '4 PM'], values: const [[1, 3, 2], [0, 4, null]])
 /// ```
 class ClayHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a list per row.
+  /// A heatmap of [values], a list for each row.
   const ClayHeatmap({
     super.key,
     required this.values,
@@ -62,42 +47,47 @@ class ClayHeatmap extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The values, a list per row, each in column order; null, a cell with
-  /// no value.
+  /// The values, a list for each row; null where one is missing.
   final List<List<double?>> values;
 
-  /// Each row's name ("Mon").
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// Each column's name ("9 AM").
+  /// The names of the columns, below the cells. Only as many as fit are shown.
   final List<String> columnLabels;
 
-  /// Its name, said first ("Glasses by hour").
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The colour scale's least value; null: the least value given.
+  /// The smallest value of the scale; null uses the smallest of [values].
   final double? min;
 
-  /// The colour scale's greatest value; null: the greatest value given.
+  /// The largest value of the scale; null uses the largest of [values].
   final double? max;
 
-  /// How a value is written in the readout, the legend and what a screen
-  /// reader hears.
+  /// Writes a value with its unit; null writes the number in the user's
+  /// language.
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader, in place of the counts.
+  /// A sentence about the data, for a screen reader; null makes one from the
+  /// data.
   final String? semanticSummary;
 
-  /// Whether the legend of steps stands under the grid.
+  /// Whether a legend with the steps of the colour shows below the cells.
   final bool showLegend;
 
-  /// Called with the cell picked, or null when none is.
+  /// Called with the picked cell, or with null when none is picked any more.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Which touches and clicks pick a cell.
+  /// What a finger or a click does: it picks a cell, or, with
+  /// [RawChartInteraction.dragOnly] or [RawChartInteraction.hoverOnly], a tap
+  /// goes to a card round the heatmap. A hovering mouse, the keyboard and a
+  /// screen reader always pick.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Called by a screen reader's "Show data table"; null has no such action.
+  /// Show the values in a table, as with `RawChartTable` and
+  /// [RawHeatmap.seriesOf].
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -308,9 +298,7 @@ class _KeptInsetsState extends State<_KeptInsets> {
   Widget build(BuildContext context) => widget.builder(context, _kept);
 }
 
-/// The clay of [value] between [lo] and [hi]: a step of the accent from
-/// pale to full, or, when the scale runs either side of zero, from the
-/// second series' hue through pale clay to the accent.
+/// The colour of [value] between [lo] and [hi].
 Color _stepColor(ClayColors c, double value, double lo, double hi) {
   final pale = Color.lerp(c.clay, c.accent, 0.12)!;
   if (lo < 0 && hi > 0) {
@@ -537,8 +525,8 @@ class _StepPainter extends CustomPainter {
       old.kept != kept;
 }
 
-/// Places the readout above the cell it reads (below when there is no
-/// room), clear of a finger, inside the heatmap.
+/// Places the value above the picked cell, or below when there is no room, and
+/// away from the finger.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -568,7 +556,8 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked cell in words, on a small raised slab of the inverse clay.
+/// Shows the value of the picked cell. A screen reader gets it from the heatmap
+/// itself.
 class _Readout extends StatelessWidget {
   const _Readout({required this.words});
 
