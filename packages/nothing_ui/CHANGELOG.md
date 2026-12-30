@@ -5,7 +5,7 @@
 - An open list marks one row besides the chosen one: the one under the pointer or the finger, or the one the arrow keys
   are on, which alone has a ring. The chosen row has a tick, the same in a select and in a combobox. A select had a
   heavy dark bar on it and a second grey row.
-- In the dark an open list is lighter than the page, with an edge. It was darker and looked like a hole.
+- In dark mode an open list is lighter than the page, with an edge. It was darker and looked like a hole.
 - What opens over a field, a list, a calendar or a clock, leaves the field's name whole.
 - A field with neither a line nor a ground of its own has no frame in any state: one inside your own box drew a second
   frame while you wrote in it.
@@ -29,7 +29,7 @@
 - In a theme with smaller corners every part follows them, small pieces too: the chosen row of a short list, a day, a
   tip, a message, a picture. They stayed round in a square theme.
 - A letter in place of an icon takes the icon's colour in a button that is on. It was black on black.
-- The red cross of failed work is seen in the dark. It was dim on its grey disc.
+- The red cross of failed work is seen in dark mode. It was dim on its grey disc.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 1.0.1

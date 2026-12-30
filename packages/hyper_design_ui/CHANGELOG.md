@@ -8,7 +8,7 @@
   comes with an arrow key.
 - The words of a list stand under the words of its field.
 - In a `HyperSelect` opened with a press the arrow keys go on from the choice made.
-- What opens over a page has a fine edge in the dark. A menu's colour was close to a card's, and in a theme of your own
+- What opens over a page has a fine edge in dark mode. A menu's colour was close to a card's, and in a theme of your own
   it could be the same.
 - In a theme without shadows, `HyperFeel(lift: 0)`, what floats has a fine line round it: a list, a menu, a calendar, a
   popover, a tooltip, a toast, a floating bar. White over a white page, they had no edge at all.

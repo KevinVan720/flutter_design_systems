@@ -20,14 +20,14 @@
 - A press on the words of a `OneTagInput` reaches them once. It came twice, which Flutter reports as an error while you
   develop.
 - An hour of one figure stands at its colon on a phone too.
-- The line of focus is whole and black on every part, or white in the dark: on a board's first card, whose column cut
+- The line of focus is whole and black on every part, or white in dark mode: on a board's first card, whose column cut
   it, clear of a pie chart, and inside pieces that stand side by side, where it lay over the next. A colour picker has
   it round its knob, a dial has one instead of two, and a picked cell of a heat map is the only one in its map to have
   it.
 - In a one-time code that is wrong the box you write in has the black line. All were red.
 - The line of focus round the "Cancel" beside a `OneSearchField` is whole. Its right side was cut.
 - A row or a card under the pointer has neither the page's colour nor its column's, and is paler than a chosen one
-  beside it. In the dark a chosen row of a table or a tree is as grey as any other chosen row.
+  beside it. In dark mode a chosen row of a table or a tree is as grey as any other chosen row.
 - Of a split button only the half under the pointer gets darker.
 - An open question at the end of a group has no round corners over its answer. One alone is as round under the pointer
   as with the keyboard.
