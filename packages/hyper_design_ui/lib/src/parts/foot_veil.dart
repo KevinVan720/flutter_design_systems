@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawLinearGradient;
 
 import '../face/scene.dart';
 import '../theme/style.dart';
@@ -108,7 +109,7 @@ class _Veil extends StatelessWidget {
   static const _stops = [0.0, 0.12, 0.26, 1.0];
   static const _cover = [0.0, 0.05, 0.2, 0.95];
 
-  LinearGradient _gradient(Color color) => LinearGradient(
+  LinearGradient _gradient(Color color) => RawLinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [
@@ -127,7 +128,7 @@ class _Veil extends StatelessWidget {
       if (onPicture) return const SizedBox.expand();
       return DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          gradient: RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [

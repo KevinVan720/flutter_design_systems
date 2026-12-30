@@ -318,7 +318,7 @@ class _Layout extends StatelessWidget {
     // A tall or a zoomed picture is darker under them.
     Widget shade({required bool top, required Widget child}) => DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: RawLinearGradient(
           begin: top ? Alignment.topCenter : Alignment.bottomCenter,
           end: top ? Alignment.bottomCenter : Alignment.topCenter,
           colors: const [

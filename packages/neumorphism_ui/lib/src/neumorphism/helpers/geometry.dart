@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawGradient;
 
 import '../shapes.dart';
 import '../theme.dart';
@@ -31,7 +32,7 @@ void neumorphicDialArc(
 );
 
 /// A linear gradient over [box] in the direction [deg]: 0 is up and 90 is to the right, as in CSS.
-ui.Gradient neumorphicLinearGradient(
+ui.Shader neumorphicLinearGradient(
   Rect box,
   double deg,
   List<Color> colors, [
@@ -41,7 +42,7 @@ ui.Gradient neumorphicLinearGradient(
   final dx = math.sin(a), dy = -math.cos(a);
   final half = (box.width * dx.abs() + box.height * dy.abs()) / 2;
   final mid = box.center;
-  return ui.Gradient.linear(
+  return RawGradient.linear(
     mid - Offset(dx * half, dy * half),
     mid + Offset(dx * half, dy * half),
     colors,
@@ -50,7 +51,7 @@ ui.Gradient neumorphicLinearGradient(
 }
 
 /// A round gradient from the point at [x] and [y], given from 0 to 1 of [box], to the corner that is furthest away.
-ui.Gradient neumorphicRadialGradient(
+ui.Shader neumorphicRadialGradient(
   Rect box,
   double x,
   double y,
@@ -64,7 +65,7 @@ ui.Gradient neumorphicRadialGradient(
     box.bottomLeft,
     box.bottomRight,
   ].map((o) => (o - c).distance).reduce(math.max);
-  return ui.Gradient.radial(c, far, colors, stops);
+  return RawGradient.radial(c, far, colors, stops);
 }
 
 /// A paint for a line, with round corners and, with [round], round ends.

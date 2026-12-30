@@ -216,7 +216,7 @@ class _PanelPainter extends CustomPainter {
     canvas.drawPath(
       face,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [c.sheen, c.sheen.withValues(alpha: 0)],

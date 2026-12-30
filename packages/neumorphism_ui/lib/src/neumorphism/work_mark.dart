@@ -156,7 +156,7 @@ class _GroovePainter extends CustomPainter {
         c,
         light: (const Offset(-1, -1), 2),
         dark: (const Offset(1, 1), 2),
-        surface: const LinearGradient(
+        surface: const RawLinearGradient(
           colors: [Color(0x00000000), Color(0x00000000)],
         ).createShader(rect),
         flat: flat,
@@ -217,10 +217,10 @@ class _GroovePainter extends CustomPainter {
         dark: (const Offset(1.5, 1.5), 4),
         base: fill == null ? null : at(fill, by),
         surface: fill == null
-            ? LinearGradient(
+            ? RawLinearGradient(
                 colors: [at(c.surfaceStart, by), at(c.surfaceEnd, by)],
               ).createShader(rect)
-            : LinearGradient(colors: [at(fill, by), at(fill, by)])
+            : RawLinearGradient(colors: [at(fill, by), at(fill, by)])
                   .createShader(rect),
         flat: flat,
         elevation: elevation.copyWith(strength: elevation.strength * by),

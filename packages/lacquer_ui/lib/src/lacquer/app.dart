@@ -62,17 +62,19 @@ class LacquerHost extends StatelessWidget {
           wanted,
           ornament: ornament,
         );
-    return AnimatedLacquerTheme(
-      data: data,
-      // The look's ground under every page, so a page that paints none (a
-      // bare Text under a MaterialApp) reads on it, not on the window's
-      // black.
-      child: Builder(
-        builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
-          value: _statusBarOver(LacquerTheme.of(context).colors.background),
-          child: ColoredBox(
-            color: LacquerTheme.of(context).colors.background,
-            child: LacquerToaster(child: child),
+    return RawGradientHost(
+      child: AnimatedLacquerTheme(
+        data: data,
+        // The look's ground under every page, so a page that paints none (a
+        // bare Text under a MaterialApp) reads on it, not on the window's
+        // black.
+        child: Builder(
+          builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: _statusBarOver(LacquerTheme.of(context).colors.background),
+            child: ColoredBox(
+              color: LacquerTheme.of(context).colors.background,
+              child: LacquerToaster(child: child),
+            ),
           ),
         ),
       ),

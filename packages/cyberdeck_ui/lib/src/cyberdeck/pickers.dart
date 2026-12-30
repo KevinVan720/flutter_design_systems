@@ -1400,13 +1400,13 @@ class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
                           return DecoratedBox(
                             decoration: BoxDecoration(
                               border: Border.all(color: c.edge),
-                              gradient: LinearGradient(
+                              gradient: RawLinearGradient(
                                 colors: [const Color(0xFFFFFFFF), pure],
                               ),
                             ),
                             child: const DecoratedBox(
                               decoration: BoxDecoration(
-                                gradient: LinearGradient(
+                                gradient: RawLinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
@@ -1438,7 +1438,7 @@ class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
                             decoration: BoxDecoration(
                               border: Border.all(color: c.edge),
                               gradient: channel == RawColorChannel.hue
-                                  ? const LinearGradient(
+                                  ? const RawLinearGradient(
                                       colors: [
                                         Color(0xFFFF0000),
                                         Color(0xFFFFFF00),
@@ -1449,7 +1449,7 @@ class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
                                         Color(0xFFFF0000),
                                       ],
                                     )
-                                  : LinearGradient(
+                                  : RawLinearGradient(
                                       colors: [
                                         color.toColor().withValues(alpha: 0),
                                         color.toColor().withValues(alpha: 1),

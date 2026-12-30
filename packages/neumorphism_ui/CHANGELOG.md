@@ -45,6 +45,9 @@
   stood still. The shade of the rail beside a page, the shadows a style of your own gives a part, and those of a row that
   is dragged and of the menu over selected text are drawn without a blur now too (`paintBoxShadow` of ui_core 3.22.0) and
   look the same.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of its raised and pressed
+  surfaces are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look
+  the same.
 
 ## 5.10.1
 

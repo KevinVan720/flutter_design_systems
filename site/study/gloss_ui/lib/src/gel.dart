@@ -398,7 +398,7 @@ class _FolderPainter extends CustomPainter {
     final w = size.width, h = size.height, r = w * .05;
     Paint fall(Rect over, List<Color> colors, [List<double>? stops]) =>
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: colors,

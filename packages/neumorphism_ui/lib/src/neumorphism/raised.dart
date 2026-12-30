@@ -1487,7 +1487,7 @@ class _MenuRowRelief extends CustomPainter {
               alpha: math.min(1, colors.shadowInset.a * 2),
             )
           : null,
-      surface: LinearGradient(colors: [tint, tint]).createShader(box),
+      surface: RawLinearGradient(colors: [tint, tint]).createShader(box),
       tone: neumorphicIsColourSurface(fill, colors) ? fill : null,
       elevation: elevation,
     );

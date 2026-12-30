@@ -26,6 +26,8 @@
   high as a `NothingTextField`, 63. They were 56 to 80.
 - Under a phone's floating bar a soft shade lies along the window's bottom edge, as in Nothing's own apps, so that the
   page shows less round the bar.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of its bars and list edges
+  are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
 
 ## 1.0.2
 

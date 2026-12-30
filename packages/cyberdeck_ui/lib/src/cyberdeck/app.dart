@@ -60,17 +60,19 @@ class CyberdeckHost extends StatelessWidget {
           wanted,
           effects: effects,
         );
-    return AnimatedCyberdeckTheme(
-      data: data,
-      // The look's ground under every page, so a page that paints none (a
-      // bare Text, a route mid-transition) reads on it, not on the window's
-      // black.
-      child: Builder(
-        builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
-          value: _statusBarOver(CyberdeckTheme.of(context).colors.background),
-          child: ColoredBox(
-            color: CyberdeckTheme.of(context).colors.background,
-            child: CyberdeckToaster(child: child),
+    return RawGradientHost(
+      child: AnimatedCyberdeckTheme(
+        data: data,
+        // The look's ground under every page, so a page that paints none (a
+        // bare Text, a route mid-transition) reads on it, not on the window's
+        // black.
+        child: Builder(
+          builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: _statusBarOver(CyberdeckTheme.of(context).colors.background),
+            child: ColoredBox(
+              color: CyberdeckTheme.of(context).colors.background,
+              child: CyberdeckToaster(child: child),
+            ),
           ),
         ),
       ),

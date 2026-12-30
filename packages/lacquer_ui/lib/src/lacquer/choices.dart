@@ -3,7 +3,6 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -1073,7 +1072,7 @@ class _SwitchPainter extends CustomPainter {
         Offset(x, cy),
         r - 1,
         Paint()
-          ..shader = ui.Gradient.radial(glint, r * 1.6, [
+          ..shader = RawGradient.radial(glint, r * 1.6, [
             const Color(0xFFFFFFFF).withValues(alpha: 0.5 * polish),
             const Color(0x00FFFFFF),
           ]),
@@ -2646,7 +2645,7 @@ class _RenderSplitInk extends RenderProxyBox {
     final at = _fromLeft ? _covered : 1 - _covered;
     final mask = (layer as ShaderMaskLayer?) ?? ShaderMaskLayer();
     mask
-      ..shader = LinearGradient(
+      ..shader = RawLinearGradient(
         colors: _fromLeft ? [_on, _on, _off, _off] : [_off, _off, _on, _on],
         stops: [0, at, at, 1],
       ).createShader(Offset.zero & size)
