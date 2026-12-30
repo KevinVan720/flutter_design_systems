@@ -38,6 +38,8 @@ dev_dependencies:
   material_color_utilities: any
 
 flutter:
+  shaders:
+    - shaders/gradient.frag
   fonts:
     - family: RawKeySigns
       fonts:
