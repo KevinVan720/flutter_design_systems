@@ -107,12 +107,17 @@ void main() {
     }
   }
 
-  testWidgets('a meter and a heatmap', (tester) async {
+  testWidgets('a done mark, a meter and a heatmap', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1206, 2532)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       FrostedApp(
         home: Builder(
           builder: (context) => Column(
             children: [
+              const FrostedDoneMark(),
               FrostedMeter(0.92, hue: FrostedTheme.of(context).hues.orchid),
               const FrostedHeatmap(
                 semanticLabel: 'Glasses by hour',
