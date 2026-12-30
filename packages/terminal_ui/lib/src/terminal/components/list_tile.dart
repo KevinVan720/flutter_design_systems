@@ -801,7 +801,7 @@ class TermListTile extends StatelessWidget {
   static List<String> _wrappedLine(TermGrid grid, String text, double room) {
     final lines = <String>[];
     var line = '';
-    for (final (joint, piece) in _pieces(grid, text)) {
+    for (final (joint, piece) in _pieces(text)) {
       final next = line.isEmpty ? piece : '$line$joint$piece';
       if (grid.widthOf(next) <= room + 0.5) {
         line = next;
@@ -827,11 +827,8 @@ class TermListTile extends StatelessWidget {
   // The pieces a line of [text] may break between, each with what joins it to
   // the one before: its words, and in a word of letters two cells wide each of
   // those, with the marks that may not begin a line kept on the letter before.
-  static Iterable<(String joint, String piece)> _pieces(
-    TermGrid grid,
-    String text,
-  ) sync* {
-    bool wide(String letter) => grid.widthOf(letter) > grid.cellWidth * 1.5;
+  static Iterable<(String joint, String piece)> _pieces(String text) sync* {
+    bool wide(String letter) => letter.runes.any(TermGrid.isWideRune);
     for (final word in text.split(RegExp('[ \t]+'))) {
       if (word.isEmpty) continue;
       if (!word.characters.any(wide)) {

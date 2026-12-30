@@ -1,6 +1,6 @@
 // TermGrid.widthOf: a cell for each character Terminal's faces draw, and a
-// run of a script no Terminal face draws (Arabic, Devanagari, Thai: the
-// platform draws it in a proportional face) measured as it is drawn, so a
+// run of a script no Terminal face draws (Arabic, Devanagari, Chinese, Thai:
+// the platform draws it in a face of its own) measured as it is drawn, so a
 // part that sizes itself on widthOf holds its words, no more than a cell over.
 // The test engine has no face for these scripts behind Terminal's own (it
 // draws them as the face's empty box, a cell wide); a face it can't find
@@ -22,13 +22,14 @@ void main() {
     expect(grid.widthOf('deploy'), grid.cols(6));
     // Hebrew: Liberation Mono, the fallback, draws it on the cell.
     expect(grid.widthOf('\u{5E9}\u{5DC}\u{5D5}\u{5DD}'), grid.cols(4));
-    expect(grid.widthOf('\u{90E8}\u{7F72}'), grid.cols(4));
     expect(grid.widthOf('\u{2067}run\u{2069}'), grid.cols(3));
   });
 
   for (final words in const [
     '\u{627}\u{644}\u{64A}\u{648}\u{645}',
     '\u{906}\u{91C}',
+    '\u{90E8}\u{7F72}',
+    '\u{6B63}\u{5728}\u{8BA1}\u{65F6}',
     '\u{E27}\u{E31}\u{E19}\u{E19}\u{E35}\u{E49}',
   ]) {
     testWidgets('$words drawn fits its width, within a cell', (tester) async {

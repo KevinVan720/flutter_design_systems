@@ -97,10 +97,10 @@ class TermGrid with Diagnosticable {
       Size(ceilToCols(size.width), ceilToLines(size.height));
 
   /// The width of [text] set in this grid's font, rounded up to whole
-  /// cells: each character the font draws is a cell (a wide CJK glyph two; a
-  /// direction mark or isolate none), and a run of letters no Terminal font
-  /// draws (Arabic, the Indic scripts, Thai, ...: the platform draws them in
-  /// a proportional font) is measured as it is drawn now. Where that font
+  /// cells: each character the font draws is a cell (a direction mark or
+  /// isolate none), and a run of letters no Terminal font draws (Chinese,
+  /// Japanese and Korean, Arabic, the Indic scripts, Thai, ...: the platform
+  /// draws them in a font of its own) is measured as it is drawn now. Where that font
   /// arrives late (the web fetches it once a word needs it), [TermTheme]
   /// builds what reads its grid again, and this measures the font that came.
   double widthOf(String text) {
@@ -119,12 +119,12 @@ class TermGrid with Diagnosticable {
         if (run.isNotEmpty) run.writeCharCode(rune);
         continue;
       }
-      if (_isProportional(rune)) {
+      if (_isProportional(rune) || isWideRune(rune)) {
         run.writeCharCode(rune);
         continue;
       }
       close();
-      count += _isWide(rune) ? 2 : 1;
+      count++;
     }
     close();
     return drawn == 0 ? cols(count) : ceilToCols(cols(count) + drawn);
@@ -187,7 +187,10 @@ class TermGrid with Diagnosticable {
       (rune >= 0x2060 && rune <= 0x2069) ||
       rune == 0xFEFF;
 
-  static bool _isWide(int rune) =>
+  /// Whether [rune] is a sign as wide as it is high, Chinese, Japanese or
+  /// Korean, or an emoji: a line may break on either side of it.
+  @internal
+  static bool isWideRune(int rune) =>
       (rune >= 0x1100 && rune <= 0x115F) ||
       (rune >= 0x2E80 && rune <= 0xA4CF) ||
       (rune >= 0xAC00 && rune <= 0xD7A3) ||

@@ -27,4 +27,29 @@ void main() {
       expect('，。、：'.contains(line.characters.first), isFalse, reason: line);
     }
   });
+
+  // Its letters are drawn as wide in a face of their own, and joined: a line
+  // breaks between words alone.
+  testWidgets('a long line of Arabic keeps its words whole', (tester) async {
+    const facts = 'اسألني أولًا قبل إضافة المهام وتذكير الزملاء وإرسال الملفات';
+    const face = TermFont(family: 'ProportionalStandIn', advance: 0.6);
+    await tester.pumpWidget(
+      TermApp(
+        theme: TermThemeData.dark(font: face),
+        home: const Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 270,
+            child: TermListTile(title: Text('Pin'), subtitle: Text(facts)),
+          ),
+        ),
+      ),
+    );
+    final lines = [
+      for (final text in tester.widgetList<Text>(find.byType(Text)))
+        if (text.data case final words? when facts.contains(words)) words,
+    ];
+    expect(lines.length, greaterThan(1));
+    expect(lines.join(' '), facts);
+  });
 }
