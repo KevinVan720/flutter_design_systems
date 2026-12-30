@@ -37,10 +37,10 @@
 //   npx --prefix site/tool playwright-core install chromium-headless-shell
 //   python3 site/tool/serve.py &
 //   node site/tool/page_layout_test.mjs [--base URL] [--widths 360,1440] [--pages stint,home] [--browser path/to/chrome]
-//                                       [--shots dir] [--letters 104]
+//                                       [--shots dir] [--letters 104] [--css site/tool/site.css]
 //
 // Linux draws some words up to 3% wider than a Mac. --letters 104 draws every word 4% larger than it is, so that a page
-// that leans on a Mac's widths fails there too.
+// that leans on a Mac's widths fails there too. --css tries a style sheet on a site that was built before it.
 //
 // It exits with 1 when a check fails, and names each as page, width and what is wrong. With --shots, each page is saved
 // there at each width.
@@ -57,6 +57,7 @@ const {values: args} = parseArgs({
     browser: {type: 'string'},
     shots: {type: 'string'},
     letters: {type: 'string'},
+    css: {type: 'string'},
   },
 });
 const base = args.base.endsWith('/') ? args.base : args.base + '/';
@@ -373,14 +374,17 @@ function readSettings(large) {
 const browser = await chromium.launch(args.browser ? {executablePath: args.browser} : {});
 async function openTab(options) {
   const tab = await browser.newPage(options);
-  if (args.letters) {
+  if (args.letters || args.css) {
     await tab.route(/\/site\.css/, async route => {
-      const css = await (await route.fetch()).text();
-      await route.fulfill({contentType: 'text/css', body: css.replaceAll('@font-face {', `@font-face {\n  size-adjust: ${args.letters}%;`)});
+      const css = args.css ? fs.readFileSync(args.css, 'utf8') : await (await route.fetch()).text();
+      await route.fulfill({contentType: 'text/css', body: args.letters ? css.replaceAll('@font-face {', `@font-face {\n  size-adjust: ${args.letters}%;`) : css});
     });
   }
   return tab;
 }
+// Until the drawer has come in, however long a busy computer takes over it.
+const still = tab => tab.evaluate(() => Promise.all(document.getAnimations()
+  .filter(moving => moving.effect.getComputedTiming().iterations !== Infinity).map(moving => moving.finished.catch(() => {}))).then(() => {}));
 const failures = [];
 let checks = 0;
 const check = (page, width, problems) => {
@@ -454,7 +458,7 @@ for (const [name, path] of PAGES) {
       // Stint's drawer, and a larger device chosen in a narrow window.
       if (name.startsWith('stint') && await tab.locator('#customise').isVisible()) {
         await tab.click('#customise');
-        await tab.waitForTimeout(350);
+        await still(tab);
         check(name + ' with its settings open', width, [...await tab.evaluate(readRows), ...await tab.evaluate(readSettings)]);
         if (width < 700) {
           const [device, across, value] = name === 'stint-tablet' ? ['Tablet', 820, 820] : ['Desktop', 1024, 1440];
@@ -471,7 +475,7 @@ for (const [name, path] of PAGES) {
       }
       if (name === 'stint-tablet') {
         if (width < 1200 && !await tab.locator('#settings.open').count()) await tab.click('#customise');
-        await tab.waitForTimeout(350);
+        await still(tab);
         const places = () => tab.evaluate(() => [...document.querySelectorAll('#settings :is(.sgroup, .s-row, .segc)')].map(e => JSON.stringify(e.getBoundingClientRect())).join());
         const before = await places();
         await tab.click('#settings [data-set="width"] [data-value="390"]');
