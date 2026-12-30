@@ -99,4 +99,23 @@ void main() {
       });
     }
   }
+
+  testWidgets('the shadow that a style gives', (tester) async {
+    await tester.pumpWidget(
+      const ClayApp(
+        home: Center(
+          child: ClayCard(
+            style: ClayStyle(
+              shadows: WidgetStatePropertyAll([
+                BoxShadow(blurRadius: 12, offset: Offset(0, 4)),
+              ]),
+            ),
+            child: Text('Doors'),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(await tester.runDesignCheck(_check), hasNoDesignProblems);
+  });
 }

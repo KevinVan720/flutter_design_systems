@@ -94,4 +94,23 @@ void main() {
       });
     }
   }
+
+  testWidgets('the shadow that a style gives', (tester) async {
+    await tester.pumpWidget(
+      const WeApp(
+        home: Center(
+          child: WeCard(
+            style: WeStyle(
+              shadows: WidgetStatePropertyAll([
+                BoxShadow(blurRadius: 12, offset: Offset(0, 4)),
+              ]),
+            ),
+            child: Text('Doors'),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(await tester.runDesignCheck(_check), hasNoDesignProblems);
+  });
 }

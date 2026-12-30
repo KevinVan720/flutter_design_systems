@@ -106,4 +106,29 @@ void main() {
       });
     }
   }
+
+  testWidgets('a meter and a heatmap', (tester) async {
+    await tester.pumpWidget(
+      FrostedApp(
+        home: Builder(
+          builder: (context) => Column(
+            children: [
+              FrostedMeter(0.92, hue: FrostedTheme.of(context).hues.orchid),
+              const FrostedHeatmap(
+                semanticLabel: 'Glasses by hour',
+                rowLabels: ['Mon', 'Tue'],
+                columnLabels: ['8 AM', '12 PM', '4 PM'],
+                values: [
+                  [1, 3, 2],
+                  [0, 4, null],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    expect(await tester.runDesignCheck(_check), hasNoDesignProblems);
+  });
 }
