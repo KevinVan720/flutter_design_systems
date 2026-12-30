@@ -2017,6 +2017,16 @@ final Map<String, DocExample> _examples = {
     ),
     child: SizedBox(width: 4, height: 120),
   ),
+  'RawShapeDecoration': (context) => const DecoratedBox(
+    decoration: RawShapeDecoration(
+      color: Color(0xFF1B2230),
+      shape: BeveledRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(10)),
+      ),
+      shadows: [BoxShadow(color: Color(0x8CFFB454), blurRadius: 18)],
+    ),
+    child: SizedBox(width: 240, height: 120),
+  ),
   'RawCornerBorder.maybeRRect': (context) {
     RawCornerBorder.maybeRRect(
       const StadiumBorder(),

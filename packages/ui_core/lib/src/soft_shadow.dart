@@ -294,12 +294,13 @@ class _Net {
   }
 }
 
-// [box] with its top left corner at zero, and to a thousandth of a pixel: where it
-// lies on a page leaves less than that in its numbers.
-RRect _still(RRect box) {
+// [box] as it lies from its top left corner, or from [corner], to a thousandth of a
+// pixel: where it lies on a page leaves less than that in its numbers.
+RRect _still(RRect box, [Offset? corner]) {
   Radius round(Radius r) => Radius.elliptical(_whole(r.x), _whole(r.y));
+  final at = box.outerRect.topLeft - (corner ?? box.outerRect.topLeft);
   return RRect.fromRectAndCorners(
-    Offset.zero & _size(box.outerRect),
+    Offset(_whole(at.dx), _whole(at.dy)) & _size(box.outerRect),
     topLeft: round(box.tlRadius),
     topRight: round(box.trRadius),
     bottomRight: round(box.brRadius),
@@ -362,8 +363,10 @@ void paintInnerShadow(
   Shader? shader,
 }) {
   if (color.a <= 0 || box.isEmpty) return;
+  final area = box.outerRect;
+  // What the light falls through; a shape may lie well inside the box.
+  var hole = box.scaleRadii();
   if (shape != null) {
-    final area = box.outerRect;
     final round = RawCornerBorder.maybeRRect(
       shape,
       area,
@@ -413,36 +416,29 @@ void paintInnerShadow(
       }
       return;
     }
-    box = round;
+    hole = round;
   }
-  box = box.scaleRadii();
-  RRect litOf(RRect box) =>
-      (spread == 0 ? box : box.deflate(spread)).shift(offset);
-  final lit = litOf(box);
+  final lit = (spread == 0 ? hole : hole.deflate(spread)).shift(offset);
   if (lit.width <= 0 || lit.height <= 0) {
-    canvas.drawRect(box.outerRect, _fill(color, shader));
+    canvas.drawRect(area, _fill(color, shader));
     return;
   }
   if (sigma <= 0) {
     canvas.drawPath(
       Path()
         ..fillType = PathFillType.evenOdd
-        ..addRect(box.outerRect)
+        ..addRect(area)
         ..addRRect(lit),
       _fill(color, shader),
     );
     return;
   }
-  final still = _still(box), step = _step(sigma, color.a);
+  final still = Offset.zero & _size(area), step = _step(sigma, color.a);
+  final through = _still(lit, area.topLeft);
   _Net.of(
-    (_Kind.inside, still, sigma, offset, spread, step),
-    () => _net(
-      _Soft(_Box(litOf(still)), sigma),
-      still.outerRect,
-      step,
-      inside: true,
-    ),
-  )?.draw(canvas, box.outerRect.topLeft, color, shader);
+    (_Kind.inside, still, through, sigma, step),
+    () => _net(_Soft(_Box(through), sigma), still, step, inside: true),
+  )?.draw(canvas, area.topLeft, color, shader);
 }
 
 /// Paints a line [width] wide along the edge of [box], half of it on either side,

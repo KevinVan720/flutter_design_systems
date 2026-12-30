@@ -129,6 +129,39 @@ const _shapes = <String, ShapeBorder>{
   'a star': StarBorder(points: 6, innerRadiusRatio: 0.5),
 };
 
+/// [shape], [by] inside its box.
+@immutable
+class _Within extends ShapeBorder {
+  const _Within(this.shape, this.by);
+
+  final ShapeBorder shape;
+  final double by;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect, textDirection: textDirection);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      shape.getOuterPath(rect.deflate(by), textDirection: textDirection);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Within && other.shape == shape && other.by == by;
+
+  @override
+  int get hashCode => Object.hash(shape, by);
+}
+
 void main() {
   for (final MapEntry(key: name, value: box) in _boxes.entries) {
     for (final sigma in [0.8, 2.2, 6.0]) {
@@ -582,6 +615,49 @@ void main() {
       ),
       0,
     );
+  });
+
+  test('a shape well inside its box: the shade fills the box', () async {
+    final box = _box(90, 60, Radius.zero);
+    for (final shape in const [
+      RoundedRectangleBorder(borderRadius: _round),
+      RawCornerBorder(style: RawCornerStyle.bevel, borderRadius: _round),
+    ]) {
+      final inner = box.outerRect.deflate(8);
+      final hole = shape.getOuterPath(inner);
+      final right = _soft(hole.contains, 3);
+      final shade = await _drawn(
+        (canvas) => paintInnerShadow(
+          canvas,
+          box,
+          shape: _Within(shape, 8),
+          color: _black,
+          sigma: 3,
+        ),
+      );
+      bool within(int i) => box.outerRect
+          .deflate(1 / _ratio)
+          .contains(Offset(i % _side + 0.5, i ~/ _side + 0.5) / _ratio);
+      expect(
+        _apart(
+          shade,
+          Float32List.fromList([for (final v in right) 255 - v]),
+          within,
+        ),
+        lessThan(6),
+        reason: '$shape',
+      );
+      final cast = await _drawn(
+        (canvas) => paintSoftShadow(
+          canvas,
+          box,
+          shape: _Within(shape, 8),
+          color: _black,
+          sigma: 3,
+        ),
+      );
+      expect(_apart(cast, right), lessThan(6), reason: '$shape');
+    }
   });
 
   group('a box decoration', () {
