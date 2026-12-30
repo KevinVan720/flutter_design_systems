@@ -9,7 +9,6 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -1289,67 +1288,6 @@ Widget _suggestions(BuildContext context, Widget list) => Padding(
   child: StudioListBezel(child: list),
 );
 
-// A combobox's open list, which knows whether a key or the pointer has moved
-// since it opened. A list the keys open (a letter typed, an arrow) has moved
-// from the start.
-class _OpenedList extends StatefulWidget {
-  const _OpenedList({required this.child});
-
-  final Widget child;
-
-  // Whether the list round [context] has moved since it opened; true
-  // outside one.
-  static bool movedOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_Moved>()?.moved ?? true;
-
-  @override
-  State<_OpenedList> createState() => _OpenedListState();
-}
-
-class _OpenedListState extends State<_OpenedList> {
-  bool _moved = HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty;
-
-  @override
-  void initState() {
-    super.initState();
-    HardwareKeyboard.instance.addHandler(_key);
-  }
-
-  @override
-  void dispose() {
-    HardwareKeyboard.instance.removeHandler(_key);
-    super.dispose();
-  }
-
-  bool _key(KeyEvent event) {
-    _move();
-    return false;
-  }
-
-  void _move() {
-    if (!_moved && mounted) setState(() => _moved = true);
-  }
-
-  @override
-  Widget build(BuildContext context) => MouseRegion(
-    // Not a finger's hover: the web sends one as a finger lifts, and no
-    // exit follows it.
-    onHover: (e) {
-      if (e.kind != PointerDeviceKind.touch) _move();
-    },
-    child: _Moved(moved: _moved, child: widget.child),
-  );
-}
-
-class _Moved extends InheritedWidget {
-  const _Moved({required this.moved, required super.child});
-
-  final bool moved;
-
-  @override
-  bool updateShouldNotify(_Moved old) => old.moved != moved;
-}
-
 /// A field that suggests: type, and the options whose text matches open in
 /// a glass list under it; the arrows walk them, Enter takes the highlighted one and
 /// the field keeps the keyboard. With [requireSelection] only an option may
@@ -1482,6 +1420,7 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
         isOptionEnabled: isOptionEnabled,
         // One lit slot: the pointer's row is the keys' row.
         highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         semanticLabel: labelText ?? studioPlainText(label),
         // The entry says whether its list is expanded, as a select's
         // window does.
@@ -1505,7 +1444,11 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
                 dimension: StudioIconSizes.medium,
                 child: Center(
                   child: StudioStepperGlyph(
-                    color: enabled ? c.onDisplayMuted : c.disabled,
+                    color: !enabled
+                        ? c.disabled
+                        : field.isOpen
+                        ? c.litLegend
+                        : c.onDisplayMuted,
                   ),
                 ),
               ),
@@ -1515,19 +1458,9 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
         optionBuilder: (context, option, states) => StudioMenuRow(
           label: optionBuilder?.call(context, option) ?? Text(labelOf(option)),
           states: states,
-          // Opened on its value by a pointer, the list marks the value as
-          // chosen only (its lamp, heavier words), as a select's list does,
-          // until a key or the pointer moves: lit, it would read as the
-          // keys parked on it.
-          highlighted:
-              states.contains(WidgetState.selected) &&
-                  !_OpenedList.movedOf(context)
-              ? false
-              : null,
           showLamp: true,
         ),
-        surfaceBuilder: (context, list) =>
-            _OpenedList(child: _suggestions(context, list)),
+        surfaceBuilder: _suggestions,
         emptyBuilder: (context) => studioNothing(
           context,
           emptyText ?? StudioLocalizations.of(context).comboboxEmptyLabel,
@@ -1724,6 +1657,7 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
         maxTags: widget.maxTags,
         isOptionEnabled: widget.isOptionEnabled,
         highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         focusNode: _focus,
         semanticLabel: widget.labelText ?? studioPlainText(widget.label),
         deleteLabel:
