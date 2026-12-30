@@ -90,57 +90,64 @@ class RetroDesktopBreadcrumb extends StatelessWidget {
       explicitChildNodes: true,
       // A chip group: each link's reach takes the room between the words, so
       // the crumbs and their marks stand the look's spacing apart.
-      child: RawChipGroup(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: RetroDesktopSpacing.s6,
-        runSpacing: RetroDesktopSpacing.s2,
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0)
-              ExcludeSemantics(
-                child: RetroDesktopTriangleMark(
-                  rtl ? AxisDirection.left : AxisDirection.right,
-                  size: 8,
-                ),
-              ),
-            if (i == items.length - 1 || items[i].onPressed == null)
-              // A place that isn't a link: its words are its face, in a slot
-              // as tall as its links' reach, so a trail that wraps keeps one
-              // rhythm and one start when it takes a line of its own.
-              RawTapTargetPadding(
-                minSize: Size(0, RetroDesktopReach.minimumSize(context).height),
-                child: Semantics(
-                  selected: i == items.length - 1,
-                  child: Text(
-                    items[i].label,
-                    style: i == items.length - 1 ? here : quiet,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+      child: RawTapTargetScope(
+        // An arrow stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: RawChipGroup(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: RetroDesktopSpacing.s6,
+          runSpacing: RetroDesktopSpacing.s2,
+          children: [
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0)
+                ExcludeSemantics(
+                  child: RetroDesktopTriangleMark(
+                    rtl ? AxisDirection.left : AxisDirection.right,
+                    size: 8,
                   ),
                 ),
-              )
-            else
-              RetroDesktopPressable(
-                label: items[i].label,
-                link: true,
-                button: false,
-                onPressed: items[i].onPressed,
-                // A crumb's words on its trail's line: the first on the
-                // column's edge.
-                builder: (context, states) => Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: RetroDesktopSpacing.px,
+              if (i == items.length - 1 || items[i].onPressed == null)
+                // A place that isn't a link: its words are its face, in a slot
+                // as tall as its links' reach, so a trail that wraps keeps one
+                // rhythm and one start when it takes a line of its own.
+                RawTapTargetPadding(
+                  minSize: Size(
+                    0,
+                    RetroDesktopReach.minimumSize(context).height,
                   ),
-                  child: Text(
-                    items[i].label,
-                    style: quiet,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: Semantics(
+                    selected: i == items.length - 1,
+                    child: Text(
+                      items[i].label,
+                      style: i == items.length - 1 ? here : quiet,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                )
+              else
+                RetroDesktopPressable(
+                  label: items[i].label,
+                  link: true,
+                  button: false,
+                  onPressed: items[i].onPressed,
+                  // A crumb's words on its trail's line: the first on the
+                  // column's edge.
+                  builder: (context, states) => Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: RetroDesktopSpacing.px,
+                    ),
+                    child: Text(
+                      items[i].label,
+                      style: quiet,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
-              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

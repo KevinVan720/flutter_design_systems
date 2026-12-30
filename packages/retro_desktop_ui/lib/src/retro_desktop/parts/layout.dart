@@ -57,8 +57,8 @@ class RetroDesktopReach extends StatelessWidget {
   /// across, and down the desk's reach (the pointer's minimum for a control [inside] another's surface).
   static Size minimumSize(BuildContext context, {bool inside = false}) {
     final reach = least(context);
-    if (padsAcross(context)) return Size.square(reach);
-    final pointer = RawTapTargets.of(context).pointer;
+    final RawTapTargets(:touch, :pointer) = RawTapTargets.of(context);
+    if (padsAcross(context)) return Size(touch.width, reach);
     return Size(pointer.width, inside ? pointer.height : reach);
   }
 
