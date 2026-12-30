@@ -17,7 +17,7 @@ import 'chrome_metrics.dart';
 import 'fields.dart' show NeumorphicFormField;
 import 'frames.dart';
 import 'component_themes.dart';
-import 'in_field.dart';
+import 'helpers/in_field.dart';
 import 'styled.dart';
 import 'shapes.dart';
 import 'editing.dart';

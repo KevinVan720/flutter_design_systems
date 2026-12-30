@@ -21,7 +21,7 @@ import '../../parts/field_owner.dart';
 import '../../parts/field_text.dart';
 import '../../parts/field_words.dart';
 import '../../parts/hit_slop.dart';
-import '../../parts/in_field.dart';
+import '../../internal/in_field.dart';
 import '../../parts/measure.dart' show FrostedFieldWidth;
 import '../../parts/styled.dart';
 import '../../parts/suggestion.dart';

@@ -5,7 +5,7 @@ import '../../chrome_metrics.dart';
 import '../../parts/cut.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
-import '../../parts/in_field.dart';
+import '../../internal/in_field.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';

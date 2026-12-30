@@ -11,7 +11,7 @@ import '../../localizations.dart';
 import '../../parts/field_words.dart';
 import '../../parts/bare_field.dart';
 import '../../parts/face.dart';
-import '../../parts/in_field.dart';
+import '../../internal/in_field.dart';
 import '../pressable/pressable.dart';
 import '../../parts/field_owner.dart';
 import '../../parts/hit_slop.dart';

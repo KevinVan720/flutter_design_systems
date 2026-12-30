@@ -32,7 +32,7 @@ import 'helpers/pointer_depth.dart';
 import 'helpers/reach.dart';
 import 'helpers/searching.dart';
 import 'helpers/text_entry.dart';
-import 'in_field.dart';
+import 'helpers/in_field.dart';
 import 'localizations.dart';
 import 'shapes.dart';
 import 'theme.dart';
