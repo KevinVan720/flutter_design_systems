@@ -206,39 +206,47 @@ class SpectrumBreadcrumbs extends StatelessWidget {
         ),
       );
     }
-    return RawButton(
-      role: RawButtonRole.link,
-      onPressed: enabled ? crumb.onPressed : null,
-      mouseCursor: SpectrumPart.cursor(layers, enabled: enabled, isLink: true),
-      builder: (context, states, _) {
-        final part = SpectrumPart(context, layers, states, size: size);
-        final c = part.colors;
-        final ink = part.ink(
-          part.isDisabled ? c.disabled : part.step(c.gray, 700),
-        );
-        final lined = part.isHovered || part.isFocused;
-        return SpectrumPressable(
-          child: part.surface(
-            SpectrumFace(
-              fill: c.base.withValues(alpha: 0),
-              radius: part.corners.box,
+    return RawTapTargetScope(
+      // An arrow stands as far from a short step as from a long one.
+      targets: RawTapTargets.of(context).inLine,
+      child: RawButton(
+        role: RawButtonRole.link,
+        onPressed: enabled ? crumb.onPressed : null,
+        mouseCursor: SpectrumPart.cursor(
+          layers,
+          enabled: enabled,
+          isLink: true,
+        ),
+        builder: (context, states, _) {
+          final part = SpectrumPart(context, layers, states, size: size);
+          final c = part.colors;
+          final ink = part.ink(
+            part.isDisabled ? c.disabled : part.step(c.gray, 700),
+          );
+          final lined = part.isHovered || part.isFocused;
+          return SpectrumPressable(
+            child: part.surface(
+              SpectrumFace(
+                fill: c.base.withValues(alpha: 0),
+                radius: part.corners.box,
+              ),
+              sinks: false,
+              child: Text(
+                crumb.label,
+                maxLines: 1,
+                style: part
+                    .text(part.words, ink)
+                    .copyWith(
+                      decoration: lined
+                          ? TextDecoration.underline
+                          : TextDecoration.none,
+                      decorationColor: ink,
+                    ),
+              ),
             ),
-            sinks: false,
-            child: Text(
-              crumb.label,
-              maxLines: 1,
-              style: part
-                  .text(part.words, ink)
-                  .copyWith(
-                    decoration: lined
-                        ? TextDecoration.underline
-                        : TextDecoration.none,
-                    decorationColor: ink,
-                  ),
-            ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
