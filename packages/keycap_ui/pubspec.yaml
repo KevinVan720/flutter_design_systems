@@ -16,7 +16,7 @@ topics:
 screenshots:
   - description: "Keycap on a 1024 × 768 desktop in light mode: the week's hours as stacks of keycaps, today's in blue, beside the entries of each day."
     path: screenshots/desktop_light.webp
-  - description: "Keycap on a 402 × 874 phone in light mode: the running timer in a recess, a wide Stop key lit in blue, and questions from agents."
+  - description: "Keycap on a 402 × 874 phone in light mode: the running timer in a recess, two buttons like keycaps under it, and a blue one to answer an agent."
     path: screenshots/phone_light.webp
   - description: "Keycap on a 1024 × 768 desktop in dark mode: questions from agents on raised plates, the running timer in a recess, and a key for each answer."
     path: screenshots/desktop_dark.webp
