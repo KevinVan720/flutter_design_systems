@@ -19,9 +19,10 @@ Future<List<String>> checkSkill(
     final blocks = [
       for (final match in _dart.allMatches(text)) match[1]!.trim(),
     ];
-    // The code of SKILL.md is one app told in pieces; elsewhere each block is
-    // a file of its own.
-    final units = path == 'SKILL.md' && blocks.isNotEmpty
+    // The code of SKILL.md is one app told in pieces, and that of the page on
+    // drawing one widget; elsewhere each block is a file of its own.
+    final units =
+        const {'SKILL.md', _drawing}.contains(path) && blocks.isNotEmpty
         ? [_join(blocks)]
         : blocks;
     for (final code in units) {
@@ -35,11 +36,13 @@ Future<List<String>> checkSkill(
       faults.add('$path: "$mark" is a mark for dartdoc, not text');
     }
   }
-  for (final path in ['SKILL.md', 'references/parts.md']) {
+  for (final path in ['SKILL.md', 'references/parts.md', _drawing]) {
     faults.addAll(await _words(page, library, path, files[path] ?? ''));
   }
   return faults;
 }
+
+const _drawing = 'references/drawing.md';
 
 final _mark = RegExp(r'\{@\w+[^}\n]*\}');
 final _dart = RegExp(r'```dart\n(.*?)\n```', dotAll: true);
@@ -65,8 +68,11 @@ Future<List<String>> _words(
   String text,
 ) async {
   final faults = <String>[];
+  final prefix = page.prefix;
+  final function = prefix[0].toLowerCase() + prefix.substring(1);
   final own = RegExp(
-    '^(${page.prefix}[A-Z]|show${page.prefix}|Raw[A-Z]|theme\\.|context\\.)',
+    '^($prefix[A-Z]|$function[A-Z]|show$prefix|Raw[A-Z]|theme\\.|context\\.|'
+    r'Color\.lerp\()',
   );
   final parameter = RegExp(r'^([a-z]\w*):(?: |$)');
   final lines = <String>[];
@@ -101,15 +107,28 @@ Future<List<String>> _words(
       }
     }
   }
-  final code = [
+  // The names are those the page's own code can use: a drawing builds on more
+  // than the library an app imports.
+  final imports = {
     "import 'package:${page.package}/${page.package}.dart';",
     for (final import in page.imports) 'import $import;',
-    'void names<T>(BuildContext context, ${page.theme} theme, int i) {',
+    if (path == _drawing)
+      for (final line in text.split('\n'))
+        if (line.startsWith('import ')) line,
+  };
+  // What a painter calls its own, so that a call can be given in full.
+  const painter =
+      ', canvas, size, at, from, to, foot, box, path, points, color, ink, '
+      'x, y, left, right, radius, pen';
+  final code = [
+    ...imports,
+    'void names<T>(BuildContext context, ${page.theme} theme, int i'
+        '${path == _drawing ? painter : ''}) {',
     for (final line in lines) '$line;',
     '}',
   ].join('\n');
   for (final error in await library.errors(code)) {
-    final at = error.line - page.imports.length - 3;
+    final at = error.line - imports.length - 2;
     if (error.isUnknownName && at >= 0 && at < spans.length) {
       faults.add('$path, "${spans[at]}": ${error.message}');
     }

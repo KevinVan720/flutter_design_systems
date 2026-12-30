@@ -93,6 +93,37 @@ void main() {
       ]);
     });
 
+    group('on the page on drawing', () {
+      Future<List<String>> drawing(String text) =>
+          checkSkill(page, library, {'references/drawing.md': text});
+      const parts = "import 'package:frosted_ui/frosted_parts.dart';";
+      const edge = 'The edge is `frostedLitEdge(theme, …)`.';
+
+      test('nothing in code told in pieces', () async {
+        expect(
+          await drawing(
+            '```dart\ndouble gap() => 2;\n```\n\n'
+            '```dart\n$parts\n\ndouble twice() => gap() * 2;\n```',
+          ),
+          isEmpty,
+        );
+      });
+
+      test('nothing in a name of a library its code imports', () async {
+        expect(await drawing('$edge\n\n```dart\n$parts\n```'), isEmpty);
+      });
+
+      test('a name of a library its code does not import', () async {
+        expect((await drawing(edge)).join('\n'), contains('frostedLitEdge'));
+      });
+
+      test('nothing in what a painter calls its own', () async {
+        const call = 'Now is `Color.lerp(color, ink, x)`.';
+        expect(await drawing(call), isEmpty);
+        expect(await faults(call), isNotEmpty);
+      });
+    });
+
     for (final (what, text, name) in [
       ('a class', 'Use `FrostedThing`.', 'FrostedThing'),
       ('a constructor', 'Use `FrostedButton.loud`.', 'loud'),
