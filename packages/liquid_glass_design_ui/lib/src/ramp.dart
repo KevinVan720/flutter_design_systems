@@ -241,7 +241,7 @@ abstract final class Ramp {
 /// A [LinearGradient] that costs an iPhone's browser little.
 ///
 /// It takes the same and looks the same. A browser compiles a shader for each way in which one of Flutter's own is cut and edged, and on an iPhone
-/// the page stands still for up to a fifth of a second each time. This one takes a small shader of the package's. In an app for a phone or a
+/// the page stands still for up to a third of a second each time. This one takes a small shader of the package's. In an app for a phone or a
 /// desktop it is Flutter's own.
 ///
 /// ```dart

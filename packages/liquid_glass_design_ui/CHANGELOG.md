@@ -1,7 +1,7 @@
 ## 1.1.0
 
 - **In a browser, above all on an iPhone, the first menu, sheet, page and tab no longer stand still for seconds.** A browser compiles a shader
-  when something is first drawn with it, and on an iPhone nothing moves while it does, for up to a fifth of a second each. Cards, sheets,
+  when something is first drawn with it, and on an iPhone nothing moves while it does, for up to a third of a second each. Cards, sheets,
   gradients, shadows and what clears out of a blur take far fewer of them, and those are made in the first quiet moments. In Safari and in
   every browser on an iPhone they are made beside the page, which moves on meanwhile.
 - **There a page scrolls and a sheet follows the finger with next to nothing painted on the processor.** The outline of a card, the corners of a

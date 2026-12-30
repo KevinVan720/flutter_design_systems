@@ -180,13 +180,13 @@ Cross-Origin-Embedder-Policy: require-corp
 
 ## Your own boxes and gradients on the web
 
-An iPhone's browser stops for up to a fifth of a second when it first draws a gradient, and again for each new way in which one is cut. A box with an iPhone's corners, and a picture cut to it, it paints on the processor in every frame. These classes take the place of Flutter's, with the same parameters, and are drawn without either:
+An iPhone's browser stops for up to a third of a second when it first draws a gradient, and again for each new way in which one is cut. A box with an iPhone's corners, and a picture cut to it, it paints on the processor in every frame. These classes are drawn without either:
 
-| Flutter's | In its place |
-|---|---|
-| `LinearGradient`, `RadialGradient`, `SweepGradient` | `GlassLinearGradient`, `GlassRadialGradient`, `GlassSweepGradient` |
-| `RoundedSuperellipseBorder` | `GlassRoundedSuperellipseBorder` |
-| `ClipRSuperellipse` | `GlassClipRSuperellipse` |
+- `GlassLinearGradient`, `GlassRadialGradient` and `GlassSweepGradient`
+- `GlassRoundedSuperellipseBorder`
+- `GlassClipRSuperellipse`
+
+Each takes the place of Flutter's class of that name without `Glass`, and has the same parameters:
 
 ```dart
 DecoratedBox(
