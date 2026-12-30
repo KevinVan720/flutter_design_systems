@@ -14,8 +14,8 @@ A description list sets labels and their values in pairs.
 
 `ComicDescriptionList(…)`
 
-- `required List<ComicDescriptionItem> entries`: The pairs, in reading order.
-- `double besideFrom = 480`: The width from which the term shows beside its detail.
+- `required List<ComicDescriptionItem> entries`: The lines.
+- `double besideFrom = 480`: The width from which the description is beside its term.
 
 ## Its pieces
 

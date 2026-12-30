@@ -14,12 +14,12 @@ A reorderable list lets people put its rows in their own order.
 
 `FrostedReorderableListView<T>(…)`
 
-- `required List<T> items`: The items in their current order.
-- `required void Function(int, int) onReorder`: Receives the old index and the new index after removal.
-- `required Widget Function(BuildContext, T) itemBuilder`: Builds the content for each item.
-- `required String Function(T) labelOf`: Returns a readable name for an item.
-- `Object Function(T)? keyOf`: Provides a stable identity for an item as its position changes.
-- `bool shrinkWrap = false`: Sizes the list to its rows.
+- `required List<T> items`: The items.
+- `required void Function(int, int) onReorder`: Called to move an item from one index to another.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds the content of a row, without its handle.
+- `required String Function(T) labelOf`: The name of an item for a screen reader.
+- `Object Function(T)? keyOf`: What an item is recognised by; null uses the item itself.
+- `bool shrinkWrap = false`: Whether the list is only as high as its rows.
 - `ScrollController? controller`: The scroll controller.
 - `EdgeInsetsGeometry? padding`: The space round the rows.
 

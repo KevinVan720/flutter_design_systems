@@ -14,9 +14,9 @@ A menu is a list of commands or choices that opens from a button.
 
 `WeMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The rows, in order. `checked` marks the one in force.
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Draws what opens it.
-- `String? semanticLabel`: What a screen reader calls the menu.
+- `required List<RawMenuEntry> entries`: The rows, in order.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool alignEnd = false`: Whether its end is at the end of the button instead of its start at the start.
 
 Used with it: [`WeButton`](button.md).

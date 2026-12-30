@@ -14,16 +14,16 @@ A multi-select is a field that holds several answers from a list.
 
 `PixelTagInput<T>(…)`
 
-- `required List<T> values`: The choices made, as tags in the well.
-- `required ValueChanged<List<T>> onChanged`: Called with the choices after a change.
-- `Iterable<T> options = const []`: What typing suggests.
+- `required List<T> values`: The values, in order.
+- `required ValueChanged<List<T>> onChanged`: Called with the new tags.
+- `Iterable<T> options = const []`: The options it suggests while the user types.
 - `String Function(T) displayStringForOption = _words`: The text of a value.
-- `T? Function(String)? onCreate`: Makes a value of typed words; null takes only the options.
+- `T? Function(String)? onCreate`: Makes a value from the typed text, or returns null to refuse it.
 - `int? maxTags`: The most tags; null for any number.
 - `List<String> separators = const [',']`: The characters that end a tag, besides Enter.
 - `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The words over the well.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while there are no values.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.

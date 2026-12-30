@@ -14,10 +14,10 @@ An icon button is a button with a symbol in place of words.
 `SketchIconButton(…)`
 
 - `required Widget icon`: The icon.
-- `required String semanticLabel`: What a screen reader calls it.
-- `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `bool? selected`: Whether it is held down (a toggle), or null when it is not a toggle.
-- `FocusNode? focusNode`: Its focus node.
+- `required String semanticLabel`: The name for a screen reader.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
+- `bool? selected`: Whether it is on; null for a button that can't be on or off.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 Used with it: [`SketchIcon`](drawn-by-hand.md).
 

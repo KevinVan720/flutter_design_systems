@@ -13,9 +13,9 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `GlossButtonGroup(…)`
 
-- `required List<GlossButtonGroupItem> items`: Bold, Italic and Underline keys that stay sunk into the trough while `selected`, and Clear formatting.
-- `bool iconsOnly = false`: Keys show their glyphs only; their labels become the screen reader's names.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
+- `required List<GlossButtonGroupItem> items`: The buttons, in order.
+- `bool iconsOnly = false`: Whether only icons show; each item then needs one.
+- `String? semanticLabel`: The toolbar's name for a screen reader.
 
 ## Its pieces
 

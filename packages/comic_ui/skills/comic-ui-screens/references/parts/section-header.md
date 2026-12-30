@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `ComicSectionHeader(title, …)`
 
-- `Widget title`: The primary heading.
-- `Widget? note`: Secondary explanatory text.
+- `Widget title`: The heading.
+- `Widget? note`: A small text after the heading.
 
 Used with it: [`ComicButton`](button.md).
 

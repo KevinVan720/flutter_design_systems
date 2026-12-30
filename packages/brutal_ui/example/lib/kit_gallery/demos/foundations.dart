@@ -1,4 +1,3 @@
-import 'package:ui_core/ui_core.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 import '../kit.dart';

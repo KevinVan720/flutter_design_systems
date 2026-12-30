@@ -13,9 +13,9 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `NeumorphicEmptyState(…)`
 
-- `required Widget title`: The primary heading.
-- `Widget? body`: Supporting text explaining the empty state.
-- `Widget? icon`: Supplies the component’s icon.
+- `required Widget title`: The title.
+- `Widget? body`: More text below the title, such as how something gets here.
+- `Widget? icon`: An icon for what is empty; null shows a plain mark.
 
 Used with it: [`NeumorphicButton`](button.md).
 

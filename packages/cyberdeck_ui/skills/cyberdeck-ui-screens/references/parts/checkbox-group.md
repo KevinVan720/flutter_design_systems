@@ -14,17 +14,17 @@ A checkbox group is one question with several answers, any number of which can b
 
 `CyberdeckCheckboxGroup<T>(…)`
 
-- `required List<T> options`: Orders, Messages and Offers, in reading order.
-- `required String Function(T) labelOf`: Each option's words.
-- `Set<T>? value`: The checked options.
+- `required List<T> options`: The options in their order.
+- `required String Function(T) labelOf`: The label of an option.
+- `Set<T>? value`: The options that are on; null lets it keep its own state.
 - `Set<T> initialValue = const {}`: The options that are on at first, if you don't give `value`.
-- `ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press.
+- `ValueChanged<Set<T>>? onChanged`: Called with the options that are on; null disables all of them.
 - `bool Function(T)? isEnabled`: Whether an option can be used; null allows all.
-- `String? labelText`: The question, over the boxes.
-- `String? helperText`: Says how to answer.
-- `String? errorText`: Says what to fix in the danger colour; each box's line turns the danger colour.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `bool required = false`: Whether it has to be filled in.
-- `String? selectAllLabel`: Adds a box over the options that checks or clears them all.
+- `String? selectAllLabel`: The label of a checkbox that turns all on or off; null shows none.
 - `Axis direction = Axis.vertical`: Whether they are below each other or beside each other.
 
 ## Choose alerts

@@ -14,15 +14,15 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `SpectrumGauge(…)`
 
-- `required double value`: The current reading.
-- `double min = 0`: The low end of the scale.
-- `double max = 1`: The high end of the scale.
-- `double? low`: Readings below this count as low.
-- `double? high`: Readings above this count as high.
-- `double? optimum`: The best reading. Further from it the arc turns amber, then red.
-- `Widget? label`: The text under the reading.
-- `double size = 168`: The diameter of the gauge.
-- `SpectrumChartValueFormat? valueFormat`: How the reading is written. By default as a percentage.
+- `required double value`: The value; outside `min` and `max` it is shown at the end.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `double? low`: Below this the value is low; null for no such limit.
+- `double? high`: Above this the value is high; null for no such limit.
+- `double? optimum`: The best value.
+- `Widget? label`: The label under the value.
+- `double size = 168`: The width.
+- `SpectrumChartValueFormat? valueFormat`: How the value is written; as a percentage of the scale when null.
 - `String? semanticLabel`: The name for a screen reader.
 - `String? semanticValue`: What a screen reader says for the value; the shown value when null.
 

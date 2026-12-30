@@ -14,10 +14,10 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `LacquerScrollArea(…)`
 
-- `required ScrollController controller`: The scroll it follows; `child`'s scroll view must take it too.
-- `required Widget child`: The scrolling content.
-- `Axis axis = Axis.vertical`: Which way it scrolls.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required ScrollController controller`: The controller of `child`.
+- `required Widget child`: The scroll view.
+- `Axis axis = Axis.vertical`: The direction it scrolls in.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse the stops
 

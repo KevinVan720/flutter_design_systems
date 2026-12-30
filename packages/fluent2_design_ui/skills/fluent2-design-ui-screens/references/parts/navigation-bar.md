@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `Fluent2NavigationBar(…)`
 
-- `required List<Fluent2NavItem> items`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<Fluent2NavItem> items`: The tabs, three to five.
+- `required int selectedIndex`: The index of the selected tab.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed tab.
 - `Widget? accessory`: Shown above the bar, such as a player or a call in progress.
 - `Fluent2ShellAction? action`: The app's main action, a floating button above the bar.
 - `bool solid = false`: Whether it has a solid background instead of a blurred one.

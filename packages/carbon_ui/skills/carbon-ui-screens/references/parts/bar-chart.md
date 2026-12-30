@@ -14,13 +14,13 @@ A bar chart compares amounts by the length of their bars.
 
 `CarbonBarChart(…)`
 
-- `required List<RawChartSeries> series`: The series; a point's x is its category's index.
-- `required List<String> categories`: The categories' names.
-- `required String semanticLabel`: The chart's name, for a screen reader.
-- `String Function(double)? formatY`: A value as text.
-- `double height = 220`: Its height.
-- `String? semanticSummary`: What it shows, in a sentence, for a screen reader.
-- `ValueChanged<CarbonChartPointRef?>? onActivePointChanged`: Called as a category is picked (null when none is).
+- `required List<RawChartSeries> series`: The series.
+- `required List<String> categories`: The names of the categories.
+- `required String semanticLabel`: The name for a screen reader.
+- `String Function(double)? formatY`: The text of a value; null writes the plain number.
+- `double height = 220`: The height of the chart with its labels, but without the legend.
+- `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `ValueChanged<CarbonChartPointRef?>? onActivePointChanged`: Called with the point that is picked, or with null when none is.
 - `bool showTableToggle = false`: Whether a button under the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 

@@ -13,11 +13,11 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `CivicTooltip(…)`
 
-- `required String message`: What the tip says.
-- `required Widget child`: What the tip belongs to.
-- `RawPopoverSide side = RawPopoverSide.above`: Which side of it the tip opens on.
-- `TooltipTriggerMode triggerMode = TooltipTriggerMode.longPress`: What opens the tip on a touch screen.
-- `bool excludeFromSemantics = false`: Leaves the tip out for a screen reader, where the control already says it.
+- `required String message`: The text; no tooltip when it is empty.
+- `required Widget child`: The control.
+- `RawPopoverSide side = RawPopoverSide.above`: The side where it opens; the opposite one when there is no space.
+- `TooltipTriggerMode triggerMode = TooltipTriggerMode.longPress`: What a finger does to show it.
+- `bool excludeFromSemantics = false`: Whether a screen reader leaves `message` out.
 
 Used with it: [`CivicButton`](button.md).
 

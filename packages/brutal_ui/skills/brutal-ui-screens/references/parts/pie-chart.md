@@ -13,10 +13,10 @@ A pie or donut chart shows how a whole is divided.
 
 `BrutalPieChart(…)`
 
-- `required List<BrutalSlice> slices`: Names each category and its share of the total.
-- `required String semanticLabel`: Names the budget and plan.
-- `bool donut = false`: Draws an opening in the middle.
-- `double size = 180`: Sets the diameter of the chart.
+- `required List<BrutalSlice> slices`: The slices, clockwise from the top.
+- `required String semanticLabel`: The name for a screen reader, which reads the shares after it.
+- `bool donut = false`: Whether the chart is a ring.
+- `double size = 180`: The width and height of the pie.
 - `bool showTableToggle = false`: Whether a button below the chart shows the values as a table.
 - `String? labelHeader`: The heading of the first column of the table, such as "Category"; null for none.
 

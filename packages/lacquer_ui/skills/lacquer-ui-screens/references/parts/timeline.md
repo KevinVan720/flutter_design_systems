@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `LacquerTimeline(…)`
 
-- `required List<LacquerTimelineEntry> entries`: The moments.
+- `required List<LacquerTimelineEntry> entries`: The events, the earliest first.
 
 ## Its pieces
 

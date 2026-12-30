@@ -14,9 +14,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `TermNavigationRail(…)`
 
-- `required List<TermNavigationDestination> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<TermNavigationDestination> destinations`: The pages.
+- `required int selectedIndex`: The open page.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the page that is pressed.
 
 Used with it: [`TermNavigationDestination`](screen.md).
 

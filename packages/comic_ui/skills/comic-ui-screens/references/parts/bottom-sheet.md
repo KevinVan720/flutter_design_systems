@@ -14,12 +14,12 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `ComicBottomSheet(…)`
 
-- `Widget? title`: Heading inside the sheet.
-- `Widget? child`: Details shown below the heading.
+- `Widget? title`: The title.
+- `Widget? child`: The content.
 - `List<Widget>? slivers`: The content as slivers, such as for a long list, instead of `child`.
 - `ScrollController? controller`: The scroll controller of the content.
 - `List<Widget> actions = const []`: The buttons at the bottom, the main one last.
-- `VoidCallback? onClose`: Handles the close button.
+- `VoidCallback? onClose`: Called by the close button, instead of closing the sheet.
 - `String? closeLabel`: The name of the close button for a screen reader; "Close" in the app's language when null.
 - `bool showClose = true`: Whether it has a close button.
 

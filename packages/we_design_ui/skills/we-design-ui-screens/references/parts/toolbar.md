@@ -14,11 +14,11 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `WeToolbar(…)`
 
-- `required List<Widget> children`: The tools.
-- `String? semanticLabel`: The bar's name for a screen reader.
-- `Axis direction = Axis.horizontal`: Along the page, or down it.
-- `RawToolbarOverflowBuilder? overflowBuilder`: Builds what holds the tools that have left the row, given their places in `children`.
-- `bool framed = false`: Whether it stands on a block of its own, or on the page.
+- `required List<Widget> children`: The buttons and other controls, in order.
+- `String? semanticLabel`: The name for a screen reader.
+- `Axis direction = Axis.horizontal`: Whether the buttons are in a row or in a column.
+- `RawToolbarOverflowBuilder? overflowBuilder`: Builds the menu for the buttons without space, given their indexes in `children`.
+- `bool framed = false`: Whether it has a background.
 
 ## Its pieces
 

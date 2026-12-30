@@ -8,14 +8,14 @@ The whole app, with light and dark mode, the desktop and toasts.
 
 - `GlobalKey<NavigatorState>? navigatorKey`
 - `Widget? home`
-- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
+- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The pages by name, each in a `RetroDesktopPageRoute`.
 - `String? initialRoute`
 - `RouteFactory? onGenerateRoute`
 - `InitialRouteListFactory? onGenerateInitialRoutes`
 - `RouteFactory? onUnknownRoute`
 - `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
 - `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
-- `TransitionBuilder? builder`
+- `TransitionBuilder? builder`: Builds what goes around all pages, such as a provider; it can read the theme.
 - `String? title`
 - `GenerateAppTitle? onGenerateTitle`
 - `Color? color`: The app's colour in the task switcher; null takes the theme's accent colour.
@@ -27,10 +27,10 @@ The whole app, with light and dark mode, the desktop and toasts.
 - `RetroDesktopDensity? density`: How much space there is in the themes you don't give; null follows the device.
 - `Duration duration = Duration.zero`: How long the change to another theme takes; it is immediate by default.
 - `Locale? locale`
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app and of other packages.
 - `LocaleListResolutionCallback? localeListResolutionCallback`
 - `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`; `localeListResolutionCallback` is asked first.
-- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`
+- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app.
 - `bool showPerformanceOverlay = false`: Whether to show Flutter's performance overlay.
 - `bool showSemanticsDebugger = false`: Whether to show what a screen reader reads.
 - `bool debugShowCheckedModeBanner = true`
@@ -114,9 +114,9 @@ Opens a page with the `Navigator`.
 `RetroDesktopPageRoute<T>(…)`
 
 - `required WidgetBuilder builder`: Builds the page.
-- `RouteSettings? settings`
+- `RouteSettings? settings`: The settings for this route.
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
-- `bool maintainState = true`
+- `bool maintainState = true`: Whether the route should remain in memory when it is inactive.
 
 ## `RetroDesktopNavItem`
 
@@ -127,7 +127,7 @@ A page of the app's navigation.
 - `required String label`: Its label.
 - `required String short`: A shorter label for the bar at the bottom of a phone.
 - `required Widget icon`: Its icon.
-- `VoidCallback? onPressed`
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
 - `String? badgeLabel`: A number or a state that a screen reader adds to the label.
 
 ## `RetroDesktopDeskIcon`
@@ -141,8 +141,8 @@ An icon on the desktop that opens something.
 - `bool selected = false`: Whether it is selected.
 - `VoidCallback? onPressed`: Called when it is selected.
 - `VoidCallback? onOpen`: Called when it is opened.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `RetroDesktopSurface`
 
@@ -155,10 +155,10 @@ A raised panel, for something of your own that can be pressed.
 - `bool selected = false`: Whether it is selected.
 - `bool pressed = false`: Whether it looks pressed.
 - `bool floating = false`: Whether it has a shadow.
-- `VoidCallback? onPressed`
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
 - `String? semanticLabel`: The name for a screen reader.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `RetroDesktopFlag`
 

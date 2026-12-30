@@ -12,12 +12,12 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `OneStatusView(…)`
 
-- `required Widget title`: What happened, in a few words.
-- `Widget? message`: What to do next.
-- `Widget? icon`: The icon above the title. By default it follows the tone.
+- `required Widget title`: What happened, in a short sentence.
+- `Widget? message`: More text below the title.
+- `Widget? icon`: The icon above the title; null takes that of the `tone`, which is none for a neutral one.
 - `OneTone tone = OneTone.neutral`: What kind of message it is.
-- `List<Widget> actions = const []`: Buttons under the message.
-- `bool compact = false`: Whether to use a smaller icon and title, for a small panel.
+- `List<Widget> actions = const []`: The buttons, the main one first.
+- `bool compact = false`: Whether it is smaller, for a card or a list.
 
 ## Its pieces
 

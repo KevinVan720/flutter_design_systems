@@ -13,9 +13,9 @@ A counter rolls from one number to the next, digit by digit.
 
 `Fluent2Counter(…)`
 
-- `required double value`: The number it goes to.
+- `required double value`: The number.
 - `double? from`: The number to start from at first; when null, it doesn't count at first.
-- `String Function(double)? format`: Writes the number, with a currency or a unit.
+- `String Function(double)? format`: Writes the number as text; when null, a whole number as the app's language writes it.
 - `Color? color`: The colour; the text colour when null.
 
 ## Its pieces

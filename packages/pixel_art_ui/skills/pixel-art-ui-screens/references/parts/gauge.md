@@ -14,15 +14,15 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `PixelGauge(…)`
 
-- `required double value`: The reading, held between min and max.
-- `double min = 0`: The scale's least value.
-- `double max = 1`: The scale's greatest value.
-- `double? low`: Where the low part of the scale ends.
-- `double? high`: Where the high part of the scale starts.
-- `double? optimum`: The best reading, which says which part of the scale is good.
-- `int size = 56`: The dial's width, in art pixels.
-- `String? label`: What it measures; also its screen reader name.
-- `PixelChartValueFormat? valueFormat`: Writes the reading with its unit; null, a percentage.
+- `required double value`: The value; outside `min` and `max` it is shown at the end.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `double? low`: Below this the value is low; null for no such limit.
+- `double? high`: Above this the value is high; null for no such limit.
+- `double? optimum`: The best value.
+- `int size = 56`: The width in art pixels.
+- `String? label`: The label under the value.
+- `PixelChartValueFormat? valueFormat`: How the value is written, such as with a unit.
 - `String? semanticLabel`: What it measures, for a screen reader.
 - `String? semanticValue`: What a screen reader reads as the value; null uses the text that is shown.
 

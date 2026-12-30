@@ -14,9 +14,9 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `ApplianceProgressBar(…)`
 
-- `double? value`: Completed files divided by the total.
-- `String? semanticLabel`: Names the task the bar measures.
-- `double height = 6`: Sets the height of the progress track.
+- `double? value`: How far it is, from 0 to 1; null when that isn't known.
+- `String? semanticLabel`: The name for a screen reader, as what is going on.
+- `double height = 6`: The height.
 
 Used with it: [`ApplianceButton`](button.md).
 

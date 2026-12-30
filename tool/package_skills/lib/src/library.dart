@@ -6,7 +6,15 @@ import 'package:analyzer/file_system/overlay_file_system.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
 import 'package:path/path.dart' as p;
 
+import 'comments.dart';
 import 'workspace.dart';
+
+/// What the documentation says of parameters by name: its own words in place of
+/// a comment, and those for what no comment explains, a function's.
+typedef ParameterNotes = ({
+  Map<String, String> own,
+  Map<String, String> functions,
+});
 
 /// A package's public names, as the analyzer resolves them.
 class PackageLibrary {
@@ -79,7 +87,10 @@ class PackageLibrary {
     final element = this[type];
     final maker = switch (element) {
       TopLevelFunctionElement() => element,
-      InterfaceElement() when rest.isNotEmpty => _named(element, rest.single),
+      InterfaceElement() when rest.isNotEmpty => namedMember(
+        element,
+        rest.single,
+      ),
       InterfaceElement() =>
         element.constructors
                 .where((c) => !c.name!.startsWith('_'))
@@ -134,8 +145,11 @@ class PackageLibrary {
   }
 
   /// [name] as a reference entry: how it is made, with every parameter.
-  /// [notes] are the documentation's own words for some parameters.
-  String describe(String name, {Map<String, String> notes = const {}}) {
+  /// [notes] are what the documentation says of some parameters.
+  String describe(
+    String name, {
+    ParameterNotes notes = (own: const {}, functions: const {}),
+  }) {
     final [type, ...rest] = name.split('.');
     final element = this[type];
     if (element == null) throw StateError('$package has no $type');
@@ -145,7 +159,7 @@ class PackageLibrary {
     if (element is EnumElement) return _enumLine(element);
     if (element is! InterfaceElement) return '`$type`';
     if (rest.isNotEmpty) {
-      final maker = _named(element, rest.single);
+      final maker = namedMember(element, rest.single);
       if (maker == null) throw StateError('$type has no ${rest.single}');
       return _signature(maker, name, notes);
     }
@@ -175,7 +189,7 @@ class PackageLibrary {
         final less = first.difference(names);
         out.writeln(
           [
-            '`$called(…)`: ${_sentence(maker.documentationComment)}',
+            '`$called(…)`: ${firstSentence(maker)}',
             if (more.isNotEmpty)
               'Also takes ${more.map((q) => '`${_short(q)}`').join(', ')}.',
             if (less.isNotEmpty)
@@ -263,7 +277,7 @@ class PackageLibrary {
     if (element is EnumElement) {
       return [
         for (final value in element.constants)
-          (value.name!, _sentence(value.documentationComment)),
+          (value.name!, firstSentence(value)),
       ];
     }
     if (element is! InterfaceElement) {
@@ -278,8 +292,8 @@ class PackageLibrary {
       for (final getter in getters)
         (
           getter.name!,
-          _sentence(
-            getter.documentationComment ?? getter.variable.documentationComment,
+          firstSentence(
+            getter.documentationComment == null ? getter.variable : getter,
           ),
         ),
       if (statics)
@@ -288,7 +302,7 @@ class PackageLibrary {
             (
               '${method.name}(${[for (final q in method.formalParameters)
                 if (q.isPositional) q.name].join(', ')})',
-              _sentence(method.documentationComment),
+              firstSentence(method),
             ),
     ];
   }
@@ -317,14 +331,10 @@ class PackageLibrary {
     return types.isEmpty ? element.name! : '${element.name}<$types>';
   }
 
-  /// The function or the constructor of [type] with this name.
-  static ExecutableElement? _named(InterfaceElement type, String name) =>
-      type.getMethod(name) ?? type.getNamedConstructor(name);
-
   static String _signature(
     ExecutableElement element,
     String called,
-    Map<String, String> notes,
+    ParameterNotes notes,
   ) {
     final positional = [
       for (final q in _shown(element))
@@ -338,7 +348,7 @@ class PackageLibrary {
         : element.typeParameters.isEmpty
         ? ''
         : '<${element.typeParameters.map((t) => t.name).join(', ')}>';
-    final about = _sentence(element.documentationComment);
+    final about = firstSentence(element);
     return [
       '`$called$generic($positional${_shown(element).any((q) => q.isNamed)
               ? positional.isEmpty
@@ -362,29 +372,12 @@ class PackageLibrary {
     ].join();
   }
 
-  static String _note(
-    FormalParameterElement parameter,
-    Map<String, String> notes,
-  ) {
-    final said = notes[parameter.name] ?? _sentence(_commentOf(parameter));
-    return said.isEmpty ? '' : ': $said';
-  }
-
-  static String? _commentOf(FormalParameterElement parameter) {
-    FormalParameterElement? q = parameter;
-    while (q is SuperFormalParameterElement) {
-      q = q.superConstructorParameter;
-    }
-    if (q is FieldFormalParameterElement) {
-      return q.field?.documentationComment ??
-          q.field?.getter?.documentationComment;
-    }
-    final maker = parameter.enclosingElement;
-    final type = maker?.enclosingElement;
-    if (maker is ConstructorElement && type is InterfaceElement) {
-      return type.getField(parameter.name!)?.documentationComment;
-    }
-    return null;
+  static String _note(FormalParameterElement parameter, ParameterNotes notes) {
+    final comment = firstSentence(documentedBy(parameter));
+    final said =
+        notes.own[parameter.name] ??
+        (comment.isEmpty ? notes.functions[parameter.name] : comment);
+    return said == null ? '' : ': $said';
   }
 
   static String _type(DartType type) {
@@ -398,31 +391,7 @@ class PackageLibrary {
   static String _enumLine(EnumElement element) =>
       '`${element.name}`: '
       '${element.constants.map((c) => '`${c.name}`').join(', ')}';
-
-  static String _plain(String? comment) => (comment ?? '')
-      .split('\n')
-      .map((line) => line.replaceFirst(RegExp(r'^\s*///? ?'), ''))
-      .where((line) => !_template.hasMatch(line))
-      .join('\n');
-
-  /// The first sentence of a doc comment, its references as plain code.
-  static String _sentence(String? comment) {
-    if (comment == null || comment.contains('{@macro')) return '';
-    final text = _plain(comment)
-        .split(RegExp(r'\n\s*\n|```'))
-        .first
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-    final end = RegExp(r'[.!?](?= [A-Z`\[]|$)').firstMatch(text);
-    return (end == null ? text : text.substring(0, end.end)).replaceAllMapped(
-      RegExp(r'\[([\w.<>]+)\]'),
-      (m) => '`${m[1]}`',
-    );
-  }
 }
-
-/// A line that only frames a piece of a doc comment for dartdoc.
-final _template = RegExp(r'^\s*\{@(template .*|endtemplate)\}\s*$');
 
 /// One thing the analyzer says of a piece of code.
 class CodeError {

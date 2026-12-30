@@ -14,18 +14,18 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `PixelDatePicker(…)`
 
-- `required DateTime? value`: The day chosen; null shows hintText.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the day chosen, or null when it is cleared; null turns the field off.
+- `required DateTime? value`: The chosen day; null shows `hintText`.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the selected day, or null when it is cleared; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
-- `required DateTime lastDate`: The last.
-- `String? labelText`: What it asks for, over it.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label.
 - `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
-- `DateTime? currentDate`: Today; the clock's when null.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen, such as only weekdays; null allows them all.
-- `bool clearable = false`: Whether a Clear key stands under the calendar while a day is chosen.
+- `bool clearable = false`: Whether the calendar has a button that clears the day.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `PixelStyle? calendarStyle`: The style of the calendar, as in `PixelCalendar.style`.
 
@@ -36,7 +36,6 @@ Used with it: [`PixelGapY`](page.md).
 Set a due date in November. Some design systems open a calendar from a field, others display it in place, and Civic takes the date as three numbers.
 
 ```dart
-import 'package:pixel_art_ui/pixel_art_parts.dart' show RawWidgetsLocalizations;
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 class SetDueDate extends StatefulWidget {

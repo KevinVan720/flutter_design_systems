@@ -14,15 +14,15 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `ComicSelect<T>(…)`
 
-- `required List<ComicSelectOption<T>> options`: Paper sizes in menu order.
-- `T? value`: Currently committed paper size.
-- `ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
-- `String? labelText`: Visible name of the selection field.
+- `required List<ComicSelectOption<T>> options`: The options, in order.
+- `T? value`: The selected value; null for none.
+- `ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while nothing is selected; "Choose" in the app's language when null.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

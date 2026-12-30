@@ -13,13 +13,13 @@ An accordion is a stack of headings that each open their own text.
 
 `WeAccordion<T>(…)`
 
-- `required List<Widget> children`: The rows, from the top.
-- `Set<T>? expanded`: Which are open; its own state when null.
-- `Set<T> initiallyExpanded = const {}`: Which are open at first, while it keeps its own state.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with those that are open once a press opens or closes one.
+- `required List<Widget> children`: The rows, in order, usually `WeDisclosure`s.
+- `Set<T>? expanded`: The values of the open rows.
+- `Set<T> initiallyExpanded = const {}`: The values of the rows that are open at first, when `expanded` is null.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values of the open rows after one is opened or closed.
 - `bool multiple = true`: Whether more than one can be open.
-- `bool collapsible = true`: Whether the one open can be closed, where only one can be.
-- `bool framed = true`: Whether its rows have a ground; without one they stand on what is round them, with a line between two.
+- `bool collapsible = true`: Whether the open row can be closed, when only one can be open.
+- `bool framed = true`: Whether it has a background.
 
 Used with it: [`WeDisclosure`](disclosure.md).
 

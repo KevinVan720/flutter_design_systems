@@ -13,16 +13,16 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `RetroDesktopResizable(…)`
 
-- `required Widget first`: The pane on the reading-start side.
-- `required Widget second`: The panes, start then end (or top then bottom).
-- `Axis axis = Axis.horizontal`: Which way they are laid out.
-- `double initialFraction = .5`: Where the bar starts, 0 to 1.
-- `double minFirst = 0`: The minimum extent of the first pane.
-- `double minSecond = 0`: The minimum extent of the second pane.
-- `ValueChanged<double>? onChanged`: Reports where the bar moved to.
-- `String? semanticLabel`: The bar's name for a screen reader.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Whether the bar takes the focus when it first appears and nothing else has it.
+- `required Widget first`: The pane at the start, or at the top.
+- `required Widget second`: The pane at the end, or at the bottom.
+- `Axis axis = Axis.horizontal`: Whether the panes are beside or below each other.
+- `double initialFraction = .5`: How much of the space `first` has at the start, from 0 to 1.
+- `double minFirst = 0`: The least width of `first`, or its least height.
+- `double minSecond = 0`: The least width of `second`, or its least height.
+- `ValueChanged<double>? onChanged`: Called with how much of the space `first` has.
+- `String? semanticLabel`: The name of the bar for a screen reader; null takes one in the app's language.
+- `FocusNode? focusNode`: The focus node of the bar; null creates one.
+- `bool autofocus = false`: Whether the bar takes the focus when it first appears.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

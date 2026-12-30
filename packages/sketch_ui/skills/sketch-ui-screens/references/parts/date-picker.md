@@ -15,19 +15,19 @@ A date picker takes one day, chosen from a calendar or typed.
 `SketchDatePicker(…)`
 
 - `required DateTime? value`: The chosen day; null shows `hintText`.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the day chosen; null turns the field off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? labelText`: What it asks for, over it.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the day the user chose, or with null when the field is cleared; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
-- `String? hintText`: Text shown while no day is chosen.
+- `String? hintText`: Shown while nothing is chosen.
 - `Widget? hint`: Shown while nothing is chosen, in place of `hintText`.
-- `String? helperText`: Help under it.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: A widget in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
+- `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
-- `DateTime? currentDate`: Today; null: the clock's.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
 - `bool clearable = false`: Whether the field can be cleared.
 - `SketchStyle? calendarStyle`: The style of the calendar; it overrides `SketchThemeData.calendarStyle`.
 
@@ -37,7 +37,6 @@ Set a due date in November. Some design systems open a calendar from a field, ot
 
 ```dart
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});

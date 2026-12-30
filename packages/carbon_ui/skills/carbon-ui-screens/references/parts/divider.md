@@ -13,8 +13,8 @@ A divider is a line between two parts of a page.
 
 `CarbonDivider(…)`
 
-- `double indent = 0`: Its start's inset.
-- `double endIndent = 0`: Its end's inset.
+- `double indent = 0`: The space before it.
+- `double endIndent = 0`: The space after it.
 
 Used with it: [`CarbonButton`](button.md).
 

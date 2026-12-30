@@ -8,8 +8,8 @@ A keyboard key label shows which key runs a command.
 
 `CivicKbd(label, …)`
 
-- `String label`: The key’s name, as it is printed on the key.
-- `String? semanticLabel`: Says the key for a screen reader where its print says less (“Escape” for Esc).
+- `String label`: The name of the key.
+- `String? semanticLabel`: The name for a screen reader, such as "Command" for "⌘"; the names of the keys when null.
 
 `CivicKbd.combination(…)`: Keys that are pressed together, with a plus between them, such as `CivicKbd.combination(['Ctrl', 'K'])`. Also takes `List<String> keys`. Without `label`.
 

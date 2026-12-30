@@ -14,11 +14,11 @@ An app bar names the current page and holds its main actions.
 
 `CarbonAppBar(…)`
 
-- `Widget? title`: The page's name on one line (a `Text` takes the strong 16).
-- `VoidCallback? onBack`: Called by the back key; shows one when given.
-- `Widget? leading`: A key at the bar's start, when there is no back key.
-- `List<Widget> actions = const []`: Keys at the bar's end.
-- `Widget? bottom`: A row under the bar (tabs, a search field).
+- `Widget? title`: The title, usually a `Text`, on one line.
+- `VoidCallback? onBack`: Called by the back button; null for a bar without one.
+- `Widget? leading`: Something at the start, when there is no `onBack`.
+- `List<Widget> actions = const []`: Buttons at the end.
+- `Widget? bottom`: Something below the bar, such as tabs or a search field.
 
 Used with it: [`CarbonButton`](button.md).
 

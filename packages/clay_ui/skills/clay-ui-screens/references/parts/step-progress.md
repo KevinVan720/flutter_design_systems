@@ -14,8 +14,8 @@ Step progress shows the steps of a task and which one people are at.
 
 `ClayStepProgress(…)`
 
-- `required List<String> steps`: Each step's name.
-- `required int currentStep`: The step under way, from 0; steps' length once all are done.
+- `required List<String> steps`: The names of the steps, in order.
+- `required int currentStep`: The index of the current step, from 0; the length of `steps` when all are done.
 
 Used with it: [`ClayButton`](button.md).
 

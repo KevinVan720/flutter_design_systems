@@ -15,11 +15,11 @@ A multi-select is a field that holds several answers from a list.
 `HologramMultiSelect<T>(…)`
 
 - `required List<T> options`: The options.
-- `required Set<T> values`: The options chosen.
-- `required String Function(T) labelOf`: An option's words.
-- `required ValueChanged<Set<T>>? onChanged`: Called with the options chosen after a change; null turns it off.
-- `String? labelText`: Its label, over it.
-- `String? hintText`: Its hint, while none is chosen.
+- `required Set<T> values`: The chosen options.
+- `required String Function(T) labelOf`: The text of an option.
+- `required ValueChanged<Set<T>>? onChanged`: Called with the chosen options after a change; null disables it.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `String? semanticLabel`: The name for a screen reader, for a field without a label.

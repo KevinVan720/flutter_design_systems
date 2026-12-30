@@ -14,33 +14,33 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `LedgerDialog(…)`
 
-- `required Widget title`: Heading on the paper slip.
-- `Widget? body`: Text beneath the heading.
-- `List<Widget> children = const []`: Adds widgets after the body text.
-- `LedgerDialogType type = LedgerDialogType.confirm`: Acknowledgement, confirmation or destructive decision.
-- `Widget? confirmLabel`: The label on the confirming action.
-- `Widget? cancelLabel`: Sets the text on the dismissing action.
-- `VoidCallback? onConfirmPressed`: Handles the confirming action on an inline dialog.
-- `VoidCallback? onCancelPressed`: Handles the dismissing action on an inline dialog.
+- `required Widget title`: The title.
+- `Widget? body`: The text below the title.
+- `List<Widget> children = const []`: What is below the text, such as a field.
+- `LedgerDialogType type = LedgerDialogType.confirm`: What it asks, which sets its buttons; not used with `actions`.
+- `Widget? confirmLabel`: The label of the main button; null says "Confirm", "Delete" or "Got it" by `type`.
+- `Widget? cancelLabel`: The label of the cancel button; null says "Cancel" in the app's language.
+- `VoidCallback? onConfirmPressed`: Called by the main button; null disables it.
+- `VoidCallback? onCancelPressed`: Called by the cancel button; null closes the dialog.
 - `List<LedgerDialogAction>? actions`: Buttons in place of the two of `type`, the main one last.
 
 `LedgerDialog.show(context, …)` gives `Future<bool?>`: Shows a dialog over the page.
 
-- `BuildContext context`
-- `required String title`: Heading on the paper slip.
-- `String? body`: Text beneath the heading.
-- `List<Widget> children = const []`: Adds widgets after the body text.
-- `LedgerDialogType type = LedgerDialogType.confirm`: Acknowledgement, confirmation or destructive decision.
-- `String? confirmLabel`: The label on the confirming action.
-- `String? cancelLabel`: Sets the text on the dismissing action.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required String title`: The title.
+- `String? body`: The text below the title.
+- `List<Widget> children = const []`: What is below the text, such as a field.
+- `LedgerDialogType type = LedgerDialogType.confirm`: What it asks, which sets its buttons; not used with `actions`.
+- `String? confirmLabel`: The label of the main button; null says "Confirm", "Delete" or "Got it" by `type`.
+- `String? cancelLabel`: The label of the cancel button; null says "Cancel" in the app's language.
 
 `LedgerDialog.showActions<T>(context, …)` gives `Future<T?>`: Shows a dialog with `actions` over the page.
 
-- `BuildContext context`
-- `required String title`: Heading on the paper slip.
-- `required List<LedgerDialogAction> actions`
-- `String? body`: Text beneath the heading.
-- `List<Widget> children = const []`: Adds widgets after the body text.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required String title`: The title.
+- `required List<LedgerDialogAction> actions`: Buttons in place of the two of `type`, the main one last.
+- `String? body`: The text below the title.
+- `List<Widget> children = const []`: What is below the text, such as a field.
 
 ## Its pieces
 

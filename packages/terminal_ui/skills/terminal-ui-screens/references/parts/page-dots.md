@@ -13,9 +13,9 @@ Page dots show how many pages a short series has, and which is in view.
 
 `TermPageDots(…)`
 
-- `required int count`: Total number of pages.
-- `required int index`: Zero-based position of the current page.
-- `ValueChanged<int>? onChanged`: Receives the position requested by a dot.
+- `required int count`: How many pages there are.
+- `required int index`: The open page, from 0.
+- `ValueChanged<int>? onChanged`: Called with the page whose dot is pressed; null makes the dots only a mark.
 
 ## Browse three pages
 

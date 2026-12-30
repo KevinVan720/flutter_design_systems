@@ -14,11 +14,11 @@ A checkbox group is one question with several answers, any number of which can b
 
 `HologramCheckboxGroup(…)`
 
-- `required List<Widget> children`: Its checkboxes.
-- `String? legendText`: What the group is, over it; a screen reader says it with each checkbox.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it in place of the help.
-- `bool required = false`: Whether a choice is required.
+- `required List<Widget> children`: The checkboxes.
+- `String? legendText`: The heading above the group.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `bool required = false`: Whether a choice is needed.
 - `bool enabled = true`: Whether the heading and the help text look enabled.
 
 Used with it: [`HologramCheckbox`](checkbox.md).

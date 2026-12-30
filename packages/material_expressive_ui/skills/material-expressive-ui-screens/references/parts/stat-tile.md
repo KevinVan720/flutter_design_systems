@@ -14,21 +14,21 @@ A stat tile shows one figure with its name, and often its change.
 
 `ExpressiveStat(…)`
 
-- `required Widget label`: What the figure is, as a widget.
-- `required num value`: The figure, as a number.
-- `String Function(num)? format`: Writes the figure ("$12,400"); null, the number in the reader's digits.
+- `required Widget label`: What the number is.
+- `required num value`: The number.
+- `String Function(num)? format`: Writes the number; in the user's language when null.
 - `int fractionDigits = 0`: The number of decimals.
-- `Widget? supporting`: What it is measured against ("vs last month").
-- `ExpressiveTrend? trend`: Which way it moved: up, down or flat.
+- `Widget? supporting`: A line below the number, such as what it is compared with.
+- `ExpressiveTrend? trend`: Whether it went up, went down or stayed the same.
 - `Widget? icon`: An icon before the label.
 - `ExpressiveStatSize size = ExpressiveStatSize.medium`: The size of the number.
 - `bool emphasized = false`: Whether the number stands out, with heavier letters.
 - `CrossAxisAlignment crossAxisAlignment = CrossAxisAlignment.start`: How the lines are aligned.
-- `String? unit`: A unit set smaller after the figure (" h").
-- `String? change`: How much it moved, without a sign ("12%").
-- `bool increaseIsPositive = true`: Whether a rise is good; false where lower is better (refunds, errors).
-- `String? footnote`: A line under it ("Updated 5 min ago").
-- `List<double>? history`: Earlier values, drawn as a sparkline and heard as historySummary.
+- `String? unit`: The unit after the number, with its space, such as `' h'`.
+- `String? change`: How much it changed, without a sign, such as `'12%'`.
+- `bool increaseIsPositive = true`: Whether more is good; false for costs or errors.
+- `String? footnote`: A note below it.
+- `List<double>? history`: The earlier values, with the oldest first, for a small chart.
 - `String? historySummary`: A sentence about the `history`, for a screen reader.
 
 ## Its pieces

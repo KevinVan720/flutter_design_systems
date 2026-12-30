@@ -1,7 +1,7 @@
 {
   "widget": "WeKbd",
-  "parameters": {
-    "label": "What stands on the key.",
-    "semanticLabel": "Its name for a screen reader, where `label` is a sign."
-  }
+  "parameters": [
+    "label",
+    "semanticLabel"
+  ]
 }

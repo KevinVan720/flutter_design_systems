@@ -14,12 +14,12 @@ A button runs an action on the current screen.
 
 `AuroraButton(…)`
 
-- `required VoidCallback? onPressed`: Called when the button is pressed. Null disables it.
-- `required Widget child`: The label, usually a `Text`.
-- `VoidCallback? onLongPress`: Called when the button is held down.
-- `Widget? icon`: An icon before the label, usually an `AuroraIcon`.
-- `bool isDestructiveAction = false`: Whether the action deletes or ends something. The label turns red.
-- `bool loading = false`: Whether the action is still running. Light moves round the button's edge, and presses are ignored.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `required Widget child`: The label.
+- `VoidCallback? onLongPress`: Called on a long press.
+- `Widget? icon`: The icon before the label.
+- `bool isDestructiveAction = false`: Whether it deletes something: the label or, on a main button, the light is red.
+- `bool loading = false`: Whether the action is still running. Presses are then ignored.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: The name for a screen reader; null reads the label.

@@ -1,11 +1,11 @@
 {
   "widget": "AntImage",
-  "parameters": {
-    "images": "The pictures the viewer turns through.",
-    "index": "Which of them this is.",
-    "child": "Your own small picture, in place of the image's.",
-    "coverText": "A word beside the eye.",
-    "onPressed": "What a press does; it opens the viewer when null.",
-    "semanticLabel": "What a screen reader says; the picture's title when null."
-  }
+  "parameters": [
+    "images",
+    "index",
+    "child",
+    "coverText",
+    "onPressed",
+    "semanticLabel"
+  ]
 }

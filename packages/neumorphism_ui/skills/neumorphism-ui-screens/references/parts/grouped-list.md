@@ -14,9 +14,9 @@ A grouped list puts rows that belong together under one name.
 
 `NeumorphicListSection(…)`
 
-- `Widget? label`: The text identifying this item or control.
-- `Widget? footer`: Optional text beneath the grouped rows.
-- `required List<Widget> children`: The content widgets, in reading order.
+- `Widget? label`: The title.
+- `Widget? footer`: The text below the rows.
+- `required List<Widget> children`: The rows.
 
 Used with it: [`NeumorphicListTile`](list-row.md).
 

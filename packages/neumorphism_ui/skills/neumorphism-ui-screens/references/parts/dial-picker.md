@@ -14,15 +14,15 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 
 `NeumorphicKnob(…)`
 
-- `required double value`: Where the knob points, 0 to 1: here 10 to 30 °C mapped onto it.
-- `ValueChanged<double>? onChanged`: Called as a press, a drag or a key turns it.
-- `int? divisions`: The stops it snaps to: 40, half a degree each.
-- `String? semanticLabel`: Its name for a screen reader: Thermostat.
-- `String Function(double)? semanticFormatter`: How a screen reader hears the value: 21.0 °C.
+- `required double value`: The value, from 0 to 1.
+- `ValueChanged<double>? onChanged`: Called when it is turned; null only shows the value.
+- `int? divisions`: The number of steps; null turns it in hundredths.
+- `String? semanticLabel`: The name for a screen reader.
+- `String Function(double)? semanticFormatter`: Writes a value for a screen reader; null reads a percentage.
 - `ValueChanged<double>? onChangeStart`: Called with the value when a drag or a key begins to turn it.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when a drag or a key has turned it.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the thermostat
 

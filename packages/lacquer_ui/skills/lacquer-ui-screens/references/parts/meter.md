@@ -13,11 +13,11 @@ A meter shows how much of a limited amount is in use.
 
 `LacquerMeter(…)`
 
-- `required double value`: The reading, from 0 to `max`.
+- `required double value`: The value, from 0 to `max`.
 - `required Widget label`: What it measures.
-- `double max = 1`: The top of the scale.
-- `double? high`: Past this, the reading turns to the danger red; null: never.
-- `String? valueText`: The reading as text; null: a percentage.
+- `double max = 1`: The highest value.
+- `double? high`: Above this the meter has the colour of errors; null for no such limit.
+- `String? valueText`: The value as text.
 
 `LacquerMeter.parts(…)`: A meter with several values that fill a whole, such as a disk, with their names below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
 

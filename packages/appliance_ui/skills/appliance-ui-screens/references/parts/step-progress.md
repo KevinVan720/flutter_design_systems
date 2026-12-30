@@ -14,8 +14,8 @@ Step progress shows the steps of a task and which one people are at.
 
 `ApplianceStepProgress(…)`
 
-- `required List<Widget> steps`: Step labels in the order they are completed.
-- `required int current`: Zero-based index of the current step.
+- `required List<Widget> steps`: The names of the steps, in order: `Text`s or any widgets.
+- `required int current`: The index of the current step.
 
 Used with it: [`ApplianceButton`](button.md).
 

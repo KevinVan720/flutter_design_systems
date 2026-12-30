@@ -14,11 +14,11 @@ A wheel picker turns through a list of values, one step at a time.
 
 `SpectrumWheelPicker(…)`
 
-- `required List<RawPickerColumn> columns`: The wheels, each with its items.
-- `required List<int> selection`: The index of the chosen item on each wheel.
-- `required ValueChanged<List<int>>? onChanged`: Called with the new choice. Null disables the picker.
-- `String? semanticLabel`: The name of the picker, for a screen reader.
-- `int visibleItemCount = 5`: How many items each wheel shows at once.
+- `required List<RawPickerColumn> columns`: The columns.
+- `required List<int> selection`: The index of the selected row in each column.
+- `required ValueChanged<List<int>>? onChanged`: Called with the new selection when a column stops; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
+- `int visibleItemCount = 5`: How many rows are visible.
 - `bool autofocus = false`: Whether the first column takes the focus when it first appears.
 
 ## Choose a day with a wheel

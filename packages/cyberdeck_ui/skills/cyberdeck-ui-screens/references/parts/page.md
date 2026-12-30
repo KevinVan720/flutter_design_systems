@@ -62,9 +62,9 @@ Opens a page with the `Navigator`.
 `CyberdeckPageRoute<T>(…)`
 
 - `required WidgetBuilder builder`: Builds the page.
-- `RouteSettings? settings`
+- `RouteSettings? settings`: The settings for this route.
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
-- `bool maintainState = true`
+- `bool maintainState = true`: Whether the route should remain in memory when it is inactive.
 
 ## `CyberdeckReadout`
 

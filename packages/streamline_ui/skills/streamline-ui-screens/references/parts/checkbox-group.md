@@ -15,15 +15,15 @@ A checkbox group is one question with several answers, any number of which can b
 `StreamlineCheckboxGroup<T>(…)`
 
 - `required List<T> options`: The options, in order.
-- `required String Function(T) labelOf`: An option's words.
-- `required Set<T> value`: The options checked.
-- `required ValueChanged<Set<T>>? onChanged`: Called with the options checked after a press; null turns the group off.
-- `bool Function(T)? isEnabled`: Whether an option takes a press.
-- `String? legendText`: The question, above the boxes.
-- `String? helperText`: A line of help under them.
-- `String? errorText`: What is wrong, under them.
-- `String? selectAllLabel`: The words of a parent box that checks them all; none when null.
-- `Axis direction = Axis.vertical`: Whether the boxes stand in a column or wrap along a row.
+- `required String Function(T) labelOf`: The label of an option.
+- `required Set<T> value`: The checked options.
+- `required ValueChanged<Set<T>>? onChanged`: Called with the new set; null disables the group.
+- `bool Function(T)? isEnabled`: Whether an option can be changed; null allows all.
+- `String? legendText`: The label above the group.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `String? selectAllLabel`: The label of a checkbox above the others that checks or clears them all; null shows none.
+- `Axis direction = Axis.vertical`: Whether it is a column, or a row that wraps.
 
 Used with it: [`StreamlineCheckbox`](checkbox.md).
 

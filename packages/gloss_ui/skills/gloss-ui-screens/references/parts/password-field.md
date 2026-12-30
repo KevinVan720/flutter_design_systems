@@ -16,14 +16,14 @@ A password field hides what is typed into it, and shows it when asked.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? label`: Custom label content.
-- `String? labelText`: Identifies the password even when the entry is concealed.
+- `String? labelText`: The label above it.
 - `Widget? hint`: Custom hint content.
 - `String? hintText`: Shown while it is empty.
 - `Widget? helper`: Custom helper content.
 - `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
 - `String? errorText`: The error text under it.
-- `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Enter.
 - `bool enabled = true`: Whether it can be used.
 - `Iterable<String> autofillHints = const [AutofillHints.password]`: What autofill can offer: a saved password by default.

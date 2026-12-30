@@ -14,8 +14,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `LedgerProgressBar(…)`
 
-- `required Widget label`: Names the task the bar measures.
-- `double? value`: Completed files divided by the total.
+- `required Widget label`: What is going on; it is read by a screen reader and isn't shown.
+- `double? value`: How far it is, from 0 to 1; null when that isn't known.
 
 Used with it: [`LedgerButton`](button.md).
 

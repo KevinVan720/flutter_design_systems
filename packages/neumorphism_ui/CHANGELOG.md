@@ -6,6 +6,7 @@
   its own tile, so the longer number was the smaller one.
 - The skill `neumorphism-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
+- The package's own import brings ui_core's `RawTimeOfDay` too, so an app needs no import of ui_core for it.
 
 ### Changed
 
@@ -44,7 +45,9 @@
 - In a browser the engine compiled a program for each kind of soft shadow it met for the first time, while the page
   stood still. The shade of the rail beside a page, the shadows a style of your own gives a part, and those of a row that
   is dragged and of the menu over selected text are drawn without a blur now too (`paintBoxShadow` of ui_core 3.22.0) and
-  look the same.
+  look the same. So are the light and the shadow of a chart's bars, slices and points, of a `NeumorphicRelief`, a
+  `NeumorphicPaletteSwatch` and a `NeumorphicAvatarGroup`.
+- A `NeumorphicPieChart` with a single share shows it, as a whole ring. The ring stayed empty.
 - An app stands still for less long on its first visit in a phone's browser: the gradients of its raised and pressed
   surfaces are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look
   the same.

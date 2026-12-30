@@ -14,10 +14,10 @@ An app bar names the current page and holds its main actions.
 
 `ExpressiveAppBar(…)`
 
-- `Widget? title`: Identifies the current screen.
+- `Widget? title`: The title.
 - `Widget? subtitle`: A second line below the title.
 - `Widget? leading`: Something before the title; when null, the back or close button.
-- `List<Widget> actions = const <Widget>[]`: Widgets at the action end of the bar.
+- `List<Widget> actions = const <Widget>[]`: The buttons at the end.
 - `List<ExpressiveMenuEntry> overflow = const <ExpressiveMenuEntry>[]`: More entries for the menu.
 - `bool large = false`
 - `ExpressiveAppBarSize? size`: The size.

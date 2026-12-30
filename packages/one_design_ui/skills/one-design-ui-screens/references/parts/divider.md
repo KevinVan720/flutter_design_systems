@@ -13,7 +13,7 @@ A divider is a line between two parts of a page.
 
 `OneDivider(…)`
 
-- `double indent = 0`: The space left free at both ends of the line.
+- `double indent = 0`: How much shorter it is at both ends.
 
 `OneDivider.dotted(…)`: A dotted line, `indent` from both ends.
 

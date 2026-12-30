@@ -4,5 +4,8 @@
   "title": "Arriving text",
   "examples": {
     "read-captions": "Read live captions"
+  },
+  "parameters": {
+    "text": "The text so far."
   }
 }

@@ -1,11 +1,11 @@
 {
   "widget": "NothingToolbar",
-  "parameters": {
-    "children": "The buttons, in reading order.",
-    "semanticLabel": "The name of the toolbar, for a screen reader.",
-    "direction": "Whether the buttons are in a row or in a column.",
-    "overflowBuilder": "Builds a More button for the buttons that do not fit. Without it the row scrolls.",
-    "framed": "Whether the toolbar has a background and an outline."
-  },
+  "parameters": [
+    "children",
+    "semanticLabel",
+    "direction",
+    "overflowBuilder",
+    "framed"
+  ],
   "keyboardNote": "Each toggle is a `NothingIconButton` with `isSelected`. One that is on is filled."
 }

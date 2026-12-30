@@ -16,11 +16,11 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 - `required List<LacquerToggle<T>> toggles`: The toggles, in order.
 - `required Set<T> selected`: The values that are on.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new set of values on; null turns the group off.
-- `bool multiSelectionEnabled = true`: Whether any number may be on; false makes it one choice of several.
-- `bool emptySelectionAllowed = true`: Whether every toggle may be off at once.
-- `bool iconsOnly = false`: Whether the toggles show their icons alone.
-- `String? semanticLabel`: The group's name, for a screen reader.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with all the values that are on after a press; null disables it.
+- `bool multiSelectionEnabled = true`: Whether several can be on; false allows one.
+- `bool emptySelectionAllowed = true`: Whether all can be off.
+- `bool iconsOnly = false`: Whether toggles with an icon show only the icon.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

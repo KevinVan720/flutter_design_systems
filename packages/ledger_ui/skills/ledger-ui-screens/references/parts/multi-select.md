@@ -14,10 +14,10 @@ A multi-select is a field that holds several answers from a list.
 
 `LedgerMultiSelect<T>(…)`
 
-- `required List<T> values`: Labels already on the draft.
-- `required ValueChanged<List<T>> onChanged`: Receives the updated collection after an addition or removal.
-- `Iterable<T> options = const []`: Labels available to attach.
-- `String? labelText`: Names the collection of selected tags.
+- `required List<T> values`: The chosen values.
+- `required ValueChanged<List<T>> onChanged`: Called with the new values.
+- `Iterable<T> options = const []`: The options it suggests.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of `helperText`.
@@ -25,7 +25,7 @@ A multi-select is a field that holds several answers from a list.
 - `T? Function(String)? onCreate`: Makes a value from a text that isn't an option; null allows only options.
 - `int? maxTags`: The most values it takes; null for no limit.
 - `bool enabled = true`: Whether it can be used.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Tag a draft
 

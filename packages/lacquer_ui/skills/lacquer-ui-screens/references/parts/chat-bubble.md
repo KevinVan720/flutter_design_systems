@@ -15,12 +15,12 @@ A chat bubble holds one message of a conversation, on the side of the person who
 `LacquerMessageBubble(…)`
 
 - `required String text`: The message.
-- `bool outgoing = false`: Whether it is yours: at the end of the line, in your colour.
-- `RawChatRunPosition position = RawChatRunPosition.single`: Its place in a run from one sender (RawChatRunPosition): single, first, middle or last.
-- `String? sender`: The sender's name, over the first incoming message of a run.
-- `DateTime? time`: When it was sent, under the last of a run.
-- `RawChatStatus? status`: What became of yours (RawChatStatus): sending, sent, delivered, read or failed.
-- `VoidCallback? onRetry`: Adds Try again to a message that was not sent.
+- `bool outgoing = false`: Whether it is yours.
+- `RawChatRunPosition position = RawChatRunPosition.single`: Its place among several in a row from one person.
+- `String? sender`: Who sent it, shown above the first of several in a row; not for your own.
+- `DateTime? time`: When it was sent, shown below the last of several in a row.
+- `RawChatStatus? status`: What became of your own message, such as sent or read, shown below the last of several in a row.
+- `VoidCallback? onRetry`: Called by a button that sends a failed message again; null shows no button.
 - `bool? alwaysUse24HourFormat`: Whether the time is shown on a 24-hour clock; null follows the platform.
 
 Used with it: [`LacquerButton`](button.md), [`LacquerIconButton`](icon-button.md).

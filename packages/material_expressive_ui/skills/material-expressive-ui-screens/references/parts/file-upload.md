@@ -8,14 +8,14 @@ A file upload takes a file from someone’s device.
 
 `ExpressiveFileUpload(…)`
 
-- `required String labelText`: Identifies the attachment field.
-- `required VoidCallback? onBrowse`: Opens the browser’s file chooser.
+- `required String labelText`: The label.
+- `required VoidCallback? onBrowse`: Called when the button is pressed, to open a file picker; null disables it.
 - `String? helperText`: The help text under it, such as the kinds of files; null for none.
 - `Widget? browseLabel`: The label of the button; "Choose files" in the app's language when null.
 - `bool dragging = false`: Whether a dragged file is over it.
 - `String? errorText`: The error text under it; null when there is no error.
-- `List<ExpressiveChosenFile> files = const <ExpressiveChosenFile>[]`: Files already selected.
-- `ValueChanged<int>? onRemove`: Removes the chosen file from this example.
+- `List<ExpressiveChosenFile> files = const <ExpressiveChosenFile>[]`: The chosen files.
+- `ValueChanged<int>? onRemove`: Called with the index of a file when its button to remove it is pressed; null shows no such buttons.
 - `String? semanticLabel`: The name for a screen reader; "File input" in the app's language when null.
 - `FocusNode? focusNode`: The focus node of the button; null creates one.
 - `bool autofocus = false`: Whether the button takes the focus when it first appears.

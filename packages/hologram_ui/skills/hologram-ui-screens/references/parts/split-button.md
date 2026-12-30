@@ -13,11 +13,11 @@ A split button joins an action with a menu of its variants.
 
 `HologramSplitButton(…)`
 
-- `required String label`: The main key's words.
-- `required VoidCallback? onPressed`: The main key's press; null turns it off.
-- `required List<RawSplitAction> actions`: The menu's commands: `HologramSplitAction`s, each with a label and a press.
-- `Widget? icon`: The main key's glyph.
-- `String? menuLabel`: What a screen reader calls the menu key.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called on a tap on the button with the label; null disables it.
+- `required List<RawSplitAction> actions`: The actions in the menu.
+- `Widget? icon`: The icon of the button with the label.
+- `String? menuLabel`: The name of the menu button for a screen reader; null uses "More options" in the user's language.
 
 `HologramSplitButton.primary(…)`: A button for the main action of a page, with a menu.
 

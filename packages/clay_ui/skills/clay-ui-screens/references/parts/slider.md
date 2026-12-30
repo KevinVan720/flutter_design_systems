@@ -14,16 +14,16 @@ A slider sets a value by moving a handle along a track.
 
 `ClaySlider(…)`
 
-- `required double value`: Where the ball sits.
-- `required ValueChanged<double>? onChanged`: The new value as the ball moves; null turns the slider off.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called as the value changes; null disables the slider.
 - `double min = 0`: The smallest value.
-- `double max = 1`: The groove's end.
-- `int? divisions`: How many steps it snaps to; null: any value.
+- `double max = 1`: The largest value.
+- `int? divisions`: The number of steps; null moves freely.
 - `ValueChanged<double>? onChangeStart`: Called when a drag begins.
 - `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
-- `String? semanticLabel`: What a screen reader calls it.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader says the value ((v) => '${v.round()} km'); null reads a percentage, as Flutter's Slider does.
-- `FocusNode? focusNode`
+- `String? semanticLabel`: The name for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: Writes the value for a screen reader, such as "20 books"; null reads a percentage of the range.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the volume

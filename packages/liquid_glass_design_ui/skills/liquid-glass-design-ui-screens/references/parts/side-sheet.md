@@ -18,7 +18,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `required Widget inspector`: What it shows.
 - `required Widget child`: The page beside it.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`GlassButton`](icon-button.md).
 

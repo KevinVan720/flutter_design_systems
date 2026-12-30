@@ -1,10 +1,10 @@
 {
   "widget": "showSpectrumActionSheet",
-  "parameters": {
-    "context": "A context inside the app, below its navigator.",
-    "actions": "The choices. Each `SpectrumSheetAction` has a label and `onPressed`, and can have an icon or `isDestructiveAction`.",
-    "title": "A heading above the choices.",
-    "message": "A line of text under the heading."
-  },
+  "parameters": [
+    "context",
+    "actions",
+    "title",
+    "message"
+  ],
   "keyboardNote": "The sheet closes first, then the chosen action runs."
 }

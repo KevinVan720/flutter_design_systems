@@ -14,11 +14,11 @@ A tree view shows items within items, which open and close in place.
 
 `WeTree<T>(…)`
 
-- `required WeTreeController<T> controller`: The nodes.
-- `required String Function(T) labelOf`: A node's words.
-- `Widget? Function(T, {required bool expanded})? iconOf`: What stands before a node's words.
-- `ValueChanged<T>? onActivate`: Called with a node that is opened: by Enter, or a press on one that has no others in it.
-- `String? semanticLabel`: What a screen reader calls the tree.
+- `required WeTreeController<T> controller`: The items, and which of them are open and selected.
+- `required String Function(T) labelOf`: The label of an item.
+- `Widget? Function(T, {required bool expanded})? iconOf`: Returns the icon of an item, such as an open folder when it is `expanded`; null for none.
+- `ValueChanged<T>? onActivate`: Called when an item is opened: with Enter, or with a press on one without rows in it.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`WeListGroup`](grouped-list.md).
 

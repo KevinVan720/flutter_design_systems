@@ -12,13 +12,13 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `HologramCalendar(…)`
 
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `required ValueChanged<DateTime>? onDateChanged`: Called with the day chosen; null turns it off.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `required ValueChanged<DateTime>? onDateChanged`: Called with the chosen day; null disables the calendar.
 - `DateTime? selectedDate`: The chosen day.
-- `DateTime? currentDate`: Today; null: the clock's.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `DateTime? currentDate`: The day to mark as today; null uses the date of the device.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all days from `firstDate` to `lastDate`.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `HologramCalendar.range(…)`: A calendar to choose a range of days: the first tap is its start and the second its end. Also takes `required ValueChanged<HologramDateRange>? onRangeChanged`, `HologramDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
@@ -35,7 +35,6 @@ Choose a day in November, then browse to December and choose another. The date b
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});

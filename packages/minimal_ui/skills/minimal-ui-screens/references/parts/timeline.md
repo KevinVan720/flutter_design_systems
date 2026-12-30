@@ -13,8 +13,8 @@ A timeline lists events in the order they happened.
 
 `MinimalTimeline(…)`
 
-- `required List<MinimalActivity> entries`: The entries, in the order they print.
-- `Widget? emptyLabel`: What an empty log says, in the faint colour.
+- `required List<MinimalActivity> entries`: The entries, in the order they are shown; usually the newest first.
+- `Widget? emptyLabel`: Shown when there are no entries; `MinimalLocalizations.noActivity` when null.
 
 ## Its pieces
 
@@ -29,8 +29,8 @@ A timeline lists events in the order they happened.
 - `Widget? mark`: Something of your own before the text, such as a `MinimalStatusIcon.work`.
 - `String? stamp`: The time as text; `MinimalFormat.stamp` of `at` when null.
 - `VoidCallback? onPressed`: Called when pressed; null for an entry that can't be pressed.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`MinimalButton`](button.md).
 

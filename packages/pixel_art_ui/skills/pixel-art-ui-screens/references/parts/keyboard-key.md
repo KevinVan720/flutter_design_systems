@@ -8,7 +8,7 @@ A keyboard key label shows which key runs a command.
 
 `PixelKbd(label, …)`
 
-- `String label`: The one key's legend.
+- `String label`: What is on the key.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).

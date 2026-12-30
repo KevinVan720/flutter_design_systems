@@ -14,27 +14,27 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `MinimalListTile(…)`
 
-- `required Widget title`: What the row is.
-- `Widget? subtitle`: One caption line under the title.
-- `Widget? below`: Places secondary content beneath the row’s title and subtitle.
-- `Widget? icon`: The row's 18 px icon, in the quiet colour unless iconColor says otherwise.
-- `Color? iconColor`: Overrides the leading icon’s colour.
-- `Widget? leading`: Places a widget before the main label.
-- `double? leadingWidth`: Reserves space for the leading content.
-- `Widget? trailing`: Places a widget at the trailing edge.
-- `Widget? meta`: Displays a short secondary value beside the title.
-- `double? metaWidth`: Reserves room for the secondary value.
-- `String? metaLabel`: Supplies the accessible name for the secondary value.
-- `VoidCallback? onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `bool chevron = false`: Show a chevron affordance (the row pushes a page).
-- `bool destructive = false`: Applies the destructive treatment to the row.
-- `bool? selected`: Indicates whether the item is selected.
-- `bool muted = false`: Uses the muted text treatment for this row.
-- `bool dense = false`: Uses tighter row spacing.
-- `bool enabled = true`: Controls whether the row accepts input.
-- `EdgeInsetsGeometry? padding`: Sets the space between the frame and its content.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `required Widget title`: The title.
+- `Widget? subtitle`: A second line.
+- `Widget? below`: Widgets below the title and `subtitle`, such as an id and tags.
+- `Widget? icon`: An icon at the start.
+- `Color? iconColor`: The icon's colour; null uses the style's `iconColor`, or grey.
+- `Widget? leading`: Something at the start in place of `icon`, such as a `MinimalIconTile` or a `MinimalAvatar`.
+- `double? leadingWidth`: The least width of `icon` or `leading`.
+- `Widget? trailing`: Something before `meta`, such as a tag, a switch or a menu button.
+- `Widget? meta`: A value at the end in grey Geist Mono, such as `12d` or `09:30`.
+- `double? metaWidth`: The width of `meta`, so that what stands before it lines up from row to row; null uses its own.
+- `String? metaLabel`: What a screen reader reads for `meta`, such as `12-day streak` for `12d`.
+- `VoidCallback? onTap`: Called when pressed; null for a row that can't be pressed.
+- `bool chevron = false`: Whether it has an arrow at the end, for a row that opens a page.
+- `bool destructive = false`: Whether it does something destructive: the title and the icon are red.
+- `bool? selected`: Whether it is the selected row; null when rows can't be selected.
+- `bool muted = false`: Whether the title is grey, for something that is done or archived.
+- `bool dense = false`: Whether it is lower than usual, for a long list.
+- `bool enabled = true`: Whether it can be used.
+- `EdgeInsetsGeometry? padding`: The side padding; null uses the style's, or that of the list or the card it is in.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Read a message
 

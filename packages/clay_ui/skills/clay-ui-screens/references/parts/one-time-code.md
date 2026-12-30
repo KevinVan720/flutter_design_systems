@@ -13,16 +13,16 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `ClayOtpField(…)`
 
-- `int length = 6`: How many characters.
+- `int length = 6`: The number of characters.
 - `RawOtpController? controller`: The controller of the code; null creates one.
-- `FocusNode? focusNode`
-- `ValueChanged<String>? onChanged`: Each change of the code.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `ValueChanged<String>? onChanged`: Called when the code changes.
 - `ValueChanged<String>? onCompleted`: Called with the complete code.
 - `bool enabled = true`: Whether it can be used.
 - `bool isError = false`: Whether the code is wrong; the boxes are then red.
 - `bool obscureText = false`: Whether the characters are hidden.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader calls it; null: "One-time code".
+- `String? semanticLabel`: The name for a screen reader; null says "One-time code" in the user's language.
 
 ## Enter a code
 

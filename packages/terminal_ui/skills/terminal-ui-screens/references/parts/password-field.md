@@ -13,9 +13,9 @@ A password field hides what is typed into it, and shows it when asked.
 
 `TermPasswordField(…)`
 
-- `TextEditingController? controller`: Reads the local entry without repeating it in the confirmation.
-- `FocusNode? focusNode`
-- `String? labelText`: Names the editable secret.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label, in the top of the frame.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of `helperText`.
@@ -25,7 +25,7 @@ A password field hides what is typed into it, and shows it when asked.
 - `Widget? error`: A widget in place of `errorText`.
 - `ValueChanged<String>? onSubmitted`: Called with the text when Enter is pressed.
 - `bool enabled = true`: Whether it can be used.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Check your typing
 

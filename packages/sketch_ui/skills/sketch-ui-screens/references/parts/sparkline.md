@@ -14,10 +14,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 `SketchSparkline(…)`
 
 - `required List<double> values`: The values, oldest first.
-- `required String semanticLabel`: What they are, for a screen reader.
-- `double? width`: Its width; null fills the row.
+- `required String semanticLabel`: The name for a screen reader.
+- `double? width`: The width; null fills the width, or is 160 in a `Row`, which sets no limit.
 - `double height = 40`: Its height.
-- `String Function(double)? formatValue`: A value as text.
+- `String Function(double)? formatValue`: Writes a value for a screen reader; null reads the number in the user's language.
 
 Used with it: [`SketchButton`](button.md).
 

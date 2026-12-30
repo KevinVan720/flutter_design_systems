@@ -14,13 +14,13 @@ A reorderable list lets people put its rows in their own order.
 
 `RetroDesktopReorderableListView<T>(…)`
 
-- `required List<T> items`: The rows' values, in order.
-- `required void Function(int, int) onReorder`: Reports the old index and the new index after removal.
-- `required String Function(T) labelOf`: A row's name for a screen reader.
-- `required Widget Function(BuildContext, T) itemBuilder`: Builds the content for each item.
-- `Object Function(T)? keyOf`: Returns a stable identity for each item as its position changes.
-- `bool shrinkWrap = true`: Whether the list takes only its rows' height.
-- `String? gripLabel`: The grip's name for a screen reader.
+- `required List<T> items`: The values of the rows.
+- `required void Function(int, int) onReorder`: Called when a row was moved.
+- `required String Function(T) labelOf`: Returns the name of a row for a screen reader.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds a row; its handle is added at its end.
+- `Object Function(T)? keyOf`: Returns what identifies a row; null takes the value.
+- `bool shrinkWrap = true`: Whether it is only as high as its rows, and doesn't scroll.
+- `String? gripLabel`: The name of the handles for a screen reader; null takes one in the app's language.
 - `MouseCursor? mouseCursor`: The mouse pointer over a handle; null shows a hand.
 
 Used with it: [`RetroDesktopListTile`](list-row.md), [`RetroDesktopSurface`](page.md).

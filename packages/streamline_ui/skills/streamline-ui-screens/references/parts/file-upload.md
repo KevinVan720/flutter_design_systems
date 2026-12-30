@@ -8,14 +8,14 @@ A file upload takes a file from someone’s device.
 
 `StreamlineFileUpload(…)`
 
-- `required VoidCallback? onPressed`: Opens the picker; null disables the box.
-- `required String buttonLabel`: The key's words.
-- `List<String> files = const []`: The files' names.
-- `ValueChanged<int>? onRemoved`: Called with the index of a file to take away; null shows no keys.
-- `String? label`: The words over it.
-- `String? message`: What it takes ('PDF or PNG, up to 10 MB').
-- `String? helperText`: Help under it.
-- `String? errorText`: An error under it.
+- `required VoidCallback? onPressed`: Called when the button is pressed, to open a file picker; null disables it.
+- `required String buttonLabel`: The label of the button.
+- `List<String> files = const []`: The names of the chosen files.
+- `ValueChanged<int>? onRemoved`: Called with the index of the file to remove; null shows no buttons for it.
+- `String? label`: The label above it.
+- `String? message`: A text beside the button, as which files it takes.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `bool dragging = false`: Whether a dragged file is over it, which lights a lamp in its corner.
 
 ## Attach a file

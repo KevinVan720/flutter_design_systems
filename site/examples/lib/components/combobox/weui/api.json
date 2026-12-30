@@ -1,22 +1,22 @@
 {
   "widget": "WeCombobox",
-  "parameters": {
-    "options": "The choices.",
-    "displayStringForOption": "The words of a choice; typing is matched with them.",
-    "onSelected": "Called with the choice made; null turns the list off.",
-    "value": "The choice that holds.",
-    "labelText": "Its name, before what is in it.",
-    "hintText": "Words in the empty field.",
-    "helperText": "A line of help under it.",
-    "errorText": "What is wrong, in place of `helperText`.",
-    "enabled": "Whether it can be used.",
-    "requireSelection": "Whether text that is no choice goes back to the last one when the field loses the focus.",
-    "isOptionEnabled": "Whether a choice can be made; all can when null.",
-    "controller": "Its text; its own when null.",
-    "focusNode": "Its focus; its own when null.",
-    "required": "Whether it has to be filled in.",
-    "search": "Finds the choices for what is typed, in place of matching `options`. The list says that they are on their way, or that they did not come.",
-    "debounceDuration": "How long typing has to rest before `search` runs; at every letter when null.",
-    "menuStyle": "The list's look over `WeThemeData.menuStyle`."
-  }
+  "parameters": [
+    "options",
+    "displayStringForOption",
+    "onSelected",
+    "value",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "enabled",
+    "requireSelection",
+    "isOptionEnabled",
+    "controller",
+    "focusNode",
+    "required",
+    "search",
+    "debounceDuration",
+    "menuStyle"
+  ]
 }

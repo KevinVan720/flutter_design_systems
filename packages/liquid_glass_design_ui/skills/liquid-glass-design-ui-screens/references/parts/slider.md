@@ -19,16 +19,16 @@ A slider sets a value by moving a handle along a track.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when the knob is touched, and when it is let go.
 - `double min = 0`: The values at the two ends.
 - `double max = 1`: The values at the two ends.
-- `double? step`: How far the values the knob can rest on are apart; anywhere when null.
-- `List<GlassSliderTick>? ticks`: Marks under the line. Without a `step`, marks without a name are the only values, and marks with one catch the knob close by.
-- `double? neutralValue`: The value from which the line is coloured to the knob; from its start when null.
-- `bool showThumb = true`: Whether it has a knob; without one the line is pulled from anywhere.
-- `Color? color`: The colour of the line up to the knob; a blue when null.
+- `double? step`: How far the values the knob can rest on are apart, from `min` on; it rests anywhere when null.
+- `List<GlassSliderTick>? ticks`: Marks under the line; none when null.
+- `double? neutralValue`: The value from which the line is coloured to the knob, on either side of it, such as 0 from -1 to 1; from the line's start when null.
+- `bool showThumb = true`: Whether it has a knob.
+- `Color? color`: The colour of the line up to the knob; the page's accent when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says a value; as a share of the way in percent when null.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

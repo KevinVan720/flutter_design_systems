@@ -14,8 +14,8 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `PixelCodeBlock(code, …)`
 
 - `String code`
-- `String? label`: The name of the file.
-- `bool lineNumbers = false`: Shows the numbers.
+- `String? label`: A title, such as the language or the name of the file.
+- `bool lineNumbers = false`: Whether the lines have numbers.
 - `bool wrap = false`: Whether long lines wrap; when false, they scroll sideways.
 - `TextDirection? textDirection`: The direction of the lines.
 - `bool copyable = true`: Whether it has a button that copies the code.

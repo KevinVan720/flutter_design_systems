@@ -14,16 +14,16 @@ A carousel shows a short series of items that people move through sideways.
 
 `FrostedCarouselView(…)`
 
-- `required List<Widget> children`: The child widgets in reading order.
-- `double height = 200`: The vertical space reserved for the component.
-- `double viewportFraction = 1`: Sets the share of the viewport used by one slide.
-- `bool loop = false`: Allows the sequence to wrap around.
+- `required List<Widget> children`: The slides; null in `FrostedCarouselView.builder`.
+- `double height = 200`: The height of the slides.
+- `double viewportFraction = 1`: How much of the width a slide has.
+- `bool loop = false`: Whether the first slide follows the last.
 - `Duration? autoplay`: How long each slide shows before the next; null stays.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onPageChanged`: Receives the index of the new slide.
-- `String? semanticLabel`: The label exposed to a screen reader.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `RawCarouselController? controller`: Moves the carousel from outside, as a `PageController` a `PageView`, for buttons of your own (`RawCarouselController.nextPage`, `RawCarouselController.animateToPage`).
+- `ValueChanged<int>? onPageChanged`: Called with the index of the new slide.
+- `String? semanticLabel`: Its name for a screen reader; null uses `RawWidgetsLocalizations.carouselLabel`, "Carousel".
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 - `bool stepsBesideDots = false`: Whether the buttons for the slide before and the next are beside the dots, and not over the slides, as for pictures that they would cover.
 
 `FrostedCarouselView.builder(…)`: A carousel of `itemCount` slides from `itemBuilder`. Also takes `required int itemCount`, `required IndexedWidgetBuilder itemBuilder`. Without `children`.

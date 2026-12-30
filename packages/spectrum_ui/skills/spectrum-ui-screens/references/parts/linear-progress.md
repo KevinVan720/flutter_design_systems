@@ -14,12 +14,12 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `SpectrumProgressBar(…)`
 
-- `required double? value`: How much is done, from 0 to 1. Null shows that work goes on when the amount is unknown.
+- `required double? value`: How much is done, from 0 to 1; null when that isn't known.
 - `String? labelText`: The label.
 - `String? valueText`: How much is done as a text beside the label, such as "3 of 8"; a percentage when null.
 - `SpectrumSize size = SpectrumSize.m`: How thick the bar and how large the text is.
 - `SpectrumStaticColor? staticColor`: White or black, for one on a picture or a coloured background.
-- `String? semanticLabel`: What is in progress, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 
 ## Its pieces
 

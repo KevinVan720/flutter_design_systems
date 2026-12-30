@@ -1,11 +1,11 @@
 {
   "widget": "SpectrumIllustratedMessage",
-  "parameters": {
-    "title": "What happened, in a few words.",
-    "message": "What to do next.",
-    "illustration": "The picture above the words, usually a `SpectrumIllustration`.",
-    "actions": "Buttons under the message.",
-    "size": "How large the picture and the words are.",
-    "direction": "The picture above the words, or beside them."
-  }
+  "parameters": [
+    "title",
+    "message",
+    "illustration",
+    "actions",
+    "size",
+    "direction"
+  ]
 }

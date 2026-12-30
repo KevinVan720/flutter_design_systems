@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `GlossHoverCard(…)`
 
-- `required Widget child`: The named link that anchors the preview.
-- `required WidgetBuilder content`: Supplies the profile information shown on hover.
-- `double width = 280`: Maximum width of the preview.
+- `required Widget child`: The link or the widget it is a preview of.
+- `required WidgetBuilder content`: What the card holds.
+- `double width = 280`: Its width.
 - `String? semanticLabel`: The name for a screen reader.
 - `MenuController? controller`: Opens and closes it from outside, as for a tap on a phone; null creates one.
 

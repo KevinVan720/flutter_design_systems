@@ -14,12 +14,12 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `ApplianceToggleGroup<T>(…)`
 
-- `required List<ApplianceToggleOption<T>> options`: List and Grid, in reading order.
-- `required Set<T> selected`: Current layout.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
+- `required List<ApplianceToggleOption<T>> options`: The options, in order.
+- `required Set<T> selected`: The values of the chosen options.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the chosen values after a press; null disables all.
 - `bool multiSelectionEnabled = false`: Whether several can be chosen at once.
 - `bool emptySelectionAllowed = false`: Whether the last chosen one can be deselected.
-- `String? semanticLabel`: Names the group.
+- `String? semanticLabel`: The strip's name for a screen reader.
 
 ## Its pieces
 

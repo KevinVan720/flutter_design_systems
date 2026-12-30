@@ -13,10 +13,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `PixelSparkline(…)`
 
-- `required List<double> values`: The values, oldest first.
-- `int width = 40`: Its width, in art pixels.
-- `int height = 12`: Its height, in art pixels.
-- `String? semanticLabel`: What it shows and which way it goes, for a screen reader.
+- `required List<double> values`: The values, with the oldest first.
+- `int width = 40`: The width in art pixels.
+- `int height = 12`: The height in art pixels.
+- `String? semanticLabel`: The name for a screen reader; null when a text beside it says the same.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

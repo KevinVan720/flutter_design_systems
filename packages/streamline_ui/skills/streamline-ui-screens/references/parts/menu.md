@@ -14,10 +14,10 @@ A menu is a list of commands or choices that opens from a button.
 
 `StreamlineMenu(…)`
 
-- `required List<StreamlineMenuEntry> entries`: The items: each a `StreamlineMenuEntry` with a label and `onPressed`, an optional icon, shortcut and `children` for a submenu. `checked` marks the one in force.
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the anchor; its `RawOverlayAnchor` opens, closes and toggles the menu.
+- `required List<StreamlineMenuEntry> entries`: The entries, in order.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button that opens it.
 - `RawPopoverAlign align = RawPopoverAlign.start`: The edge of the button that the menu lines up with.
-- `String? semanticLabel`: Names the menu for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

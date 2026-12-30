@@ -1,4 +1,7 @@
 {
   "widget": "CyberdeckKbd",
-  "parameters": {}
+  "parameters": [
+    "keys",
+    "style"
+  ]
 }

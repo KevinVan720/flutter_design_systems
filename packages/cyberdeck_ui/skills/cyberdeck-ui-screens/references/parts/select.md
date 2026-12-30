@@ -14,12 +14,12 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `CyberdeckSelect<T>(…)`
 
-- `required List<CyberdeckSelectItem<T>> items`: Available options.
-- `required T? value`: Currently selected value, or null for none.
-- `required ValueChanged<T>? onChanged`: Called when an option is picked; null disables the select.
-- `String? labelText`: Optional label above the select box.
-- `String? hintText`: Placeholder text when `value` is null.
-- `String? errorText`: Optional validation error message.
+- `required List<CyberdeckSelectItem<T>> items`: The options in their order.
+- `required T? value`: The chosen option; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new option; null disables it.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while there is no `value`.
+- `String? errorText`: The error text under it.
 - `Widget? label`: A widget above it, in place of `labelText`.
 - `Widget? hint`: A widget that is shown while there is no `value`, in place of `hintText`.
 - `Widget? error`: A widget under it for an error, in place of `errorText`.

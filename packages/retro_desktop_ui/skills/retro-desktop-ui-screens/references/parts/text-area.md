@@ -14,23 +14,23 @@ A text area takes an answer of several lines.
 
 `RetroDesktopTextArea(…)`
 
-- `TextEditingController? controller`
+- `TextEditingController? controller`: The text controller; null creates one.
 - `String? initialValue`: The first text, for a field without a `controller`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
-- `String? labelText`: Name that stays with the note.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? helperText`: The help text under it.
 - `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it, in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
-- `int lines = 4`: Height of the editing area in lines.
+- `int lines = 4`: The number of lines.
 - `int? maxLines`: The number of lines it grows to before it scrolls; null keeps it at `lines`.
 - `String? suggestion`: The whole text as it could go on; what is still missing is shown after the caret, in grey.
 - `bool enabled = true`: Whether it can be used.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
-- `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

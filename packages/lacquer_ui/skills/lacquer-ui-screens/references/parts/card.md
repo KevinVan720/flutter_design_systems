@@ -14,12 +14,12 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `LacquerCard(…)`
 
-- `required Widget child`: What it holds.
-- `LacquerCardOrnament ornament = LacquerCardOrnament.full`: How much ornament it wears.
-- `bool hero = false`: Whether it is the screen's showpiece.
-- `EdgeInsetsGeometry? padding`: The padding round `child` inside the frame; 24 (28 on a hero) when null.
-- `VoidCallback? onTap`: What a press does; null, not a button.
-- `String? semanticLabel`: Its name to a screen reader, as a button.
+- `required Widget child`: The content.
+- `LacquerCardOrnament ornament = LacquerCardOrnament.full`: How much of the theme's frame it has.
+- `bool hero = false`: Whether it is the main card of a page.
+- `EdgeInsetsGeometry? padding`: The space inside its border; when null, that of the style, or else 24, or 28 for a `hero`.
+- `VoidCallback? onTap`: Called when pressed; null for a card that can't be pressed.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

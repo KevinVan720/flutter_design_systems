@@ -14,11 +14,11 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `SpectrumMedia(…)`
 
-- `Widget? child`: The picture, usually an `Image` with `fit: BoxFit.cover`.
-- `double? aspectRatio`: The width divided by the height. By default the picture's own.
-- `Widget? caption`: The text under the picture.
-- `SpectrumIconData placeholderIcon = SpectrumIcons.image`: The icon shown while there is no picture.
-- `String? semanticLabel`: What the picture shows, for a screen reader.
+- `Widget? child`: The picture; null while there is none.
+- `double? aspectRatio`: The width divided by the height; when null, that of the picture.
+- `Widget? caption`: A text under the picture.
+- `SpectrumIconData placeholderIcon = SpectrumIcons.image`: The icon while there is no picture.
+- `String? semanticLabel`: A description of the picture for a screen reader.
 
 ## Its pieces
 

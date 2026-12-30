@@ -13,18 +13,18 @@ A text field takes an answer of a few words on one line.
 
 `AuroraTextField(…)`
 
-- `TextEditingController? controller`: The controller of the text. By default the field has its own.
+- `TextEditingController? controller`: The text controller; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label above the field.
-- `String? hintText`: The hint in an empty field.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The outline turns red.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 - `Widget? leading`: What is before the text, such as an icon.
 - `Widget? trailing`: What is after the text, such as an icon or an `AuroraFieldButton`.
 - `String? prefixText`: Text before the value that isn't part of it, such as a currency.
 - `String? suffixText`: Text after the value that isn't part of it, such as a unit.
-- `ValueChanged<String>? onChanged`: Called with the text as it changes.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when Enter is pressed.
 - `VoidCallback? onEditingComplete`: Called before `onSubmitted`.
 - `TextInputType? keyboardType`: The kind of keyboard.
@@ -39,7 +39,7 @@ A text field takes an answer of a few words on one line.
 - `int? maxLines = 1`: The greatest number of lines; null grows with the text.
 - `int? minLines`: The smallest number of lines.
 - `int? maxLength`: The greatest number of characters.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows fainter.
+- `String? suggestion`: A suggestion for the whole text, from its first letter.
 - `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: Builds the menu of selected text.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 - `FormFieldValidator<String>? validator`: Checks the text in a `Form`, and returns what is wrong, or null.

@@ -13,10 +13,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `KeycapSparkline(…)`
 
-- `required List<double> values`: The values, oldest first.
-- `required String semanticLabel`: What it shows and which way it goes, for a screen reader.
-- `double width = 72`: Its width.
-- `double height = 24`: Its height.
+- `required List<double> values`: The values, the oldest first.
+- `required String semanticLabel`: The name for a screen reader.
+- `double width = 72`: The width.
+- `double height = 24`: The height.
 
 Used with it: [`KeycapButton`](button.md).
 

@@ -14,11 +14,11 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `showHologramDialog<T>(…)` gives `Future<T?>`: Shows the dialog of `builder` over the page, and completes with the value it is closed with.
 
-- `required BuildContext context`: Where it opens.
-- `required WidgetBuilder builder`: Builds the dialog: usually a `HologramDialog` with a title, content and actions, the main one last.
-- `bool? barrierDismissible`: Whether a tap outside closes it.
-- `bool isAlert = false`: Whether it asks for a decision: no dismissal by a tap outside, and a screen reader hears it as an alert.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the dialog.
+- `bool? barrierDismissible`: Whether a press outside closes the dialog. By default it does, unless `isAlert` is true.
+- `bool isAlert = false`: Whether the dialog needs an answer before the user can go on.
+- `String? semanticLabel`: The name of the dialog for a screen reader.
 
 Used with it: [`HologramButton`](button.md), [`HologramDialog`](over-the-page.md).
 

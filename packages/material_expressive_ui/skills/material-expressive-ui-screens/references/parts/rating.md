@@ -13,11 +13,11 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `ExpressiveRating(…)`
 
-- `required double value`: Score currently shown by the marks.
+- `required double value`: The number of stars, rounded to halves.
 - `int max = 5`: The number of stars.
-- `ValueChanged<int>? onChanged`: Receives the new score.
+- `ValueChanged<int>? onChanged`: Called with the number of the star that is pressed; null only shows the rating.
 - `ExpressiveRatingSize size = ExpressiveRatingSize.medium`: The size of the stars.
-- `String? semanticLabel`: Names the read-only rating. The interactive stars use their individual labels.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

@@ -13,15 +13,15 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `PolariscopeSplitView(…)`
 
-- `required Widget first`: The first pane: the start one, or the top one.
+- `required Widget first`: The pane at the start or at the top.
 - `required Widget second`: The second pane.
-- `Axis axis = Axis.horizontal`: The way the panes lie.
-- `double? fraction`: The first pane's share, when the caller holds it.
-- `double initialFraction = 0.5`: The first pane's share to begin with.
-- `ValueChanged<double>? onChanged`: Called with each new share.
-- `double minFirst = 0`: The least the first pane keeps, in logical pixels.
-- `double minSecond = 0`: The least the second pane keeps.
-- `String? semanticLabel`: What a screen reader calls the divider.
+- `Axis axis = Axis.horizontal`: Whether the panes are side by side or below each other.
+- `double? fraction`: The share of the first pane, from 0 to 1; when null, the widget keeps it itself.
+- `double initialFraction = 0.5`: The first pane's share at first.
+- `ValueChanged<double>? onChanged`: Called with the new share while the line is moved.
+- `double minFirst = 0`: The least width or height of the first pane.
+- `double minSecond = 0`: The least width or height of the second pane.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Resize the panes
 

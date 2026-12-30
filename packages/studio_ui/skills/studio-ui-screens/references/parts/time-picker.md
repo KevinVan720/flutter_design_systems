@@ -13,8 +13,8 @@ A time picker takes a time of day.
 
 `StudioTimePicker(…)`
 
-- `required StudioTime value`: Hour and minute of the reminder.
-- `required ValueChanged<StudioTime>? onChanged`: Receives the updated reminder time.
+- `required StudioTime value`: The time.
+- `required ValueChanged<StudioTime>? onChanged`: Called with the time when a wheel stops; null disables it.
 - `int minuteInterval = 5`: The step between the minutes.
 - `String? semanticLabel`: The name for a screen reader, which reads "Hour" or "Minute" after it.
 - `String? errorText`: The error text under it.

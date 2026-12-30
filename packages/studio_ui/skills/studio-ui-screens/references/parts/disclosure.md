@@ -13,10 +13,10 @@ A disclosure hides a detail under a line that opens it.
 
 `StudioDisclosure(…)`
 
-- `required Widget title`: What it is about.
-- `required Widget child`: What it shows open.
-- `bool initiallyExpanded = false`: Whether it starts open.
-- `ValueChanged<bool>? onExpansionChanged`: Called as it opens or closes.
+- `required Widget title`: The title, which is always shown.
+- `required Widget child`: The content shown while it is open.
+- `bool initiallyExpanded = false`: Whether it is open at first.
+- `ValueChanged<bool>? onExpansionChanged`: Called when it opens or closes.
 - `Object? value`: What stands for it in a `StudioAccordion`.
 - `int? headingLevel`: The level of the title as a heading, from 1 to 6, for a screen reader.
 

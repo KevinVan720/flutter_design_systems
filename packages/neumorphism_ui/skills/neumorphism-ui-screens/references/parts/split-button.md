@@ -13,10 +13,10 @@ A split button joins an action with a menu of its variants.
 
 `NeumorphicSplitButton(…)`
 
-- `required Widget label`: Name of the primary action.
-- `required VoidCallback? onPressed`: Saves the current draft.
-- `required List<NeumorphicSplitAction> actions`: Supplies the alternate save action.
-- `String? menuLabel`: Names the control that opens the alternate action.
+- `required Widget label`: The label of the first button.
+- `required VoidCallback? onPressed`: Called when the first button is pressed; null disables it, but not the menu.
+- `required List<NeumorphicSplitAction> actions`: The menu's actions.
+- `String? menuLabel`: The name of the menu's button for a screen reader; null says "More options" in the user's language.
 
 ## Its pieces
 

@@ -14,7 +14,7 @@ Step progress shows the steps of a task and which one people are at.
 
 `TermSteps(…)`
 
-- `required List<({String label, TermStepState state})> steps`: Names and completion states in reading order.
+- `required List<({String label, TermStepState state})> steps`: The label of each step and how far it is.
 
 ## Its pieces
 

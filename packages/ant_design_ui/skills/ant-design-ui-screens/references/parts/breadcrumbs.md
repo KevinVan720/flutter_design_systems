@@ -13,9 +13,9 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `AntBreadcrumb(…)`
 
-- `required List<AntBreadcrumbItem> items`: The steps, the first page first.
-- `Widget? separator`: What stands between two steps; a slash when null.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required List<AntBreadcrumbItem> items`: The pages, starting with the first.
+- `Widget? separator`: What is between two pages; a slash when null.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

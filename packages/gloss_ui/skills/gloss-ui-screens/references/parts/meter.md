@@ -13,11 +13,11 @@ A meter shows how much of a limited amount is in use.
 
 `GlossMeter(…)`
 
-- `required double value`: Current number of occupants.
-- `required Widget label`: Names the measured quantity.
-- `double max = 1`: The maximum value.
-- `double? high`: Sets the threshold for a high reading.
-- `Widget? valueText`: Supplies the text used to describe the amount.
+- `required double value`: How full the bar is, up to `max`.
+- `required Widget label`: What it measures.
+- `double max = 1`: The value of a full bar.
+- `double? high`: The value past which it turns red; null for never.
+- `Widget? valueText`: The value as text; a percentage when null.
 
 `GlossMeter.parts(…)`: A meter of several `parts`, each in its own colour, with a name and an amount below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
 

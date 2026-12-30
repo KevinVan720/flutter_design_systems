@@ -13,14 +13,14 @@ A split button joins an action with a menu of its variants.
 
 `SpectrumSplitButton(…)`
 
-- `required String label`: The text of the main button.
-- `required VoidCallback? onPressed`: Called when the main button is pressed. Null disables it.
-- `required List<RawSplitAction> actions`: The other actions, shown in the menu.
-- `Widget? icon`: An icon before the text.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when the label is pressed; null disables the label, but not the menu.
+- `required List<RawSplitAction> actions`: The actions in the menu, in order.
+- `Widget? icon`: An icon before the label.
 - `SpectrumButtonVariant variant = SpectrumButtonVariant.primary`: The kind of button, which sets its colour.
 - `SpectrumFillStyle? fillStyle`: Whether it is filled or has only a border; when null, `SpectrumThemeData.outlinedButtons` decides.
 - `SpectrumSize size = SpectrumSize.m`: The size.
-- `String? menuLabel`: The name of the menu button, for a screen reader.
+- `String? menuLabel`: The name of the arrow for a screen reader; in the app's language when null.
 - `SpectrumStyle? menuStyle`: The style of the menu, over `SpectrumThemeData.menuStyle`.
 
 ## Its pieces

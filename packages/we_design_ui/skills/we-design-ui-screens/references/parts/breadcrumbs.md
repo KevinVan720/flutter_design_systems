@@ -13,8 +13,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `WeBreadcrumb(…)`
 
-- `required List<WeCrumb> crumbs`: The steps, the first page first.
-- `String? semanticLabel`: Its name for a screen reader.
+- `required List<WeCrumb> crumbs`: The pages, from the first page down to the current one.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

@@ -13,12 +13,12 @@ An accordion is a stack of headings that each open their own text.
 
 `MinimalAccordion<T>(…)`
 
-- `required List<Widget> children`: The sections, `MinimalDisclosure`s in reading order; each one's `value` makes it a section the accordion keeps.
-- `Set<T>? expanded`: The open sections' values, when the caller keeps them.
-- `Set<T> initiallyExpanded = const {}`: The values of the sections open at first.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the open sections' values after a press.
-- `bool multiple = true`: Whether several sections may be open at once; false opens one at a time.
-- `bool collapsible = true`: Whether the open section of a one-open accordion shuts on its own press.
+- `required List<Widget> children`: The rows, usually `MinimalDisclosure`s.
+- `Set<T>? expanded`: The values of the open rows; null keeps them inside, starting with `initiallyExpanded`.
+- `Set<T> initiallyExpanded = const {}`: The values of the rows that are open at first, when `expanded` is null.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values of the open rows when one opens or closes.
+- `bool multiple = true`: Whether several rows can be open at once.
+- `bool collapsible = true`: Whether the open row can be closed when `multiple` is false.
 - `int? headingLevel`: The level of the titles as headings for a screen reader, from 1 to 6.
 
 Used with it: [`MinimalDisclosure`](disclosure.md).

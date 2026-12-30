@@ -13,8 +13,8 @@ A time picker takes a time of day.
 
 `ComicTimePicker(…)`
 
-- `ComicTime? value`: Hour and minute of the reminder.
-- `ValueChanged<ComicTime>? onChanged`: Receives the updated reminder time.
+- `ComicTime? value`: The chosen time.
+- `ValueChanged<ComicTime>? onChanged`: Called with the time chosen; null disables it.
 - `String? errorText`: The error text under it.
 - `int minuteStep = 1`: The minutes from one choice to the next, such as 15.
 - `bool? use24hFormat`: Whether it uses a 24-hour clock; null follows the platform.

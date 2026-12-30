@@ -13,9 +13,9 @@ Arriving text shows words as they come in, without moving what is already there.
 
 `FrostedArrivingText(text, …)`
 
-- `String text`: All the text so far.
-- `required bool done`: Whether that is all of it.
-- `bool isNew = false`: Whether the words it starts with come in as well.
+- `String text`: The text so far.
+- `required bool done`: Whether the text is complete.
+- `bool isNew = false`: Whether the first words fade in too, as for the next paragraph of a text that is being written.
 - `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 
 `FrostedArrivingText.rich(…)`: The whole `span` so far, with several styles, links or small widgets. Also takes `InlineSpan span`. Without `text`.

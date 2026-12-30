@@ -34,9 +34,9 @@ A switch with its label.
 - `required Widget label`: The label.
 - `required bool value`: Whether it is on.
 - `String? subtitle`: The text below the label.
-- `ValueChanged<bool>? onChanged`
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `RetroDesktopCheckRow`
 
@@ -47,11 +47,11 @@ A checkbox with its label.
 - `required Widget label`: The label.
 - `String? subtitle`: The text below the label.
 - `required bool value`: Whether it is checked.
-- `ValueChanged<bool>? onChanged`
+- `ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
 - `bool isError = false`: Whether it is shown as wrong.
 - `String? errorText`: The error text below the label; the checkbox is then shown as wrong.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool mixed = false`: Whether it is shown as partly checked, such as "Select all" when only some are.
 
 ## `RetroDesktopPopupButton`
@@ -62,9 +62,9 @@ A button that shows what is chosen, and opens a list of your own.
 
 - `Widget value`: What is chosen.
 - `Widget? icon`: The icon before it.
-- `VoidCallback? onPressed`
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `RetroDesktopDateField`
 
@@ -133,9 +133,9 @@ A task with a checkbox and when it is due.
 - `bool selected = false`: Whether it is selected.
 - `bool isFirst = false`: Whether it has no line above it.
 - `ValueChanged<bool>? onChanged`: Called when it is checked or unchecked; null disables the checkbox.
-- `VoidCallback? onPressed`
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `RetroDesktopSections`
 
@@ -160,8 +160,8 @@ A button that is held, for what can't be undone.
 - `Widget? icon`: The icon before the text; null for none.
 - `bool isDestructiveAction = false`: Whether it deletes something: a stop sign is before the text.
 - `RawConfirmErrorCallback? onError`: Called with the error if `onConfirm` fails; null reports it to Flutter.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 
@@ -180,4 +180,4 @@ A button that is held, for what can't be undone.
 - `Widget icon = const Icon(RetroDesktopGlyphs.fileText)`: The icon before the name.
 - `bool selected = false`: Whether the icon has the accent colour, such as for a file that is pinned.
 - `List<(String, String?)> cells = const []`: The text of each other column, with an optional smaller one below it.
-- `VoidCallback? onPressed`
+- `VoidCallback? onPressed`: Called when pressed; null disables it.

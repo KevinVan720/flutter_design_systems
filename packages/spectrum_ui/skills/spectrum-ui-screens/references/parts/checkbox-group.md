@@ -17,16 +17,16 @@ A checkbox group is one question with several answers, any number of which can b
 - `required List<T> options`: The options, in order.
 - `required String Function(T) labelOf`: The label of an option.
 - `required Set<T> value`: The checked options.
-- `required ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press. Null disables the group.
-- `bool Function(T)? isEnabled`: Decides which options can be checked.
-- `Axis direction = Axis.vertical`: Whether the boxes are in a column, or in a row that wraps.
+- `required ValueChanged<Set<T>>? onChanged`: Called with the checked options; null disables all of them.
+- `bool Function(T)? isEnabled`: Whether an option can be selected; all can when null.
+- `Axis direction = Axis.vertical`: Whether the options are below each other or side by side.
 - `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
 - `bool? emphasized`: Whether it has the accent colour while it is on, instead of black; when null, as in its form.
-- `String? labelText`: The question above the boxes.
-- `String? helperText`: Help under the boxes.
-- `String? errorText`: An error message under the boxes.
-- `bool required = false`: Whether at least one option must be checked. A screen reader says so.
-- `String? selectAllLabel`: The label of a box that checks every option. Null leaves that box out.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `bool required = false`: Whether at least one must be checked.
+- `String? selectAllLabel`: The label of a checkbox above the options that checks all of them; null shows none.
 
 ## Its pieces
 

@@ -21,7 +21,7 @@ A button of a dialog, with what it returns.
 
 - `Widget label`: Its label.
 - `T? value`: What the dialog returns.
-- `VoidCallback? onPressed`
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
 - `bool enabled = true`: Whether it can be used.
 - `bool isDefaultAction = false`: Whether it is the main button.
 - `bool isDestructiveAction = false`: Whether it deletes something: a stop sign is before its label.

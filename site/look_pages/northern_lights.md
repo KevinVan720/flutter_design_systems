@@ -86,7 +86,7 @@ With a mouse the light comes to the edge that you point at, and on a touch scree
 
 ## Languages and accessibility
 
-- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core, which the package exports.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. `RawWidgetsLocalizations` comes with the package.
 - Give every control without text a `semanticLabel`.
 - A line of light on the edge shows the focus.
 - With Reduce Motion the light doesn't move.

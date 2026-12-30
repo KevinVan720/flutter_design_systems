@@ -2,7 +2,7 @@ Only the controls are glass, not the page. It suits an app that should feel at h
 
 ## Build an app
 
-`GlassApp` takes the place of `MaterialApp`; for a router there is `GlassApp.router`, with a `GlassPage` for each page. To keep your `MaterialApp`, put a `GlassHost` in its `builder:`.
+`GlassApp` takes the place of `MaterialApp`; for a router there is `GlassApp.router`, with a `GlassPage` for each page. To keep your `MaterialApp`, put a `GlassHost` in its `builder:`. Both load the shaders that draw the glass. An app that has a `GlassScope` alone calls `await loadGlass()` before `runApp`.
 
 Each page has a `GlassNavigationBar` at the top. A `GlassTabBar` over the page switches between the main pages of an app:
 
@@ -293,7 +293,7 @@ Future<void> askForCorners() async {
 
 ## Languages and accessibility
 
-- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core, which the package exports.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. `RawWidgetsLocalizations` comes with the package.
 - Give every control without text a `semanticLabel`, and set `tabs: true` on a `GlassSegmentedControl` that switches between pages.
 - On iOS and macOS the glass follows Reduce Transparency, Increase Contrast and Reduce Motion. Your own widgets can read these settings with `GlassScope.reduceTransparencyOf` and `GlassScope.highContrastOf`. Android has no setting for transparency.
 - In dark mode keep what is under the glass dark, or text on it is hard to read.

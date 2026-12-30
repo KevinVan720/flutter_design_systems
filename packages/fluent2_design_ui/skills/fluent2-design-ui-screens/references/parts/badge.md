@@ -13,15 +13,15 @@ A count badge shows a small number beside a name or a symbol.
 
 `Fluent2Badge(count, …)`
 
-- `int count`: What it counts.
-- `String? semanticLabel`: Names what the badge counts for a screen reader.
-- `Widget? child`: Supplies the content inside the component.
-- `int overflowCount = 99`: The largest count shown before it reads N+.
-- `bool showZero = false`: Draw a zero count instead of nothing.
-- `Fluent2BadgeCountColor color = Fluent2BadgeCountColor.brand`: Fluent's color.
-- `Fluent2BadgeAppearance appearance = Fluent2BadgeAppearance.filled`: Selects the component’s visual treatment.
-- `Fluent2BadgeSize size = Fluent2BadgeSize.medium`: Selects the size of the component.
-- `Fluent2BadgeShape shape = Fluent2BadgeShape.circular`: Chooses the outline of the component.
+- `int count`: The number.
+- `String? semanticLabel`: The name for a screen reader, such as "3 unread messages"; when null the number, or "New" for a dot.
+- `Widget? child`: What the badge is on; null shows the badge alone.
+- `int overflowCount = 99`: The largest number shown.
+- `bool showZero = false`: Whether it is shown for 0.
+- `Fluent2BadgeCountColor color = Fluent2BadgeCountColor.brand`: The colour.
+- `Fluent2BadgeAppearance appearance = Fluent2BadgeAppearance.filled`: Whether it is `Fluent2BadgeAppearance.filled` or `Fluent2BadgeAppearance.ghost`.
+- `Fluent2BadgeSize size = Fluent2BadgeSize.medium`: The size.
+- `Fluent2BadgeShape shape = Fluent2BadgeShape.circular`: The corners.
 
 `Fluent2Badge.dot(…)`: A small dot that says only that there is something new. Without `count`, `overflowCount`, `showZero`, `size`.
 

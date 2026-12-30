@@ -14,15 +14,15 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `PixelCombobox<T>(…)`
 
-- `required Iterable<T> options`: What it suggests as you type.
-- `ValueChanged<T>? onSelected`: Called with the option taken.
-- `T? value`: The option chosen, checked in the list.
+- `required Iterable<T> options`: The options it suggests.
+- `ValueChanged<T>? onSelected`: Called with the option that is selected.
+- `T? value`: The selected option.
 - `String Function(T) displayStringForOption = _words`: The text of an option.
-- `String? labelText`: The words over the well.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `bool requireSelection = false`: Whether only an option may stand in the well.
+- `bool requireSelection = false`: Whether only an option can stay in the field.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `PixelStyle? menuStyle`: The style of the list of options, over `PixelThemeData.menuStyle`.

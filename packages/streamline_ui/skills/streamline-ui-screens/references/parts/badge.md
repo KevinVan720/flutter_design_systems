@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `StreamlineBadge(…)`
 
-- `String? label`: The count, printed on an enamel disc in a chrome rim; null shows a lit pilot lamp.
-- `Widget? child`: What the badge sits on, at its top end corner.
-- `StreamlineTone tone = StreamlineTone.danger`: The glass: danger (red) by default, or neutral, info (blue), success (jade) or warning (amber).
-- `String? semanticLabel`: What the badge says to a screen reader.
+- `String? label`: Its text, usually a count; null shows a light.
+- `Widget? child`: What it marks; null shows the badge on its own.
+- `StreamlineTone tone = StreamlineTone.danger`: Its colour.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 ## Its pieces
 

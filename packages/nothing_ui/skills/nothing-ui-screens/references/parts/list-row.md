@@ -14,14 +14,14 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `NothingListTile(…)`
 
-- `required Widget title`: The first line of the row.
-- `Widget? subtitle`: A second line in a softer grey.
-- `Widget? leading`: An icon or avatar before the text.
-- `Widget? trailing`: A value, icon or control at the end of the row.
-- `VoidCallback? onTap`: Called when the row is tapped. Without it the row is not a button.
-- `VoidCallback? onLongPress`: Called when the row is held down.
-- `bool selected = false`: Whether this is the chosen row.
-- `bool enabled = true`: Whether the row can be used.
+- `required Widget title`: The title.
+- `Widget? subtitle`: The second line.
+- `Widget? leading`: What is before the title, such as an icon or a picture.
+- `Widget? trailing`: What is at the end, such as a switch or a value.
+- `VoidCallback? onTap`: Called when pressed; null: it can't be pressed.
+- `VoidCallback? onLongPress`: Called on a long press.
+- `bool selected = false`: Whether it is the chosen one.
+- `bool enabled = true`: Whether it can be used.
 - `String? semanticLabel`: The name for a screen reader; null reads the text.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.

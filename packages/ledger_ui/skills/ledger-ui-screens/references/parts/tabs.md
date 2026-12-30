@@ -14,12 +14,12 @@ Tabs switch between the sections of one page.
 
 `LedgerTabs(…)`
 
-- `required List<Widget> tabs`: Section names in reading order.
-- `required int selectedIndex`: Index of the current section.
-- `ValueChanged<int>? onSelected`: Receives the chosen index.
-- `List<int?>? counts`: Optional figures alongside the tab labels.
+- `required List<Widget> tabs`: The labels of the tabs.
+- `required int selectedIndex`: The open tab.
+- `ValueChanged<int>? onSelected`: Called with the tab that is pressed; null disables them.
+- `List<int?>? counts`: A number after the label of each tab, null for a tab without one.
 - `List<Widget>? children`: The section of each tab; null shows only the tabs.
-- `EdgeInsetsGeometry padding = EdgeInsets.zero`: Insets the tab bar.
+- `EdgeInsetsGeometry padding = EdgeInsets.zero`: The space around the labels.
 
 ## Switch sections
 

@@ -13,17 +13,17 @@ A range slider sets a lowest and a highest value on one track.
 
 `FrostedRangeSlider(…)`
 
-- `required RawRangeValues values`: Lower and upper prices on the track.
-- `required ValueChanged<RawRangeValues>? onChanged`: Receives the updated bounds.
+- `required RawRangeValues values`: The range.
+- `required ValueChanged<RawRangeValues>? onChanged`: Called when a knob moves; null disables it.
 - `double min = 0`: The lowest value.
-- `double max = 1`: Largest allowed price.
+- `double max = 1`: The highest value.
 - `int? divisions`: How many steps there are; null moves freely.
 - `double minGap = 0`: The smallest distance between the knobs.
-- `String Function(double)? semanticFormatterCallback`: Formats the selected price in dollars.
+- `String Function(double)? semanticFormatterCallback`: Writes a value for a screen reader, as in Flutter's `RangeSlider`.
 - `ValueChanged<RawRangeValues>? onChangeStart`: Called when a drag begins.
 - `ValueChanged<RawRangeValues>? onChangeEnd`: Called when a drag ends.
-- `String? startLabel`: Names the lower price.
-- `String? endLabel`: Names the upper price.
+- `String? startLabel`: The name of the lower knob for a screen reader; null uses `RawWidgetsLocalizations.rangeSliderStartLabel`, "Minimum".
+- `String? endLabel`: The name of the upper knob for a screen reader; null uses `RawWidgetsLocalizations.rangeSliderEndLabel`, "Maximum".
 
 ## Choose a price range
 

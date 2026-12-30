@@ -4,7 +4,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streamline_ui/streamline_ui.dart';
 import 'package:streamline_ui_example/instruments.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:ui_core_test/ui_core_test.dart';
 
 Future<void> _pump(

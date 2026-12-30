@@ -12,9 +12,9 @@ A colour picker takes a colour and shows its hex code.
 
 `SpectrumColorPicker(…)`
 
-- `required Color value`: The current colour.
-- `required ValueChanged<Color> onChanged`: Called with the new colour as it changes.
-- `bool showAlpha = false`: Whether to show a strip for the opacity.
+- `required Color value`: The colour.
+- `required ValueChanged<Color> onChanged`: Called with the new colour while it changes.
+- `bool showAlpha = false`: Whether the opacity can be chosen too.
 - `String? hueLabel`: The label of the slider for the hue; null for none.
 - `String? alphaLabel`: The label of the slider for the opacity; null for none.
 - `String? numberLabel`: The label of the field for the code; null for none.

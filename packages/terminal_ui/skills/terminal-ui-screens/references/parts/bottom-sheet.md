@@ -14,10 +14,10 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `TermSheet(…)`
 
-- `Widget? title`: Heading inside the terminal panel.
-- `required Widget child`: Contents of the panel.
+- `Widget? title`: Its title.
+- `required Widget child`: Its content.
 - `List<Widget> actions = const []`: Its buttons, the main one last.
-- `Widget? footer = const TermCloseHint()`: Keyboard hint along the lower edge.
+- `Widget? footer = const TermCloseHint()`: The text in the bottom of the frame; it says "esc close" in the app's language if you give none.
 - `int cols = 64`: Its greatest width, in cells.
 
 Used with it: [`TermButton`](button.md).

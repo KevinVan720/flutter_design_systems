@@ -13,17 +13,17 @@ A pie or donut chart shows how a whole is divided.
 
 `AntPieChart(…)`
 
-- `required List<RawPieSlice> slices`: The parts, the greatest first where their order is free.
-- `required String semanticLabel`: The chart's name for a screen reader, which then says what the data shows.
-- `double size = 180`: How wide it is.
-- `double innerRadius = 0`: How much of the radius stays open in the middle, from 0 to 1.
-- `Widget? center`: What stands in the open middle: a total.
-- `bool legend = true`: Whether the names of the slices stand over it.
-- `AntChartValueFormat? valueFormat`: How the amounts are written.
+- `required List<RawPieSlice> slices`: The slices, in order.
+- `required String semanticLabel`: The name for a screen reader.
+- `double size = 180`: The width and the height.
+- `double innerRadius = 0`: The radius of the hole in the middle, as a fraction of the whole radius from 0 to 1.
+- `Widget? center`: What is in the hole, such as the total.
+- `bool legend = true`: Whether the names of the slices are listed above it.
+- `AntChartValueFormat? valueFormat`: How a value is written; as a plain number when null.
 - `int? highlighted`: The index of the slice that stands out while none is picked.
 - `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
 - `AntChartInteraction interaction = AntChartInteraction.tapAndDrag`: Which gestures pick a slice.
-- `ValueChanged<int?>? onActiveSliceChanged`: Called with the picked slice's place, or null when it is let go.
+- `ValueChanged<int?>? onActiveSliceChanged`: Called with the index of the picked slice, and with null when none is picked.
 - `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

@@ -14,10 +14,10 @@ A segmented control is a row of short options, one of which is always on.
 
 `CyberdeckSegmentedButton<T>(…)`
 
-- `required List<CyberdeckSegment<T>> segments`: The choices, two to five.
-- `required T value`: The current value.
-- `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the control off.
-- `String? semanticLabel`: The control's name, for a screen reader.
+- `required List<CyberdeckSegment<T>> segments`: The segments, two to five of them.
+- `required T value`: The chosen value.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

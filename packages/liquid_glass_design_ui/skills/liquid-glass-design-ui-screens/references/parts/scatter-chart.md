@@ -16,8 +16,8 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `required String semanticLabel`: What the chart shows ("Height and stride"), said first by a screen reader.
 - `required List<GlassChartSeries> series`: The points: each series' `GlassChartSeries.x` and values.
 - `bool includesZero = true`: Whether both scales reach 0.
-- `RawChartValueFormat? valueFormat`: How the values are written; null: the reader's numbers.
-- `RawChartFormat? formatX`: How x's numbers are written; null: the reader's numbers.
+- `RawChartValueFormat? valueFormat`: How the values are written; null: as the user's language writes numbers.
+- `RawChartFormat? formatX`: How the numbers of x are written; null: as the user's language writes them.
 - `ValueChanged<RawChartPointRef?>? onSelected`: Called with the point picked (its series and its place in it), or null when the pick goes.
 - `GlassChartCalloutBuilder? calloutBuilder`: What the callout over a picked point shows; null: a `GlassChartCallout` of its x and value.
 - `bool enabled = true`: Whether a finger, a mouse or the keyboard picks a point.

@@ -12,11 +12,11 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `PixelStatusView(…)`
 
-- `required Widget title`: What will be here.
-- `Widget? message`: How it gets here.
-- `PixelIconData? icon`: The glyph over the title.
+- `required Widget title`: The title.
+- `Widget? message`: What to do about it.
+- `PixelIconData? icon`: The icon; that of the `tone` when null.
 - `PixelTone? tone`: What it means, which gives the icon its colour; null for grey.
-- `List<Widget> actions = const []`: The thing to do: a key.
+- `List<Widget> actions = const []`: The buttons, in order.
 - `bool compact = false`: Whether it is smaller, such as for a card.
 
 ## Its pieces

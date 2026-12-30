@@ -1,10 +1,10 @@
 {
   "widget": "HyperTable",
-  "parameters": {
-    "columns": "The columns. Each `HyperTableColumn` has a label.",
-    "rows": "The rows, with one widget for each column.",
-    "striped": "Whether every second row has a background of its own.",
-    "semanticLabel": "The name of the table, for a screen reader.",
-    "style": "The text style and the padding of the cells."
-  }
+  "parameters": [
+    "columns",
+    "rows",
+    "striped",
+    "semanticLabel",
+    "style"
+  ]
 }

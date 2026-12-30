@@ -12,9 +12,9 @@ A colour picker takes a colour and shows its hex code.
 
 `ExpressiveColorPicker(…)`
 
-- `required Color value`: The current colour.
-- `required ValueChanged<Color>? onChanged`: Receives the chosen colour.
-- `bool showAlpha = false`: Includes a control for opacity.
+- `required Color value`: The colour.
+- `required ValueChanged<Color>? onChanged`: Called with the new colour while it changes; null disables it.
+- `bool showAlpha = false`: Whether it has a slider for the opacity.
 - `bool showHex = true`: Whether it has a field for the hex code.
 - `double areaHeight = 180`: The height of the area.
 

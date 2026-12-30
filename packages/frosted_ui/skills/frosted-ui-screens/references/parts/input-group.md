@@ -13,25 +13,25 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `FrostedInputGroup(…)`
 
-- `String? labelText`: Identifies the value and its unit.
+- `String? labelText`: The label above the field.
 - `Widget? label`: The label as a widget, instead of `labelText`.
 - `Widget? prefix`: What is at the start of the field.
-- `Widget? suffix`: Fixed kilogram unit beside the editable value.
+- `Widget? suffix`: What is at the end of the field.
 - `String? value`: The text, when your app keeps it.
-- `ValueChanged<String>? onChanged`: Receives only the editable portion.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called at Enter.
 - `TextEditingController? controller`: The controller of the text; null uses its own.
 - `FocusNode? focusNode`: The focus node; null uses its own.
 - `String? hintText`: The hint in the empty field.
 - `Widget? hint`: The hint as a widget, instead of `hintText`.
-- `String? helperText`
+- `String? helperText`: The help text below it.
 - `Widget? helper`: The help text as a widget, instead of `helperText`.
-- `String? errorText`
+- `String? errorText`: The error message below it, instead of `helperText`.
 - `Widget? error`: The error message as a widget, instead of `errorText`.
 - `bool enabled = true`: Whether it can be used.
-- `TextInputType? keyboardType`: Requests a keyboard with decimal input.
+- `TextInputType? keyboardType`: The type of the on-screen keyboard.
 - `List<TextInputFormatter>? inputFormatters`: Change or refuse what is typed.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## Weigh a parcel
 

@@ -1,9 +1,9 @@
 {
   "widget": "WeSparkline",
-  "parameters": {
-    "values": "The values, the oldest first.",
-    "semanticLabel": "What the line says, for a screen reader; null, nothing: where words beside it say it already.",
-    "width": "How wide it is; null fills the room.",
-    "height": "How high it is."
-  }
+  "parameters": [
+    "values",
+    "semanticLabel",
+    "width",
+    "height"
+  ]
 }

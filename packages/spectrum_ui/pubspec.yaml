@@ -21,13 +21,13 @@ environment:
 resolution: workspace
 
 screenshots:
-  - description: "Adobe Spectrum on a 1024 × 768 desktop in light mode: a project's chat on a white sheet over a grey workspace, faint coloured light in the message field."
+  - description: "Adobe Spectrum on a 1024 × 768 desktop in light mode: a chat with an agent on a white sheet over a grey workspace, faint coloured light in the message field."
     path: screenshots/desktop_light.webp
   - description: "Adobe Spectrum on a 402 × 874 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents."
     path: screenshots/phone_light.webp
   - description: "Adobe Spectrum on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue."
     path: screenshots/desktop_dark.webp
-  - description: "Adobe Spectrum on a 402 × 874 phone in dark mode: a chat with an agent, with coloured light in the message field."
+  - description: "Adobe Spectrum on a 402 × 874 phone in dark mode: projects on near-black cards, each with a bar for its hours and the people and agents on it."
     path: screenshots/phone_dark.webp
 
 dependencies:

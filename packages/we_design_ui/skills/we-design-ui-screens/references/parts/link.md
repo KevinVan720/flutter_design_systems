@@ -12,12 +12,12 @@ A link is text that takes people somewhere else.
 
 `WeLink(…)`
 
-- `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `String? semanticLabel`: What a screen reader says in place of the words.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; the text when null.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
-- `required Widget child`: The words.
+- `required Widget child`: The text.
 
 Used with it: [`WePageRoute`](page.md).
 

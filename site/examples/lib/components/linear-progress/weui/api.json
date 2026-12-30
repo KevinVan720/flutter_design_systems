@@ -1,7 +1,7 @@
 {
   "widget": "WeProgressBar",
-  "parameters": {
-    "value": "How far it has come, 0 to 1; null when nobody knows.",
-    "semanticLabel": "What a screen reader calls it."
-  }
+  "parameters": [
+    "value",
+    "semanticLabel"
+  ]
 }

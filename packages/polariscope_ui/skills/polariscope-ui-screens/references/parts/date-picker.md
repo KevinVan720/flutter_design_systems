@@ -15,24 +15,23 @@ A date picker takes one day, chosen from a calendar or typed.
 `PolariscopeDatePicker(…)`
 
 - `required DateTime? value`: The chosen day.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the day chosen, or null when cleared; null disables it.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? label`: The words over it.
-- `String? hintText`: Shown while no day is chosen.
-- `String? helperText`: Help under it.
-- `String? errorText`: An error under it.
-- `DateTime? currentDate`: Today; the clock's day when null.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the chosen day, and with null when it is cleared; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? label`: The label above it.
+- `String? hintText`: Shown while nothing is chosen.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen.
-- `bool clearable = false`: Whether the calendar offers a key to clear the day.
-- `FocusNode? focusNode`: Its focus.
+- `bool clearable = false`: Whether the calendar has a button that clears the day.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Set a due date
 
 Set a due date in November. Some design systems open a calendar from a field, others display it in place, and Civic takes the date as three numbers.
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 class SetDueDate extends StatefulWidget {

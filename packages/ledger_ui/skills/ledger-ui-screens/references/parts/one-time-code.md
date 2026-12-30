@@ -13,17 +13,17 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `LedgerCodeField(…)`
 
-- `int length = 6`: Number of digits expected.
-- `String? labelText`: Names the single code entry.
+- `int length = 6`: How many digits the code has.
+- `String? labelText`: The label above it.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of `helperText`.
 - `RawOtpController? controller`: Holds the code; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool enabled = true`: Whether it can be used.
 - `bool obscureText = false`: Whether to show a dot for each digit.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: The name for a screen reader; null reads the `labelText`.
-- `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
+- `ValueChanged<String>? onChanged`: Called with the new code.
 - `ValueChanged<String>? onCompleted`: Called with the code when it is complete.
 
 ## Enter a code

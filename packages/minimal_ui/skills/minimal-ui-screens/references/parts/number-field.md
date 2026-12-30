@@ -14,12 +14,12 @@ A number field takes a number, typed or changed in steps.
 
 `MinimalNumberField(…)`
 
-- `required int value`: Current number of copies.
-- `required int min`: Smallest quantity allowed.
-- `required int max`: Largest quantity allowed.
+- `required int value`: The number.
+- `required int min`: The lowest number.
+- `required int max`: The highest number.
 - `int step = 1`: How much a press changes it.
-- `ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
-- `String? labelText`: Identifies the quantity being adjusted.
+- `ValueChanged<int>? onChanged`: Called with the new number; null disables it.
+- `String? labelText`: What it counts, which a screen reader reads with the buttons.
 - `String Function(int)? format`: The text of a number, such as `3×`; null shows only the number.
 - `String? unit`: The unit after the number, such as `pages`.
 - `String? errorText`: The error text under it.

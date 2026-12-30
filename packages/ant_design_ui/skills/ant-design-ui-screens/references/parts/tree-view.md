@@ -14,14 +14,14 @@ A tree view shows items within items, which open and close in place.
 
 `AntTree<T>(…)`
 
-- `required AntTreeController<T> controller`: The nodes.
-- `required String Function(T) labelOf`: A node's words.
-- `Widget? Function(T, {required bool expanded})? iconOf`: A node's icon.
-- `bool showLine = false`: Whether lines join the nodes.
-- `Set<T>? checked`: The nodes without others in them that are ticked: each row has a check box then, and one that holds others is ticked when all in it are.
-- `ValueChanged<Set<T>>? onCheckedChanged`: Called with the nodes that are to be ticked.
-- `ValueChanged<T>? onActivate`: Called with a node that is opened: a double press, or Enter.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required AntTreeController<T> controller`: The items, and which of them are open and selected.
+- `required String Function(T) labelOf`: The label of an item.
+- `Widget? Function(T, {required bool expanded})? iconOf`: The icon of an item; null for none.
+- `bool showLine = false`: Whether lines connect the items.
+- `Set<T>? checked`: The checked items, without those that have items inside them.
+- `ValueChanged<Set<T>>? onCheckedChanged`: Called with the new checked items.
+- `ValueChanged<T>? onActivate`: Called when an item without items inside it is pressed, and for any item with Enter.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 

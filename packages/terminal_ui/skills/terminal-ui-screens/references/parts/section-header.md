@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `TermSectionHeader(…)`
 
-- `required Widget title`: The main heading or row label.
-- `Widget? trailing`: Places content at the reading end.
+- `required Widget title`: Its text.
+- `Widget? trailing`: The text at its end, such as a number.
 
 Used with it: [`TermButton`](button.md).
 

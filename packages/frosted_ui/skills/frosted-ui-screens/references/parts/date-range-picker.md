@@ -13,13 +13,13 @@ A date range picker takes a first and a last day.
 
 `FrostedDateRangePicker(…)`
 
-- `required DateTime firstDate`: First available day.
-- `required DateTime lastDate`: Last available day.
-- `RawDateRange? value`: Selected arrival and departure dates.
-- `ValueChanged<RawDateRange>? onChanged`: Receives the chosen interval.
+- `required DateTime firstDate`: The first day that can be selected.
+- `required DateTime lastDate`: The last day that can be selected.
+- `RawDateRange? value`: The selected range.
+- `ValueChanged<RawDateRange>? onChanged`: Called with the range: first with the start only, then with both ends.
 - `DateTime? currentDate`: Today; null uses the clock.
 - `int months = 2`: How many months are side by side; one where there is less space.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `List<RawNamedDateRange> namedRanges = const []`: The ranges by name.
 - `String? errorText`: The error message below it; null for none.
 
 Used with it: [`FrostedDateRangeField`](rows-and-forms.md).

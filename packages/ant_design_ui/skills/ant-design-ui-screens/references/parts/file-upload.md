@@ -8,11 +8,11 @@ A file upload takes a file from someone’s device.
 
 `AntUploadZone(…)`
 
-- `required String title`: What to do.
-- `String? hint`: More about it, in grey.
-- `Widget icon = const AntIcon(AntIcons.inboxOutlined)`: A sign over the words.
-- `required VoidCallback? onPressed`: Opens the files; null turns it off.
-- `bool isDropTarget = false`: Whether files are held over it.
+- `required String title`: The title, which says what to do.
+- `String? hint`: A text below the title.
+- `Widget icon = const AntIcon(AntIcons.inboxOutlined)`: The icon above the title.
+- `required VoidCallback? onPressed`: Called when it is pressed, such as to open a file picker; null disables it.
+- `bool isDropTarget = false`: Whether files are being dragged over it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces

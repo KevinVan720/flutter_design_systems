@@ -14,12 +14,12 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `ComicDialog(…)`
 
-- `required Widget title`: Heading that names the dialog.
-- `Widget? message`: Short body text.
-- `List<Widget> content = const []`: Adds widgets below the message.
-- `List<Widget> actions = const []`: Buttons at the foot of the panel.
-- `ComicTone? tone`: Selects the panel’s tone.
-- `Widget? icon`: Adds an icon to the component.
+- `required Widget title`: The title.
+- `Widget? message`: A short text below the title.
+- `List<Widget> content = const []`: The content below the text, such as fields.
+- `List<Widget> actions = const []`: The buttons, the main one last.
+- `ComicTone? tone`: Its state, which adds an icon above the text; null for none.
+- `Widget? icon`: An icon in place of that of `tone`.
 - `bool lettered = true`: Whether the title is in capital letters, in the font for titles.
 
 ## Its pieces

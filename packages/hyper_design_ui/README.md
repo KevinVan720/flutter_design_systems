@@ -9,7 +9,7 @@ people open many times a day, such as weather, music or notes.
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/phone_light.webp" width="26%" alt="HyperOS on a 402 × 874 phone in light mode: the running timer on a blue sky, over clear cards and a floating bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/tablet_dark.webp" width="71.9%" alt="HyperOS on a 1024 × 768 tablet in dark mode: a project's chat on black, with its stages and hours on dark cards at the side.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/tablet_dark.webp" width="71.9%" alt="HyperOS on a 1024 × 768 tablet in dark mode: the days of a week as lines with blocks of work, on dark cards on black.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/phone_dark.webp" width="26%" alt="HyperOS on a 402 × 874 phone in dark mode: projects with coloured signs and bars for their hours on dark cards, over a floating bar.">
 </p>
 <p>

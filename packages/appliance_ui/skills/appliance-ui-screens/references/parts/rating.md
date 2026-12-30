@@ -13,10 +13,10 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `ApplianceRating(…)`
 
-- `required double value`: Score currently shown by the marks.
-- `ValueChanged<double>? onChanged`: Receives the new score.
+- `required double value`: The number of stars; one that only shows can have a part of a star.
+- `ValueChanged<double>? onChanged`: Called with the number of stars the user chose; null only shows the rating.
 - `int count = 5`: The number of all stars.
-- `String? semanticLabel`: Names what the reader is rating.
+- `String? semanticLabel`: The name for a screen reader; null says "Rating" in the user's language.
 - `double size = 24`: The size of a star.
 
 ## Rate a guide

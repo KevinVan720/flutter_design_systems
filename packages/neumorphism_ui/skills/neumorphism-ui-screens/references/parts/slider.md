@@ -16,14 +16,14 @@ A slider sets a value by moving a handle along a track.
 
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `required double value`: Current volume on the track.
-- `String semanticLabel = ''`: Names the volume control.
+- `required double value`: The value.
+- `String semanticLabel = ''`: The name for a screen reader.
 - `double min = 0`: The smallest value.
-- `double max = 1`: Highest volume the thumb can reach.
-- `int? divisions`: Number of equal intervals on the track.
-- `ValueChanged<double>? onChanged`: Receives the new volume.
+- `double max = 1`: The largest value.
+- `int? divisions`: The number of steps; null moves freely.
+- `ValueChanged<double>? onChanged`: Called as the value changes; null disables the slider.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when a drag or a key has changed it.
-- `String Function(double)? valueLabel`: Formats the value a screen reader hears, and the values a step either side.
+- `String Function(double)? valueLabel`: Writes the value for a screen reader, such as "20 minutes"; null reads the number.
 - `MouseCursor? mouseCursor`: The mouse cursor over it; a `WidgetStateMouseCursor` can differ by state.
 
 ## Set the volume

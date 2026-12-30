@@ -13,9 +13,9 @@ An avatar group shows several people in little room.
 
 `MinimalAvatarGroup(names, …)`
 
-- `List<String> names`: Whose they are, in order.
-- `double? size`: Each circle's outer size, its ring included.
-- `int max = 4`: How many avatars show before the rest fold into +N.
+- `List<String> names`: The names of the people.
+- `double? size`: The width and height of an avatar with its ring; null uses the style's size, or 24.
+- `int max = 4`: How many avatars are shown.
 
 Used with it: [`MinimalButton`](button.md).
 

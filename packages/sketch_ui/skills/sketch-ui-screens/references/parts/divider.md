@@ -13,8 +13,8 @@ A divider is a line between two parts of a page.
 
 `SketchDivider(…)`
 
-- `double indent = 0`: Its start's inset.
-- `double endIndent = 0`: Its end's inset.
+- `double indent = 0`: The space before the line.
+- `double endIndent = 0`: The space after the line.
 - `int? seed`: The number that decides how the line wobbles.
 
 Used with it: [`SketchButton`](button.md).

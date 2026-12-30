@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `StudioBadge(…)`
 
-- `Widget? child`: The widget the badge sits on.
-- `int? count`: Sets the count displayed by the badge.
+- `Widget? child`: What it marks; null shows the badge on its own.
+- `int? count`: The number; null shows a light.
 - `bool show = true`: Whether it shows.
-- `String? semanticLabel`: What a screen reader adds ("3 new").
+- `String? semanticLabel`: What a screen reader reads for it, as "3 new"; null reads the number.
 
 Used with it: [`StudioButton`](button.md).
 

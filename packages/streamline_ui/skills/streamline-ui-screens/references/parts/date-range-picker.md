@@ -13,18 +13,18 @@ A date range picker takes a first and a last day.
 
 `StreamlineDateRangePicker(…)`
 
-- `required StreamlineDateRange? value`: The chosen span.
-- `required ValueChanged<StreamlineDateRange>? onChanged`: Called with the span chosen; null turns it off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? label`: The words above the window.
-- `String? hintText`: Shown while no span is chosen.
-- `String? helperText`: Help below the window.
-- `String? errorText`: An error below the window, in place of `helperText`.
-- `DateTime? currentDate`: Today; the clock's day when null.
+- `required StreamlineDateRange? value`: The chosen range.
+- `required ValueChanged<StreamlineDateRange>? onChanged`: Called with the chosen range; null disables the field.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? label`: The label above it.
+- `String? hintText`: Shown while no range is chosen.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `DateTime? currentDate`: The day marked as today; null uses the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `FocusNode? focusNode`: The focus node.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, as "Last 7 days".
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces
 
@@ -38,7 +38,6 @@ A date range picker takes a first and a last day.
 Choose the first and last days of a stay. Try another pair to replace the original booking.
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:streamline_ui/streamline_ui.dart';
 
 class BookDates extends StatefulWidget {
@@ -86,7 +85,6 @@ class _BookDatesState extends State<BookDates> {
 A report asks for the same few periods again and again. Press Last 7 days: both days are chosen at once. Choose other days by hand, and no name is marked. In a narrow window the names stand in a row over the days.
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:streamline_ui/streamline_ui.dart';
 
 class NamedRanges extends StatefulWidget {

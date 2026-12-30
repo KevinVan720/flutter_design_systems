@@ -12,7 +12,16 @@ library;
 export 'package:flutter/widgets.dart';
 // ui_core's types a page gives the parts, so that it needs no other import.
 export 'package:ui_core/ui_core.dart'
-    show RawForm, RawTapTargetScope, RawTapTargets, RawTextField;
+    show
+        RawBranchBackBehavior,
+        RawForm,
+        RawOtpController,
+        RawPopoverAlign,
+        RawTapTargetScope,
+        RawTapTargets,
+        RawTextField,
+        RawToastController,
+        RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/grid/canvas.dart';

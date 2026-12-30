@@ -1,15 +1,15 @@
 {
   "widget": "AntSearch",
-  "parameters": {
-    "controller": "Its text; its own when null.",
-    "hintText": "Words in the empty field.",
-    "labelText": "Its name, over it.",
-    "semanticLabel": "Its name for a screen reader, where no `labelText` shows one; \"Search\" in the reader's language when null.",
-    "allowClear": "Whether a cross empties it.",
-    "showButton": "Whether a computer's has a button at its end; without one a glass stands before the words.",
-    "enterButton": "Whether that button is filled with the main colour.",
-    "onChanged": "Called with the text as it changes.",
-    "onSubmitted": "Called with the text on Enter and by the button.",
-    "enabled": "Whether it can be used."
-  }
+  "parameters": [
+    "controller",
+    "hintText",
+    "labelText",
+    "semanticLabel",
+    "allowClear",
+    "showButton",
+    "enterButton",
+    "onChanged",
+    "onSubmitted",
+    "enabled"
+  ]
 }

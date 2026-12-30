@@ -13,23 +13,23 @@ A range slider sets a lowest and a highest value on one track.
 
 `SpectrumRangeSlider(…)`
 
-- `required SpectrumRangeValues values`: The current start and end.
-- `required ValueChanged<SpectrumRangeValues>? onChanged`: Called with the new range as a knob moves. Null disables the slider.
+- `required SpectrumRangeValues values`: The start and the end of the range.
+- `required ValueChanged<SpectrumRangeValues>? onChanged`: Called with the new range while it changes; null disables it.
 - `double min = 0`: The lowest value.
 - `double max = 1`: The highest value.
-- `int? divisions`: The number of steps. Null allows any value.
-- `double minGap = 0`: The smallest distance between the two knobs.
+- `int? divisions`: The number of steps; when null, any value can be chosen.
+- `double minGap = 0`: The least distance between the start and the end.
 - `String? labelText`: The label.
 - `String? valueText`: The range as text, shown beside the label; null for none.
 - `SpectrumSize? size`: The size of the text and the handles; when null, that of its form, or medium without one.
 - `bool? emphasized`: Whether the filled part has the accent colour instead of grey; when null, as in its form.
 - `bool isThick = false`: Whether the line is thick.
 - `bool isPrecise = false`: Whether the handles are narrow, which hides less of the line.
-- `String? startLabel`: The name of the first knob, for a screen reader.
-- `String? endLabel`: The name of the second knob, for a screen reader.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader reads a value.
-- `ValueChanged<SpectrumRangeValues>? onChangeStart`: Called when a drag starts.
-- `ValueChanged<SpectrumRangeValues>? onChangeEnd`: Called when a drag ends.
+- `String? startLabel`: The name of the first handle for a screen reader; made from `labelText` when null.
+- `String? endLabel`: The name of the second handle for a screen reader; made from `labelText` when null.
+- `String Function(double)? semanticFormatterCallback`: Writes the value for a screen reader, such as "20 degrees"; as a percentage when null.
+- `ValueChanged<SpectrumRangeValues>? onChangeStart`: Called with the range when the user starts to change it.
+- `ValueChanged<SpectrumRangeValues>? onChangeEnd`: Called with the range when the user is done.
 
 ## Its pieces
 

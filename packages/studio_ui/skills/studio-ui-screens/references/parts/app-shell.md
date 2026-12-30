@@ -14,12 +14,12 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `StudioAppShell(…)`
 
-- `required List<StudioDestination> destinations`: The destinations, each an icon and a label, in reading order.
-- `required int selectedIndex`: The place on screen.
-- `required ValueChanged<int> onSelected`: Receives the place the reader chooses.
+- `required List<StudioDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onSelected`: Called with the index of the destination the user pressed.
 - `required Widget child`: The page, or your own navigator; null with `branches`.
 - `StudioShellAction? action`: The app's main action.
-- `Widget? brand`: Names the app beside its navigation on wider windows.
+- `Widget? brand`: The app's name, at the top of the rail or the sidebar.
 - `bool showPlaces = true`: Whether the bar shows on a phone.
 
 `StudioAppShell.branches(…)`: Navigation in which each destination keeps its own pages, starting with its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `child`, `showPlaces`.

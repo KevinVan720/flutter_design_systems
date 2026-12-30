@@ -15,8 +15,8 @@ An empty state says what belongs in a place that has nothing in it yet.
 - `required GlossState state`: The state.
 - `required Widget title`: What it means.
 - `Widget? message`: More about it.
-- `Widget? icon`: Supplies the component’s icon.
-- `List<Widget> actions = const []`: Supplies the actions in reading order.
+- `Widget? icon`: The icon; the state's when null.
+- `List<Widget> actions = const []`: Buttons, the main one first.
 
 ## Its pieces
 

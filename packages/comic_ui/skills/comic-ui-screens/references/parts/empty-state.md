@@ -13,10 +13,10 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `ComicEmptyState(…)`
 
-- `required Widget title`: The primary heading.
-- `Widget? body`: The main content of the page or section.
-- `Widget? art`: A ComicMark or a ComicThought, for what is missing.
-- `Widget? action`: The optional action beside this content.
+- `required Widget title`: What is missing, such as "No plans yet".
+- `Widget? body`: More text under the title, such as how something gets here.
+- `Widget? art`: Something above the title, such as an icon or a `ComicThought`.
+- `Widget? action`: A button below, as to add the first item.
 
 Used with it: [`ComicButton`](button.md).
 

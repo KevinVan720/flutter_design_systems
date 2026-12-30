@@ -13,12 +13,12 @@ An icon button is a button with a symbol in place of words.
 
 `TermIconButton(…)`
 
-- `required Widget glyph`: Plus symbol for extending the loan.
-- `required String semanticLabel`: Accessible name for the icon-only action.
-- `VoidCallback? onPressed`: Adds one day to the current loan period.
+- `required Widget glyph`: Its icon: a `Text` of one character, or an `Icon`.
+- `required String semanticLabel`: What the button does, as its name for a screen reader.
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
 - `bool? selected`: Whether a button that switches something is on; null when it isn't one.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Add a day
 

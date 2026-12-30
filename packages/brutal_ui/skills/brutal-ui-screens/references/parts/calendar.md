@@ -12,13 +12,13 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `BrutalCalendar(…)`
 
-- `required DateTime firstDate`: First day available.
-- `required DateTime lastDate`: Last day available.
-- `required ValueChanged<DateTime>? onDateChanged`: Receives the chosen day.
-- `DateTime? selectedDate`: Day marked on the grid.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `required ValueChanged<DateTime>? onDateChanged`: Called with the chosen day; null disables the calendar.
+- `DateTime? selectedDate`: The selected day.
 - `DateTime? currentDate`: The day marked as today; null uses the date of the device.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day between `firstDate` and `lastDate` can be chosen; null allows all.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `BrutalCalendar.range(…)`: A calendar to choose a range of days, with this many `months` beside each other. Also takes `required ValueChanged<BrutalDateRange>? onRangeChanged`, `BrutalDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
@@ -35,7 +35,6 @@ Choose a day in November, then browse to December and choose another. The date b
 
 ```dart
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});

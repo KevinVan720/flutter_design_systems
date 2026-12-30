@@ -15,9 +15,9 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 `AntAnimatedRows<T>(…)`
 
 - `required List<T> items`: The items, in order.
-- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds an item's row.
-- `Object? Function(T)? keyOf`: What tells an item from the others, the same from list to list; null: the item itself.
-- `double spacing = 0`: The room between two rows.
+- `required RawAnimatedRowBuilder<T> itemBuilder`: Builds a row.
+- `Object? Function(T)? keyOf`: The key of an item, the same in every list; the item itself when null.
+- `double spacing = 0`: The space between two rows.
 
 Used with it: [`AntButton`](icon-button.md), [`AntList`](grouped-list.md), [`AntListItem`](list-row.md).
 

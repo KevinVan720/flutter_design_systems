@@ -1,11 +1,11 @@
 {
   "widget": "CivicSegmentedControl",
-  "parameters": {
-    "segments": "The answers, each with its value and label.",
-    "value": "The answer chosen.",
-    "onChanged": "Receives the answer chosen.",
-    "labelText": "Asks the question.",
-    "helperText": "Says more under the question."
-  },
+  "parameters": [
+    "segments",
+    "value",
+    "onChanged",
+    "labelText",
+    "helperText"
+  ],
   "keyboardNote": "Tab reaches the chosen answer; the arrow keys move to the next and choose it."
 }

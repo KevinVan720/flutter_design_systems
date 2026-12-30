@@ -14,10 +14,10 @@ A popover is a small panel beside the thing that opened it.
 
 `PixelPopover(…)`
 
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Draws the key that opens it.
-- `required Widget Function(BuildContext, void Function()) content`: What it holds; `close` puts it away.
-- `String? semanticLabel`: Its name, for a screen reader.
-- `int width = 150`: Its width, in art pixels; a narrow screen takes it in.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button.
+- `required Widget Function(BuildContext, void Function()) content`: Builds the content.
+- `String? semanticLabel`: The name for a screen reader.
+- `int width = 150`: The width in art pixels; less in a narrow window.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Which side of the button it is aligned with.
 
 Used with it: [`PixelButton`](button.md), [`PixelText`](drawn-in-pixels.md).

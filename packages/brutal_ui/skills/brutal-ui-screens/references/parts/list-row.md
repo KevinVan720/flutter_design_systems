@@ -14,18 +14,18 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `BrutalListTile(…)`
 
-- `required Widget title`: The row's text.
-- `Widget? subtitle`: A second line under title.
-- `Widget? leading`: An icon at the start, 24 px.
+- `required Widget title`: The title.
+- `Widget? subtitle`: A second line below the `title`.
+- `Widget? leading`: An icon, an avatar or a small picture at the start, in a square of `leadingSize`.
 - `double leadingSize = 24`: The size of the square for `leading`: 24 for an icon, 40 or more for a picture.
-- `Widget? trailing`: Places a widget at the trailing edge.
-- `String? trailingText`: A value at the end, in the muted colour.
-- `VoidCallback? onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `bool selected = false`: Whether the row is selected, filled with the foreground colour.
-- `bool? showChevron`: Controls the directional indicator at the end of the row.
-- `bool isDestructiveAction = false`: Applies the destructive treatment to the row.
-- `bool enabled = true`: Controls whether the row accepts input.
-- `String? semanticLabel`: What a screen reader calls it when title is not the right name.
+- `Widget? trailing`: A component at the end, such as a switch or a tag.
+- `String? trailingText`: A text at the end, in the colour of secondary text.
+- `VoidCallback? onTap`: Called on a tap; null for a row that can't be tapped.
+- `bool selected = false`: Whether the row is selected.
+- `bool? showChevron`: Whether there is an arrow at the end; null shows one with `onTap` and without `trailing`.
+- `bool isDestructiveAction = false`: Whether the row destroys something.
+- `bool enabled = true`: Whether the row is enabled.
+- `String? semanticLabel`: The name for a screen reader; null uses the texts.
 
 ## Read a message
 

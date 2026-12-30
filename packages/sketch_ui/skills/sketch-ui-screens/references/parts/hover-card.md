@@ -13,10 +13,10 @@ A hover card previews what is behind a name while someone points at it.
 
 `SketchHoverCard(…)`
 
-- `required Widget child`: The widget that opens the card on hover or focus.
-- `required WidgetBuilder content`: What it holds.
-- `double? width`: Its width.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required Widget child`: The widget that opens it.
+- `required WidgetBuilder content`: Builds the content.
+- `double? width`: The width; null uses the style's, or else 280.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`SketchLink`](link.md).
 

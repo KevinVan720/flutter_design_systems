@@ -14,17 +14,17 @@ A button runs an action on the current screen.
 
 `WeButton(…)`
 
-- `required VoidCallback? onPressed`: Called on a press; null turns the button off.
-- `required Widget child`: The words.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `required Widget child`: The text.
 - `VoidCallback? onLongPress`: Called on a long press.
-- `Widget? icon`: An icon before them.
-- `bool isDestructiveAction = false`: Whether it destroys something: red words, or a red ground for the main action.
-- `bool loading = false`: Whether its work goes on.
-- `WeButtonSize size = WeButtonSize.large`: How large it is.
-- `bool expand = false`: Whether it takes the whole width of its place.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether it deletes something.
+- `bool loading = false`: Whether it is busy: it shows a spinner, and a press does nothing.
+- `WeButtonSize size = WeButtonSize.large`: The size.
+- `bool expand = false`: Whether it takes all the width there is.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader says in place of the words.
+- `String? semanticLabel`: The name for a screen reader; the label when null.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 `WeButton.primary(…)`: A green button, for the main button of a page.

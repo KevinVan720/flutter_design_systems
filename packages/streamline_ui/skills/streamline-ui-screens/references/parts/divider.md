@@ -13,8 +13,8 @@ A divider is a line between two parts of a page.
 
 `StreamlineDivider(…)`
 
-- `double indent = 0`: Space before the rule.
-- `double endIndent = 0`: Space after the rule.
+- `double indent = 0`: The space before the line.
+- `double endIndent = 0`: The space after the line.
 
 Used with it: [`StreamlineButton`](button.md).
 

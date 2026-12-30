@@ -14,9 +14,9 @@ A banner is a message in the page that stays while it matters.
 
 `ClayBanner(…)`
 
-- `required Widget title`: What it says first.
-- `Widget? message`: More.
-- `ClayBannerTone tone = ClayBannerTone.info`: Its tint and icon.
+- `required Widget title`: The title.
+- `Widget? message`: The text.
+- `ClayBannerTone tone = ClayBannerTone.info`: What the message means, which decides its colour and its icon.
 - `Widget? icon`: The icon; null uses the one of `tone`.
 - `List<Widget> actions = const []`: Buttons below the text.
 - `bool live = false`: Whether a screen reader reads it as soon as it appears.

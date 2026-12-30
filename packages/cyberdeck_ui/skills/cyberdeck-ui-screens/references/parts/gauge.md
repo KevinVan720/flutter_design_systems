@@ -14,17 +14,17 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `CyberdeckGauge(…)`
 
-- `required double value`: The reading, held between min and max: 72.
+- `required double value`: The value.
 - `double min = 0`: The lowest value.
 - `double max = 1`: The highest value.
 - `double? low`: Where the low range ends; null for none.
 - `double? high`: Where the high range starts; null for none.
 - `double? optimum`: The best value, which decides which range is good; null is the middle.
-- `String? label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
-- `RawChartValueFormat? valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
+- `String? label`: The label below the value.
+- `RawChartValueFormat? valueFormat`: Writes the value and the ends of the scale.
 - `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 - `String? semanticValue`: The value for a screen reader; null reads the value as it is shown.
-- `double size = 168`: The gauge's width. A ring of 24 flat, square-ended segments, each a slot of the well edged in the rule; those up to the reading lit and edged in the fill's edge.
+- `double size = 168`: Its width.
 
 Used with it: [`CyberdeckButton`](button.md).
 

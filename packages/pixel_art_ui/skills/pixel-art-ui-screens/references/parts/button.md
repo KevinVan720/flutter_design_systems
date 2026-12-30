@@ -14,11 +14,11 @@ A button runs an action on the current screen.
 
 `PixelButton(…)`
 
-- `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
-- `required Widget child`: The label: usually a `Text`.
-- `VoidCallback? onLongPress`: Called when the key is held.
-- `Widget? icon`: A glyph before the label: usually a `PixelIcon`.
-- `bool isDestructiveAction = false`: Whether the action destroys something: the danger colour.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `required Widget child`: The label, usually a `Text`.
+- `VoidCallback? onLongPress`: Called on a long press.
+- `Widget? icon`: An icon before the label, usually a `PixelIcon`.
+- `bool isDestructiveAction = false`: Whether the action destroys something.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: The name for a screen reader; the label when null.

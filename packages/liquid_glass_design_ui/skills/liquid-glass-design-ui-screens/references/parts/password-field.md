@@ -14,20 +14,20 @@ A password field hides what is typed into it, and shows it when asked.
 `GlassPasswordField(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `RawPasswordController? passwordController`: Whether the password shows, for an app that shows or hides it itself; the field keeps its own when null.
-- `String? hintText`: Words shown while it is empty.
+- `String? hintText`: Shown while it is empty.
 - `GlassTextFieldStyle? fieldStyle`: The grey capsule, AppKit's box, glass or no box; null for the one that suits the device.
 - `bool enabled = true`: Whether it can be used.
-- `bool autofocus = false`
-- `bool hideOnBlur = true`: Whether a password that shows hides again when the field is left.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool hideOnBlur = true`: Whether a password that shows hides again when the user leaves the field.
 - `TextInputAction? textInputAction`: The keyboard's action key.
-- `Iterable<String> autofillHints = const [AutofillHints.password]`: What the platform's autofill may put in it.
+- `Iterable<String> autofillHints = const [AutofillHints.password]`: What the platform's autofill may put in it: a password, or `AutofillHints.newPassword` where one is made.
 - `ValueChanged<String>? onChanged`: Called on every change of the password.
-- `ValueChanged<String>? onSubmitted`: Called by the keyboard's action key.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `VoidCallback? onEditingComplete`: Called when editing is done.
-- `String? semanticLabel`: What a screen reader calls the field.
-- `String? errorText`: What was wrong with the password: the field empties and says so under it until a character is typed.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? errorText`: What was wrong with the password, or null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces

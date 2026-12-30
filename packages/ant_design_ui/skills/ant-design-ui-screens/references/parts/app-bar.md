@@ -14,13 +14,13 @@ An app bar names the current page and holds its main actions.
 
 `AntNavBar(…)`
 
-- `Widget? title`: The page's name.
-- `Widget? subtitle`: A quiet line under the name.
-- `Widget? leading`: What stands before the name, in place of the way back.
-- `List<Widget> actions = const []`: What can be done, at the bar's end.
-- `bool automaticallyImplyLeading = true`: Whether a page that can go back has an arrow that does it.
-- `Widget? backLabel`: Words beside that arrow.
-- `bool line = false`: Whether a line is under it.
+- `Widget? title`: The title of the page.
+- `Widget? subtitle`: A second line below the title.
+- `Widget? leading`: What is before the title, instead of the back button.
+- `List<Widget> actions = const []`: The actions at the end, usually `AntNavBarAction`s.
+- `bool automaticallyImplyLeading = true`: Whether it has a back button when the page can go back.
+- `Widget? backLabel`: A text beside the back button.
+- `bool line = false`: Whether there is a line below it.
 
 Used with it: [`AntButton`](icon-button.md).
 

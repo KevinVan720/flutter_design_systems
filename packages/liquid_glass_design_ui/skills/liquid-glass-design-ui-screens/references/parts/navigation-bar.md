@@ -20,9 +20,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `VoidCallback? onChosenAgain`: Called when the chosen tab is pressed once more, by a finger, a key or a screen reader: bring its page back to the top, or to its first page.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
 - `Brightness? brightness`: Light or dark; the platform's when null.
-- `Color? color`: The colour of the chosen tab; blue when null.
-- `Color? tint`: The colour of the glass; plain glass when null. On it the names are white, or black on a light colour.
-- `String? semanticLabel`: What a screen reader calls the bar.
+- `Color? color`: The colour of the chosen tab: the page's accent when null, and on a `tint` of at least half its strength the names' colour.
+- `Color? tint`: The colour of the glass; plain glass when null.
+- `String? semanticLabel`: The name for a screen reader.
 - `ScrollController? controller`: The page over which the bar lies, for `shrinksOnScroll`.
 - `bool shrinksOnScroll = false`: Whether a bar along the bottom gets small as the page of `controller` scrolls down, as `GlassNavigationBar.hidesOnScroll` lets the bar at the top go.
 - `bool backOnScrollUp = false`: Whether a bar that `shrinksOnScroll` comes back whole as soon as its page is scrolled back up 16 points, as Apple's documentation has it, and not only at the top.

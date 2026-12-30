@@ -14,11 +14,11 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `KeycapDateField(…)`
 
-- `required DateTime? value`: The day chosen.
-- `required ValueChanged<DateTime>? onChanged`: Called with the day chosen; null turns it off.
+- `required DateTime? value`: The chosen day; null shows `hintText`.
+- `required ValueChanged<DateTime>? onChanged`: Called with the chosen day; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
-- `required DateTime lastDate`: The last.
-- `String? labelText`: The label above the well.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
@@ -27,7 +27,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - `String? errorText`: The error text under it.
 - `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 - `bool Function(DateTime)? selectable`: Whether a day can be chosen; null allows all.
-- `DateTime? currentDate`: Today; the clock's when null.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 
 ## Set a due date
 

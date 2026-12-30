@@ -14,9 +14,9 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 
 `CivicSwap<T>(…)`
 
-- `required T value`: What it shows now. A new value changes what stands here.
-- `required RawSwapBuilder<T> builder`: Builds what a value looks like.
-- `AlignmentGeometry? alignment`: Where the old and the new meet while the size changes.
+- `required T value`: The value that decides what is shown.
+- `required RawSwapBuilder<T> builder`: Builds the widget for a value.
+- `AlignmentGeometry? alignment`: Where the widgets are while the size changes; when null, where the old one was.
 
 Used with it: [`CivicButton`](button.md).
 

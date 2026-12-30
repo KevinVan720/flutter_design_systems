@@ -14,13 +14,13 @@ A slider sets a value by moving a handle along a track.
 
 `PixelSlider(…)`
 
-- `required double value`: Where the thumb is.
-- `required ValueChanged<double>? onChanged`: Called as it moves; null turns the slider off.
-- `double min = 0`: The least value.
-- `double max = 1`: The most.
-- `int? divisions`: How many steps; smooth when null.
-- `String? label`: The value's words, in a small window over the held thumb.
-- `String? semanticLabel`: Its name, for a screen reader.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it changes; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `int? divisions`: The number of steps; when null, any value can be chosen.
+- `String? label`: The value as a text, shown above the thumb while it is dragged.
+- `String? semanticLabel`: The name for a screen reader.
 - `String Function(double)? semanticFormatterCallback`: Writes the value for a screen reader; null reads a percentage.
 - `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.

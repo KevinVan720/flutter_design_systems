@@ -14,14 +14,14 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `Fluent2MessageBubble(…)`
 
-- `required RawChatSide side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
-- `required String text`: The words.
+- `required RawChatSide side`: Who sent it: `RawChatSide.outgoing` for the user of the app.
+- `required String text`: The text.
 - `Widget? child`: Shown instead of `text`, such as a photo; `text` still names it for a screen reader.
-- `RawChatRunPosition position = RawChatRunPosition.single`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `String? sender`: Who sent an incoming message, over the first of a run.
-- `DateTime? time`: When it was sent, under the last of a run, in the reader's clock.
-- `RawChatStatus? status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `VoidCallback? onRetry`: Called by Try again on a message that failed.
+- `RawChatRunPosition position = RawChatRunPosition.single`: Whether it is the first or the last of several from the same sender.
+- `String? sender`: The name of the sender, shown above the first of their messages.
+- `DateTime? time`: When it was sent, shown under the last message of a sender.
+- `RawChatStatus? status`: Whether it is being sent, was sent, was read or failed.
+- `VoidCallback? onRetry`: Called by a "Try again" button under a message that failed; null shows none.
 
 ## Its pieces
 

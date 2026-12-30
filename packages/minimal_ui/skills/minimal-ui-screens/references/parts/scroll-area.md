@@ -15,16 +15,16 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 `MinimalScrollArea(…)`
 
 - `required Widget child`: The content.
-- `ScrollController? controller`: The scroll position, when the caller holds it.
-- `Axis axis = Axis.vertical`: Which way it scrolls.
-- `double? height`: Its height, for a vertical area in a page that scrolls itself.
-- `double? width`: Its width, for a sideways area in a row.
-- `bool alwaysShown = false`: Show the scrollbar whenever there is anything to scroll.
-- `String? semanticLabel`: What a screen reader calls the region.
-- `OutlinedBorder? shape`: Chooses the outline of the component.
-- `EdgeInsetsGeometry padding = EdgeInsets.zero`: Space round the content, inside the scrolling.
-- `FocusNode? focusNode`: The area's keyboard stop (the arrow and page keys scroll it).
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `ScrollController? controller`: The scroll controller; null creates one.
+- `Axis axis = Axis.vertical`: The direction it scrolls in.
+- `double? height`: Its height, which it needs on a page that scrolls the same way.
+- `double? width`: Its width, which it needs in a row when it scrolls sideways.
+- `bool alwaysShown = false`: Whether the scroll bar always shows.
+- `String? semanticLabel`: The name for a screen reader.
+- `OutlinedBorder? shape`: The shape it is cut to; the theme's small one when null.
+- `EdgeInsetsGeometry padding = EdgeInsets.zero`: The space around `child`, which scrolls with it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Browse the stops
 

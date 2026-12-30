@@ -1,25 +1,25 @@
 {
   "widget": "PixelSlideToConfirm",
-  "parameters": {
-    "label": "What it asks for, such as “Slide to pay”.",
-    "onConfirm": "The action. It shows that it is working while the Future runs, and goes back if that throws.",
-    "workingLabel": "The words while the action runs.",
-    "doneLabel": "The words once it is done.",
-    "isDestructiveAction": "Draws it in the colour of danger.",
-    "onError": "Hears what the action failed with."
-  },
+  "parameters": [
+    "label",
+    "onConfirm",
+    "workingLabel",
+    "doneLabel",
+    "isDestructiveAction",
+    "onError"
+  ],
   "also": [
     {
       "widget": "PixelHoldToConfirm",
-      "parameters": {
-        "label": "What it asks for, such as “Hold to delete”.",
-        "onConfirm": "The action. It shows that it is working while the Future runs, and goes back if that throws.",
-        "workingLabel": "The words while the action runs.",
-        "doneLabel": "The words once it is done.",
-        "isDestructiveAction": "Draws it in the colour of danger.",
-        "onError": "Hears what the action failed with.",
-        "duration": "How long to hold."
-      }
+      "parameters": [
+        "label",
+        "onConfirm",
+        "workingLabel",
+        "doneLabel",
+        "isDestructiveAction",
+        "onError",
+        "duration"
+      ]
     }
   ]
 }

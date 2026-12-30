@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `BrutalNavigationBar(…)`
 
-- `required List<BrutalDestination> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<BrutalDestination> destinations`: The main pages, two to five.
+- `required int selectedIndex`: The index of the selected page.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of a page when it is chosen.
 
 ## Its pieces
 

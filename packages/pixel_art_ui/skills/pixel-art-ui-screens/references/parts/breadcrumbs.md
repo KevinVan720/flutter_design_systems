@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `PixelBreadcrumb(…)`
 
-- `required List<PixelCrumb> crumbs`: The pages, first to current.
+- `required List<PixelCrumb> crumbs`: The pages, from the top one to the current one.
 
 ## Its pieces
 

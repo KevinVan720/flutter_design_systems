@@ -14,18 +14,18 @@ A password field hides what is typed into it, and shows it when asked.
 `BrutalPasswordField(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
-- `String? labelText`: Identifies the password even when the entry is concealed.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above the field.
 - `String? hintText`: The text in the empty field.
 - `String? helperText`: The help text below the field.
 - `String? errorText`: The error text below the field.
-- `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `ValueChanged<String>? onChanged`: Called on every change of the text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
 - `TextInputAction? textInputAction`: What Enter does on a phone's keyboard, such as "Next".
 - `Iterable<String>? autofillHints = const [AutofillHints.password]`: What the device can fill in: a saved password, or a new one.
 - `List<TextInputFormatter>? inputFormatters`: Change each text as it is typed.
 - `bool enabled = true`: Whether the field is enabled.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `(String, String)? revealLabels`: The names of the button while the password is hidden and while it is shown; null uses those in the user's language.
 - `VoidCallback? onEditingComplete`: Called when the user presses Enter, instead of the usual action, which leaves the field; for example to go to the next field.
 - `Widget Function(Widget)? decorate`: Puts your own semantics around the input, instead of the name and the hint of the field, as for a form package that names its fields itself.

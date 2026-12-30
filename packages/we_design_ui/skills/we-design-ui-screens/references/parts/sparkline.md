@@ -13,10 +13,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 `WeSparkline(…)`
 
-- `required List<double> values`: The values, the oldest first.
-- `String? semanticLabel`: What the line says, for a screen reader; null, nothing: where words beside it say it already.
-- `double? width = 96`: How wide it is; null fills the room.
-- `double height = 28`: How high it is.
+- `required List<double> values`: The values, with the oldest first.
+- `String? semanticLabel`: The name for a screen reader; null when a text beside it says the same.
+- `double? width = 96`: The width; all the available space when null.
+- `double height = 28`: The height.
 
 Used with it: [`WeButton`](button.md).
 

@@ -40,5 +40,5 @@ A button that is held, for a step that must not happen by accident.
 - `Widget? icon`: The icon before the label; null for none.
 - `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 - `RawConfirmErrorCallback? onError`: Called with the error if `onConfirm` fails; null reports it to Flutter.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.

@@ -13,9 +13,9 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `ClaySwipeRow(…)`
 
-- `required Widget child`: The row.
-- `List<ClaySwipeAction> startActions = const []`: The actions a swipe toward the end shows.
-- `List<ClaySwipeAction> endActions = const []`: The actions a swipe toward the start shows.
+- `required Widget child`: The row, such as a `ClayListTile`.
+- `List<ClaySwipeAction> startActions = const []`: The actions at the start, which a swipe toward the end shows.
+- `List<ClaySwipeAction> endActions = const []`: The actions at the end, which a swipe toward the start shows.
 
 ## Its pieces
 

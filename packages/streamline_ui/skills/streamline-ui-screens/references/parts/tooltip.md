@@ -13,9 +13,9 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `StreamlineTooltip(…)`
 
-- `String? message`: The tip's words.
-- `Widget? richMessage`: A tip with styled content, in place of `message`.
-- `required Widget child`: What the tip explains: on hover, focus or a long press.
+- `String? message`: The note as plain text.
+- `Widget? richMessage`: The note as a widget, for styled text.
+- `required Widget child`: What the note is about.
 
 Used with it: [`StreamlineButton`](button.md).
 

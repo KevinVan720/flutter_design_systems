@@ -1984,7 +1984,7 @@ class ComicSelectField extends StatelessWidget {
   /// give one that must not be cut, such as a range of dates, as many lines as it needs.
   final int maxLines;
 
-  /// The help text under it.
+  /// A small text after the value, such as "Change".
   final String? helperText;
 
   /// The label above it.

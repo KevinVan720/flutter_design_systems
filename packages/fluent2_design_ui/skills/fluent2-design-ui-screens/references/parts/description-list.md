@@ -14,11 +14,11 @@ A description list sets labels and their values in pairs.
 
 `Fluent2DescriptionList(…)`
 
-- `required List<Fluent2DescriptionItem> properties`: The terms and values, in order.
-- `Widget? title`: Sets the heading above the label–value pairs.
-- `Fluent2DescriptionListLayout layout = Fluent2DescriptionListLayout.auto`: Each term beside its value, over it, or picked by the available width.
-- `bool dividers = false`: Whether a hairline shows between items.
-- `double labelWidth = 128`: The label column's width in the Fluent2DescriptionListLayout.columns layout.
+- `required List<Fluent2DescriptionItem> properties`: The labels and values, in order.
+- `Widget? title`: A heading above the list.
+- `Fluent2DescriptionListLayout layout = Fluent2DescriptionListLayout.auto`: Whether the labels are beside the values or above them.
+- `bool dividers = false`: Whether there are lines between them.
+- `double labelWidth = 128`: The width of the labels when they are beside the values.
 
 ## Its pieces
 

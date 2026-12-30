@@ -14,17 +14,17 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `StudioListTile(…)`
 
-- `required Widget title`: The row’s main text.
-- `Widget? subtitle`: A second line under the title.
-- `Widget? leading`: An icon or a picture at its start.
-- `Widget? trailing`: A control at its end.
-- `Widget? trailingText`: A value at its end, in the muted colour.
-- `VoidCallback? onTap`: What a press does.
-- `bool selected = false`: Whether it is the row shown beside the list.
-- `bool? showChevron`: Controls the directional indicator at the end of the row.
-- `bool isDestructiveAction = false`: Marks the row as a destructive action.
+- `required Widget title`: The title.
+- `Widget? subtitle`: A text below the title.
+- `Widget? leading`: An icon or a picture at the start.
+- `Widget? trailing`: A widget at the end, up to two thirds of the row wide.
+- `Widget? trailingText`: A value at the end, in a lighter colour.
+- `VoidCallback? onTap`: Called when the row is pressed.
+- `bool selected = false`: Whether it is the selected row, as the one whose details show beside the list.
+- `bool? showChevron`: Whether an arrow at the end shows that the row opens something.
+- `bool isDestructiveAction = false`: Whether a press destroys something; the title is then in the danger colour.
 - `bool enabled = true`: Whether it can be used.
-- `String? semanticLabel`: What a screen reader calls it, when not its title.
+- `String? semanticLabel`: The name for a screen reader; null uses the title.
 
 `StudioListTile.toggle(…)`: A row with a switch, on when `value` is true. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`. Without `trailing`, `trailingText`, `onTap`, `selected`, `showChevron`, `isDestructiveAction`.
 

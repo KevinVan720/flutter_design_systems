@@ -13,9 +13,9 @@ Page dots show how many pages a short series has, and which is in view.
 
 `LedgerPageDots(…)`
 
-- `required int pageCount`: Total number of pages.
-- `required int page`: Zero-based position of the current page.
-- `ValueChanged<int>? onChanged`: Receives the position requested by a dot.
+- `required int pageCount`: How many pages there are.
+- `required int page`: The current page, from 0.
+- `ValueChanged<int>? onChanged`: Called with the page that is pressed; null makes them only marks.
 
 ## Browse three pages
 

@@ -15,18 +15,18 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 - `TextEditingController? controller`: The controller for the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Identifies the value and its unit.
+- `String? labelText`: The label.
 - `String? hintText`: A hint while it is empty.
 - `String? helperText`: A text below the field.
 - `String? errorText`: The error text under it, in place of `helperText`; null when there is no error.
 - `bool enabled = true`: Whether it can be used.
-- `ValueChanged<String>? onChanged`: Receives only the editable portion.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
-- `TextInputType? keyboardType`: Requests a keyboard with decimal input.
+- `TextInputType? keyboardType`: The kind of keyboard.
 - `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
 - `List<Widget> leading = const []`: What is before the text, such as an icon or a unit.
-- `List<Widget> trailing = const []`: Fixed kilogram unit beside the editable value.
-- `bool autofocus = false`
+- `List<Widget> trailing = const []`: What is after the text, such as a unit or a button.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Weigh a parcel
 

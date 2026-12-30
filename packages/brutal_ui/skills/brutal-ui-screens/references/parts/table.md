@@ -15,8 +15,8 @@ A table sets the same facts of several items side by side.
 `BrutalTable(…)`
 
 - `required List<BrutalTableColumn> columns`: The columns.
-- `required List<List<String>> rows`: The rows, a string per column.
-- `double minColumnWidth = 112`: The width under which a column stops shrinking and the table scrolls.
+- `required List<List<String>> rows`: The rows, with a text for each column.
+- `double minColumnWidth = 112`: The least width of a column.
 
 ## Its pieces
 

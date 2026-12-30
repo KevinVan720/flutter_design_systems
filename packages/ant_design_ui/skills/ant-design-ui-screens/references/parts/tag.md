@@ -14,13 +14,13 @@ A tag is a word or two that says what state or kind an item is.
 
 `AntTag(…)`
 
-- `Widget? icon`: An icon before the word.
-- `AntHue? hue`: Its colour.
-- `AntStatus status = AntStatus.neutral`: What it says about something, where it has no `hue`.
-- `AntTagVariant variant = AntTagVariant.filled`: How it is coloured.
-- `VoidCallback? onClose`: Takes it away: a cross at its end when given.
-- `String? closeLabel`: What a screen reader calls the cross; the reader's word for removing it when null.
-- `required Widget child`: The word.
+- `Widget? icon`: An icon before the text.
+- `AntHue? hue`: The colour; null for that of the `status`.
+- `AntStatus status = AntStatus.neutral`: The status, which sets the colour when there is no `hue`.
+- `AntTagVariant variant = AntTagVariant.filled`: How it looks.
+- `VoidCallback? onClose`: Called when its close button is pressed; null shows no button.
+- `String? closeLabel`: The name of the close button for a screen reader; "Close" in the app's language when null.
+- `required Widget child`: The text.
 
 ## Its pieces
 

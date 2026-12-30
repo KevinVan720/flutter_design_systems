@@ -13,8 +13,8 @@ A floating action button stays within reach while the page scrolls.
 
 `ExpressiveFloatingActionButton(…)`
 
-- `required Widget icon`: Symbol on the floating action.
-- `required VoidCallback? onPressed`: Creates a note and updates the count.
+- `required Widget icon`: The icon, such as an `Icon` with one of `ExpressiveSymbols`.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
 - `String? semanticLabel`: The name for a screen reader, such as `New message`.
 - `ExpressiveFabSize size = ExpressiveFabSize.standard`: The size.
 - `ExpressiveFabColor color = ExpressiveFabColor.primaryContainer`: The colours.

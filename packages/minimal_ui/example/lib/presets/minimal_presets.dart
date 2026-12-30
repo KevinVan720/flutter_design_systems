@@ -17,7 +17,6 @@
 // under `fonts:` in your own pubspec.yaml. The Cabin here has figures of equal
 // width, cut from its narrower widths, for clocks and columns, and the Plus
 // Jakarta Sans a wider word space.
-import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 /// A preset: a style and its own colours.

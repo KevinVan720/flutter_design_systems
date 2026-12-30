@@ -14,16 +14,16 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `Fluent2Select<T>(…)`
 
-- `required List<Fluent2Option<T>> options`: Paper sizes in menu order.
-- `required T? value`: Currently committed paper size.
-- `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
-- `String? semanticLabel`: Visible name of the selection field.
+- `required List<Fluent2Option<T>> options`: The options, in order.
+- `required T? value`: The value of the chosen option; null shows the `prompt`.
+- `required ValueChanged<T>? onChanged`: Called with the value of the chosen option; null disables it.
+- `String? semanticLabel`: The name for a screen reader and the title of the sheet on a phone; when null, the label of the form field around it.
 - `String? prompt`: Shown while nothing is chosen; "Select an option" in the app's language when null.
-- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
+- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How strongly it stands out.
 - `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
-- `bool invalid = false`
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `bool invalid = false`: Whether it has a red border for an error.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

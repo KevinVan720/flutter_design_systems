@@ -14,14 +14,14 @@ A password field hides what is typed into it, and shows it when asked.
 `StudioPasswordField(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
-- `String? labelText`: Identifies the password even when the entry is concealed.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
-- `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
 - `bool enabled = true`: Whether it can be used.
 - `Iterable<String>? autofillHints = const [AutofillHints.password]`: What autofill can put in.

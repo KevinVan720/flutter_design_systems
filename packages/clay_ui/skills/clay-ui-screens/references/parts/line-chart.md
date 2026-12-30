@@ -14,14 +14,14 @@ A line chart shows how a value rises and falls over time.
 
 `ClayLineChart(…)`
 
-- `required List<RawChartSeries> series`: The data.
-- `required String semanticLabel`: The chart's name, said first.
+- `required List<RawChartSeries> series`: The series, drawn on the same scale.
+- `required String semanticLabel`: The name for a screen reader.
 - `ClayChartXAxis xAxis = RawChartXAxis.linear`: What the x values are.
-- `List<String>? categories`: The x axis's category names, in reading order.
+- `List<String>? categories`: The names of the categories, for `ClayChartXAxis.band`.
 - `String Function(double)? formatX`: Writes an x value; null writes a number or a date in the user's language.
 - `String Function(double)? formatY`: Writes a value; null writes the number in the user's language.
 - `bool yIncludesZero = false`: Whether the y scale starts at zero.
-- `double height = 220`: The plot's height.
+- `double height = 220`: The height of the chart without its labels.
 - `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.

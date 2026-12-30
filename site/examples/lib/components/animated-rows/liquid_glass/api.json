@@ -1,10 +1,10 @@
 {
   "widget": "GlassAnimatedRows",
-  "parameters": {
-    "items": "The rows as they are now, in order.",
-    "keyOf": "What tells one row from another, when the items themselves do not.",
-    "itemBuilder": "Builds a row.",
-    "spacing": "Space between rows.",
-    "background": "The colour the rows lie on, so that one on its way covers those it passes."
-  }
+  "parameters": [
+    "items",
+    "keyOf",
+    "itemBuilder",
+    "spacing",
+    "background"
+  ]
 }

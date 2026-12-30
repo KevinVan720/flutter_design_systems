@@ -13,15 +13,15 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `Fluent2Resizable(…)`
 
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
-- `required Widget first`: The pane at the start, or the top.
-- `required Widget second`: The pane at the end, or the bottom.
-- `Axis axis = Axis.horizontal`: Side by side, or one over the other.
-- `double initialFraction = .5`: The first pane's share at the start.
-- `double minFirst = 0`: The minimum extent of the first pane.
-- `double minSecond = 0`: The minimum extent of the second pane.
-- `ValueChanged<double>? onChanged`: Told the first pane's share as it moves.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `required Widget first`: The area at the start or the top.
+- `required Widget second`: The area at the end or the bottom.
+- `Axis axis = Axis.horizontal`: Whether they are side by side or one below the other.
+- `double initialFraction = .5`: The part of the space that `first` has at the beginning, from 0 to 1.
+- `double minFirst = 0`: The least width or height of `first`.
+- `double minSecond = 0`: The least width or height of `second`.
+- `ValueChanged<double>? onChanged`: Called with the new part of `first`, from 0 to 1, while it changes.
 
 ## Resize the panes
 

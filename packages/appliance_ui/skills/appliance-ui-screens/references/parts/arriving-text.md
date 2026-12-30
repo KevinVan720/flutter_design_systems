@@ -13,9 +13,9 @@ Arriving text shows words as they come in, without moving what is already there.
 
 `ApplianceArrivingText(text, …)`
 
-- `String text`: All the text so far.
-- `required bool done`: Whether that is all of it.
-- `bool isNew = false`: Whether the words it starts with come in as well.
+- `String text`: The text so far.
+- `required bool done`: Whether the text is complete.
+- `bool isNew = false`: Whether the text that is there at first appears as new too, as for the next paragraph of an answer.
 - `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 
 `ApplianceArrivingText.rich(…)`: `span` as it is so far, for text with links or several styles. Also takes `InlineSpan span`. Without `text`.

@@ -1,9 +1,9 @@
 {
   "widget": "AntLink",
-  "parameters": {
-    "onPressed": "Called on a press; null turns it off.",
-    "child": "The words.",
-    "danger": "Whether it leads to something that can't be taken back: red.",
-    "semanticLabel": "What a screen reader says in place of its words."
-  }
+  "parameters": [
+    "onPressed",
+    "child",
+    "danger",
+    "semanticLabel"
+  ]
 }

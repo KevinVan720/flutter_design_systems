@@ -13,8 +13,8 @@ A counter rolls from one number to the next, digit by digit.
 
 `RetroDesktopCounter(…)`
 
-- `required num value`: The number it goes to.
-- `String Function(num)? format`: Writes the number, with a currency or a unit.
+- `required num value`: The number.
+- `String Function(num)? format`: Writes the number, such as with a unit; null writes it as Dart does.
 - `Duration stagger = Duration.zero`: How much later each digit starts than the one before it.
 - `TextStyle? textStyle`: The style of the digits, over the text around it.
 

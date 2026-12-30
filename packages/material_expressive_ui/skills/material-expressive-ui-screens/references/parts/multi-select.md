@@ -14,10 +14,10 @@ A multi-select is a field that holds several answers from a list.
 
 `ExpressiveMultiSelect<T>(…)`
 
-- `required List<ExpressiveSelectOption<T>> options`: Labels available to attach.
-- `required List<T> values`: Labels already on the draft.
-- `required ValueChanged<List<T>>? onChanged`: Receives the updated collection after an addition or removal.
-- `String? labelText`: Names the collection of selected tags.
+- `required List<ExpressiveSelectOption<T>> options`: The options, in order.
+- `required List<T> values`: The chosen values, in order.
+- `required ValueChanged<List<T>>? onChanged`: Called with the new values; null disables it.
+- `String? labelText`: The name for a screen reader.
 - `String? hintText`: Shown while it is empty.
 - `int? maxValues`: The most values that can be chosen; null for no limit.
 - `T? Function(String)? onCreate`: Makes a value from a typed text; when null, only `options` can be chosen.

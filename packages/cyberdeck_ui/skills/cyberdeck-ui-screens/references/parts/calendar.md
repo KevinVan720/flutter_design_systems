@@ -12,16 +12,16 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `CyberdeckCalendar(…)`
 
-- `required DateTime firstDate`: Earliest selectable date.
-- `required DateTime lastDate`: Latest selectable date.
-- `DateTime? selectedDate`: Initially selected single date.
-- `RawDateRange? selectedRange`: Initially selected date range (when `mode` is `RawCalendarMode.range`).
-- `RawCalendarMode mode = RawCalendarMode.single`: Selection mode (`single`, `range`, or `multi`).
-- `RawCalendarController? controller`: Optional external calendar controller.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `DateTime? selectedDate`: The day that is chosen at first.
+- `RawDateRange? selectedRange`: The range that is chosen at first, with `RawCalendarMode.range`.
+- `RawCalendarMode mode = RawCalendarMode.single`: Whether one day, a range or several days can be chosen.
+- `RawCalendarController? controller`: Reads and sets the chosen days and the month from outside.
 - `DateTime? currentDate`: The day that is marked as today, without a `controller`; null takes the device's.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days", for `RawCalendarMode.range`.
-- `ValueChanged<DateTime>? onChanged`: Called when a single day is selected.
-- `ValueChanged<RawDateRange?>? onRangeChanged`: Called when the selected range updates.
+- `ValueChanged<DateTime>? onChanged`: Called with the chosen day.
+- `ValueChanged<RawDateRange?>? onRangeChanged`: Called with the chosen range.
 
 ## Choose a day on the calendar
 
@@ -29,7 +29,6 @@ Choose a day in November, then browse to December and choose another. The date b
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});

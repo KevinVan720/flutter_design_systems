@@ -14,10 +14,10 @@ An icon button is a button with a symbol in place of words.
 `CarbonIconButton(…)`
 
 - `required Widget icon`: The icon.
-- `required String semanticLabel`: What a screen reader calls it.
-- `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `bool? selected`: Whether it is held down (a toggle), or null when it is not a toggle.
-- `FocusNode? focusNode`: Its focus node.
+- `required String semanticLabel`: What the button does, as its name for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `bool? selected`: Whether a button that switches something is on; null when it isn't one.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Add a day
 

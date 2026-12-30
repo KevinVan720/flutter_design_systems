@@ -14,14 +14,14 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `CyberdeckToggleGroup<T>(…)`
 
-- `required List<T> options`: The toggleable values, in display order.
-- `required Set<T> selected`: The currently selected values.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the updated selection; null disables the group.
-- `String Function(T)? labelOf`: Text label for each option; defaults to `value.toString()`.
+- `required List<T> options`: The options in their order.
+- `required Set<T> selected`: The options that are on.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the options that are on; null disables all of them.
+- `String Function(T)? labelOf`: The label of an option; null takes `value.toString()`.
 - `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds what an option shows; null shows the `labelOf` text.
-- `Widget? Function(T)? iconOf`: Optional leading icon for each option.
-- `bool multiSelectionEnabled = true`: Whether multiple options may be selected at once.
-- `bool emptySelectionAllowed = true`: Whether all options may be deselected.
+- `Widget? Function(T)? iconOf`: The icon before the label of an option; null for none.
+- `bool multiSelectionEnabled = true`: Whether several can be on at once.
+- `bool emptySelectionAllowed = true`: Whether all can be off.
 - `String? semanticLabel`: Semantic group name for screen readers.
 
 ## Choose a layout

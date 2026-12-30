@@ -1,9 +1,9 @@
 {
   "widget": "RetroDesktopToggleGroup",
-  "parameters": {
-    "semanticLabel": "Names the group.",
-    "values": "List and Grid, in reading order.",
-    "selected": "Current layout.",
-    "onChanged": "Receives the new selection."
-  }
+  "parameters": [
+    "semanticLabel",
+    "values",
+    "selected",
+    "onChanged"
+  ]
 }

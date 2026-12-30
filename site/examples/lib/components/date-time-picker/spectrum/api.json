@@ -1,17 +1,17 @@
 {
   "widget": "SpectrumDatePicker",
-  "parameters": {
-    "value": "The chosen date and time.",
-    "onChanged": "Called with the chosen date and time. Null disables the field.",
-    "firstDate": "The earliest day that can be chosen.",
-    "lastDate": "The latest day that can be chosen.",
-    "labelText": "The label above the field.",
-    "helperText": "Help under the field.",
-    "errorText": "An error message under the field. The outline turns red.",
-    "currentDate": "The day marked as today. Null uses the device's date.",
-    "selectableDayPredicate": "Decides which days can be chosen.",
-    "alwaysUse24HourFormat": "Whether to use the 24-hour format. Null follows the device.",
-    "showTime": "Set to true to choose a time with the day."
-  },
+  "parameters": [
+    "value",
+    "onChanged",
+    "firstDate",
+    "lastDate",
+    "labelText",
+    "helperText",
+    "errorText",
+    "currentDate",
+    "selectableDayPredicate",
+    "alwaysUse24HourFormat",
+    "showTime"
+  ],
   "keyboardNote": "The date and the time are typed in one field. The button at the end opens the calendar, with the time under it."
 }

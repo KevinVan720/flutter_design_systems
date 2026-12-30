@@ -12,7 +12,6 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show Material, MaterialLocalizations, TextField;
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 // A page with a Material text field on it.
 class EventsPage extends StatelessWidget {

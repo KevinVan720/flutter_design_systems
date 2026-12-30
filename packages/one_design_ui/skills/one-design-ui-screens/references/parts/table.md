@@ -14,10 +14,10 @@ A table sets the same facts of several items side by side.
 
 `OneTable(…)`
 
-- `required List<OneTableColumn> columns`: The columns. Each `OneTableColumn` has a label.
-- `required List<List<Widget>> rows`: The rows, with one widget for each column.
-- `bool striped = false`: Whether every second row has a background of its own.
-- `String? semanticLabel`: The name of the table, for a screen reader.
+- `required List<OneTableColumn> columns`: The columns in their order.
+- `required List<List<Widget>> rows`: The rows, each with a cell for every column.
+- `bool striped = false`: Whether every second row has a grey background, in place of lines.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

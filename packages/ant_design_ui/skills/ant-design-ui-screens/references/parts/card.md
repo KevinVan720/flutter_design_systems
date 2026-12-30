@@ -14,17 +14,17 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `AntCard(…)`
 
-- `Widget? title`: Its name.
-- `Widget? extra`: What stands at the end of the title's line.
-- `Widget? cover`: A picture over its whole width.
-- `List<Widget> actions = const []`: What can be done with it, across its foot.
-- `AntSize size = AntSize.middle`: How much room it leaves: `AntSize.small` for one among many.
-- `bool bordered = true`: Whether a line is round it; a faint shadow otherwise, for one on a grey page.
-- `VoidCallback? onPressed`: Called on a press; null for a card that is not pressed.
+- `Widget? title`: The title.
+- `Widget? extra`: What is at the end of the title's line, such as a link.
+- `Widget? cover`: A picture over the whole width.
+- `List<Widget> actions = const []`: The actions at the bottom.
+- `AntSize size = AntSize.middle`: The size; on a desktop, `AntSize.small` has less space inside.
+- `bool bordered = true`: Whether it has a border on a desktop; without one, it has a faint shadow, for a card on a grey page.
+- `VoidCallback? onPressed`: Called when pressed; null when the card can't be opened.
 - `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`: The focus node of a card that can be pressed; null creates one.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
-- `Widget? child`: What belongs to it.
+- `Widget? child`: The content.
 
 ## Its pieces
 

@@ -14,13 +14,13 @@ A section header names the part of the page below it.
 
 `MinimalSectionHeader(label, …)`
 
-- `String label`: The group's name, printed upper-cased.
-- `Widget? count`: A mono figure at the end (2/3, 12, 71 / 84).
-- `Widget? trailing`: Places a widget at the trailing edge.
-- `Widget? leading`: A mark before the label (a status icon for a status group).
-- `bool expanded = true`: Reports the current expanded state.
-- `ValueChanged<bool>? onExpansionChanged`: Receives the new expanded state.
-- `EdgeInsetsGeometry? padding`: Space round the header.
+- `String label`: The heading, shown in capitals.
+- `Widget? count`: A number at the end, such as `2/3`.
+- `Widget? trailing`: Something else at the end, such as a small button or a menu.
+- `Widget? leading`: Something before the text: an icon or a status.
+- `bool expanded = true`: Whether the group is open.
+- `ValueChanged<bool>? onExpansionChanged`: Called with whether the group should be open; your app shows or hides the rows.
+- `EdgeInsetsGeometry? padding`: The padding; null uses the style's, or `inset`.
 
 Used with it: [`MinimalButton`](button.md).
 

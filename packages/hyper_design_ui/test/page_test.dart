@@ -1,7 +1,6 @@
 // How wide a page is in a wide window, and what stands in line with what.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_design_ui/hyper_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 
 import 'support.dart';
 

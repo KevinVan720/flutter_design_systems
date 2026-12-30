@@ -14,13 +14,13 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `StreamlineMedia(…)`
 
-- `Widget? child`: The picture, usually an `Image` with `fit: BoxFit.cover`.
-- `double? aspectRatio`: Width over height; the child's own when null.
-- `bool porthole = false`: Whether the picture sits in a round porthole bezel rather than a rounded frame.
-- `String? caption`: Words under the frame.
-- `StreamlineIconData placeholderIcon = StreamlineIcons.grid`: Shown while there is no `child`.
+- `Widget? child`: The picture, usually an `Image` with `BoxFit.cover`.
+- `double? aspectRatio`: The width divided by the height; null fills the space it is given.
+- `bool porthole = false`: Whether it is round.
+- `String? caption`: A line of text below it.
+- `StreamlineIconData placeholderIcon = StreamlineIcons.grid`: The icon shown without a `child`.
 - `String? semanticLabel`: What the picture shows, for a screen reader.
-- `Clip clipBehavior = Clip.antiAlias`: How the picture is cut to the bezel's round corners; `Clip.none` for one that is round by itself.
+- `Clip clipBehavior = Clip.antiAlias`: How the picture is cut at the round corners.
 
 ## Its pieces
 

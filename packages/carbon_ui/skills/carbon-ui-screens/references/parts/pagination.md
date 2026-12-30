@@ -13,10 +13,10 @@ Pagination divides a long list into numbered pages.
 
 `CarbonPagination(…)`
 
-- `required int page`: The current page, from 1.
+- `required int page`: The current page; the first one is 1.
 - `required int pageCount`: How many pages there are.
-- `required ValueChanged<int>? onPageChanged`: A page chosen; null turns the keys off.
-- `int itemsShown = 10`: The most page keys between the carets, overflow keys among them.
+- `required ValueChanged<int>? onPageChanged`: Called with the number of the page that is chosen; null disables it.
+- `int itemsShown = 10`: How many numbers show at most.
 
 ## Browse result pages
 

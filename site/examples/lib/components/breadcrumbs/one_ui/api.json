@@ -1,7 +1,7 @@
 {
   "widget": "OneBreadcrumb",
-  "parameters": {
-    "crumbs": "The path from the top level to the current page. Each `OneCrumb` has a label; a parent also has `onPressed`.",
-    "semanticLabel": "The name of the path, for a screen reader."
-  }
+  "parameters": [
+    "crumbs",
+    "semanticLabel"
+  ]
 }

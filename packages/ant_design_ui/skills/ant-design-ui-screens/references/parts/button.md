@@ -14,18 +14,18 @@ A button runs an action on the current screen.
 
 `AntButton(…)`
 
-- `required VoidCallback? onPressed`: Called on a press; null turns the button off.
-- `required Widget child`: The words; null for one that holds an icon alone.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `required Widget child`: The label; null for a button that is only an icon.
 - `VoidCallback? onLongPress`: Called on a long press.
-- `Widget? icon`: An icon beside them.
-- `bool iconAtEnd = false`: Whether the icon stands after the words.
-- `AntButtonType type = AntButtonType.standard`: How much it stands out.
-- `bool danger = false`: Whether it destroys something.
-- `bool ghost = false`: Whether it has no ground of its own, for a picture or a coloured one.
-- `AntButtonShape shape = AntButtonShape.standard`: Its outline.
-- `AntSize size = AntSize.middle`: How large it is.
-- `bool loading = false`: Whether its work goes on.
-- `bool block = false`: Whether it is as wide as its place.
+- `Widget? icon`: An icon beside the label.
+- `bool iconAtEnd = false`: Whether the icon is after the label.
+- `AntButtonType type = AntButtonType.standard`: The type.
+- `bool danger = false`: Whether the action is destructive, such as deleting.
+- `bool ghost = false`: Whether it has no background, such as on a picture or a coloured area.
+- `AntButtonShape shape = AntButtonShape.standard`: The shape.
+- `AntSize size = AntSize.middle`: The size.
+- `bool loading = false`: Whether it shows a spinner and can't be pressed.
+- `bool block = false`: Whether it fills the width.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: What a screen reader reads instead of the text.

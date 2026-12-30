@@ -14,9 +14,9 @@ A tag is a word or two that says what state or kind an item is.
 
 `OneTag(…)`
 
-- `required Widget label`: The text of the tag.
-- `Widget? icon`: An icon before the text.
-- `OneTone tone = OneTone.neutral`: The kind of tag: neutral, `accent` for something going on now, success, warning or danger.
+- `required Widget label`: The label.
+- `Widget? icon`: What is before the label, such as an icon.
+- `OneTone tone = OneTone.neutral`: What it means; it decides the colour.
 
 ## Its pieces
 

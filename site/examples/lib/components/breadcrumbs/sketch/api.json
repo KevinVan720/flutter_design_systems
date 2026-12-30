@@ -1,6 +1,6 @@
 {
   "widget": "SketchBreadcrumb",
-  "parameters": {
-    "crumbs": "The pages, outermost first."
-  }
+  "parameters": [
+    "crumbs"
+  ]
 }

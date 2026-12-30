@@ -12,13 +12,13 @@ A link is text that takes people somewhere else.
 
 `AntLink(…)`
 
-- `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `bool danger = false`: Whether it leads to something that can't be taken back: red.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `bool danger = false`: Whether it leads to something destructive, such as deleting.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader says in place of its words.
+- `String? semanticLabel`: The name for a screen reader; the text when null.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
-- `required Widget child`: The words.
+- `required Widget child`: The text.
 
 Used with it: [`AntPageRoute`](page.md).
 

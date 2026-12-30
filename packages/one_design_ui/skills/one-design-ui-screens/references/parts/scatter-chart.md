@@ -13,17 +13,17 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `OneScatterChart(…)`
 
-- `required List<RawChartSeries> series`: The groups. Each `OneChartSeries` has a label and points with an x and a y.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `String Function(double)? formatX`: How values are written on the horizontal axis.
+- `required List<RawChartSeries> series`: The series, each with its points in the order of x.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `String Function(double)? formatX`: Writes an x value; null writes numbers in the app's language.
 - `bool yIncludesZero = false`: Whether the scale of the values starts at 0.
-- `double? height`: The height of the chart.
-- `OneChartValueFormat? valueFormat`: How values are written on the axis and next to the picked point.
+- `double? height`: The height, without the names of the series below; null is 200, or what the rows of a `OneBarChart` need.
+- `OneChartValueFormat? valueFormat`: How the values are written.
 - `OneChartPointRef? highlighted`: The point that has the accent colour while no other is chosen, such as today.
 - `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
 - `OneChartInteraction interaction = OneChartInteraction.tapAndDrag`: Which touches and clicks choose a point.
 - `String? emptyLabel`: What is shown while there are no values; null is "no results" in the app's language.
-- `ValueChanged<OneChartPointRef?>? onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
+- `ValueChanged<OneChartPointRef?>? onActivePointChanged`: Called with the chosen point, or null when none is chosen any more.
 - `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

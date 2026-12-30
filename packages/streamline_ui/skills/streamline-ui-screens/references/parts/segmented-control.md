@@ -14,11 +14,11 @@ A segmented control is a row of short options, one of which is always on.
 
 `StreamlineSegmentedButton<T>(…)`
 
-- `required List<StreamlineToggleOption<T>> options`: The choices: each a `StreamlineToggleOption` with a value and a label.
-- `required T? value`: The chosen value.
-- `required ValueChanged<T>? onChanged`: Receives the chosen value; null turns it off.
-- `bool expanded = false`: Whether the segments share the whole width.
-- `String? semanticLabel`: Names the group for a screen reader.
+- `required List<StreamlineToggleOption<T>> options`: The options, in order.
+- `required T? value`: The chosen value; null when none is.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables the control.
+- `bool expanded = false`: Whether it fills the available width.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

@@ -13,12 +13,12 @@ A count badge shows a small number beside a name or a symbol.
 
 `CivicBadge(…)`
 
-- `required int count`: How many there are; none shows no count.
-- `required String noun`: What one of them is, said with the count (“3 messages”).
-- `required String nouns`: The plural where adding an s is wrong.
-- `Widget? child`: What the count belongs to.
-- `bool needsAction = false`: Draws the count in the warning colour, for something to do.
-- `int maxCount = 99`: The largest count drawn; more reads as “99+”.
+- `required int count`: The number.
+- `required String noun`: What is counted, for a screen reader and the number 1, such as "update".
+- `required String nouns`: What is counted, for a screen reader and any other number, such as "updates".
+- `Widget? child`: The text before the number; null shows the number alone.
+- `bool needsAction = false`: Whether the user has to do something.
+- `int maxCount = 99`: The largest number shown; above it, "99+".
 
 Used with it: [`CivicButton`](button.md).
 

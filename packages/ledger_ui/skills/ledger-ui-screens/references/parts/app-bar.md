@@ -13,12 +13,12 @@ An app bar names the current page and holds its main actions.
 
 `LedgerTopBar(…)`
 
-- `Widget? title`: Identifies the current screen.
+- `Widget? title`: The title of the page.
 - `Widget? titleItalic`: A word after `title`, in italics.
 - `Widget? meta`: The line above the title, such as a date; it is shown in capitals.
 - `Widget? leading`: What is in place of the back button; null shows the right one.
 - `String? backLabel`: Where back leads, for the back button.
-- `List<Widget> actions = const []`: Widgets at the action end of the bar.
+- `List<Widget> actions = const []`: The page's own buttons, two at most.
 - `Key? bellKey`: The key of the bell.
 - `Key? avatarKey`: The key of the avatar.
 - `Widget? heading`: What is in place of `title` in the page header, such as a button that picks a month.

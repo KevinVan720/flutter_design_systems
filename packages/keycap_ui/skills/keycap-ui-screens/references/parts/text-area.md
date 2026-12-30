@@ -15,7 +15,7 @@ A text area takes an answer of several lines.
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label above the field.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
@@ -27,7 +27,7 @@ A text area takes an answer of several lines.
 - `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 - `Widget? leading`: A widget before the text, such as an icon.
 - `Widget? trailing`: A widget after the text, such as an icon or a unit.
-- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when it is submitted.
 - `VoidCallback? onEditingComplete`: Called when the user submits the text, before `onSubmitted`.
 - `FormFieldValidator<String>? validator`: Checks the text in a `RawForm`.
@@ -42,8 +42,8 @@ A text area takes an answer of several lines.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can only be read and copied.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `int? maxLines = 1`: The most lines the field grows to; null for no limit.
-- `int? minLines`: The fewest lines it shows.
+- `int? maxLines = 1`: The most lines it shows; null has no limit.
+- `int? minLines`: The number of lines while it is empty.
 
 ## Write a note
 

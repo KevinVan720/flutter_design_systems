@@ -1,14 +1,14 @@
 {
   "widget": "SpectrumScaffold",
-  "parameters": {
-    "destinations": "The pages to switch between, each with an icon and a label.",
-    "selectedIndex": "The index of the page shown.",
-    "onDestinationSelected": "Called with the index of the chosen page.",
-    "header": "The app's name, above the rail or the sidebar.",
-    "modeForWidth": "Which navigation shows at a given width: a bar on a phone, then a rail, then a sidebar.",
-    "body": "The content of the chosen page.",
-    "branches": "With `SpectrumScaffold.branches`: the first page of each place. Each place keeps the pages opened in it while another shows.",
-    "backBehavior": "With `SpectrumScaffold.branches`: what going back does on the first page of a place. By default it goes to the first place.",
-    "hideBarOnPush": "With `SpectrumScaffold.branches`: whether the bar of a phone hides while a place has a second page open."
-  }
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "header",
+    "modeForWidth",
+    "body",
+    "branches",
+    "backBehavior",
+    "hideBarOnPush"
+  ]
 }

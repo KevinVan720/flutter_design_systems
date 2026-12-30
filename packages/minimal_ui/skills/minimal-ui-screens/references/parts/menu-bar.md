@@ -14,7 +14,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `MinimalMenuBar(…)`
 
-- `required List<MinimalMenuEntry> menus`: Top-level menus and their ordered commands.
+- `required List<MinimalMenuEntry> menus`: The menus.
 - `String? semanticLabel`: The name for a screen reader; `MinimalLocalizations.menuBar` when null.
 
 ## Its pieces

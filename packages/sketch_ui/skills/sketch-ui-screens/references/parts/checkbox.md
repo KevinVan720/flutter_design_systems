@@ -13,13 +13,13 @@ A checkbox answers one question with yes or no.
 
 `SketchCheckbox(…)`
 
-- `required bool? value`: Ticked, not, or (with `tristate`) null for mixed.
-- `required ValueChanged<bool?>? onChanged`: Called with the next value; null turns it off.
-- `bool tristate = false`: Whether null (mixed) is one of its values.
-- `bool isError = false`: Whether its value is wrong.
-- `Widget? label`: Its text, beside the box at its end; the row is the target and a screen reader reads them as its name.
-- `String? semanticLabel`: What a screen reader calls it; `label`'s text when null.
-- `FocusNode? focusNode`: Its focus node.
+- `required bool? value`: Whether it is checked; null for partly checked, with `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
+- `bool tristate = false`: Whether a press on a checked one sets it to null before it is unchecked.
+- `bool isError = false`: Whether it shows an error.
+- `Widget? label`: The label beside it, which can be pressed too.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Request a receipt
 

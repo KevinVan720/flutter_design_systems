@@ -13,17 +13,17 @@ A date-time picker takes a day and a time as one answer.
 
 `TermDateTimePicker(…)`
 
-- `required DateTime? value`: The day and time, or null while none is set.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
+- `required DateTime? value`: The day with its time; null until both are complete.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the new value, or with null when something is removed; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
-- `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time a day picked without one takes: 9:00.
-- `String? labelText`: The field's name: Call starts.
+- `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time the calendar begins with while there is no `value`; null leaves it empty.
+- `String? labelText`: The label above it.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of `helperText`.
 - `DateTime? currentDate`: The day that is marked as today; null takes the device's date.
 - `bool alwaysUse24HourFormat = true`: Whether it has 24 hours; false follows the device.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Schedule a call
 

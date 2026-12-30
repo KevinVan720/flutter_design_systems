@@ -13,10 +13,10 @@ A date range picker takes a first and a last day.
 
 `TermDateRangePicker(…)`
 
-- `required RawDateRange? value`: Selected arrival and departure dates.
-- `required ValueChanged<RawDateRange>? onChanged`: Receives the chosen interval.
-- `required DateTime firstDate`: First available day.
-- `required DateTime lastDate`: Last available day.
+- `required RawDateRange? value`: The chosen range; null for none.
+- `required ValueChanged<RawDateRange>? onChanged`: Called with the range when its end is chosen; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `String? labelText`: The label above it.
 - `String? hintText`: Shown while nothing is chosen; null shows how two dates are written.
 - `String? helperText`: The help text under it.
@@ -25,7 +25,7 @@ A date range picker takes a first and a last day.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
 - `DateTime? currentDate`: The day that is marked as today; null takes the device's date.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their name, such as "Last 7 days".
 
 ## Book a date range
 
@@ -33,7 +33,6 @@ Choose the first and last days of a stay. Try another pair to replace the origin
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -83,7 +82,6 @@ A report asks for the same few periods again and again. Press Last 7 days: both 
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});

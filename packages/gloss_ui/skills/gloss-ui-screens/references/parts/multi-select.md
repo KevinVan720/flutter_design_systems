@@ -14,9 +14,9 @@ A multi-select is a field that holds several answers from a list.
 
 `GlossTagInput<T>(…)`
 
-- `required List<T> values`: Labels already on the draft.
-- `required ValueChanged<List<T>> onChanged`: Receives the updated collection after an addition or removal.
-- `Iterable<T> options = const []`: Labels available to attach.
+- `required List<T> values`: The tags.
+- `required ValueChanged<List<T>> onChanged`: Called with the new tags.
+- `Iterable<T> options = const []`: Suggestions, filtered by the text.
 - `RawOptionSearch<T>? search`: Finds the suggestions for a text, in place of filtering `options`.
 - `T? Function(String)? onCreate`: Turns text into a tag; null allows only suggestions.
 - `String Function(T)? displayStringForOption`: A tag's text; its `toString` when null.
@@ -26,7 +26,7 @@ A multi-select is a field that holds several answers from a list.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? label`: Custom label content.
-- `String? labelText`: Names the collection of selected tags.
+- `String? labelText`: The label above it.
 - `Widget? hint`: Custom hint content.
 - `String? hintText`: Shown while it is empty.
 - `Widget? helper`: Custom helper content.

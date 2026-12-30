@@ -14,7 +14,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 `ExpressiveStatusView.loading(…)`
 
-- `Widget? message`: Explains the failure.
+- `Widget? message`: The text below the title, or what is loading.
 
 `ExpressiveStatusView.error(…)`: A page that has failed, with a button to try again when there is an `onRetry`. Also takes `required Widget title`, `VoidCallback? onRetry`, `Widget? retryLabel`, `Widget? icon = const ExpressiveGlyph(RawGlyph.error)`.
 

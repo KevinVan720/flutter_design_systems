@@ -1,8 +1,8 @@
 {
   "widget": "WeTag",
-  "parameters": {
-    "label": "Its words.",
-    "tone": "What it says about its words, and its colour.",
-    "icon": "What stands before them."
-  }
+  "parameters": [
+    "label",
+    "tone",
+    "icon"
+  ]
 }

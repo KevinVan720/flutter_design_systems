@@ -14,10 +14,10 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `BrutalScrollArea(…)`
 
-- `required ScrollController controller`: The scroll view's controller.
+- `required ScrollController controller`: The controller of the scroll view.
 - `required Widget child`: The scroll view.
-- `Axis axis = Axis.vertical`: Which way it scrolls.
-- `String? semanticLabel`: What a screen reader calls it.
+- `Axis axis = Axis.vertical`: The direction in which it scrolls.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse the stops
 

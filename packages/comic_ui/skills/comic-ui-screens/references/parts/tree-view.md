@@ -15,10 +15,10 @@ A tree view shows items within items, which open and close in place.
 `ComicTreeView<T>(…)`
 
 - `Widget Function(BuildContext, T)? labelBuilder`: Builds the label of an item, in place of the text of `labelOf`.
-- `required RawTreeController<T> controller`: The nodes, what is open and what is picked.
-- `required String Function(T) labelOf`: A node's label.
-- `ValueChanged<T>? onActivate`: Told when a leaf is pressed, or a row gets Enter.
-- `String? semanticLabel`: What a screen reader calls the tree.
+- `required RawTreeController<T> controller`: The items, and which of them are open and selected.
+- `required String Function(T) labelOf`: The label of an item.
+- `ValueChanged<T>? onActivate`: Called with an item on Enter, or when one with nothing inside is pressed.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 

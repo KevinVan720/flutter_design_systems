@@ -13,14 +13,14 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `RetroDesktopCombobox<T>(…)`
 
-- `List<T> options = const []`: The three city suggestions.
+- `List<T> options = const []`: The options.
 - `RawOptionSearch<T>? search`: Finds the options for what is typed, in place of `options`, such as on a server.
 - `Duration? debounceDuration`: How long to wait after typing before `search` is called; null doesn't wait.
 - `String Function(T)? displayString`: The text of an option; null takes its `toString`.
 - `Widget Function(BuildContext, T, Set<WidgetState>)? optionBuilder`: Builds a widget for an option in the list.
 - `T? value`: The chosen option.
-- `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
-- `String? labelText`: Names the field.
+- `ValueChanged<T>? onSelected`: Called with the option that is chosen.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
@@ -30,9 +30,9 @@ A combobox is a field that suggests matching items from a list as people type.
 - `Widget? error`: A widget in place of `errorText`.
 - `bool requireSelection = false`: Whether it must be one of the options: any other text is removed when the field loses the focus.
 - `bool enabled = true`: Whether it can be used.
-- `TextEditingController? controller`
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

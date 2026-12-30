@@ -14,11 +14,11 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `HologramToolbar(…)`
 
-- `required List<Widget> children`: The keys, with `HologramToolbarDivider`s between their groups.
-- `String? semanticLabel`: What a screen reader calls the toolbar.
-- `Axis direction = Axis.horizontal`: Whether it runs across or down.
-- `RawToolbarOverflowBuilder? overflowBuilder`: Builds the key that holds the keys that don't fit.
-- `bool framed = true`: Whether it stands in a frame; false inside a bar of its own.
+- `required List<Widget> children`: The buttons and `HologramToolbarDivider`s.
+- `String? semanticLabel`: The name for a screen reader.
+- `Axis direction = Axis.horizontal`: Whether it goes across or down.
+- `RawToolbarOverflowBuilder? overflowBuilder`: Builds the button for those that don't fit.
+- `bool framed = true`: Whether it has a frame; use false inside another bar.
 
 ## Its pieces
 

@@ -1,14 +1,14 @@
 {
   "widget": "WeSplitView",
-  "parameters": {
-    "first": "The pane at the reading start, or at the top.",
-    "second": "The other pane.",
-    "axis": "Which way the panes lie.",
-    "fraction": "The first pane's share, from 0 to 1; its own state when null.",
-    "initialFraction": "The first pane's share at first, while it keeps its own state.",
-    "onChanged": "Called with each new share.",
-    "minFirst": "The least room of the first pane.",
-    "minSecond": "The least room of the second.",
-    "semanticLabel": "What a screen reader calls the line between them."
-  }
+  "parameters": [
+    "first",
+    "second",
+    "axis",
+    "fraction",
+    "initialFraction",
+    "onChanged",
+    "minFirst",
+    "minSecond",
+    "semanticLabel"
+  ]
 }

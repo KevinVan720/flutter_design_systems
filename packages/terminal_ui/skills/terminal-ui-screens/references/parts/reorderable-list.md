@@ -14,12 +14,12 @@ A reorderable list lets people put its rows in their own order.
 
 `TermReorderableList<T>(…)`
 
-- `required List<T> items`: The items in their current order.
-- `required void Function(int, int) onReorder`: Receives the old index and the new index after removal.
-- `required String Function(T) labelOf`: Returns a readable name for an item.
-- `Widget Function(BuildContext, T)? itemBuilder`: Builds the content for each item.
-- `Object Function(T)? keyOf`: Provides a stable identity for an item as its position changes.
-- `bool shrinkWrap = false`: Sizes the list to its rows.
+- `required List<T> items`: The items.
+- `required void Function(int, int) onReorder`: Called when the item at `from` was moved to `to`; both are counted before the move.
+- `required String Function(T) labelOf`: The text of an item, and its name for a screen reader.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the row of an item, after its handle; null shows its text.
+- `Object Function(T)? keyOf`: What tells one item from the others; null takes the item itself.
+- `bool shrinkWrap = false`: Whether the list is only as high as its rows.
 
 Used with it: [`TermListTile`](list-row.md).
 

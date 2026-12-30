@@ -13,13 +13,13 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 
 `AuroraSlideToConfirm(…)`
 
-- `required String label`: What it asks for, such as “Slide to pay”.
-- `required RawConfirmCallback? onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `String? workingLabel`: The words while the action runs.
-- `String? doneLabel`: The words once it is done.
+- `required String label`: The label, for what sliding does.
+- `required RawConfirmCallback? onConfirm`: Called at the end; null disables it.
+- `String? workingLabel`: The label while `onConfirm` is running; null is "Working".
+- `String? doneLabel`: The label when it is done; null is "Done".
 - `Widget? icon`: The icon on the knob; null shows an arrow.
-- `bool isDestructiveAction = false`: Draws it with a red light.
-- `RawConfirmErrorCallback? onError`: Hears what the action failed with.
+- `bool isDestructiveAction = false`: Whether it deletes something: its light is red.
+- `RawConfirmErrorCallback? onError`: Called with the error if `onConfirm` fails; null reports it to Flutter.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

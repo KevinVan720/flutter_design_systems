@@ -13,11 +13,11 @@ A time picker takes a time of day.
 
 `CyberdeckTimePicker(…)`
 
-- `required RawTimeOfDay? value`: Current time of day, or null.
-- `required ValueChanged<RawTimeOfDay?>? onChanged`: Called when the time updates; null disables input.
-- `String? labelText`: Optional label above the field.
+- `required RawTimeOfDay? value`: The time; null for none.
+- `required ValueChanged<RawTimeOfDay?>? onChanged`: Called with the new time; null disables it.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget above it, in place of `labelText`.
-- `bool? alwaysUse24HourFormat`: Overrides 12/24-hour clock display.
+- `bool? alwaysUse24HourFormat`: Whether it has 24 hours; null follows the platform.
 - `String? errorText`: The error text under it.
 
 ## Set a reminder time

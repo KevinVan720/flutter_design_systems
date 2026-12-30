@@ -13,14 +13,14 @@ A disclosure hides a detail under a line that opens it.
 
 `PixelDisclosure(…)`
 
-- `required Widget title`: Its title.
-- `required Widget child`: What unrolls under it.
-- `Widget? leading`: A glyph before the title.
-- `Widget? trailing`: A value or a key at the end of its row.
+- `required Widget title`: The title.
+- `required Widget child`: What it shows when it is open.
+- `Widget? leading`: An icon before the title, after the arrow.
+- `Widget? trailing`: Something at the end of the title, such as a count.
 - `Object? value`: The value that stands for it in a `PixelAccordion`.
 - `bool? expanded`: Whether it is open; when null, it keeps this itself.
 - `bool initiallyExpanded = false`: Whether it is open at first, when `expanded` is null.
-- `ValueChanged<bool>? onExpansionChanged`: Called with its new state.
+- `ValueChanged<bool>? onExpansionChanged`: Called with true when it opens and false when it closes.
 - `bool enabled = true`: Whether it can be opened and closed.
 - `bool maintainState = false`: Whether `child` keeps its state while it is hidden.
 

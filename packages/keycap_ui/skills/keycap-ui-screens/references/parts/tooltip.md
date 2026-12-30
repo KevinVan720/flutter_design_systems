@@ -13,9 +13,9 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `KeycapTooltip(…)`
 
-- `String? message`: Its text.
+- `String? message`: The text.
 - `Widget? richMessage`: A widget in place of `message`.
-- `required Widget child`: What it names.
+- `required Widget child`: The widget it explains.
 
 Used with it: [`KeycapButton`](button.md).
 

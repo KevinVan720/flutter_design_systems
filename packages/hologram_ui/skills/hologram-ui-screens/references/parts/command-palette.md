@@ -13,10 +13,10 @@ A command palette finds a command by its name and runs it.
 
 `showHologramCommandPalette(context, …)` gives `Future<void>`: Opens a `HologramCommandPalette` with `commands` over the page.
 
-- `BuildContext context`: Where it opens.
-- `required List<HologramCommand> commands`: The commands: `HologramCommand`s, each a name, a press, and keywords and a group to find it by.
-- `String? hintText`: The search field's hint.
-- `String? emptyText`: What it says when nothing matches.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required List<HologramCommand> commands`: The commands to search.
+- `String? hintText`: The hint in the empty search field.
+- `String? emptyText`: The text when nothing is found.
 
 ## Its pieces
 

@@ -13,10 +13,10 @@ A time picker takes a time of day.
 
 `RetroDesktopTimeField(…)`
 
-- `required RetroDesktopTime? value`: Hour and minute of the reminder.
-- `ValueChanged<RetroDesktopTime>? onChanged`: Receives the time chosen in the clock dialog; null turns the field off.
-- `bool? use24Hour`: Whether the field and its dialog run to 24 hours; null follows the device.
-- `String? labelText`: The label above the field, and its spoken name.
+- `required RetroDesktopTime? value`: The chosen time; null shows `hintText`.
+- `ValueChanged<RetroDesktopTime>? onChanged`: Called with the chosen time; null disables it.
+- `bool? use24Hour`: Whether the time is written with 24 hours; null follows the device and the language.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while no time is chosen; null says "Choose a time" in the app's language.
 - `Widget? hint`: A widget in place of `hintText`.

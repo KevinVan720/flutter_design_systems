@@ -1,14 +1,16 @@
 {
   "widget": "GlassCheckbox",
   "keyboardNote": "A Mac’s check box. On a phone it is larger, with words as large as those round it.",
-  "parameters": {
-    "value": "Checked (true), clear (false) or mixed (null, with `tristate`).",
-    "onChanged": "Called with the new value when it is tapped: true for a clear or a mixed box, false for a checked one.",
-    "tristate": "Whether `value` may be null, drawn mixed.",
-    "label": "Its words, after the box (before it, right to left).",
-    "size": "How large it is drawn.",
-    "semanticLabel": "What a screen reader calls it; its `label`'s words when null.",
-    "focusNode": "Its focus node, when the caller moves focus itself.",
-    "autofocus": "Whether it takes the focus when it is first shown."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "tristate",
+    {
+      "label": "The label, after the box."
+    },
+    "size",
+    "semanticLabel",
+    "focusNode",
+    "autofocus"
+  ]
 }

@@ -13,9 +13,9 @@ A command palette finds a command by its name and runs it.
 
 `showWeCommandPalette(context, …)` gives `Future<void>`: Opens a `WeCommandPalette` over the page; on a phone it fills the screen.
 
-- `BuildContext context`: A context under the app's navigator.
-- `required List<WeCommand> commands`: The commands: each a `WeCommand` with a label and `onPressed`, an optional group, keywords and shortcut.
-- `String? hintText`: The field's hint.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required List<WeCommand> commands`: The commands to search.
+- `String? hintText`: The hint in the empty search field.
 
 ## Its pieces
 

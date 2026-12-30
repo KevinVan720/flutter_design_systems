@@ -143,10 +143,11 @@ export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 export 'package:ui_core/ui_core.dart'
     show
         RawBand,
+        RawBranchBackBehavior,
         RawCorner,
-        RawCorners,
         RawCornerScale,
         RawCornerStyle,
+        RawCorners,
         RawShapeScheme;
 export 'package:ui_core/ui_core.dart' show RawRadioGroupTraversal;
 export 'package:ui_core/ui_core.dart' show RawTextField;

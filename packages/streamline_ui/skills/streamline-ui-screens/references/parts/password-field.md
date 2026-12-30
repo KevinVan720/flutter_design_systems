@@ -13,19 +13,19 @@ A password field hides what is typed into it, and shows it when asked.
 
 `StreamlinePasswordField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
-- `String? label`: Its name, above it.
-- `String? hintText`: What shows while it is empty.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, under it; puts it in error.
-- `ValueChanged<String>? onChanged`: Called as the text changes.
-- `ValueChanged<String>? onSubmitted`: Called on the keyboard's action.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus when it appears.
-- `bool hideOnBlur = true`: Whether a shown password hides when focus leaves the field.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `Iterable<String> autofillHints = const [AutofillHints.password]`: What autofill may put in it (`AutofillHints.newPassword` for a new one).
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? label`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `ValueChanged<String>? onSubmitted`: Called with Enter.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool hideOnBlur = true`: Whether the text is hidden again when the field loses the focus.
+- `TextInputAction? textInputAction`: The action button of the keyboard.
+- `Iterable<String> autofillHints = const [AutofillHints.password]`: What a password manager may fill in.
 
 ## Check your typing
 

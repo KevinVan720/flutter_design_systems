@@ -8,7 +8,7 @@ A keyboard key label shows which key runs a command.
 
 `GlossKbd(label, …)`
 
-- `String label`: Escape key shown beside the reset command.
+- `String label`: What is on the key.
 - `String? semanticLabel`: What a screen reader reads; `label` when null.
 
 Used with it: [`GlossButton`](button.md).

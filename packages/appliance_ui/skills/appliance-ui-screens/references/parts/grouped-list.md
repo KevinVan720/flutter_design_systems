@@ -14,10 +14,10 @@ A grouped list puts rows that belong together under one name.
 
 `ApplianceListGroup(…)`
 
-- `required List<Widget> children`: The rows.
-- `Widget? header`: The caps legend over the plate.
-- `Widget? headerTrailing`: What sits at the legend's end.
-- `Widget? footer`: A note under the plate.
+- `required List<Widget> children`: The rows, as `ApplianceListTile`s.
+- `Widget? header`: The heading above the panel, as in an `ApplianceSectionHeader`.
+- `Widget? headerTrailing`: A widget at the end of the heading.
+- `Widget? footer`: A note below the panel: a `Text` or any widget.
 
 Used with it: [`ApplianceListTile`](list-row.md).
 

@@ -1,20 +1,20 @@
 {
   "widget": "HologramMeter",
-  "parameters": {
-    "value": "The reading.",
-    "min": "The least it can be.",
-    "max": "The most it can be.",
-    "low": "Under this the reading is low.",
-    "high": "Over this the reading is high.",
-    "optimum": "Where the reading is best; the middle of the range when null.",
-    "height": "Its height.",
-    "semanticLabel": "What a screen reader calls it.",
-    "semanticValue": "The reading's words for a screen reader; its percentage when null.",
-    "style": "Overrides, over `HologramThemeData.meterStyle`: the lit cells' light (`sideColor`, over the tone of how good the value is).",
-    "parts": "The parts of a meter with several colours: a name and an amount each.",
-    "total": "The whole the parts belong to.",
-    "freeLabel": "Names what is left of the whole.",
-    "formatValue": "Writes an amount in words.",
-    "onActivePartChanged": "Receives the part people point at, tap or reach with the arrow keys."
-  }
+  "parameters": [
+    "value",
+    "min",
+    "max",
+    "low",
+    "high",
+    "optimum",
+    "height",
+    "semanticLabel",
+    "semanticValue",
+    "style",
+    "parts",
+    "total",
+    "freeLabel",
+    "formatValue",
+    "onActivePartChanged"
+  ]
 }

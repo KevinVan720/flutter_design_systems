@@ -14,12 +14,12 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `MinimalAppShell(…)`
 
-- `required List<MinimalNavItem> destinations`: The destinations, each an icon and a label, in reading order.
-- `required int selectedIndex`: The place on screen.
-- `required ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
+- `required List<MinimalNavItem> destinations`: The pages.
+- `required int selectedIndex`: The index of the current page.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the page that is pressed, also for the current one; null disables them.
 - `required Widget body`: The current page; null with `branches`.
 - `MinimalShellAction? action`: The most important action of the app, as a button on every page.
-- `Widget? header`: Names the app beside its navigation on wider windows.
+- `Widget? header`: Something at the top of the sidebar, such as the app's name.
 - `double sidebarWidth = defaultSidebarWidth`: The width of the sidebar.
 - `bool extended = true`: Whether a wide window has the sidebar; if not, it has the rail.
 - `ValueChanged<bool>? onExtendedChanged`: Called with the new value of `extended` by a button that folds the sidebar; null leaves the button out.

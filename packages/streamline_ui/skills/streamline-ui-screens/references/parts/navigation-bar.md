@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `StreamlineNavigationBar(…)`
 
-- `required List<StreamlineDestination> destinations`: The places, each a glyph and a label.
-- `required int selectedIndex`: The place shown.
-- `required ValueChanged<int>? onDestinationSelected`: Receives the chosen place's index.
+- `required List<StreamlineDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the destination the user pressed; null disables them.
 
 Used with it: [`StreamlineDestination`](page.md), [`StreamlineIcon`](instruments.md).
 

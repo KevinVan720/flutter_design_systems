@@ -14,14 +14,14 @@ A button runs an action on the current screen.
 
 `CivicButton(…)`
 
-- `required VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `required Widget child`: Widget that labels the action.
-- `bool isDestructiveAction = false`: Uses the destructive treatment.
-- `Widget? icon`: Places an icon after the label.
-- `bool? expand`: Controls whether the button fills its row.
-- `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
-- `bool autofocus = false`: Requests keyboard focus when the control first appears.
-- `WidgetStatesController? statesController`: Observes or updates the control’s widget states.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `required Widget child`: The label.
+- `bool isDestructiveAction = false`: Whether the action is destructive, such as deleting.
+- `Widget? icon`: An icon after the label.
+- `bool? expand`: Whether it fills the available width; when null, only in a window below 600 wide.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `WidgetStatesController? statesController`: The states it shows, such as `WidgetState.focused`; null creates a controller.
 - `bool busy = false`: Whether its action is running.
 - `String? busyLabel`: The label while `busy`; "Loading" in the app's language when null.
 

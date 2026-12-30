@@ -609,11 +609,11 @@ class _BarPainter extends _AxesPainter {
           final colour = i == lit && peak ? _peak : light;
           peak = false;
           if (_glows) {
-            canvas.drawRect(
-              cell.inflate(1),
-              Paint()
-                ..color = colour.withValues(alpha: 0.25)
-                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+            paintSoftShadow(
+              canvas,
+              RRect.fromRectAndRadius(cell.inflate(1), Radius.zero),
+              color: colour.withValues(alpha: 0.25),
+              sigma: 2,
             );
           }
           canvas.drawRect(cell, Paint()..color = colour);

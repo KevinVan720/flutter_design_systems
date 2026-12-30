@@ -13,13 +13,13 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 
 `WeSlideToConfirm(…)`
 
-- `required String label`: The words on the track: what sliding does.
-- `required RawConfirmCallback? onConfirm`: Called at the end; null turns it off. While the Future it returns runs, it can't be slid again.
-- `String? workingLabel`: The words while `onConfirm`'s Future runs; null: "Working".
-- `String? doneLabel`: The words once it is done; null: "Done".
-- `Widget? icon`: The sign on the block; null: an arrow.
-- `bool isDestructiveAction = false`: Whether it destroys something: it is red.
-- `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
+- `required String label`: The label, which says what sliding does.
+- `required RawConfirmCallback? onConfirm`: Called at the end; null disables it.
+- `String? workingLabel`: The label while `onConfirm` runs; "Working" in the app's language when null.
+- `String? doneLabel`: The label when it is done; "Done" in the app's language when null.
+- `Widget? icon`: The icon on the handle; an arrow when null.
+- `bool isDestructiveAction = false`: Whether the action is destructive, such as deleting.
+- `RawConfirmErrorCallback? onError`: Called with the error when `onConfirm` fails; when null, Flutter reports it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

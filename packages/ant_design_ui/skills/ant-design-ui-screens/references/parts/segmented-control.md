@@ -14,12 +14,12 @@ A segmented control is a row of short options, one of which is always on.
 
 `AntSegmented<T>(…)`
 
-- `required List<AntSegment<T>> segments`: The choices, in order.
-- `required T value`: The one in use.
-- `required ValueChanged<T>? onChanged`: Called with the choice made; null turns it off.
-- `AntSize size = AntSize.middle`: How large it is on a computer.
+- `required List<AntSegment<T>> segments`: The options, in order.
+- `required T value`: The selected value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `AntSize size = AntSize.middle`: The size on a desktop.
 - `bool block = false`: Whether they share the whole width.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

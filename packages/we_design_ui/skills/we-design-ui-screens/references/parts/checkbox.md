@@ -13,12 +13,12 @@ A checkbox answers one question with yes or no.
 
 `WeCheckbox(…)`
 
-- `required bool? value`: Whether it is on; null for neither, with `tristate`.
-- `required ValueChanged<bool?>? onChanged`: Called with the value a press asks for; null turns it off.
-- `bool tristate = false`: Whether null is a value.
-- `bool isError = false`: Whether what it says is wrong.
-- `Widget? label`: Words beside it, part of what is pressed.
-- `String? semanticLabel`: What a screen reader says in place of the words.
+- `required bool? value`: Whether it is checked; null is partly checked, with `tristate`.
+- `required ValueChanged<bool?>? onChanged`: Called with the new value; null disables it.
+- `bool tristate = false`: Whether it can be partly checked too, with the value null.
+- `bool isError = false`: Whether it has an error, which makes it red.
+- `Widget? label`: The label.
+- `String? semanticLabel`: The name for a screen reader; the label when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

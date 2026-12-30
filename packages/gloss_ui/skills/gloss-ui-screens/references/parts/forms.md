@@ -13,7 +13,7 @@ A field with a label, checked by its form.
 `GlossTextFormField(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller that starts with `initialValue`.
-- `String? initialValue`
+- `String? initialValue`: An optional value to initialize the form field to, or null otherwise.
 - `FocusNode? focusNode`
 - `Widget? label`
 - `Widget? hint`
@@ -40,7 +40,7 @@ A field with a label, checked by its form.
 - `FormFieldValidator<String>? validator`: An optional method that validates an input.
 - `String? forceErrorText`: An optional property that forces the `FormFieldState` into an error state by directly setting the `FormFieldState.errorText` property without running the validator function.
 - `bool enabled = true`: Whether the form is able to receive user input.
-- `AutovalidateMode? autovalidateMode`
+- `AutovalidateMode? autovalidateMode`: Used to enable/disable this form field auto validation and update its error text.
 
 ## `GlossHoldToConfirm`
 
@@ -56,5 +56,5 @@ A button that has to be held, for a step that should never happen by accident.
 - `Widget? icon`: The icon before the label.
 - `bool isDestructiveAction = false`: Whether it destroys something, which makes it red.
 - `RawConfirmErrorCallback? onError`: Called with what `onConfirm` failed with; when null, Flutter reports the error.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.

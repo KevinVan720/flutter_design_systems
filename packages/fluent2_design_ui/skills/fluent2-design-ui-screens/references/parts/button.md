@@ -14,18 +14,18 @@ A button runs an action on the current screen.
 
 `Fluent2Button(…)`
 
-- `required Widget child`: The widget shown on the control.
-- `required VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `Fluent2ButtonAppearance appearance = Fluent2ButtonAppearance.secondary`: Applies the primary, secondary or another Fluent appearance.
-- `Fluent2ButtonSize size = Fluent2ButtonSize.medium`: Selects the component’s size.
-- `Fluent2ButtonShape? shape`: Overrides the theme’s button shape.
-- `Widget? icon`: Adds an icon to the component.
-- `Fluent2IconPosition iconPosition = Fluent2IconPosition.before`: Places the icon before or after the label.
-- `bool expand = false`: Allows the control to fill the available width.
+- `required Widget child`: The label.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `Fluent2ButtonAppearance appearance = Fluent2ButtonAppearance.secondary`: How strongly it stands out.
+- `Fluent2ButtonSize size = Fluent2ButtonSize.medium`: The size.
+- `Fluent2ButtonShape? shape`: The corners; when null, those of `style` or the theme, or else `Fluent2ButtonShape.rounded`.
+- `Widget? icon`: An icon beside the label.
+- `Fluent2IconPosition iconPosition = Fluent2IconPosition.before`: Whether `icon` is before or after the label.
+- `bool expand = false`: Whether it fills the available width.
 - `bool danger = false`: Whether the action is destructive, such as deleting.
-- `String? semanticLabel`: Supplies an accessible name.
-- `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
-- `bool autofocus = false`: Requests keyboard focus when the control first appears.
+- `String? semanticLabel`: The name for a screen reader; `child` when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

@@ -14,11 +14,11 @@ Tabs switch between the sections of one page.
 
 `AuroraTabBar(…)`
 
-- `required List<AuroraTab> tabs`: The tabs. Each `AuroraTab` has a label.
-- `required int selectedIndex`: The index of the chosen tab.
-- `required ValueChanged<int>? onChanged`: Called with the index of the chosen tab.
+- `required List<AuroraTab> tabs`: The tabs in their order.
+- `required int selectedIndex`: The number of the chosen tab.
+- `required ValueChanged<int>? onChanged`: Called with the number of the new tab; null disables all of them.
 - `bool expand = false`: Whether they fill the width.
-- `String? semanticLabel`: The name of the tabs, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

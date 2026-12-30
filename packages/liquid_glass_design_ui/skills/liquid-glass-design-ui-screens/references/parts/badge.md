@@ -16,7 +16,7 @@ A count badge shows a small number beside a name or a symbol.
 - `int? count`: The number shown; none at 0.
 - `String? label`: A short word shown in place of a count.
 - `String? semanticLabel`: What a screen reader hears of it, in the app's words, such as "3 unread"; when null the count or `label` itself, and nothing for a dot.
-- `GlassBadgePlace place = GlassBadgePlace.button`: Where it stands on `child`.
+- `GlassBadgePlace place = GlassBadgePlace.button`: Where it is on `child`.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `required Widget child`: What it marks.
 

@@ -8,12 +8,12 @@ A file upload takes a file from someone’s device.
 
 `HologramFileUpload(…)`
 
-- `required VoidCallback? onPressed`: Opens the picker; null turns it off.
-- `required Widget buttonLabel`: The frame's words.
-- `List<String> files = const []`: The files added, by name.
-- `ValueChanged<int>? onRemoved`: Called with the index of a file taken away; null shows no remove keys.
-- `String? labelText`: Its label, over it.
-- `Widget? message`: What it takes, over the frame.
+- `required VoidCallback? onPressed`: Called to choose files; null disables it.
+- `required Widget buttonLabel`: The label of the frame, such as "Choose files".
+- `List<String> files = const []`: The names of the files.
+- `ValueChanged<int>? onRemoved`: Called with the index of a file to remove; without it there are no buttons for that.
+- `String? labelText`: The label above it.
+- `Widget? message`: A text above the frame, as about the files that it takes.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `bool dragging = false`: Whether a file is dragged over the frame, which lights up then, unless it is disabled.

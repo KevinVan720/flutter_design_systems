@@ -13,17 +13,17 @@ A date range picker takes a first and a last day.
 
 `CivicDateRangePicker(…)`
 
-- `required RawDateRange? value`: The range chosen, from and to.
-- `required ValueChanged<RawDateRange?>? onChanged`: Receives the range typed or chosen.
+- `required RawDateRange? value`: The range; null for none.
+- `required ValueChanged<RawDateRange?>? onChanged`: Called with the range when both dates are complete, and with null when one of them is deleted.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `String? labelText`: Asks for the range.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
+- `String? labelText`: The label.
 - `String? helperText`: The help text under the label, such as an example.
 - `String? errorText`: The error text; null when there is no error.
-- `String? startLabel`: Names the first date’s boxes.
-- `String? endLabel`: Names the last date’s boxes.
+- `String? startLabel`: The label of the first date; "From" in the app's language when null.
+- `String? endLabel`: The label of the second date; "To" in the app's language when null.
 - `String? chooseLabel`: The name of the buttons for the calendar, also their tooltip; "Choose dates" in the app's language when null.
 - `bool isQuestion = false`: Whether the label is larger, for a question that isn't one of several fields in a form.
 

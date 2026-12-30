@@ -13,17 +13,17 @@ A range slider sets a lowest and a highest value on one track.
 
 `StreamlineRangeSlider(…)`
 
-- `required StreamlineRangeValues values`: The range.
-- `required ValueChanged<StreamlineRangeValues>? onChanged`: Called with each new range; null disables it.
-- `double min = 0`: The lowest value.
-- `double max = 1`: The highest value.
-- `int? divisions`: How many steps the range snaps to; null for none.
-- `double minGap = 0`: The least room between the knobs.
-- `ValueChanged<StreamlineRangeValues>? onChangeStart`: Called when a drag starts.
-- `ValueChanged<StreamlineRangeValues>? onChangeEnd`: Called when a drag ends.
-- `String? startLabel`: What a screen reader calls the start knob.
-- `String? endLabel`: What a screen reader calls the end knob.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader says a value.
+- `required StreamlineRangeValues values`: The start and the end of the range.
+- `required ValueChanged<StreamlineRangeValues>? onChanged`: Called when a knob moves; null disables the slider.
+- `double min = 0`: The least value.
+- `double max = 1`: The largest value.
+- `int? divisions`: The number of steps the knobs snap to; null has none.
+- `double minGap = 0`: The least distance between the two values.
+- `ValueChanged<StreamlineRangeValues>? onChangeStart`: Called when a knob is taken.
+- `ValueChanged<StreamlineRangeValues>? onChangeEnd`: Called when a knob is let go.
+- `String? startLabel`: The name of the start knob for a screen reader.
+- `String? endLabel`: The name of the end knob for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: Writes a value for a screen reader.
 
 ## Choose a price range
 

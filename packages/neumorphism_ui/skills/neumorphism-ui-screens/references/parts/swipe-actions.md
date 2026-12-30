@@ -13,10 +13,10 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `NeumorphicSwipeActions(…)`
 
-- `required Widget child`: The row.
-- `List<RawSwipeAction> startActions = const []`: Actions behind the row's start edge.
-- `List<RawSwipeAction> endActions = const []`: Actions behind its end edge.
-- `bool initiallyOpen = false`: Starts the row with its actions revealed.
+- `required Widget child`: The row, such as a `NeumorphicListTile`.
+- `List<RawSwipeAction> startActions = const []`: The actions that a swipe towards the end shows.
+- `List<RawSwipeAction> endActions = const []`: The actions that a swipe towards the start shows.
+- `bool initiallyOpen = false`: Whether the actions are visible at first, to show that the row can be swiped.
 
 Used with it: [`NeumorphicButton`](button.md), [`NeumorphicListTile`](list-row.md).
 

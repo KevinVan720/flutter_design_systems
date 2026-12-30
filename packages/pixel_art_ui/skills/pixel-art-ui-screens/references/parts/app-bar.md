@@ -14,10 +14,10 @@ An app bar names the current page and holds its main actions.
 
 `PixelAppBar(…)`
 
-- `Widget? title`: The page's name.
-- `Widget? leading`: A key at its start; the back key on a pushed page when null.
-- `List<Widget> actions = const []`: Keys at the bar's end.
-- `bool automaticallyImplyLeading = true`: Whether a pushed page gets a back key of its own.
+- `Widget? title`: The title of the page, on one line.
+- `Widget? leading`: Something before the title, instead of the back button.
+- `List<Widget> actions = const []`: Buttons at the end.
+- `bool automaticallyImplyLeading = true`: Whether it has a back button when there is a page to go back to.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

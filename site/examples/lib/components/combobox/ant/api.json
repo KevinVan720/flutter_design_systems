@@ -1,18 +1,18 @@
 {
   "widget": "AntAutoComplete",
-  "parameters": {
-    "options": "The choices.",
-    "onSelected": "Called with the choice made.",
-    "search": "Finds the choices for what is typed, in place of matching `options`. The list says that they are on their way, or that they did not come.",
-    "debounceDuration": "How long typing has to rest before `search` runs; at every letter when null.",
-    "displayStringForOption": "A choice's words.",
-    "value": "The one chosen.",
-    "labelText": "Its name, over it.",
-    "hintText": "What stands in it while it is empty.",
-    "helperText": "A line of help under it.",
-    "errorText": "What is wrong, in place of `helperText`.",
-    "allowClear": "Whether a cross empties it once there is something in it.",
-    "requireSelection": "Whether words that are no choice go again as the field is left.",
-    "isOptionEnabled": "Whether a choice can be made; all can when null."
-  }
+  "parameters": [
+    "options",
+    "onSelected",
+    "search",
+    "debounceDuration",
+    "displayStringForOption",
+    "value",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "allowClear",
+    "requireSelection",
+    "isOptionEnabled"
+  ]
 }

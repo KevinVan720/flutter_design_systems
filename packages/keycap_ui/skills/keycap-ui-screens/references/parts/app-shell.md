@@ -14,11 +14,11 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `KeycapScaffold(…)`
 
-- `required List<KeycapDestination> destinations`: The destinations, each an icon and a label, in reading order.
-- `required int selectedIndex`: The place on screen.
-- `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
+- `required List<KeycapDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
 - `required Widget body`: The content of the page; null with `branches`.
-- `Widget? header`: Names the app beside its navigation on wider windows.
+- `Widget? header`: A widget at the top of the side column, such as the app's name.
 - `Widget? action`: A button above the destinations of the rail, for the app's main action.
 - `Widget? wideAction`: The button for the same action in the side column, where there is space for a label.
 - `Widget? sideFooter`: A widget at the bottom of the side column, such as the user's account.

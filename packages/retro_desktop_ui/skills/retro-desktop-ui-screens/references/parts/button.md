@@ -14,19 +14,19 @@ A button runs an action on the current screen.
 
 `RetroDesktopButton(label, …)`
 
-- `Widget label`: Text shown on the action.
-- `VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `bool isDefaultAction = false`: Draws the default action with a ringed frame.
-- `bool isDestructiveAction = false`: Marks an action that deletes or destroys.
-- `RetroDesktopButtonSize size = RetroDesktopButtonSize.medium`: Selects the size of the button.
-- `bool wide = false`: Fills the available width below 600 logical pixels.
-- `bool busy = false`: Blocks repeated activation while the action is in progress.
-- `bool? showBusy`: Controls whether the hourglass is drawn.
-- `FocusNode? focusNode`: Uses a focus node owned by the caller.
-- `bool autofocus = false`: Requests keyboard focus when the button appears.
-- `Widget? icon`: Adds an icon beside the label.
-- `Widget? mark`: Supplies a custom leading widget.
-- `bool iconOnPhone = false`: Shows only the icon on a phone.
+- `Widget label`: The label.
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
+- `bool isDefaultAction = false`: Whether it is the main button of the window, the one that Enter presses.
+- `bool isDestructiveAction = false`: Whether it deletes something: a stop sign is before the label, unless you give an `icon` or a `mark`.
+- `RetroDesktopButtonSize size = RetroDesktopButtonSize.medium`: Its size.
+- `bool wide = false`: Whether it fills the width in a window less than 600 wide.
+- `bool busy = false`: Whether the action is going on: it shows a loading mark and can't be pressed.
+- `bool? showBusy`: Whether to show the loading mark; null follows `busy`.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `Widget? icon`: The icon beside the label.
+- `Widget? mark`: What is before the icon and the label, such as an avatar.
+- `bool iconOnPhone = false`: Whether only the `icon` is shown in a window less than 1024 wide.
 
 `RetroDesktopButton.text(…)`: A button without a border, for a minor action. Without `isDefaultAction`, `iconOnPhone`.
 

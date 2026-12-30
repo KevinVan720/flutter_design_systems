@@ -13,12 +13,12 @@ A hover card previews what is behind a name while someone points at it.
 
 `AntPopover.hover(…)`
 
-- `required Widget child`: What the pointer rests on, for `AntPopover.hover`.
-- `required Widget Function(BuildContext, void Function()) content`: Builds what is on it; `close` closes it.
-- `Widget? title`: A short name at its top.
-- `AntPlacement placement = AntPlacement.top`: Where it stands; across the button where there is no room.
-- `double width = 336`: How wide it is at most.
-- `bool arrow = true`: Whether an arrow points at the button.
+- `required Widget child`: The widget it opens from, for `AntPopover.hover`.
+- `required Widget Function(BuildContext, void Function()) content`: Builds the content.
+- `Widget? title`: The title.
+- `AntPlacement placement = AntPlacement.top`: The side of the button where it opens, or the other side without space there.
+- `double width = 336`: The largest width.
+- `bool arrow = true`: Whether it has an arrow to the button.
 
 Used with it: [`AntLink`](link.md).
 

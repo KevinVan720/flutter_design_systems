@@ -13,8 +13,8 @@ A time picker takes a time of day.
 
 `KeycapTimePicker(…)`
 
-- `required RawTimeOfDay? value`: The time chosen.
-- `required ValueChanged<RawTimeOfDay>? onChanged`: Called with the time set; null turns it off.
+- `required RawTimeOfDay? value`: The chosen time; null for none.
+- `required ValueChanged<RawTimeOfDay>? onChanged`: Called with the new time; null disables it.
 - `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
@@ -22,9 +22,9 @@ A time picker takes a time of day.
 - `String? hintText`: Shown while no time is chosen; null uses a text in the user's language.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `String? semanticLabel`: Its name, for a screen reader, when there is no label.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 - `int minuteStep = 5`: The minutes between two choices, such as 5.
-- `bool well = false`: Whether it lies in a well, as a form's text fields do, not on a key.
+- `bool well = false`: Whether it looks like a text field and not like a button, for a form with text fields.
 
 ## Set a reminder time
 

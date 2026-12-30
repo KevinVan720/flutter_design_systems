@@ -14,21 +14,21 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `LedgerRow(…)`
 
-- `required Widget title`: The row's text, joined to its value by the dot leader.
-- `Widget? leading`: A mark before the label (an icon, a monogram).
-- `Widget? value`: The value at the line's end, on the leader (a LedgerAmount).
-- `Widget? subtitle`: The second line's start text.
-- `Widget? trailingSubtitle`: The second line's end text.
-- `bool subtitleMonospace = false`: The start text in the monospace type (an account's kind and mask).
-- `LedgerTone subtitleTone = LedgerTone.plain`: The colour of the second line's start text.
-- `LedgerTone trailingSubtitleTone = LedgerTone.plain`: The colour of the second line's end text.
-- `Widget? tag`: A tag after the title (Pending).
-- `Widget? trailing`: A mark at the row's end (a chevron, a switch).
-- `VoidCallback? onTap`: Makes the whole row one link.
+- `required Widget title`: The title.
+- `Widget? leading`: What is at its start, usually a `LedgerGlyph` or a `LedgerMonogram`.
+- `Widget? value`: The value at its end, usually a `LedgerAmount`.
+- `Widget? subtitle`: The text below the title.
+- `Widget? trailingSubtitle`: The text below the value.
+- `bool subtitleMonospace = false`: Whether `subtitle` has the monospace font, as for the number of an account.
+- `LedgerTone subtitleTone = LedgerTone.plain`: The colour of `subtitle`.
+- `LedgerTone trailingSubtitleTone = LedgerTone.plain`: The colour of `trailingSubtitle`.
+- `Widget? tag`: A tag after the title, usually a `LedgerTag`.
+- `Widget? trailing`: What is after the value, such as a chevron.
+- `VoidCallback? onTap`: Called when pressed; null makes it only text.
 - `bool opensInPlace = false`: Whether `onTap` opens something over the page, such as a dialog.
-- `String? semanticLabel`: What a screen reader says when the row's text says too little.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `String? semanticLabel`: The name for a screen reader; null reads the row's text.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

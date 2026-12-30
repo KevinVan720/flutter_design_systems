@@ -13,11 +13,11 @@ A command palette finds a command by its name and runs it.
 
 `showGlassCommandPalette(context, …)` gives `Future<void>`: Lays a `GlassCommandPalette` of `commands` over the page, dimmed, under the top bar's row, with the keyboard in its field.
 
-- `BuildContext context`
-- `required List<GlassCommand> commands`: The commands, in the order they are shown when nothing is typed.
-- `String? hintText`: Shown in the field while it is empty.
-- `String? emptyText`: Shown when nothing answers what is typed.
-- `String? semanticLabel`: What a screen reader calls the palette.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required List<GlassCommand> commands`: The commands to search.
+- `String? hintText`: The hint in the empty search field.
+- `String? emptyText`: The text when nothing is found.
+- `String? semanticLabel`: The name of the palette for a screen reader.
 - `Brightness? brightness`
 
 ## Its pieces

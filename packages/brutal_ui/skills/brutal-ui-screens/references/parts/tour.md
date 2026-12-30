@@ -13,7 +13,7 @@ A tour leads people through a screen, one part at a time.
 
 `BrutalTour(…)`
 
-- `required List<BrutalTourStep> steps`: The steps in order, each a BrutalTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
+- `required List<BrutalTourStep> steps`: The steps, in their order.
 - `required int? step`: The index of the step shown; null for no tour.
 - `required ValueChanged<int?> onStepChanged`: Called with the index of the next step, or with null when the tour ends.
 - `required Widget child`: The page.

@@ -13,14 +13,14 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 
 `HologramRulerPicker(…)`
 
-- `required double value`: The picked value.
-- `required ValueChanged<double>? onChanged`: Called with the value as it moves; null turns it off.
-- `double min = 0`: The least value.
-- `double max = 100`: The greatest value.
-- `double step = 1`: The step between ticks.
-- `int majorEvery = 10`: How many steps between long ticks.
-- `String Function(double, RawWidgetsLocalizations)? format`: How a value is written; null: the locale's decimal.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with the value while it moves; null disables it.
+- `double min = 0`: The smallest value.
+- `double max = 100`: The largest value.
+- `double step = 1`: The distance between two lines.
+- `int majorEvery = 10`: The number of steps between two long lines.
+- `String Function(double, RawWidgetsLocalizations)? format`: The text for a value; null uses the number format of the user's language.
+- `String? semanticLabel`: The name for a screen reader.
 - `ValueChanged<double>? onChangeStart`: Called when a drag starts.
 - `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
 

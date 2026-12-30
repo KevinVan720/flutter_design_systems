@@ -12,12 +12,12 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `HologramStatusView(…)`
 
-- `required Widget title`: What happened, in a few words.
-- `Widget? message`: What to do about it.
-- `Widget? icon`: Its glyph.
-- `HologramTone? tone`: Colours the ring and glyph: a failure in danger, a success in success.
-- `List<Widget> actions = const []`: Buttons under the words.
-- `bool compact = false`: Whether it sits in a small place: a card or a list.
+- `required Widget title`: What happened, as a short title.
+- `Widget? message`: What the user can do.
+- `Widget? icon`: The icon; null uses that of `tone`, or none without one.
+- `HologramTone? tone`: The status whose colour the ring and the icon have; null uses the accent colour.
+- `List<Widget> actions = const []`: Buttons below the text.
+- `bool compact = false`: Whether it is smaller, for a card or a list.
 
 ## Its pieces
 

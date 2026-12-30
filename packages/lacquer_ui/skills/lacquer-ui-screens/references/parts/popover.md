@@ -14,11 +14,11 @@ A popover is a small panel beside the thing that opened it.
 
 `LacquerPopover(…)`
 
-- `required Widget Function(BuildContext, void Function(), bool) builder`: The key that opens it: given the toggle and whether it is open.
-- `required Widget Function(BuildContext, void Function()) content`: What it holds, given a way to close it.
-- `RawPopoverSide side = RawPopoverSide.below`: Which side of the key it floats on.
+- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the button.
+- `required Widget Function(BuildContext, void Function()) content`: Builds the content.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the button it opens on, when there is room.
 - `double width = 280`: Its width.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool alignEnd = false`: Whether it lines up with the button's end, as for one at the end of a page.
 
 Used with it: [`LacquerButton`](button.md).

@@ -8,7 +8,7 @@ A keyboard key label shows which key runs a command.
 
 `NeumorphicKbd(keys, …)`
 
-- `List<String> keys`: Escape key shown beside the reset command.
+- `List<String> keys`: The keys, as text, such as "Ctrl" or "⌘".
 - `String? semanticLabel`: The name for a screen reader; null reads the keys.
 
 Used with it: [`NeumorphicButton`](button.md).

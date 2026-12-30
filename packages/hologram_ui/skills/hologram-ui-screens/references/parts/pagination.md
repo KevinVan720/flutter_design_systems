@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `HologramPagination(…)`
 
-- `required int page`: The page shown, from 0.
-- `required int pageCount`: How many pages there are.
-- `required ValueChanged<int>? onPageChanged`: Called with the page chosen; null turns the keys off.
+- `required int page`: The index of the current page, from 0.
+- `required int pageCount`: The number of pages.
+- `required ValueChanged<int>? onPageChanged`: Called with the index of the chosen page; null disables it.
 - `String? semanticLabel`: What a screen reader calls the pages.
 
 ## Browse result pages

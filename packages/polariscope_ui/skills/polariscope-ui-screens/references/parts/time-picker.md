@@ -14,13 +14,13 @@ A time picker takes a time of day.
 `PolariscopeTimeField(…)`
 
 - `required PolariscopeTimeOfDay? value`: The time.
-- `required ValueChanged<PolariscopeTimeOfDay?>? onChanged`: Called with each new time, or null when it is cleared; null disables it.
-- `String? label`: The words over it.
-- `String? helperText`: Help under it.
-- `String? errorText`: An error under it.
-- `bool showSeconds = false`: Whether it takes seconds.
-- `bool? alwaysUse24HourFormat`: Whether it keeps a 24-hour clock; the system's choice when null.
-- `String? semanticLabel`: What a screen reader calls it; `label` when null.
+- `required ValueChanged<PolariscopeTimeOfDay?>? onChanged`: Called with the time when it is complete, and with null when it no longer is; null disables it.
+- `String? label`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `bool showSeconds = false`: Whether it has seconds.
+- `bool? alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 ## Set a reminder time
 

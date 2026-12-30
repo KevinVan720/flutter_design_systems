@@ -13,10 +13,10 @@ An avatar stands for a person, with a photo or initials.
 
 `PolariscopeAvatar(…)`
 
-- `String? initials`: Up to three characters (two letters, or a count such as `+12`), shown when there is no `child`.
-- `Widget? child`: A picture, usually an `Image`: shown inside the disc's rim.
-- `double size = 40`: Its diameter.
-- `String? semanticLabel`: Who it is, for a screen reader.
+- `String? initials`: Up to three letters, or a number such as "+12", shown when there is no `child`.
+- `Widget? child`: The picture, which fills the circle.
+- `double size = 40`: The diameter.
+- `String? semanticLabel`: The person's name, for a screen reader.
 
 Used with it: [`PolariscopeButton`](button.md).
 

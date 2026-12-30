@@ -14,14 +14,14 @@ A tag is a word or two that says what state or kind an item is.
 
 `GlassTag(…)`
 
-- `required Widget label`: Its words, usually a `Text` with no colour of its own.
+- `required Widget label`: The label, usually a `Text` with no colour of its own.
 - `VoidCallback? onDeleted`: Called after a tap on its cross, or Enter, Space, Delete or Backspace while the cross has the keyboard; it has no cross when null.
-- `String? deleteLabel`: What a screen reader calls the cross.
+- `String? deleteLabel`: What a screen reader calls the cross; the word of the app's language when null.
 - `bool enabled = true`: Whether it can be used: at half its strength when not, and its cross takes no press.
 - `Color? color`: The colour of its tint; the page's accent (`GlassScope.accentOf`) when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The cross's focus node.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`GlassButton`](icon-button.md).
 

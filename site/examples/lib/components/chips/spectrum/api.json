@@ -1,14 +1,14 @@
 {
   "widget": "SpectrumTag",
-  "parameters": {
-    "label": "The text of the tag.",
-    "selected": "Whether the tag is on.",
-    "onSelected": "Called with the new value when the tag is pressed.",
-    "onPressed": "Called when the tag is pressed, for one that does something instead of being on or off.",
-    "onRemoved": "Shows a cross at the end of the tag. Called when the cross is pressed.",
-    "removeLabel": "The name of the cross, for a screen reader. By default \"Delete\" and the text of the tag.",
-    "icon": "An icon before the text.",
-    "emphasized": "Whether a tag that is on is blue and not black."
-  },
+  "parameters": [
+    "label",
+    "selected",
+    "onSelected",
+    "onPressed",
+    "onRemoved",
+    "removeLabel",
+    "icon",
+    "emphasized"
+  ],
   "keyboardNote": "Put several in a `SpectrumTagGroup`, which gives them a label and lets them wrap."
 }

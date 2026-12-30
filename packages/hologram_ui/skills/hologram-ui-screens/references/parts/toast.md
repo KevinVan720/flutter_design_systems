@@ -14,15 +14,15 @@ A toast says that something is done, and goes away by itself.
 
 `showHologramToast(context, message, …)` gives `RawToastController`: Shows a `message` at the bottom of the window.
 
-- `BuildContext context`: Where it shows: under a `HologramToaster`, which `HologramApp` puts round every page.
-- `Widget message`: Its words.
-- `Widget? title`: A line over the words.
-- `Widget? actionLabel`: The words of its one action.
-- `String? semanticLabel`
-- `VoidCallback? onAction`: What the action does.
-- `HologramTone? tone`: A status its light speaks in.
-- `Duration? duration`: How long it stays; longer with an action.
-- `bool persist = false`: Whether it stays until it is closed.
+- `BuildContext context`: A context inside the app.
+- `Widget message`: The text of the toast.
+- `Widget? title`: A title above the text.
+- `Widget? actionLabel`: The label of the button, such as "Undo".
+- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `VoidCallback? onAction`: Called when the button is pressed.
+- `HologramTone? tone`: The status, which sets the colour and the icon.
+- `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
+- `bool persist = false`: Whether the toast stays until it is closed.
 
 ## Its pieces
 

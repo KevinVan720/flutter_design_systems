@@ -1,10 +1,10 @@
 {
   "widget": "LacquerDialog",
-  "parameters": {
-    "title": "Its question or name.",
-    "content": "What it says.",
-    "actions": "Its buttons, the main one last.",
-    "alignment": "Positions the dialog in the available space.",
-    "style": "Overrides, over `LacquerThemeData.dialogStyle`: the background colour fills the panel, the padding sits inside it, the text style sets the title."
-  }
+  "parameters": [
+    "title",
+    "content",
+    "actions",
+    "alignment",
+    "style"
+  ]
 }

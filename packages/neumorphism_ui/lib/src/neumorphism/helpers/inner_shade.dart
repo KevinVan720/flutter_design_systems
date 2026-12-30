@@ -36,6 +36,39 @@ Path neumorphicOval(Rect box) {
   return path;
 }
 
+/// The outline that [draw] gives in [box], for one that is no border, such as a slice or a ring. [kind], a word and
+/// the measures [draw] uses, tells it from others of the same size.
+Path neumorphicShape(Object kind, Rect box, Path Function(Rect box) draw) =>
+    _Free(kind, draw).neumorphicPath(box);
+
+class _Free extends ShapeBorder {
+  const _Free(this.kind, this.draw);
+
+  final Object kind;
+  final Path Function(Rect box) draw;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => draw(rect);
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => draw(rect);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  bool operator ==(Object other) => other is _Free && other.kind == kind;
+
+  @override
+  int get hashCode => kind.hashCode;
+}
+
 /// The outline of a border, for shadows that need no blur.
 extension NeumorphicOutline on ShapeBorder {
   /// As [getOuterPath], for [neumorphicPaintInside] and [neumorphicPaintSoft].

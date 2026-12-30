@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showBrutalActionSheet<T>(…)` gives `Future<T?>`: Asks the user to choose one of `actions`, in a sheet at the bottom of a phone or in the middle of a window of `dialogFrom` or wider.
 
-- `required BuildContext context`
-- `required String title`: Names the item or set of actions.
-- `required List<BrutalSheetAction<T>> actions`: Lists the choices in reading order.
-- `String? message`: Optional explanation above the choices.
-- `String? cancelLabel`: The label on the cancel action.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required String title`: A title above the actions.
+- `required List<BrutalSheetAction<T>> actions`: The actions to choose from.
+- `String? message`: A text below the title.
+- `String? cancelLabel`: The label of the cancel button.
 - `double? dialogFrom = 600`
 
 ## Its pieces

@@ -14,10 +14,10 @@ Tabs switch between the sections of one page.
 
 `TermTabBar(…)`
 
-- `required List<Widget> tabs`: Section names in reading order.
-- `required int selectedIndex`: Index of the visible section.
-- `required ValueChanged<int>? onTap`: Receives the chosen index.
-- `bool showNumbers = true`: Shows the tab numbers on the character grid.
+- `required List<Widget> tabs`: The labels of the tabs.
+- `required int selectedIndex`: The open tab.
+- `required ValueChanged<int>? onTap`: Called with the tab that is pressed; null disables them.
+- `bool showNumbers = true`: Whether each tab has its number.
 
 ## Switch sections
 

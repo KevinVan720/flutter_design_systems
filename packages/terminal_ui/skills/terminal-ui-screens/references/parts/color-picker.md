@@ -12,8 +12,8 @@ A colour picker takes a colour and shows its hex code.
 
 `TermColorPicker(…)`
 
-- `required RawColorController controller`: Owns the selected colour and notifies listeners when it changes.
-- `int lines = 8`: Height of the colour selection area in text lines.
+- `required RawColorController controller`: The chosen colour.
+- `int lines = 8`: The height of the area, in lines of the grid.
 
 ## Choose a colour
 
@@ -21,7 +21,6 @@ Change the hue and then adjust the colour. The hexadecimal readout shows the red
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class ChooseInk extends StatefulWidget {
   const ChooseInk({super.key});

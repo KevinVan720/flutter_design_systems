@@ -1,12 +1,16 @@
 {
   "widget": "GlassPasswordField",
-  "parameters": {
-    "onChanged": "Called on every change of the password.",
-    "onSubmitted": "Called by the keyboard's action key.",
-    "hintText": "Words shown while it is empty.",
-    "hideOnBlur": "Whether a password that shows hides again when the field is left.",
-    "errorText": "What was wrong with the password: the field empties and says so under it until a character is typed.",
-    "autofillHints": "What the platform's autofill may put in it.",
-    "semanticLabel": "What a screen reader calls the field."
-  }
+  "parameters": [
+    "onChanged",
+    {
+      "onSubmitted": "Called with the text when the user presses Enter, or the button for done on an on-screen keyboard."
+    },
+    "hintText",
+    {
+      "hideOnBlur": "Whether a password that shows hides again when the user leaves the field."
+    },
+    "errorText",
+    "autofillHints",
+    "semanticLabel"
+  ]
 }

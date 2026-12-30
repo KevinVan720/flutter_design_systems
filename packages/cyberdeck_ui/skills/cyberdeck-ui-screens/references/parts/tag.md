@@ -14,8 +14,8 @@ A tag is a word or two that says what state or kind an item is.
 
 `CyberdeckTag(…)`
 
-- `required Widget label`: Its word.
-- `CyberdeckTagTone tone = CyberdeckTagTone.neutral`: What it says.
+- `required Widget label`: The text.
+- `CyberdeckTagTone tone = CyberdeckTagTone.neutral`: What it means.
 
 ## Its pieces
 

@@ -1,13 +1,13 @@
 {
   "widget": "LacquerScaffold",
-  "parameters": {
-    "destinations": "The destinations.",
-    "selectedIndex": "The current place.",
-    "onDestinationSelected": "Called with the place chosen.",
-    "body": "The app's own pages; null for `LacquerScaffold.branches`.",
-    "header": "The side column's header (from 1024): the app's name.",
-    "sideFooter": "The side column's foot.",
-    "showNavigation": "Whether the navigation bar shows on a phone.",
-    "modeForWidth": "How the destinations show at the shell's width."
-  }
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "body",
+    "header",
+    "sideFooter",
+    "showNavigation",
+    "modeForWidth"
+  ]
 }

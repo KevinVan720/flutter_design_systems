@@ -21,7 +21,7 @@ A reorderable list lets people put its rows in their own order.
 - `Object Function(T)? keyOf`: Tells items apart as they move; the item itself when null.
 - `Widget? header`: A short title above the card, as a `GlassListSection`'s.
 - `Widget? footer`: Words under the card, as a `GlassListSection`'s.
-- `String? grabberLabel`: What a screen reader calls each grabber.
+- `String? grabberLabel`: What a screen reader calls each grabber; the word of the app's language when null.
 - `EdgeInsetsGeometry? margin`: The room beside the card, as a `GlassListSection`'s.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 

@@ -8,17 +8,17 @@ A file upload takes a file from someone’s device.
 
 `CarbonFileUpload(…)`
 
-- `required VoidCallback? onPressed`: Opens the app's file chooser; null turns the box off.
-- `required Widget buttonLabel`: The box's label (`Choose a file`, `Drag and drop files here or click to upload`): what the app's chooser does, the app's own, as a button's are.
-- `List<String> files = const []`: The files chosen, by name.
-- `ValueChanged<int>? onRemoved`: Called with the index of a file to take away; null shows no keys.
+- `required VoidCallback? onPressed`: Called when pressed, to open a file chooser; null disables it.
+- `required Widget buttonLabel`: What it says inside, such as "Choose a file".
+- `List<String> files = const []`: The names of the chosen files.
+- `ValueChanged<int>? onRemoved`: Called with the index of the file to remove; null leaves the buttons out.
 - `String? labelText`: The label above it.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
-- `Widget? message`: Carbon's description over the box (what to attach, how big); null for none.
-- `String? helperText`: Help under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
+- `Widget? label`: The label above it, in place of `labelText`.
+- `Widget? message`: A text above it, such as which files are allowed.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: The help text under it, in place of `helperText`.
+- `String? errorText`: The error text under it.
+- `Widget? error`: The error text under it, in place of `errorText`.
 - `bool dragging = false`: Whether a file is being dragged over it, which gives it a focus border.
 
 ## Attach a file

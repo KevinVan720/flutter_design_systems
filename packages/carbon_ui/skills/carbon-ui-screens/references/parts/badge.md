@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `CarbonBadge(…)`
 
-- `required int count`: The count.
-- `Widget? child`: What it marks; null: the badge alone.
-- `int maxCount = 99`: The most it writes before "+".
-- `String? semanticLabel`: What a screen reader hears; null: the figure.
+- `required int count`: The number.
+- `Widget? child`: What it stands on; null shows only the number.
+- `int maxCount = 99`: The highest number it shows; above it there is a plus, such as "99+".
+- `String? semanticLabel`: The name for a screen reader, such as "3 new notes"; null reads the number.
 
 Used with it: [`CarbonButton`](button.md).
 

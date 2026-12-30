@@ -13,10 +13,10 @@ A floating action button stays within reach while the page scrolls.
 
 `SpectrumFloatingActionButton(…)`
 
-- `required Widget icon`: The icon on the button.
-- `required VoidCallback? onPressed`: Called when the button is pressed. Null disables it.
-- `Widget? label`: The text beside the icon.
-- `String? semanticLabel`: The name of the action for a screen reader, when there is no label.
+- `required Widget icon`: The icon.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `Widget? label`: A label after the icon; null for none.
+- `String? semanticLabel`: The name for a screen reader; needed without a `label`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

@@ -1,15 +1,15 @@
 {
   "widget": "HyperStat",
-  "parameters": {
-    "label": "What the figure counts, such as Revenue.",
-    "value": "The figure, as text.",
-    "change": "How much it changed, as text without a plus or minus sign.",
-    "trend": "Whether it went up or down, or stayed the same.",
-    "increaseIsPositive": "Whether going up is good. When false, a rise is red and a fall is green.",
-    "comparison": "What the change is measured against, such as \"vs last week\".",
-    "footnote": "A note under the figure.",
-    "history": "Earlier values, oldest first, drawn as a small line.",
-    "historySummary": "What that line shows, for a screen reader.",
-    "style": "The text style of the figure and the padding of the tile."
-  }
+  "parameters": [
+    "label",
+    "value",
+    "change",
+    "trend",
+    "increaseIsPositive",
+    "comparison",
+    "footnote",
+    "history",
+    "historySummary",
+    "style"
+  ]
 }

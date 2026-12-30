@@ -14,14 +14,14 @@ A button runs an action on the current screen.
 
 `HologramButton(…)`
 
-- `required VoidCallback? onPressed`: Called on a tap or Enter; null turns the button off.
-- `required Widget child`: The words: usually a `Text`.
+- `required VoidCallback? onPressed`: Called on a tap or Enter; null disables the button.
+- `required Widget child`: The label.
 - `VoidCallback? onLongPress`: Called on a long press.
-- `Widget? icon`: A glyph before the words.
-- `bool isDestructiveAction = false`: Whether the action destroys something: the danger light.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether the action destroys something.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? semanticLabel`: What a screen reader says in place of the words.
+- `String? semanticLabel`: What a screen reader says instead of the label.
 - `WidgetStatesController? statesController`: The states of the button, to read or to set.
 
 `HologramButton.primary(…)`: A button for the main action of a page.

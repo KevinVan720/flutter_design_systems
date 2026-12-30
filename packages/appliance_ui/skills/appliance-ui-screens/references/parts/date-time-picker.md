@@ -23,9 +23,9 @@ A date-time picker takes a day and a time as one answer.
 - `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`; with one the field has an error.
-- `DateTime? currentDate`: Today, marked in the calendar.
-- `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
+- `DateTime? currentDate`: The day marked as today; null uses today.
+- `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time that the panel shows when `value` is null; with null it is empty, and OK waits until one is typed.
+- `bool? alwaysUse24HourFormat`: Whether the time has 24 hours; null follows the platform.
 
 ## Schedule a call
 

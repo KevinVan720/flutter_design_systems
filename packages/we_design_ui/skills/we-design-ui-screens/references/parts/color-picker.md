@@ -12,9 +12,9 @@ A colour picker takes a colour and shows its hex code.
 
 `WeColorPicker(…)`
 
-- `required Color value`: The colour picked.
-- `required ValueChanged<Color> onChanged`: Called with the colour as it changes.
-- `bool showAlpha = false`: Whether a second strip sets how clear the colour is.
+- `required Color value`: The selected colour.
+- `required ValueChanged<Color> onChanged`: Called with the new colour while it changes.
+- `bool showAlpha = false`: Whether the opacity can be set too.
 
 ## Choose a colour
 

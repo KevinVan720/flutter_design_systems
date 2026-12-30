@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `TermBadge(…)`
 
-- `required int count`: The number displayed by the badge.
-- `TermTone tone = TermTone.info`: Sets the semantic colour treatment.
-- `int max = 99`: The largest count shown before a plus sign is used.
-- `String? semanticLabel`: Names the component for a screen reader.
+- `required int count`: The number.
+- `TermTone tone = TermTone.info`: What it means, which sets its colour and the character before the number.
+- `int max = 99`: The greatest number that is shown; above it there is a "+", as in "99+".
+- `String? semanticLabel`: What is counted, which a screen reader reads after the number.
 
 ## Its pieces
 

@@ -14,16 +14,16 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `NothingGauge(…)`
 
-- `required double value`: The current reading.
-- `double min = 0`: The low end of the scale.
-- `double max = 1`: The high end of the scale.
-- `double? low`: Readings below this count as low.
-- `double? high`: Readings above this count as high.
-- `double? optimum`: The best reading. Further from it the strokes turn amber, then red.
-- `Widget? label`: The text under the reading.
-- `double size = 168`: The diameter of the gauge.
-- `NothingChartValueFormat? valueFormat`: How the reading is written. By default as a percentage.
-- `String? semanticLabel`: The name of the gauge, for a screen reader.
+- `required double value`: The value.
+- `double min = 0`: The lowest value of the scale.
+- `double max = 1`: The highest value of the scale.
+- `double? low`: A value below this is low.
+- `double? high`: A value above this is high.
+- `double? optimum`: The best value.
+- `Widget? label`: What is below the value.
+- `double size = 168`: Its width.
+- `NothingChartValueFormat? valueFormat`: How the value is written; null writes it in percent of the scale.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? semanticValue`: The value for a screen reader; null reads the one that is shown.
 
 `NothingGauge.dial(…)`: A ring with a hand at `value` and `child` in the middle, such as for a timer. Also takes `Widget? child`. Without `low`, `high`, `optimum`, `label`, `valueFormat`.

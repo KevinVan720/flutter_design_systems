@@ -14,9 +14,9 @@ Circular progress shows in a small space that a task is running.
 
 `KeycapSpinner(…)`
 
-- `double size = 20`: Its diameter.
+- `double size = 20`: The width and height.
 - `double? value`: How much is done, from 0 to 1; null if that isn't known.
-- `String? semanticLabel`: What a screen reader hears.
+- `String? semanticLabel`: The name for a screen reader.
 - `Color? color`: The colour; null uses that of the style, or else the accent colour.
 
 Used with it: [`KeycapButton`](button.md).

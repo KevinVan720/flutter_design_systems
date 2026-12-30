@@ -14,9 +14,9 @@ A section header names the part of the page below it.
 
 `CyberdeckSectionHeader(…)`
 
-- `required Widget title`: The section's name.
-- `Widget? index`: Optional short index or code (`01`, `02`, `SEC-A`) in a contrasting block.
-- `Widget? trailing`: An action at the rule's end.
+- `required Widget title`: The title.
+- `Widget? index`: A short number or code before the title, such as `01`.
+- `Widget? trailing`: What is at the end, such as a text button.
 
 Used with it: [`CyberdeckButton`](button.md).
 

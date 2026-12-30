@@ -13,16 +13,16 @@ An icon button is a button with a symbol in place of words.
 
 `AntButton.icon(…)`
 
-- `required VoidCallback? onPressed`: Called on a press; null turns the button off.
-- `required Widget icon`: An icon beside them.
-- `required String semanticLabel`: What a screen reader says in place of the words.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `required Widget icon`: An icon beside the label.
+- `required String semanticLabel`: What a screen reader reads instead of the text.
 - `VoidCallback? onLongPress`: Called on a long press.
-- `AntButtonType type = AntButtonType.standard`: How much it stands out.
-- `bool danger = false`: Whether it destroys something.
+- `AntButtonType type = AntButtonType.standard`: The type.
+- `bool danger = false`: Whether the action is destructive, such as deleting.
 - `bool ghost = false`: Whether it has no background, such as on a picture or a coloured area.
-- `AntButtonShape shape = AntButtonShape.standard`: Its outline.
-- `AntSize size = AntSize.middle`: How large it is.
-- `bool loading = false`: Whether its work goes on.
+- `AntButtonShape shape = AntButtonShape.standard`: The shape.
+- `AntSize size = AntSize.middle`: The size.
+- `bool loading = false`: Whether it shows a spinner and can't be pressed.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

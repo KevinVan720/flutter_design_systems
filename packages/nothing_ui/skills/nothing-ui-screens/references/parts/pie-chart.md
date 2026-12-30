@@ -13,17 +13,17 @@ A pie or donut chart shows how a whole is divided.
 
 `NothingDonutChart(…)`
 
-- `required List<RawPieSlice> slices`: The parts. Each `NothingPieSlice` has a label and a value.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `double size = 180`: The diameter of the ring.
-- `Widget? center`: The content in the middle of the ring.
-- `bool legend = true`: Whether the names of the parts stand beside the ring, or under it on a narrow screen.
-- `NothingChartValueFormat? valueFormat`: How the value of the picked part is written.
-- `int? highlighted`: The part that stands out while no other is picked.
-- `String? semanticSummary`: What a screen reader reads for the whole chart.
-- `NothingChartInteraction interaction = NothingChartInteraction.tapAndDrag`: Which presses pick a part. A pointer over a part and the arrow keys always do.
-- `ValueChanged<int?>? onActiveSliceChanged`: Called with the picked part.
-- `VoidCallback? onShowTable`: Called when a screen reader asks for the data as a table.
+- `required List<RawPieSlice> slices`: The slices.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `double size = 180`: The width of the ring.
+- `Widget? center`: What is in the middle while no slice is chosen, such as the total.
+- `bool legend = true`: Whether the names of the slices are shown, beside the ring or below it.
+- `NothingChartValueFormat? valueFormat`: How the values are written.
+- `int? highlighted`: The slice that stands out while no other is chosen.
+- `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
+- `NothingChartInteraction interaction = NothingChartInteraction.tapAndDrag`: Which touches and clicks choose a slice.
+- `ValueChanged<int?>? onActiveSliceChanged`: Called with the number of the chosen slice, or null when none is chosen any more.
+- `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

@@ -14,11 +14,11 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `PixelCard(…)`
 
-- `required Widget child`: What the card holds.
-- `VoidCallback? onTap`: Called when the card is pressed; a pressable card sinks onto its drop.
-- `bool selected = false`: Whether it is the chosen one: its frame doubles in the fill colour.
-- `int padding = 6`: The room inside, in art pixels.
-- `String? semanticLabel`: What a screen reader says for a pressable card.
+- `required Widget child`: The content.
+- `VoidCallback? onTap`: Called when pressed; null for a card that can't be pressed.
+- `bool selected = false`: Whether it is the selected one of several.
+- `int padding = 6`: The padding on every side, in art pixels.
+- `String? semanticLabel`: What a screen reader reads for a card that can be pressed.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).

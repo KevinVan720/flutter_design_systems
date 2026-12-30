@@ -14,8 +14,8 @@ A description list sets labels and their values in pairs.
 
 `ExpressiveDescriptionList(…)`
 
-- `required List<ExpressiveDescriptionItem> items`: The terms and values, in order.
-- `bool dividers = true`: Whether hairlines show between the rows.
+- `required List<ExpressiveDescriptionItem> items`: The labels and values, in order.
+- `bool dividers = true`: Whether there are lines between the rows.
 
 ## Its pieces
 

@@ -14,10 +14,10 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `KeycapScrollArea(…)`
 
-- `required ScrollController controller`: The scroll view's controller.
-- `required Widget child`: The scroll view.
+- `required ScrollController controller`: The scroll controller.
+- `required Widget child`: The scrolling widget.
 - `Axis axis = Axis.vertical`: Which way it scrolls.
-- `String? semanticLabel`: Its name, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse the stops
 

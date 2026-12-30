@@ -14,17 +14,17 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `CarbonGauge(…)`
 
-- `required double value`: The reading, held between min and max: 72.
+- `required double value`: The value; outside the scale it shows the nearest end.
 - `double min = 0`: The lowest value.
 - `double max = 1`: The highest value.
 - `double? low`: Where the low part of the scale ends; null for none.
 - `double? high`: Where the high part of the scale starts; null for none.
 - `double? optimum`: The best value: the part of the scale it is in is the good one.
-- `String? label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
-- `RawChartValueFormat? valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
+- `String? label`: The label below the value, also the name for a screen reader.
+- `RawChartValueFormat? valueFormat`: How the value and the two ends are written, such as with a unit; null writes the value as a percentage.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
 - `String? semanticValue`: What a screen reader reads as the value; null uses the text that is shown.
-- `double size = 168`: The gauge's width. A half circle, as Carbon Charts draws its semi gauge: a flat arc on the layer's accent, square at its ends, filled to the reading.
+- `double size = 168`: Its width; it is a little more than half as high.
 
 Used with it: [`CarbonButton`](button.md).
 

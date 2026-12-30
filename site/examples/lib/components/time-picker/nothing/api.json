@@ -1,13 +1,13 @@
 {
   "widget": "NothingTimeField",
-  "parameters": {
-    "value": "The chosen time.",
-    "onChanged": "Called with the new time, or null when it is cleared. Null disables the field.",
-    "labelText": "The label above the field.",
-    "helperText": "Help under the field.",
-    "errorText": "An error message under the field. The edge turns red.",
-    "showSeconds": "Whether to show seconds as well.",
-    "alwaysUse24HourFormat": "Whether to use the 24-hour format. Null follows the device.",
-    "semanticLabel": "The name of the field, for a screen reader. By default the label."
-  }
+  "parameters": [
+    "value",
+    "onChanged",
+    "labelText",
+    "helperText",
+    "errorText",
+    "showSeconds",
+    "alwaysUse24HourFormat",
+    "semanticLabel"
+  ]
 }

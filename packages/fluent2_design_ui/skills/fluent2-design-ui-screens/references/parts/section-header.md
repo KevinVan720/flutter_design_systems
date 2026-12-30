@@ -14,9 +14,9 @@ A section header names the part of the page below it.
 
 `Fluent2SectionHeader(title, …)`
 
-- `Widget title`: The header's text.
-- `Widget? aside`: A count or a note after the title.
-- `Widget? action`: Supplies an action alongside the content.
+- `Widget title`: The text.
+- `Widget? aside`: A count or a short note after the text.
+- `Widget? action`: Shown at the end, such as a `link` or a small button.
 
 Used with it: [`Fluent2Button`](button.md).
 

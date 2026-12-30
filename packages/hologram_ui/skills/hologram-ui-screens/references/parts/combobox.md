@@ -14,18 +14,18 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `HologramCombobox<T>(…)`
 
-- `required Iterable<T> options`: What it offers.
-- `ValueChanged<T>? onSelected`: Called with the option taken.
-- `T? value`: The option taken.
-- `String Function(T) displayStringForOption = _words`: An option's words.
-- `String? labelText`: Its label, over it.
+- `required Iterable<T> options`: The options.
+- `ValueChanged<T>? onSelected`: Called with the chosen option.
+- `T? value`: The chosen option.
+- `String Function(T) displayStringForOption = _words`: The text of an option.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `bool requireSelection = false`: Whether words that match no option go back to the option taken when the field loses focus.
+- `bool requireSelection = false`: Whether a text that matches no option changes back to the chosen one when the field loses the focus.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `RawStyle? menuStyle`: Overrides for the panel and its rows, as `HologramMenu.style`.
+- `RawStyle? menuStyle`: The style of the list and its rows, as `HologramMenu.style`.
 
 ## Find a city
 

@@ -1,14 +1,14 @@
 {
   "widget": "AntDataTable",
-  "parameters": {
-    "controller": "The rows and the columns.",
-    "cellBuilder": "Builds a cell.",
-    "selectable": "Whether rows can be chosen: each has a box before it.",
-    "onActivate": "Called with a row that is opened: a press where rows can't be chosen, a double press or Enter where they can.",
-    "detailBuilder": "Builds what is inside a row; null for a row with nothing inside. The plus at the row's start, or the right and left arrow keys, open it below the row. The `controller` knows which rows are open.",
-    "flexOf": "A column's share of the width; the same for all when null.",
-    "bordered": "Whether lines stand between the columns and round it all.",
-    "size": "How much room the cells leave; the most when null, and on a phone the middle one.",
-    "selectAllLabel": "What a screen reader calls the box over all the rows."
-  }
+  "parameters": [
+    "controller",
+    "cellBuilder",
+    "selectable",
+    "onActivate",
+    "detailBuilder",
+    "flexOf",
+    "bordered",
+    "size",
+    "selectAllLabel"
+  ]
 }

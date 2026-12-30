@@ -1,7 +1,7 @@
 {
   "widget": "GlossSectionHeader",
-  "parameters": {
-    "child": "The widget shown on the control.",
-    "trailing": "Something at the end of the head."
-  }
+  "parameters": [
+    "child",
+    "trailing"
+  ]
 }

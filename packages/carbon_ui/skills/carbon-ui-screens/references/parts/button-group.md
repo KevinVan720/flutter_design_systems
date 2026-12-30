@@ -14,8 +14,8 @@ A button group joins a few buttons that act on the same thing.
 
 `CarbonButtonGroup(…)`
 
-- `required List<CarbonButtonGroupItem> items`: The keys, in order.
-- `bool iconsOnly = false`: Whether the keys show their icons alone (each item needs an icon).
+- `required List<CarbonButtonGroupItem> items`: The buttons.
+- `bool iconsOnly = false`: Whether buttons with an icon show only the icon.
 
 ## Its pieces
 

@@ -13,12 +13,12 @@ A command palette finds a command by its name and runs it.
 
 `CarbonCommandPalette(…)`
 
-- `required List<CarbonCommand> commands`: The commands it searches.
-- `ValueChanged<CarbonCommand>? onSelected`: A command run (after its own `CarbonCommand.onPressed`).
-- `String? hintText`: What the empty box says; null: the app's word for search.
-- `String? emptyText`: What it says when nothing matches; null: the app's "No results".
-- `bool autofocus = false`: Whether the box takes the focus once built.
-- `CarbonStyle? fieldStyle`: Overrides for the search box, over `CarbonThemeData.textFieldStyle`: its fill, overlay, line, outline, shadows, padding and size, as a text field reads them; the typed text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and the icon (`RawStyle.iconColor`, `RawStyle.iconSize`).
+- `required List<CarbonCommand> commands`: The commands to search in.
+- `ValueChanged<CarbonCommand>? onSelected`: Called with the command that is chosen, after its own `CarbonCommand.onPressed`.
+- `String? hintText`: Shown while the field is empty; "Search" when null.
+- `String? emptyText`: Shown when nothing is found; "No results" when null.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `CarbonStyle? fieldStyle`: The style of the field, over `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style`.
 
 ## Its pieces
 

@@ -14,9 +14,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `FrostedNavigationRail(…)`
 
-- `required List<FrostedNavItem> items`: The destinations in reading order.
-- `int? selectedIndex`: Zero-based index of the visible page.
-- `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<FrostedNavItem> items`: The pages, as in the bar at the bottom.
+- `int? selectedIndex`: The index of the selected page; null for none.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed page.
 - `Widget? leading`: What is above the pages, such as the main button.
 - `Widget? trailing`: What is at the bottom.
 - `String? semanticLabel`: Its name for a screen reader.

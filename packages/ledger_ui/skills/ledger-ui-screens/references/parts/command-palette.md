@@ -12,15 +12,15 @@ A command palette finds a command by its name and runs it.
 
 `LedgerCommandPalette(…)`
 
-- `required List<RawCommand> commands`: Searchable action names and callbacks.
+- `required List<RawCommand> commands`: The commands.
 - `ValueChanged<LedgerCommand>? onSelected`: Called with the chosen command, in place of its own action; null runs that.
-- `String? hintText`: Prompt in the search field.
-- `bool autofocus = false`
+- `String? hintText`: Shown while it is empty; null takes `LedgerLocalizations.commandHint`.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `LedgerCommandPalette.show(context, …)` gives `Future<void>`: Opens a palette of `commands` over the page.
 
-- `BuildContext context`
-- `required List<RawCommand> commands`: Searchable action names and callbacks.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required List<RawCommand> commands`: The commands.
 - `String? hint`
 
 Used with it: [`LedgerButton`](button.md).

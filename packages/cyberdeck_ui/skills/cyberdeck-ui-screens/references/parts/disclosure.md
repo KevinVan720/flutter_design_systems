@@ -13,9 +13,9 @@ A disclosure hides a detail under a line that opens it.
 
 `CyberdeckDisclosure(…)`
 
-- `required Widget title`: Header label.
-- `required Widget child`: Body revealed while expanded.
-- `bool initiallyExpanded = false`: Whether the disclosure starts open.
+- `required Widget title`: The title.
+- `required Widget child`: What it opens.
+- `bool initiallyExpanded = false`: Whether it is open at first, if you don't give `expanded`.
 - `bool? expanded`: Whether it is open, if you keep the state yourself; null lets it keep its own.
 - `ValueChanged<bool>? onExpansionChanged`: Called with whether it is open now.
 - `Object? value`: What identifies it in an accordion.

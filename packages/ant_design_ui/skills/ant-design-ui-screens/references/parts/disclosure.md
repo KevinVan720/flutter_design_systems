@@ -13,13 +13,13 @@ A disclosure hides a detail under a line that opens it.
 `AntCollapse<T>(…)`
 
 - `required List<AntCollapsePanel<T>> panels`: The panels.
-- `Set<T>? expanded`: The open ones; its own state when null.
+- `Set<T>? expanded`: The values of the open ones; when null, it keeps them itself.
 - `Set<T> initiallyExpanded = const {}`: The values of those that are open at first, when `expanded` is null.
-- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the ones that are to be open.
+- `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values that should be open when a title is pressed.
 - `bool accordion = false`: Whether opening one closes the others.
 - `bool bordered = true`: Whether it has a border, and a white background behind open content.
-- `bool ghost = false`: Whether it has no ground and no lines at all.
-- `bool arrowAtEnd = false`: Whether the arrow stands at the title's end; on a phone it always does.
+- `bool ghost = false`: Whether it has no background and no lines.
+- `bool arrowAtEnd = false`: Whether the arrow is at the end of the title, as it always is on a phone.
 - `AntSize size = AntSize.middle`: The size on a desktop.
 - `int? headingLevel`: The heading level of the titles, for a screen reader.
 

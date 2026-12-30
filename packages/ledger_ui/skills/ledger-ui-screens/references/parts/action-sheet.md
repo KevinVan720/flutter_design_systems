@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `LedgerActionSheet.show<T>(context, …)` gives `Future<T?>`: Shows `actions` in a sheet with `title`.
 
-- `BuildContext context`
-- `required String title`: Names the item or set of actions.
-- `required List<LedgerSheetAction<T>> actions`: Lists the choices in reading order.
-- `String? message`: Optional explanation above the choices.
-- `String? cancelLabel`: The label on the cancel action.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required String title`: A title above the actions.
+- `required List<LedgerSheetAction<T>> actions`: The actions.
+- `String? message`: The text above the actions.
+- `String? cancelLabel`: The label of the cancel button.
 
 ## Its pieces
 

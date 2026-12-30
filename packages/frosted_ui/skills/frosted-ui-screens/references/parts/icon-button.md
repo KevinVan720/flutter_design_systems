@@ -13,14 +13,14 @@ An icon button is a button with a symbol in place of words.
 
 `FrostedIconButton(icon, …)`
 
-- `Widget icon`: Plus symbol for extending the loan.
-- `required String semanticLabel`: Accessible name for the icon-only action.
-- `VoidCallback? onPressed`: Adds one day to the current loan period.
+- `Widget icon`: The icon.
+- `required String semanticLabel`: Its name for a screen reader.
+- `VoidCallback? onPressed`: Called when it is pressed; null disables it.
 - `bool? selected`: Whether it is on; null for a button that can't be.
 - `FrostedIconButtonSize size = FrostedIconButtonSize.regular`: Its size.
 - `bool badge = false`: Whether it has the dot for something unread.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## Its pieces
 

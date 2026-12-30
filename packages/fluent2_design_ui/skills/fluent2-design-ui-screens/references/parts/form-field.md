@@ -14,12 +14,12 @@ A form field puts a label, a hint and an error message around one input.
 `Fluent2FormField(…)`
 
 - `required Widget child`: The control, such as a `Fluent2TextField`.
-- `String? labelText`: Visible name for the entry.
+- `String? labelText`: The label above it.
 - `Widget? label`: Shown instead of `labelText`, which still names the control for a screen reader.
 - `bool required = false`: Whether a red asterisk after the label shows that the field is required.
-- `String? helperText`: Instruction displayed beside the entry.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: Shown instead of `helperText`.
-- `String? validationMessage`: Validation message for a one-letter project name.
+- `String? validationMessage`: The message under the control, usually what is wrong.
 - `Widget? validation`: Shown instead of `validationMessage`.
 - `Fluent2ValidationState? validationState`: What the message says; when null, an error if there is a `validationMessage` or a `validation`.
 - `Widget? info`: The content of an info button's popover beside the label; null shows no button.

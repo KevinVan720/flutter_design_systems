@@ -14,10 +14,10 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `GlossScrollArea(…)`
 
-- `required ScrollController controller`: Controls the scroll position. Give the child scroll view the same controller.
+- `required ScrollController controller`: The scroll controller, which `child`'s scroll view uses too.
 - `required Widget child`: What scrolls.
 - `Axis axis = Axis.vertical`: Which way it scrolls.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse the stops
 

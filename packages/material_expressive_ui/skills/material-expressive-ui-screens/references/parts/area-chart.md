@@ -13,10 +13,10 @@ An area chart is a line chart with the space below the line filled.
 
 `ExpressiveAreaChart(…)`
 
-- `required List<ExpressiveChartPoint> points`: Labelled values in display order.
+- `required List<ExpressiveChartPoint> points`: The values, in order.
 - `int? highlight`: The index of the point that stands out; null for none.
-- `double aspectRatio = 2`: Controls the width relative to the plot height.
-- `String? semanticLabel`: Overrides the spoken description that the chart builds from its labelled values.
+- `double aspectRatio = 2`: The width of the chart divided by its height.
+- `String? semanticLabel`: The name for a screen reader; when null, it reads all values.
 - `ExpressiveChartTarget? target`: A goal; null for none.
 - `bool loading = false`: Whether the values are still loading.
 - `bool tooltip = false`: Whether the value under the pointer is shown above it.

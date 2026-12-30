@@ -14,13 +14,13 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `FrostedCombobox<T>(…)`
 
-- `String? labelText`: Names the field.
+- `String? labelText`: The label above the field.
 - `Widget? label`: The label as a widget, instead of `labelText`.
-- `Iterable<T> options = const []`: The three city suggestions.
+- `Iterable<T> options = const []`: The options.
 - `FutureOr<Iterable<T>> Function(String)? search`: Finds the options for a query, instead of filtering `options`.
 - `Duration? debounceDuration`: How long to wait after the last key before `search` is called; null calls it at every change.
 - `T? value`: The selected option.
-- `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
+- `ValueChanged<T>? onSelected`: Called with the selected option.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be selected; null for all.
 - `String Function(T) displayStringForOption = _plain`: The label of an option.
 - `String? hintText`: The hint in the empty field.
@@ -33,7 +33,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `TextEditingController? controller`: The controller of the text; null uses its own.
 - `FocusNode? focusNode`: The focus node; null uses its own.
 - `double maxListHeight = 300`: The greatest height of the list, before it scrolls.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 
 ## Find a city
 

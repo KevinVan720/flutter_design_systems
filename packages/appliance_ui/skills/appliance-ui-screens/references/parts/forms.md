@@ -76,5 +76,5 @@ A key that has to be held, for a step that should not happen by accident.
 - `Widget? icon`: An icon before the label.
 - `bool isDestructiveAction = false`: Whether the action destroys something; the label and the lights are then in the danger colour.
 - `RawConfirmErrorCallback? onError`: Called with the error when `onConfirm` fails; null reports it to Flutter.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.

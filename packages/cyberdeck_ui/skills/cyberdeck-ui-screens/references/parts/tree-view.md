@@ -14,11 +14,11 @@ A tree view shows items within items, which open and close in place.
 
 `CyberdeckTreeView<T>(…)`
 
-- `required RawTreeController<T> controller`: Tree hierarchy, expansion, and selection controller.
-- `required String Function(T) labelOf`: Formats a node's display label.
+- `required RawTreeController<T> controller`: The rows, with those that are open or chosen.
+- `required String Function(T) labelOf`: The label of a row, which a screen reader reads too.
 - `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds what is in a row after its arrow; null shows the `labelOf` text.
-- `ValueChanged<T>? onActivate`: Called when a node is activated.
-- `String? semanticLabel`: Screen-reader label.
+- `ValueChanged<T>? onActivate`: Called when a row is opened with Enter, or when one without rows inside is pressed.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse folders
 

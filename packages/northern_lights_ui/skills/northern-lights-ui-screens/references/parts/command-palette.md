@@ -14,8 +14,8 @@ A command palette finds a command by its name and runs it.
 `showAuroraCommandPalette(context, …)` gives `Future<void>`: Opens an `AuroraCommandPalette` above the page.
 
 - `BuildContext context`: A context inside the app, below its navigator.
-- `required List<AuroraCommand> commands`: The commands. Each `AuroraCommand` has a label and `onPressed`, and can have a group, keywords and a shortcut.
-- `String? hintText`: The hint in the search field.
+- `required List<AuroraCommand> commands`: The commands to search.
+- `String? hintText`: The hint in the empty search field.
 
 ## Its pieces
 

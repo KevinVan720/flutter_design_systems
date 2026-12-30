@@ -14,12 +14,12 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `HologramScrollArea(…)`
 
-- `required ScrollController controller`: The controller its scroll view scrolls with.
+- `required ScrollController controller`: The controller of the scroll view in `child`.
 - `required Widget child`: The scroll view.
-- `Axis axis = Axis.vertical`: Which way it scrolls.
-- `bool alwaysShown = false`: Whether the bar shows at rest; otherwise while it scrolls and under a pointer.
+- `Axis axis = Axis.vertical`: The direction it scrolls in.
+- `bool alwaysShown = false`: Whether the scrollbar is always shown, or only while it scrolls and under the pointer.
 - `bool focusable = true`: Whether the area takes the keyboard focus.
-- `String? semanticLabel`: What a screen reader calls the area.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse the stops
 

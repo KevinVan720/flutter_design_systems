@@ -14,14 +14,14 @@ A button runs an action on the current screen.
 
 `BrutalButton(…)`
 
-- `required VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `required Widget child`: The widget shown on the control.
-- `Widget? icon`: Adds an icon to the component.
-- `bool isDestructiveAction = false`: Uses the destructive treatment for an irreversible action.
-- `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
-- `bool autofocus = false`: Requests keyboard focus when the control first appears.
-- `VoidCallback? onLongPress`: Runs an alternate action on a held press.
-- `bool busy = false`: Suppresses activation while the action is in progress.
+- `required VoidCallback? onPressed`: Called when it is pressed; null disables the button.
+- `required Widget child`: The label: a `Text` or any widget.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether the action destroys something; it is then in the danger colour.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `VoidCallback? onLongPress`: Called after a long press.
+- `bool busy = false`: Whether its action is running: a spinner is in the place of the label, and a press does nothing.
 
 `BrutalButton.filled(…)`: The main action of a page, in the accent colour.
 

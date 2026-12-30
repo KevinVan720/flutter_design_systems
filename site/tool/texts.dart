@@ -101,7 +101,7 @@ void componentText(
       for (final (i, part) in apiParts(entry).indexed) ...[
         i == 0 ? '## Parameters' : '## Parameters of ${part['widget']}',
         [
-          for (final p in (part['parameters'] as Json).entries)
+          for (final p in parametersOf(id, component, part).entries)
             '- `${p.key}`: ${p.value}',
         ].join('\n'),
         'API: [${part['widget']}](${apiReference(look, part)})',
@@ -185,11 +185,11 @@ void lookText(String id) {
     lookWordsText(id),
     if (preset != null) ...[
       '## Style presets',
-      '${styles.values.first} is the package’s own.${recipes.isEmpty ? '' : ' The others are Dart code to copy into the app: ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}. Each link leads to one of them.'}',
+      '${styles.values.first} is how the package looks without a preset.${recipes.isEmpty ? '' : ' The others are Dart code to copy into the app: ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}. Each link leads to one of them.'}',
       [
         for (final style in styles.keys.cast<String>())
           if (Preset(id, style) case final own)
-            '- ${textLink(own.name, '${own.path}.md')}: ${own.line}',
+            '- ${textLink(own.name, '${own.path}.md')}${own.isDefault ? '' : ': ${own.line}'}',
       ].join('\n'),
       '${styles[preset]}, as an example:',
       codeBlock(presetSamples['$id/$preset/preset']!),
@@ -224,7 +224,7 @@ void lookText(String id) {
       '## More in $name',
       [
         for (final part in (look['parts'] as Json).entries)
-          '- [${part.key}](https://pub.dev/documentation/$package/latest/${part.value}): ${(look['partLines'] as Json)[part.key]}',
+          '- [${part.key}](https://pub.dev/documentation/$package/latest/${part.value}): ${ownLine(id, part.key)}',
       ].join('\n'),
     ],
   ]);

@@ -13,16 +13,16 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `ComicScatter(…)`
 
-- `required List<RawChartSeries> series`: The data, ui_core's RawChartSeries of RawChartPoint (comic_ui exports both), each series' points in order along x.
-- `required String semanticLabel`: Its name, said first: Age and weight.
+- `required List<RawChartSeries> series`: The series, each with its points in the order of x.
+- `required String semanticLabel`: The name for a screen reader.
 - `String Function(double)? formatX`: How x values are written.
 - `String Function(double)? formatY`: How y values are written.
 - `RawChartValueFormat? valueFormat`: How a value is written in the readout and for a screen reader, in place of `formatY`.
 - `String? semanticSummary`: A summary of the data for a screen reader.
-- `double height = 240`: The plot's height, its axes' words included.
+- `double height = 240`: Its height, with the labels.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called with the picked point, or null.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `VoidCallback? onShowTable`: Shows the points as a table ("Show data table").
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a point.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

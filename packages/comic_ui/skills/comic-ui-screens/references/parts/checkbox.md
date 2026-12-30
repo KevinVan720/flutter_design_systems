@@ -13,13 +13,13 @@ A checkbox answers one question with yes or no.
 
 `ComicCheckbox(…)`
 
-- `required bool? value`: Whether a receipt is requested.
-- `ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
-- `required String semanticLabel`: Names the choice.
+- `required bool? value`: Whether it is checked; null is partly checked, with `tristate`.
+- `ValueChanged<bool?>? onChanged`: Reports a new value; null disables changes.
+- `required String semanticLabel`: The name for a screen reader.
 - `bool isError = false`: Whether it has an error.
 - `bool tristate = false`: Whether it can be partly checked too, with the value null.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Request a receipt
 

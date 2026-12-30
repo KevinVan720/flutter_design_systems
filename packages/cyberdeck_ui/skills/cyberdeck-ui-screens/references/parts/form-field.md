@@ -13,15 +13,15 @@ A form field puts a label, a hint and an error message around one input.
 
 `CyberdeckFormField(…)`
 
-- `required Widget child`: The wrapped input control.
-- `String? labelText`: Label displayed above `child`.
-- `String? helperText`: Helper copy displayed below `child`.
-- `String? errorText`: Validation error displayed below `child` in the error colour.
+- `required Widget child`: The control.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `Widget? label`: A widget above it, in place of `labelText`.
 - `Widget? helper`: A widget under it for help, in place of `helperText`.
 - `Widget? error`: A widget under it for an error, in place of `errorText`.
-- `bool required = false`: Whether the field is required.
-- `bool enabled = true`: Whether the field is enabled.
+- `bool required = false`: Whether it has to be filled in.
+- `bool enabled = true`: Whether it can be used.
 
 Used with it: [`CyberdeckTextField`](text-area.md).
 

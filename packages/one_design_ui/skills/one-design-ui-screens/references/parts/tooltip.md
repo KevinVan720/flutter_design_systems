@@ -13,9 +13,9 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 `OneTooltip(…)`
 
-- `String? message`: The text of the tooltip.
-- `Widget? richMessage`: Text with styles of its own, instead of `message`.
-- `required Widget child`: The widget to explain. The tooltip shows when you point at it, give it the focus or press and hold it.
+- `String? message`: The text.
+- `Widget? richMessage`: What is shown in place of `message`, such as text with a shortcut.
+- `required Widget child`: What it explains.
 
 Used with it: [`OneButton`](button.md).
 

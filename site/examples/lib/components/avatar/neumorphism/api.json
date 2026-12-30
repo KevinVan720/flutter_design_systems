@@ -1,11 +1,11 @@
 {
   "widget": "NeumorphicAvatar",
-  "parameters": {
-    "initials": "The initials shown when no usable image is available.",
-    "image": "Supplies the photo when one is available. The component uses its fallback otherwise.",
-    "size": "The avatar diameter in logical pixels.",
-    "selected": "Whether this item is selected.",
-    "name": "Names the person and supplies the fallback initials where supported.",
-    "style": "Portrait frame and fallback text, over the avatar theme."
-  }
+  "parameters": [
+    "initials",
+    "image",
+    "size",
+    "selected",
+    "name",
+    "style"
+  ]
 }

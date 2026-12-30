@@ -1,7 +1,7 @@
 {
   "widget": "NeumorphicDateRangePicker",
-  "parameters": {
-    "controller": "Tracks the visible month, available dates and selected interval.",
-    "namedRanges": "Ranges to choose by their names, such as “Last 7 days”."
-  }
+  "parameters": [
+    "controller",
+    "namedRanges"
+  ]
 }

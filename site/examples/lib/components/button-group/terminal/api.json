@@ -1,7 +1,7 @@
 {
   "widget": "TermButtonGroup",
-  "parameters": {
-    "children": "Zoom commands in reading order.",
-    "semanticLabel": "Names the group for assistive technology."
-  }
+  "parameters": [
+    "children",
+    "semanticLabel"
+  ]
 }

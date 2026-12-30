@@ -14,8 +14,8 @@ Step progress shows the steps of a task and which one people are at.
 
 `HologramStepProgress(…)`
 
-- `required List<String> steps`: The steps' names, in order.
-- `required int currentStep`: The step under way, from 0; the steps' length when all are done.
+- `required List<String> steps`: The names of the steps.
+- `required int currentStep`: The index of the current step, from 0; the number of `steps` when all are done.
 
 Used with it: [`HologramButton`](button.md).
 

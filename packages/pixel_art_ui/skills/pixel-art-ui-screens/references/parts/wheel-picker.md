@@ -14,11 +14,11 @@ A wheel picker turns through a list of values, one step at a time.
 
 `PixelWheelPicker(…)`
 
-- `required List<RawPickerColumn> columns`: The columns for a selection.
-- `required List<int> selection`: The row chosen in each column.
-- `required ValueChanged<List<int>>? onChanged`: Called with the whole selection; null turns it off.
-- `String? semanticLabel`: Its name, for a screen reader.
-- `int visibleItemCount = 5`: How many rows show.
+- `required List<RawPickerColumn> columns`: The columns.
+- `required List<int> selection`: The index of the chosen value in each column.
+- `required ValueChanged<List<int>>? onChanged`: Called with the new indexes; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
+- `int visibleItemCount = 5`: How many values of a column show at once.
 
 Used with it: [`PixelGapY`](page.md).
 

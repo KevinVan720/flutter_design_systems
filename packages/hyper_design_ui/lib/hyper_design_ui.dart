@@ -6,9 +6,16 @@ export 'package:flutter/widgets.dart';
 export 'package:ui_core/ui_core.dart'
     show
         RawButton,
+        RawDensity,
         RawNamedDateRange,
+        RawOtpController,
+        RawOverlayAnchor,
+        RawPopoverAlign,
+        RawPopoverSide,
+        RawSheetEdge,
         RawTapTargetScope,
         RawTapTargets,
+        RawToastController,
         RawWidgetsLocalizations;
 
 export 'src/app.dart';

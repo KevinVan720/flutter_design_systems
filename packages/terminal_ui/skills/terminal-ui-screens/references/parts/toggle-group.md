@@ -13,15 +13,15 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `TermToggleGroup<T>(…)`
 
-- `required List<T> options`: List and Grid, in reading order.
-- `required Set<T> selected`: Current layout.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
+- `required List<T> options`: The options.
+- `required Set<T> selected`: The chosen options.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new choice; null disables them.
 - `required String Function(T) labelOf`: The label of an option; a screen reader reads it too.
 - `Widget Function(T)? labelBuilder`: Builds what is shown for an option in place of its label, such as an icon.
 - `bool multiSelectionEnabled = false`: Whether several can be chosen.
 - `bool emptySelectionAllowed = false`: Whether pressing the only chosen one clears it.
 - `bool Function(T)? isEnabled`: Whether an option can be chosen; null allows all.
-- `String? semanticLabel`: Names the group.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Choose a layout
 

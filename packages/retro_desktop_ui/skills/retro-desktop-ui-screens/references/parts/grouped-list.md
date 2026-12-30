@@ -14,9 +14,9 @@ A grouped list puts rows that belong together under one name.
 
 `RetroDesktopListSection(…)`
 
-- `Widget? title`: The heading displayed above the content.
-- `Widget? footer`: Optional content below the main items.
-- `required List<Widget> children`: The child widgets in reading order.
+- `Widget? title`: The title above the panel.
+- `Widget? footer`: The text below the panel.
+- `required List<Widget> children`: The rows.
 
 Used with it: [`RetroDesktopListTile`](list-row.md), [`RetroDesktopSurface`](page.md).
 

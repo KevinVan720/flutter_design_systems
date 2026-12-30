@@ -14,9 +14,9 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `GlossWorkMark(…)`
 
-- `required RawWorkState state`: Waiting, working, needs you, paused, done or failed.
+- `required RawWorkState state`: Where the work stands.
 - `double size = 20`: Its size at normal text size; it grows with the text.
-- `String? semanticLabel`: What a screen reader says in place of the state.
+- `String? semanticLabel`: The name for a screen reader; the state in words when null, nothing when empty.
 
 Used with it: [`GlossButton`](button.md), [`GlossListTile`](list-row.md).
 

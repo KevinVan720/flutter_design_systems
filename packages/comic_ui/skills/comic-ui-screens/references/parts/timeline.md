@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `ComicTimeline(…)`
 
-- `required List<ComicTimelineEntry> entries`: The events, oldest first.
+- `required List<ComicTimelineEntry> entries`: The entries, in order.
 
 ## Its pieces
 

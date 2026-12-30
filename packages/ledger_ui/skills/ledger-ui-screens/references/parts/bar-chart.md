@@ -14,14 +14,14 @@ A bar chart compares amounts by the length of their bars.
 
 `LedgerMonthBars(…)`
 
-- `required List<double> values`: One order count per month.
+- `required List<double> values`: The amount of each month, the latest last.
 - `LedgerChartBracket? bracket`: A bracket over some of the bars.
 - `List<LedgerChartMark> marks = const []`: Texts above bars; `LedgerChartMark.day` is the index of the bar.
 - `LedgerGaugeTone tone = LedgerGaugeTone.accent`: The colour of the bars.
 - `double? high`: The value at the top of the chart; null takes the highest bar.
-- `List<String>? months`: Month names in data order.
-- `double? height`: Sets the plot height.
-- `String? semanticLabel`: Spoken summary of the series.
+- `List<String>? months`: The text below each bar.
+- `double? height`: The height; null follows the width.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
 - `String? labelHeader`: The heading of the first column of that table, such as "Month"; null shows none.
 

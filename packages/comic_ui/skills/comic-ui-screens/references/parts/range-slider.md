@@ -13,13 +13,13 @@ A range slider sets a lowest and a highest value on one track.
 
 `ComicRangeSlider(…)`
 
-- `required String label`: Names the price range.
-- `required RawRangeValues values`: Lower and upper prices on the track.
-- `ValueChanged<RawRangeValues>? onChanged`: Receives the updated bounds.
+- `required String label`: The label.
+- `required RawRangeValues values`: The two ends of the range.
+- `ValueChanged<RawRangeValues>? onChanged`: Called with the new range; null disables it.
 - `double min = 0`: The lowest value.
-- `double max = 1`: Largest allowed price.
+- `double max = 1`: The highest value.
 - `int? divisions`: The number of steps between `min` and `max`; null allows every value.
-- `String Function(double)? valueLabel`: Formats the selected price in dollars.
+- `String Function(double)? valueLabel`: The text of a value; a whole number when null.
 - `String? startLabel`: The name of the lower handle for a screen reader.
 - `String? endLabel`: The name of the higher handle for a screen reader.
 - `bool quiet = false`: Whether the label and the values are hidden.

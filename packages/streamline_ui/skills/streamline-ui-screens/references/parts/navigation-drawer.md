@@ -13,13 +13,13 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `StreamlineNavigationRail(…)`
 
-- `required List<StreamlineDestination> destinations`: The places, each a glyph and a label.
-- `required int selectedIndex`: The place shown.
-- `required ValueChanged<int>? onDestinationSelected`: Receives the chosen place's index.
-- `bool extended = false`: True: the rail as a sidebar, with labels beside the glyphs.
-- `Widget? header`: Above the places: the app's name.
+- `required List<StreamlineDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the destination the user pressed; null disables them.
+- `bool extended = false`: Whether it is a sidebar, with the names beside the icons.
+- `Widget? header`: What stands above the destinations in a sidebar, as the app's name.
 - `Widget? action`: A button above the destinations, as a `StreamlineFloatingActionButton`.
-- `Widget? footer`: At the foot of the sidebar.
+- `Widget? footer`: What stands at the bottom of a sidebar.
 
 Used with it: [`StreamlineDestination`](page.md), [`StreamlineIcon`](instruments.md).
 

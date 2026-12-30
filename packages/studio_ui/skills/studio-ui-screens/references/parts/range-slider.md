@@ -13,14 +13,14 @@ A range slider sets a lowest and a highest value on one track.
 
 `StudioRangeFader(…)`
 
-- `required StudioRangeValues values`: Lower and upper prices on the track.
-- `required ValueChanged<StudioRangeValues>? onChanged`: Receives the updated bounds.
+- `required StudioRangeValues values`: The two values.
+- `required ValueChanged<StudioRangeValues>? onChanged`: Called as a knob moves; null disables it.
 - `double min = 0`: The least value.
-- `double max = 1`: Largest allowed price.
+- `double max = 1`: The largest value.
 - `int? divisions`: How many steps it has; null moves freely.
-- `String? startLabel`: Names the lower price.
-- `String? endLabel`: Names the upper price.
-- `String Function(double)? semanticFormatter`: Formats the selected price in dollars.
+- `String? startLabel`: The name of the lower knob, for a screen reader.
+- `String? endLabel`: The name of the upper knob, for a screen reader.
+- `String Function(double)? semanticFormatter`: The value as a screen reader says it.
 
 ## Its pieces
 

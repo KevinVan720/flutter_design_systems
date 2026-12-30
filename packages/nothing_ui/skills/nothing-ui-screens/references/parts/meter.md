@@ -13,14 +13,14 @@ A meter shows how much of a limited amount is in use.
 
 `NothingMeter(…)`
 
-- `required double value`: The current amount.
-- `double min = 0`: The low end of the scale.
-- `double max = 1`: The high end of the scale.
-- `double? low`: Amounts below this count as low.
-- `double? high`: Amounts above this count as high.
-- `double? optimum`: The best amount. Further from it the bar turns amber, then red.
-- `String? semanticLabel`: What is measured, for a screen reader.
-- `String? semanticValue`: How a screen reader reads the amount.
+- `required double value`: The value.
+- `double min = 0`: The lowest value of the scale.
+- `double max = 1`: The highest value of the scale.
+- `double? low`: A value below this is low.
+- `double? high`: A value above this is high.
+- `double? optimum`: The best value.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? semanticValue`: The value for a screen reader; null reads it in percent.
 
 `NothingMeter.parts(…)`: A meter of several `parts` of a whole, such as what fills a disk, with a line for each below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
 

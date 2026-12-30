@@ -18,7 +18,7 @@ An area chart is a line chart with the space below the line filled.
 - `bool showArea = false`: Whether the area under the line is filled, as AreaMark fills it.
 - `bool showSymbols = false`: Whether each value is marked, each series with its own symbol.
 - `bool includesZero = true`: Whether the value axis reaches 0.
-- `RawChartValueFormat? valueFormat`: How the values are written; null: the reader's numbers.
+- `RawChartValueFormat? valueFormat`: How the values are written; null: as the user's language writes numbers.
 - `RawChartFormat? formatX`: How x's numbers are written; null: the reader's numbers, or the categories.
 - `ValueChanged<int?>? onSelected`: Called with the value picked (its place in its series), or null when the pick goes.
 - `GlassChartCalloutBuilder? calloutBuilder`: What the callout over a picked value shows; null: a `GlassChartCallout` of its x and value.

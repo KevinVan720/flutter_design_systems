@@ -14,15 +14,15 @@ An app bar names the current page and holds its main actions.
 
 `HyperSliverAppBar(…)`
 
-- `required Widget title`: The title of the page. It stands large at the top, and gets small in the bar as the page goes up.
-- `Widget? largeTitle`: What stands large in place of the title, such as a greeting.
-- `Widget? subtitle`: A line under the large title.
-- `Widget? searchField`: A `HyperSearchField` under the large title. It folds away first as the page goes up.
-- `Widget? leading`: A button before the title. When null, a Back button shows if there is a page to go back to.
-- `List<Widget> actions = const []`: Buttons at the end of the bar.
-- `bool automaticallyImplyLeading = true`: Whether to show a Back button when there is a page to go back to.
+- `required Widget title`: The title.
+- `Widget? largeTitle`: The large title, if it differs from `title`.
+- `Widget? subtitle`: A line below the large title.
+- `Widget? searchField`: A field for searching the page, a `HyperSearchField`, below the large title.
+- `Widget? leading`: What is before the title, in place of the back button.
+- `List<Widget> actions = const []`: The buttons at the end.
+- `bool automaticallyImplyLeading = true`: Whether it has a back button on a page that was opened from another one.
 - `bool centerTitle = true`: As `HyperAppBar.centerTitle`.
-- `bool? isLarge`: Whether the title is large at first. When null, it is on a phone and not in a wide window.
+- `bool? isLarge`: Whether the title is large at first; null makes it large on a phone only.
 - `double maxWidth = hyperPageWidth`: The largest width of the page's content, as in `HyperAppBar.maxWidth`.
 
 ## Its pieces

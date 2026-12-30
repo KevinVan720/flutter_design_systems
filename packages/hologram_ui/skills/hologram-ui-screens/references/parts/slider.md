@@ -15,11 +15,11 @@ A slider sets a value by moving a handle along a track.
 `HologramSlider(…)`
 
 - `required double value`: The value.
-- `required ValueChanged<double>? onChanged`: Called as it moves; null turns it off.
-- `double min = 0`: The least value.
-- `double max = 1`: The most value.
-- `int? divisions`: How many steps the range has; null for any value.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it moves; null disables it.
+- `double min = 0`: The smallest value.
+- `double max = 1`: The largest value.
+- `int? divisions`: The number of steps; null allows any value.
+- `String? semanticLabel`: The name for a screen reader.
 - `String Function(double)? semanticFormatterCallback`: What a screen reader says for a value; null uses the percentage.
 - `ValueChanged<double>? onChangeStart`: Called when a drag starts.
 - `ValueChanged<double>? onChangeEnd`: Called when a drag ends.

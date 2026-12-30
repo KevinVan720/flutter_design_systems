@@ -14,16 +14,16 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `Fluent2Image(…)`
 
-- `ImageProvider<Object>? image`: Supplies the photo when one is available. The component uses its fallback otherwise.
-- `double? width`: Sets the width of the media frame.
-- `double? height`: Sets the height of the media frame.
-- `double? aspectRatio`: The box's width over its height, where one side is not given.
-- `Fluent2ImageFit fit = Fluent2ImageFit.cover`: Controls how the image fits inside its frame.
-- `Fluent2ImageShape shape = Fluent2ImageShape.square`: Chooses the outline of the component.
-- `bool bordered = false`: Whether a hairline frames it.
-- `bool shadow = false`: Whether it is raised with a shadow.
-- `bool block = false`: Takes its parent's whole width.
-- `String? semanticLabel`: Describes the picture independently of its fallback.
+- `ImageProvider<Object>? image`: The picture; null shows the placeholder.
+- `double? width`: The width.
+- `double? height`: The height.
+- `double? aspectRatio`: The width divided by the height, when only one of them is given.
+- `Fluent2ImageFit fit = Fluent2ImageFit.cover`: How the picture fills the box.
+- `Fluent2ImageShape shape = Fluent2ImageShape.square`: The shape.
+- `bool bordered = false`: Whether it has a border.
+- `bool shadow = false`: Whether it has a shadow.
+- `bool block = false`: Whether it is as wide as its parent.
+- `String? semanticLabel`: What the picture shows, for a screen reader.
 
 ## Its pieces
 

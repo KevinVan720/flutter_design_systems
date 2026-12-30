@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `CarbonSectionHeader(title, …)`
 
-- `Widget title`: The section's name (a `Text` takes the section heading style).
-- `Widget? trailing`: A key at its end ("See all").
+- `Widget title`: The title, usually a `Text`.
+- `Widget? trailing`: Something at its end, such as a "See all" button.
 
 Used with it: [`CarbonButton`](button.md).
 

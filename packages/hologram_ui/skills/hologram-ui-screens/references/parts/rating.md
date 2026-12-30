@@ -13,15 +13,15 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `HologramRating(…)`
 
-- `required double value`: How many stars are lit: 0 to `count`.
-- `required ValueChanged<double>? onChanged`: Called with the new value; null turns it off.
-- `int count = 5`: How many stars.
-- `bool allowHalf = false`: Whether a star's first half sets a half.
+- `required double value`: The number of stars, from 0 to `count`.
+- `required ValueChanged<double>? onChanged`: Called with the new value; null disables it.
+- `int count = 5`: The most stars.
+- `bool allowHalf = false`: Whether half stars can be chosen.
 - `bool readOnly = false`: Whether it only shows a value.
-- `double size = 28`: A star's box; a target is never smaller than 40 square.
-- `String? semanticLabel`: What a screen reader calls it.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `double size = 28`: The size of a star.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Rate a guide
 

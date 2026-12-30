@@ -12,10 +12,10 @@ A link is text that takes people somewhere else.
 
 `BrutalLink(label, …)`
 
-- `Widget label`: Destination name shown to the reader.
-- `required VoidCallback? onPressed`: Opens the guide or returns to the library.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `Widget label`: The text.
+- `required VoidCallback? onPressed`: Called on a tap; null disables the link.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`BrutalPageRoute`](page.md).
 

@@ -14,12 +14,12 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showNeumorphicActionSheet<T>(context, …)` gives `Future<T?>`: Shows a `NeumorphicActionSheet` and completes with the value of the chosen action, or with null if the user cancels.
 
-- `BuildContext context`
-- `required List<NeumorphicActionSheetAction<T>> actions`: Lists the choices in reading order.
-- `String? title`: Names the item or set of actions.
-- `String? message`: Optional explanation above the choices.
-- `String? cancelLabel`: The label on the cancel action.
-- `bool useRootNavigator = true`: Presents the sheet on the root navigator.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required List<NeumorphicActionSheetAction<T>> actions`: The actions to choose from.
+- `String? title`: A title above the actions.
+- `String? message`: A text below the title.
+- `String? cancelLabel`: The label of the cancel button.
+- `bool useRootNavigator = true`: Whether the sheet is over the whole app, not only inside the nearest navigator.
 
 ## Its pieces
 

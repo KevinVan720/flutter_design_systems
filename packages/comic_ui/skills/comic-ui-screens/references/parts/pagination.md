@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `ComicPagination(…)`
 
-- `required int pageCount`: Total number of result pages.
-- `required int page`: Current page, counted from 0.
-- `ValueChanged<int>? onPageChanged`: Receives the requested page.
+- `required int pageCount`: The number of pages.
+- `required int page`: The current page; the first is 0.
+- `ValueChanged<int>? onPageChanged`: Called with the page to go to; null disables it.
 - `int window = 1`: How many page numbers show on each side of the current one.
 - `String? semanticLabel`: The name for a screen reader.
 

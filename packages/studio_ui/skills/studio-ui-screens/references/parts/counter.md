@@ -13,8 +13,8 @@ A counter rolls from one number to the next, digit by digit.
 
 `StudioCounter(…)`
 
-- `required num value`: The number it goes to.
-- `String Function(num)? format`: Writes the number, with a currency or a unit.
+- `required num value`: The number.
+- `String Function(num)? format`: Writes the number, as with a unit and in the user's language; null writes it as Dart does.
 - `Duration stagger = Duration.zero`: How much later each digit begins than the one before it; zero moves all at once.
 - `TextStyle? textStyle`: The style of the digits, over the `DefaultTextStyle`.
 

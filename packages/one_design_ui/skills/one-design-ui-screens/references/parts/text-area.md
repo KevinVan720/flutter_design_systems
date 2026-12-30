@@ -15,7 +15,7 @@ A text area takes an answer of several lines.
 
 - `TextEditingController? controller`: The text controller; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label above the field.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of `helperText`.
@@ -24,7 +24,7 @@ A text area takes an answer of several lines.
 - `Widget? trailing`: What is after the text, such as an icon or a `OneFieldButton`.
 - `String? prefixText`: Text before the value that isn't part of it, such as a currency.
 - `String? suffixText`: Text after the value that isn't part of it, such as a unit.
-- `ValueChanged<String>? onChanged`: Called with the text as it changes.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when Enter is pressed.
 - `VoidCallback? onEditingComplete`: Called before `onSubmitted`.
 - `TextInputType? keyboardType`: The kind of keyboard.
@@ -37,8 +37,8 @@ A text area takes an answer of several lines.
 - `bool readOnly = false`: Whether the text can be read and copied, but not changed.
 - `bool isFloating = false`: Whether it is above the bottom of a page, as in `OneScreen.foot`, in a box and not with a line.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `int? maxLines = 1`: The largest number of lines before the text scrolls. The default, 1, is a single line.
-- `int? minLines`: The smallest number of lines to show.
+- `int? maxLines = 1`: The greatest number of lines; null grows with the text.
+- `int? minLines`: The smallest number of lines.
 - `TextAlign textAlign = TextAlign.start`: How the text is aligned: at the end for a number at the end of a row.
 - `int? maxLength`: The greatest number of characters.
 - `String? suggestion`: A suggestion for the whole text, from its first letter.

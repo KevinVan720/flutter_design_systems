@@ -14,12 +14,12 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `CarbonCodeBlock(code, …)`
 
 - `String code`
-- `String? label`: The name of the file.
-- `bool lineNumbers = false`: Shows the numbers.
+- `String? label`: A label above the code, such as the language or a file name.
+- `bool lineNumbers = false`: Whether the lines have numbers.
 - `bool wrap = false`: Whether a long line continues on the next one instead of scrolling.
 - `TextDirection? textDirection`: The direction of the lines; null is from left to right.
 - `bool copyable = true`: Whether it has a copy button.
-- `VoidCallback? onCopy`: Called after the code was copied.
+- `VoidCallback? onCopy`: Called after the code is copied.
 - `String? copyLabel`: The copy button's name for a screen reader; null uses a standard one.
 - `String? copiedLabel`: The copy button's name right after copying; null uses a standard one.
 

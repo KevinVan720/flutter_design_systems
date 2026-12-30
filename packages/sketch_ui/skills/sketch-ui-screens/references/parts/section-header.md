@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `SketchSectionHeader(title, …)`
 
-- `Widget title`: The section's name.
-- `Widget? trailing`: A key at its end ("See all").
+- `Widget title`: The heading, usually a `Text`.
+- `Widget? trailing`: A widget at the end, such as a "See all" button.
 
 Used with it: [`SketchButton`](button.md).
 

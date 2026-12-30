@@ -1,8 +1,8 @@
 {
   "widget": "ComicButtonGroup",
-  "parameters": {
-    "semanticLabel": "Names the toolbar for assistive technology.",
-    "items": "Bold, Italic and Underline actions that take the chosen fill while `selected`, and Clear formatting."
-  },
+  "parameters": [
+    "semanticLabel",
+    "items"
+  ],
   "keyboardNote": "Comic's toolbar is its button group: actions in one inked trough."
 }

@@ -1,8 +1,8 @@
 {
   "widget": "Fluent2InputGroup",
-  "parameters": {
-    "semanticLabel": "Identifies the value and its unit.",
-    "suffix": "Fixed kilogram unit beside the editable value.",
-    "onChanged": "Receives only the editable portion."
-  }
+  "parameters": [
+    "semanticLabel",
+    "suffix",
+    "onChanged"
+  ]
 }

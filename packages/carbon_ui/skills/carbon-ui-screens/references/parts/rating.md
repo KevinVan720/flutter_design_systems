@@ -13,12 +13,12 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `CarbonRating(…)`
 
-- `required double value`: The rating, 0 to `itemCount`.
-- `required ValueChanged<double>? onChanged`: Called with the new rating; null shows it read-only.
-- `int itemCount = 5`: How many stars.
-- `bool allowHalf = false`: Whether it takes halves.
-- `double? size`: A star's side; null: the style's `RawStyle.iconSize`, else 24.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required double value`: The rating, from 0 to `itemCount`.
+- `required ValueChanged<double>? onChanged`: Called with the new rating; null only shows it.
+- `int itemCount = 5`: How many stars there are.
+- `bool allowHalf = false`: Whether half stars can be given.
+- `double? size`: The width and height of a star; null uses the style's `iconSize`, or 24.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Rate a guide
 

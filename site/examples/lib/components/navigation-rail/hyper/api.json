@@ -1,12 +1,12 @@
 {
   "widget": "HyperNavigationRail",
-  "parameters": {
-    "destinations": "The pages to switch between, each with an icon and a label.",
-    "selectedIndex": "The index of the page shown.",
-    "onDestinationSelected": "Called with the index of the chosen page.",
-    "extended": "Whether to show the labels beside the icons, as a sidebar.",
-    "header": "Content above the items.",
-    "footer": "Content at the bottom of the rail.",
-    "style": "The feel for the destinations: `corners: 0` makes the background of the current one square, and `backgroundColor` for the selected state is its colour."
-  }
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "extended",
+    "header",
+    "footer",
+    "style"
+  ]
 }

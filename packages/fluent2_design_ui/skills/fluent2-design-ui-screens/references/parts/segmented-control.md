@@ -14,9 +14,9 @@ A segmented control is a row of short options, one of which is always on.
 
 `Fluent2SegmentedButton<T>(…)`
 
-- `required List<Fluent2ButtonSegment<T>> segments`: Available reporting periods in reading order.
-- `required T value`: Period currently selected.
-- `required ValueChanged<T>? onChanged`: Receives the chosen period.
+- `required List<Fluent2ButtonSegment<T>> segments`: The options, in order.
+- `required T value`: The value of the selected option.
+- `required ValueChanged<T>? onChanged`: Called with the value of the selected option; null disables the control.
 - `required String semanticLabel`: The name for a screen reader.
 - `Fluent2SegmentedButtonSize size = Fluent2SegmentedButtonSize.medium`: The size.
 - `bool expand = false`: Whether it fills the width on a phone.

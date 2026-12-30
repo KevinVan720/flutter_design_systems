@@ -13,10 +13,10 @@ A date range picker takes a first and a last day.
 
 `StudioDateRangePicker(…)`
 
-- `required StudioDateRange? value`: Selected arrival and departure dates.
-- `required ValueChanged<StudioDateRange?>? onChanged`: Receives the chosen interval.
-- `required DateTime firstDate`: First available day.
-- `required DateTime lastDate`: Last available day.
+- `required StudioDateRange? value`: The chosen range.
+- `required ValueChanged<StudioDateRange?>? onChanged`: Called with the range the user chose, or with null when the field is cleared; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty; null says "Choose the days" in the user's language.
 - `String? helperText`: The help text under it.
@@ -26,7 +26,7 @@ A date range picker takes a first and a last day.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
 - `DateTime? currentDate`: The day marked as today; null uses the date of the device.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, as "Last 7 days", beside the calendar or in a row above it.
 - `bool clearable = true`: Whether the field can be cleared.
 
 ## Its pieces
@@ -42,7 +42,6 @@ Choose the first and last days of a stay. Try another pair to replace the origin
 
 ```dart
 import 'package:studio_ui/studio_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -92,7 +91,6 @@ A report asks for the same few periods again and again. Press Last 7 days: both 
 
 ```dart
 import 'package:studio_ui/studio_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});

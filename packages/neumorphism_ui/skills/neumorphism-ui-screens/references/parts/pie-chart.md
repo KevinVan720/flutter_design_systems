@@ -13,12 +13,12 @@ A pie or donut chart shows how a whole is divided.
 
 `NeumorphicPieChart(…)`
 
-- `required String semanticLabel`: Names the budget and plan.
-- `required List<NeumorphicPieSlice> slices`: Names each category and its share of the total.
+- `required String semanticLabel`: The name for a screen reader.
+- `required List<NeumorphicPieSlice> slices`: The slices, at most six.
 - `String? total`: The text in the middle; null writes the sum of the values.
 - `String? caption`: A second text in the middle, below `total`.
 - `String? summary`: A sentence on what the data shows, for a screen reader; null reads every slice with its share.
-- `double size = 168`: Sets the diameter of the chart.
+- `double size = 168`: The width and height.
 - `String Function(double)? format`: Writes a value; null writes the number in the user's language.
 - `bool loading = false`: Whether the values are still loading.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.

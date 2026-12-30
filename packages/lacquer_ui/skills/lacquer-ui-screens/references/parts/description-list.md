@@ -14,7 +14,7 @@ A description list sets labels and their values in pairs.
 
 `LacquerDescriptionList(…)`
 
-- `required List<LacquerDescription> entries`: The terms and what they say.
+- `required List<LacquerDescription> entries`: The terms with their details.
 
 Used with it: [`LacquerButton`](button.md), [`LacquerDescription`](page.md).
 

@@ -19,7 +19,7 @@ The app itself: Sketch in light and dark mode, page motion, toasts.
 - `RouteFactory? onUnknownRoute`
 - `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
 - `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
-- `TransitionBuilder? builder`
+- `TransitionBuilder? builder`: Builds a widget round all pages, inside `SketchTheme`.
 - `String? title`
 - `GenerateAppTitle? onGenerateTitle`
 - `Color? color`: The app's colour in the platform's app switcher; null uses the accent colour of `theme`.
@@ -60,12 +60,12 @@ Pushes a page.
 `SketchPageRoute<T>(…)`
 
 - `required WidgetBuilder builder`: Builds the page.
-- `bool maintainState = true`
-- `RouteSettings? settings`
+- `bool maintainState = true`: Whether the route should remain in memory when it is inactive.
+- `RouteSettings? settings`: The settings for this route.
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
-- `bool allowSnapshotting = true`
-- `bool? requestFocus`
-- `bool barrierDismissible = false`
+- `bool allowSnapshotting = true`: Whether the route transition will prefer to animate a snapshot of the entering/exiting routes.
+- `bool? requestFocus`: When the route state is updated, request focus if the current route is at the top.
+- `bool barrierDismissible = false`: Whether you can dismiss this route by tapping the modal barrier.
 
 ## `SketchDestination`
 

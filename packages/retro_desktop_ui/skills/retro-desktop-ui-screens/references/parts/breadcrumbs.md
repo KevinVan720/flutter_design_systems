@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `RetroDesktopBreadcrumb(…)`
 
-- `required List<RetroDesktopBreadcrumbItem> items`: Path from the outermost folder to the current location.
+- `required List<RetroDesktopBreadcrumbItem> items`: The steps, the current page last.
 - `String? semanticLabel`: The name for a screen reader; null says "Breadcrumbs" in the app's language.
 
 ## Its pieces

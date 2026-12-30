@@ -14,8 +14,8 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `HyperCard(…)`
 
-- `required Widget child`: The content of the card.
-- `VoidCallback? onTap`: Called when the card is tapped. Without it the card is not a button.
+- `required Widget child`: What is on it.
+- `VoidCallback? onTap`: Called when it is pressed; null: it can't be pressed.
 - `String? semanticLabel`: The name for a screen reader, in place of what is on it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.

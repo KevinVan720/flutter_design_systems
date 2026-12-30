@@ -14,10 +14,10 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `CarbonScrollArea(…)`
 
-- `required ScrollController controller`: Its scroll position; the caller makes it and disposes it.
-- `required Widget child`: What scrolls: a scroll view on `controller`.
-- `Axis axis = Axis.vertical`: Which way it scrolls.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required ScrollController controller`: The scroll controller of `child`.
+- `required Widget child`: The scroll view, with `controller` as its controller.
+- `Axis axis = Axis.vertical`: The direction it scrolls in.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse the stops
 

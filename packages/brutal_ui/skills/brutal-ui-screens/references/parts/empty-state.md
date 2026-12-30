@@ -12,11 +12,11 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `BrutalStateView(…)`
 
-- `required BrutalState state`: Which state it reports.
-- `required Widget title`: A short heading for the empty state.
+- `required BrutalState state`: The state.
+- `required Widget title`: What it is, as a short title.
 - `Widget? message`: Why, and what to do next.
-- `Widget? icon`: An icon in place of the state's own (not shown while loading).
-- `List<Widget> actions = const []`: Supplies the actions in reading order.
+- `Widget? icon`: An icon instead of that of the `state`; not shown while loading.
+- `List<Widget> actions = const []`: Buttons below the text.
 
 ## Its pieces
 

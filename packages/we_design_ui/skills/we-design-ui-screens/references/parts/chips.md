@@ -14,14 +14,14 @@ Chips are small labels that each turn a filter on or off.
 
 `WeChip(…)`
 
-- `required Widget label`: Its words.
-- `String? count`: How many it finds, small after its words.
-- `bool selected = false`: Whether it is on.
-- `ValueChanged<bool>? onSelected`: Called with the value a press asks for. Without it and `onPressed` the chip only says something.
-- `VoidCallback? onPressed`: Called on a press, for a chip that acts.
-- `VoidCallback? onDeleted`: Called by the cross at its end; without it there is no cross.
-- `String? deleteLabel`: What a screen reader says for the cross; the localized "Delete" and the chip's words when null.
-- `Widget? icon`: An icon before the words.
+- `required Widget label`: The label.
+- `String? count`: A number after the label, such as how many results a filter has.
+- `bool selected = false`: Whether it is selected.
+- `ValueChanged<bool>? onSelected`: Called with the new value when pressed.
+- `VoidCallback? onPressed`: Called when pressed, for a chip that isn't on or off.
+- `VoidCallback? onDeleted`: Called when its delete button is pressed; null shows no button.
+- `String? deleteLabel`: The name of the delete button for a screen reader; "Delete" and the label in the app's language when null.
+- `Widget? icon`: An icon before the label; null for none.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

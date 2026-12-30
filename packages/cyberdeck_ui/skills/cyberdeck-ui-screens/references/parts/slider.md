@@ -14,17 +14,17 @@ A slider sets a value by moving a handle along a track.
 
 `CyberdeckSlider(…)`
 
-- `required double value`: Where the thumb is.
-- `required ValueChanged<double>? onChanged`: Called as it moves; null turns the slider off.
-- `double min = 0`: The least value.
-- `double max = 1`: The most.
-- `int? divisions`: How many steps it moves in; null for any value.
-- `String? semanticLabel`: What a screen reader calls it.
-- `String Function(double)? valueText`: The value as a screen reader says it.
+- `required double value`: The value, from `min` to `max`.
+- `required ValueChanged<double>? onChanged`: Called with the new value; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `int? divisions`: How many steps there are; null allows every value.
+- `String? semanticLabel`: The name for a screen reader.
+- `String Function(double)? valueText`: The value for a screen reader.
 - `ValueChanged<double>? onChangeStart`: Called when a drag starts.
 - `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Widget? label`: What is shown above the handle while it is dragged, as Material's `Slider.label`; null for nothing.
 - `MouseCursor? mouseCursor`: The mouse pointer; a `WidgetStateMouseCursor` can change with the states.
 

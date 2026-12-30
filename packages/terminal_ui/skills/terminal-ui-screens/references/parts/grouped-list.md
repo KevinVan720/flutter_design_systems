@@ -13,10 +13,10 @@ A grouped list puts rows that belong together under one name.
 
 `TermPane(…)`
 
-- `Widget? title`: The main heading or row label.
+- `Widget? title`: The title, in the top of the frame.
 - `Widget? trailing`: A second text at the end of the top, such as a number.
 - `Color? trailingColor`: The colour of `trailing`; null takes that of secondary text.
-- `Widget? footer`: Places a short note on the bottom line of the pane.
+- `Widget? footer`: A text in the bottom of the frame.
 - `bool? focused`: Whether the line is double; null makes it so while something inside has the focus.
 - `bool raised = false`: Whether it has the background of something over the page, such as a menu.
 - `EdgeInsetsGeometry? padding`: The space inside the frame; null takes that of the style, or else one cell at each side.

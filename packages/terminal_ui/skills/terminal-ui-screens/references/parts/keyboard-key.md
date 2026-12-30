@@ -8,7 +8,7 @@ A keyboard key label shows which key runs a command.
 
 `TermKey(keys)`
 
-- `String keys`: Escape key shown beside the reset command.
+- `String keys`: The text of the shortcut, such as `^K`.
 
 `TermKey.of(…)`: The shortcut `activator`, which a screen reader reads in words. Also takes `SingleActivator activator`. Without `keys`.
 

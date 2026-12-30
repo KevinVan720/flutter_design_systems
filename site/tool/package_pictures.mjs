@@ -10,7 +10,8 @@
 //   node site/tool/package_pictures.mjs [--base URL] [--looks a,b] [--jobs 2] [--out folder] [--large] [--words]
 //
 // With --out the pictures go into that folder, one for each look, and no package changes: to look at them first. With
-// --large the small phones are left as they are, and with --words only the words change.
+// --large the small phones are left as they are, and with --words only the words change. The timer stands, and a picture
+// on which nothing has changed keeps its file.
 import fs from 'node:fs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
@@ -69,6 +70,12 @@ const folderOf = id => args.out
 
 if (!args.words) {
   const {still, drawn, close} = await camera();
+  // Whether two pictures show the same. The graphics card draws an edge a little differently each time, by up to 46 of 255.
+  const alike = async (before, now, size) => {
+    const [one, other] = await Promise.all([before, now].map(picture =>
+      drawn(picture.toString('base64'), {...size, inPhone: false, type: 'webp'})));
+    return one.seen.every((value, at) => Math.abs(value - other.seen[at]) < 64);
+  };
   const waiting = jobs.filter(({name}) => !(args.large && name in small));
   async function work() {
     for (let job; (job = waiting.shift());) {
@@ -76,13 +83,17 @@ if (!args.words) {
       const [, frame, size, {whole, most}] = frames.find(([begins]) => begins.test(name));
       const onPhone = frame === phone.screen;
       const address = addressOf(id, `page=${page}&theme=${mode}`, args, {phone: onPhone});
-      const {shot} = await still(address, {...frame, press, scroll, night: onPhone ? mode === 'dark' : undefined});
+      const {shot} = await still(address, {...frame, press, scroll, night: onPhone ? mode === 'dark' : undefined, held: true});
       let picture;
-      for (const quality of [1, .92, .86, .8, .72, .64, .56, .48]) {
+      for (const quality of [1, .92, .86, .8, .72, .64, .56, .48, .4, .32].slice(whole ? 0 : 1)) {
         picture = Buffer.from((await drawn(shot, {...size, quality})).webp, 'base64');
         if (picture.length <= (quality === 1 ? whole : most)) break;
       }
       const file = path.join(folderOf(id), name + '.webp');
+      if (fs.existsSync(file) && await alike(fs.readFileSync(file), picture, size)) {
+        console.log(`${id}/${name}: as before`);
+        continue;
+      }
       fs.mkdirSync(path.dirname(file), {recursive: true});
       fs.writeFileSync(file, picture);
       console.log(`${id}/${name}: ${Math.round(picture.length / 1024)} KB`);

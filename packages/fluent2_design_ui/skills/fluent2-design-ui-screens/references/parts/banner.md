@@ -14,11 +14,11 @@ A banner is a message in the page that stays while it matters.
 
 `Fluent2MessageBar(…)`
 
-- `required Widget body`: Explanation of what the connection change means.
-- `Widget? title`: Heading that names the condition.
-- `Fluent2MessageIntent intent = Fluent2MessageIntent.info`: Chooses the informational, warning, error or success treatment.
+- `required Widget body`: The text.
+- `Widget? title`: A bold title before the text.
+- `Fluent2MessageIntent intent = Fluent2MessageIntent.info`: What it is about: news, success, a warning or an error.
 - `List<Widget> actions = const []`: The buttons, the main one last.
-- `VoidCallback? onDismiss`: Handles the notice’s dismiss action.
+- `VoidCallback? onDismiss`: Called when the close button is pressed; null shows none.
 - `Fluent2MessageLayout layout = Fluent2MessageLayout.auto`: How the text and the buttons are placed.
 - `bool square = false`: Whether its corners are square, for a bar along the edge of a pane.
 - `Widget? icon`: The icon; when null, the one for `intent`.

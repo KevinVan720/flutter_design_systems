@@ -12,8 +12,8 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `CyberdeckRefreshIndicator(…)`
 
-- `required Future<void> Function() onRefresh`: Async refresh callback.
-- `required Widget child`: Scrollable child.
+- `required Future<void> Function() onRefresh`: Called to refresh the list.
+- `required Widget child`: The scroll view.
 
 Used with it: [`CyberdeckButton`](button.md), [`CyberdeckListTile`](list-row.md).
 

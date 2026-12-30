@@ -14,9 +14,9 @@ A grouped list puts rows that belong together under one name.
 
 `PixelListGroup(…)`
 
-- `required List<Widget> children`: The rows: usually PixelListTiles.
-- `Widget? header`: The group's name, over it.
-- `Widget? footer`: A note under the group.
+- `required List<Widget> children`: The rows, in order.
+- `Widget? header`: The title above the rows.
+- `Widget? footer`: A small text below the rows.
 
 Used with it: [`PixelGapY`](page.md), [`PixelListTile`](list-row.md).
 

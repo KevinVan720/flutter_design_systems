@@ -14,12 +14,12 @@ A banner is a message in the page that stays while it matters.
 
 `StreamlineBanner(…)`
 
-- `required Widget message`: What the banner says.
-- `Widget? title`: A heading over the message.
-- `StreamlineTone tone = StreamlineTone.info`: The lamp at its start: its glass and the sign on its lens (info, success, warning or danger). A danger banner is announced as it shows.
-- `Widget? icon`: A sign on the lens in place of the tone's own.
-- `List<Widget> actions = const []`: Keys under the message.
-- `VoidCallback? onDismiss`: Shows a close key; called when it is pressed.
+- `required Widget message`: The message.
+- `Widget? title`: A heading above `message`.
+- `StreamlineTone tone = StreamlineTone.info`: What the message means, which gives the light its colour and icon.
+- `Widget? icon`: The icon on the light; null uses the one of `tone`.
+- `List<Widget> actions = const []`: Buttons below the text.
+- `VoidCallback? onDismiss`: Called by the close button; null shows no button.
 
 ## Its pieces
 

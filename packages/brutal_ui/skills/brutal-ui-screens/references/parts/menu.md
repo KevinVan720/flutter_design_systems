@@ -14,10 +14,10 @@ A menu is a list of commands or choices that opens from a button.
 
 `BrutalMenu(…)`
 
-- `required List<BrutalMenuItem> items`: The commands available in the menu. `checked` marks the one in force.
-- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the menu trigger.
-- `String? semanticLabel`: Names the open menu.
-- `bool alignEnd = false`: Aligns the menu to the trigger’s reading end.
+- `required List<BrutalMenuItem> items`: The items, from the top.
+- `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the button, with a function that opens and closes the menu and whether it is open.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool alignEnd = false`: Whether the menu lines up with the end of the button instead of its start.
 
 ## Its pieces
 

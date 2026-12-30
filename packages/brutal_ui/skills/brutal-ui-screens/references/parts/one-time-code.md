@@ -13,15 +13,15 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `BrutalCodeField(…)`
 
-- `int length = 6`: Number of digits expected.
+- `int length = 6`: The number of characters.
 - `RawOtpController? controller`: The code; null creates a controller.
-- `FocusNode? focusNode`
-- `String? labelText`: Names the single code entry.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above the cells, and the name for a screen reader.
 - `String? helperText`: The help text below the cells.
 - `String? errorText`: The error text below the cells.
-- `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
+- `ValueChanged<String>? onChanged`: Called on every change of the code.
 - `ValueChanged<String>? onCompleted`: Called when all cells are filled.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool enabled = true`: Whether the field is enabled.
 - `bool obscureText = false`: Whether squares are shown instead of the characters.
 - `TextInputAction? textInputAction`: What Enter does on a phone's keyboard; null uses "Done".

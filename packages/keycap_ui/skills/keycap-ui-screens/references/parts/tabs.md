@@ -14,10 +14,10 @@ Tabs switch between the sections of one page.
 
 `KeycapTabBar<T>(…)`
 
-- `required List<KeycapSegment<T>> tabs`: The tabs.
-- `required T value`: The current tab's value.
-- `required ValueChanged<T>? onChanged`: Called with the tab chosen.
-- `bool? tray`: Whether the tabs lie in one tray, the current one a key and the others plain words; the theme's tabTray when null.
+- `required List<KeycapSegment<T>> tabs`: The tabs, in order; at least two.
+- `required T value`: The value of the selected tab.
+- `required ValueChanged<T>? onChanged`: Called with the value of the pressed tab; null disables the tabs.
+- `bool? tray`: Whether all tabs are on one recessed surface, where only the selected one looks like a button; null uses `KeycapThemeData.tabTray`.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces

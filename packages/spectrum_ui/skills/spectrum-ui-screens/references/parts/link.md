@@ -12,15 +12,15 @@ A link is text that takes people somewhere else.
 
 `SpectrumLink(…)`
 
-- `required VoidCallback? onPressed`: Called when the link is pressed. Null disables it.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
 - `bool secondary = false`: Whether it has the colour of the text around it instead of the accent colour.
 - `bool quiet = false`: Whether it is underlined only while it is hovered or focused.
 - `SpectrumStaticColor? staticColor`: White or black, for a link on a picture or a coloured background.
-- `FocusNode? focusNode`: The focus node of the link.
-- `bool autofocus = false`: Whether it takes the focus when it appears.
-- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; the text when null.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
-- `required Widget child`: The text of the link, usually a `Text`.
+- `required Widget child`: The text.
 
 ## Its pieces
 

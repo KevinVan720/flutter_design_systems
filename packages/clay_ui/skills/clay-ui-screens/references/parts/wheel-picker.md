@@ -14,11 +14,11 @@ A wheel picker turns through a list of values, one step at a time.
 
 `ClayWheelPicker<T>(…)`
 
-- `required List<T> items`: What it offers.
+- `required List<T> items`: The values, in order.
 - `required T value`: The chosen one.
-- `required ValueChanged<T>? onChanged`: One chosen; null disables it.
-- `required String Function(T) labelOf`: An item's label.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required ValueChanged<T>? onChanged`: Called with the value at which the wheel stops; null disables it.
+- `required String Function(T) labelOf`: The text of a value.
+- `String? semanticLabel`: The name for a screen reader.
 - `int visibleRows = 5`: How many rows show.
 - `double width = 160`: The width.
 

@@ -13,7 +13,7 @@ A button group joins a few buttons that act on the same thing.
 
 `ClayButtonGroup(…)`
 
-- `required List<ClayButtonGroupItem> items`: The keys, in order.
+- `required List<ClayButtonGroupItem> items`: The buttons, in order.
 - `bool iconsOnly = false`: Whether the buttons show only their icons.
 - `String? semanticLabel`: The name for a screen reader.
 

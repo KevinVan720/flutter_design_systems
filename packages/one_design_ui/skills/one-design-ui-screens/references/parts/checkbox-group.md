@@ -14,17 +14,17 @@ A checkbox group is one question with several answers, any number of which can b
 
 `OneCheckboxGroup<T>(…)`
 
-- `required List<T> options`: The options, in order.
+- `required List<T> options`: The options.
 - `required String Function(T) labelOf`: The label of an option.
-- `required Set<T> value`: The checked options.
-- `required ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press. Null disables the group.
-- `bool Function(T)? isEnabled`: Decides which options can be checked.
-- `Axis direction = Axis.vertical`: Whether the boxes are in a column, or in a row that wraps.
-- `String? labelText`: The question above the boxes.
-- `String? helperText`: Help under the boxes.
-- `String? errorText`: An error message under the boxes.
-- `bool required = false`: Whether at least one option must be checked. A screen reader says so.
-- `String? selectAllLabel`: The label of a box that checks every option. Null leaves that box out.
+- `required Set<T> value`: The options that are on.
+- `required ValueChanged<Set<T>>? onChanged`: Called with the options that are on; null disables all of them.
+- `bool Function(T)? isEnabled`: Whether an option can be used; null allows all.
+- `Axis direction = Axis.vertical`: Whether they are below each other or beside each other.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `bool required = false`: Whether at least one must be on.
+- `String? selectAllLabel`: The label of a checkbox that turns all on or off; null shows none.
 
 Used with it: [`OneCheckbox`](checkbox.md).
 

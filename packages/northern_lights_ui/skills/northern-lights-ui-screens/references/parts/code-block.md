@@ -14,11 +14,11 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 `AuroraCodeBlock(code, …)`
 
 - `String code`
-- `String? label`: The name of the file, above the code.
-- `bool lineNumbers = false`: Whether to show the numbers of the lines.
-- `bool wrap = false`: Whether long lines wrap. By default the block scrolls sideways, and a line fades out where it goes on.
-- `TextDirection? textDirection`: The direction of the lines. By default from left to right, as code runs.
-- `bool copyable = true`: Whether to show the copy button.
+- `String? label`: What the code is, such as its language or the name of a file.
+- `bool lineNumbers = false`: Whether the lines have numbers.
+- `bool wrap = false`: Whether a long line wraps, in place of scrolling.
+- `TextDirection? textDirection`: The direction of the lines; null is from left to right.
+- `bool copyable = true`: Whether it has a copy button.
 - `VoidCallback? onCopy`: Called after the code was copied.
 - `String? copyLabel`: The label of the copy button; null takes `RawWidgetsLocalizations.copyButtonLabel`, in the app's language.
 - `String? copiedLabel`: The label of the copy button for a moment after copying; null takes `RawWidgetsLocalizations.copiedLabel`.

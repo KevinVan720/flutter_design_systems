@@ -1,9 +1,9 @@
 {
   "widget": "ComicCircularProgressIndicator",
-  "parameters": {
-    "semanticLabel": "Names the operation while it is running.",
-    "size": "Sets the spinner size.",
-    "value": "Sets determinate progress when a fraction is known.",
-    "color": "Overrides the spinner's colour."
-  }
+  "parameters": [
+    "semanticLabel",
+    "size",
+    "value",
+    "color"
+  ]
 }

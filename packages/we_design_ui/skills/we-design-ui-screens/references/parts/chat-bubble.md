@@ -14,14 +14,14 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `WeBubble(…)`
 
-- `required WeBubbleSide side`: Whose message it is.
-- `required String text`: The message.
-- `WeBubbleRunPosition position = WeBubbleRunPosition.single`: Where it falls among those of its sender.
-- `String? sender`: Who sent it, over the first of theirs.
-- `DateTime? time`: When, under the last of theirs.
-- `WeBubbleStatus? status`: What became of a message of yours.
-- `VoidCallback? onRetry`: Sends it again, when it was not sent.
-- `bool? alwaysUse24HourFormat`: Whether the time counts 24 hours; as the device does when null.
+- `required WeBubbleSide side`: Whether the user or somebody else wrote it; `WeBubbleSide.outgoing` is the user.
+- `required String text`: The text.
+- `WeBubbleRunPosition position = WeBubbleRunPosition.single`: Its place among the messages of one person in a row.
+- `String? sender`: The name of the other person, above the first message in a row.
+- `DateTime? time`: The time, below the last message in a row.
+- `WeBubbleStatus? status`: Whether the user's message was sent, delivered or read, or has failed.
+- `VoidCallback? onRetry`: Called to send a failed message again; null shows no link for it.
+- `bool? alwaysUse24HourFormat`: Whether the time uses 24 hours; as the device does when null.
 
 Used with it: [`WeButton`](button.md), [`WeIcon`](page.md), [`WeIconButton`](icon-button.md).
 

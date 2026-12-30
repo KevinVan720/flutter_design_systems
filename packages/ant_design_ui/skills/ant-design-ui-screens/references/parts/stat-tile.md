@@ -14,15 +14,15 @@ A stat tile shows one figure with its name, and often its change.
 
 `AntStatistic(…)`
 
-- `required String title`: What it counts.
-- `required String value`: The figure in words.
-- `Widget? prefix`: What stands before the figure: a sign, a currency.
-- `Widget? suffix`: What stands after it: a unit.
-- `String? change`: How much it moved, without a sign: the arrow comes from `trend`.
-- `AntTrend? trend`: Which way it moved.
-- `bool increaseIsPositive = true`: Whether more is good: false for costs, faults, waiting.
-- `String? comparison`: What it moved against.
-- `Widget? child`: What stands under the figure, such as an `AntSparkline` of its last values.
+- `required String title`: The title.
+- `required String value`: The number as text.
+- `Widget? prefix`: What is before the number, such as an icon or a currency.
+- `Widget? suffix`: Something after the number, such as a unit.
+- `String? change`: How much it changed, without a sign.
+- `AntTrend? trend`: Whether it went up, went down or stayed the same.
+- `bool increaseIsPositive = true`: Whether more is better; false for costs or errors.
+- `String? comparison`: What the `change` is compared with, such as "than last week".
+- `Widget? child`: What is below the number, such as an `AntSparkline` of the last values.
 
 ## Read the week's figures
 

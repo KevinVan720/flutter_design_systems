@@ -13,19 +13,19 @@ A date range picker takes a first and a last day.
 
 `HyperDateRangePicker(…)`
 
-- `required HyperDateRange? value`: The chosen first and last day.
-- `required ValueChanged<HyperDateRange>? onChanged`: Called with the chosen range. Null disables the field.
-- `required DateTime firstDate`: The earliest day that can be chosen.
-- `required DateTime lastDate`: The latest day that can be chosen.
-- `String? labelText`: The label above the field.
-- `String? hintText`: The hint shown until a range is chosen.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field, which gets a red outline.
+- `required HyperDateRange? value`: The chosen days; null for none.
+- `required ValueChanged<HyperDateRange>? onChanged`: Called with the new range when both ends are chosen; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `bool required = false`: Whether it has to be filled in.
-- `DateTime? currentDate`: The day marked as today. Null uses the device's date.
+- `DateTime? currentDate`: The day marked as today; null takes that of the device.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `FocusNode? focusNode`: The focus node of the field.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges that can be chosen by a name, such as "Last 7 days".
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `HyperStyle? calendarStyle`: The style of the calendar, over `HyperThemeData.calendarStyle`.
 
 ## Its pieces

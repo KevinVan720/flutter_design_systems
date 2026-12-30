@@ -14,18 +14,18 @@ A tree view shows items within items, which open and close in place.
 
 `ClayTree<T>(…)`
 
-- `required ClayTreeController<T> controller`: The nodes and their state.
-- `required String Function(T) labelOf`: A node's label.
+- `required ClayTreeController<T> controller`: The nodes, and which are open and selected.
+- `required String Function(T) labelOf`: A node's text.
 - `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row, in place of the text from `labelOf`.
-- `Widget? Function(T)? iconOf`: A node's icon.
-- `ValueChanged<T>? onActivate`: A node opened (Enter, or a tap on a leaf).
-- `String? semanticLabel`: What a screen reader calls it.
+- `Widget? Function(T)? iconOf`: Returns the icon of a node; null for none.
+- `ValueChanged<T>? onActivate`: Called with a node on Enter, or on a press on a node with nothing inside.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
 `ClayTreeController<T>(…)`
 
-- `required List<T> roots`
+- `required List<T> roots`: The nodes at the top.
 - `required List<T> Function(T) childrenOf`: The children of a node; empty when it has none.
 - `Iterable<T> expanded = const []`
 

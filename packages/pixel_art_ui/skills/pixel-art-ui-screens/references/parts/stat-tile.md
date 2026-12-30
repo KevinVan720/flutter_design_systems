@@ -14,14 +14,14 @@ A stat tile shows one figure with its name, and often its change.
 
 `PixelStat(…)`
 
-- `required String label`: What the figure is ("Revenue"); a screen reader hears it as the name.
-- `required String value`: The figure as it is read ("$12,400").
-- `String? change`: How much it moved, without a sign ("12%").
-- `PixelStatTrend? trend`: Which way it went: up, down or flat.
-- `bool increaseIsPositive = true`: Whether a rise is good; false where lower is better.
-- `String? comparison`: What it is measured against ("vs last month").
-- `String? footnote`: A line under it ("Updated 5 min ago").
-- `List<double>? history`: Earlier values, drawn as a sparkline and heard as historySummary.
+- `required String label`: The label.
+- `required String value`: The number as text.
+- `String? change`: How much it changed, without a sign.
+- `PixelStatTrend? trend`: Whether it went up, went down or stayed the same.
+- `bool increaseIsPositive = true`: Whether more is good; false for costs or errors.
+- `String? comparison`: What the `change` is compared with, such as "than last week".
+- `String? footnote`: A note below it.
+- `List<double>? history`: The earlier values, with the oldest first, for a small chart.
 - `String? historySummary`: A sentence about the `history`, for a screen reader.
 
 ## Its pieces

@@ -13,11 +13,11 @@ A status view says what happened to a part of the page and what people can do ab
 
 `CarbonStatusView(…)`
 
-- `required CarbonStatus status`: What it says.
-- `required Widget title`: Its title (a `Text` takes the title style).
-- `Widget? message`: More text under it.
-- `Widget? icon`: Its icon; null: the status's own (an `Icon` is redrawn with square caps).
-- `List<Widget> actions = const []`: Buttons under it.
+- `required CarbonStatus status`: What it is about.
+- `required Widget title`: The title, usually a `Text`.
+- `Widget? message`: A longer text below the title.
+- `Widget? icon`: The icon; null uses the one of `status`.
+- `List<Widget> actions = const []`: The buttons below the text.
 
 ## Its pieces
 

@@ -12,12 +12,12 @@ Pagination divides a long list into numbered pages.
 
 `GlassPagination(…)`
 
-- `required int index`: The page shown, from 0.
+- `required int index`: The page shown, counted from 0: the first is 0, though its place says 1.
 - `required int count`: How many pages there are.
-- `required ValueChanged<int>? onChanged`: Called with the page a key or a chevron goes to; off when null.
-- `RawPageWindow window = const RawPageWindow()`: Which pages show around the one shown, and where "…" folds the rest.
+- `required ValueChanged<int>? onChanged`: Called with the page a place, the menu or a step goes to; off when null.
+- `RawPageWindow window = const RawPageWindow()`: Which pages have places around the one shown, and where "…" folds the rest.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `String? semanticLabel`: What a screen reader calls the row.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Browse result pages
 

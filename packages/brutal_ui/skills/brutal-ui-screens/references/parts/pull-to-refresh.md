@@ -12,7 +12,7 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 `BrutalPullToRefresh(…)`
 
-- `required Future<void> Function() onRefresh`: Returns a future that completes when the list has finished updating.
+- `required Future<void> Function() onRefresh`: Loads the content again.
 - `required Widget child`: The scroll view.
 
 Used with it: [`BrutalButton`](button.md), [`BrutalListTile`](list-row.md).

@@ -1,13 +1,13 @@
 {
   "widget": "SpectrumHeatmap",
-  "parameters": {
-    "values": "The values, one list for each row. Null marks a missing value.",
-    "rowLabels": "The labels of the rows.",
-    "columnLabels": "The labels of the columns.",
-    "semanticLabel": "What the chart shows, for a screen reader.",
-    "min": "The low end of the scale. By default the smallest value.",
-    "max": "The high end of the scale. By default the largest value.",
-    "valueFormat": "How the value of the picked cell is written."
-  },
+  "parameters": [
+    "values",
+    "rowLabels",
+    "columnLabels",
+    "semanticLabel",
+    "min",
+    "max",
+    "valueFormat"
+  ],
   "keyboardNote": "Point at a cell to read its value."
 }

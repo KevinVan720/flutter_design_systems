@@ -14,8 +14,8 @@ An avatar group shows several people in little room.
 `CarbonAvatarGroup(…)`
 
 - `required List<CarbonAvatar> avatars`: The avatars.
-- `int max = 4`: How many show before the rest are counted.
-- `double? size`: Each one's side; null: the style's size, else 36.
+- `int max = 4`: How many avatars show.
+- `double? size`: The width and height of each; null uses the style's size, or 32.
 
 Used with it: [`CarbonAvatar`](avatar.md), [`CarbonButton`](button.md).
 

@@ -18,7 +18,7 @@ A pie or donut chart shows how a whole is divided.
 - `double innerRadius = 0`: The hole's radius as a share of the pie's: 0, a pie.
 - `double angularInset = 0`: How far each slice's sides stand in from its neighbours', in points.
 - `double cornerRadius = 0`: The radius of the slices' corners, in points.
-- `RawChartValueFormat? valueFormat`: How the values are written for a screen reader; null: the reader's numbers.
+- `RawChartValueFormat? valueFormat`: How the values are written for a screen reader; null: as the user's language writes numbers.
 - `ValueChanged<int?>? onSelected`: Called with the slice picked, or null when the pick goes.
 - `GlassPieCenterBuilder? centerBuilder`: What shows in the middle (the hole of a donut), as Apple's sample charts put the picked slice's name there; null: nothing.
 - `bool enabled = true`: Whether a finger, a mouse or the keyboard picks a slice.

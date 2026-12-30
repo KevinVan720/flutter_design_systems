@@ -13,19 +13,19 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 `RetroDesktopScatterChart(…)`
 
-- `required List<RawChartSeries> series`: The series (RawChartSeries), each a list of RawChartPoint(x, y).
-- `required String semanticLabel`: What a screen reader calls the chart.
-- `double height = 220`: The chart's height.
-- `RawChartFormat? formatX`: Writes an x value ("4 y").
-- `RawChartFormat? formatY`: Writes a y value; or valueFormat.
-- `RawChartValueFormat? valueFormat`: Writes the y values with their unit (" kg").
+- `required List<RawChartSeries> series`: The points, in groups with a name.
+- `required String semanticLabel`: The name for a screen reader.
+- `double height = 220`: The height, without the names of the groups below it.
+- `RawChartFormat? formatX`: Writes a number of the horizontal axis; null writes it as it is.
+- `RawChartFormat? formatY`: Writes a number of the vertical axis, in place of `valueFormat`.
+- `RawChartValueFormat? valueFormat`: How a number of the vertical axis is written, such as with a unit; null writes it as it is.
 - `String? semanticSummary`: What a screen reader reads about the points; null takes a sentence made from them.
 - `String? emptyLabel`: The text shown without any points; null takes one in the app's language.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called when another point is chosen; null when none is.
-- `VoidCallback? onShowTable`: Adds "Show data table" for a screen reader.
+- `VoidCallback? onShowTable`: Called when somebody with a screen reader asks for the values as a table; null doesn't offer it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a press does: choose a point, or leave the press to what the chart is in.
 
 ## Compare pets' age and weight
 

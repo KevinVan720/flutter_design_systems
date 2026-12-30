@@ -14,9 +14,9 @@ A form field puts a label, a hint and an error message around one input.
 `BrutalFormField(…)`
 
 - `required Widget child`: The component.
-- `String? labelText`: Visible name for the entry.
-- `String? helperText`: Instruction displayed beside the entry.
-- `String? errorText`: Validation message for a one-letter project name.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text below it.
+- `String? errorText`: The error text below it; null for none.
 - `Widget? label`: A label of your own, instead of `labelText`.
 - `Widget? helper`: A help text of your own, instead of `helperText`.
 - `Widget? error`: An error of your own, instead of `errorText`.

@@ -13,10 +13,10 @@ A switch turns one setting on or off, at once.
 
 `SketchSwitch(…)`
 
-- `required bool value`: On or off.
-- `required ValueChanged<bool>? onChanged`: Called with the next value; null turns it off.
-- `String? semanticLabel`: What a screen reader calls it.
-- `FocusNode? focusNode`: Its focus node.
+- `required bool value`: Whether it is on.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Set reminders
 

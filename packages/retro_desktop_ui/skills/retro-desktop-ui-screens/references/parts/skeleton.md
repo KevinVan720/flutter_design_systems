@@ -14,8 +14,8 @@ A skeleton shows the shape of content that is still loading.
 
 `RetroDesktopSkeleton(…)`
 
-- `int lines = 3`: Number of placeholder text lines.
-- `String? semanticLabel`: Supplies a description of the loading state.
+- `int lines = 3`: The number of bars.
+- `String? semanticLabel`: The name for a screen reader; null says "Loading" in the app's language.
 - `double? width`: Its width; null takes the width it is given, or 160 in a `Row`.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).

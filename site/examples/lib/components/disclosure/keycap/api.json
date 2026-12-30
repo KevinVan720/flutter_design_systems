@@ -1,9 +1,9 @@
 {
   "widget": "KeycapDisclosure",
-  "parameters": {
-    "title": "Its title.",
-    "child": "What opens.",
-    "subtitle": "Text under the title.",
-    "onExpansionChanged": "Called with its new state."
-  }
+  "parameters": [
+    "title",
+    "child",
+    "subtitle",
+    "onExpansionChanged"
+  ]
 }

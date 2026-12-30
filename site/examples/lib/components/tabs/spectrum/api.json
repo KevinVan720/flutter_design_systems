@@ -1,11 +1,11 @@
 {
   "widget": "SpectrumTabs",
-  "parameters": {
-    "tabs": "The tabs. Each `SpectrumTab` has a label.",
-    "selectedIndex": "The index of the chosen tab.",
-    "onChanged": "Called with the index of the chosen tab.",
-    "semanticLabel": "The name of the tabs, for a screen reader.",
-    "density": "Whether the tabs stand closer together.",
-    "direction": "In a row, or in a column at the side."
-  }
+  "parameters": [
+    "tabs",
+    "selectedIndex",
+    "onChanged",
+    "semanticLabel",
+    "density",
+    "direction"
+  ]
 }

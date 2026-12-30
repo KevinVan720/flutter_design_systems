@@ -13,18 +13,18 @@ An area chart is a line chart with the space below the line filled.
 
 `OneAreaChart(…)`
 
-- `required List<RawChartSeries> series`: The data. Each `OneChartSeries` has a label and its points.
-- `required String semanticLabel`: What the chart shows, for a screen reader.
-- `List<String>? categories`: The labels along the horizontal axis, one for each point.
+- `required List<RawChartSeries> series`: The series, each with its points in the order of x.
+- `required String semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `List<String>? categories`: The names of the categories.
 - `OneChartXAxis xAxis = OneChartXAxis.linear`: What is along the x axis if there are no `categories`.
 - `String Function(double)? formatX`: Writes an x value; null writes numbers or dates in the app's language.
-- `double? height`: The height of the chart.
-- `OneChartValueFormat? valueFormat`: How values are written on the axis and next to the picked point.
+- `double? height`: The height, without the names of the series below; null is 200, or what the rows of a `OneBarChart` need.
+- `OneChartValueFormat? valueFormat`: How the values are written.
 - `OneChartPointRef? highlighted`: The point that has the accent colour while no other is chosen, such as today.
 - `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
 - `OneChartInteraction interaction = OneChartInteraction.tapAndDrag`: Which touches and clicks choose a point.
 - `String? emptyLabel`: What is shown while there are no values; null is "no results" in the app's language.
-- `ValueChanged<OneChartPointRef?>? onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
+- `ValueChanged<OneChartPointRef?>? onActivePointChanged`: Called with the chosen point, or null when none is chosen any more.
 - `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

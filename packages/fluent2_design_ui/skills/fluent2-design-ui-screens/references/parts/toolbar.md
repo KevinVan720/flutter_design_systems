@@ -13,10 +13,10 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `Fluent2Toolbar(…)`
 
-- `required List<Fluent2ToolbarItem> items`: Bold, Italic and Underline toggles, a divider and Clear formatting.
-- `Fluent2ToolbarSize size = Fluent2ToolbarSize.medium`: Fluent's toolbar size: its space round the commands.
-- `bool vertical = false`: Stacks the commands in a column.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
+- `required List<Fluent2ToolbarItem> items`: The buttons, toggles and dividers, in order.
+- `Fluent2ToolbarSize size = Fluent2ToolbarSize.medium`: The space around the buttons.
+- `bool vertical = false`: Whether they are one below the other.
+- `String? semanticLabel`: The name for a screen reader; "Toolbar" in the app's language when null.
 
 ## Its pieces
 

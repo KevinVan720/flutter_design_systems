@@ -1,11 +1,11 @@
 {
   "widget": "HyperAvatarGroup",
-  "parameters": {
-    "children": "The avatars.",
-    "max": "How many avatars show before a `+n`. Null shows them all.",
-    "size": "The diameter of each avatar.",
-    "overlap": "How far each avatar covers the next one.",
-    "semanticLabel": "What a screen reader says for the group, such as \"4 people\".",
-    "style": "The look of the last circle, which counts the rest."
-  }
+  "parameters": [
+    "children",
+    "max",
+    "size",
+    "overlap",
+    "semanticLabel",
+    "style"
+  ]
 }

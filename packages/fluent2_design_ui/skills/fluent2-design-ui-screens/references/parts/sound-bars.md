@@ -13,10 +13,10 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `Fluent2SoundBars(…)`
 
-- `required List<double> levels`: How loud each moment is, from 0 to 1.
-- `required Duration position`: How far it has played.
-- `required Duration duration`: How long it is.
-- `ValueChanged<Duration>? onSeek`: Receives where the reader moves to.
+- `required List<double> levels`: How loud the sound is from start to end, each from 0 to 1.
+- `required Duration position`: How far it has been played.
+- `required Duration duration`: How long the sound is.
+- `ValueChanged<Duration>? onSeek`: Called with the new position when the user moves it; null doesn't allow that.
 - `String? semanticLabel`: The name for a screen reader; "Voice message" or "Recording" in the app's language when null.
 
 `Fluent2SoundBars.recording(…)`: A recording that is `level` loud now, from 0 to 1. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.

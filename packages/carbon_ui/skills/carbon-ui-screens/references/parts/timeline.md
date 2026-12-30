@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `CarbonTimeline(…)`
 
-- `required List<CarbonTimelineEntry> entries`: Its entries.
+- `required List<CarbonTimelineEntry> entries`: The events, oldest first.
 
 ## Its pieces
 

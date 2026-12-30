@@ -14,8 +14,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `NothingProgressBar(…)`
 
-- `required double? value`: How much is done, from 0 to 1. Null shows that work goes on when the amount is unknown.
-- `String? semanticLabel`: What is in progress, for a screen reader.
+- `required double? value`: How much is done, from 0 to 1; null if it isn't known.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`NothingButton`](button.md).
 

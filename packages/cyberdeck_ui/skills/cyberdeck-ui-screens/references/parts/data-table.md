@@ -13,11 +13,11 @@ A data table is a table whose rows people can sort.
 
 `CyberdeckDataTable<R>(…)`
 
-- `required RawDataTableController<R> controller`: Table state controller (rows, sort, filter, pagination, selection).
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds the cell for a row and a column.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `bool selectable = true`: Whether rows show selection checkboxes.
-- `ValueChanged<R>? onActivate`: Called when a row is activated.
+- `required RawDataTableController<R> controller`: The rows and the columns, with their sorting, the page that is shown and the chosen rows.
+- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what is shown below a row when it is opened with the arrow at its start; null for a row without that.
+- `bool selectable = true`: Whether rows can be chosen, with a checkbox before each.
+- `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be chosen.
 
 Used with it: [`CyberdeckPagination`](pagination.md).
 

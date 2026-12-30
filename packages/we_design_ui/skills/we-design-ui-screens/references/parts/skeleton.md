@@ -14,9 +14,9 @@ A skeleton shows the shape of content that is still loading.
 
 `WeSkeleton(…)`
 
-- `double? width`: How wide it is; null fills the room, and is 160 in a `Row`, which gives none.
-- `double height = 96`: How high it is.
-- `String? semanticLabel`: What a screen reader says for it; null, nothing.
+- `double? width`: The width; all the available space when null, or 160 in a `Row`.
+- `double height = 96`: The height.
+- `String? semanticLabel`: The name for a screen reader; null when it reads nothing.
 
 `WeSkeleton.text(…)`: A shape for a line of text. Without `height`.
 

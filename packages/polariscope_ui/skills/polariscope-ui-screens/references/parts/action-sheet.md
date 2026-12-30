@@ -14,12 +14,12 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showPolariscopeActionSheet(…)` gives `Future<void>`: Opens a `PolariscopeActionSheet` with `actions`.
 
-- `required BuildContext context`: A context under the app's navigator.
-- `required List<PolariscopeSheetAction> actions`: The choices: each a `PolariscopeSheetAction` with a label, `onPressed`, an optional icon and `isDestructiveAction`.
-- `Widget? title`: A heading over the choices.
-- `Widget? message`: A line under the heading.
-- `Widget? cancelLabel`: The words on the separate Cancel plate.
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required List<PolariscopeSheetAction> actions`: The actions to choose from.
+- `Widget? title`: A title above the actions.
+- `Widget? message`: A text below the title.
+- `Widget? cancelLabel`: The label of the cancel button.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
 - `double? dialogFrom = 600`
 
 ## Its pieces

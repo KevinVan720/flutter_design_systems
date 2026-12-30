@@ -14,10 +14,10 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `NeumorphicRadioGroup<T>(…)`
 
-- `required String semanticLabel`: Names the choice the group represents.
-- `required List<NeumorphicRadio<T>> options`: Pickup and Courier in reading order.
-- `T? value`: The single chosen delivery method.
-- `ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
+- `required String semanticLabel`: The name for a screen reader.
+- `required List<NeumorphicRadio<T>> options`: The options, in order.
+- `T? value`: The value of the chosen option; null for none.
+- `ValueChanged<T>? onChanged`: Called with the value of the chosen option; null disables the group.
 - `String? errorText`: The error text under it.
 
 ## Its pieces

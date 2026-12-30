@@ -1,8 +1,10 @@
 {
   "widget": "CivicToast.show",
-  "parameters": {
-    "message": "The confirmation announced after a save.",
-    "actionLabel": "Text for an optional action.",
-    "onActionPressed": "Handles that action."
-  }
+  "parameters": [
+    "message",
+    "actionLabel",
+    {
+      "onActionPressed": "Called when the button is pressed."
+    }
+  ]
 }

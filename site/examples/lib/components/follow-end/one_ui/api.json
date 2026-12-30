@@ -1,12 +1,12 @@
 {
   "widget": "OneFollowEnd",
-  "parameters": {
-    "controller": "The scroll controller of the list.",
-    "keepInView": "The key of a row to keep in view, such as the last question of a chat, so that a long answer is read from its start.",
-    "alignment": "The place of the button over the list. By default in the middle of its foot.",
-    "newCount": "How many rows came while you were reading elsewhere.",
-    "onFollowingChanged": "Called with whether the list follows its end.",
-    "child": "The list."
-  },
+  "parameters": [
+    "controller",
+    "keepInView",
+    "alignment",
+    "newCount",
+    "onFollowingChanged",
+    "child"
+  ],
   "keyboardNote": "The button back to the newest row says how many new rows there are."
 }

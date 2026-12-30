@@ -1,4 +1,8 @@
 {
   "widget": "PolariscopeSectionHeader",
-  "parameters": {}
+  "parameters": [
+    "text",
+    "trailing",
+    "style"
+  ]
 }

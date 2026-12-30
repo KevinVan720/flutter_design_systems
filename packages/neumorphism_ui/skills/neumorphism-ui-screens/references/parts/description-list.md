@@ -14,8 +14,8 @@ A description list sets labels and their values in pairs.
 
 `NeumorphicDescriptionList(items, …)`
 
-- `List<NeumorphicDescription> items`: The terms and their details, in order.
-- `String? semanticLabel`: What a screen reader calls the whole.
+- `List<NeumorphicDescription> items`: The terms with their values, in order.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

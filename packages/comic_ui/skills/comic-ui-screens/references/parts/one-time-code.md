@@ -13,10 +13,10 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `ComicInputOtp(…)`
 
-- `required String labelText`: Names the single code entry.
-- `int length = 6`: Number of digits expected.
+- `required String labelText`: The label.
+- `int length = 6`: The number of digits.
 - `TextEditingController? controller`: The controller for the code; null creates one.
-- `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
+- `ValueChanged<String>? onChanged`: Called when the code changes.
 - `ValueChanged<String>? onSubmitted`: Called with the code when the user presses Enter, or the button for done on an on-screen keyboard.
 - `String? errorText`: The error text under it; null when there is no error.
 - `bool enabled = true`: Whether it can be used.

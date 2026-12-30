@@ -14,14 +14,14 @@ A number field takes a number, typed or changed in steps.
 
 `ComicNumberField(…)`
 
-- `required int value`: Current number of copies.
-- `ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
+- `required int value`: The number.
+- `ValueChanged<int>? onChanged`: Called with the new number; null disables it.
 - `String? errorText`: The error text under it; null when there is no error.
-- `int? min`: Smallest quantity allowed.
-- `int? max`: Largest quantity allowed.
+- `int? min`: The lowest number; null for no limit.
+- `int? max`: The highest number; null for no limit.
 - `int step = 1`: How much a button changes it.
 - `String Function(int)? format`: Writes the number; when null, as a number in the app's language.
-- `String? unit`: Identifies the quantity being adjusted.
+- `String? unit`: The unit after the number.
 - `String? helperText`: The help text under it.
 - `String? lessLabel`: The name for a screen reader of the button for less; in the app's language when null.
 - `String? moreLabel`: The name for a screen reader of the button for more; in the app's language when null.

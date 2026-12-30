@@ -1,8 +1,8 @@
 {
   "widget": "PixelTextField",
-  "parameters": {
-    "labelText": "The words over the well.",
-    "onChanged": "Called as the text changes.",
-    "suggestion": "The whole text as it could go on. The part after the caret shows dimmed."
-  }
+  "parameters": [
+    "labelText",
+    "onChanged",
+    "suggestion"
+  ]
 }

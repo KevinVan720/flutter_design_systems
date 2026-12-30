@@ -13,15 +13,15 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 `WeRating(…)`
 
-- `required double value`: How many stars are filled; a part of one shows too, as in an average.
-- `required ValueChanged<double>? onChanged`: Called with the new number; null turns it off.
-- `int count = 5`: How many stars there are.
-- `bool allowHalf = false`: Whether half a star can be given.
-- `bool readOnly = false`: Whether it only shows `value`, as an average does.
-- `double size = 24`: How wide a star is.
-- `String? semanticLabel`: Its name for a screen reader; "Rating" in the reader's language when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `required double value`: The number of filled stars.
+- `required ValueChanged<double>? onChanged`: Called with the new value; null disables it.
+- `int count = 5`: The number of stars.
+- `bool allowHalf = false`: Whether half stars can be chosen.
+- `bool readOnly = false`: Whether it only shows `value`.
+- `double size = 24`: The width of a star.
+- `String? semanticLabel`: The name for a screen reader; "Rating" in the app's language when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Rate a guide
 

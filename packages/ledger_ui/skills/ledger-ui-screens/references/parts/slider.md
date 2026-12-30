@@ -14,18 +14,18 @@ A slider sets a value by moving a handle along a track.
 
 `LedgerSlider(…)`
 
-- `required Widget label`: Names the volume control.
-- `required double value`: Current volume on the track.
-- `ValueChanged<double>? onChanged`: Receives the new volume.
+- `required Widget label`: Its label, and its name for a screen reader.
+- `required double value`: The value.
+- `ValueChanged<double>? onChanged`: Called with the new value; null disables it.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when a drag or a key press is over.
 - `double min = 0`: The least value.
-- `double max = 1`: Highest volume the thumb can reach.
-- `int? divisions`: Number of equal intervals on the track.
-- `String Function(double)? format`: How a value's figure prints, in the line and to a screen reader.
-- `String? unit`: The word after the figure ("pages"), spoken with every value.
+- `double max = 1`: The greatest value.
+- `int? divisions`: How many steps there are; null for any value.
+- `String Function(double)? format`: Writes the value.
+- `String? unit`: The unit after the value, such as "pages".
 - `bool showLabel = true`: Whether `label` is shown.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `MouseCursor? mouseCursor`: The mouse cursor; null is a pointing hand on the line, and a grabbing one on the thumb.
 
 ## Set the volume

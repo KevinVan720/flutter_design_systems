@@ -12,11 +12,11 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `ClayStateView(…)`
 
-- `required ClayState state`: Which state.
-- `required Widget title`: What it says first.
-- `Widget? message`: More.
-- `Widget? icon`: Its icon; null: its state's.
-- `List<Widget> actions = const []`: Keys to move on.
+- `required ClayState state`: The state.
+- `required Widget title`: The title.
+- `Widget? message`: More about it.
+- `Widget? icon`: The icon; null uses the one of `state`.
+- `List<Widget> actions = const []`: Buttons to go on.
 
 ## Its pieces
 

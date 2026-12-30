@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core_test/ui_core_test.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -74,6 +75,9 @@ List<SemanticsData> _heard(WidgetTester tester, String label) {
 }
 
 void main() {
+  // In the test's own font every letter is as wide as it is high, and the span takes two lines.
+  setUpAll(() => loadFontManifest(package: 'retro_desktop_ui'));
+
   testWidgets('stands as a text field does and sets a span', (tester) async {
     final chosen = <RawDateRange>[];
     final title = TextEditingController(text: 'Proof');
@@ -178,9 +182,19 @@ void main() {
     expect(ink.computeLuminance(), greaterThan(0.5));
   });
 
-  testWidgets('at 200% text the line grows with its words', (tester) async {
+  testWidgets('at 200% text the field grows with its span, on two lines', (
+    tester,
+  ) async {
     await _pump(tester, _field(onChanged: (_) {}), scale: 2);
-    final span = tester.getRect(find.text(_shown));
+    // With spaces that keep each date in one piece.
+    final joined = String.fromCharCode(0xa0);
+    final span = tester.getRect(
+      find.byWidgetPredicate(
+        (part) =>
+            part is RichText &&
+            part.text.toPlainText().replaceAll(joined, ' ') == _shown,
+      ),
+    );
     final field = tester.getRect(find.byType(RetroDesktopDateRangeField));
     expect(field.top, lessThanOrEqualTo(span.top));
     expect(field.bottom, greaterThanOrEqualTo(span.bottom));

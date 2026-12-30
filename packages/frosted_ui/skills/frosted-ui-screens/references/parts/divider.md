@@ -13,10 +13,10 @@ A divider is a line between two parts of a page.
 
 `FrostedDivider(…)`
 
-- `double height = 1`: The vertical space reserved for the component.
-- `double? thickness`: Sets the thickness of the line.
-- `double indent = 0`: Insets the line at its reading start.
-- `double endIndent = 0`: Insets the line at its reading end.
+- `double height = 1`: The space round the line, across its direction.
+- `double? thickness`: The width of the line; null uses the theme's thin line.
+- `double indent = 0`: The space before the line starts.
+- `double endIndent = 0`: The space after the line ends.
 - `Color? color`: The colour of the line; null uses that of the theme's border.
 
 `FrostedDivider.vertical(…)`: A vertical line in a space of `width`. Also takes `double width = 1`. Without `height`.

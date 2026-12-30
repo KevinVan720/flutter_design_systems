@@ -14,10 +14,10 @@ Tabs switch between the sections of one page.
 
 `CarbonTabBar<T>(…)`
 
-- `required List<CarbonSegment<T>> tabs`: The tabs, in order.
-- `required T value`: The chosen tab's value.
-- `required ValueChanged<T>? onChanged`: Called with a newly chosen tab's value; null turns the row off.
-- `String? semanticLabel`: What a screen reader calls the row.
+- `required List<CarbonSegment<T>> tabs`: The tabs, at least two.
+- `required T value`: The value of the selected tab.
+- `required ValueChanged<T>? onChanged`: Called with the value of the tab that is chosen; null disables the tabs.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

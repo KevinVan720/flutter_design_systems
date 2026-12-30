@@ -14,18 +14,18 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `SketchSelect<T>(…)`
 
-- `required List<SketchSelectItem<T>> items`: Its choices.
+- `required List<SketchSelectItem<T>> items`: The options, in order.
 - `required T? value`: The chosen value; null shows `hintText`.
-- `required ValueChanged<T>? onChanged`: Called with the value chosen; null turns it off.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
 - `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
-- `String? hintText`: Text shown while nothing is chosen.
+- `String? hintText`: Shown while nothing is chosen.
 - `Widget? hint`: Shown while nothing is chosen, in place of `hintText`.
-- `String? helperText`: Help under it.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: A widget in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
+- `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
-- `String? semanticLabel`: Its name for a screen reader when there is no `labelText`.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 - `SketchStyle? menuStyle`: The style of the list; it overrides `SketchThemeData.menuStyle`.
 
 ## Its pieces

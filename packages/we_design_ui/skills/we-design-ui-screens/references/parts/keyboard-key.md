@@ -8,8 +8,8 @@ A keyboard key label shows which key runs a command.
 
 `WeKbd(label, …)`
 
-- `String label`: What stands on the key.
-- `String? semanticLabel`: Its name for a screen reader, where `label` is a sign.
+- `String label`: The label.
+- `String? semanticLabel`: The name for a screen reader, when `label` is a symbol.
 
 Used with it: [`WeButton`](button.md).
 

@@ -14,19 +14,19 @@ A slider sets a value by moving a handle along a track.
 
 `StudioFader(…)`
 
-- `required double value`: Current volume on the track.
-- `required ValueChanged<double>? onChanged`: Receives the new volume.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called as the value changes; null disables the slider.
 - `double min = 0`: The least value.
-- `double max = 1`: Highest volume the thumb can reach.
-- `int? divisions`: Number of equal intervals on the track.
+- `double max = 1`: The largest value.
+- `int? divisions`: How many steps it has; null moves freely.
 - `Axis axis = Axis.horizontal`: Whether it is horizontal or vertical.
 - `int? ticks`: How many marks it has; null uses `divisions`, up to 20, or 10 when it moves freely.
 - `ValueChanged<double>? onChangeStart`: Called when a drag begins.
 - `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
-- `String? semanticLabel`: Names the volume control.
+- `String? semanticLabel`: The name for a screen reader.
 - `String Function(double)? semanticFormatter`: The value as a screen reader says it.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `MouseCursor? mouseCursor`: The mouse cursor.
 
 ## Set the volume

@@ -25,16 +25,6 @@ export 'component_themes.dart';
 export 'fonts.dart' show frostedFontFamily, frostedLoadFonts;
 export 'knobs.dart';
 
-/// The design values of Frosted, and the theme that holds them.
-///
-/// The scales for distances, corners, icons and timing are constants.
-/// Everything that depends on the theme, such as colours, shadows and text
-/// styles, is in [FrostedThemeData]. A [FrostedTheme] gives it to the widgets,
-/// and `context.frostedTheme` reads it.
-///
-/// The default theme is [FrostedThemeData.opal], for light and dark mode.
-/// [FrostedThemeData.from] makes one from any colour.
-
 /// The distances: multiples of 4, and 2, 6, 10 and 14 for rows, chips and
 /// cards.
 abstract final class FrostedSpacing {

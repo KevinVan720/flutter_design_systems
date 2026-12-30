@@ -14,17 +14,17 @@ A button runs an action on the current screen.
 
 `NeumorphicButton(…)`
 
-- `required Widget child`: The widget shown on the control.
+- `required Widget child`: The label, usually a `Text`.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Widget? icon`: An icon before the label; a warning mark by default with `isDestructiveAction`.
-- `Widget? leading`: Places a widget before the label.
-- `VoidCallback? onPressed`: Runs the action. Pass null to disable it.
-- `bool wide = false`: Lets the key take the available width.
-- `bool busy = false`: Shows the activity state.
+- `Widget? leading`: A widget before the label, in place of `icon`.
+- `VoidCallback? onPressed`: Called when it is pressed; null disables it.
+- `bool wide = false`: Whether it fills the available width; at the bottom of a page, only on a phone.
+- `bool busy = false`: Whether the action is going on.
 - `bool showBusy = true`: Whether a loading mark shows while it is `busy`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `AlignmentGeometry alignment = AlignmentDirectional.centerStart`: Where the button is in a wider space.
-- `NeumorphicButtonSize size = NeumorphicButtonSize.medium`: Selects the size of the raised button.
+- `NeumorphicButtonSize size = NeumorphicButtonSize.medium`: Its size.
 - `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
 
 `NeumorphicButton.filled(…)`: A button filled with the accent colour, for the main action of a screen.

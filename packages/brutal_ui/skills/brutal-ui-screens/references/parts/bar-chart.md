@@ -14,10 +14,10 @@ A bar chart compares amounts by the length of their bars.
 
 `BrutalBarChart(…)`
 
-- `required List<String> labels`: A label for each position along the horizontal axis.
-- `required List<BrutalSeries> series`: The series name and ordered measurements.
-- `required String semanticLabel`: Names the chart and period.
-- `double height = 220`: Sets the plot height.
+- `required List<String> labels`: The labels below the plot, one for each value of a series.
+- `required List<BrutalSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader, which reads the values after it.
+- `double height = 220`: The height of the plot.
 - `RawChartValueFormat valueFormat = const RawChartValueFormat()`: How values are written, for example with a unit: `RawChartValueFormat(suffix: ' h')`.
 - `bool showTableToggle = false`: Whether a button below the chart shows the values as a table.
 - `String? labelHeader`: The heading of the first column of the table, such as "Month"; null for none.

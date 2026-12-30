@@ -14,11 +14,11 @@ A segmented control is a row of short options, one of which is always on.
 
 `HologramSegmentedButton<T>(…)`
 
-- `required List<HologramToggleOption<T>> options`: The options: `HologramToggleOption`s, each a value with its words and glyph.
-- `required T? value`: The option chosen.
-- `required ValueChanged<T>? onChanged`: Called with the option chosen; null turns the control off.
-- `bool expanded = false`: Whether the options share the width they are given.
-- `String? semanticLabel`: What a screen reader calls the control.
+- `required List<HologramToggleOption<T>> options`: The options.
+- `required T? value`: The chosen option.
+- `required ValueChanged<T>? onChanged`: Called with the new option; null disables it.
+- `bool expanded = false`: Whether the options share the width equally.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

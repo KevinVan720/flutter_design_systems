@@ -14,9 +14,9 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `StudioMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `Color Function(RawMention)? colorOf`: The colour of a mention in the text.
-- `required Widget child`: The text field, with a RawMentionsController.
+- `required List<RawMentionTrigger> triggers`: The signs, with what each one offers.
+- `Color Function(RawMention)? colorOf`: The colour of a piece; null uses the accent colour.
+- `required Widget child`: The text field, or a widget with it inside.
 
 Used with it: [`StudioTextField`](text-area.md).
 

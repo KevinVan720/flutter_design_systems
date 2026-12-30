@@ -15,12 +15,12 @@ A text field takes an answer of a few words on one line.
 `GlossTextField(…)`
 
 - `TextEditingController? controller`: The text; null creates a controller.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? label`: Custom label content.
-- `String? labelText`: Visible name of the editable field.
+- `String? labelText`: The label above it.
 - `Widget? hint`: Custom hint content.
 - `String? hintText`: An example or a format, shown while the field is empty.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: How the text could go on: the whole text, from its first letter.
 - `Widget? helper`: Custom helper content.
 - `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
@@ -33,11 +33,11 @@ A text field takes an answer of a few words on one line.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How text is capitalised while typing.
 - `Iterable<String>? autofillHints`: What autofill can offer.
 - `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
-- `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `int? maxLines = 1`: The most lines it grows to; null for no limit.
 - `int? minLines`: The fewest lines it shows.
 - `String? semanticLabel`: The name for a screen reader; null uses `labelText`.

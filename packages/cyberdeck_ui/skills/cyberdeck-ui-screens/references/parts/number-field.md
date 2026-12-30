@@ -14,15 +14,15 @@ A number field takes a number, typed or changed in steps.
 
 `CyberdeckNumberField(…)`
 
-- `required double? value`: Current numeric value.
-- `required ValueChanged<double?>? onChanged`: Called with the updated number; null disables the field.
-- `double? min`: Optional lower bound.
-- `double? max`: Optional upper bound.
-- `double step = 1`: Step delta per button press or arrow key.
-- `int? fractionDigits`: Decimal digits to display.
-- `String? labelText`: Optional label above the stepper.
+- `required double? value`: The number; null for none.
+- `required ValueChanged<double?>? onChanged`: Called with the new number; null disables it.
+- `double? min`: The lowest number.
+- `double? max`: The highest number.
+- `double step = 1`: The step of the buttons and the arrow keys.
+- `int? fractionDigits`: How many digits there are after the decimal point.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget above it, in place of `labelText`.
-- `String? semanticLabel`: Screen-reader label.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? errorText`: The error text under it.
 
 ## Choose a quantity

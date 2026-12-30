@@ -1,8 +1,8 @@
 {
   "widget": "showRetroDesktopActionSheet",
-  "parameters": {
-    "title": "Heading above the choices.",
-    "actions": "Buttons shown in the sheet.",
-    "cancelLabel": "The label on the separate cancel button."
-  }
+  "parameters": [
+    "title",
+    "actions",
+    "cancelLabel"
+  ]
 }

@@ -8,8 +8,8 @@ A keyboard key label shows which key runs a command.
 
 `HologramKbd(label, …)`
 
-- `String label`: The key's words.
-- `String? semanticLabel`: What a screen reader says in place of the label.
+- `String label`: The name of the key.
+- `String? semanticLabel`: What a screen reader says instead of the label.
 
 Used with it: [`HologramButton`](button.md).
 

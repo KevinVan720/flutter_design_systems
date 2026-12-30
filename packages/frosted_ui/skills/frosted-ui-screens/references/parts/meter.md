@@ -13,11 +13,11 @@ A meter shows how much of a limited amount is in use.
 
 `FrostedMeter(fraction, …)`
 
-- `double fraction`: Occupied fraction between zero and one.
-- `required FrostedHue hue`: Colour sampled for the filled portion.
+- `double fraction`: How much is filled, from 0 to 1.
+- `required FrostedHue hue`: The colour.
 - `bool over = false`: Whether more than the budget was spent.
 - `FrostedMeterSize size = FrostedMeterSize.regular`: Its height.
-- `String? label`: Names the meter.
+- `String? label`: What a screen reader reads; null reads the percentage.
 
 ## Its pieces
 

@@ -14,10 +14,10 @@ Circular progress shows in a small space that a task is running.
 
 `MinimalCircularProgressIndicator(…)`
 
-- `double? value`: Sets determinate progress when a fraction is known.
-- `String? semanticLabel`: Names the operation while it is running.
-- `double? size`: Sets the spinner size.
-- `double strokeWidth = 2`: Sets the ring’s stroke width.
+- `double? value`: How much is done, from 0 to 1; null when that isn't known.
+- `String? semanticLabel`: The name for a screen reader; `MinimalLocalizations.loading` when null.
+- `double? size`: Its width and height; null uses the style's size, or 16.
+- `double strokeWidth = 2`: How thick the ring is.
 - `MinimalTone tone = MinimalTone.primary`: Its colour.
 
 ## Its pieces

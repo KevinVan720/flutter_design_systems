@@ -13,15 +13,15 @@ A disclosure hides a detail under a line that opens it.
 
 `FrostedDisclosure(…)`
 
-- `required Widget title`: The main heading or row label.
-- `required Widget child`: Supplies the contents of the component.
+- `required Widget title`: The title.
+- `required Widget child`: What opens.
 - `Widget? meta`: The text below the title.
 - `Widget? leading`: What is before the title, such as an icon.
-- `bool initiallyExpanded = false`: Sets the initial open state for an uncontrolled disclosure.
-- `bool? expanded`: Sets the open state when the caller controls the disclosure.
-- `ValueChanged<bool>? onExpansionChanged`: Receives the updated open state.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `bool initiallyExpanded = false`: Whether it is open at first, when your app doesn't keep the state.
+- `bool? expanded`: Whether it is open, when your app keeps the state.
+- `ValueChanged<bool>? onExpansionChanged`: Called with the new state at every press.
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 - `Object? value`: What it is recognised by in a `FrostedAccordion`; null keeps its own state.
 - `int? headingLevel`: The level of the heading for a screen reader, from 1 to 6.
 

@@ -13,10 +13,10 @@ An avatar stands for a person, with a photo or initials.
 
 `StreamlineAvatar(…)`
 
-- `String? initials`: One or two letters (or a count such as `+12`), enamelled on a cream plate; the plate grows with larger text, up to 1.6 times.
-- `Widget? child`: A portrait, usually an Image, behind a round glass porthole in the chrome ring, in place of the initials.
-- `double size = 40`: Its diameter.
-- `String? semanticLabel`: Who it is, for a screen reader.
+- `String? initials`: One or two letters, shown when there is no `child`.
+- `Widget? child`: The picture, usually an `Image`, cut to a circle.
+- `double size = 40`: The width and height.
+- `String? semanticLabel`: The person's name, for a screen reader.
 
 Used with it: [`StreamlineButton`](button.md).
 

@@ -14,11 +14,11 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `CarbonCard(…)`
 
-- `required Widget child`: What it holds.
-- `EdgeInsetsGeometry? padding`: The padding inside its line; `RawStyle.padding`, else 16 on each side, when null.
-- `VoidCallback? onTap`: Called on a press; it is a key when given.
-- `bool featured = false`: Whether it is the one to look at first.
-- `String? semanticLabel`: Its name for a screen reader, when it is a key.
+- `required Widget child`: What is inside.
+- `EdgeInsetsGeometry? padding`: The space inside; null uses the style's `padding`, or 16.
+- `VoidCallback? onTap`: Called when pressed; null for a card that isn't a button.
+- `bool featured = false`: Whether it stands out, with a line in the accent colour along its top.
+- `String? semanticLabel`: The name for a screen reader, when it has `onTap`.
 
 Used with it: [`CarbonButton`](button.md).
 

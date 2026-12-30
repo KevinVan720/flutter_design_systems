@@ -1,12 +1,12 @@
 {
   "widget": "ExpressiveAvatar",
-  "parameters": {
-    "name": "Names the person and supplies the fallback initials where supported.",
-    "image": "Their photo, as Image.image takes it; the initials show while it loads and when it fails.",
-    "icon": "An icon in place of the initials (an entity, an unknown person).",
-    "size": "The avatar's size.",
-    "tone": "Selects the colour treatment for the avatar.",
-    "shape": "A library shape mask in place of the circle (a hero moment).",
-    "style": "Stateful visual overrides before the avatar theme."
-  }
+  "parameters": [
+    "name",
+    "image",
+    "icon",
+    "size",
+    "tone",
+    "shape",
+    "style"
+  ]
 }

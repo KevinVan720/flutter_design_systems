@@ -1,8 +1,8 @@
 {
   "widget": "RetroDesktopCircularProgressIndicator",
-  "parameters": {
-    "semanticLabel": "Names the operation while it is running.",
-    "size": "Sets the spinner size.",
-    "value": "Sets determinate progress when a fraction is known."
-  }
+  "parameters": [
+    "semanticLabel",
+    "size",
+    "value"
+  ]
 }

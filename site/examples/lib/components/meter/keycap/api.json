@@ -1,13 +1,13 @@
 {
   "widget": "KeycapMeter",
-  "parameters": {
-    "value": "How full, 0 to 1.",
-    "label": "What it measures.",
-    "high": "Past this the bar turns to the danger plastic; never when null.",
-    "parts": "The parts of a meter with several colours: a name and an amount each.",
-    "total": "The whole the parts belong to.",
-    "freeLabel": "Names what is left of the whole.",
-    "formatValue": "Writes an amount in words.",
-    "onActivePartChanged": "Receives the part people point at, tap or reach with the arrow keys."
-  }
+  "parameters": [
+    "value",
+    "label",
+    "high",
+    "parts",
+    "total",
+    "freeLabel",
+    "formatValue",
+    "onActivePartChanged"
+  ]
 }

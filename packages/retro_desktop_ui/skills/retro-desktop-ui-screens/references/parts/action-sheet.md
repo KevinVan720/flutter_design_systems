@@ -14,11 +14,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showRetroDesktopActionSheet(context, …)` gives `Future<void>`: Opens a `RetroDesktopActionSheet`, which closes when an action is chosen, before that is called.
 
-- `BuildContext context`
-- `required List<RetroDesktopActionSheetAction> actions`: Buttons shown in the sheet.
-- `String? title`: Heading above the choices.
-- `String? message`
-- `String? cancelLabel`: The label on the separate cancel button.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required List<RetroDesktopActionSheetAction> actions`: The actions to choose from.
+- `String? title`: A title above the actions.
+- `String? message`: A text below the title.
+- `String? cancelLabel`: The label of the cancel button.
 
 ## Its pieces
 

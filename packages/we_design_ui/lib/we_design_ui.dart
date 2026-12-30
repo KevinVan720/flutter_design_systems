@@ -12,8 +12,12 @@ export 'package:ui_core/ui_core.dart'
     show
         RawNamedDateRange,
         RawNavigationMode,
+        RawOtpController,
+        RawOverlayAnchor,
+        RawSheetEdge,
         RawTapTargetScope,
         RawTapTargets,
+        RawToastController,
         RawWidgetsLocalizations;
 
 export 'src/app.dart';

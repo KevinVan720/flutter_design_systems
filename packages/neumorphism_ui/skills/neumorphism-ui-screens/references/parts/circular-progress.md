@@ -14,10 +14,10 @@ Circular progress shows in a small space that a task is running.
 
 `NeumorphicCircularProgressIndicator(…)`
 
-- `double? value`: Sets determinate progress when a fraction is known.
-- `String? semanticLabel`: Names the operation while it is running.
-- `Color? color`: Overrides the spinner's colour.
-- `double size = 28`: Sets the spinner size.
+- `double? value`: How far it is, from 0 to 1; null if it isn't known.
+- `String? semanticLabel`: The name for a screen reader; null says "Loading" in the user's language.
+- `Color? color`: The colour; null uses the style's `backgroundColor`, or else the accent colour.
+- `double size = 28`: The width and height.
 
 Used with it: [`NeumorphicButton`](button.md).
 

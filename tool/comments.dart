@@ -9,6 +9,8 @@
 //   - contrast numbers;
 //   - what a thing was in an earlier version, which belongs in the changelog;
 //   - comments of more than _mostLines lines, examples, tables and lines of names alone left out;
+//   - comments with an empty line and another comment after them: they belong to nothing, and dartdoc prints them on
+//     what the other one stands on;
 //   - names in brackets that neither the package has, nor ui_core, nor Flutter. Whether a member is one of the type it
 //     is named with, such as [RawStyle.fill], tool/doc_examples.dart asks.
 //
@@ -181,6 +183,16 @@ final _shared = () {
         kind: 'names',
       ));
     }
+    if (i + 1 < lines.length &&
+        lines[i].trim().isEmpty &&
+        lines[i + 1].trimLeft().startsWith('///')) {
+      faults.add((
+        file: file.path,
+        line: first + 1,
+        what: 'it belongs to nothing: an empty line and another comment follow',
+        kind: 'stray',
+      ));
+    }
     find(_contrast, 'contrast', (found) => 'a contrast number, $found');
     find(_before, 'before', (found) => 'what it was: "$found"');
     // A line of names alone, as in a list of properties, is read at a glance.
@@ -232,6 +244,7 @@ void main(List<String> args) {
       'versions',
       'too long',
       'no names',
+      'stray',
       '',
     ]),
   ];
@@ -263,7 +276,14 @@ void main(List<String> args) {
       row(package, [
         comments,
         words,
-        for (final kind in ['ours', 'contrast', 'before', 'long', 'names'])
+        for (final kind in [
+          'ours',
+          'contrast',
+          'before',
+          'long',
+          'names',
+          'stray',
+        ])
           of(kind),
         if (done.contains(package)) 'done',
       ]),

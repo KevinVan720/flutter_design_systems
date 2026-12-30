@@ -15,7 +15,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 `SketchMenuBar(…)`
 
 - `required List<SketchMenuBarMenu> menus`: The menus, in order.
-- `String? semanticLabel`: What a screen reader calls the bar.
+- `String? semanticLabel`: The name for a screen reader.
 - `SketchStyle? menuStyle`: The style of the menus; it overrides `SketchThemeData.menuStyle`.
 
 ## Its pieces

@@ -14,13 +14,13 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `HologramToggleGroup<T>(…)`
 
-- `required List<HologramToggleOption<T>> options`: The options: `HologramToggleOption`s, each a value with its label and glyph.
-- `required Set<T> selected`: The values that are on.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the values on after a press; null turns the group off.
-- `bool multiSelectionEnabled = true`: Whether more than one can be on.
-- `bool emptySelectionAllowed = true`: Whether none may be on.
-- `bool iconsOnly = false`: Whether the options show their glyphs only.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `required List<HologramToggleOption<T>> options`: The options.
+- `required Set<T> selected`: The options that are on.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the options that are on after a tap; null disables the group.
+- `bool multiSelectionEnabled = true`: Whether several can be on.
+- `bool emptySelectionAllowed = true`: Whether all can be off.
+- `bool iconsOnly = false`: Whether only the icons are shown.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

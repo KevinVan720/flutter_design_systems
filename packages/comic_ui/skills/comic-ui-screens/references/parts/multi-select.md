@@ -14,14 +14,14 @@ A multi-select is a field that holds several answers from a list.
 
 `ComicMultiSelect<T>(…)`
 
-- `required List<T> values`: Labels already on the draft.
-- `required ValueChanged<List<T>> onChanged`: Receives the updated collection after an addition or removal.
-- `Iterable<T> options = const []`: Labels available to attach.
+- `required List<T> values`: The chosen values, in order.
+- `required ValueChanged<List<T>> onChanged`: Called with the new list when a value was added or removed.
+- `Iterable<T> options = const []`: The options that the list suggests.
 - `FutureOr<Iterable<T>> Function(String)? search`: Finds the options for the typed text, instead of `options`.
 - `Duration? debounceDuration`: How long the user must stop typing before `search` runs; null searches after every change.
 - `String Function(T)? displayStringForOption`: The text of a value; its `toString` when null.
 - `T? Function(String)? onCreate`: Makes a value from the typed text, or returns null to refuse it.
-- `String? labelText`: Names the collection of selected tags.
+- `String? labelText`: The label.
 - `String? hintText`: A hint in the empty text line, until there are `maxTags` values.
 - `String? helperText`: A text below the field.
 - `String? errorText`: The error text under it, in place of `helperText`; null when there is no error.
@@ -29,7 +29,7 @@ A multi-select is a field that holds several answers from a list.
 - `int? maxTags`: The most values; null for no limit.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; all can when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Tag a draft
 

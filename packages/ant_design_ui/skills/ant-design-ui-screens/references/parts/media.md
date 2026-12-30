@@ -13,12 +13,12 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `AntImage(…)`
 
-- `required List<RawViewerImage> images`: The pictures the viewer turns through.
-- `int index = 0`: Which of them this is.
-- `Widget? child`: Your own small picture, in place of the image's.
-- `String? coverText`: A word beside the eye.
-- `VoidCallback? onPressed`: What a press does; it opens the viewer when null.
-- `String? semanticLabel`: What a screen reader says; the picture's title when null.
+- `required List<RawViewerImage> images`: The images to turn through when it is open.
+- `int index = 0`: The index of its image.
+- `Widget? child`: Shown instead of the image, such as a smaller file.
+- `String? coverText`: A text beside the icon that covers it while it is hovered or focused.
+- `VoidCallback? onPressed`: Called when pressed; null opens the image large.
+- `String? semanticLabel`: The name for a screen reader; the title of the image when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
 Used with it: [`AntButton`](icon-button.md), [`AntSlider`](slider.md).

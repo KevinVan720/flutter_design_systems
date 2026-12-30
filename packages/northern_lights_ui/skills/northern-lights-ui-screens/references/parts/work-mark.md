@@ -14,9 +14,9 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `AuroraWorkMark(…)`
 
-- `required AuroraWorkState state`: Waiting, working, needs you, paused, done or failed.
-- `double size = 20`: The width and height of the mark.
-- `String? semanticLabel`: What a screen reader says instead of the state.
+- `required AuroraWorkState state`: The state.
+- `double size = 20`: Its size with the normal text size.
+- `String? semanticLabel`: The name for a screen reader; null reads the state, and an empty text reads nothing.
 
 Used with it: [`AuroraButton`](button.md), [`AuroraListTile`](list-row.md).
 

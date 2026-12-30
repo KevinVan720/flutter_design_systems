@@ -13,15 +13,15 @@ A range slider sets a lowest and a highest value on one track.
 
 `KeycapRangeSlider(…)`
 
-- `required RawRangeValues values`: The range.
-- `required ValueChanged<RawRangeValues>? onChanged`: Called as it changes; null turns it off.
+- `required RawRangeValues values`: The two values.
+- `required ValueChanged<RawRangeValues>? onChanged`: Called when a knob moves; null disables the slider.
 - `double min = 0`: The smallest value.
-- `double max = 1`: The most.
-- `int? divisions`: How many steps the track has; smooth when null.
+- `double max = 1`: The largest value.
+- `int? divisions`: How many steps it has; null moves freely.
 - `double minGap = 0`: The smallest distance between the two values.
-- `String? startLabel`: The lower key's name, for a screen reader.
-- `String? endLabel`: The upper key's.
-- `String Function(double)? valueText`: A value as text, for a screen reader.
+- `String? startLabel`: The name of the lower knob for a screen reader; null uses a text in the user's language.
+- `String? endLabel`: The name of the upper knob for a screen reader; null uses a text in the user's language.
+- `String Function(double)? valueText`: Writes a value, also for a screen reader; null writes the number in the user's language.
 - `ValueChanged<RawRangeValues>? onChangeStart`: Called when a drag begins.
 - `ValueChanged<RawRangeValues>? onChangeEnd`: Called when a drag ends.
 

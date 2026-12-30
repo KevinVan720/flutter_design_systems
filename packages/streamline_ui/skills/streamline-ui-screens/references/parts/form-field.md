@@ -15,10 +15,10 @@ A form field puts a label, a hint and an error message around one input.
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? label`: The field's name, over its window.
+- `String? label`: The label above it.
 - `String? hintText`: Printed on the dial while the field is empty.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error under the field; the red jewel at the window's end lights.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
 - `bool obscureText = false`: Whether the text is hidden, as for a password.
@@ -26,7 +26,7 @@ A form field puts a label, a hint and an error message around one input.
 - `TextInputType? keyboardType`: The keyboard to show; null suits the number of lines.
 - `TextInputAction? textInputAction`: The action button of the keyboard.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard sets capitals.
-- `ValueChanged<String>? onChanged`: Called with the text as it changes.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `VoidCallback? onEditingComplete`: Called when the action button of the keyboard is pressed, before `onSubmitted`.
 - `ValueChanged<String>? onSubmitted`: Called when the action button of the keyboard is pressed, or Enter.
 - `int? maxLines = 1`: The most lines it shows; null sets no limit.

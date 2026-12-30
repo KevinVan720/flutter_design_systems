@@ -17,21 +17,21 @@ A text field takes an answer of a few words on one line.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `String? initialValue`: The first text, for a field without a `controller`.
 - `Widget? label`: A widget in place of `labelText`.
-- `String? labelText`: Visible name of the editable field.
+- `String? labelText`: The label above it.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? helper`: A widget in place of `helperText`.
 - `String? helperText`: The help text under it.
 - `Widget? error`: A widget in place of `errorText`.
 - `String? errorText`: The error text under it.
-- `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when it is submitted.
 - `VoidCallback? onEditingComplete`: Called when the user submits the text, before `onSubmitted`.
 - `Widget? leading`: A widget before the text, such as an icon.
 - `Widget? trailing`: A widget after the text, such as an icon or a unit.
 - `int maxLines = 1`: The most lines it shows.
 - `int? minLines`: The lines it shows while it is empty; it grows to `maxLines` as the user types.
-- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `String? suggestion`: The whole text that the user is probably typing, or null.
 - `Widget? counter`: A widget in place of `counterText`.
 - `String? counterText`: A text at the end below the field, such as "12 of 100".
 - `double? minHeight`: The smallest height of a field with one line; null uses 48.

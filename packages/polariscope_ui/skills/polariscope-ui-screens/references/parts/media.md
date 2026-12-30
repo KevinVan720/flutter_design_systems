@@ -14,11 +14,11 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 `PolariscopeMedia(…)`
 
-- `Widget? child`: The picture, usually an `Image` with `fit: BoxFit.cover`.
-- `double? aspectRatio`: Width over height; the child's own when null.
-- `String? caption`: Words under the frame.
-- `PolariscopeIconData placeholderIcon = PolariscopeIcons.grid`: Shown while there is no `child`.
-- `String? semanticLabel`: What the picture shows, for a screen reader.
+- `Widget? child`: The picture, usually an `Image` with `fit: BoxFit.cover`; null while there is none.
+- `double? aspectRatio`: The width divided by the height; that of `child` when null.
+- `String? caption`: A text under the picture.
+- `PolariscopeIconData placeholderIcon = PolariscopeIcons.grid`: The icon while there is no picture.
+- `String? semanticLabel`: A description of the picture for a screen reader.
 
 ## Its pieces
 

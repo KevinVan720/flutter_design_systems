@@ -14,9 +14,9 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `BrutalSideNavigation(…)`
 
-- `required List<BrutalDestination> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<BrutalDestination> destinations`: The main pages.
+- `required int selectedIndex`: The index of the selected page.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of a page when it is chosen.
 - `Widget? header`: What stands at the top, such as the name of the app.
 - `Widget? footer`: What stands at the bottom, such as the user's account.
 

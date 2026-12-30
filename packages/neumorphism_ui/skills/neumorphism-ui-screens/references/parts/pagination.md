@@ -13,9 +13,9 @@ Pagination divides a long list into numbered pages.
 
 `NeumorphicPagination(…)`
 
-- `required int count`: Total number of result pages.
-- `required int page`: Current page, counted from 0.
-- `ValueChanged<int>? onChanged`: Receives the requested page.
+- `required int count`: The number of pages.
+- `required int page`: The index of the current page, from 0.
+- `ValueChanged<int>? onChanged`: Called with the index of the page to show; null disables it.
 
 ## Browse result pages
 

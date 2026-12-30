@@ -13,18 +13,18 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 
 `ClayHeatmap(…)`
 
-- `required List<List<double?>> values`: A list per row, in column order; null is a cell with no value, which the keys pass over.
+- `required List<List<double?>> values`: The values, a list for each row; null where one is missing.
 - `required List<String> rowLabels`: The names of the rows.
 - `required List<String> columnLabels`: The names of the columns, below the cells.
-- `required String semanticLabel`: Its name, said first: Commits.
+- `required String semanticLabel`: The name for a screen reader.
 - `double? min`: The smallest value of the scale; null uses the smallest of `values`.
 - `double? max`: The largest value of the scale; null uses the largest of `values`.
-- `RawChartValueFormat? valueFormat`: How a value is written in the readout, the legend and for a screen reader.
+- `RawChartValueFormat? valueFormat`: Writes a value with its unit; null writes the number in the user's language.
 - `String? semanticSummary`: A sentence about the data, for a screen reader; null makes one from the data.
-- `bool showLegend = true`: Whether the steps from min to max stand under the grid.
+- `bool showLegend = true`: Whether a legend with the steps of the colour shows below the cells.
 - `ValueChanged<RawHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or with null when none is picked any more.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks pick a cell: dragOnly leaves a tap to a card that holds the heatmap.
-- `VoidCallback? onShowTable`: Shows the values as a table ("Show data table").
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a finger or a click does: it picks a cell, or, with `RawChartInteraction.dragOnly` or `RawChartInteraction.hoverOnly`, a tap goes to a card round the heatmap.
+- `VoidCallback? onShowTable`: Called by a screen reader's "Show data table"; null has no such action.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

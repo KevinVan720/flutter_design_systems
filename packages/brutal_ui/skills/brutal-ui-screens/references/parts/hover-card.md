@@ -13,9 +13,9 @@ A hover card previews what is behind a name while someone points at it.
 
 `BrutalHoverCard(…)`
 
-- `required Widget child`: The named link that anchors the preview.
-- `required WidgetBuilder content`: Supplies the profile information shown on hover.
-- `double width = 300`: Maximum width of the preview.
+- `required Widget child`: What the box is about.
+- `required WidgetBuilder content`: Builds the content.
+- `double width = 300`: The greatest width.
 - `MenuController? controller`: Opens and closes the box from outside, as with a tap on a phone; null uses one of its own.
 
 Used with it: [`BrutalLink`](link.md).

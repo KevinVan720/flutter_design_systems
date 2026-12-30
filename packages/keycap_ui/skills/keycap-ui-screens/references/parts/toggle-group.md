@@ -14,12 +14,12 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `KeycapToggleGroup<T>(…)`
 
-- `required List<KeycapToggleOption<T>> options`: The keys.
-- `required Set<T> selected`: The keys that are down.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the keys now down; null turns the group off.
+- `required List<KeycapToggleOption<T>> options`: The options, in order.
+- `required Set<T> selected`: The values that are on.
+- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new values after a press; null disables all.
 - `bool multiSelectionEnabled = true`: Whether several can be on at once.
 - `bool emptySelectionAllowed = true`: Whether all can be off.
-- `String? semanticLabel`: The group's name, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

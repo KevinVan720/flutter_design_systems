@@ -14,9 +14,9 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 
 `GlossSwap<T>(…)`
 
-- `required T value`: What it shows now. A new value changes what stands here.
-- `required RawSwapBuilder<T> builder`: Builds what a value looks like.
-- `AlignmentGeometry? alignment`: Where the old and the new meet while the size changes.
+- `required T value`: What is shown; changing it plays the transition.
+- `required RawSwapBuilder<T> builder`: Builds the widget for a value.
+- `AlignmentGeometry? alignment`: Where both stand while the size changes; where the old one stood when null.
 
 Used with it: [`GlossButton`](button.md).
 

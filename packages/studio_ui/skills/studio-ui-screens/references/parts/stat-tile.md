@@ -14,15 +14,15 @@ A stat tile shows one figure with its name, and often its change.
 
 `StudioStat(…)`
 
-- `required String label`: What the figure is ("Revenue"); a screen reader hears it as the name.
-- `required String value`: The figure as it is read ("$12,400").
-- `List<RawStatValuePart>? valueParts`: The figure as runs of digits and units, so the units are set smaller ("15", "h", " 45", "m").
-- `String? delta`: How much it moved, without a sign ("12%").
+- `required String label`: What the number is.
+- `required String value`: The number as text, as `\$12,400` or `7h 45m`.
+- `List<RawStatValuePart>? valueParts`: The number in parts, so that a unit can be smaller, as `7`, `h`, ` 45` and `m`; null shows `value`.
+- `String? delta`: How much it changed, as `12%`.
 - `bool deltaUp = true`: Whether it went up.
-- `bool? deltaGood`: Whether the move is good; null, a rise is good. True for a fall where lower is better.
-- `String? detail`: What it is measured against ("vs last month").
-- `String? footnote`: A line under it ("Updated 5 min ago").
-- `List<double>? history`: Earlier values, drawn as a sparkline and heard as historySummary.
+- `bool? deltaGood`: Whether the change is good; null means that going up is.
+- `String? detail`: What the change is compared with, as `vs last month`, or another short text.
+- `String? footnote`: A note at the bottom, as `Updated 5 min ago`.
+- `List<double>? history`: Earlier values for a small line chart, the oldest first.
 - `String? historySummary`: What the line chart shows, for a screen reader, as `rising for 6 weeks`.
 
 ## Read the week's figures

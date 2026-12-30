@@ -14,11 +14,11 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `TermProgressBar(…)`
 
-- `required double? value`: Completed files divided by the total.
-- `int cols = 20`: Width of the progress track in character cells.
-- `bool showPercent = true`: Prints the completed percentage beside the track.
+- `required double? value`: How far it is, from 0 to 1; null when that isn't known.
+- `int cols = 20`: The width of the bar in cells, if there is room.
+- `bool showPercent = true`: Whether the percentage is shown.
 - `Color? color`: The colour of the bar; null takes the accent colour.
-- `String? semanticLabel`: Names the task the bar measures.
+- `String? semanticLabel`: What is going on, as the name for a screen reader.
 
 Used with it: [`TermButton`](button.md).
 

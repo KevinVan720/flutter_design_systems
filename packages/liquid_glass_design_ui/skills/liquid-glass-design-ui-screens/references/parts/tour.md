@@ -18,8 +18,8 @@ A tour leads people through a screen, one part at a time.
 - `required ValueChanged<int?> onChanged`: Called with the step asked for; null as the tour ends.
 - `VoidCallback? onFinish`: Called when Done on the last step ends the tour.
 - `VoidCallback? onSkip`: Called when Escape ends the tour before its last step.
-- `String? nextLabel`: The words that go on; "Next" in the reader's language when null.
-- `String? doneLabel`: The words on the last step; "Done" when null.
+- `String? nextLabel`: The label of the button that goes on; "Next" in the user's language when null.
+- `String? doneLabel`: The label of the button on the last step; "Done" when null.
 - `GlassKind kind = GlassKind.regular`: Regular or clear.
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
 - `double margin = 10`: How far the tip stays away from the sides and from what covers those, such as a notch: 10 points, as on iPhone.

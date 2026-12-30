@@ -14,13 +14,13 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `PolariscopeListTile(…)`
 
-- `required Widget title`: The row's first line.
-- `Widget? subtitle`: A second line, softer.
-- `Widget? leading`: A glyph or avatar before the words.
-- `Widget? trailing`: A value, glyph or control at the end.
-- `VoidCallback? onTap`: Makes the row a target; null: a plain row.
-- `bool selected = false`: Whether the row is the chosen one.
-- `bool enabled = true`: Whether the row takes a touch.
+- `required Widget title`: The title.
+- `Widget? subtitle`: A line under the title.
+- `Widget? leading`: Something before the title, such as an icon or an avatar.
+- `Widget? trailing`: Something after the title, such as a value, an arrow or a switch.
+- `VoidCallback? onTap`: Called when pressed; null for a row that can't be pressed.
+- `bool selected = false`: Whether it is the selected row.
+- `bool enabled = true`: Whether it can be used.
 
 ## Read a message
 

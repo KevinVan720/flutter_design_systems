@@ -14,7 +14,7 @@ A description list sets labels and their values in pairs.
 
 `ClayDescriptionList(…)`
 
-- `required List<ClayDescription> entries`: The pairs, in order.
+- `required List<ClayDescription> entries`: The terms and values, in order.
 
 ## Its pieces
 

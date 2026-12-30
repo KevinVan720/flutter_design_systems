@@ -13,7 +13,7 @@ A split button joins an action with a menu of its variants.
 
 `AntCompact(…)`
 
-- `required List<Widget> children`: The controls; one in an `Expanded` takes the room that is left.
+- `required List<Widget> children`: The controls.
 
 ## Its pieces
 
@@ -21,11 +21,11 @@ A split button joins an action with a menu of its variants.
 
 - `required String label`: The item's text, also its name for a screen reader and for typed letters.
 - `String? description`: A second line below the label.
-- `Widget? icon`
-- `String? extra`
+- `Widget? icon`: An icon before the label.
+- `String? extra`: A grey text at the end, usually the keyboard shortcut.
 - `bool? checked`: Whether it has a check mark, for an item that is switched on and off; null for an item that isn't.
 - `List<RawMenuEntry>? children`: The items of its submenu; null for a command.
-- `bool danger = false`
+- `bool danger = false`: Whether the action is destructive, such as deleting.
 - `VoidCallback? onPressed`: Called when it is selected, after the menu has started to close.
 - `bool closesMenu = true`: Whether the menu closes when the action is chosen.
 

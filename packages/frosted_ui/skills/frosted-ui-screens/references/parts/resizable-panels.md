@@ -13,14 +13,14 @@ Resizable panels are two panes with an edge between them that people can move.
 
 `FrostedResizable(…)`
 
-- `required Widget first`: The pane on the reading-start side.
-- `required Widget second`: The pane beyond the divider.
+- `required Widget first`: The panel before the divider.
+- `required Widget second`: The panel after the divider.
 - `Axis axis = Axis.horizontal`: Whether the panels are side by side or below each other.
-- `double? fraction`: Controls the fraction of the extent given to the first pane.
-- `double initialFraction = .5`: Sets the first pane’s starting fraction when uncontrolled.
-- `ValueChanged<double>? onChanged`: Receives the new split fraction.
-- `double minFirst = 0`: The minimum extent of the first pane.
-- `double minSecond = 0`: The minimum extent of the second pane.
+- `double? fraction`: The share of the first panel, when your app keeps it.
+- `double initialFraction = .5`: The share of the first panel at first.
+- `ValueChanged<double>? onChanged`: Called with the share of the first panel when it changes.
+- `double minFirst = 0`: The smallest size of the first panel.
+- `double minSecond = 0`: The smallest size of the second panel.
 - `FocusNode? focusNode`: The focus node of the divider; null uses its own.
 - `bool autofocus = false`: Whether the divider gets the focus when it first appears.
 

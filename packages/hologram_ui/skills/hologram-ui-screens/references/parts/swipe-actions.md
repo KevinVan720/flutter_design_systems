@@ -14,12 +14,12 @@ Swipe actions are commands that appear when a row is pulled aside.
 `HologramSwipeActions(…)`
 
 - `required Widget child`: The row.
-- `List<RawSwipeAction> startActions = const []`: Actions behind the reading start, each a `HologramSwipeAction`.
-- `List<RawSwipeAction> endActions = const []`: Actions behind the reading end, each a `HologramSwipeAction`.
-- `double actionExtent = 84`: Each action's width.
-- `bool fullSwipe = false`: Whether a swipe past most of the row runs the outermost action.
-- `ValueChanged<bool>? onOpenChanged`: Called as the row opens and closes.
-- `RawSwipeActionsController? controller`: Opens and closes it from outside.
+- `List<RawSwipeAction> startActions = const []`: The actions at the start.
+- `List<RawSwipeAction> endActions = const []`: The actions at the end.
+- `double actionExtent = 84`: The width of each button.
+- `bool fullSwipe = false`: Whether a long swipe runs the outermost action.
+- `ValueChanged<bool>? onOpenChanged`: Called with true when the row opens and with false when it closes.
+- `RawSwipeActionsController? controller`: Opens and closes the row from code.
 
 Used with it: [`HologramButton`](button.md), [`HologramListRow`](list-row.md).
 

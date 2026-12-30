@@ -14,8 +14,8 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 `LedgerSlip(…)`
 
-- `required Widget child`: What is printed on the slip.
-- `EdgeInsetsGeometry? padding`: Sets the space between the frame and its content.
+- `required Widget child`: What is on it.
+- `EdgeInsetsGeometry? padding`: The space around `child`; null takes that of the style.
 
 Used with it: [`LedgerButton`](button.md).
 

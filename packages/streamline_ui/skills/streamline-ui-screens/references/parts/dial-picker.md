@@ -14,19 +14,19 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 
 `StreamlineDialPicker(…)`
 
-- `required double value`: The value the knob points to.
+- `required double value`: The value it points to.
 - `required ValueChanged<double>? onChanged`: Called with each new value; null disables it.
-- `double min = 0`: The lowest value.
-- `double max = 100`: The highest value.
-- `double step = 1`: How far a key turns it.
-- `int tickCount = 5`: How many numbered marks the scale carries.
-- `double size = 180`: The dial's width and height.
-- `String Function(double, RawWidgetsLocalizations)? format`: How a value reads in its window and to a screen reader.
-- `String? semanticLabel`: What a screen reader calls it.
-- `ValueChanged<double>? onChangeStart`: Called when a drag starts.
-- `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `double min = 0`: The least value.
+- `double max = 100`: The largest value.
+- `double step = 1`: The distance between two values it can have, from `min` on.
+- `int tickCount = 5`: About how many numbers the scale has.
+- `double size = 180`: The width and height.
+- `String Function(double, RawWidgetsLocalizations)? format`: Writes a value for the scale, for the box below and for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
+- `ValueChanged<double>? onChangeStart`: Called when a drag or a key begins to change the value.
+- `ValueChanged<double>? onChangeEnd`: Called when a drag ends, or after a key changed the value.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the thermostat
 

@@ -14,10 +14,10 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `showBrutalSheet<T>(…)` gives `Future<T?>`: Shows the sheet of `builder`, usually a `BrutalSheet`, over a darker page.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`: Builds the contents of the sheet.
-- `bool barrierDismissible = true`: Allows a press outside the sheet to close it.
-- `double? dialogFrom = 600`
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `bool barrierDismissible = true`: Whether a press outside closes the sheet.
+- `double? dialogFrom = 600`: The width of the window from which the sheet is a dialog in the middle; null keeps it at the bottom.
 
 Used with it: [`BrutalButton`](button.md), [`BrutalSheet`](over-the-page.md).
 

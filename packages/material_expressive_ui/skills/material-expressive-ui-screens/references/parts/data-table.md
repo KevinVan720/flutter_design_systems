@@ -13,12 +13,12 @@ A data table is a table whose rows people can sort.
 
 `ExpressiveDataTable<R>(…)`
 
-- `required RawDataTableController<R> controller`: The rows, columns, sort, filter, selection and page.
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds the widget for a row and column.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `bool selectable = true`: Whether rows are chosen, each with its checkbox.
-- `ValueChanged<R>? onActivate`: A row's Enter, or its press when rows are not chosen.
-- `Map<String, int> columnFlex = const <String, int>{}`: Sets the relative width of each named column.
+- `required RawDataTableController<R> controller`: The rows and columns, with their sorting, selection and page.
+- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell, usually a `Text`.
+- `Widget? Function(BuildContext, R)? detailBuilder`: Builds what a row shows when it is opened; null for a row that can't be opened.
+- `bool selectable = true`: Whether rows can be selected.
+- `ValueChanged<R>? onActivate`: Called when the user opens a row with Enter, or with a press when the rows aren't `selectable`.
+- `Map<String, int> columnFlex = const <String, int>{}`: The share of the width for a column, by its id; 1 for a column that isn't in it.
 
 ## Sort the stock list
 

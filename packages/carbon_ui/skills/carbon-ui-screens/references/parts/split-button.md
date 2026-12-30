@@ -13,12 +13,12 @@ A split button joins an action with a menu of its variants.
 
 `CarbonSplitButton(…)`
 
-- `required Widget label`: The main action's label, on one line (a `Text` takes the label style).
-- `required VoidCallback? onPressed`: The main action; null turns the main part off (the menu stays).
-- `required List<RawSplitAction> actions`: The menu's actions.
-- `String? menuLabel`: The menu part's name to a screen reader.
-- `String? semanticLabel`: The main action's name to a screen reader; null: `label`'s text.
-- `CarbonStyle? menuStyle`: Overrides for the menu it opens, over `CarbonThemeData.menuStyle`, as `CarbonMenu.style` reads them.
+- `required Widget label`: The label of the button, usually a `Text`.
+- `required VoidCallback? onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `required List<RawSplitAction> actions`: The actions in the menu.
+- `String? menuLabel`: The name of the menu's button for a screen reader; null uses a standard one.
+- `String? semanticLabel`: The button's name for a screen reader; null uses the text of `label`.
+- `CarbonStyle? menuStyle`: The menu's style, over `CarbonThemeData.menuStyle`, as `CarbonMenu.style`.
 
 `CarbonSplitButton.primary(…)`: A primary button with `actions` in its menu, for the main action on a screen.
 

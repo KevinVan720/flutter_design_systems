@@ -14,16 +14,16 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 
 `LedgerDialPicker(…)`
 
-- `required double value`: The temperature: 21.
-- `required ValueChanged<double>? onChanged`: Called as a press, a drag or a key moves it.
+- `required double value`: The number that is picked.
+- `required ValueChanged<double>? onChanged`: Called with the new value; null disables it.
 - `double min = 0`: The least value.
 - `double max = 100`: The greatest value.
-- `double step = 1`: The step it snaps to: half a degree.
-- `double? pageStep`: The step of Page Up and Page Down.
-- `String? label`: Its name, under the value: Thermostat.
-- `RawChartValueFormat? valueFormat`: How the value is written: suffix ' °C', one decimal.
+- `double step = 1`: The step from one value to the next.
+- `double? pageStep`: How far Page Up and Page Down change it; null takes a tenth of the range.
+- `String? label`: The label below the value.
+- `RawChartValueFormat? valueFormat`: How the value is written, such as with a unit; null writes only the number.
 - `int tickCount = 5`: How many numbers there are around the dial, with the least and the greatest.
-- `double size = 180`: The dial's width.
+- `double size = 180`: Its size at the normal text size; it grows with the text and shrinks to fit.
 - `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 - `ValueChanged<double>? onChangeStart`: Called when a drag or a key begins to change the value.
 - `ValueChanged<double>? onChangeEnd`: Called when the change is over.

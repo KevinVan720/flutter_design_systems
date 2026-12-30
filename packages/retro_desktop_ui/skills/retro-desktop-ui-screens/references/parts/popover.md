@@ -14,13 +14,13 @@ A popover is a small panel beside the thing that opened it.
 
 `RetroDesktopPopover(…)`
 
-- `required WidgetBuilder content`: Builds the note in the open window.
-- `Widget? label`: The label on the built-in button.
+- `required WidgetBuilder content`: Builds what is in the panel.
+- `Widget? label`: The label of the button; null with an `anchorBuilder`.
 - `Widget? icon`: The icon of the button.
 - `Widget Function(BuildContext, void Function(), bool)? anchorBuilder`: Builds a button of your own; call `toggle` when it is pressed.
-- `double width = 280`: Sets the preferred width of the open panel.
+- `double width = 280`: The greatest width of the panel.
 - `RawPopoverAlign align = RawPopoverAlign.start`: The side of the button that the panel keeps to.
-- `String? semanticLabel`: Names the open popover.
+- `String? semanticLabel`: The name of the panel for a screen reader; null reads the `label`.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

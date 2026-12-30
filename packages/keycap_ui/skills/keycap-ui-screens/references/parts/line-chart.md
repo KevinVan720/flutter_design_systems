@@ -14,10 +14,10 @@ A line chart shows how a value rises and falls over time.
 
 `KeycapLineChart(…)`
 
-- `required List<String> labels`: The labels along the foot, one per value.
-- `required List<KeycapChartSeries> series`: The series.
-- `required String semanticLabel`: What it shows, for a screen reader.
-- `double height = 200`: Its height, the labels included.
+- `required List<String> labels`: The labels of the horizontal axis, one for each value.
+- `required List<KeycapChartSeries> series`: The series, drawn on the same scale.
+- `required String semanticLabel`: The name for a screen reader.
+- `double height = 200`: The height, with the labels.
 - `String Function(double)? valueText`: Writes a value with its unit; null writes the number in the user's language.
 - `bool loading = false`: Whether the values are still loading.
 - `Widget? empty`: Shown if there are no values; null says "No results" in the user's language.

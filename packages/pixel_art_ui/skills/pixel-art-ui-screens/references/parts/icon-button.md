@@ -13,11 +13,11 @@ An icon button is a button with a symbol in place of words.
 
 `PixelIconButton(…)`
 
-- `required Widget icon`: The glyph: usually a `PixelIcon`.
-- `required String semanticLabel`: What the key does, for a screen reader.
-- `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
-- `bool? isSelected`: Whether a toggle is on: the key stays latched half down. Null when it is no toggle.
-- `bool flat = false`: Whether it shows no key at rest, as a bar's quiet action.
+- `required Widget icon`: The icon, usually a `PixelIcon`.
+- `required String semanticLabel`: The name for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `bool? isSelected`: Whether it is on, for a button that switches something on and off; null for any other.
+- `bool flat = false`: Whether it has no surface of its own until the pointer is on it or it is pressed, such as in a bar.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

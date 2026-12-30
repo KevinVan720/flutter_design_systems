@@ -12,7 +12,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `ExpressiveBreadcrumb(…)`
 
-- `required List<ExpressiveBreadcrumbItem> items`: Path from the outermost folder to the current location.
+- `required List<ExpressiveBreadcrumbItem> items`: The steps, the current page last.
 - `int maxShown = 4`: The most steps to show, at least 3.
 - `String? semanticLabel`: The name for a screen reader; "Breadcrumbs" in the app's language when null.
 

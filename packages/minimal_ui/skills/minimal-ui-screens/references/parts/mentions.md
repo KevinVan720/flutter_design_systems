@@ -14,9 +14,9 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `MinimalMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `Color Function(RawMention)? colorOf`: The colour of a mention in the text.
-- `required Widget child`: The text field, with a RawMentionsController.
+- `required List<RawMentionTrigger> triggers`: The signs, and what each of them offers.
+- `Color Function(RawMention)? colorOf`: The colour of a mention, made lighter or darker until it can be read; null uses the accent colour.
+- `required Widget child`: The text field, or a widget around it.
 
 Used with it: [`MinimalTextArea`](text-area.md).
 

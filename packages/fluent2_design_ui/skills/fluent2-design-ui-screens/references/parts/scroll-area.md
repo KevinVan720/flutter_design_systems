@@ -14,13 +14,13 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 `Fluent2ScrollArea(…)`
 
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
-- `required ScrollController controller`: The scroll position, also given to child.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `required ScrollController controller`: The scroll controller.
 - `required Widget child`: The scroll view.
-- `Axis axis = Axis.vertical`: The way it scrolls.
-- `String? semanticLabel`: The region's name.
-- `bool thumbVisibility = false`: Keeps the scrollbar thumb visible while the content can scroll.
+- `Axis axis = Axis.vertical`: The direction in which it scrolls.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool thumbVisibility = false`: Whether the bar is always shown.
 
 ## Browse the stops
 

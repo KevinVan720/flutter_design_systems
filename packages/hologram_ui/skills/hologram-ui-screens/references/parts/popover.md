@@ -14,11 +14,11 @@ A popover is a small panel beside the thing that opened it.
 
 `HologramPopover(…)`
 
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the control that opens it, given its anchor: `anchor.toggle` opens and closes it.
-- `required Widget Function(BuildContext, void Function()) content`: What it holds, given a way to close it.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button that opens it.
+- `required Widget Function(BuildContext, void Function()) content`: Builds what is in it.
+- `String? semanticLabel`: Its label for a screen reader.
 - `RawPopoverAlign align = RawPopoverAlign.start`: How it is aligned with the button: with its start, its centre or its end.
-- `double width = 300`: Its widest; a narrow window takes it in.
+- `double width = 300`: Its greatest width.
 
 Used with it: [`HologramButton`](button.md).
 

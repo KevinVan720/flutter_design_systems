@@ -8,10 +8,10 @@ A file upload takes a file from someone’s device.
 
 `TermFileField(…)`
 
-- `required List<String> files`: Files already selected.
-- `required VoidCallback? onBrowse`: Opens the browser’s file chooser.
-- `ValueChanged<int>? onRemoved`: Removes the chosen file from this example.
-- `String? labelText`: Identifies the attachment field.
+- `required List<String> files`: The names of the files.
+- `required VoidCallback? onBrowse`: Called when its button is pressed; null disables it.
+- `ValueChanged<int>? onRemoved`: Called with the index of the file whose remove button is pressed; null shows none.
+- `String? labelText`: The label, in the top of the frame.
 - `String? hintText`: Shown while there is no file; null takes `TermLocalizations.noFileLabel`.
 - `String? helperText`: The help text under it.
 - `Widget? label`: A widget in place of `labelText`.

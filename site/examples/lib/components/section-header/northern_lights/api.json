@@ -1,4 +1,8 @@
 {
   "widget": "AuroraSectionHeader",
-  "parameters": {}
+  "parameters": [
+    "title",
+    "trailing",
+    "style"
+  ]
 }

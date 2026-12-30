@@ -15,8 +15,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 `CyberdeckProgressBar(…)`
 
 - `required double value`: How much is done, from 0 to 1.
-- `String? semanticLabel`: What a screen reader calls it.
-- `Color? color`: The done segments' colour, in place of the fill colour (a status's).
+- `String? semanticLabel`: The name for a screen reader.
+- `Color? color`: The colour of what is done; null takes that of the style.
 
 Used with it: [`CyberdeckButton`](button.md).
 

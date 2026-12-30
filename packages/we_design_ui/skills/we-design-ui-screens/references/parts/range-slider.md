@@ -13,17 +13,17 @@ A range slider sets a lowest and a highest value on one track.
 
 `WeRangeSlider(…)`
 
-- `required WeRangeValues values`: Where the two knobs stand.
-- `required ValueChanged<WeRangeValues>? onChanged`: Called with both as one moves; null turns the slider off.
-- `double min = 0`: The least value.
-- `double max = 1`: The greatest value.
-- `int? divisions`: How many steps it has; null: none.
-- `double minGap = 0`: The least room between the two.
-- `String? startLabel`: The first knob's name for a screen reader.
-- `String? endLabel`: The second knob's name for a screen reader.
-- `String Function(double)? semanticFormatterCallback`: What a screen reader says for a value.
-- `ValueChanged<WeRangeValues>? onChangeStart`: Called as a drag begins.
-- `ValueChanged<WeRangeValues>? onChangeEnd`: Called as a drag ends.
+- `required WeRangeValues values`: The start and the end of the range.
+- `required ValueChanged<WeRangeValues>? onChanged`: Called with the new range while a handle moves; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `int? divisions`: The number of steps; null for none.
+- `double minGap = 0`: The least distance between the two values.
+- `String? startLabel`: The name of the first handle for a screen reader.
+- `String? endLabel`: The name of the second handle for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: Returns what a screen reader says for a value.
+- `ValueChanged<WeRangeValues>? onChangeStart`: Called with the value when a drag starts.
+- `ValueChanged<WeRangeValues>? onChangeEnd`: Called with the value when a drag ends.
 
 ## Choose a price range
 

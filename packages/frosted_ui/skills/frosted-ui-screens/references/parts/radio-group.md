@@ -14,11 +14,11 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `FrostedRadioGroup<T>(…)`
 
-- `required List<FrostedRadio<T>> options`: Pickup and Courier in reading order.
-- `String? labelText`: Names the choice the group represents.
+- `required List<FrostedRadio<T>> options`: The options.
+- `String? labelText`: The label above the group.
 - `Widget? label`: The label as a widget, instead of `labelText`.
-- `T? value`: The single chosen delivery method.
-- `ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
+- `T? value`: The selected value; null for none.
+- `ValueChanged<T>? onChanged`: Called with the selected value; null disables the group.
 - `String? errorText`: The error message below the group; null for none.
 - `Widget? error`: The error message as a widget, instead of `errorText`.
 

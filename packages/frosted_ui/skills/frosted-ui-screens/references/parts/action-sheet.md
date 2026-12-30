@@ -14,10 +14,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `FrostedActionSheet<T>(…)`
 
-- `required List<FrostedActionSheetAction<T>> actions`: Named options with typed return values.
-- `Widget? title`: Heading above the choices.
+- `required List<FrostedActionSheetAction<T>> actions`: The actions.
+- `Widget? title`: What the actions are for.
 - `Widget? message`: A sentence below the title.
-- `Widget? cancelLabel`: Text on the dismissal button.
+- `Widget? cancelLabel`: The label of the button to cancel; null uses "Cancel" in the reader's language.
 
 ## Its pieces
 

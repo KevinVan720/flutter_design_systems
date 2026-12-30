@@ -13,10 +13,10 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `RetroDesktopInputGroup(…)`
 
-- `TextEditingController? controller`
-- `FocusNode? focusNode`
-- `bool autofocus = false`
-- `String? labelText`: Identifies the value and its unit.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: A widget in place of `hintText`.
@@ -25,12 +25,12 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `String? errorText`: The error text under it, in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
 - `String? prefix`: The fixed text before what is typed.
-- `String? suffix`: Fixed kilogram unit beside the editable value.
+- `String? suffix`: The fixed text after what is typed.
 - `Widget? leading`: What is at the start, usually an icon.
 - `Widget? trailing`: What is at the end, such as a small button.
 - `bool enabled = true`: Whether it can be used.
-- `TextInputType? keyboardType`: Requests a keyboard with decimal input.
-- `ValueChanged<String>? onChanged`: Receives only the editable portion.
+- `TextInputType? keyboardType`: The kind of keyboard.
+- `ValueChanged<String>? onChanged`: Called with the new text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the keyboard's action button is pressed.
 
 Used with it: [`RetroDesktopSurface`](page.md).

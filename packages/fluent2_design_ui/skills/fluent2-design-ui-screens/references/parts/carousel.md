@@ -14,16 +14,16 @@ A carousel shows a short series of items that people move through sideways.
 
 `Fluent2CarouselView(…)`
 
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `bool autofocus = false`: Requests focus when the control first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `required List<Widget> children`: The slides.
-- `String? semanticLabel`: What a screen reader calls it.
-- `int initialItem = 0`: The first slide shown.
-- `bool looping = false`: Whether it runs past its ends.
-- `Duration? autoplay`: How long each slide stays, when it turns by itself.
-- `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `ValueChanged<int>? onChanged`: Told the slide it settles on.
-- `double aspect = 16 / 9`: The viewport's width over its height.
+- `String? semanticLabel`: The name for a screen reader.
+- `int initialItem = 0`: The index of the first slide shown.
+- `bool looping = false`: Whether the first slide follows the last.
+- `Duration? autoplay`: The time until the next slide comes by itself, with a button to pause; null doesn't move by itself.
+- `RawCarouselController? controller`: Shows another slide from your code, and tells which one is shown.
+- `ValueChanged<int>? onChanged`: Called with the index of the new slide.
+- `double aspect = 16 / 9`: The width of a slide divided by its height.
 
 Used with it: [`Fluent2Button`](button.md).
 

@@ -14,15 +14,15 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `PixelRadioGroup<T>(…)`
 
-- `required List<T> options`: The choices.
-- `required T? groupValue`: The chosen one.
-- `required String Function(T) labelOf`: A choice's words: its row's label, and its name to a screen reader.
-- `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the group off.
+- `required List<T> options`: The options, in order.
+- `required T? groupValue`: The chosen option; null for none.
+- `required String Function(T) labelOf`: The label of an option.
+- `required ValueChanged<T>? onChanged`: Called with the option that is chosen; null disables all of them.
 - `Widget Function(BuildContext, T)? itemBuilder`: Builds the label of an option, in place of the text from `labelOf`.
-- `bool Function(T)? isEnabled`: Whether a choice can be chosen; the arrows pass over one that can't.
-- `Axis direction = Axis.vertical`: A column of choices, or a row that wraps.
-- `String? semanticLabel`: The group's name, for a screen reader; here the field's label names it.
-- `String? errorText`: What is wrong, under the choices; every gem shows the error.
+- `bool Function(T)? isEnabled`: Whether an option can be chosen; all of them when null.
+- `Axis direction = Axis.vertical`: Whether the options are below each other or side by side.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? errorText`: The error text under it; null when there is no error.
 
 Used with it: [`PixelField`](rows-and-forms.md), [`PixelGapY`](page.md).
 

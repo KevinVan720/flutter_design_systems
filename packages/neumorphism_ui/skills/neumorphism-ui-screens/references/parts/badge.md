@@ -13,10 +13,10 @@ A count badge shows a small number beside a name or a symbol.
 
 `NeumorphicBadge(count, …)`
 
-- `int count`: The number represented by the badge.
-- `String? semanticLabel`: An optional accessible description of the count.
-- `int max = 99`: Sets the highest count displayed before the overflow marker.
-- `Widget? child`: Optional content carrying the badge.
+- `int count`: The number.
+- `String? semanticLabel`: What a screen reader reads for it, such as "3 new"; null reads what the badge shows.
+- `int max = 99`: The largest number that it shows; a larger one becomes this number with a plus sign.
+- `Widget? child`: What it marks; null shows the badge on its own.
 
 Used with it: [`NeumorphicButton`](button.md).
 

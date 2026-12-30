@@ -1,16 +1,16 @@
 {
   "widget": "NothingGauge",
-  "parameters": {
-    "value": "The current reading.",
-    "min": "The low end of the scale.",
-    "max": "The high end of the scale.",
-    "low": "Readings below this count as low.",
-    "high": "Readings above this count as high.",
-    "optimum": "The best reading. Further from it the strokes turn amber, then red.",
-    "label": "The text under the reading.",
-    "valueFormat": "How the reading is written. By default as a percentage.",
-    "size": "The diameter of the gauge.",
-    "child": "With `NothingGauge.dial`: what stands in the middle of the ring.",
-    "semanticLabel": "The name of the gauge, for a screen reader."
-  }
+  "parameters": [
+    "value",
+    "min",
+    "max",
+    "low",
+    "high",
+    "optimum",
+    "label",
+    "valueFormat",
+    "size",
+    "child",
+    "semanticLabel"
+  ]
 }

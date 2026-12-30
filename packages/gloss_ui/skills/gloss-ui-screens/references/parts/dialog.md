@@ -14,9 +14,9 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `GlossDialog(…)`
 
-- `required Widget title`: Heading that identifies the dialog.
-- `Widget? content`: Widget between the title and the keys.
-- `List<GlossDialogAction> actions = const []`: GlossDialogAction entries in reading order. Use primary for the confirming key.
+- `required Widget title`: What it asks.
+- `Widget? content`: What it says.
+- `List<GlossDialogAction> actions = const []`: The buttons, in reading order, the confirming one last.
 
 Used with it: [`GlossButton`](button.md), [`GlossDialogAction`](over-the-page.md).
 

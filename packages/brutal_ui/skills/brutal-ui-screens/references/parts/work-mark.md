@@ -14,9 +14,9 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `BrutalWorkMark(…)`
 
-- `required RawWorkState state`: Waiting, working, needs you, paused, done or failed.
+- `required RawWorkState state`: The state.
 - `double size = 20`: The size at the normal text size.
-- `String? semanticLabel`: What a screen reader says in place of the state.
+- `String? semanticLabel`: What a screen reader reads; null reads the state in the user's language, and an empty one nothing.
 
 Used with it: [`BrutalButton`](button.md), [`BrutalListTile`](list-row.md).
 

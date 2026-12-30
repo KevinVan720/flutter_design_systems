@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `ApplianceNavigationBar(…)`
 
-- `required List<ApplianceDestination> destinations`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `required ValueChanged<int> onSelected`: Receives the index of the chosen destination.
+- `required List<ApplianceDestination> destinations`: The destinations, in order.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onSelected`: Called with the index of the destination the user pressed.
 - `Widget? trailing`: A widget at the end, after the destinations, as a button for the main action.
 
 ## Its pieces

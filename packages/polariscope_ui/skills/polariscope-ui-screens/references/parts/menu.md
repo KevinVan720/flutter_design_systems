@@ -14,9 +14,9 @@ A menu is a list of commands or choices that opens from a button.
 
 `PolariscopeMenu(…)`
 
-- `required List<PolariscopeMenuEntry> entries`: The items: each a `PolariscopeMenuEntry` with a label and `onPressed`, an optional icon, shortcut and `children` for a submenu. `checked` marks the one in force.
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the anchor; its `RawOverlayAnchor` opens, closes and toggles the menu.
-- `String? semanticLabel`: Names the menu for a screen reader.
+- `required List<PolariscopeMenuEntry> entries`: The entries, in order.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button.
+- `String? semanticLabel`: The name for a screen reader.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Whether it is aligned with the start, the middle or the end of the button.
 
 ## Its pieces

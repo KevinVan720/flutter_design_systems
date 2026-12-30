@@ -13,10 +13,10 @@ An avatar stands for a person, with a photo or initials.
 
 `CyberdeckAvatar(…)`
 
-- `String? initials`: Short 1–2 letter initials.
-- `Widget? child`: Optional custom image or icon child.
-- `double size = 40`: Outer square size.
-- `String? semanticLabel`: Screen-reader label.
+- `String? initials`: One or two letters.
+- `Widget? child`: A picture or an icon in place of the initials.
+- `double size = 40`: Its width.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`CyberdeckButton`](button.md).
 

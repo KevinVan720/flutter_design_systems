@@ -14,20 +14,20 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `OneCombobox<T>(…)`
 
-- `required Iterable<T> options`: The choices. Typing filters them.
+- `required Iterable<T> options`: The options.
 - `required String Function(T) displayStringForOption`: The text of an option.
-- `required ValueChanged<T>? onSelected`: Called with the chosen option.
-- `T? value`: The chosen option, with a check in the list.
-- `String? labelText`: The label above the field.
-- `String? hintText`: The hint in an empty field.
-- `String? helperText`: Help under the field.
-- `String? errorText`: An error message under the field. The line under the field turns red.
+- `required ValueChanged<T>? onSelected`: Called with the chosen option; null disables it.
+- `T? value`: The chosen option.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `bool required = false`: Whether it has to be filled in.
-- `bool enabled = true`: Whether the field can be used.
-- `bool requireSelection = false`: Whether only one of the options is accepted. Any other text is removed when you leave the field.
-- `bool Function(T)? isOptionEnabled`: Decides which options can be chosen.
-- `TextEditingController? controller`: The controller of the text. By default the field has its own.
-- `FocusNode? focusNode`: The focus node of the field.
+- `bool enabled = true`: Whether it can be used.
+- `bool requireSelection = false`: Whether a text that is no option is replaced by the last chosen one when the field loses the focus.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `OneStyle? menuStyle`: The style of the list, over `OneThemeData.menuStyle`.
 
 ## Find a city

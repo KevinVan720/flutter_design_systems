@@ -14,17 +14,17 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 `ComicGauge(…)`
 
-- `required double value`: The reading, held between min and max: 72.
+- `required double value`: The value; outside `min` and `max` it is shown at the end.
 - `double min = 0`: The lowest value.
 - `double max = 1`: The highest value.
 - `double? low`: Below this the value is low; null for no such limit.
 - `double? high`: Above this the value is high; null for no such limit.
 - `double? optimum`: The best value.
-- `String? label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
-- `RawChartValueFormat? valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
+- `String? label`: The label under the value.
+- `RawChartValueFormat? valueFormat`: How the value and the ends of the scale are written.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
 - `String? semanticValue`: What a screen reader reads as the value; null uses the text that is shown.
-- `double size = 168`: The gauge's width. A band round at both ends, inked as Comic's bars: the track the bar's, the part up to the reading in the bar's fill and dots, an ink line where the fill ends, the whole band outlined in ink.
+- `double size = 168`: The width.
 
 Used with it: [`ComicButton`](button.md).
 

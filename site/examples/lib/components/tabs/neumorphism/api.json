@@ -1,10 +1,10 @@
 {
   "widget": "NeumorphicTabBar",
-  "parameters": {
-    "tabs": "Section names in reading order.",
-    "selectedIndex": "Index of the visible section.",
-    "onChanged": "Receives the chosen index.",
-    "semanticLabel": "Accessible name for the group.",
-    "style": "Overrides the tabs and labels."
-  }
+  "parameters": [
+    "tabs",
+    "selectedIndex",
+    "onChanged",
+    "semanticLabel",
+    "style"
+  ]
 }

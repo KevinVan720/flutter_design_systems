@@ -1,13 +1,13 @@
 {
   "widget": "showSpectrumBottomSheet",
-  "parameters": {
-    "context": "A context inside the app, below its navigator.",
-    "builder": "Builds the content of the sheet.",
-    "title": "The heading, with a close button beside it.",
-    "snapSizes": "The heights the sheet stops at, as fractions of the screen's height.",
-    "barrierDismissible": "Whether a tap outside closes the sheet.",
-    "maxWidth": "The largest width on a wide screen.",
-    "actions": "Buttons at the bottom of the sheet."
-  },
+  "parameters": [
+    "context",
+    "builder",
+    "title",
+    "snapSizes",
+    "barrierDismissible",
+    "maxWidth",
+    "actions"
+  ],
   "keyboardNote": "Drag the sheet down, press Escape or tap outside it to close it."
 }

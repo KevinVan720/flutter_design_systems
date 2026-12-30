@@ -14,12 +14,12 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `MinimalToggleGroup<T>(…)`
 
-- `required List<MinimalToggleItem<T>> items`: List and Grid, in reading order.
-- `required Set<T> selected`: Current layout.
-- `ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
+- `required List<MinimalToggleItem<T>> items`: The buttons.
+- `required Set<T> selected`: The values that are on.
+- `ValueChanged<Set<T>>? onSelectionChanged`: Called with the values that are on after a press; null disables it.
 - `bool multiSelectionEnabled = false`: Whether more than one can be on.
 - `bool emptySelectionAllowed = false`: Whether the last one can be switched off.
-- `String? semanticLabel`: Names the group.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool small = false`: Whether it is 28 high instead of 32.
 - `bool outlined = true`: Whether it has a frame.
 

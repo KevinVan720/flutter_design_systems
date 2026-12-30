@@ -14,11 +14,11 @@ A popover is a small panel beside the thing that opened it.
 
 `KeycapPopover(…)`
 
-- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Draws the key that opens it.
-- `required Widget Function(BuildContext, void Function()) content`: What it holds; `close` puts it away.
-- `String? semanticLabel`: Its name, for a screen reader.
+- `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button, which opens the panel with the anchor it gets.
+- `required Widget Function(BuildContext, void Function()) content`: Builds the content, with a function that closes the panel.
+- `String? semanticLabel`: The name for a screen reader.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Whether it is in line with the start, the middle or the end of the button.
-- `double width = 300`: Its width.
+- `double width = 300`: The width.
 
 Used with it: [`KeycapButton`](button.md).
 

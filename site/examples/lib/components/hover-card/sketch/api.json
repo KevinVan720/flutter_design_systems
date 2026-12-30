@@ -1,9 +1,9 @@
 {
   "widget": "SketchHoverCard",
-  "parameters": {
-    "child": "The widget that opens the card on hover or focus.",
-    "content": "What it holds.",
-    "width": "Its width.",
-    "semanticLabel": "What a screen reader calls it."
-  }
+  "parameters": [
+    "child",
+    "content",
+    "width",
+    "semanticLabel"
+  ]
 }

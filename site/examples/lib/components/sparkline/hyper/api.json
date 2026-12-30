@@ -1,10 +1,10 @@
 {
   "widget": "HyperSparkline",
-  "parameters": {
-    "values": "The values, oldest first. Null leaves a gap.",
-    "semanticLabel": "What the line shows, for a screen reader, such as its trend.",
-    "width": "The width of the line.",
-    "height": "The height of the line.",
-    "style": "The feel for this line: `accent` is its colour."
-  }
+  "parameters": [
+    "values",
+    "semanticLabel",
+    "width",
+    "height",
+    "style"
+  ]
 }

@@ -34,8 +34,8 @@ A count to step up and down.
 - `String? semanticLabel`: The name for a screen reader.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says a value; the number when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `GlassHoldToConfirm`
 
@@ -52,8 +52,8 @@ A button that fills while it is held, for what can't be undone.
 - `GlassButtonSize size = GlassButtonSize.large`: How large it is.
 - `bool isDestructiveAction = false`: Whether it deletes or ends something: its words are red, and red fills it.
 - `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; Flutter's error report does when null.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
 
 ## Its pieces

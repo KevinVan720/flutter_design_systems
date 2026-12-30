@@ -854,7 +854,7 @@ class _ChartPainter extends CustomPainter {
           final picked = i == selected;
           neumorphicChartRaised(
             canvas,
-            Path()..addRRect(pill),
+            neumorphicRound(pill),
             picked ? neumorphicPickedInk(colors, ink) : ink,
             colors,
             lifted: picked,
@@ -891,7 +891,7 @@ class _ChartPainter extends CustomPainter {
       for (final (point, picked) in points) {
         neumorphicChartRaised(
           canvas,
-          Path()..addOval(
+          neumorphicOval(
             Rect.fromCircle(
               center: point,
               radius: picked ? (focused ? 6 : 5) : 3.5,
@@ -1403,11 +1403,20 @@ void _paintSlice(
   double relief = 1,
 }) {
   final ink = _seriesInk(colors, index);
-  final outer = oval.inflate(width / 2), inner = oval.deflate(width / 2);
-  final band = Path()
-    ..arcTo(outer, start, sweep, true)
-    ..arcTo(inner, start + sweep, -sweep, false)
-    ..close();
+  final band = neumorphicShape(
+    ('slice', start, sweep, width),
+    oval.inflate(width / 2),
+    // An arc of a whole turn, as one share alone has, would be empty.
+    (outer) => sweep > 2 * math.pi - .001
+        ? (Path()
+            ..fillType = PathFillType.evenOdd
+            ..addOval(outer)
+            ..addOval(outer.deflate(width)))
+        : (Path()
+            ..arcTo(outer, start, sweep, true)
+            ..arcTo(outer.deflate(width), start + sweep, -sweep, false)
+            ..close()),
+  );
   if (index < 3) {
     // Raised out of the ring's groove in the ink.
     neumorphicChartRaised(
@@ -1468,10 +1477,14 @@ class _DonutPainter extends CustomPainter {
     // The ring pressed into the face as a groove; the slices stand raised in it.
     neumorphicChartGroove(
       canvas,
-      Path()
-        ..fillType = PathFillType.evenOdd
-        ..addOval(oval.inflate(width / 2 + 3))
-        ..addOval(oval.deflate(width / 2 + 3)),
+      neumorphicShape(
+        ('groove', width),
+        oval.inflate(width / 2 + 3),
+        (outer) => Path()
+          ..fillType = PathFillType.evenOdd
+          ..addOval(outer)
+          ..addOval(outer.deflate(width + 6)),
+      ),
       colors,
       flat: flat,
       rtl: rtl,
@@ -1699,8 +1712,9 @@ class _SparkPainter extends CustomPainter {
     // Where it stands now: a knob raised in the ink.
     neumorphicChartRaised(
       canvas,
-      Path()
-        ..addOval(Rect.fromCircle(center: at(points.length - 1), radius: 3.5)),
+      neumorphicOval(
+        Rect.fromCircle(center: at(points.length - 1), radius: 3.5),
+      ),
       ink,
       colors,
       rtl: rtl,

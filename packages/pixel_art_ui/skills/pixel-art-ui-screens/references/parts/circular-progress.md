@@ -14,7 +14,7 @@ Circular progress shows in a small space that a task is running.
 
 `PixelSpinner(…)`
 
-- `String? semanticLabel`: What a screen reader hears; the localized "loading" when null.
+- `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 Used with it: [`PixelButton`](button.md), [`PixelGrid`](drawn-in-pixels.md), [`PixelText`](drawn-in-pixels.md).
 

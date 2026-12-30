@@ -1,19 +1,19 @@
 {
   "widget": "NothingTextField",
-  "parameters": {
-    "labelText": "The label above the field.",
-    "hintText": "The hint in an empty field.",
-    "onChanged": "Called with the text as it changes.",
-    "controller": "The controller of the text. By default the field has its own.",
-    "helperText": "Help under the field.",
-    "errorText": "An error message under the field. The edge turns red.",
-    "leading": "An icon before the text.",
-    "trailing": "An icon or a `NothingFieldButton` after the text.",
-    "prefixText": "Words before the text that are not part of it, for example a currency.",
-    "suffixText": "Words after the text that are not part of it, for example a unit.",
-    "required": "Whether it has to be filled in. The name gets a star.",
-    "readOnly": "Whether the text can be read and copied but not changed.",
-    "suggestion": "The whole text as it could go on. The part after the caret shows fainter."
-  },
+  "parameters": [
+    "labelText",
+    "hintText",
+    "onChanged",
+    "controller",
+    "helperText",
+    "errorText",
+    "leading",
+    "trailing",
+    "prefixText",
+    "suffixText",
+    "required",
+    "readOnly",
+    "suggestion"
+  ],
   "keyboardNote": "The edge turns black while you type, or white on a dark page."
 }

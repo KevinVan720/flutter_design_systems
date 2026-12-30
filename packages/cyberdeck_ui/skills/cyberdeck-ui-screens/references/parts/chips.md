@@ -14,11 +14,11 @@ Chips are small labels that each turn a filter on or off.
 
 `CyberdeckChip(…)`
 
-- `required Widget label`: Its text: usually a `Text`, set in capitals.
-- `bool selected = false`: Whether it is chosen.
-- `ValueChanged<bool>? onSelected`: Called with the new choice; null turns it off.
-- `Widget? icon`: An icon before the label.
-- `FocusNode? focusNode`: Its focus node.
+- `required Widget label`: The label.
+- `bool selected = false`: Whether it is on.
+- `ValueChanged<bool>? onSelected`: Called with the new value; null disables it.
+- `Widget? icon`: The icon before the label.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Filter saved items

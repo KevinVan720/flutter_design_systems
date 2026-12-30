@@ -1,25 +1,25 @@
 {
   "widget": "AntMeter",
-  "parameters": {
-    "parts": "The parts, in order.",
-    "total": "The whole the `parts` are of; null, or less than they are together: their sum.",
-    "freeLabel": "What is left of `total`, in words (\"Free\"), which makes it a part to pick as the others; null: only the empty track.",
-    "formatValue": "A part's value in words (\"84.2 GB\"); null: the reader's number alone.",
-    "legend": "Whether each part has a line under the bar with its name and its value.",
-    "onActivePartChanged": "Hears the part picked, by its place in `parts`, or `parts`' length for what is free; null: none.",
-    "labelText": "Its name, over it.",
-    "thickness": "How thick the bar is; 8 when null, as an `AntProgress` is.",
-    "semanticLabel": "What a screen reader calls it, where no `labelText` shows a name."
-  },
+  "parameters": [
+    "parts",
+    "total",
+    "freeLabel",
+    "formatValue",
+    "legend",
+    "onActivePartChanged",
+    "labelText",
+    "thickness",
+    "semanticLabel"
+  ],
   "keyboardNote": "Use `AntMeter` for the parts of one whole and `AntProgress` for a single share.",
   "also": [
     {
       "widget": "AntProgress",
-      "parameters": {
-        "value": "How far it has come, 0 to 1; null when nobody knows.",
-        "status": "How it stands; `AntProgressStatus.success` once it is full when null.",
-        "info": "What stands in place of the share."
-      }
+      "parameters": [
+        "value",
+        "status",
+        "info"
+      ]
     }
   ]
 }

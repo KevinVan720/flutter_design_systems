@@ -14,14 +14,14 @@ A multi-select is a field that holds several answers from a list.
 
 `BrutalTagInput<T>(…)`
 
-- `required List<T> values`: Labels already on the draft.
-- `required ValueChanged<List<T>> onChanged`: Receives the updated collection after an addition or removal.
-- `Iterable<T> options = const []`: Labels available to attach.
+- `required List<T> values`: The values.
+- `required ValueChanged<List<T>> onChanged`: Called with the new values.
+- `Iterable<T> options = const []`: The options, when there is no `search`.
 - `RawOptionSearch<T>? search`: Finds the options for a text, instead of `options`.
 - `Duration? debounceDuration`: How long the user has to stop typing before `search` runs; null runs it for every letter.
 - `required String Function(T) displayStringForOption`: The text of a value.
 - `T? Function(String)? onCreate`: Makes a value from a text that is no option; null allows only options.
-- `String? labelText`: Names the collection of selected tags.
+- `String? labelText`: The label above the field.
 - `String? hintText`: The text in the empty field.
 - `String? helperText`: The help text below the field.
 - `String? errorText`: The error text below the field.

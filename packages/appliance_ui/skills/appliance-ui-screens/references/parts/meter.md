@@ -13,10 +13,10 @@ A meter shows how much of a limited amount is in use.
 
 `ApplianceMeter(…)`
 
-- `required double value`: Occupied fraction between zero and one.
-- `required Widget label`: Names the measured quantity.
+- `required double value`: The value, from 0 to 1.
+- `required Widget label`: The label: a `Text` or any widget.
 - `String? valueText`: The value as text, as "6.2 of 10 GB"; null writes it in percent.
-- `double high = 0.85`: Sets the threshold for a high reading.
+- `double high = 0.85`: Where the red end of the scale begins, from 0 to 1.
 - `double width = 160`: The width of the gauge.
 - `Axis direction = Axis.vertical`: Whether the label and the value stand below the gauge or beside it.
 

@@ -14,9 +14,9 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `HologramNavigationBar(…)`
 
-- `required List<HologramDestination> destinations`: The places: `HologramDestination`s, each a glyph and a name.
-- `required int selectedIndex`: The current place.
-- `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
+- `required List<HologramDestination> destinations`: The sections.
+- `required int selectedIndex`: The index of the current section.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen section.
 
 ## Its pieces
 

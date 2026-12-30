@@ -14,9 +14,9 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 `NeumorphicNavigationDrawer(…)`
 
-- `required List<NeumorphicNavItem> items`: The destinations in reading order.
-- `int selectedIndex = 0`: Zero-based index of the visible page.
-- `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<NeumorphicNavItem> items`: The destinations, in order.
+- `int selectedIndex = 0`: The index of the selected destination.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination.
 - `Widget? header`: A widget above the destinations, such as the app's brand.
 - `Widget? footer`: A widget below the destinations, such as the account.
 - `String? semanticLabel`: The name for a screen reader; null uses a text in the user's language.

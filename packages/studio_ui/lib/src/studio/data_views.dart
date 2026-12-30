@@ -1299,13 +1299,14 @@ class _StudioDataInk {
   Color get _danger => c.redOnGlass();
 
   // A lit lamp's glow: on the dark glass only.
-  void _glow(Canvas canvas, Path lamp, Color light) {
+  void _glow(Canvas canvas, RRect lamp, Color light, {ShapeBorder? shape}) {
     if (c.litReadout) return;
-    canvas.drawPath(
+    paintSoftShadow(
+      canvas,
       lamp,
-      Paint()
-        ..color = light.withValues(alpha: 0.55)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      shape: shape,
+      color: light.withValues(alpha: 0.55),
+      sigma: 3,
     );
   }
 
@@ -1335,17 +1336,13 @@ class _StudioDataInk {
   }) {
     final light = _light(series);
     final r = picked ? 5.0 : 3.5;
-    final lamp = switch (series % 3) {
-      2 =>
-        Path()..addRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCircle(center: centre, radius: r),
-            const Radius.circular(1),
-          ),
-        ),
-      _ => Path()..addOval(Rect.fromCircle(center: centre, radius: r)),
-    };
-    _glow(canvas, lamp, light);
+    final corner = Radius.circular(series % 3 == 2 ? 1 : r);
+    final face = RRect.fromRectAndRadius(
+      Rect.fromCircle(center: centre, radius: r),
+      corner,
+    );
+    final lamp = Path()..addRRect(face);
+    _glow(canvas, face, light);
     if (series % 3 == 1) {
       canvas.drawCircle(
         centre,
@@ -1387,16 +1384,13 @@ class _StudioDataInk {
   // A square lamp per cell, lit by its value in four steps; below zero (on a
   // scale that crosses it) in the danger light; zero the unlit lamp.
   void paintCell(Canvas canvas, Rect cell, double f, double? signed) {
-    final lamp = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          cell,
-          Radius.circular(math.min(theme.radiusCap, cell.shortestSide / 4)),
-        ),
-      );
+    final lamp = RRect.fromRectAndRadius(
+      cell,
+      Radius.circular(math.min(theme.radiusCap, cell.shortestSide / 4)),
+    );
     final step = ((signed?.abs() ?? f) * 4).ceil() / 4;
     if (step == 0) {
-      canvas.drawPath(lamp, Paint()..color = _off);
+      canvas.drawRRect(lamp, Paint()..color = _off);
       return;
     }
     final light = Color.lerp(
@@ -1405,7 +1399,7 @@ class _StudioDataInk {
       0.25 + 0.75 * step,
     )!;
     if (step == 1) _glow(canvas, lamp, light);
-    canvas.drawPath(lamp, Paint()..color = light);
+    canvas.drawRRect(lamp, Paint()..color = light);
   }
 
   // The picked cell is lit: the lamp's light glows from the cell itself and
@@ -1559,7 +1553,15 @@ class _StudioDataInk {
         )
         ..close();
       if (i < lit) {
-        _glow(canvas, arc, light);
+        _glow(
+          canvas,
+          RRect.fromRectAndRadius(
+            Rect.fromCircle(center: centre, radius: radius),
+            Radius.zero,
+          ),
+          light,
+          shape: _SliceShape(from, step * .76, 8),
+        );
         canvas.drawPath(arc, Paint()..color = light);
       } else {
         canvas.drawPath(arc, Paint()..color = _off);
@@ -1614,20 +1616,17 @@ class _StudioDataInk {
     required bool error,
     bool focused = false,
   }) {
-    final lamp = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(scale.center.dx, scale.top + 11),
-            width: 4,
-            height: 22,
-          ),
-          const Radius.circular(1),
-        ),
-      );
+    final lamp = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: Offset(scale.center.dx, scale.top + 11),
+        width: 4,
+        height: 22,
+      ),
+      const Radius.circular(1),
+    );
     final light = error ? _danger : c.readoutLit;
     _glow(canvas, lamp, light);
-    canvas.drawPath(lamp, Paint()..color = light);
+    canvas.drawRRect(lamp, Paint()..color = light);
   }
 
   TextStyle rulerReading({required bool error}) =>
@@ -1636,4 +1635,40 @@ class _StudioDataInk {
         fontFeatures: const [FontFeature.tabularFigures()],
         shadows: c.readoutGlow(error ? _danger : c.onReadout),
       );
+}
+
+// The outline of a slice of a ring [width] wide, for a glow that needs no blur.
+class _SliceShape extends ShapeBorder {
+  const _SliceShape(this.start, this.sweep, this.width);
+
+  final double start, sweep, width;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => Path()
+    ..arcTo(rect, start, sweep, true)
+    ..arcTo(rect.deflate(width), start + sweep, -sweep, false)
+    ..close();
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _SliceShape &&
+      other.start == start &&
+      other.sweep == sweep &&
+      other.width == width;
+
+  @override
+  int get hashCode => Object.hash(start, sweep, width);
 }

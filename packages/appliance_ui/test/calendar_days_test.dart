@@ -2,7 +2,6 @@
 // (an app's RawTapTargetScope can raise it), and read in the app's digits.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 Future<void> _show(
   WidgetTester tester, {

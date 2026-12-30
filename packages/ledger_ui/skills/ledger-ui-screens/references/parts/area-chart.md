@@ -13,16 +13,16 @@ An area chart is a line chart with the space below the line filled.
 
 `LedgerCumulativeChart(…)`
 
-- `required List<double> cumulative`: Running total for each recorded day.
-- `required double budget`: Limit shown by the budget rule.
-- `required int days`: Number of days available in the month.
-- `required double high`: Upper bound of the plot.
-- `required List<LedgerGridLine> grid`: Values and labels for the ruler.
+- `required List<double> cumulative`: What was spent by the end of each day, up to today.
+- `required double budget`: The budget of the month.
+- `required int days`: How many days the month has.
+- `required double high`: The value at the top of the chart.
+- `required List<LedgerGridLine> grid`: The dotted lines across, with their values.
 - `required Widget budgetLabel`: The text at the line of the budget.
 - `LedgerChartNote? note`: A note at one of the days.
 - `required DateTime month`: The month it shows; the day is not used.
-- `double? height`: Sets the plot height.
-- `String? semanticLabel`: Spoken summary of the totals.
+- `double? height`: The height; null follows the width.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
 - `String? labelHeader`: The heading of the first column of that table, such as "Month"; null shows none.
 

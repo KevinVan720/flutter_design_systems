@@ -14,8 +14,8 @@ A text area takes an answer of several lines.
 `CivicTextField(…)`
 
 - `TextEditingController? controller`: The controller of the text; null creates one.
-- `FocusNode? focusNode`
-- `String? labelText`: Name that stays with the note.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label.
 - `String? helperText`: The help text under the label.
 - `String? errorText`: The error text; null when there is no error.
 - `Widget? label`: A widget as the label, instead of `labelText`.
@@ -34,15 +34,15 @@ A text area takes an answer of several lines.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can only be read and copied.
 - `bool obscureText = false`: Whether the text is hidden, for a password.
-- `bool autofocus = false`
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The type of keyboard, such as one for numbers.
 - `TextInputAction? textInputAction`: What the button for done on the keyboard says.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the keyboard writes as capitals.
 - `List<TextInputFormatter>? inputFormatters`: Change or limit the text while it is typed.
 - `Iterable<String>? autofillHints`: What the device can fill in, such as an e-mail address.
-- `int? maxLines = 1`: Maximum visible lines before the text scrolls.
-- `int? minLines`: Height of the empty editing area, in lines.
-- `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
+- `int? maxLines = 1`: The most lines it grows to; null for no limit.
+- `int? minLines`: The least lines it shows.
+- `ValueChanged<String>? onChanged`: Called with the text while it changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses the button for done on the keyboard.
 - `VoidCallback? onEditingComplete`: Called when the user presses the button for done on the keyboard.
 

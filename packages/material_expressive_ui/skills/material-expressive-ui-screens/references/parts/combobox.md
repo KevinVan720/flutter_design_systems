@@ -14,8 +14,8 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `ExpressiveCombobox<T>(…)`
 
-- `required List<ExpressiveSelectOption<T>> options`: The three city suggestions.
-- `ValueChanged<ExpressiveSelectOption<T>>? onSelected`: Commits the chosen city to the destination.
+- `required List<ExpressiveSelectOption<T>> options`: The options, in order.
+- `ValueChanged<ExpressiveSelectOption<T>>? onSelected`: Called with the option the user chose.
 - `ValueChanged<String>? onChanged`: Called with the text while the user types.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `ExpressiveComboboxFilter<T>? filter`: Which options fit the text; when null, those with the text in their label.
@@ -25,7 +25,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: Whether it is filled or has a border.
 - `bool rounded = false`: Whether it has round ends.
 - `bool tonal = false`: Whether it has the tonal colours.
-- `String? labelText`: Names the field.
+- `String? labelText`: The label.
 - `String? hintText`: Shown while it is empty.
 - `Widget? leading`: An icon at the start.
 - `String? helperText`: The help text under it.

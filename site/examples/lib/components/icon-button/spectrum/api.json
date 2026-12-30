@@ -1,19 +1,19 @@
 {
   "widget": "SpectrumActionButton.icon",
-  "parameters": {
-    "icon": "The icon, usually a `SpectrumIcon`.",
-    "semanticLabel": "What the button does, for a screen reader.",
-    "onPressed": "Called when the button is pressed. Null disables it.",
-    "quiet": "Whether it has no background until you point at it.",
-    "size": "How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`."
-  },
+  "parameters": [
+    "icon",
+    "semanticLabel",
+    "onPressed",
+    "quiet",
+    "size"
+  ],
   "also": [
     {
       "widget": "SpectrumToggleButton.icon",
-      "parameters": {
-        "isSelected": "Whether it is on.",
-        "onChanged": "Called with the new value."
-      }
+      "parameters": [
+        "isSelected",
+        "onChanged"
+      ]
     }
   ]
 }

@@ -1,11 +1,11 @@
 {
   "widget": "OneSegmentedButton",
-  "parameters": {
-    "value": "The chosen value.",
-    "onChanged": "Called with the chosen value. Null disables the control.",
-    "expand": "Whether the segments share the whole width.",
-    "semanticLabel": "The name of the group, for a screen reader.",
-    "segments": "The choices. Each `OneSegment` has a value and a label."
-  },
+  "parameters": [
+    "value",
+    "onChanged",
+    "expand",
+    "semanticLabel",
+    "segments"
+  ],
   "keyboardNote": "A grey pill lies under the chosen segment. It glides along when you choose another, and a finger can carry it."
 }

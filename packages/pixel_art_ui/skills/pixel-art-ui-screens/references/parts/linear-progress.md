@@ -14,9 +14,9 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `PixelProgressBar(…)`
 
-- `required double? value`: How far it has gone, 0 to 1; null while unknown, when a block runs along it.
-- `String? semanticLabel`: What the progress is for, for a screen reader.
-- `Color? color`: The fill's colour; the theme's fill colour when null.
+- `required double? value`: How far it is, from 0 to 1; null when that isn't known.
+- `String? semanticLabel`: The name for a screen reader.
+- `Color? color`: The colour; the theme's main colour when null.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 

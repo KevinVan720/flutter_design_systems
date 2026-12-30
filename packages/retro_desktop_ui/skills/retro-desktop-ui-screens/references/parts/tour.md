@@ -13,12 +13,12 @@ A tour leads people through a screen, one part at a time.
 
 `RetroDesktopTour(…)`
 
-- `required List<RetroDesktopTourStep> steps`: The steps, `RetroDesktopTourStep`s in order: each a `target` (a GlobalKey on the part it points at; none for a card of its own), a `title`, a `description` and a `side`.
-- `required int? step`: The step showing, or null while the tour is off.
-- `required ValueChanged<int?> onStepChanged`: Called with the next step, or null when the tour ends.
+- `required List<RetroDesktopTourStep> steps`: The steps.
+- `required int? step`: The current step; null shows no tour.
+- `required ValueChanged<int?> onStepChanged`: Called with the next step, or with null when the tour ends.
 - `VoidCallback? onFinish`: Called when "Done" is pressed at the last step.
 - `VoidCallback? onSkip`: Called when the tour is skipped, or closed with Escape.
-- `double width = 320`: The card's greatest width.
+- `double width = 320`: The greatest width of the panel.
 - `required Widget child`: The screen.
 
 ## Its pieces

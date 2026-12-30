@@ -13,7 +13,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `CivicBreadcrumbs(…)`
 
-- `required List<CivicBreadcrumb> items`: Path from the outermost folder to the current location.
+- `required List<CivicBreadcrumb> items`: The pages, from the first page of the service down.
 
 ## Its pieces
 

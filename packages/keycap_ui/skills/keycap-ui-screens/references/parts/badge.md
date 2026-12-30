@@ -13,8 +13,8 @@ A count badge shows a small number beside a name or a symbol.
 
 `KeycapBadge(…)`
 
-- `required int count`: The figure; none for a dot.
-- `String? semanticLabel`: What a screen reader hears; the figure when null.
+- `required int count`: The number; null for a dot.
+- `String? semanticLabel`: The name for a screen reader, such as "3 new"; null reads the number.
 
 `KeycapBadge.dot(…)`: A small dot without a number, for something new. Without `count`.
 

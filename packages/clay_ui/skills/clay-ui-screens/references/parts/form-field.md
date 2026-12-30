@@ -13,12 +13,12 @@ A form field puts a label, a hint and an error message around one input.
 
 `ClayFormField(…)`
 
-- `required Widget child`: The control.
-- `String? labelText`: The text above it.
+- `required Widget child`: The control, such as a select or a group of checkboxes.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
-- `String? helperText`: Help under it.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: A widget in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
+- `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
 - `bool isRequired = false`: Whether it must be filled in, which the label shows.
 - `bool enabled = true`: Whether it can be used.

@@ -8,6 +8,9 @@
   surface that goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
 - The skill `gloss-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
+- The package's own import brings ui_core's `RawCorner`, `RawCorners`, `RawDataTableController`, `RawOtpController`,
+  `RawPopoverSide`, `RawSheetEdge`, `RawTimeOfDay` and `RawToastController` too, so an app needs no import of ui_core
+  for them.
 
 ### Changed
 
@@ -34,7 +37,8 @@
 - The examples of `GlossMentions` and `GlossListTile.leadingSize` compile.
 - The shadows of buttons and pills and the shade along the edge of a glossy button cost a phone's browser less: the
   engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are drawn
-  without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
+  without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same. So are the glow of the picked slice of a
+  `GlossPieChart` and of the picked point of a `GlossLineChart`.
 - Scrolling a page of brushed metal, linen or pinstripes (`GlossPageTexture`) is much less work for a phone's browser.
   The texture's lines, up to a few thousand, were drawn one by one in every frame.
 - An `IntrinsicHeight` round a row of `GlossStat`s with a `history` makes them equally high. It threw an error.

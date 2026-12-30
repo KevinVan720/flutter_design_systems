@@ -14,9 +14,9 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `StudioWorkMark(…)`
 
-- `required RawWorkState state`: Waiting, working, needs you, paused, done or failed.
+- `required RawWorkState state`: The state of the work.
 - `double size = 20`: The width and height at the normal text size.
-- `String? semanticLabel`: What a screen reader says in place of the state.
+- `String? semanticLabel`: The name for a screen reader; null says the state in the user's language, and an empty text says nothing.
 
 Used with it: [`StudioButton`](button.md), [`StudioListTile`](list-row.md).
 

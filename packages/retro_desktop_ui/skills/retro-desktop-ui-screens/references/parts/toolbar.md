@@ -14,10 +14,10 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `RetroDesktopToolbar(…)`
 
-- `required List<Widget> children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
+- `required List<Widget> children`: The controls.
 - `double gap = 8`: The space between them.
 - `EdgeInsetsGeometry padding`: The space around them.
-- `String? semanticLabel`: Names the toolbar for assistive technology.
+- `String? semanticLabel`: The name for a screen reader, such as "Formatting"; null for none.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopIconButton`](icon-button.md).
 

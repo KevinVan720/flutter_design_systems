@@ -13,7 +13,7 @@ A count badge shows a small number beside a name or a symbol.
 
 `ApplianceBadge(text)`
 
-- `Widget text`: The figure.
+- `Widget text`: The number: a `Text` or any widget.
 
 Used with it: [`ApplianceButton`](button.md).
 

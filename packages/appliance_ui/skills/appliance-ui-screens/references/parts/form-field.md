@@ -14,9 +14,9 @@ A form field puts a label, a hint and an error message around one input.
 `ApplianceField(…)`
 
 - `required Widget child`: The control.
-- `String? labelText`: Visible name for the entry.
-- `String? helperText`: Instruction displayed beside the entry.
-- `String? errorText`: Validation message for a one-letter project name.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`; with one the field has an error.

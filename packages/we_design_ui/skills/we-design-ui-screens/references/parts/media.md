@@ -15,10 +15,10 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 `WeMedia(…)`
 
 - `Widget? child`: The picture; null while there is none.
-- `double? aspectRatio`: Its width over its height; the picture's own when null.
-- `Widget? caption`: Words under it.
-- `WeIconData placeholderIcon = WeIcons.album`: What stands in the frame while there is no picture.
-- `String? semanticLabel`: What the picture shows, for a screen reader.
+- `double? aspectRatio`: The width divided by the height; when null, that of the picture.
+- `Widget? caption`: A text under the picture.
+- `WeIconData placeholderIcon = WeIcons.album`: The icon while there is no picture.
+- `String? semanticLabel`: A description of the picture for a screen reader.
 
 ## Its pieces
 

@@ -12,8 +12,8 @@ A link is text that takes people somewhere else.
 
 `ExpressiveLink(text, …)`
 
-- `Widget text`: Destination name shown to the reader.
-- `required VoidCallback? onPressed`: Opens the guide or returns to the library.
+- `Widget text`: The text.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
 - `String? semanticLabel`: The name for a screen reader; the text when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

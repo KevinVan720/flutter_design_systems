@@ -1,9 +1,9 @@
 {
   "widget": "KeycapTextField",
-  "parameters": {
-    "labelText": "The label above the field.",
-    "onChanged": "Called when the text changes.",
-    "minLines": "The fewest lines it shows.",
-    "maxLines": "The most lines the field grows to; null for no limit."
-  }
+  "parameters": [
+    "labelText",
+    "onChanged",
+    "minLines",
+    "maxLines"
+  ]
 }

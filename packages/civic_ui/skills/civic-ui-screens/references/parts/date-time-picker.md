@@ -21,10 +21,10 @@ A date-time picker takes a day and a time as one answer.
 - `String? helperText`: The help text under the label, such as an example.
 - `String? errorText`: The error text; null when there is no error.
 - `String? chooseLabel`: The label of the button for the calendar; "Choose date and time" in the app's language when null.
-- `DateTime? currentDate`: Today, marked in the calendar.
-- `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
-- `bool autofocus = false`
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time in the opened calendar while `value` is null, 9:00 unless you set it.
+- `bool? alwaysUse24HourFormat`: Whether it uses 24 hours; as the device or the language does when null.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Schedule a call
 

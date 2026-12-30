@@ -14,10 +14,10 @@ A number field takes a number, typed or changed in steps.
 
 `LedgerStepper(…)`
 
-- `required num value`: Current number of copies.
-- `required String labelText`: Identifies the quantity being adjusted.
-- `num step = 5`: Changes the quantity by one copy.
-- `num min = 0`: Smallest quantity allowed.
+- `required num value`: The number.
+- `required String labelText`: The label of a form field, and the name for a screen reader.
+- `num step = 5`: How much a press changes it.
+- `num min = 0`: The least number.
 - `num? max`: The greatest number; null for no limit.
 - `LedgerStepperSize size = LedgerStepperSize.figure`: Its form.
 - `String Function(num)? format`: Writes the number, such as an amount; null writes only its digits.
@@ -25,7 +25,7 @@ A number field takes a number, typed or changed in steps.
 - `String? raiseLabel`: The name of the plus button; null puts it together with `labelText`.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `ValueChanged<num>? onChanged`: Keeps the field and the total in sync.
+- `ValueChanged<num>? onChanged`: Called with the new number; null disables it.
 - `bool showRings = true`: Whether `LedgerStepperSize.figure` has its two buttons.
 
 ## Its pieces

@@ -14,15 +14,15 @@ A slider sets a value by moving a handle along a track.
 
 `PolariscopeSlider(…)`
 
-- `required double value`: The current value.
-- `required ValueChanged<double>? onChanged`: Receives the value as the knob moves; null turns it off.
+- `required double value`: The value.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it changes; null disables it.
 - `double min = 0`: The lowest value.
 - `double max = 1`: The highest value.
-- `int? divisions`: How many steps; null: any value.
+- `int? divisions`: The number of steps; when null, any value can be chosen.
 - `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.
-- `String? semanticLabel`: Names the slider for a screen reader.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader says the value.
+- `String? semanticLabel`: The name for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: The value as a screen reader reads it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

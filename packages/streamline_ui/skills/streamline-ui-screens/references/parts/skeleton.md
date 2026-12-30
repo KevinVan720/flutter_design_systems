@@ -14,9 +14,9 @@ A skeleton shows the shape of content that is still loading.
 
 `StreamlineSkeleton(…)`
 
-- `double? width`: The plate's width; null fills the row.
-- `double height = 12`: The plate's height; `StreamlineSkeleton.circle` gives a round plate.
-- `String? semanticLabel`: What is loading, for a screen reader.
+- `double? width`: The width; null fills the space it is given, or is 160 in a `Row`, which gives none.
+- `double height = 12`: The height.
+- `String? semanticLabel`: What is loading, for a screen reader; null says "Loading" in the user's language.
 
 `StreamlineSkeleton.circle(…)`: A circle, `height` across, in place of a picture. Without `width`.
 

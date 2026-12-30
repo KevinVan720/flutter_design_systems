@@ -13,7 +13,7 @@ A divider is a line between two parts of a page.
 
 `CivicSectionBreak(…)`
 
-- `CivicSectionBreakSize size = CivicSectionBreakSize.none`: The space on either side.
+- `CivicSectionBreakSize size = CivicSectionBreakSize.none`: The space above and below it.
 
 ## Its pieces
 

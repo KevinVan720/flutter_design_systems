@@ -36,8 +36,8 @@ A large round key: play, pause, record.
 - `bool lit = false`: Whether it is on, as while it plays or records.
 - `bool record = false`: Whether it is a button to record, with a red light.
 - `double size = 64`: The diameter.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `StudioLamp`
 

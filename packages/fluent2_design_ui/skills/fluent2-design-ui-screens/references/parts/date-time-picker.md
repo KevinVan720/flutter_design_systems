@@ -17,12 +17,12 @@ A date-time picker takes a day and a time as one answer.
 - `required ValueChanged<DateTime?>? onChanged`: Called with the new value once both the day and the time are complete; null disables it.
 - `required DateTime firstDate`: The first day that can be picked.
 - `required DateTime lastDate`: The last day that can be picked.
-- `DateTime? today`: Today, marked in the calendar.
-- `RawTimeOfDay? initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
+- `DateTime? today`: The day marked as today; the current day when null.
+- `RawTimeOfDay? initialTime`: The time that the popover starts with while `value` is null; empty when null.
+- `bool? alwaysUse24HourFormat`: Whether the time has 24 hours; as the device is set when null.
 - `String? semanticLabel`: The name for a screen reader; when null, the label of the form field around it.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How its box is drawn.
-- `bool invalid = false`: Whether the value is wrong, drawn as the input's error, outside a form field.
+- `bool invalid = false`: Whether it has a red border for an error.
 
 ## Its pieces
 

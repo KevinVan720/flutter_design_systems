@@ -15,7 +15,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 `LacquerMenuBar(…)`
 
 - `required List<LacquerMenuBarMenu> menus`: The menus, in order.
-- `String? semanticLabel`: What a screen reader calls the bar.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

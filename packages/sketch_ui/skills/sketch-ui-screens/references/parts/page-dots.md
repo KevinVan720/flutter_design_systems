@@ -14,8 +14,8 @@ Page dots show how many pages a short series has, and which is in view.
 `SketchPageDots(…)`
 
 - `required int pageCount`: How many pages.
-- `required int page`: The current page, from 0.
-- `ValueChanged<int>? onPageChanged`: A page chosen; null: the dots only show.
+- `required int page`: The index of the current page.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the pressed page; null only shows the dots.
 
 ## Browse three pages
 

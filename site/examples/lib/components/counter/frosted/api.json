@@ -1,7 +1,7 @@
 {
   "widget": "FrostedCounter.number",
-  "parameters": {
-    "amount": "The number it goes to.",
-    "format": "Writes the number, with a currency or a unit."
-  }
+  "parameters": [
+    "amount",
+    "format"
+  ]
 }

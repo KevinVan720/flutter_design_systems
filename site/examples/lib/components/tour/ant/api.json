@@ -1,12 +1,12 @@
 {
   "widget": "AntTour",
-  "parameters": {
-    "steps": "The stops, in order.",
-    "step": "The stop that shows; null while there is no tour.",
-    "onStepChanged": "Called with the stop to show next, and with null at the end.",
-    "onFinish": "Called after the last stop.",
-    "onSkip": "Called where the reader leaves before.",
-    "child": "The page."
-  },
+  "parameters": [
+    "steps",
+    "step",
+    "onStepChanged",
+    "onFinish",
+    "onSkip",
+    "child"
+  ],
   "keyboardNote": "The page is dimmed except for the part being explained. Next, Back, Skip and Escape move through the tour."
 }

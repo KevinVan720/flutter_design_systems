@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `BrutalTimeline(…)`
 
-- `required List<BrutalTimelineEntry> entries`: The stops.
+- `required List<BrutalTimelineEntry> entries`: The entries.
 
 ## Its pieces
 

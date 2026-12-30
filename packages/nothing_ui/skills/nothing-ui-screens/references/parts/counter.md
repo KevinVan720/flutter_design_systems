@@ -13,9 +13,9 @@ A counter rolls from one number to the next, digit by digit.
 
 `NothingCounter(…)`
 
-- `required num value`: The number to show. The digits roll when it changes.
-- `String Function(num)? format`: Writes the number, with a currency or a unit.
-- `TextStyle? textStyle`: The style of the number.
+- `required num value`: The number.
+- `String Function(num)? format`: Writes the number, for example with a currency; null writes it as Dart does.
+- `TextStyle? textStyle`: The style of the digits, over the `DefaultTextStyle`.
 
 Used with it: [`NothingButton`](button.md).
 

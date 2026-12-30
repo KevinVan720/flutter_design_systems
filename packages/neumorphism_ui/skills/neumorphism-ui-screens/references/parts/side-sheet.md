@@ -14,10 +14,10 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `showNeumorphicSheet<T>(context, …)` gives `Future<T?>`: Opens a `NeumorphicSheet` at the `edge` of the page and completes with the value it is closed with.
 
-- `BuildContext context`
-- `required Widget Function(BuildContext, void Function()) builder`: Builds the sheet and receives a callback that closes it.
-- `RawSheetEdge edge = RawSheetEdge.end`: Places the panel at the reading start or end.
-- `double width = 380`
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required Widget Function(BuildContext, void Function()) builder`: Builds the content of the sheet, with a function that closes it.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `double width = 380`: The width of the sheet.
 - `bool useRootNavigator = true`
 
 Used with it: [`NeumorphicButton`](button.md), [`NeumorphicSheet`](over-the-page.md).

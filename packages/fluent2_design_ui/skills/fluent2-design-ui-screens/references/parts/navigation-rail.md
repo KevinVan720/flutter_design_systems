@@ -14,9 +14,9 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 `Fluent2NavigationRail(…)`
 
-- `required List<Fluent2NavItem> items`: The destinations in reading order.
-- `required int selectedIndex`: Zero-based index of the visible page.
-- `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
+- `required List<Fluent2NavItem> items`: The pages, in order.
+- `required int selectedIndex`: The index of the current page.
+- `ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed page; null disables them.
 - `Widget? header`: Shown above the pages.
 - `Widget? footer`: Shown at the bottom.
 - `String? semanticLabel`: The name for a screen reader.

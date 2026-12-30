@@ -12,11 +12,11 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `CivicEmptyState(…)`
 
-- `required Widget title`: What there is not, in a sentence.
-- `List<Widget> children = const []`: What it means and what to try, a paragraph apart.
-- `List<Widget> actions = const []`: Supplies the actions in reading order.
-- `bool announce = false`: Whether a screen reader hears title as it appears.
-- `bool isPageHeading = false`: Treats the empty-state title as the page heading.
+- `required Widget title`: The message, in a sentence.
+- `List<Widget> children = const []`: What it means and what to try.
+- `List<Widget> actions = const []`: Buttons and links for what the user can do.
+- `bool announce = false`: Whether a screen reader says `title` when it appears, such as when a search finds nothing.
+- `bool isPageHeading = false`: Whether `title` is the heading of the page.
 
 Used with it: [`CivicButton`](button.md).
 

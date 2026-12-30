@@ -13,11 +13,11 @@ A split button joins an action with a menu of its variants.
 
 `PolariscopeSplitButton(…)`
 
-- `required String label`: The main action's words.
-- `required VoidCallback? onPressed`: The main action; null turns the main key off.
-- `required List<RawSplitAction> actions`: The menu's actions.
-- `Widget? icon`: An icon before the words.
-- `String? menuLabel`: What a screen reader hears for the menu key.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `required List<RawSplitAction> actions`: The actions in the menu.
+- `Widget? icon`: An icon before the label.
+- `String? menuLabel`: The name of the menu button for a screen reader.
 
 `PolariscopeSplitButton.primary(…)`: A split button in the colour of main buttons, for the most important action of a page.
 

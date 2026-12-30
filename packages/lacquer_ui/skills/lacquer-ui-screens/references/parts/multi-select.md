@@ -16,21 +16,21 @@ A multi-select is a field that holds several answers from a list.
 
 - `required List<T> values`: The tags, in order.
 - `required ValueChanged<List<T>> onChanged`: Called with the new tags; a disabled input ignores it.
-- `Iterable<T> options = const []`: Suggestions, filtered by the text typed.
-- `RawOptionSearch<T>? search`: Finds the suggestions for a query itself.
-- `T? Function(String)? onCreate`: Makes a tag of typed text, or null to refuse them; null: only suggestions become tags.
-- `String Function(T)? displayStringForOption`: A value's text; null: its `toString`.
-- `bool Function(T)? isOptionEnabled`: Whether a suggestion can be taken; null: all can.
-- `int? maxTags`: The most tags it holds; null: any.
-- `Duration? debounceDuration`: How long the typing rests before `search` runs; null runs it at once.
-- `TextEditingController? controller`: The line's text, when the caller reads or sets them.
-- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
-- `String? labelText`: What it asks for, over it.
-- `String? hintText`: Text shown while it holds no tag.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
-- `bool enabled = true`: Whether it takes input.
-- `String? semanticLabel`: Its name to a screen reader; null: `labelText`.
+- `Iterable<T> options = const []`: The options that are suggested while the user types.
+- `RawOptionSearch<T>? search`: Finds the suggestions for a text, in place of filtering `options`.
+- `T? Function(String)? onCreate`: Makes a value from typed text, or returns null to refuse it.
+- `String Function(T)? displayStringForOption`: The text of a value; its `toString` when null.
+- `bool Function(T)? isOptionEnabled`: Whether a suggestion can be chosen; null means that all can.
+- `int? maxTags`: The most tags; null has no limit.
+- `Duration? debounceDuration`: How long the user must stop typing before `search` runs; null runs it at once.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while there are no tags.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `bool enabled = true`: Whether it can be used.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
 
 ## Tag a draft
 

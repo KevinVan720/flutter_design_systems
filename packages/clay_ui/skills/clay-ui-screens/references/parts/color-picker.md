@@ -13,8 +13,8 @@ A colour picker takes a colour and shows its hex code.
 `ClayColorPicker(…)`
 
 - `required Color value`: The colour.
-- `ValueChanged<Color>? onChanged`: A colour chosen.
-- `bool showAlpha = false`: Whether the opacity can change.
+- `ValueChanged<Color>? onChanged`: Called with the new colour; null disables it.
+- `bool showAlpha = false`: Whether it has a slider for the opacity.
 
 ## Choose a colour
 

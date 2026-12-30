@@ -1,6 +1,6 @@
 {
   "widget": "AntTimeline",
-  "parameters": {
-    "items": "What happens, from the top."
-  }
+  "parameters": [
+    "items"
+  ]
 }

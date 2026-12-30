@@ -14,11 +14,11 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `showGlassAlert(context, …)` gives `Future<Object?>`: Shows an alert over the page, in the middle of the screen; an answer puts it away and runs as it goes.
 
-- `BuildContext context`
-- `required String title`: What it asks or tells.
-- `String? message`: More about it, in grey.
+- `BuildContext context`: A context inside the app, below its navigator.
+- `required String title`: The title of the alert.
+- `String? message`: A text below the title.
 - `Widget? content`
-- `required List<GlassAlertAction> actions`: Its answers: each closes the alert and then does what it does.
+- `required List<GlassAlertAction> actions`: The buttons. Each closes the alert and then does what it does.
 - `Brightness? brightness`
 
 ## Its pieces

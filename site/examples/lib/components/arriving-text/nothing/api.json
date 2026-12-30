@@ -1,11 +1,11 @@
 {
   "widget": "NothingArrivingText",
-  "parameters": {
-    "text": "All the text so far.",
-    "done": "Whether that is all of it.",
-    "isNew": "Whether the words it starts with come in as well.",
-    "textStyle": "The style of the text. By default the body text.",
-    "span": "With `NothingArrivingText.rich`: the text so far, with its own styles."
-  },
+  "parameters": [
+    "text",
+    "done",
+    "isNew",
+    "textStyle",
+    "span"
+  ],
   "keyboardNote": "New words fade in where they stand. With Reduce Motion they are there at once."
 }

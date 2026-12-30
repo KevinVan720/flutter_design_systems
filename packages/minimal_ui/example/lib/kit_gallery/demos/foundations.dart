@@ -4,7 +4,6 @@
 /// chrome metrics every bar is drawn from.
 library;
 
-import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

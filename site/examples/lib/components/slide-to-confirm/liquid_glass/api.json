@@ -3,27 +3,45 @@
   "keyboardNote": {
     "pay-invoice": "On a Mac, ask such things in an alert, as macOS does: the slide is for a phone and an iPad first."
   },
-  "parameters": {
-    "label": "What it asks for, such as “Slide to pay”.",
-    "onConfirm": "The action. It shows that it is working while the Future runs, and goes back if that throws.",
-    "workingLabel": "The words while the action runs.",
-    "doneLabel": "The words once it is done.",
-    "icon": "The sign on the knob; a chevron when null.",
-    "isDestructiveAction": "Dyes the knob red, for a step that deletes or ends something.",
-    "onError": "Hears what the action failed with."
-  },
+  "parameters": [
+    {
+      "label": "The text on the track, which says what sliding does."
+    },
+    {
+      "onConfirm": "The action. The control shows that it is working while the Future runs; null disables it."
+    },
+    {
+      "workingLabel": "The text while the action runs; \"Working\" when null."
+    },
+    {
+      "doneLabel": "The text when it is done; \"Done\" when null."
+    },
+    "icon",
+    "isDestructiveAction",
+    "onError"
+  ],
   "also": [
     {
       "widget": "GlassHoldToConfirm",
-      "parameters": {
-        "label": "What it asks for, such as “Hold to delete”.",
-        "onConfirm": "The action. It shows that it is working while the Future runs, and goes back if that throws.",
-        "workingLabel": "The words while the action runs.",
-        "doneLabel": "The words once it is done.",
-        "isDestructiveAction": "Draws it in red, for a step that deletes or ends something.",
-        "onError": "Hears what the action failed with.",
-        "duration": "How long to hold."
-      }
+      "parameters": [
+        {
+          "label": "The text on it, which says what holding does."
+        },
+        {
+          "onConfirm": "The action. The control shows that it is working while the Future runs; null disables it."
+        },
+        {
+          "workingLabel": "The text while the action runs; \"Working\" when null."
+        },
+        {
+          "doneLabel": "The text when it is done; \"Done\" when null."
+        },
+        {
+          "isDestructiveAction": "Whether it deletes or ends something. It is then red."
+        },
+        "onError",
+        "duration"
+      ]
     }
   ]
 }

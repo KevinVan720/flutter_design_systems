@@ -14,8 +14,8 @@ A button group joins a few buttons that act on the same thing.
 
 `TermButtonGroup(…)`
 
-- `required List<Widget> children`: Zoom commands in reading order.
-- `String? semanticLabel`: Names the group for assistive technology.
+- `required List<Widget> children`: The buttons.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`TermButton`](button.md).
 

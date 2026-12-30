@@ -13,9 +13,9 @@ Page dots show how many pages a short series has, and which is in view.
 
 `HologramPageDots(…)`
 
-- `required int pageCount`: How many pages there are.
-- `required int page`: The page shown, from 0.
-- `ValueChanged<int>? onPageChanged`: Called with the page chosen; null makes the dots a reading only.
+- `required int pageCount`: The number of pages.
+- `required int page`: The index of the current page, from 0.
+- `ValueChanged<int>? onPageChanged`: Called with the index of the chosen page; null shows the dots only.
 
 ## Browse three pages
 

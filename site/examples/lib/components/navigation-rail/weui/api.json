@@ -1,12 +1,12 @@
 {
   "widget": "WeNavigationRail",
-  "parameters": {
-    "destinations": "The places.",
-    "selectedIndex": "The open one.",
-    "onDestinationSelected": "Called with the place that is pressed; null turns the rail off.",
-    "extended": "Whether the names stand beside the icons, as in a sidebar.",
-    "header": "What stands over the places.",
-    "footer": "What stands at the rail's foot."
-  },
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "extended",
+    "header",
+    "footer"
+  ],
   "keyboardNote": "`WeScaffold` shows it by itself in a window wider than a phone."
 }

@@ -1,11 +1,11 @@
 {
   "widget": "SpectrumBadge",
-  "parameters": {
-    "child": "The word, usually a `Text`.",
-    "tone": "What kind of message it is: neutral, informative, positive, notice or negative.",
-    "hue": "One of Spectrum’s colours instead of the tone’s, for a label that is only a kind.",
-    "fillStyle": "Filled, pale, or with an outline.",
-    "icon": "An icon before the word.",
-    "size": "How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`."
-  }
+  "parameters": [
+    "child",
+    "tone",
+    "hue",
+    "fillStyle",
+    "icon",
+    "size"
+  ]
 }

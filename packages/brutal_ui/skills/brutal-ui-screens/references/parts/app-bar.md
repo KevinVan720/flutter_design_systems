@@ -14,10 +14,10 @@ An app bar names the current page and holds its main actions.
 
 `BrutalAppBar(…)`
 
-- `required Widget title`: Identifies the current screen.
+- `required Widget title`: The title.
 - `VoidCallback? onBack`: Called by the back button; null shows none.
 - `Widget? leading`: What stands at the start instead of the back button, usually `autoLeading`.
-- `List<Widget> actions = const []`: Widgets at the action end of the bar.
+- `List<Widget> actions = const []`: Buttons at the end, usually `BrutalAppBarAction`s.
 - `bool large = false`: Whether the title is large, as on a main page.
 
 Used with it: [`BrutalButton`](button.md).

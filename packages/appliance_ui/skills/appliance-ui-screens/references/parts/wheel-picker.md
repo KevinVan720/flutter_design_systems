@@ -14,12 +14,12 @@ A wheel picker turns through a list of values, one step at a time.
 
 `ApplianceKnob<T>(…)`
 
-- `required List<ApplianceKnobOption<T>> options`: Days available in order.
-- `required T value`: Currently selected day.
-- `required ValueChanged<T>? onChanged`: Receives the day at the selected stop.
+- `required List<ApplianceKnobOption<T>> options`: The options, in the order of the clock.
+- `required T value`: The value of the chosen option.
+- `required ValueChanged<T>? onChanged`: Called with the value the user chose; null disables it.
 - `String? semanticLabel`: The name for a screen reader.
 - `double diameter = 72`: The diameter of the knob, without the labels.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces
 

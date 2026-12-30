@@ -1,15 +1,15 @@
 {
   "widget": "NothingCalendar",
-  "parameters": {
-    "firstDate": "The earliest day that can be chosen.",
-    "lastDate": "The latest day that can be chosen.",
-    "onDateChanged": "Called with the chosen day. Null disables the calendar.",
-    "selectedDate": "The chosen day.",
-    "currentDate": "The day marked as today. Null uses the device's date.",
-    "selectableDayPredicate": "Decides which days can be chosen.",
-    "autofocus": "Whether the calendar takes the focus when it appears.",
-    "selectedRange": "With `NothingCalendar.range`: the chosen span of days.",
-    "onRangeChanged": "With `NothingCalendar.range`: called when both ends of the span are chosen.",
-    "months": "How many months stand side by side."
-  }
+  "parameters": [
+    "firstDate",
+    "lastDate",
+    "onDateChanged",
+    "selectedDate",
+    "currentDate",
+    "selectableDayPredicate",
+    "autofocus",
+    "selectedRange",
+    "onRangeChanged",
+    "months"
+  ]
 }

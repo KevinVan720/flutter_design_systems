@@ -1,13 +1,13 @@
 {
   "widget": "AntCard",
-  "parameters": {
-    "title": "Its name.",
-    "extra": "What stands at the end of the title's line.",
-    "cover": "A picture over its whole width.",
-    "actions": "What can be done with it, across its foot.",
-    "child": "What belongs to it.",
-    "size": "How much room it leaves: `AntSize.small` for one among many.",
-    "bordered": "Whether a line is round it; a faint shadow otherwise, for one on a grey page.",
-    "onPressed": "Called on a press; null for a card that is not pressed."
-  }
+  "parameters": [
+    "title",
+    "extra",
+    "cover",
+    "actions",
+    "child",
+    "size",
+    "bordered",
+    "onPressed"
+  ]
 }

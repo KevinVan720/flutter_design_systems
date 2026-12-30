@@ -14,16 +14,16 @@ A line chart shows how a value rises and falls over time.
 
 `LacquerLineChart(…)`
 
-- `required List<RawChartSeries> series`: The data.
-- `required String semanticLabel`: The chart's name, said first.
+- `required List<RawChartSeries> series`: The series.
+- `required String semanticLabel`: The name for a screen reader.
 - `LacquerChartXAxis xAxis = RawChartXAxis.linear`: What the x values are.
-- `List<String>? categories`: A band axis's category names.
-- `String Function(double)? formatX`: The x values as text; null: the reader's numbers or dates.
-- `String Function(double)? formatY`: The y values as text; null: the reader's numbers.
-- `bool yIncludesZero = false`: Whether the y scale reaches 0.
-- `double height = 220`: The chart's height.
-- `String? semanticSummary`: What a screen reader hears of the data; null: a sentence built from it.
-- `ValueChanged<LacquerChartPointRef?>? onActivePointChanged`: The picked point changed (null: none).
+- `List<String>? categories`: The names of the whole x values, such as days or months.
+- `String Function(double)? formatX`: Writes a value of x; when null, a number or a date in the app's language.
+- `String Function(double)? formatY`: Writes a value of y; when null, a number in the app's language.
+- `bool yIncludesZero = false`: Whether the y axis always includes 0.
+- `double height = 220`: Its height.
+- `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `ValueChanged<LacquerChartPointRef?>? onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 

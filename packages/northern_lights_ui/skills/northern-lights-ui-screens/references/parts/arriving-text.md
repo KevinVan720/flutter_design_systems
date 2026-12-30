@@ -13,10 +13,10 @@ Arriving text shows words as they come in, without moving what is already there.
 
 `AuroraArrivingText(text, …)`
 
-- `String text`: All the text so far.
-- `required bool done`: Whether that is all of it.
-- `bool isNew = false`: Whether the words it starts with come in as well.
-- `TextStyle? textStyle`: The style of the text. By default the body text.
+- `String text`: The text so far.
+- `required bool done`: Whether the text is complete.
+- `bool isNew = false`: Whether the text it starts with appears word by word too, as for the next paragraph of the same text.
+- `TextStyle? textStyle`: The style of the text, over the `DefaultTextStyle`.
 
 `AuroraArrivingText.rich(…)`: The text `span` so far, with styles, links or widgets in it. Also takes `InlineSpan span`. Without `text`.
 

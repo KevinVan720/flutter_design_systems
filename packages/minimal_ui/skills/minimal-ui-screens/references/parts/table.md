@@ -14,14 +14,14 @@ A table sets the same facts of several items side by side.
 
 `MinimalTable(…)`
 
-- `required List<MinimalColumn> columns`: The columns, start to end.
-- `required List<MinimalTableRow> rows`: The rows, top to bottom.
-- `ValueChanged<int>? onRowPressed`: Receives the row the reader activates.
-- `int? sortColumn`: The column the rows are sorted by, for the header's indicator.
-- `bool sortAscending = true`: Whether the sorted column runs up.
-- `void Function(int, bool)? onSort`: Receives the chosen column and sort direction.
-- `Widget? emptyLabel`: The quiet line a table with no rows prints under its header.
-- `double? minWidth`: Sets the minimum table width before horizontal scrolling.
+- `required List<MinimalColumn> columns`: The columns.
+- `required List<MinimalTableRow> rows`: The rows.
+- `ValueChanged<int>? onRowPressed`: Called with the index of the row that is pressed; null for rows that can't be pressed.
+- `int? sortColumn`: The index of the column the rows are sorted by, which gets an arrow.
+- `bool sortAscending = true`: Whether they are sorted from low to high.
+- `void Function(int, bool)? onSort`: Called with the index of the column whose label is pressed, and whether to sort from low to high; null for a table that can't be sorted.
+- `Widget? emptyLabel`: Shown when there are no rows; `MinimalLocalizations.noRows` when null.
+- `double? minWidth`: The least width of the table; where there is less room it scrolls sideways.
 
 `MinimalTable.sliver(…)`: A table for a `CustomScrollView`, whose header stays at the top while its rows scroll.
 

@@ -14,11 +14,11 @@ A segmented control is a row of short options, one of which is always on.
 
 `CivicSegmentedControl<T>(…)`
 
-- `required List<CivicSegment<T>> segments`: The answers, each with its value and label.
-- `required T? value`: The answer chosen.
-- `required ValueChanged<T>? onChanged`: Receives the answer chosen.
-- `String? labelText`: Asks the question.
-- `String? helperText`: Says more under the question.
+- `required List<CivicSegment<T>> segments`: The options, in order.
+- `required T? value`: The selected value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables it.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under the label.
 - `String? errorText`: The error text; null when there is no error.
 - `bool isQuestion = false`: Whether the label is larger, for a question that isn't one of several fields in a form.
 

@@ -15,11 +15,11 @@ A form field puts a label, a hint and an error message around one input.
 
 - `required Widget child`: The control, such as a select or a group of checkboxes.
 - `Widget? label`: A widget in place of `labelText`.
-- `String? labelText`: Visible name for the entry.
+- `String? labelText`: The label above it.
 - `Widget? helper`: A widget in place of `helperText`.
-- `String? helperText`: Instruction displayed beside the entry.
+- `String? helperText`: The help text under it.
 - `Widget? error`: A widget in place of `errorText`.
-- `String? errorText`: Validation message for a one-letter project name.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `bool required = false`: Whether an answer is needed.
 - `bool enabled = true`: Whether it can be used.
 - `bool? group`: Whether `child` is a group of controls, such as radio buttons, whose name is the label.

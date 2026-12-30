@@ -14,16 +14,16 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 `showAntDrawer<T>(…)` gives `Future<T?>`: Opens an `AntDrawer` that slides in from `edge` and shows what `builder` builds.
 
-- `required BuildContext context`: The context of the page it opens over.
-- `required WidgetBuilder builder`: Builds what is in it.
-- `Widget? title`: Its name, at the top.
-- `Widget? extra`: What stands at the end of the title: a button.
-- `Widget? footer`: What stands at its foot and does not scroll.
-- `String? semanticLabel`
-- `AntDrawerEdge edge = AntDrawerEdge.end`: The edge of the window it comes from.
-- `double width = 378`: How wide it is on a computer.
-- `bool barrierDismissible = true`: Whether a press outside closes it.
-- `bool showCloseButton = true`
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `required WidgetBuilder builder`: Builds the content of the sheet.
+- `Widget? title`: The title of the sheet.
+- `Widget? extra`: A widget at the end of the title, such as a button.
+- `Widget? footer`: A widget at the bottom that doesn't scroll with the content.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
+- `AntDrawerEdge edge = AntDrawerEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `double width = 378`: The width of the sheet.
+- `bool barrierDismissible = true`: Whether a press outside closes the sheet.
+- `bool showCloseButton = true`: Whether the sheet has a close button.
 
 Used with it: [`AntButton`](icon-button.md).
 

@@ -14,13 +14,13 @@ A bar chart compares amounts by the length of their bars.
 
 `LacquerBarChart(…)`
 
-- `required List<RawChartSeries> series`: The data: each point's x its category's index.
-- `required List<String> categories`: The categories' names, in order.
-- `required String semanticLabel`: The chart's name, said first.
-- `String Function(double)? formatY`: The values as text; null: the reader's numbers.
-- `double height = 220`: The chart's height.
-- `String? semanticSummary`: What a screen reader hears of the data; null: a sentence built from it.
-- `ValueChanged<LacquerChartPointRef?>? onActivePointChanged`: The picked bar changed (null: none).
+- `required List<RawChartSeries> series`: The series.
+- `required List<String> categories`: The names of the categories, in order.
+- `required String semanticLabel`: The name for a screen reader.
+- `String Function(double)? formatY`: Writes a value; when null, a number in the app's language.
+- `double height = 220`: Its height.
+- `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `ValueChanged<LacquerChartPointRef?>? onActivePointChanged`: Called with the picked bar, or with null when none is picked any more.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 

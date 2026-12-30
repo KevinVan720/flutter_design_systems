@@ -17,19 +17,19 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - `required ValueChanged<double>? onChanged`: Called as the scale slides, by a finger, a mouse, a wheel or a throw, and for keys and screen readers.
 - `ValueChanged<double>? onChangeStart`: Called with the value when a finger or the mouse takes the scale, and when it comes to rest after it is let go.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when a finger or the mouse takes the scale, and when it comes to rest after it is let go.
-- `required double min`: The values at the two ends.
-- `required double max`: The values at the two ends.
-- `double? interval`: How far apart two marks are: one kilogram.
-- `int majorEvery = 10`: Every how many marks one is darker: ten.
+- `required double min`: The lowest value.
+- `required double max`: The highest value.
+- `double? interval`: How far apart two marks are, in the ruler's values; a fortieth of the way when null, as the 41 marks of Photos' scale.
+- `int majorEvery = 10`: Every how many marks one is darker, counted from `min`.
 - `double? step`: How far an arrow key or a screen reader goes at once; `interval` when null.
-- `double? origin`: A value marked with a dot beside the scale, as Photos marks no turn at all.
+- `double? origin`: A value marked with a dot beside the scale, as Photos marks no turn at all; shown while the lit mark is another.
 - `Axis axis = Axis.horizontal`: Which way the scale runs.
 - `Color? color`: The colour of the lit mark; the page's accent when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `String? semanticLabel`: What a screen reader calls it.
-- `String Function(double)? semanticFormatterCallback`: What a screen reader hears for a value.
-- `FocusNode? focusNode`
-- `bool autofocus = false`
+- `String? semanticLabel`: The name for a screen reader.
+- `String Function(double)? semanticFormatterCallback`: What a screen reader hears for a value; the last `step` passed, written with as many decimals as `step` has, when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set your weight
 

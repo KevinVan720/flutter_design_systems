@@ -14,10 +14,10 @@ An app bar names the current page and holds its main actions.
 
 `KeycapAppBar(…)`
 
-- `Widget? title`: The page's name.
+- `Widget? title`: The title of the page.
 - `VoidCallback? onBack`: Called by the back button; null shows no back button.
 - `Widget? leading`: A widget at the start, if there is no back button.
-- `List<Widget> actions = const []`: Keys at the bar's end.
+- `List<Widget> actions = const []`: Buttons at the end.
 - `Widget? bottom`: A widget below the title, such as tabs or a search field.
 
 Used with it: [`KeycapButton`](button.md).

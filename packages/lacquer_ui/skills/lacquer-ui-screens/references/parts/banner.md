@@ -14,12 +14,12 @@ A banner is a message in the page that stays while it matters.
 
 `LacquerBanner(…)`
 
-- `required Widget title`: What it says first.
-- `Widget? message`: More text under it.
-- `LacquerTone tone = LacquerTone.info`: Its tone.
-- `Widget? icon`: Its icon; null: the tone's own.
-- `List<Widget> actions = const []`: Buttons at its foot (text buttons).
-- `bool live = false`: Whether a screen reader says it as it arrives.
+- `required Widget title`: The title.
+- `Widget? message`: A text below the title.
+- `LacquerTone tone = LacquerTone.info`: What the message means, which decides its colour and icon.
+- `Widget? icon`: The icon; null uses that of the `tone`.
+- `List<Widget> actions = const []`: Buttons below the text.
+- `bool live = false`: Whether a screen reader reads it as soon as it appears.
 
 ## Its pieces
 

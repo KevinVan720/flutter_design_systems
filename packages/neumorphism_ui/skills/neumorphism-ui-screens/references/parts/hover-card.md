@@ -13,11 +13,11 @@ A hover card previews what is behind a name while someone points at it.
 
 `NeumorphicHoverCard(…)`
 
-- `required Widget child`: The named link that anchors the preview.
-- `required Widget content`: Supplies the profile information shown on hover.
+- `required Widget child`: The widget that opens it.
+- `required Widget content`: The content of the panel.
 - `String? semanticLabel`: The name for a screen reader.
-- `double width = 300`: Maximum width of the preview.
-- `Duration openDelay = const Duration(milliseconds: 600)`: Sets how long the pointer rests before the card opens.
+- `double width = 300`: The width.
+- `Duration openDelay = const Duration(milliseconds: 600)`: How long the mouse has to be over `child` before the panel opens.
 
 Used with it: [`NeumorphicLink`](link.md).
 

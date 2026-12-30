@@ -14,10 +14,10 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `ExpressiveRadioGroup<T>(…)`
 
-- `required List<ExpressiveRadioOption<T>> options`: Pickup and Courier in reading order.
-- `required T? value`: The single chosen delivery method.
-- `ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
-- `String? semanticLabel`: Names the choice the group represents.
+- `required List<ExpressiveRadioOption<T>> options`: The options.
+- `required T? value`: The value of the selected option; when no option has it, none is selected.
+- `ValueChanged<T>? onChanged`: Called with the value of the option that the user selects; null disables the group.
+- `String? semanticLabel`: The name for a screen reader.
 - `EdgeInsetsGeometry? contentPadding`: The space at the start and the end of each row.
 - `String? errorText`: The error text under it; null when there is no error.
 

@@ -14,10 +14,10 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `MinimalLinearProgressIndicator(…)`
 
-- `double? value`: Completed files divided by the total.
-- `required String semanticLabel`: Names the task the bar measures.
+- `double? value`: How much is done, from 0 to 1; null when that isn't known.
+- `required String semanticLabel`: The name for a screen reader, such as "Upload".
 - `MinimalTone tone = MinimalTone.primary`: What it means, which gives it its colour.
-- `double? height`: Its track’s height.
+- `double? height`: Its height; null uses the style's size, or `thickness`.
 
 ## Its pieces
 

@@ -14,23 +14,23 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `CarbonCombobox<T>(…)`
 
-- `required Iterable<T> options`: What it offers.
-- `ValueChanged<T>? onSelected`: Called with the option taken.
-- `T? value`: The option taken; its text fill the box.
-- `String Function(T) displayStringForOption = _defaultLabel`: An option's label.
-- `Widget Function(BuildContext, T)? optionBuilder`: What an option's row shows, in place of its text; the text still filters the list and name the option to a screen reader.
+- `required Iterable<T> options`: The options.
+- `ValueChanged<T>? onSelected`: Called with the option that is chosen.
+- `T? value`: The chosen option, whose text the field shows.
+- `String Function(T) displayStringForOption = _defaultLabel`: The text of an option.
+- `Widget Function(BuildContext, T)? optionBuilder`: Builds what the list shows for an option, in place of its text.
 - `String? labelText`: The label above it.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
-- `String? hintText`: Text shown while it is empty.
+- `Widget? label`: The label above it, in place of `labelText`.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
-- `String? helperText`: Help under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `bool requireSelection = false`: Whether the text must end as one of `options`.
-- `bool enabled = true`: Whether it takes input.
-- `FocusNode? focusNode`: Its focus node.
-- `CarbonStyle? menuStyle`: Overrides for the list it opens, over `CarbonThemeData.menuStyle`, as `CarbonSelect.menuStyle` reads them.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: The help text under it, in place of `helperText`.
+- `String? errorText`: The error text under it.
+- `Widget? error`: The error text under it, in place of `errorText`.
+- `bool requireSelection = false`: Whether the text has to be one of the `options` in the end; otherwise any text is allowed.
+- `bool enabled = true`: Whether it can be used.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `CarbonStyle? menuStyle`: The style of the list, over `CarbonThemeData.menuStyle`, as `CarbonSelect.menuStyle`.
 
 ## Find a city
 

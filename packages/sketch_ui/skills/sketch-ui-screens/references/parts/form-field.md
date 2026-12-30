@@ -13,34 +13,34 @@ A form field puts a label, a hint and an error message around one input.
 
 `SketchTextField(…)`
 
-- `TextEditingController? controller`: Controls the text; the field keeps its own when null.
-- `FocusNode? focusNode`: The field's focus node.
-- `String? labelText`: The label above the field.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.
-- `String? hintText`: The hint shown while the field is empty.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
-- `String? helperText`: Help under the field.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: A widget in place of `helperText`.
-- `String? errorText`: What is wrong, under the field.
+- `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
-- `String? semanticLabel`: The field's name for a screen reader, when there is no `labelText`.
-- `Widget? leading`: An icon at the field's start (a search field's).
-- `Widget? trailing`: An icon or a short word at the field's end.
-- `ValueChanged<String>? onChanged`: Called when the text changes.
-- `ValueChanged<String>? onSubmitted`: Called when the reader submits.
-- `FormFieldValidator<String>? validator`: Checks the text in a `RawForm`; the error it returns shows under the field.
-- `FormFieldSetter<String>? onSaved`: Called with the text when the form saves.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
+- `Widget? leading`: A widget before the text, such as an icon.
+- `Widget? trailing`: A widget after the text, such as an icon or a unit.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
+- `ValueChanged<String>? onSubmitted`: Called with the text when it is submitted.
+- `FormFieldValidator<String>? validator`: Checks the text in a `RawForm`.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
 - `AutovalidateMode? autovalidateMode`: When the `validator` runs by itself.
 - `TextInputType? keyboardType`: The keyboard to show.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalises.
-- `bool obscureText = false`: Whether the text is hidden (a password).
-- `Iterable<String>? autofillHints`: What autofill may offer.
-- `List<TextInputFormatter>? inputFormatters`: Rules for what may be entered.
-- `bool enabled = true`: Whether the field is on.
+- `TextInputAction? textInputAction`: The action button of the on-screen keyboard.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the on-screen keyboard makes capitals.
+- `bool obscureText = false`: Whether the text is hidden, such as a password.
+- `Iterable<String>? autofillHints`: What autofill can offer.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
-- `bool autofocus = false`: Whether the field takes focus when it first appears.
-- `int? maxLines = 1`: The most lines the field grows to; null for no limit.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `int? maxLines = 1`: The most lines it grows to; null sets no limit.
 - `int? minLines`: The fewest lines it shows.
 - `String? suggestion`: The whole text that the user is probably typing, or null.
 

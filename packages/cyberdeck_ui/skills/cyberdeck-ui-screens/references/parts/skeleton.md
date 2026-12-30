@@ -14,8 +14,8 @@ A skeleton shows the shape of content that is still loading.
 
 `CyberdeckSkeleton(…)`
 
-- `double? width`: Block width; null fills available width.
-- `double height = 16`: Block height in logical pixels.
+- `double? width`: Its width; null fills the space, or is 160 in a `Row`.
+- `double height = 16`: Its height.
 
 Used with it: [`CyberdeckButton`](button.md).
 

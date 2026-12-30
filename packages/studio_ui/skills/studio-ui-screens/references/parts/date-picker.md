@@ -14,10 +14,10 @@ A date picker takes one day, chosen from a calendar or typed.
 
 `StudioDatePicker(…)`
 
-- `required DateTime? value`: Selected due date.
-- `required ValueChanged<DateTime?>? onChanged`: Receives the chosen day.
-- `required DateTime firstDate`: Earliest available date.
-- `required DateTime lastDate`: Latest available date.
+- `required DateTime? value`: The chosen day.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the day the user chose, or with null when the field is cleared; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty; null says "Choose a day" in the user's language.
 - `String? helperText`: The help text under it.
@@ -35,7 +35,6 @@ Set a due date in November. Some design systems open a calendar from a field, ot
 
 ```dart
 import 'package:studio_ui/studio_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});

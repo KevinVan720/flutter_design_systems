@@ -13,11 +13,11 @@ A meter shows how much of a limited amount is in use.
 
 `SketchMeter(…)`
 
-- `required double value`: The measure.
-- `required Widget label`: What it measures.
-- `double max = 1`: The most it measures.
-- `double? high`: From here the measure is high; null: never.
-- `Widget? valueText`: The measure as text; null: a percentage in the app's localized text.
+- `required double value`: The value.
+- `required Widget label`: What it measures, above the bar; usually a `Text`.
+- `double max = 1`: The value of a full bar.
+- `double? high`: Values from this on are high; null if none is.
+- `Widget? valueText`: A text for the value, at the end of the line of the `label`; null shows a percentage, or nothing for `SketchMeter.parts`.
 - `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
 `SketchMeter.parts(…)`: A meter with several `parts` of a whole, each in its own colour, with a row below for the name and value of each. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.

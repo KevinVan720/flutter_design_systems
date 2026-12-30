@@ -13,7 +13,7 @@ A timeline lists events in the order they happened.
 
 `HologramTimeline(…)`
 
-- `required List<HologramTimelineEntry> entries`: The events, first to last, each a `HologramTimelineEntry`: a title, a subtitle, a time, a `HologramTimelineStatus` (done, current, upcoming), a tone and more under it.
+- `required List<HologramTimelineEntry> entries`: The entries, from first to last.
 
 ## Its pieces
 

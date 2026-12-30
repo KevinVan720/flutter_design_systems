@@ -14,11 +14,11 @@ A reorderable list lets people put its rows in their own order.
 
 `Fluent2ReorderableListView<T>(…)`
 
-- `required List<T> items`: The rows, in order.
-- `required void Function(int, int) onReorder`: Told a row's move, from and to.
-- `required String Function(T) labelOf`: A row's name, for its handle and the announcement.
-- `required Widget Function(BuildContext, T) itemBuilder`: A row's content.
-- `bool shrinkWrap = false`: Whether the list takes only the height its rows need.
+- `required List<T> items`: The items, in order.
+- `required void Function(int, int) onReorder`: Called when a row was moved: take the item out at `from` and insert it at `to` in your list.
+- `required String Function(T) labelOf`: Returns the name of a row, for a screen reader.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds the content of a row.
+- `bool shrinkWrap = false`: Whether the list is only as tall as its rows.
 
 Used with it: [`Fluent2ListItem`](list-row.md).
 

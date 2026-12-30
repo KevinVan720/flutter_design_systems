@@ -14,11 +14,11 @@ A wheel picker turns through a list of values, one step at a time.
 
 `KeycapWheelPicker(…)`
 
-- `required List<RawPickerColumn> Function(List<int>) columns`: The columns for a selection.
-- `required List<int> selection`: The row chosen in each column.
-- `required ValueChanged<List<int>>? onChanged`: Called with the whole selection; null turns it off.
+- `required List<RawPickerColumn> Function(List<int>) columns`: Returns the columns.
+- `required List<int> selection`: The index of the chosen row in each column.
+- `required ValueChanged<List<int>>? onChanged`: Called with the new `selection`; null disables it.
 - `int visibleItemCount = 5`: How many rows show.
-- `String? semanticLabel`: Its name, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 - `Widget? separator`: A widget between the columns, such as a colon between hours and minutes.
 - `int? separatedColumns`: How many of the first columns have the `separator` between them; null is all.
 

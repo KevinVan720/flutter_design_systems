@@ -14,11 +14,11 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `LedgerAppShell(…)`
 
-- `required List<LedgerNavItem> destinations`: The destinations, each an icon and a label, in reading order.
-- `required int selectedIndex`: The place on screen.
-- `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
+- `required List<LedgerNavItem> destinations`: The destinations.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination that is pressed.
 - `required Widget body`: The page of the selected destination; null with `branches`.
-- `Widget? brand`: Names the app beside its navigation on wider windows.
+- `Widget? brand`: The app's name in the sidebar; null shows none.
 - `bool raised = true`: Whether the middle one of five destinations is the main action, as a round button on a phone.
 - `LedgerShellAction? action`: The main action, when it isn't one of the `destinations`.
 

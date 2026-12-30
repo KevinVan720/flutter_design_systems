@@ -1,17 +1,17 @@
 {
   "widget": "AntCompact",
-  "parameters": {
-    "children": "The controls; one in an `Expanded` takes the room that is left."
-  },
+  "parameters": [
+    "children"
+  ],
   "keyboardNote": "Ant Design has no part of its own for this. Join a button and the button of a menu with an `AntCompact`.",
   "also": [
     {
       "widget": "AntDropdown",
-      "parameters": {
-        "items": "The rows, in order.",
-        "builder": "Draws what opens it.",
-        "alignEnd": "Whether its end stands under the end of what opened it, for a button at the end of a row."
-      }
+      "parameters": [
+        "items",
+        "builder",
+        "alignEnd"
+      ]
     }
   ]
 }

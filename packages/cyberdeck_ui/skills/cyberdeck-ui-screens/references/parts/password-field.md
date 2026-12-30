@@ -13,21 +13,21 @@ A password field hides what is typed into it, and shows it when asked.
 
 `CyberdeckPasswordField(…)`
 
-- `TextEditingController? controller`: Text controller.
-- `RawPasswordController? revealController`: Optional reveal state controller.
-- `FocusNode? focusNode`: Optional focus node.
-- `String? labelText`: Field label.
-- `String? hintText`: Placeholder hint.
-- `String? helperText`: Optional helper copy.
-- `String? errorText`: Optional validation error message.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `RawPasswordController? revealController`: Shows and hides the password from outside.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
 - `Widget? label`: A widget above it, in place of `labelText`.
 - `Widget? hint`: A widget that is shown while it is empty, in place of `hintText`.
 - `Widget? helper`: A widget under it for help, in place of `helperText`.
 - `Widget? error`: A widget under it for an error, in place of `errorText`.
-- `ValueChanged<String>? onChanged`: Called when text changes.
-- `ValueChanged<String>? onSubmitted`: Called when submitted.
-- `bool enabled = true`: Whether input is enabled.
-- `bool autofocus = false`: Whether to take focus immediately.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
+- `ValueChanged<String>? onSubmitted`: Called on Enter.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Check your typing
 

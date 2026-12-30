@@ -12,8 +12,8 @@ A link is text that takes people somewhere else.
 
 `PixelLink(label, …)`
 
-- `Widget label`: The text: usually a `Text`.
-- `required VoidCallback? onPressed`: Follows the link; null turns it off.
+- `Widget label`: The text.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: The name for a screen reader; the text when null.

@@ -14,17 +14,17 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 
 `PolariscopeDialPicker(…)`
 
-- `required double value`: The value the knob points to.
-- `required ValueChanged<double>? onChanged`: Called with each new value; null disables it.
+- `required double value`: The value, between `min` and `max`.
+- `required ValueChanged<double>? onChanged`: Called with the new value while it changes; null disables it.
 - `double min = 0`: The lowest value.
 - `double max = 100`: The highest value.
-- `double step = 1`: How far a key steps it.
-- `int tickCount = 5`: How many numbered marks the arc carries.
-- `double size = 180`: The dial's width and height.
-- `String Function(double, RawWidgetsLocalizations)? format`: How a value reads, in the middle and to a screen reader.
-- `String? semanticLabel`: What a screen reader calls it.
-- `ValueChanged<double>? onChangeStart`: Called when a drag starts.
-- `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
+- `double step = 1`: How much one step changes the value.
+- `int tickCount = 5`: How many numbers are around the dial, with both ends.
+- `double size = 180`: The width and height.
+- `String Function(double, RawWidgetsLocalizations)? format`: Writes a value, such as "21.5°", also for a screen reader; the number when null.
+- `String? semanticLabel`: The name for a screen reader.
+- `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.
 
 ## Set the thermostat
 

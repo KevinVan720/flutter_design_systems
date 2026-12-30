@@ -13,14 +13,14 @@ A meter shows how much of a limited amount is in use.
 
 `StreamlineMeter(…)`
 
-- `required double value`: The measure: how far the glass is lit along the slot.
-- `double min = 0`: The slot's empty end.
-- `double max = 1`: The slot's full end.
-- `double? low`: Below it, the measure is low.
-- `double? high`: Above it, the measure is high.
-- `double? optimum`: The best measure, which decides which range is good: jade glass there, amber in the fair range, red in the bad.
-- `String? semanticLabel`: What is measured, for a screen reader.
-- `String? semanticValue`: How a screen reader says the measure.
+- `required double value`: The value.
+- `double min = 0`: The value of an empty bar.
+- `double max = 1`: The value of a full bar.
+- `double? low`: Values below this are low.
+- `double? high`: Values above this are high.
+- `double? optimum`: The best value, which decides which of the ranges is good.
+- `String? semanticLabel`: What it measures, for a screen reader.
+- `String? semanticValue`: The value in words, as "72 of 100 seats", for a screen reader; null says the percentage.
 
 `StreamlineMeter.parts(…)`: A meter with several `parts` of a whole, as what takes the space on a disk. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
 

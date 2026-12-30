@@ -14,15 +14,15 @@ A stat tile shows one figure with its name, and often its change.
 
 `KeycapStat(…)`
 
-- `required String label`: What the figure is ("Revenue"); a screen reader hears it as the name.
-- `required String value`: The figure as it is read ("$12,400").
-- `List<RawStatValuePart>? valueParts`: The figure as runs of digits and units, so the units are set smaller ("15", "h", " 45", "m").
-- `String? delta`: How much it moved, without a sign ("12%").
+- `required String label`: What the number is.
+- `required String value`: The number as a text, such as "7h 45m".
+- `List<RawStatValuePart>? valueParts`: The number in pieces, so that its units are smaller, such as the "h" and the "m" of "7h 45m"; null shows `value`.
+- `String? delta`: How much it changed, such as "12%", without a sign.
 - `bool deltaUp = true`: Whether it went up.
-- `bool? deltaGood`: Whether the move is good; null, a rise is good. True for a fall where lower is better.
-- `String? detail`: What it is measured against ("vs last month").
-- `String? footnote`: A line under it ("Updated 5 min ago").
-- `List<double>? history`: Earlier values, drawn as a sparkline and heard as historySummary.
+- `bool? deltaGood`: Whether the change is good, which decides its colour.
+- `String? detail`: What the change is compared with, such as "vs last month", or another short text about the number.
+- `String? footnote`: A text below everything, such as "Updated 5 min ago".
+- `List<double>? history`: The values over time, the oldest first, for a small line chart.
 - `String? historySummary`: What a screen reader reads for the line chart, such as "rising for 6 weeks".
 
 ## Read the week's figures

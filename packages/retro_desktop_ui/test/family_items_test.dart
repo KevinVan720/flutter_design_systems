@@ -35,7 +35,10 @@ void main() {
   test("the README's first app is the example's way in: RetroDesktopApp, the look's one import, no flutter_localizations", () {
     final readme = File('README.md').readAsStringSync();
     final example = File('example/lib/main.dart').readAsStringSync();
-    expect(readme, contains('flutter pub add retro_desktop_ui '));
+    expect(
+      readme,
+      contains(RegExp(r'^flutter pub add retro_desktop_ui\b', multiLine: true)),
+    );
     final first = RegExp(r'## A first app\s+```dart\n([\s\S]*?)```')
         .firstMatch(readme)!
         .group(1)!;

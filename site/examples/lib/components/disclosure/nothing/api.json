@@ -1,16 +1,16 @@
 {
   "widget": "NothingDisclosure",
-  "parameters": {
-    "title": "The heading, usually a `Text`.",
-    "child": "The content that shows when it is open.",
-    "leading": "An icon before the heading.",
-    "trailing": "A count or a status after the heading.",
-    "value": "Identifies the section inside a `NothingAccordion`.",
-    "expanded": "Whether it is open, when your code keeps that. Null lets the disclosure keep it.",
-    "initiallyExpanded": "Whether it is open at first.",
-    "onExpansionChanged": "Called with true when it opens and false when it closes.",
-    "enabled": "Whether the heading can be pressed.",
-    "maintainState": "Whether the content keeps its state while it is closed.",
-    "headingLevel": "The level of the heading for a screen reader, from 1 to 6."
-  }
+  "parameters": [
+    "title",
+    "child",
+    "leading",
+    "trailing",
+    "value",
+    "expanded",
+    "initiallyExpanded",
+    "onExpansionChanged",
+    "enabled",
+    "maintainState",
+    "headingLevel"
+  ]
 }

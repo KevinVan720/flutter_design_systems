@@ -15,13 +15,13 @@ A password field hides what is typed into it, and shows it when asked.
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: Its label, over it.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it in the danger light.
-- `ValueChanged<String>? onChanged`: Called as the words change.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
-- `FormFieldValidator<String>? validator`: Checks the words in a form.
+- `FormFieldValidator<String>? validator`: Checks the text in a form.
 - `FormFieldSetter<String>? onSaved`: Saves the text in a form.
 - `bool required = false`: Whether it has to be filled in.
 - `bool enabled = true`: Whether it can be used.

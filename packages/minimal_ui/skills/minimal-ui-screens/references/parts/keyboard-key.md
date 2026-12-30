@@ -8,7 +8,7 @@ A keyboard key label shows which key runs a command.
 
 `MinimalKbd(keyLabel)`
 
-- `String keyLabel`: Escape key shown beside the reset command.
+- `String keyLabel`: The key.
 
 Used with it: [`MinimalButton`](button.md).
 

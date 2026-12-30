@@ -12,8 +12,8 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `ComicCalendar(…)`
 
-- `required RawCalendarController controller`: Owns the date limits, visible month and selected day.
-- `ValueChanged<DateTime>? onChanged`: Enables date selection and refreshes the summary when the controller selects a day.
+- `required RawCalendarController controller`: The controller, with the month, the chosen days and the limits.
+- `ValueChanged<DateTime>? onChanged`: Called with a day when it was pressed; null disables the calendar.
 - `int months = 1`: How many months it shows side by side.
 - `int? firstWeekday`: The first day of the week, `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

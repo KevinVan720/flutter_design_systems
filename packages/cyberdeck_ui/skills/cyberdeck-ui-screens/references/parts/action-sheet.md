@@ -14,10 +14,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `showCyberdeckActionSheet(…)` gives `Future<void>`: Shows a `CyberdeckActionSheet`: at the bottom on a phone, and as a dialog on a wider window.
 
-- `required BuildContext context`: The context the sheet opens over.
-- `Widget? title`: Names the item or set of actions.
-- `String? semanticLabel`
-- `required List<CyberdeckActionSheetItem> actions`: The choices in reading order: `CyberdeckActionSheetItem`s, a loss marked `isDestructive`.
+- `required BuildContext context`: A context inside the app, below its navigator.
+- `Widget? title`: A title above the actions.
+- `String? semanticLabel`: The name of the sheet for a screen reader.
+- `required List<CyberdeckActionSheetItem> actions`: The actions to choose from.
 
 ## Its pieces
 

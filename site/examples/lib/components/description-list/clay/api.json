@@ -1,6 +1,6 @@
 {
   "widget": "ClayDescriptionList",
-  "parameters": {
-    "entries": "The pairs, in order."
-  }
+  "parameters": [
+    "entries"
+  ]
 }

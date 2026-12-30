@@ -1,7 +1,9 @@
 {
   "widget": "showNeumorphicSheet",
-  "parameters": {
-    "builder": "Builds the sheet and receives a callback that closes it.",
-    "edge": "Places the panel at the reading start or end."
-  }
+  "parameters": [
+    {
+      "builder": "Builds the content of the sheet, with a function that closes it."
+    },
+    "edge"
+  ]
 }

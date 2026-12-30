@@ -13,13 +13,13 @@ An area chart is a line chart with the space below the line filled.
 
 `NeumorphicAreaChart(…)`
 
-- `required String semanticLabel`: Names the chart and period.
-- `required List<NeumorphicChartSeries> series`: The series name and ordered measurements.
-- `List<String> labels = const []`: A label for each position along the horizontal axis.
+- `required String semanticLabel`: The name for a screen reader.
+- `required List<NeumorphicChartSeries> series`: The series, drawn on the same scale.
+- `List<String> labels = const []`: The labels of the horizontal axis, one for each value.
 - `NeumorphicChartBand? band`: A range of values to mark behind the series, such as a target; null marks none.
 - `String? summary`: A sentence on what the data shows, for a screen reader; null makes one from the values.
-- `double height = 180`: Sets the plot height.
-- `String Function(double)? format`: Formats numeric readings.
+- `double height = 180`: The height of the chart without its labels.
+- `String Function(double)? format`: Writes a value with its unit; null writes the number in the user's language.
 - `bool loading = false`: Whether the values are still loading.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.

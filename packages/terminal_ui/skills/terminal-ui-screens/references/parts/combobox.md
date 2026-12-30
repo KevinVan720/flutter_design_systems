@@ -14,12 +14,12 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `TermCombobox<T>(…)`
 
-- `required List<T> options`: The three city suggestions.
+- `required List<T> options`: The options, for a field without `search`.
 - `String Function(T)? displayStringForOption`: The text of an option; null takes its `toString`.
-- `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
+- `ValueChanged<T>? onSelected`: Called with the option that is chosen.
 - `T? value`: The chosen option; null for none.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.
-- `String? labelText`: Names the field.
+- `String? labelText`: The label, in the top of the frame.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `Widget? label`: A widget in place of `labelText`.
@@ -33,7 +33,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `String? searchFailedText`: Shown when `search` fails; null takes `TermLocalizations.searchFailedLabel`.
 - `String? retryText`: The label of the row that searches again; null takes `TermLocalizations.retryLabel`.
 - `TextEditingController? controller`: The text controller; null creates one.
-- `FocusNode? focusNode`
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? errorText`: The error text under it, in place of `helperText`.
 
 ## Find a city

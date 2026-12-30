@@ -13,8 +13,8 @@ A colour picker takes a colour and shows its hex code.
 `PixelColorPicker(…)`
 
 - `required Color value`: The colour.
-- `required ValueChanged<Color> onChanged`: Called with the new colour.
-- `bool showAlpha = false`: Whether it has an alpha strip.
+- `required ValueChanged<Color> onChanged`: Called with the new colour, also while dragging.
+- `bool showAlpha = false`: Whether the opacity can be chosen too.
 
 ## Choose a colour
 

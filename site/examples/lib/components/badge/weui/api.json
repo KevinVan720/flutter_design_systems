@@ -1,9 +1,9 @@
 {
   "widget": "WeBadge",
-  "parameters": {
-    "label": "The count, in the reader's digits; null for a dot.",
-    "child": "What it stands on the corner of.",
-    "tone": "Its colour: red for what is new, `WeTone.neutral` for a grey one that only counts.",
-    "semanticLabel": "What a screen reader hears in place of `label`. A dot says nothing without it."
-  }
+  "parameters": [
+    "label",
+    "child",
+    "tone",
+    "semanticLabel"
+  ]
 }

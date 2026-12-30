@@ -1,8 +1,8 @@
 {
   "widget": "SpectrumStepProgress",
-  "parameters": {
-    "steps": "The names of the steps, in order.",
-    "currentStep": "The current step, counted from 0. Pass the number of steps when all are finished."
-  },
+  "parameters": [
+    "steps",
+    "currentStep"
+  ],
   "keyboardNote": "Finished steps have a check."
 }

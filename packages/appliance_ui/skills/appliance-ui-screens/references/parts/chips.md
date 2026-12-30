@@ -14,9 +14,9 @@ Chips are small labels that each turn a filter on or off.
 
 `ApplianceChip(label, …)`
 
-- `Widget label`: Condition applied by the chip.
-- `bool? selected`: Whether the saved-items filter is active.
-- `ValueChanged<bool>? onSelected`: Updates the filter when the reader activates the chip.
+- `Widget label`: The label: a `Text` or any widget.
+- `bool? selected`: Whether it is selected.
+- `ValueChanged<bool>? onSelected`: Called with the new state when it is pressed.
 - `VoidCallback? onDeleted`: Called by the button to remove it; null shows no button.
 - `String? deleteLabel`: The name of the button that removes it, for a screen reader; null says "Remove" in the user's language, with `label`.
 - `Widget? icon`: An icon before the label.

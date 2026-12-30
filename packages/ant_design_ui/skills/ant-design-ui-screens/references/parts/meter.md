@@ -14,14 +14,14 @@ A meter shows how much of a limited amount is in use.
 `AntMeter(parts, …)`
 
 - `List<RawMeterPart> parts`: The parts, in order.
-- `double? total`: The whole the `parts` are of; null, or less than they are together: their sum.
-- `String? freeLabel`: What is left of `total`, in words ("Free"), which makes it a part to pick as the others; null: only the empty track.
-- `String Function(double)? formatValue`: A part's value in words ("84.2 GB"); null: the reader's number alone.
-- `bool legend = true`: Whether each part has a line under the bar with its name and its value.
-- `ValueChanged<int?>? onActivePartChanged`: Hears the part picked, by its place in `parts`, or `parts`' length for what is free; null: none.
-- `String? labelText`: Its name, over it.
-- `double? thickness`: How thick the bar is; 8 when null, as an `AntProgress` is.
-- `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
+- `double? total`: The value of the whole.
+- `String? freeLabel`: The label for what is left of `total`, such as "Free"; null for none.
+- `String Function(double)? formatValue`: Writes one of the values in `parts`, such as with a unit; as a plain number when null.
+- `bool legend = true`: Whether the names and values of `parts` are listed below the bar.
+- `ValueChanged<int?>? onActivePartChanged`: Called with the index of the picked part, which is the length of `parts` for what is left, and with null when none is picked.
+- `String? labelText`: The label.
+- `double? thickness`: The thickness of the bar; 8 when null.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 
 ## Its pieces
 

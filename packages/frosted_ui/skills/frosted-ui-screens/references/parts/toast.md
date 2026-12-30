@@ -14,13 +14,13 @@ A toast says that something is done, and goes away by itself.
 
 `showFrostedSnackBar(context, message, …)` gives `void`: Shows a `message` over the page for a few seconds, as `ScaffoldMessenger.showSnackBar` does.
 
-- `BuildContext context`
-- `Widget message`: Text in the confirmation.
-- `Widget? title`
+- `BuildContext context`: A context inside the app.
+- `Widget message`: The text of the toast.
+- `Widget? title`: A title above the text.
 - `FrostedTone tone = FrostedTone.success`
 - `Widget? icon`
-- `Widget? actionLabel`: Text for an optional action.
-- `VoidCallback? onAction`: Handles the action.
+- `Widget? actionLabel`: The label of the button, such as "Undo".
+- `VoidCallback? onAction`: Called when the button is pressed.
 
 ## Its pieces
 

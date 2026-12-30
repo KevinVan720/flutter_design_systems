@@ -14,10 +14,10 @@ A button group joins a few buttons that act on the same thing.
 
 `PolariscopeButtonGroup(…)`
 
-- `required List<PolariscopeButtonGroupItem> items`: The keys, in reading order. Up to five show grooves between them.
-- `bool iconsOnly = false`: Whether the keys show only their icons (each heard by its label).
-- `bool expanded = false`: Whether it fills the width it is given, the keys sharing it.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `required List<PolariscopeButtonGroupItem> items`: The buttons, in order.
+- `bool iconsOnly = false`: Whether buttons with an icon show only the icon.
+- `bool expanded = false`: Whether it fills the available width; when false, every button is as wide as the longest label needs.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

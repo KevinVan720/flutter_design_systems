@@ -14,13 +14,13 @@ A multi-select is a field that holds several answers from a list.
 
 `StreamlineMultiSelect<T>(…)`
 
-- `required List<StreamlineSelectItem<T>> items`: The choices, each a `StreamlineSelectItem`.
+- `required List<StreamlineSelectItem<T>> items`: The options, in order.
 - `required Set<T> values`: The chosen values.
-- `required ValueChanged<Set<T>>? onChanged`: Called with the values chosen after a row flips; null turns it off.
-- `String? label`: The engraved label above it.
+- `required ValueChanged<Set<T>>? onChanged`: Called with the new set of values; null disables the select.
+- `String? label`: The label above it.
 - `String? hintText`: Shown while nothing is chosen.
-- `String? helperText`: Help below it.
-- `String? errorText`: What is wrong, below it; the red jewel lights.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `StreamlineStyle? menuStyle`: The style of its list, over `StreamlineThemeData.menuStyle`.
 

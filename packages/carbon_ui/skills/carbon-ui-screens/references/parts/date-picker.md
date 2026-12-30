@@ -15,21 +15,21 @@ A date picker takes one day, chosen from a calendar or typed.
 `CarbonDatePicker(…)`
 
 - `required DateTime? value`: The chosen day; null shows `hintText`.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the day chosen, or null when it is cleared (`clearable`); null turns the field off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? labelText`: What it asks for, over it.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
-- `String? hintText`: Text shown while no day is chosen.
-- `Widget? hint`: Shown while it is empty, in place of `hintText`.
-- `String? helperText`: Help under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
-- `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `DateTime? currentDate`: Today; null: the clock's.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
-- `bool clearable = false`: Whether a Clear key shows under the calendar while a day is chosen, calling `onChanged` with null. False for a day the field must hold.
-- `CarbonStyle? calendarStyle`: Overrides for the calendar it opens, over `CarbonThemeData.calendarStyle`, as `CarbonCalendar.style` reads them; the sheet it opens in takes `CarbonThemeData.popoverStyle`.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the day that is chosen, or with null when it is cleared; null disables the field.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it.
+- `Widget? label`: The label above it, in place of `labelText`.
+- `String? hintText`: Shown while nothing is chosen.
+- `Widget? hint`: Shown while nothing is chosen, in place of `hintText`.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: The help text under it, in place of `helperText`.
+- `String? errorText`: The error text under it.
+- `Widget? error`: The error text under it, in place of `errorText`.
+- `DateTime? currentDate`: The day marked as today; null uses the device's date.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen, such as only weekdays; null allows them all.
+- `bool clearable = false`: Whether there is a "Clear" button below the calendar.
+- `CarbonStyle? calendarStyle`: The style of the calendar, over `CarbonThemeData.calendarStyle`, as `CarbonCalendar.style`.
 
 ## Set a due date
 

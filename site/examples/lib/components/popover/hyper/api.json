@@ -1,11 +1,11 @@
 {
   "widget": "HyperPopover",
-  "parameters": {
-    "builder": "Builds the button that opens the popover. It is given a `RawOverlayAnchor` to open and close the popover with.",
-    "content": "Builds the content. It is given a function that closes the popover.",
-    "semanticLabel": "The name of the popover, for a screen reader.",
-    "width": "The width of the popover.",
-    "style": "The feel for this popover: with `const HyperFeel(glass: HyperGlass.off).asStyle()` it is solid."
-  },
+  "parameters": [
+    "builder",
+    "content",
+    "semanticLabel",
+    "width",
+    "style"
+  ],
   "keyboardNote": "Over a picture a popover is glass. Press Escape or tap outside it to close it."
 }

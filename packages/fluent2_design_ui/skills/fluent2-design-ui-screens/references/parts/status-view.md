@@ -15,10 +15,10 @@ A status view says what happened to a part of the page and what people can do ab
 `Fluent2StatusView(…)`
 
 - `required Fluent2StatusKind kind`: What it shows.
-- `Widget? title`: Heading that describes the failure.
-- `Widget? message`: Explains the failure.
-- `Widget? actionLabel`: The label on the recovery action.
-- `VoidCallback? onAction`: Handles the retry action.
+- `Widget? title`: The title.
+- `Widget? message`: The text under the title.
+- `Widget? actionLabel`: The label of the button.
+- `VoidCallback? onAction`: Called when the button is pressed; null shows none.
 
 `Fluent2StatusView.loading(…)`: A spinner with `message`; "Loading" in the app's language when null. Without `kind`, `title`, `actionLabel`, `onAction`.
 

@@ -32,7 +32,7 @@ class DocsPart {
   late final String? gap;
 
   /// The documentation's words for the parameters it shows.
-  late final Map<String, String> notes;
+  late final ParameterNotes notes;
 
   /// What the part is.
   late final String lead;
@@ -73,8 +73,15 @@ class DocsPart {
     final api = _json(File(p.join(_folder.path, look, 'api.json')), page.named);
     widget = api['widget'] as String?;
     gap = api['gap'] as String?;
-    notes = ((api['parameters'] as Map<String, Object?>?) ?? {})
-        .cast<String, String>();
+    final shared = _json(File(p.join(_folder.path, 'component.json')));
+    notes = (
+      own: {
+        for (final entry in (api['parameters'] as List<Object?>?) ?? const [])
+          if (entry is Map) ...entry.cast<String, String>(),
+      },
+      functions: ((shared['parameters'] as Map<String, Object?>?) ?? const {})
+          .cast<String, String>(),
+    );
     final content = page
         .named(File(p.join(_folder.path, 'content.md')).readAsStringSync())
         .replaceFirst(RegExp(r'^# .*\n'), '');

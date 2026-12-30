@@ -13,18 +13,18 @@ A one-time code field takes a code of a known length, with a place for each char
 
 `WeOtpField(…)`
 
-- `int length = 6`: How many characters the code has.
-- `RawOtpController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `ValueChanged<String>? onChanged`: Called with the code so far as it changes.
-- `ValueChanged<String>? onCompleted`: Called with the code once it is whole.
-- `String? labelText`: Its name, over it.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
-- `String? semanticLabel`: Its name for a screen reader, where no `labelText` shows one.
-- `bool obscureText = false`: Whether dots stand for the characters.
+- `int length = 6`: The number of characters.
+- `RawOtpController? controller`: The controller of the code; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `ValueChanged<String>? onChanged`: Called with the code so far when it changes.
+- `ValueChanged<String>? onCompleted`: Called with the code when it is complete.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
+- `bool obscureText = false`: Whether the characters are shown as dots.
 - `bool enabled = true`: Whether it can be used.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Enter a code
 

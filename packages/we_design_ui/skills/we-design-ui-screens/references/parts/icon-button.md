@@ -14,10 +14,10 @@ An icon button is a button with a symbol in place of words.
 `WeIconButton(…)`
 
 - `required Widget icon`: The icon.
-- `required String semanticLabel`: What it does, for a screen reader.
-- `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `bool? isSelected`: Whether it is on, for one that toggles; null for one that acts.
-- `bool loading = false`: Whether its work goes on.
+- `required String semanticLabel`: The name for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `bool? isSelected`: Whether it is on, for a button that is on or off; null for another one.
+- `bool loading = false`: Whether it is busy: it shows a spinner, and a press does nothing.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.

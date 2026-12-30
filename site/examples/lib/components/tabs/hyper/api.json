@@ -1,10 +1,10 @@
 {
   "widget": "HyperTabBar",
-  "parameters": {
-    "tabs": "The tabs. Each `HyperTab` has a label.",
-    "selectedIndex": "The index of the chosen tab.",
-    "onChanged": "Called with the index of the chosen tab.",
-    "semanticLabel": "The name of the tabs, for a screen reader.",
-    "style": "The feel for the tabs: `corners` is how round they are. `backgroundColor` for the selected state is the colour of the current one."
-  }
+  "parameters": [
+    "tabs",
+    "selectedIndex",
+    "onChanged",
+    "semanticLabel",
+    "style"
+  ]
 }

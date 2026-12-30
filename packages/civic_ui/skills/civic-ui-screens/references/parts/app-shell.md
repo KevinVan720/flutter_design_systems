@@ -14,12 +14,12 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `CivicAppShell(…)`
 
-- `required List<CivicNavigationDestination> destinations`: The destinations, each an icon and a label, in reading order.
-- `required int selectedIndex`: The place on screen.
-- `required ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
+- `required List<CivicNavigationDestination> destinations`: The items, in order.
+- `required int selectedIndex`: The index of the current item.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed item, also when it is the current one; null disables them.
 - `required Widget child`: The current page; null with `branches`.
 - `CivicShellAction? action`: A button beside the items; null for none.
-- `String? brand`: Names the app beside its navigation on wider windows.
+- `String? brand`: The name of the service, above the items from a window width of `CivicLayout.expanded`.
 - `bool showPlaces = true`: Whether the navigation at the bottom is shown.
 
 `CivicAppShell.branches(…)`: A frame in which every item has pages of its own, starting with the one in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `child`.

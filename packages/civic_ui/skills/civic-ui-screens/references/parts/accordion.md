@@ -13,15 +13,15 @@ An accordion is a stack of headings that each open their own text.
 
 `CivicAccordion(…)`
 
-- `required List<CivicAccordionSection> sections`: The sections, `CivicAccordionSection`s in reading order.
-- `Set<int>? expanded`: The open sections' indexes, when the caller keeps them.
-- `ValueChanged<Set<int>>? onExpandedChanged`: Called with the open sections' indexes after a press.
-- `Set<int> initiallyExpanded = const {}`: The indexes of the sections open at first.
+- `required List<CivicAccordionSection> sections`: The sections, in order.
+- `Set<int>? expanded`: The indexes of the open sections; when null, the accordion keeps them itself.
+- `ValueChanged<Set<int>>? onExpandedChanged`: Called with the indexes of the open sections when one opens or closes.
+- `Set<int> initiallyExpanded = const {}`: The sections that are open at first, when `expanded` is null.
 - `String? showAllLabel`: The label above the sections; `CivicLocalizations.showAllSectionsLabel` when null.
 - `String? hideAllLabel`: The label above the sections while all are open; `CivicLocalizations.hideAllSectionsLabel` when null.
 - `String? showLabel`: The label of a closed section's button; "Show" when null, or "Expand" in the app's language.
 - `String? hideLabel`: The label of an open section's button; "Hide" when null, or "Collapse" in the app's language.
-- `int? headingLevel`: Each heading's level to a screen reader.
+- `int? headingLevel`: The level of the titles as headings for a screen reader, from 1 to 6; null gives them no level.
 
 ## Its pieces
 

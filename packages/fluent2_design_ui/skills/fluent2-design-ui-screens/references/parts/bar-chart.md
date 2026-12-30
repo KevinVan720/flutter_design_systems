@@ -14,12 +14,12 @@ A bar chart compares amounts by the length of their bars.
 
 `Fluent2BarChart(…)`
 
-- `required List<Fluent2Bar> bars`: Pairs a month name with its order count.
+- `required List<Fluent2Bar> bars`: The bars, in order.
 - `int? highlight`: The index of a bar to highlight; when null, all look the same.
 - `ValueChanged<int>? onHighlight`: Called with the index of a pressed bar, usually to change `highlight`; null makes the bars no buttons.
 - `Fluent2ChartHue hue = Fluent2ChartHue.brand`: The colour.
-- `double height = 160`: Sets the plot height.
-- `String? semanticLabel`: Names the chart and period.
+- `double height = 160`: The height, with the labels.
+- `String? semanticLabel`: What the chart shows, for a screen reader.
 - `bool showTableToggle = false`: Whether a "Show data table" button under the chart shows the values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month".
 
