@@ -1,7 +1,7 @@
 name: spectrum_ui
 description: >-
-  Flutter controls after Adobe's Spectrum 2: grey frames round white panels, black headings, pills that decide and
-  boxes that work. Not affiliated with or endorsed by Adobe.
+  A design system for Flutter after Adobe's Spectrum 2: a grey frame round white panels, black headings and rounded
+  buttons. Not affiliated with or endorsed by Adobe.
 version: 1.2.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/spectrum/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/
@@ -21,13 +21,13 @@ environment:
 resolution: workspace
 
 screenshots:
-  - description: "The Spectrum look on a 1024 × 768 desktop in light mode: a project's talk on a white sheet over a grey workspace, faint coloured light in the message field."
+  - description: "Adobe Spectrum on a 1024 × 768 desktop in light mode: a project's talk on a white sheet over a grey workspace, faint coloured light in the message field."
     path: screenshots/desktop_light.webp
-  - description: "The Spectrum look on a 402 × 874 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents."
+  - description: "Adobe Spectrum on a 402 × 874 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents."
     path: screenshots/phone_light.webp
-  - description: "The Spectrum look on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue."
+  - description: "Adobe Spectrum on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue."
     path: screenshots/desktop_dark.webp
-  - description: "The Spectrum look on a 402 × 874 phone in dark mode: a chat with an agent, with coloured light in the message field at the foot."
+  - description: "Adobe Spectrum on a 402 × 874 phone in dark mode: a chat with an agent, with coloured light in the message field."
     path: screenshots/phone_dark.webp
 
 dependencies:
