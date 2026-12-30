@@ -547,12 +547,10 @@ class _SidePanel extends StatelessWidget {
                               borderWidth: 0,
                             ),
                           ),
-                          child: CustomPaint(
-                            foregroundPainter: brutalCellMark(
-                              states,
-                              focus: ink,
-                              ink: ink,
-                            ),
+                          child: BrutalCellMark(
+                            states,
+                            focus: ink,
+                            ink: ink,
                             child: Center(
                               child: brutalGlyph(
                                 context,
@@ -699,12 +697,10 @@ Future<T?> showBrutalActionSheet<T>({
                               borderWidth: 0,
                             ),
                           ),
-                          child: CustomPaint(
-                            foregroundPainter: brutalCellMark(
-                              states,
-                              focus: ink,
-                              ink: ink,
-                            ),
+                          child: BrutalCellMark(
+                            states,
+                            focus: ink,
+                            ink: ink,
                             child: SizedBox(
                               height:
                                   layered.minimumSize?.height ??

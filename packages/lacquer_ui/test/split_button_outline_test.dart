@@ -5,8 +5,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:lacquer_ui/lacquer_parts.dart';
 
 void main() {
   for (final direction in TextDirection.values) {
@@ -77,4 +78,37 @@ void main() {
       }
     });
   }
+
+  testWidgets('the keyboard lines of both parts stand as far from its ends', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      LacquerApp(
+        home: Center(
+          child: LacquerSplitButton(
+            label: const Text('Save'),
+            onPressed: () {},
+            actions: [LacquerSplitAction(label: 'Copy', onPressed: () {})],
+          ),
+        ),
+      ),
+    );
+    Iterable<double> insets() => tester
+        .widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byType(LacquerSplitButton),
+            matching: find.byType(CustomPaint),
+          ),
+        )
+        .map((paint) => paint.painter)
+        .whereType<LacquerPlatePainter>()
+        .where((painter) => painter.plate.linesT > 0.9)
+        .map((painter) => painter.plate.linesInset);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    final main = insets().single;
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(insets().single, main);
+  });
 }

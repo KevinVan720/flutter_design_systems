@@ -15,7 +15,9 @@ class BrutalKeyedRowPainter extends CustomPainter {
   /// A rule round the row in [color].
   BrutalKeyedRowPainter(this.color) : _row = null;
 
-  BrutalKeyedRowPainter._in(BuildContext this._row, this.color);
+  /// A rule in [color] round the row whose context is given, with the corners
+  /// of the [BrutalRowsIn] it stands in.
+  BrutalKeyedRowPainter.within(BuildContext this._row, this.color);
 
   /// The colour of the rule.
   final Color color;
@@ -102,15 +104,15 @@ class BrutalKeyedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
     foregroundPainter: switch (color) {
-      final color? => BrutalKeyedRowPainter._in(context, color),
+      final color? => BrutalKeyedRowPainter.within(context, color),
       null => null,
     },
     child: child,
   );
 }
 
-/// The rows of a floating list whose rule, [rule] wide, has the outline
-/// [shape].
+/// The rows of a floating list, or the cells of a group, whose rule, [rule]
+/// wide, has the outline [shape].
 class BrutalRowsIn extends SingleChildRenderObjectWidget {
   /// [child], the list's rows. With [within] its box lies inside the rule, else
   /// the rule is drawn over it.

@@ -1135,12 +1135,10 @@ class BrutalFileDrop extends StatelessWidget {
                           final pressed = states.contains(WidgetState.pressed);
                           return SizedBox.square(
                             dimension: 40,
-                            child: CustomPaint(
-                              foregroundPainter: brutalCellMark(
-                                states,
-                                focus: pressed ? c.paper : c.foreground,
-                                ink: pressed ? c.paper : c.foreground,
-                              ),
+                            child: BrutalCellMark(
+                              states,
+                              focus: pressed ? c.paper : c.foreground,
+                              ink: pressed ? c.paper : c.foreground,
                               child: ColoredBox(
                                 color: pressed
                                     ? c.foreground

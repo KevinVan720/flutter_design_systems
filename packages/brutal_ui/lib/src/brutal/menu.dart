@@ -143,26 +143,21 @@ class BrutalMenuPanel extends StatelessWidget {
               maxHeight: maxHeight,
             ),
           ),
-          child: BrutalRowsIn(
-            shape: layered.outlineIn(theme) ?? theme.shape,
-            rule: theme.borderWidth,
-            within: true,
-            child: SingleChildScrollView(
-              child: IntrinsicWidth(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, row) in children.indexed) ...[
-                      if (i > 0)
-                        SizedBox(
-                          height: theme.borderWidth,
-                          child: ColoredBox(color: rule),
-                        ),
-                      row,
-                    ],
+          child: SingleChildScrollView(
+            child: IntrinsicWidth(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, row) in children.indexed) ...[
+                    if (i > 0)
+                      SizedBox(
+                        height: theme.borderWidth,
+                        child: ColoredBox(color: rule),
+                      ),
+                    row,
                   ],
-                ),
+                ],
               ),
             ),
           ),

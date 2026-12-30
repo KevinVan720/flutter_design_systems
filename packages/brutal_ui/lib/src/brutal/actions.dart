@@ -209,12 +209,10 @@ class BrutalButtonGroup extends StatelessWidget {
                   borderWidth: 0,
                 ),
               ),
-              child: CustomPaint(
-                foregroundPainter: brutalCellMark(
-                  states,
-                  focus: lit ? c.paper : c.foreground,
-                  ink: words,
-                ),
+              child: BrutalCellMark(
+                states,
+                focus: lit ? c.paper : c.foreground,
+                ink: words,
                 child: Padding(
                   padding:
                       layered.padding(Directionality.of(context)) ??
@@ -423,12 +421,10 @@ class BrutalToggleGroup<T> extends StatelessWidget {
                       borderWidth: 0,
                     ),
                   ),
-                  child: CustomPaint(
-                    foregroundPainter: brutalCellMark(
-                      states,
-                      focus: lit ? c.paper : c.foreground,
-                      ink: words,
-                    ),
+                  child: BrutalCellMark(
+                    states,
+                    focus: lit ? c.paper : c.foreground,
+                    ink: words,
                     child: Center(
                       widthFactor: 1,
                       child: icon != null

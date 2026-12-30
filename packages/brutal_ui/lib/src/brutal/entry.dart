@@ -95,12 +95,10 @@ class BrutalFieldButton extends StatelessWidget {
               : layered.foregroundColor ?? c.foreground;
           return SizedBox.square(
             dimension: own.squareOf(32),
-            child: CustomPaint(
-              foregroundPainter: brutalCellMark(
-                states,
-                focus: pressed ? c.paper : c.foreground,
-                ink: glyph,
-              ),
+            child: BrutalCellMark(
+              states,
+              focus: pressed ? c.paper : c.foreground,
+              ink: glyph,
               child: ColoredBox(
                 color: pressed
                     ? c.foreground
