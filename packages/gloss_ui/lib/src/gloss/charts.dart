@@ -838,14 +838,16 @@ class _LinePainter extends _AxesPainter {
         final picked = pick != null && i == pick.at;
         if (n > 14 && !picked) continue;
         if (picked) {
-          canvas.drawCircle(
-            p,
-            9.5,
-            Paint()
-              ..color = (pick.keys ? c.focus : color).withValues(
-                alpha: .4 * pick.light,
-              )
-              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+          paintSoftShadow(
+            canvas,
+            RRect.fromRectAndRadius(
+              Rect.fromCircle(center: p, radius: 9.5),
+              const Radius.circular(9.5),
+            ),
+            color: (pick.keys ? c.focus : color).withValues(
+              alpha: .4 * pick.light,
+            ),
+            sigma: 4,
           );
         }
         // The picked bead swells and catches the light: the keyboard's in
@@ -1616,18 +1618,18 @@ class _DonutPainter extends CustomPainter {
             const Color(0xFFFFFFFF),
             .18 * pick!.light,
           )!;
-          canvas.drawArc(
-            arc,
-            start + dir * gap / 2,
-            sweep - dir * gap,
-            false,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = width + 6
-              ..color = (pick!.keys ? c.focus : color).withValues(
-                alpha: .35 * pick!.light,
-              )
-              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+          paintSoftShadow(
+            canvas,
+            RRect.fromRectAndRadius(arc.inflate(width / 2 + 3), Radius.zero),
+            shape: _SliceShape(
+              start + dir * gap / 2,
+              sweep - dir * gap,
+              width + 6,
+            ),
+            color: (pick!.keys ? c.focus : color).withValues(
+              alpha: .35 * pick!.light,
+            ),
+            sigma: 4,
           );
         }
         final hsl = HSLColor.fromColor(color);
@@ -1806,4 +1808,40 @@ class _SparkPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SparkPainter old) =>
       old.color != color || !listEquals(old.values, values);
+}
+
+// The outline of a slice of a ring [width] wide, for a glow that needs no blur.
+class _SliceShape extends ShapeBorder {
+  const _SliceShape(this.start, this.sweep, this.width);
+
+  final double start, sweep, width;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => Path()
+    ..arcTo(rect, start, sweep, true)
+    ..arcTo(rect.deflate(width), start + sweep, -sweep, false)
+    ..close();
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _SliceShape &&
+      other.start == start &&
+      other.sweep == sweep &&
+      other.width == width;
+
+  @override
+  int get hashCode => Object.hash(start, sweep, width);
 }
