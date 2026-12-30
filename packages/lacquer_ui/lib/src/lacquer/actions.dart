@@ -1,6 +1,4 @@
-/// Lacquer's other actions: buttons set side by side in one strung plate
-/// (a button group), toggles that turn to a lacquer plaque (a toggle group),
-/// the split button, the link and the key cap that names a key.
+/// Button groups, toggle groups, the split button, the link and the key.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -21,36 +19,31 @@ import 'theme.dart';
 /// One button of a [LacquerButtonGroup].
 @immutable
 class LacquerButtonGroupItem {
-  /// A button reading [label] that does [onPressed]; null turns it off.
+  /// A button with [label] that calls [onPressed].
   const LacquerButtonGroupItem({
     required this.label,
     required this.onPressed,
     this.icon,
   });
 
-  /// Its text; with [LacquerButtonGroup.iconsOnly], its name to a screen
-  /// reader.
+  /// Its label. Where only the icon shows, it is the name for a screen reader.
   final Widget label;
 
-  /// What a press does; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 }
 
-/// Buttons set side by side in one lacquer plate strung with brass, a brass
-/// hairline between each: a toolbar. Each button lifts under a hover, sinks
-/// under a press and raises its two inlaid focus lines on its own.
-///
-/// It stands a control's height, level with the fields and buttons beside
-/// it; buttons too wide for the row scroll along the plate.
+/// Buttons side by side in one group, as high as a field. Buttons that don't
+/// fit scroll.
 ///
 /// ```dart
 /// LacquerButtonGroup(items: [LacquerButtonGroupItem(label: const Text('Copy'), onPressed: copy), LacquerButtonGroupItem(label: const Text('Share'), onPressed: share)])
 /// ```
 class LacquerButtonGroup extends StatelessWidget {
-  /// A plate of [items].
+  /// A group of [items].
   const LacquerButtonGroup({
     super.key,
     required this.items,
@@ -61,16 +54,10 @@ class LacquerButtonGroup extends StatelessWidget {
   /// The buttons, in order.
   final List<LacquerButtonGroupItem> items;
 
-  /// Whether the buttons show their glyphs alone (each item needs an icon).
+  /// Whether buttons with an icon show only the icon.
   final bool iconsOnly;
 
-  /// Overrides, over [LacquerThemeData.buttonStyle]: `fill` the plate,
-  /// `foreground` the text, `side` its border, `shape` (as given),
-  /// `borderRadius` or `corners` (each corner's step in the theme's scale)
-  /// its outline.
-  ///
-  /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.buttonStyle].
   final LacquerStyle? style;
 
   @override
@@ -258,7 +245,7 @@ class _GroupButton extends StatelessWidget {
 /// One choice of a [LacquerToggleGroup].
 @immutable
 class LacquerToggle<T> {
-  /// A choice standing for [value], showing [label].
+  /// The choice [value], labelled [label].
   const LacquerToggle({
     required this.value,
     required this.label,
@@ -266,30 +253,28 @@ class LacquerToggle<T> {
     this.enabled = true,
   });
 
-  /// What turning it on means.
+  /// The value it stands for.
   final T value;
 
-  /// Its text; with [LacquerToggleGroup.iconsOnly], its name to a screen
-  /// reader.
+  /// Its label. With [LacquerToggleGroup.iconsOnly], it is the name for a
+  /// screen reader.
   final Widget label;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
   /// Whether it can be used.
   final bool enabled;
 }
 
-/// Toggles side by side in one plate within a brass border: what is on stands
-/// on a plaque of the palette's lacquer, as a chosen tab does. Any number
-/// at once (bold, italic), each a toggle a screen reader hears on or off;
-/// or, with [multiSelectionEnabled] false, one of several.
+/// Toggles side by side in one group. Any number can be on, or one with
+/// [multiSelectionEnabled] false.
 ///
 /// ```dart
 /// LacquerToggleGroup<String>(toggles: const [LacquerToggle(value: 'b', label: Text('Bold')), LacquerToggle(value: 'i', label: Text('Italic'))], selected: on, onSelectionChanged: setOn)
 /// ```
 class LacquerToggleGroup<T> extends StatelessWidget {
-  /// A plate of [toggles], [selected] on.
+  /// A group of [toggles] with [selected] on.
   const LacquerToggleGroup({
     super.key,
     required this.toggles,
@@ -308,29 +293,24 @@ class LacquerToggleGroup<T> extends StatelessWidget {
   /// The values that are on.
   final Set<T> selected;
 
-  /// Called with the new set of values on; null turns the group off.
+  /// Called with all the values that are on after a press; null disables it.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether any number may be on; false makes it one choice of several.
+  /// Whether several can be on; false allows one.
   final bool multiSelectionEnabled;
 
-  /// Whether every toggle may be off at once.
+  /// Whether all can be off.
   final bool emptySelectionAllowed;
 
-  /// Whether the toggles show their glyphs alone.
+  /// Whether toggles with an icon show only the icon.
   final bool iconsOnly;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.toggleStyle]: `foreground` the
-  /// text, `side` its border, `shape` (as given), `borderRadius` or
-  /// `corners` (each corner's step in the theme's scale) its outline.
+  /// Its style, over [LacquerThemeData.toggleStyle].
   ///
-  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `fill`.
+  /// Doesn't use `backgroundColor`.
   final LacquerStyle? style;
 
   @override
@@ -511,16 +491,14 @@ class LacquerToggleGroup<T> extends StatelessWidget {
 /// One action in a [LacquerSplitButton]'s menu.
 typedef LacquerSplitAction = RawSplitAction;
 
-/// A button with its menu beside it, one plate: the main action, a brass
-/// hairline, then a narrow part with a chevron that opens the other
-/// actions on a lacquer menu. Each part lifts, sinks and shows its focus on
-/// its own. [LacquerSplitButton.primary] is the screen's main action.
+/// A button with a second, narrow one beside it that opens a menu with related
+/// [actions].
 ///
 /// ```dart
 /// LacquerSplitButton(label: const Text('Save'), onPressed: save, actions: [LacquerSplitAction(label: 'Save a copy', onPressed: saveCopy)])
 /// ```
 class LacquerSplitButton extends StatelessWidget {
-  /// A lacquer split button.
+  /// A plain split button.
   const LacquerSplitButton({
     super.key,
     required this.label,
@@ -530,7 +508,7 @@ class LacquerSplitButton extends StatelessWidget {
     this.style,
   }) : _kind = LacquerButtonKind.lacquer;
 
-  /// The primary split button: the screen's main action.
+  /// The split button for the main action of a page.
   const LacquerSplitButton.primary({
     super.key,
     required this.label,
@@ -542,26 +520,22 @@ class LacquerSplitButton extends StatelessWidget {
 
   final LacquerButtonKind _kind;
 
-  /// The main action's text (set in tracked capitals).
+  /// The label. A text is written in capitals.
   final Widget label;
 
-  /// The main action; null turns the main part off (the menu stays).
+  /// Called when the button is pressed; null disables it, but not the menu.
   final VoidCallback? onPressed;
 
-  /// The menu's actions.
+  /// The actions in the menu.
   final List<LacquerSplitAction> actions;
 
-  /// The menu part's name to a screen reader.
+  /// The name of the menu's button for a screen reader; null uses a standard
+  /// one.
   final String? menuLabel;
 
-  /// Overrides, over the theme's button style: `fill` the plate,
-  /// `foreground` the text, `edge` and `side` its border, `shape` (as
-  /// given), `borderRadius` or `corners` its outline.
+  /// Its style, over the theme's for its kind of button.
   ///
-  /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
-  ///
-  /// Also uses `edge`.
+  /// Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -743,16 +717,13 @@ class LacquerSplitButton extends StatelessWidget {
   }
 }
 
-/// A link: text in brass with a fine brass line under them, for a way
-/// somewhere else in running text or under a form. A hover draws the line
-/// full, a press dims the text; keyboard focus raises two slim inlaid
-/// lines at the text's ends.
+/// A text that opens another page or a website.
 ///
 /// ```dart
 /// LacquerLink(const Text('Forgot your password?'), onPressed: recover)
 /// ```
 class LacquerLink extends StatelessWidget {
-  /// A link reading [label] that does [onPressed]; null turns it off.
+  /// A link with the text [label].
   const LacquerLink(
     this.label, {
     super.key,
@@ -765,7 +736,7 @@ class LacquerLink extends StatelessWidget {
   /// The text.
   final Widget label;
 
-  /// What a press does; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// {@macro design.focusNode}
@@ -774,12 +745,9 @@ class LacquerLink extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Overrides, over [LacquerThemeData.textButtonStyle]: `foreground` the
-  /// text, `textStyle` their style, `padding` the space round them.
-  /// `side`, `shape`, `borderRadius` and `corners` don't apply: a link
-  /// is text with an underline, never an outline.
+  /// Its style, over [LacquerThemeData.textButtonStyle].
   ///
-  /// Uses only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final LacquerStyle? style;
 
   @override
@@ -853,28 +821,22 @@ class LacquerLink extends StatelessWidget {
   }
 }
 
-/// A key cap that names a key on the keyboard (⌘, K, Esc), as a shortcut is
-/// written beside a menu row or in help: a small lacquer plate in a brass
-/// border, its figure in the figure typeface.
+/// A key on the keyboard, such as ⌘ or Esc, beside a menu row or in help.
 ///
 /// ```dart
 /// Row(children: const [LacquerKbd(Text('⌘')), SizedBox(width: 4), LacquerKbd(Text('K'))])
 /// ```
 class LacquerKbd extends StatelessWidget {
-  /// A key cap reading [label].
+  /// A key with [label].
   const LacquerKbd(this.label, {super.key, this.semanticLabel, this.style});
 
-  /// What is printed on the cap.
+  /// What is on the key.
   final Widget label;
 
   /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Overrides: `fill` the cap, `side` its border, `shape`, `borderRadius` or
-  /// `corners` its outline, `padding` round the text, `foreground` and
-  /// `textStyle` the text.
-  ///
-  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
+  /// Its style. The theme has none for it.
   ///
   /// Doesn't use `iconSize`.
   final LacquerStyle? style;

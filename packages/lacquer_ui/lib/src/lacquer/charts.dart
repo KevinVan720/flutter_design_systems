@@ -1,8 +1,4 @@
-/// Lacquer's charts: lines and areas drawn in brass and the look's tones
-/// over hairline grids, bars capped with brass, a donut with its slices
-/// parted by the background, and a sparkline. Each one is picked by hover, a
-/// finger or the arrow keys, read out on a small lacquer panel, and said
-/// in full to a screen reader.
+/// Line, area, bar and pie charts, and a small line without axes.
 library;
 
 import 'dart:math' as math;
@@ -18,23 +14,22 @@ import 'paint.dart';
 import 'plate.dart' show lacquerText;
 import 'theme.dart';
 
-/// One series of a chart: its name and its points.
+/// A series of a chart, with a name and points.
 typedef LacquerChartSeries = RawChartSeries;
 
-/// One point of a [LacquerChartSeries]: its x and its y (null: a gap).
+/// A point of a series, with `x` and `y`; `y` is null for a missing value.
 typedef LacquerChartPoint = RawChartPoint;
 
-/// What a chart's x values are: numbers, times or categories.
+/// What the x values of a chart are: numbers, times or categories.
 typedef LacquerChartXAxis = RawChartXAxis;
 
-/// Which point a chart has picked: its series' index and its point's.
+/// A point in a chart, as the index of its series and its own.
 typedef LacquerChartPointRef = RawChartPointRef;
 
-/// One slice of a [LacquerPieChart]: its name and its value.
+/// A slice of a [LacquerPieChart], with a name and a value.
 typedef LacquerPieSlice = RawPieSlice;
 
-/// The colour of series (or slice) [index]: brass first, then the look's
-/// tones, each as the theme gives it.
+/// The colour of the series or the slice at [index].
 Color lacquerSeriesColor(LacquerColors c, int index) {
   final tones = [c.accent, c.info, c.success, c.danger, c.warning, c.textMuted];
   return tones[index % tones.length];
@@ -101,9 +96,7 @@ void _text(
   painter.dispose();
 }
 
-/// The grid and the text every cartesian chart stands on: a hairline at
-/// each y tick, a brass hairline at the base, the y labels at the reading
-/// start and the x labels under the plot.
+/// Draws the lines and the labels of the axes.
 abstract class _AxesPainter extends CustomPainter {
   _AxesPainter({
     required this.details,
@@ -124,11 +117,11 @@ abstract class _AxesPainter extends CustomPainter {
     return d.y.map(d.y.min <= 0 && d.y.max >= 0 ? 0 : d.y.min);
   }
 
-  /// Whether the keys are on the chart (their focus shows).
+  /// Whether it has the keyboard focus.
   bool get focused => details.states.contains(WidgetState.focused);
 
-  /// The point read out; before the first arrow, the keys' place: the first
-  /// point.
+  /// The point to show as picked: the picked one, or with the keyboard focus
+  /// the first one.
   RawChartPointRef? get lit {
     final a = details.active;
     if (a != null || !focused) return a;
@@ -140,9 +133,8 @@ abstract class _AxesPainter extends CustomPainter {
     return null;
   }
 
-  /// The keys' focus in [r], a block: two slim lines inlaid inside it at
-  /// its start and end, as on any focused part, never round it; in [ink]
-  /// (brass, or the ground's channel where brass would not show).
+  /// Draws the focus of a bar in [ink]: a line at the start and one at the end
+  /// of [r].
   void paintFocus(Canvas canvas, Rect r, Color ink) {
     final brass = Paint()
       ..color = ink
@@ -157,8 +149,7 @@ abstract class _AxesPainter extends CustomPainter {
       );
   }
 
-  /// The base: a gilt double rule, the deco frame's, drawn over the marks'
-  /// feet so they stand on it.
+  /// Draws the line that the values stand on.
   void paintBase(Canvas canvas) {
     final plot = details.plotArea;
     final gilt = Paint()
@@ -269,9 +260,7 @@ List<List<RawChartPoint>> _runs(List<RawChartPoint> points) {
   ];
 }
 
-/// Lines (and areas) over the grid: straight runs between the points, an
-/// overlay under each in an area chart, the picked x a brass hairline with a
-/// lozenge on each line.
+/// Draws the lines of a chart, and the areas below them.
 class _LinePainter extends _AxesPainter {
   _LinePainter({
     required super.details,
@@ -430,9 +419,7 @@ List<({int series, int index, Rect rect})> _bars(
   return bars;
 }
 
-/// Bars over the grid: each a block of its series' tone capped with a
-/// brass line; the picked one polished (a brass wash) under a stepped cap,
-/// and the keys' one inlaid with brass lines at its start and end.
+/// Draws the bars of a chart.
 class _BarPainter extends _AxesPainter {
   _BarPainter({
     required super.details,
@@ -567,16 +554,15 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked point as text, on a small raised lacquer panel with a brass
-/// hairline border. A screen reader hears the chart's own text instead.
+/// The values of the picked point on a small panel. A screen reader skips it.
 class _Readout extends StatelessWidget {
   const _Readout({required this.title, required this.rows, required this.look});
 
   final String title;
   final List<(Color, String, String)> rows;
 
-  /// The chart's style: its shape, border radius or corners the panel's
-  /// outline, its side the border, its shadows or depth the shadow.
+  /// The style of the chart, for the outline, the border and the shadows of the
+  /// panel.
   final RawStyleOf look;
 
   @override
@@ -688,7 +674,7 @@ class _Swatch extends CustomPainter {
   bool shouldRepaint(_Swatch old) => old.color != color;
 }
 
-/// The series' names under a chart, each after a lozenge of its tone.
+/// The names of the series, each with its colour.
 class _Legend extends StatelessWidget {
   const _Legend({required this.entries, this.ink});
 
@@ -728,8 +714,8 @@ class _Legend extends StatelessWidget {
   }
 }
 
-/// A cartesian chart in Lacquer: the plot, the readout over it, the legend
-/// under it when there are two series or more.
+/// A chart with axes, the values of the picked point, and a legend for two
+/// series or more.
 class _Cartesian extends StatelessWidget {
   const _Cartesian({
     required this.series,
@@ -909,11 +895,9 @@ class _Cartesian extends StatelessWidget {
   }
 }
 
-/// A line chart: each series a line in brass or one of the look's tones
-/// over a hairline grid on a brass base. Hover, a finger's scrub or the
-/// arrow keys pick a point: a brass hairline stands there, a lozenge on
-/// each line, and a small panel reads them; a legend names the series when
-/// there are two or more.
+/// A line chart.
+///
+/// The mouse, a finger or the arrow keys pick a point and show its values.
 ///
 /// ```dart
 /// LacquerLineChart(
@@ -927,7 +911,7 @@ class _Cartesian extends StatelessWidget {
 /// )
 /// ```
 class LacquerLineChart extends StatelessWidget {
-  /// A line chart of [series].
+  /// A line for each of the [series].
   const LacquerLineChart({
     super.key,
     required this.series,
@@ -945,56 +929,47 @@ class LacquerLineChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The data.
+  /// The series.
   final List<LacquerChartSeries> series;
 
-  /// The chart's name, said first.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What the x values are.
   final LacquerChartXAxis xAxis;
 
-  /// A band axis's category names.
+  /// The names of the whole x values, such as days or months.
   final List<String>? categories;
 
-  /// The x values as text; null: the reader's numbers or dates.
+  /// Writes a value of x; when null, a number or a date in the app's language.
   final String Function(double value)? formatX;
 
-  /// The y values as text; null: the reader's numbers.
+  /// Writes a value of y; when null, a number in the app's language.
   final String Function(double value)? formatY;
 
-  /// Whether the y scale reaches 0.
+  /// Whether the y axis always includes 0.
   final bool yIncludesZero;
 
-  /// The chart's height.
+  /// Its height.
   final double height;
 
-  /// What a screen reader hears of the data; null: a sentence built from it.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// The picked point changed (null: none).
+  /// Called with the picked point, or with null when none is picked any more.
   final ValueChanged<LacquerChartPointRef?>? onActivePointChanged;
 
-  /// Overrides, over [LacquerThemeData.chartStyle]: `foreground` the axes' and
-  /// the legend's text, `textStyle` over the axes' typeface and `edge` the brass
-  /// (the base line and the picked marks).
+  /// Its style, over [LacquerThemeData.chartStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `padding` the space inside it; `shadows` (as
-  /// given) or `depth` (1 the design, 0 none) its shadow; and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `fill` and `iconSize`. Also uses `edge`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `backgroundColor` and `iconSize`. Also uses `sideColor`,
+  /// `depth` and `shadows`.
   final LacquerStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -1053,8 +1028,7 @@ class LacquerLineChart extends StatelessWidget {
   }
 }
 
-/// An area chart: a [LacquerLineChart] with an overlay of each series' tone
-/// under its line, down to zero.
+/// A line chart with the area below each line filled, for amounts.
 ///
 /// ```dart
 /// LacquerAreaChart(
@@ -1068,7 +1042,7 @@ class LacquerLineChart extends StatelessWidget {
 /// )
 /// ```
 class LacquerAreaChart extends LacquerLineChart {
-  /// An area chart of [series].
+  /// An area for each of the [series].
   const LacquerAreaChart({
     super.key,
     required super.series,
@@ -1089,10 +1063,9 @@ class LacquerAreaChart extends LacquerLineChart {
   Widget build(BuildContext context) => _line(context, filled: true);
 }
 
-/// A bar chart: a block of its series' tone per value, capped with brass,
-/// standing on zero; series side by side in each category. Hover, a finger
-/// or the arrow keys pick a category: a faint overlay stands behind its bars
-/// and a small panel reads them.
+/// A bar chart, with a bar for each category and each of the [series].
+///
+/// The mouse, a finger or the arrow keys pick a category and show its values.
 ///
 /// ```dart
 /// LacquerBarChart(
@@ -1107,7 +1080,7 @@ class LacquerAreaChart extends LacquerLineChart {
 /// )
 /// ```
 class LacquerBarChart extends StatelessWidget {
-  /// A bar chart of [series] over [categories].
+  /// A bar for each category and each of the [series].
   const LacquerBarChart({
     super.key,
     required this.series,
@@ -1122,47 +1095,38 @@ class LacquerBarChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The data: each point's x its category's index.
+  /// The series. The `x` of each point is the index of its category.
   final List<LacquerChartSeries> series;
 
-  /// The categories' names, in order.
+  /// The names of the categories, in order.
   final List<String> categories;
 
-  /// The chart's name, said first.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The values as text; null: the reader's numbers.
+  /// Writes a value; when null, a number in the app's language.
   final String Function(double value)? formatY;
 
-  /// The chart's height.
+  /// Its height.
   final double height;
 
-  /// What a screen reader hears of the data; null: a sentence built from it.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// The picked bar changed (null: none).
+  /// Called with the picked bar, or with null when none is picked any more.
   final ValueChanged<LacquerChartPointRef?>? onActivePointChanged;
 
-  /// Overrides, over [LacquerThemeData.chartStyle]: `foreground` the axes' and
-  /// the legend's text, `textStyle` over the axes' typeface and `edge` the brass
-  /// (the base line and the picked marks).
+  /// Its style, over [LacquerThemeData.chartStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `padding` the space inside it; `shadows` (as
-  /// given) or `depth` (1 the design, 0 none) its shadow; and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `fill` and `iconSize`. Also uses `edge`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `backgroundColor` and `iconSize`. Also uses `sideColor`,
+  /// `depth` and `shadows`.
   final LacquerStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -1217,10 +1181,9 @@ class LacquerBarChart extends StatelessWidget {
   }
 }
 
-/// A donut: its slices in brass and the look's tones, parted by the
-/// background, a figure and a caption in its hole. Hover, a finger or the
-/// arrow keys pick a slice: it eases out of the ring and a small panel
-/// reads it; a legend names every slice.
+/// A pie chart with a hole, and a legend below it.
+///
+/// The mouse, a finger or the arrow keys pick a slice and show its value.
 ///
 /// ```dart
 /// LacquerPieChart(
@@ -1252,53 +1215,45 @@ class LacquerPieChart extends StatelessWidget {
     this.labelHeader,
   }) : assert(holeRadius >= 0 && holeRadius < 1);
 
-  /// The data.
+  /// The slices.
   final List<LacquerPieSlice> slices;
 
-  /// The chart's name, said first.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The values as text; null: the reader's numbers.
+  /// Writes a value; when null, a number in the app's language.
   final String Function(double value)? formatValue;
 
-  /// A figure in the hole (the total).
+  /// The text in the middle, such as the total.
   final String? centerLabel;
 
-  /// A word under it.
+  /// A smaller text below [centerLabel].
   final String? centerCaption;
 
-  /// The donut's width and height.
+  /// The width and height.
   final double size;
 
-  /// The hole, as a share of the radius; 0, a pie.
+  /// The size of the hole, from 0 for none to just under 1.
   final double holeRadius;
 
-  /// What a screen reader hears of the data; null: a sentence built from it.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// The picked slice changed (null: none).
+  /// Called with the index of the picked slice, or with null when none is
+  /// picked any more.
   final ValueChanged<int?>? onActiveSliceChanged;
 
-  /// Overrides, over [LacquerThemeData.chartStyle]: `foreground` the centre's
-  /// text and the legend's, `textStyle` over the centre label's typeface and
-  /// `edge` the brass between slices.
+  /// Its style, over [LacquerThemeData.chartStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `padding` the space inside it; `shadows` (as
-  /// given) or `depth` (1 the design, 0 none) its shadow; and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `fill` and `iconSize`. Also uses `edge`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `backgroundColor` and `iconSize`. Also uses `sideColor`,
+  /// `depth` and `shadows`.
   final LacquerStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, such as "Month"; null for none.
   final String? labelHeader;
 
   @override
@@ -1441,10 +1396,8 @@ class LacquerPieChart extends StatelessWidget {
   }
 }
 
-/// A chart and, on request, its values as a table under it: a screen
-/// reader's "Show data table" opens it, and with [toggle] a disclosure under
-/// the chart opens and closes it for anyone. Once open, the disclosure stays
-/// to close it.
+/// A chart with its values as a table below. A screen reader's "Show data
+/// table" opens it, and with [toggle] so does a section below the chart.
 class _WithTable extends StatefulWidget {
   const _WithTable({
     required this.chart,
@@ -1494,9 +1447,7 @@ class _WithTableState extends State<_WithTable> {
   );
 }
 
-/// A cell of a chart's table, as [LacquerTable] sets one: headings in
-/// tracked capitals over a brass hairline, rows between plain hairlines,
-/// figures at the end in tabular widths.
+/// A cell of a chart's table.
 Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   final theme = LacquerTheme.of(context);
   final c = theme.colors;
@@ -1612,8 +1563,7 @@ class _PiePainter extends CustomPainter {
       old.stroke != stroke;
 }
 
-/// A sparkline: a small brass line of [values] with a lozenge on the last;
-/// a screen reader hears its name and its last value.
+/// A small line chart without axes, such as beside a number.
 ///
 /// ```dart
 /// const LacquerSparkline(values: [3, 5, 4, 8, 6], semanticLabel: 'Pages this week')
@@ -1636,21 +1586,19 @@ class LacquerSparkline extends StatelessWidget {
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its width; null: as wide as it may.
+  /// The width; null fills the space.
   final double? width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// The last value as text; null: the reader's number.
+  /// Writes the last value for a screen reader; when null, a number in the
+  /// app's language.
   final String Function(double value)? formatValue;
 
-  /// Overrides, over [LacquerThemeData.chartStyle]: `edge` the line (the look's
-  /// brass).
+  /// Its style, over [LacquerThemeData.chartStyle].
   ///
-  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
-  ///
-  /// Uses only `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `sideColor`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LacquerStyle? style;
 
   @override

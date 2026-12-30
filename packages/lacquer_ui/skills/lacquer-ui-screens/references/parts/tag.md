@@ -16,7 +16,7 @@ A tag is a word or two that says what state or kind an item is.
 
 - `Widget label`: Its text.
 - `LacquerTone tone = LacquerTone.neutral`: Its tone.
-- `Widget? icon`: A glyph in the pip's place, 12 across in the tone's colour; the brass lozenge pip when null.
+- `Widget? icon`: An icon before the label; a small diamond when null.
 
 ## Its pieces
 

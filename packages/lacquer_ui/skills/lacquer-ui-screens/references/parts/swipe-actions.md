@@ -21,10 +21,10 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `LacquerSwipeAction(…)`
 
-- `required Widget label`: Its text.
-- `required VoidCallback onPressed`: What it does.
-- `Widget? icon`: Its glyph, over the text.
-- `bool isDestructiveAction = false`: Whether it destroys something: a plate in the danger red.
+- `required Widget label`: The label.
+- `required VoidCallback onPressed`: Called when pressed.
+- `Widget? icon`: An icon above the label.
+- `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
 
 Used with it: [`LacquerButton`](button.md), [`LacquerListTile`](list-row.md).
 

@@ -24,10 +24,10 @@ A segmented control is a row of short options, one of which is always on.
 
 `LacquerSegment<T>(…)`
 
-- `required T value`: What choosing it chooses.
+- `required T value`: What it stands for.
 - `required Widget label`: Its text.
-- `Widget? icon`: A glyph before them.
-- `String? semanticLabel`: Its name to a screen reader, when not `label`.
+- `Widget? icon`: An icon before the label.
+- `String? semanticLabel`: The name for a screen reader; the label when null.
 
 ## Choose a reporting period
 

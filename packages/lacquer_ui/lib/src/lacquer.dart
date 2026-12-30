@@ -1,5 +1,4 @@
-/// Lacquer: luxury as a material. Black lacquer inlaid with brass, Art Deco
-/// pattern at three scales.
+/// The components of Art Deco.
 library;
 
 // ui_core's types a page gives the parts, so that it needs no other import.

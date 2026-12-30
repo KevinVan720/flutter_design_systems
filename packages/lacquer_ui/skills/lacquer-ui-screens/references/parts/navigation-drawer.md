@@ -23,14 +23,14 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `bool showNavigation = true`: Whether the navigation bar shows on a phone.
 - `RawNavigationModeForWidth modeForWidth = LacquerScaffold.modeFor`: How the destinations show at the shell's width.
 
-`LacquerScaffold.branches(…)`: The app's places, each with a stack of pages of its own. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`LacquerScaffold.branches(…)`: Navigation that keeps a stack of pages for each destination. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 ## Its pieces
 
 `LacquerDestination(…)`
 
-- `required Widget icon`: Its glyph.
-- `required Widget label`: Its name: a `Text` is what a screen reader says for it; any other widget speaks for itself.
+- `required Widget icon`: The icon.
+- `required Widget label`: The label.
 
 ## Choose from a sidebar
 

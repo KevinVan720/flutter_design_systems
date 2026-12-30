@@ -17,7 +17,7 @@ A file upload takes a file from someone’s device.
 - `String? helperText`: Help under it.
 - `String? errorText`: What is wrong, under it.
 - `Widget? icon`: The icon in the field.
-- `bool dragging = false`: Whether a dragged file is over the well: its dashed brass rule comes up to full strength and half again as heavy, until the file leaves or is let go.
+- `bool dragging = false`: Whether a dragged file is over it.
 
 ## Attach a file
 

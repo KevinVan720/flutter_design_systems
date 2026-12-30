@@ -23,9 +23,9 @@ A button runs an action on the current screen.
 - `bool autofocus = false`: Requests focus when the control first appears.
 - `String? semanticLabel`: The name a screen reader says, when not its text.
 
-`LacquerButton.primary(…)`: The primary button: the screen's main action.
+`LacquerButton.primary(…)`: The button for the main action of a page.
 
-`LacquerButton.text(…)`: Brass text: a quiet action.
+`LacquerButton.text(…)`: A button without a surface, for a less important action.
 
 ## Save a draft
 

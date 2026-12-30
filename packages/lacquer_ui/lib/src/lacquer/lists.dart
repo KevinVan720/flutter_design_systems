@@ -1,9 +1,4 @@
-/// Lacquer's lists and cards: rows on the lacquer with hairlines between
-/// them, a chosen row's eggshell monogram, section heads in tracked brass
-/// capitals with speed lines after them, and the Deco card: its corners
-/// stepped alike on all four, its ornament in its border (the theme's
-/// frame), the whole frame on a card standing alone and the least of it on
-/// a card repeated in a list.
+/// Lists, their rows and headings, and cards.
 library;
 
 import 'dart:math' as math;
@@ -24,15 +19,14 @@ import 'ground.dart';
 import 'merge.dart';
 import 'wide_focus.dart';
 
-/// A section's head: its title in tracked brass capitals with the theme's
-/// rule ([LacquerOrnament.rule], three speed lines as drawn) running on
-/// after it to the end, an optional [trailing] part at its end.
+/// A heading above a list or a section, followed by the theme's
+/// [LacquerOrnament.rule].
 ///
 /// ```dart
 /// const LacquerSectionHeader(Text('Details'))
 /// ```
 class LacquerSectionHeader extends StatelessWidget {
-  /// A head reading [title].
+  /// A heading with [title].
   const LacquerSectionHeader(
     this.title, {
     super.key,
@@ -40,21 +34,16 @@ class LacquerSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// Its text: a [Text] is set in tracked capitals, any other widget as
-  /// given.
+  /// The title. A [Text] is written in capitals.
   final Widget title;
 
-  /// A part at its end (a text button).
+  /// Something at the end, such as a button.
   final Widget? trailing;
 
-  /// Overrides, over [LacquerThemeData.sectionHeaderStyle]: padding,
-  /// foreground (the text), edge (the rule).
+  /// Its style, over [LacquerThemeData.sectionHeaderStyle].
   ///
-  /// Also `textStyle` over its text; and `fixedSize`, `minimumSize` or
-  /// `maximumSize` its size.
-  ///
-  /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final LacquerStyle? style;
 
   @override
@@ -237,7 +226,7 @@ class _LinesAfterWords extends CustomPainter {
       old.frame != frame;
 }
 
-/// Rows with hairlines between them, on the lacquer.
+/// Rows with lines between them.
 ///
 /// ```dart
 /// LacquerListGroup(children: [for (final b in books) LacquerListTile(title: b.title)])
@@ -254,16 +243,15 @@ class LacquerListGroup extends StatelessWidget {
   /// The rows.
   final List<Widget> children;
 
-  /// Whether hairlines stand between them (and under the last).
+  /// Whether there is a line below each row.
   final bool ruled;
 
-  /// Overrides: `side` the hairlines (a bare side: none) and `edge` their
-  /// colour.
+  /// Its style.
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric.
-  ///
-  /// Uses only `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// The theme has none for it, but an outline in
+  /// [LacquerThemeData.listTileStyle] is drawn round the whole group. `side` is
+  /// the line between the rows. Uses only `sideColor`, `side`, `shape`,
+  /// `borderRadius` and `corners`.
   final LacquerStyle? style;
 
   @override
@@ -335,21 +323,14 @@ class LacquerListGroup extends StatelessWidget {
   }
 }
 
-/// A row: an optional [leading] part, its [title] (and [subtitle] under
-/// it), a [value] or a [trailing] part at its end. A row that only shows a
-/// [value] draws its title as a quiet key; one pressed to change it is a
-/// setting, drawn as the switch and check rows are (its title in the body,
-/// at least 56 tall), so they stand in one list as one form. With [onTap]
-/// the row is a button: a hover lifts the lacquer, a press polishes it toward brass,
-/// keyboard focus raises inlaid lines at its ends. The [selected] row
-/// stands a step apart (up in dark mode, down in light mode, [LacquerColors.chosen]),
-/// and a [LacquerMonogram] at its start turns eggshell.
+/// A row of a list: a [title], a [subtitle], something [leading], and a [value]
+/// or something [trailing] at the end. With [onTap] it can be pressed.
 ///
 /// ```dart
 /// LacquerListTile(title: const Text('Shelf'), value: const Text('Fiction'))
 /// ```
 class LacquerListTile extends StatelessWidget {
-  /// A row.
+  /// A row with [title].
   const LacquerListTile({
     super.key,
     required this.title,
@@ -364,45 +345,38 @@ class LacquerListTile extends StatelessWidget {
     this.style,
   });
 
-  /// Its text.
+  /// The label.
   final Widget title;
 
-  /// A line under them.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// A part at its start (a cover, a glyph).
+  /// Something before the title, such as an icon or an avatar.
   final Widget? leading;
 
-  /// A part at its end (a menu button, a chevron).
-  /// On a row that presses, a control there keeps a node of its own: a screen
-  /// reader reaches it apart from the row, and its press runs it, not the row.
+  /// Something at the end, such as a menu button. It can be pressed separately
+  /// from the row.
   final Widget? trailing;
 
-  /// A value at its end, in its own text ("Fiction"). Without [onTap] the
-  /// title beside it turns a quiet key (a fact); with it, the row is a
-  /// setting pressed to change, its title and height a switch row's.
+  /// A text at the end, such as the current value of a setting.
   final Widget? value;
 
-  /// A part under the text (a tag).
+  /// A widget below the title and the subtitle, such as a tag.
   final Widget? below;
 
-  /// What a press does; null, the row is not a button.
+  /// Called when pressed; null for a row that can't be pressed.
   final VoidCallback? onTap;
 
-  /// Whether it is the chosen row (a list beside its detail); with [onTap], a
-  /// screen reader hears it selected.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Its name to a screen reader, when not its text.
+  /// What a screen reader reads in place of the text. Only a row with [onTap]
+  /// uses it.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.listTileStyle].
+  /// Its style, over [LacquerThemeData.listTileStyle].
   ///
-  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
-  /// concentric; `side` its border; `textStyle` over its text; `iconSize` its
-  /// glyphs; and `fixedSize` or `maximumSize` its size.
-  ///
-  /// Doesn't use `fill` and `foreground`.
+  /// Doesn't use `backgroundColor` and `foregroundColor`.
   final LacquerStyle? style;
 
   @override
@@ -652,17 +626,16 @@ class _RowChoice extends InheritedWidget {
   bool updateShouldNotify(_RowChoice old) => old.t != t;
 }
 
-/// A monogram tile: one letter (a book's, a person's) at a row's start.
-/// At rest it is lacquer (ebony in light mode) with a brass border and a brass
-/// letter; in a chosen row it turns eggshell with a double brass border and an
-/// ebony letter. It follows its [LacquerListTile]'s choice unless
-/// [selected] is given. Decorative: the row says the name.
+/// The first letter of a name in a square, at the start of a row.
+///
+/// It changes its colours in a selected [LacquerListTile]. A screen reader
+/// skips it, so the text beside it must say the name.
 ///
 /// ```dart
 /// LacquerListTile(leading: const LacquerMonogram(Text('G')), title: const Text('The Great Gatsby'), selected: true)
 /// ```
 class LacquerMonogram extends StatelessWidget {
-  /// A tile showing [letter].
+  /// A square with [letter].
   const LacquerMonogram(
     this.letter, {
     super.key,
@@ -671,24 +644,18 @@ class LacquerMonogram extends StatelessWidget {
     this.style,
   });
 
-  /// Its letter: a [Text]'s first character is shown; any other widget is
-  /// laid out as given, in the letter's style.
+  /// The letter. Of a [Text], only the first character is shown.
   final Widget letter;
 
   /// Its width and height.
   final double size;
 
-  /// Whether it shows chosen; its row's choice when null.
+  /// Whether it is shown as selected; when null, as its row is.
   final bool? selected;
 
-  /// Overrides at its states (selected once chosen): `fill` the tile,
-  /// `foreground` the letter, `edge` the brass borders and `textStyle` over the
-  /// letter's typeface; `side` the outer border, `shape`, `borderRadius` or
-  /// `corners` its outline (the inner border concentric) and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size. `depth` and `shadows` don't
-  /// apply: a monogram is inlaid flat and casts no shadow.
+  /// Its style. The theme has none for it.
   ///
-  /// Doesn't use `padding` and `iconSize`. Also uses `edge`.
+  /// Doesn't use `padding` and `iconSize`. Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -778,10 +745,10 @@ class _MonogramPainter extends CustomPainter {
   final Color? fill;
   final Color? edge;
 
-  /// The style's border, over [edge] and the 1 hairline.
+  /// The border from the style, in place of [edge].
   final BorderSide? side;
 
-  /// The style's outline; null, square.
+  /// The outline from the style; square when null.
   final ShapeBorder? outline;
   final TextDirection direction;
 
@@ -845,41 +812,27 @@ class _MonogramPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// How much of the theme's frame a [LacquerCard] draws.
-///
-/// Not the theme's [LacquerOrnament], which picks the layers the whole look
-/// wears (the frame's pattern, the trim, the polish): this picks how much of
-/// that frame one card draws, less for a card repeated down a list.
+/// How much of the theme's frame a [LacquerCard] has.
 enum LacquerCardOrnament {
-  /// The least of the theme's frame: a card repeated in a list or a grid,
-  /// so a long list stays light (two crosscuts at a corner instead of
-  /// three; the chevron's and the pearl's strings with their keystones
-  /// only, the run between them left out).
+  /// Less of it, for cards in a list or a grid.
   quiet,
 
-  /// The whole frame: a card standing on its own. Nothing rises above its
-  /// top edge or stands at its foot; the ornament is in its border.
+  /// All of it, for a card that stands alone. This is the default.
   full,
 
-  /// One string and no pattern: a tile beside a showpiece card, so one
-  /// frame leads the screen. A card inside another frame draws this
-  /// whatever it asks for.
+  /// Only one line, as a card inside another frame has.
   single,
 }
 
-/// A Deco card: its corners stepped twice, alike on all four, its border
-/// the theme's [LacquerFrame] (ribbed stringing, a chevron fret rail or
-/// perle et bâton, each set between two strings). Standing on its own
-/// ([ornament] full, the default) it wears the whole frame; repeated in a
-/// list or a grid it takes [LacquerCardOrnament.quiet], the least of it. The [hero] card is the
-/// screen's showpiece, with more space inside. With [onTap] the card is a
-/// button.
+/// A card. With [onTap] it can be pressed.
+///
+/// In a list or a grid, use [LacquerCardOrnament.quiet].
 ///
 /// ```dart
 /// LacquerCard(child: Text('17 of 24 books'))
 /// ```
 class LacquerCard extends StatelessWidget {
-  /// A card round [child].
+  /// A card with [child].
   const LacquerCard({
     super.key,
     required this.child,
@@ -891,44 +844,32 @@ class LacquerCard extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// How much ornament it wears.
+  /// How much of the theme's frame it has.
   final LacquerCardOrnament ornament;
 
-  /// Whether it is the screen's showpiece.
+  /// Whether it is the main card of a page. It then has more space inside.
   final bool hero;
 
-  /// The space round [child] inside the frame; 24 (28 on a hero) when null.
+  /// The space inside its border; when null, that of the style, or else 24, or
+  /// 28 for a [hero].
   final EdgeInsetsGeometry? padding;
 
-  /// What a press does; null, not a button.
+  /// Called when pressed; null for a card that can't be pressed.
   final VoidCallback? onTap;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.cardStyle]: `fill`, `edge` (the
-  /// stringing), `side` (a border round the outline, its own width), `shape`
-  /// (any outline: the frame's two strings follow one that is not a
-  /// [LacquerDecoBorder]), `borderRadius` or `corners` (each corner's cut,
-  /// cut as [LacquerOrnament.step] says; square leaves none), `padding`,
-  /// `shadows` (none of its own; a card inside another frame takes only its
-  /// own [style]'s) and the frame's own slots ([LacquerFrameSlots]: its band,
-  /// pitch, corner mount and structure).
+  /// Its style, over [LacquerThemeData.cardStyle].
   ///
-  /// Shadows are for one or two cards on a page, not for a list of them: a
-  /// blur along stepped corners is drawn anew in every frame on a phone.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `shadows` and the frame's slots. A card standing alone makes room for
-  /// a corner mount inside when its padding is its own; given less padding
-  /// than the mount needs, it goes without the mount.
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `shadows`.
   final LacquerStyle? style;
 
-  /// How far above its edge a card keeps space: none, since the ornament
-  /// lives in the border.
+  /// The space a card needs above it: none.
   static const double crownRise = 0;
 
   @override
@@ -1148,11 +1089,11 @@ class _CardPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// A [LacquerMonogram] tile's surface at rest: lacquer in dark mode, ebony in light mode.
+/// The background of a [LacquerMonogram] that isn't selected.
 Color lacquerMonogramBackground(LacquerColors c) =>
     c.brightness == Brightness.dark ? c.raised : c.ebony;
 
-/// A [LacquerMonogram] tile's letter at rest: brass that reads on its surface.
+/// The colour of the letter in a [LacquerMonogram] that isn't selected.
 Color lacquerMonogramForeground(LacquerColors c) =>
     c.brightness == Brightness.dark
     ? c.accent

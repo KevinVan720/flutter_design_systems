@@ -28,7 +28,7 @@ A data table is a table whose rows people can sort.
 - `required String label`: The heading.
 - `Comparable<Object?> Function(R)? sortKey`: The value of a row to sort by; null for a column that can't be sorted.
 - `bool numeric = false`: Whether it holds numbers, for you to align them at the end.
-- `int flex = 1`: Its share of the table's width.
+- `int flex = 1`: Its share of the width of the table.
 
 `LacquerTableController<R>(…)`
 

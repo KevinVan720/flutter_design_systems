@@ -9,21 +9,16 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. A line with cut corners round a small lozenge waits, and round two
-/// bars is a pause; the look's fan of rays, lit in turn, is at work; a plate of
-/// brass with a check is done, one of red lacquer with a question mark needs
-/// its reader, and a cross in the line has failed.
+/// A small mark for the state of a task: waiting, running, paused, done, failed
+/// or waiting for the user.
 ///
-/// Under Reduce Motion the rays stand still and the states fade into each
-/// other. A screen reader hears the state in words, or [semanticLabel]; beside
-/// words that say it already, give an empty one and the mark is silent.
+/// Beside a text that says the same, use an empty [semanticLabel].
 ///
 /// ```dart
 /// const LacquerWorkMark(state: RawWorkState.working)
 /// ```
 class LacquerWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for [state].
   const LacquerWorkMark({
     super.key,
     required this.state,
@@ -32,21 +27,19 @@ class LacquerWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height. It grows with the user's text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// The name for a screen reader; the state in words when null, nothing when
+  /// empty.
   final String? semanticLabel;
 
-  /// This part's style, over [LacquerThemeData.workMarkStyle]: `fill` the brass
-  /// of a finished piece of work and of the rays, `edge` the line of one that
-  /// waits or stands.
+  /// Its style, over [LacquerThemeData.workMarkStyle].
   ///
-  /// Uses only `fill`, `edge` and `motion`.
+  /// Uses only `backgroundColor`, `sideColor` and `motion`.
   final LacquerStyle? style;
 
   @override

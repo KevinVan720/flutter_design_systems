@@ -25,7 +25,7 @@ A number field takes a number, typed or changed in steps.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
 - `bool autofocus = false`: Requests focus when the control first appears.
 - `String? semanticLabel`: Its name to a screen reader.
-- `String? errorText`: What is wrong, under the field after the seal glyph, as a `LacquerField` writes it: the seal is set at the well's end, as a text field's, and the number is heard as invalid.
+- `String? errorText`: The error text under it; null when there is no error.
 
 ## Choose a quantity
 

@@ -1,5 +1,4 @@
-/// Confirmations nobody gives by accident: a brass lid slid along its groove, the
-/// lining showing behind it, and a plate the lining fills while it is held.
+/// Buttons that need a slide or a long press.
 library;
 
 import 'dart:math' as math;
@@ -27,23 +26,20 @@ export 'package:ui_core/ui_core.dart'
 // that is held.
 const double _groove = 52, _rim = 4, _holdWidth = 176;
 
-/// Slide to confirm: a brass lid in a groove of sunk lacquer, for a step that
-/// should never happen by accident, like paying. The lid goes with the finger or
-/// the mouse and leaves the groove's lining open behind it, shagreen; its outline
-/// is inlaid where it ends. There it confirms; let go before, it slides shut.
+/// A slider that confirms an action when it is moved to the end, such as a
+/// payment.
 ///
-/// [onConfirm] may return a Future: the lid shows the work, then a check, or it
-/// slides shut when it fails. Done stays done; to start again, give it a new key.
+/// [onConfirm] can return a `Future`: the slider then shows that it works, and
+/// that it is done or has failed. To use it again, give it a new key.
 ///
-/// Without sliding: press the lid, then the place inlaid at the end. With the
-/// keyboard, the arrow keys and End move the lid and Enter confirms at the end. In
-/// a right-to-left page it runs to the left.
+/// With the keyboard, the arrow keys and End move it, and Enter confirms at the
+/// end.
 ///
 /// ```dart
 /// LacquerSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class LacquerSlideToConfirm extends StatelessWidget {
-  /// A groove that says [label] and calls [onConfirm] at its end.
+  /// A slider with [label].
   const LacquerSlideToConfirm({
     super.key,
     required this.label,
@@ -58,26 +54,28 @@ class LacquerSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the groove: what sliding does.
+  /// The label, which says what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called at the end; null disables it. It can't be used again while the
+  /// `Future` runs.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] runs; "Working" in the app's language when
+  /// null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// The glyph on the lid; null: an arrow.
+  /// The icon on the handle; an arrow when null.
   final Widget? icon;
 
-  /// Whether it deletes something: the lining is oxblood.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of errors.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -86,11 +84,10 @@ class LacquerSlideToConfirm extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Overrides, over [LacquerThemeData.confirmStyle]: `fill` the lining,
-  /// `foreground` the words still ahead of the lid, `edge` or `side` the
-  /// groove's border.
+  /// Its style, over [LacquerThemeData.confirmStyle].
   ///
-  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`. Also uses `edge`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `iconSize`. Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -251,22 +248,19 @@ class LacquerSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a lacquer plate the lining fills from its start while it is
-/// held, a string of brass at its front, for a step that should never happen by
-/// accident, like deleting. Full, it confirms. Let go before, the lining runs back
-/// and it says to keep holding.
+/// A button that confirms an action when it is held down for a moment, such as
+/// deleting.
 ///
-/// [onConfirm] may return a Future: the plate shows the work, then a check, or says
-/// that it failed. Done stays done; to start again, give it a new key.
+/// [onConfirm] can return a `Future`: the button then shows that it works, and
+/// that it is done or has failed. To use it again, give it a new key.
 ///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// With the keyboard, hold Enter or Space.
 ///
 /// ```dart
 /// LacquerHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class LacquerHoldToConfirm extends StatelessWidget {
-  /// A plate that says [label] and calls [onConfirm] once it is full.
+  /// A button with [label].
   const LacquerHoldToConfirm({
     super.key,
     required this.label,
@@ -282,30 +276,31 @@ class LacquerHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the plate: what holding does.
+  /// The label, which says what holding does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when the button is full; null disables it. When it returns a
+  /// [Future], the button shows the work, then a check mark, or that it failed.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] runs; "Working" in the app's language when
+  /// null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// The glyph before the words; null: none.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it deletes something: its words are in the danger colour and
-  /// oxblood fills it.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of errors.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -314,11 +309,10 @@ class LacquerHoldToConfirm extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Overrides, over [LacquerThemeData.confirmStyle]: `fill` what fills it,
-  /// `foreground` its glyph and words until it is full, `edge` or `side` its
-  /// border.
+  /// Its style, over [LacquerThemeData.confirmStyle].
   ///
-  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`. Also uses `edge`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `iconSize`. Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override

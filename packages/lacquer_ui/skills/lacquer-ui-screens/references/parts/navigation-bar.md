@@ -22,8 +22,8 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 `LacquerDestination(…)`
 
-- `required Widget icon`: Its glyph.
-- `required Widget label`: Its name: a `Text` is what a screen reader says for it; any other widget speaks for itself.
+- `required Widget icon`: The icon.
+- `required Widget label`: The label.
 
 ## Switch destinations
 

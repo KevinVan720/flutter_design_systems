@@ -8,16 +8,15 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// How a part relates to the frame it stands in (a [LacquerGroundScope] of
-/// [LacquerGround.framed], a [LacquerNest]).
-///
-/// Set for everything below with a [LacquerMergeScope] (around one part, for that part), or for every part of a kind
-/// in the theme ([LacquerThemeData.merges]). The nearest wins: the scope's, then the theme's. Every part merges by
+/// Whether a component fits itself to the card or the list it is in. All do by
 /// default.
 ///
-/// Three parts step down in a frame: a [LacquerButton] keeps its filet and leaves the corner hardware to the frame, a
-/// [LacquerCard] takes one string for its frame, and a [LacquerListTile] inside a group's outline draws none of its
-/// own.
+/// It is for three components: in a frame a [LacquerButton] has less trim and a
+/// [LacquerCard] only one line, and in a group a [LacquerListTile] has no
+/// outline of its own.
+///
+/// Set it with a [LacquerMergeScope], or for the whole app with
+/// [LacquerThemeData.merges].
 ///
 /// ```dart
 /// LacquerCard(
@@ -28,16 +27,14 @@ import 'theme.dart';
 /// )
 /// ```
 enum LacquerMerge {
-  /// Steps its ornament and outline down for the frame's, as the look draws it in a frame.
+  /// It has less decoration in a frame, and no outline of its own in a group.
   merge,
 
-  /// Wears its ornament and outline whole, as on the page, whatever holds it.
+  /// It looks as on the page, whatever it is in.
   separate;
 
-  /// How a part of [kind] relates to the frame it stands in: [own], when given; else that of the nearest
-  /// [LacquerMergeScope] above [context]; else the theme's for [kind] ([LacquerThemeData.merges]).
-  ///
-  /// [context] depends on the scope and the theme, so the part builds again when either changes.
+  /// The value for a component of [kind]: [own], or else that of the nearest
+  /// [LacquerMergeScope], or else the theme's.
   static LacquerMerge resolve(
     BuildContext context, {
     LacquerMerge? own,
@@ -50,8 +47,8 @@ enum LacquerMerge {
   }
 }
 
-/// The theme's defaults for how parts relate to the frame they stand in: [fallback] for every part, and [byKind] for
-/// the kinds of part that differ ([LacquerButton], [LacquerCard], [LacquerListTile]).
+/// The theme's defaults for whether components fit themselves to what they are
+/// in: [fallback] for all, and [byKind] for those that differ.
 ///
 /// ```dart
 /// LacquerThemeData.light().copyWith(
@@ -60,22 +57,22 @@ enum LacquerMerge {
 /// ```
 @immutable
 class LacquerMerges with Diagnosticable {
-  /// Defaults of [fallback], with [byKind] for the kinds that differ.
+  /// [fallback] for all, except for the kinds in [byKind].
   const LacquerMerges({
     this.fallback = LacquerMerge.merge,
     this.byKind = const {},
   });
 
-  /// How a part of a kind not in [byKind] relates to the frame it stands in.
+  /// The value for the kinds that aren't in [byKind].
   final LacquerMerge fallback;
 
-  /// How a part of each of these kinds (its widget type) relates to the frame it stands in.
+  /// The value for each kind, by the type of the widget.
   final Map<Type, LacquerMerge> byKind;
 
-  /// The default for a part of [kind]: its entry in [byKind], else [fallback].
+  /// The value for [kind].
   LacquerMerge of(Type? kind) => byKind[kind] ?? fallback;
 
-  /// This with the given fields changed.
+  /// A copy with the given values replaced.
   LacquerMerges copyWith({
     LacquerMerge? fallback,
     Map<Type, LacquerMerge>? byKind,
@@ -120,8 +117,8 @@ class LacquerMerges with Diagnosticable {
   }
 }
 
-/// Sets how every part below relates to the frame it stands in: around one part, for that part; around a section, for
-/// all of it. The theme's default ([LacquerThemeData.merges]) gives way to it.
+/// Sets whether the components in it fit themselves to the card or the list
+/// they are in.
 ///
 /// ```dart
 /// LacquerMergeScope(
@@ -137,7 +134,7 @@ class LacquerMergeScope extends InheritedTheme {
     required super.child,
   });
 
-  /// How the parts below relate to the frame they stand in.
+  /// Whether they fit themselves.
   final LacquerMerge merge;
 
   @override

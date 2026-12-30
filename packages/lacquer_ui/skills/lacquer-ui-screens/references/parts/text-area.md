@@ -27,7 +27,7 @@ A text area takes an answer of several lines.
 - `bool readOnly = false`: Whether its text can be read and copied but not changed.
 - `int minLines = 3`: The lines it shows while empty.
 - `int? maxLines`: The most lines it grows to before it scrolls; null: any.
-- `String? suggestion`: How the text could go on, whole, from its first letter (`LacquerTextField.suggestion`); null: none.
+- `String? suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 
 ## Write a note
 

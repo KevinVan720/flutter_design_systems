@@ -1,6 +1,4 @@
-/// Lacquer's floating surfaces anchored to a part: a menu under a key, a
-/// context menu at the pointer, a popover, a hover card and a tooltip, each
-/// a small lacquer panel with a brass hairline border.
+/// Menus, context menus, popovers, hover cards and tooltips.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,10 +15,10 @@ import 'type_ahead.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
-/// One item of a [LacquerMenu], a [LacquerContextMenu] or a menu bar's menu.
+/// An action in a menu.
 @immutable
 class LacquerMenuItem {
-  /// An item named [label] that does [onPressed]; null shows it off.
+  /// An item labelled [label].
   const LacquerMenuItem({
     required this.label,
     required this.onPressed,
@@ -30,37 +28,36 @@ class LacquerMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// Its text.
+  /// Its label.
   final Widget label;
 
-  /// Whether it is the choice in force: its text heavier with a brass check at
-  /// the row's end, as a select's chosen item, and a screen reader says so.
-  /// Null where the item is no choice.
+  /// Whether it is the option in use, which shows a check mark; null when it
+  /// isn't an option.
   final bool? checked;
 
-  /// What it does; null shows it off.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its glyph, before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Its keys, as the reader's keyboard writes them (⌘D), after the text.
+  /// Its keyboard shortcut as a text, such as "⌘D". It only shows it: your app
+  /// handles the keys.
   final String? shortcut;
 
-  /// Whether it destroys something: its text in the danger text colour.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of errors.
   final bool isDestructiveAction;
 
   @override
   String toString() => 'LacquerMenuItem($label)';
 }
 
-/// The narrowest and widest a key's menu stands.
+/// The least and the largest width of a menu.
 const double _menuMinWidth = 160;
 const double _menuMaxWidth = 320;
 
-/// A menu that floats under the key [builder] makes: a lacquer panel, its
-/// items as rows that light under the pointer and the keys. Down on the key
-/// opens it; the arrows walk it; Escape closes it.
+/// A menu of actions that opens from a button. [builder] builds the button.
 ///
 /// ```dart
 /// LacquerMenu(
@@ -73,7 +70,7 @@ const double _menuMaxWidth = 320;
 /// )
 /// ```
 class LacquerMenu extends StatelessWidget {
-  /// A menu of [items] under [builder]'s key.
+  /// A menu with [items].
   const LacquerMenu({
     super.key,
     required this.items,
@@ -83,27 +80,21 @@ class LacquerMenu extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The items.
   final List<LacquerMenuItem> items;
 
-  /// The key that opens it: given the toggle and whether it is open.
+  /// Builds the button. It gets a function that opens and closes the menu, and
+  /// whether the menu is open.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it lines up with the key's end rather than its start.
+  /// Whether the menu starts from the end of the button instead of its start.
   final bool alignEnd;
 
-  /// Overrides, over [LacquerThemeData.menuStyle] (which every menu reads, a
-  /// select's, a menu bar's and a command palette's too): for the panel `fill`,
-  /// `side`, `shape`, `borderRadius`, `corners` and `shadows`; for each row, at
-  /// its states, `foreground`, `iconColor`, `textStyle`, `padding` and
-  /// `minimumSize`.
-  ///
-  /// Also `iconSize` its glyphs; `depth` its shadow (1 the design, 0 none); and
-  /// `fixedSize` or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.menuStyle].
   ///
   /// Also uses `iconColor`, `depth` and `shadows`.
   final LacquerStyle? style;
@@ -179,8 +170,8 @@ class LacquerMenu extends StatelessWidget {
   }
 }
 
-/// A key's menu as a column of rows on the panel: the first item takes the
-/// keys as it opens, but no row lights until the keys or the pointer move.
+/// The rows of a menu. The first one that can be chosen takes the focus, but
+/// isn't highlighted until a key or the pointer moves.
 class _MenuList extends StatefulWidget {
   const _MenuList({
     required this.items,
@@ -290,8 +281,10 @@ class _MenuListState extends State<_MenuList> {
   }
 }
 
-/// A menu at the pointer: a right click, a long press, or the keyboard's
-/// menu key on [child] floats [items] there on a lacquer panel.
+/// A menu for [child] that opens with a right click, a long press or the menu
+/// key.
+///
+/// Not everybody finds it, so put its actions in another place too.
 ///
 /// ```dart
 /// LacquerContextMenu(
@@ -300,7 +293,7 @@ class _MenuListState extends State<_MenuList> {
 /// )
 /// ```
 class LacquerContextMenu extends StatelessWidget {
-  /// [items] for a menu at the pointer over [child].
+  /// A menu with [items] for [child].
   const LacquerContextMenu({
     super.key,
     required this.items,
@@ -311,30 +304,24 @@ class LacquerContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The items.
   final List<LacquerMenuItem> items;
 
-  /// What it is the menu of.
+  /// What the menu is for.
   final Widget child;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader calls the region the menu opens over, for a
-  /// [child] of several parts each heard inside it; null: the words of the
-  /// parts in it. Not used with [mergeSemantics].
+  /// The name for a screen reader of a [child] that holds several things; null
+  /// uses the text in it. Not used with [mergeSemantics].
   final String? regionLabel;
 
-  /// Whether [child] and the menu's "Show menu" are heard as one node, the
-  /// child's words and actions with the menu's: for a child that is one
-  /// thing (a message, a file's tile). False by default.
+  /// Whether a screen reader gets [child] and its menu as one item. Set it for
+  /// a child that is a single thing, such as a message.
   final bool mergeSemantics;
 
-  /// Overrides, over [LacquerThemeData.menuStyle], as [LacquerMenu.style] reads
-  /// them.
-  ///
-  /// Also `iconSize` its glyphs; `depth` its shadow (1 the design, 0 none); and
-  /// `fixedSize` or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.menuStyle].
   ///
   /// Also uses `iconColor`, `depth` and `shadows`.
   final LacquerStyle? style;
@@ -420,7 +407,7 @@ class LacquerContextMenu extends StatelessWidget {
   }
 }
 
-/// A lacquer panel holding [child], [width] wide, its text in the body text colour.
+/// A panel with [child], for a popover or a hover card.
 class _Card extends StatelessWidget {
   const _Card({required this.width, required this.child, this.style});
 
@@ -457,8 +444,10 @@ class _Card extends StatelessWidget {
   }
 }
 
-/// A popover: a lacquer panel floating beside the key [builder] makes,
-/// holding [content]; a tap beside it or Escape closes it.
+/// A panel with a few controls or some text, which opens from a button. A press
+/// outside or Escape closes it.
+///
+/// [builder] builds the button and [content] what is in the panel.
 ///
 /// ```dart
 /// LacquerPopover(
@@ -468,7 +457,7 @@ class _Card extends StatelessWidget {
 /// )
 /// ```
 class LacquerPopover extends StatelessWidget {
-  /// A popover of [content] beside [builder]'s key.
+  /// A popover with [content].
   const LacquerPopover({
     super.key,
     required this.builder,
@@ -480,14 +469,15 @@ class LacquerPopover extends StatelessWidget {
     this.style,
   });
 
-  /// The key that opens it: given the toggle and whether it is open.
+  /// Builds the button. It gets a function that opens and closes the popover,
+  /// and whether it is open.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What it holds, given a way to close it.
+  /// Builds the content. It gets a function that closes the popover.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// Which side of the key it floats on.
+  /// The side of the button it opens on, when there is room.
   final RawPopoverSide side;
 
   /// Its width.
@@ -496,16 +486,11 @@ class LacquerPopover extends StatelessWidget {
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it lines up with the key's end rather than its start: for a key at
-  /// the end of a page.
+  /// Whether it lines up with the button's end, as for one at the end of a
+  /// page.
   final bool alignEnd;
 
-  /// Overrides, over [LacquerThemeData.popoverStyle]: `fill`, `side`, `shape`,
-  /// `borderRadius`, `corners` and `shadows` its panel, `padding` round what it
-  /// holds, `foreground` and `textStyle` its text.
-  ///
-  /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.popoverStyle].
   ///
   /// Doesn't use `iconSize`. Also uses `depth` and `shadows`.
   final LacquerStyle? style;
@@ -553,8 +538,10 @@ class LacquerPopover extends StatelessWidget {
   }
 }
 
-/// A hover card: a lacquer panel that floats under [child] while the
-/// pointer rests on it (or the keys are on it), holding [content].
+/// Shows more about [child] while the pointer is on it or it has the keyboard's
+/// focus, such as a card about a person.
+///
+/// It never opens for touch, so show what is important in another place too.
 ///
 /// ```dart
 /// LacquerHoverCard(
@@ -563,7 +550,7 @@ class LacquerPopover extends StatelessWidget {
 /// )
 /// ```
 class LacquerHoverCard extends StatelessWidget {
-  /// A card of [content] over [child].
+  /// A card for [child].
   const LacquerHoverCard({
     super.key,
     required this.child,
@@ -573,10 +560,10 @@ class LacquerHoverCard extends StatelessWidget {
     this.style,
   });
 
-  /// What it is the card of.
+  /// The widget that the card is about.
   final Widget child;
 
-  /// What it holds.
+  /// Builds the content.
   final WidgetBuilder content;
 
   /// Its width.
@@ -585,11 +572,7 @@ class LacquerHoverCard extends StatelessWidget {
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [LacquerThemeData.hoverCardStyle], as
-  /// [LacquerPopover.style] reads them.
-  ///
-  /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.hoverCardStyle].
   ///
   /// Doesn't use `iconSize`. Also uses `depth` and `shadows`.
   final LacquerStyle? style;
@@ -631,23 +614,16 @@ class LacquerHoverCard extends StatelessWidget {
   }
 }
 
-/// A tooltip: a small raised lacquer plate with [message], floating above
-/// [child] once the pointer rests on it, or on a long press. One shows at a
-/// time; Escape hides it. Where no overlay stands over it (a toast's key,
-/// over the app's navigator) it shows nothing and names [child] for a
-/// screen reader alone.
+/// A short text about a control, shown when the pointer stays on it, on a long
+/// press, or when it gets the keyboard's focus.
 ///
-/// As Material's tooltip, it hides when its control takes a press (a click,
-/// or Enter or Space on the focused control) and stays hidden until the
-/// pointer or the focus leaves the control; and it never stands over the
-/// surface its control opened: a [LacquerMenu]'s or a [LacquerPopover]'s key
-/// keeps its tip hidden while the surface is open.
+/// Don't put anything important in it: not everybody gets to see it.
 ///
 /// ```dart
 /// LacquerTooltip(message: 'Pages read today', child: const Text('42'))
 /// ```
 class LacquerTooltip extends StatelessWidget {
-  /// A tooltip saying [message] (or [richMessage]) over [child].
+  /// A tooltip for [child], with [message] or [richMessage].
   const LacquerTooltip({
     super.key,
     this.message,
@@ -659,19 +635,14 @@ class LacquerTooltip extends StatelessWidget {
   /// What it says.
   final String? message;
 
-  /// What it says in spans of their own styles, in place of [message]; a
-  /// screen reader hears its plain text.
+  /// The text in more than one style, in place of [message]. A screen reader
+  /// reads it as plain text.
   final InlineSpan? richMessage;
 
-  /// What it is the tooltip of.
+  /// The control.
   final Widget child;
 
-  /// Overrides, over [LacquerThemeData.tooltipStyle]: `fill` the plate, `side`
-  /// its border, `shape`, `borderRadius` or `corners` its outline, `shadows` its
-  /// depth, `padding` round the text, `foreground` and `textStyle` the text.
-  ///
-  /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
-  /// `minimumSize` or `maximumSize` its size.
+  /// Its style, over [LacquerThemeData.tooltipStyle].
   ///
   /// Doesn't use `iconSize`. Also uses `depth` and `shadows`.
   final LacquerStyle? style;
@@ -867,9 +838,7 @@ class _LacquerTipGuardState extends State<_LacquerTipGuard> {
   }
 }
 
-/// The tip's presence: to 1 on an effects spring while [shown] says it
-/// shows, back to 0 as it goes (Reduce Motion honoured), from wherever it
-/// was.
+/// Fades a tooltip in and out, as [shown] says.
 class _TipPresence extends StatefulWidget {
   const _TipPresence({required this.shown, required this.builder});
 
@@ -929,9 +898,8 @@ class _TipPresenceState extends State<_TipPresence>
   Widget build(BuildContext context) => widget.builder(context, _presence);
 }
 
-/// The tip arriving as Lacquer's menus do: it fades in and settles the last
-/// few pixels toward its control. A screen reader hears the text as the
-/// control's tooltip, so the tip itself is left out.
+/// Shows a tooltip with [presence]. A screen reader skips it, because the
+/// control has the text already.
 class _TipReveal extends StatelessWidget {
   const _TipReveal({
     required this.presence,
@@ -960,8 +928,7 @@ class _TipReveal extends StatelessWidget {
   );
 }
 
-/// The tip: raised lacquer with a brass hairline border, its text in the
-/// secondary type.
+/// The panel of a tooltip.
 class _Tip extends StatelessWidget {
   const _Tip({required this.message, this.rich, this.style});
 
