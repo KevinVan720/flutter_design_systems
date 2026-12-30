@@ -1,9 +1,19 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
+
+/// What draws a gradient from one place to another in the studio's own pictures. A design whose way suits its renderer better says so.
+Shader Function(
+  Offset from,
+  Offset to,
+  List<Color> colors, [
+  List<double>? stops,
+])
+studioGradient = ui.Gradient.linear;
 
 /// Noor's three plates, painted here: the study brings no pictures.
 List<RawViewerImage> platesIn(StintWords w) => _painted[w.language] ??= [
@@ -53,12 +63,12 @@ class _Plate extends CustomPainter {
     canvas.drawRect(
       Offset.zero & size,
       Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: sky,
-          stops: const [0, .45, 1],
-        ).createShader(Offset.zero & size),
+        ..shader = studioGradient(
+          Offset(w / 2, 0),
+          Offset(w / 2, h),
+          sky,
+          const [0, .45, 1],
+        ),
     );
     // The sun, low over the water.
     if (n != 1) {
@@ -104,14 +114,14 @@ class _Plate extends CustomPainter {
     canvas.drawRect(
       water,
       Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
+        ..shader = studioGradient(
+          water.topCenter,
+          water.bottomCenter,
+          [
             Color.lerp(sky[1], hills[1], .35)!,
             Color.lerp(sky[2], hills[2], .45)!,
           ],
-        ).createShader(water),
+        ),
     );
     final rnd = math.Random(7 + n);
     for (var i = 0; i < 26; i++) {

@@ -7,6 +7,11 @@ import 'package:flutter/rendering.dart' show OpacityLayer, RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+// The package has no public name yet for gradients and borders that cost an iPhone's browser little.
+// ignore: implementation_imports
+import 'package:liquid_glass_design_ui/src/ramp.dart';
+// ignore: implementation_imports
+import 'package:liquid_glass_design_ui/src/squircle.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart' show RawAnimatedRowBuilder, RawBesideOrUnder, RawButton, RawCarousel, RawPlatformScope, RawSwapBuilder, rawLoadFonts, rawReduceMotionOf;
@@ -33,6 +38,7 @@ part 'src/workspace.dart';
 /// Stint in the Liquid Glass look, opened from [launch]. Loads the glass and the edition's faces first, so the first frame has them.
 Future<Widget> openStintLiquidGlassDesign(StintLaunch launch) async {
   await Future.wait([loadGlass(), _loadFonts()]);
+  studioGradient = Ramp.linear;
   if (launch.photograph) await rootBundle.load(_asset(_meadow));
   return StintLiquidGlassDesign(launch: launch);
 }
