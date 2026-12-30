@@ -1,3 +1,11 @@
+## 5.8.2
+
+### Fixed
+
+- An arrow key goes on from the value in the list of a `MinimalSelect` that a click opened, as it does in one opened from the
+  keyboard. The first press landed on the value itself, as if it had done nothing.
+- In a `MinimalMenu` with a chosen item the arrow keys go on from that item, too.
+
 ## 5.8.1
 
 ### Fixed
