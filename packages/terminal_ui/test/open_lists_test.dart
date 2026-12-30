@@ -72,7 +72,7 @@ Future<int Function(int x, int y)> _picture(
     image.dispose();
     return (box.size.width.round(), data!);
   }))!;
-  return (x, y) {
+  return (int x, int y) {
     final at = (y * width + x) * 4;
     return data.getUint8(at + 3) << 24 |
         data.getUint8(at) << 16 |
