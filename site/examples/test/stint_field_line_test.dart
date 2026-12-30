@@ -1,6 +1,10 @@
-// What one writes in a chat stands on one line with the button beside it, where Stint
-// draws the field itself: both have one middle, in letters of the usual size and of
-// twice that. A package's own field is held to it by the package's tests.
+// What one writes in a chat stands on one line with the button beside it: both have one
+// middle, at a finger's sizes and at a pointer's, in letters of the usual size and of
+// twice that. With more lines the button keeps to the last, or in IBM's Carbon to the
+// first.
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
@@ -10,29 +14,15 @@ import 'package:stint_core/studio.dart';
 
 import '../../study/stint_core/test/support/screen.dart';
 
+/// The systems whose buttons may have a row of their own under the words: always, as
+/// more lines come, or where the hint takes two.
+const _ownRow = {'ant', 'fluent2', 'liquid_glass', 'spectrum', 'terminal'};
+
 void main() {
-  for (final look in const [
-    'appliance',
-    'brutal',
-    'civic',
-    'clay',
-    'comic',
-    'cupertino',
-    'gloss',
-    'hologram',
-    'keycap',
-    'lacquer',
-    'material',
-    'material_expressive',
-    'neumorphism',
-    'northern_lights',
-    'pixel_art',
-    'polariscope',
-    'retro_desktop',
-    'sketch',
-    'studio',
-    'weui',
-  ]) {
+  final looks = jsonDecode(
+    File('../looks.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+  for (final look in looks.keys) {
     for (final (size, letters) in const [
       (Size(402, 874), 1.0),
       (Size(402, 874), 2.0),
@@ -71,42 +61,46 @@ void main() {
           for (final written in const ['', 'One', 'One\nTwo\nThree']) {
             words.text = written;
             await settle(tester);
-            // Where the caret stands after the last word.
             final field = tester
                 .state<EditableTextState>(find.byType(EditableText).last)
                 .renderEditable;
+            final half = field.preferredLineHeight / 2;
             final line = field
                 .localToGlobal(
-                  field
-                      .getLocalRectForCaret(
-                        TextPosition(offset: written.length),
-                      )
-                      .center,
+                  Offset(0, look == 'carbon' ? half : field.size.height - half),
                 )
                 .dy;
-            final end = field
-                .localToGlobal(field.size.topRight(Offset.zero))
-                .dx;
+            final start = field.localToGlobal(Offset.zero).dx;
             final beside = [
               for (final node in heard(tester))
-                if (node.getSemanticsData().hasAction(SemanticsAction.tap))
+                if (node.getSemanticsData() case final said
+                    when said.hasAction(SemanticsAction.tap) &&
+                        !said.flagsCollection.isTextField)
                   if (placeOf(node) case final place
                       when place.top < line &&
                           place.bottom > line &&
-                          place.left >= end)
+                          // The list of chats is further off.
+                          place.center.dx > start - 48)
                     place.center.dy,
             ];
-            expect(beside, hasLength(1), reason: '"$written"');
-            expect(
-              beside.single,
-              moreOrLessEquals(line, epsilon: .6),
-              reason: '"$written"',
-            );
+            if (!_ownRow.contains(look)) {
+              expect(beside, isNotEmpty, reason: '"$written"');
+            }
+            // Letters may stand up to a pixel off the middle, for the eye, and twice
+            // that at twice their size.
+            for (final button in beside) {
+              expect(
+                button,
+                moreOrLessEquals(line, epsilon: letters),
+                reason: '"$written"',
+              );
+            }
           }
           heardIt.dispose();
           await tester.pumpWidget(const SizedBox());
           await tester.pump(const Duration(seconds: 1));
         },
+        variant: deviceAt(size.width),
       );
     }
   }

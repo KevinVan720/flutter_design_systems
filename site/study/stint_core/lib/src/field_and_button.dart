@@ -9,6 +9,9 @@ import 'package:flutter/widgets.dart';
 /// The button stands on the middle of the last line, however many lines there are
 /// and however large the reader has the letters. A [Row] knows no lines: at its foot
 /// a button sinks under a line that is higher than itself.
+///
+/// Many a field sets its letters a little off its own middle, for the eye. The button
+/// goes by the field then, whose edges are seen beside its own.
 class FieldAndButton extends MultiChildRenderObjectWidget {
   /// [field] with [button] at its end.
   FieldAndButton({
@@ -123,10 +126,15 @@ class _RenderFieldAndButton extends RenderBox
     if (words case final words?) {
       // What lies deeper than a child can be read in a layout callback alone.
       invokeLayoutCallback((BoxConstraints _) {
-        middle = MatrixUtils.transformPoint(
+        final lines = MatrixUtils.transformRect(
           words.getTransformTo(_field),
-          Offset(0, words.size.height - words.preferredLineHeight / 2),
-        ).dy;
+          Offset.zero & words.size,
+        );
+        middle = lines.bottom - words.preferredLineHeight / 2;
+        final over = lines.top, under = _field.size.height - lines.bottom;
+        // For the eye: less than a twelfth of the line, whatever its size.
+        final off = (under - over) / 2;
+        if (off.abs() * 12 < words.preferredLineHeight) middle += off;
       });
     }
     return middle;

@@ -15,6 +15,7 @@ void main() => checkPages(
       child: StintStudio(launch: launch, repository: repository),
     ),
   ),
+  fieldGlow: (2, 'the shadow of the key at its end sets in at once'),
   roles: (width) => {
     'the clock': (width < 600 ? 52 : 32, {600}),
     "a page's title, a figure": (24, {600}),

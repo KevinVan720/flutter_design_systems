@@ -26,13 +26,16 @@ class _Field extends StatefulWidget {
 class _FieldState extends State<_Field> {
   bool _focused = false;
 
-  static const _bare = NothingStyle(
-    backgroundColor: WidgetStatePropertyAll(Color(0x00000000)),
-    sideColor: WidgetStatePropertyAll(Color(0x00000000)),
-    side: WidgetStatePropertyAll(BorderSide.none),
-    minimumSize: WidgetStatePropertyAll(Size(0, 40)),
-    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 8)),
-  );
+  /// The height of a line of words.
+  double get _line {
+    final words = context.look.textTheme.body;
+    return MediaQuery.textScalerOf(context).scale(words.fontSize!) *
+        words.height!;
+  }
+
+  /// The room over and under the words: with one line the field is as high as the
+  /// buttons beside it.
+  double get _room => math.max(8, (40 - _line) / 2);
 
   void _send() {
     final text = widget.controller.text.trim();
@@ -54,7 +57,15 @@ class _FieldState extends State<_Field> {
         semanticLabel: widget.hint,
         minLines: 1,
         maxLines: 6,
-        style: _bare,
+        style: NothingStyle(
+          backgroundColor: const WidgetStatePropertyAll(Color(0x00000000)),
+          sideColor: const WidgetStatePropertyAll(Color(0x00000000)),
+          side: const WidgetStatePropertyAll(BorderSide.none),
+          minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
+          padding: WidgetStatePropertyAll(
+            EdgeInsets.symmetric(vertical: _room),
+          ),
+        ),
       );
       return NothingSurface(
         face: NothingFace(
@@ -69,7 +80,7 @@ class _FieldState extends State<_Field> {
             spacing: 4,
             children: [
               if (widget.onVoice case final speak?)
-                _line(
+                _atLine(
                   _Tool(
                     NothingIcons.microphone,
                     label: w.speak,
@@ -97,7 +108,7 @@ class _FieldState extends State<_Field> {
                   ),
                 ),
               ),
-              _line(
+              _atLine(
                 NothingIconButton.primary(
                   icon: const NothingIcon(NothingIcons.arrowUp),
                   semanticLabel: w.send,
@@ -112,18 +123,8 @@ class _FieldState extends State<_Field> {
   );
 
   /// [button] on the middle of the field's last line.
-  Widget _line(Widget button) {
-    final words = context.look.textTheme.body;
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: math.max(
-          40,
-          MediaQuery.textScalerOf(context).scale(words.fontSize!) *
-                  words.height! +
-              16,
-        ),
-      ),
-      child: Center(widthFactor: 1, heightFactor: 1, child: button),
-    );
-  }
+  Widget _atLine(Widget button) => ConstrainedBox(
+    constraints: BoxConstraints(minHeight: _line + 2 * _room),
+    child: Center(widthFactor: 1, heightFactor: 1, child: button),
+  );
 }

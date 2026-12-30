@@ -110,6 +110,21 @@ void main() {
     );
   });
 
+  testWidgets('letters set for the eye leave the button at the field', (
+    tester,
+  ) async {
+    // They stand .7 over the middle of the field.
+    for (final words in ['One', 'One\nTwo\nThree']) {
+      await tester.pumpWidget(
+        _row(words: words, line: 22, above: 6.3, under: 7.7, high: 36),
+      );
+      final button = tester.getRect(find.byKey(_button));
+      final row = tester.getRect(find.byType(FieldAndButton));
+      expect(button.bottom, moreOrLessEquals(row.bottom, epsilon: .01));
+      if (words == 'One') expect(button.top, row.top);
+    }
+  });
+
   testWidgets('on a grid the button moves by whole squares', (tester) async {
     // The line's middle is 30.5 from the top: the button would stand at 10.5.
     await tester.pumpWidget(_row(words: 'One', above: 20.5));
