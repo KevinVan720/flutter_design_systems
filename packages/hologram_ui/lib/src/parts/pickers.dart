@@ -948,12 +948,13 @@ class HologramDialPicker extends StatelessWidget {
                             child: HologramLightPaint(
                               painter: (canvas, rect, pen) {
                                 // The notch: a short line from near the
-                                // knob's rim toward its middle.
+                                // knob's rim toward its middle, clear of
+                                // the value.
                                 final o = rect.center;
                                 final a = dial.valueAngle;
                                 final u = Offset(math.cos(a), math.sin(a));
                                 final outer = knob / 2 - 6;
-                                final inner = knob / 2 - 16;
+                                final inner = knob / 2 - 12;
                                 pen.line(
                                   canvas,
                                   Path()

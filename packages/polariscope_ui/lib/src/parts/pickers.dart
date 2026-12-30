@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -352,6 +353,12 @@ class PolariscopeDialPicker extends StatelessWidget {
             details.states.contains(WidgetState.dragged);
         final r = size / 2;
         final band = size * 0.15;
+        // A small dial keeps its middle for the value alone.
+        final ticks = size < 150 ? const <RawScaleTick>[] : details.ticks;
+        // The figures grow with the text, up to what the dial's face holds: the
+        // value in the middle and the semantics carry the full size.
+        final scaler = MediaQuery.textScalerOf(context)
+            .clamp(maxScaleFactor: _tickScale);
         final span = details.max - details.min;
         double angleOf(double v) =>
             details.startAngle +
@@ -392,24 +399,40 @@ class PolariscopeDialPicker extends StatelessWidget {
                     ),
                   ),
                 ),
-                // A small dial keeps its middle for the value alone.
-                if (size >= 150)
-                  for (final t in details.ticks)
-                    _tickLabel(
-                      context,
-                      t.label,
-                      angleOf(t.value),
-                      r - band,
-                      r,
-                      enabled,
+                Positioned.fill(
+                  child: CustomMultiChildLayout(
+                    delegate: _DialWords(
+                      angles: [for (final tick in ticks) angleOf(tick.value)],
+                      edge: r - band - scaler.scale(4),
                     ),
-                Center(
-                  child: Text(
-                    details.label,
-                    style: theme.textTheme.title.copyWith(
-                      color: enabled ? c.ink : c.annealedInk,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+                    children: [
+                      for (final (i, tick) in ticks.indexed)
+                        LayoutId(
+                          id: i,
+                          child: Text(
+                            tick.label,
+                            maxLines: 1,
+                            softWrap: false,
+                            textScaler: scaler,
+                            style: theme.textTheme.caption.copyWith(
+                              color: enabled ? c.inkSoft : c.annealedInk,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      LayoutId(
+                        id: _DialWords.value,
+                        child: Text(
+                          details.label,
+                          style: theme.textTheme.title.copyWith(
+                            color: enabled ? c.ink : c.annealedInk,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -419,69 +442,63 @@ class PolariscopeDialPicker extends StatelessWidget {
       },
     );
   }
+}
 
-  /// A mark's figure printed inside the bezel at [angle], [inner] from the
-  /// middle. The figures grow with the text, up to what the dial's face
-  /// holds: the value in the middle and the semantics carry the full size.
-  Widget _tickLabel(
-    BuildContext context,
-    String label,
-    double angle,
-    double inner,
-    double r,
-    bool enabled,
-  ) {
-    final theme = PolariscopeTheme.of(context);
-    final c = theme.colors;
-    final scaler = MediaQuery.textScalerOf(context)
-        .clamp(maxScaleFactor: _tickScale);
-    final style = theme.textTheme.caption.copyWith(
-      color: enabled ? c.inkSoft : c.annealedInk,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    // Clear of the bezel by a gap, wherever it sits: the figure's box is
-    // placed so its farthest corner stays 4 px inside the bezel. For a box
-    // of w by h centred `at` out along the angle, that corner's squared
-    // distance from the middle is at² + 2·at·reach + (w² + h²)/4, reach
-    // being how far the box reaches out along the radius.
-    final painter = TextPainter(
-      text: TextSpan(text: label, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    final size = painter.size;
-    painter.dispose();
-    final reach =
-        (math.cos(angle) * size.width / 2).abs() +
-        (math.sin(angle) * size.height / 2).abs();
-    final edge = inner - scaler.scale(4);
-    final at =
-        -reach +
-        math.sqrt(
-          math.max(
-            0.0,
-            reach * reach -
-                (size.width * size.width + size.height * size.height) / 4 +
-                edge * edge,
-          ),
-        );
-    final p = Offset(r + at * math.cos(angle), r + at * math.sin(angle));
-    return Positioned(
-      left: p.dx,
-      top: p.dy,
-      child: FractionalTranslation(
-        translation: const Offset(-0.5, -0.5),
-        child: Text(
-          label,
-          maxLines: 1,
-          softWrap: false,
-          textScaler: scaler,
-          style: style,
-        ),
+// The figures printed inside a dial's bezel and its value among them.
+class _DialWords extends MultiChildLayoutDelegate {
+  _DialWords({required this.angles, required this.edge});
+
+  static const Object value = 'value';
+
+  final List<double> angles;
+  final double edge;
+
+  @override
+  void performLayout(Size size) {
+    final middle = size.height / 2;
+    var over = 0.0, under = size.height;
+    for (final (i, angle) in angles.indexed) {
+      final child = layoutChild(i, BoxConstraints.loose(size));
+      final at = _place(size, child, angle);
+      positionChild(i, at);
+      if (at.dy + child.height <= middle) {
+        over = math.max(over, at.dy + child.height);
+      } else if (at.dy >= middle) {
+        under = math.min(under, at.dy);
+      }
+    }
+    // The value stands in the middle, or between the figures over and under the
+    // middle where it would touch them there.
+    final words = layoutChild(value, BoxConstraints.loose(size));
+    final half = words.height / 2;
+    final clear = middle - half - over >= 4 && under - middle - half >= 4;
+    positionChild(
+      value,
+      Offset(
+        (size.width - words.width) / 2,
+        (clear ? middle : (over + under) / 2) - half,
       ),
     );
   }
+
+  // As far out along [angle] as the box can stand with its farthest corner
+  // inside [edge].
+  Offset _place(Size size, Size child, double angle) {
+    final x = math.cos(angle), y = math.sin(angle);
+    final reach = (x * child.width / 2).abs() + (y * child.height / 2).abs();
+    final corner =
+        (child.width * child.width + child.height * child.height) / 4;
+    final out =
+        math.sqrt(math.max(0, reach * reach - corner + edge * edge)) - reach;
+    return Offset(
+      size.width / 2 + x * out - child.width / 2,
+      size.height / 2 + y * out - child.height / 2,
+    );
+  }
+
+  @override
+  bool shouldRelayout(_DialWords old) =>
+      !listEquals(old.angles, angles) || old.edge != edge;
 }
 
 class _DialPainter extends CustomPainter {

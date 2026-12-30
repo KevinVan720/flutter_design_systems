@@ -3,6 +3,8 @@
 ### Fixed
 
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- `PixelDialPicker`: the pointer stands out from the knob's rim. Inside it, it lay on the figures of a value on two
+  lines, such as "26.5 °C".
 
 ## 5.7.1
 
