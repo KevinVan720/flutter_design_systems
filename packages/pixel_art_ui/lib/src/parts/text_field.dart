@@ -442,49 +442,71 @@ class _PixelTextFieldState extends State<PixelTextField> {
                 left: room.left * u,
                 right: room.right * u,
               ),
-              // One line: its glyphs centred beside it; more: on the first.
+              // One line: its glyphs centred beside it; more: those before the
+              // words on the first, what stands at the end on the last.
               child: Row(
                 crossAxisAlignment: oneLine
                     ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
+                    : CrossAxisAlignment.end,
                 children: [
-                  if (widget.leading case final lead?) ...[
-                    inRoom(
-                      IconTheme.merge(
-                        data: IconThemeData(color: glyphInk),
-                        child: lead,
-                      ),
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: oneLine
+                          ? CrossAxisAlignment.center
+                          : CrossAxisAlignment.start,
+                      children: [
+                        if (widget.leading case final lead?) ...[
+                          inRoom(
+                            IconTheme.merge(
+                              data: IconThemeData(color: glyphInk),
+                              child: lead,
+                            ),
+                          ),
+                          const PixelGapX(3),
+                        ],
+                        if (widget.prefixText case final prefix?) ...[
+                          inRoom(
+                            pixelLabel(
+                              Text(_isolated(prefix)),
+                              style: style,
+                              color: c.textMuted,
+                            ),
+                          ),
+                          const PixelGapX(2),
+                        ],
+                        Expanded(child: inRoom(text)),
+                        if (widget.suffixText case final suffix?) ...[
+                          const PixelGapX(2),
+                          inRoom(
+                            pixelLabel(
+                              Text(_isolated(suffix)),
+                              style: style,
+                              color: c.textMuted,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                    const PixelGapX(3),
-                  ],
-                  if (widget.prefixText case final prefix?) ...[
-                    inRoom(
-                      pixelLabel(
-                        Text(_isolated(prefix)),
-                        style: style,
-                        color: c.textMuted,
-                      ),
-                    ),
-                    const PixelGapX(2),
-                  ],
-                  Expanded(child: inRoom(text)),
-                  if (widget.suffixText case final suffix?) ...[
-                    const PixelGapX(2),
-                    inRoom(
-                      pixelLabel(
-                        Text(_isolated(suffix)),
-                        style: style,
-                        color: c.textMuted,
-                      ),
-                    ),
-                  ],
+                  ),
                   if (end != null) ...[
                     const PixelGapX(2),
-                    // On one line a key at the end takes the well's room
-                    // above and below for its target, as tall as the well.
-                    IconTheme.merge(
-                      data: IconThemeData(color: glyphInk),
-                      child: oneLine ? end : inRoom(end),
+                    // A key at the end takes the well's room above and below
+                    // for its target, as tall as the well of one line.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: oneLine
+                            ? 0
+                            : (room.top + room.bottom) * u +
+                                  style.fontSize! * style.height!,
+                      ),
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: IconTheme.merge(
+                          data: IconThemeData(color: glyphInk),
+                          child: end,
+                        ),
+                      ),
                     ),
                   ],
                 ],
