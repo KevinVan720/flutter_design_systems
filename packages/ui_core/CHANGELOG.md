@@ -31,6 +31,9 @@
   Everywhere but on the web they are a `ColoredBox`, their child, and a `BackdropFilter` in a clip.
 - `RawBackdropBlurLayer`: the same for a render object that paints its glass itself. `RawPaintsNothing`: what a layout
   of an app's own says of itself, so that the glass standing in it knows that nothing lies under it.
+- `clipOut` leaves marks out of what is painted next, so that a point cut free of a line shows what the chart stands
+  on, without a layer. `RawPieChartDetails.slicePath` is the outline of a slice, its gap to the next one as wide at the
+  rim as at the middle.
 
 ### Changed
 

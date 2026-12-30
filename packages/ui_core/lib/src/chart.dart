@@ -1630,6 +1630,56 @@ class RawPieChartDetails {
   /// The chart's states: [WidgetState.focused] while its focus shows (after
   /// a key, not after a pointer's press), [WidgetState.hovered].
   final Set<WidgetState> states;
+
+  /// The outline of [slice], one of [slices]: half of [gap] inside its edges all
+  /// round, so that two slices stand [gap] apart, on whatever ground; and [out]
+  /// further from the [centre], for the one that is picked.
+  Path slicePath(RawPieSliceDetails slice, {double gap = 0, double out = 0}) {
+    final half = gap / 2, sweep = slice.sweepAngle.abs();
+    final outer = radius - half;
+    if (sweep <= 0 || outer <= 0) return Path();
+    final centre = this.centre + Offset.fromDirection(slice.midAngle, out);
+    final whole = Rect.fromCircle(center: centre, radius: outer);
+    final hole = holeRadius > 0 ? holeRadius + half : 0.0;
+    if (hole >= outer) return Path();
+    if (sweep > 2 * math.pi - 0.0001) {
+      final ring = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addOval(whole);
+      if (hole > 0) {
+        ring.addOval(Rect.fromCircle(center: centre, radius: hole));
+      }
+      return ring;
+    }
+    final from = math.min(
+      slice.startAngle,
+      slice.startAngle + slice.sweepAngle,
+    );
+    // The two sides, each [half] inside its own radius, which leaves a smaller
+    // angle the nearer to the centre.
+    double short(double radius) =>
+        half >= radius ? math.pi : math.asin(half / radius);
+    final o = short(outer);
+    // Thinner than the gap: nothing of it is left.
+    if (2 * o >= sweep) return Path();
+    final path = Path()..arcTo(whole, from + o, sweep - 2 * o, true);
+    final i = hole > 0 ? short(hole) : math.pi;
+    if (2 * i < sweep) {
+      path.arcTo(
+        Rect.fromCircle(center: centre, radius: hole),
+        from + sweep - i,
+        2 * i - sweep,
+        false,
+      );
+    } else {
+      // The sides meet before they reach the hole.
+      final corner = half / math.sin(sweep / 2);
+      final tip = sweep > math.pi ? math.min(corner, gap) : corner;
+      final at = centre + Offset.fromDirection(from + sweep / 2, tip);
+      path.lineTo(at.dx, at.dy);
+    }
+    return path..close();
+  }
 }
 
 /// Draws a pie chart from its details.
