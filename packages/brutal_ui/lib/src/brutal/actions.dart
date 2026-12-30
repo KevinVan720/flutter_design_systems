@@ -209,7 +209,7 @@ class BrutalButtonGroup extends StatelessWidget {
                   borderWidth: 0,
                 ),
               ),
-              child: BrutalCellMark(
+              builder: (context, words) => BrutalCellMark(
                 states,
                 focus: lit ? c.paper : c.foreground,
                 ink: words,
@@ -421,7 +421,7 @@ class BrutalToggleGroup<T> extends StatelessWidget {
                       borderWidth: 0,
                     ),
                   ),
-                  child: BrutalCellMark(
+                  builder: (context, words) => BrutalCellMark(
                     states,
                     focus: lit ? c.paper : c.foreground,
                     ink: words,

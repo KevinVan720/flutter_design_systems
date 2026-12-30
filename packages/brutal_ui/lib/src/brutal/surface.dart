@@ -755,8 +755,10 @@ class AnimatedBrutalSurface extends StatefulWidget {
     required this.decoration,
     this.motion,
     this.child,
+    this.builder,
+    this.ground,
     this.clipBehavior = Clip.none,
-  });
+  }) : assert(child == null || builder == null, 'child or builder, not both');
 
   /// The surface to arrive at.
   final BrutalSurfaceDecoration decoration;
@@ -766,6 +768,15 @@ class AnimatedBrutalSurface extends StatefulWidget {
 
   /// What stands on the surface.
   final Widget? child;
+
+  /// Builds what stands on the surface, in place of [child], with the
+  /// foreground of the moment: where the surface turns from paper to ink it
+  /// changes on the way, when both colours can be read, not before.
+  final Widget Function(BuildContext context, Color foreground)? builder;
+
+  /// The fill behind the words where something under the surface draws it, on
+  /// the same motion; null: the [decoration]'s own.
+  final Color? ground;
 
   /// Whether [child] is cut to the surface's outline
   /// ([BrutalSurface.clipBehavior]).
@@ -781,9 +792,20 @@ class _AnimatedBrutalSurfaceState extends State<AnimatedBrutalSurface>
     ..value = 1;
   late BrutalSurfaceDecoration _from = widget.decoration;
   late BrutalSurfaceDecoration _to = widget.decoration;
+  late Color _fromGround = widget.ground ?? _from.fill;
+  late Color _toGround = _fromGround;
 
   BrutalSurfaceDecoration get _now =>
-      BrutalSurfaceDecoration.lerp(_from, _to, _controller.value);
+      BrutalSurfaceDecoration.lerp(_from, _to, _controller.value).copyWith(
+        foreground: RawPalette.lerpForeground(
+          _from.foreground,
+          _to.foreground,
+          _controller.value,
+          onA: _fromGround,
+          onB: _toGround,
+          page: BrutalTheme.of(context).colors.surface,
+        ),
+      );
 
   @override
   void didUpdateWidget(AnimatedBrutalSurface old) {
@@ -791,6 +813,8 @@ class _AnimatedBrutalSurfaceState extends State<AnimatedBrutalSurface>
     if (widget.decoration == _to) return;
     _from = _now;
     _to = widget.decoration;
+    _fromGround = Color.lerp(_fromGround, _toGround, _controller.value)!;
+    _toGround = widget.ground ?? _to.fill;
     _controller.value = 0;
     final motion =
         widget.decoration.motion ??
@@ -813,11 +837,14 @@ class _AnimatedBrutalSurfaceState extends State<AnimatedBrutalSurface>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _controller,
-    builder: (context, child) => BrutalSurface(
-      decoration: _now,
-      clipBehavior: widget.clipBehavior,
-      child: child,
-    ),
+    builder: (context, child) {
+      final now = _now;
+      return BrutalSurface(
+        decoration: now,
+        clipBehavior: widget.clipBehavior,
+        child: widget.builder?.call(context, now.foreground) ?? child,
+      );
+    },
     child: widget.child,
   );
 }

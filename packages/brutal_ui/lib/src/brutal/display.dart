@@ -179,10 +179,10 @@ class _BrutalDisclosureState extends State<BrutalDisclosure> {
                       borderWidth: 0,
                     ),
                   ),
-            child: BrutalCellMark(
+            builder: (context, now) => BrutalCellMark(
               states,
-              focus: ink,
-              ink: ink,
+              focus: now,
+              ink: now,
               child: ConstrainedBox(
                 constraints: layered.boxOf(
                   BoxConstraints(
@@ -206,14 +206,16 @@ class _BrutalDisclosureState extends State<BrutalDisclosure> {
                           children: [
                             brutalSlot(
                               widget.title,
-                              layered.text(t.label).copyWith(color: ink),
+                              layered.text(t.label).copyWith(color: now),
                               (w, s) => Text(w, style: s),
                             ),
                             if (widget.subtitle != null)
                               brutalSlot(
                                 widget.subtitle!,
                                 t.secondary.copyWith(
-                                  color: lit ? c.paper : c.textMuted,
+                                  color: (now == ink) == lit
+                                      ? c.paper
+                                      : c.textMuted,
                                 ),
                                 (w, s) => Text(w, style: s),
                               ),
@@ -223,7 +225,7 @@ class _BrutalDisclosureState extends State<BrutalDisclosure> {
                       const SizedBox(width: BrutalSpacing.medium),
                       _PlusCell(
                         open: details.isExpanded,
-                        ink: ink,
+                        ink: now,
                         width: theme.borderWidth,
                       ),
                     ],

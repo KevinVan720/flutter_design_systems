@@ -198,7 +198,8 @@ class _CellFace extends StatelessWidget {
           borderWidth: 0,
         ),
       ),
-      child: BrutalCellMark(
+      ground: fill,
+      builder: (context, words) => BrutalCellMark(
         states,
         focus: theme.focusColorOn(
           lit ? (layered.backgroundColor ?? c.foreground) : c.surface,
@@ -1620,7 +1621,7 @@ class _BrutalTabBarState extends State<BrutalTabBar>
             borderWidth: 0,
           ),
         ),
-        child: BrutalCellMark(
+        builder: (context, words) => BrutalCellMark(
           states,
           focus: theme.focusColorOn(
             details.selection > 0 ? c.foreground : c.surface,
