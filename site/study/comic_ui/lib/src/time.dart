@@ -157,6 +157,10 @@ class _EntryDays extends StatelessWidget {
     final c = context.crew.c, w = c.words;
     final week = c.week, entries = c.entriesFor(week);
     if (entries.isEmpty) return context.kit.empty(context, title: w.noEntries);
+    // Large text leaves the notes the whole row: how long goes under them.
+    final large = largeText(context);
+    Widget long(TimeEntry entry) =>
+        Text(w.duration(entry.end - entry.start), style: text.small);
     return _Section(
       w.entries,
       child: ComicAccordion<DateTime>(
@@ -166,15 +170,13 @@ class _EntryDays extends StatelessWidget {
           for (final day in c.daysWorked(week))
             ComicDisclosure(
               value: day,
-              title: Row(
+              title: RawBesideOrUnder(
                 spacing: ComicSpace.near,
-                children: [
-                  Expanded(child: Text(w.dayHeading(day), style: text.row)),
-                  Text(
-                    w.duration(c.dailyMinutes(week)[day.weekday - 1]),
-                    style: text.small,
-                  ),
-                ],
+                end: Text(
+                  w.duration(c.dailyMinutes(week)[day.weekday - 1]),
+                  style: text.small,
+                ),
+                child: Text(w.dayHeading(day), style: text.row),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -200,13 +202,11 @@ class _EntryDays extends StatelessWidget {
                                     c.projectName(entry.project),
                                     w.timeRange(entry),
                                   ]),
+                                  if (large) long(entry),
                                 ],
                               ),
                             ),
-                            Text(
-                              w.duration(entry.end - entry.start),
-                              style: text.small,
-                            ),
+                            if (!large) long(entry),
                           ],
                         ),
                       ),
