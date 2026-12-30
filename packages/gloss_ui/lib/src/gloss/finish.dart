@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawMarks;
 
 /// Strength of the specular light and the fraction of a surface occupied by its lens.
 @immutable
@@ -91,7 +92,11 @@ class GlossPageTexture {
       color: color,
       child: decoration == null
           ? child
-          : DecoratedBox(decoration: decoration, child: child),
+          // What scrolls on it is a layer of its own: the texture isn't drawn anew for it.
+          : DecoratedBox(
+              decoration: decoration,
+              child: RepaintBoundary(child: child),
+            ),
     );
   }
 }
@@ -137,48 +142,51 @@ class _GrainPainter extends BoxPainter {
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
     final rect = offset & configuration.size!;
     if (texture.spacing <= 0 || !texture.spacing.isFinite) return;
-    final paint = Paint()..strokeWidth = .65;
-    canvas.save();
-    canvas.clipRect(rect);
+    // A page has thousands of lines, and a browser draws lines one by one.
+    final ratio = configuration.devicePixelRatio;
+    final lines = RawMarks(pixelRatio: ratio);
+    final shine = RawMarks(pixelRatio: ratio);
+    void line(RawMarks into, double from, double to, double y) =>
+        into.addLine(Offset(from, y), Offset(to, y), _lineWidth);
+
     var row = 0;
     for (var y = rect.top; y < rect.bottom; y += texture.spacing, row++) {
-      paint.color =
-          (texture.light ? const Color(0xFFFFFFFF) : const Color(0xFF000000))
-              .withValues(alpha: texture.opacity.clamp(0, 1));
       if (texture.kind == _Texture.brushed) {
         for (
           var x = rect.left - 30 + (row * 17) % 23;
           x < rect.right;
           x += 43
         ) {
-          canvas.drawLine(
-            Offset(x, y),
-            Offset(x + 12 + (row * 7) % 17, y),
-            paint,
-          );
+          line(lines, x, x + 12 + (row * 7) % 17, y);
         }
       } else {
-        canvas.drawLine(Offset(rect.left, y), Offset(rect.right, y), paint);
+        line(lines, rect.left, rect.right, y);
       }
       if (texture.kind != _Texture.stripes) {
-        paint.color = Color.fromRGBO(
-          255,
-          255,
-          255,
-          texture.opacity.clamp(0, 1),
-        );
-        canvas.drawLine(
-          Offset(rect.left, y + 1),
-          Offset(rect.right, y + 1),
-          paint,
-        );
+        line(shine, rect.left, rect.right, y + 1);
       }
     }
     if (texture.kind == _Texture.linen) {
       for (var x = rect.left; x < rect.right; x += texture.spacing) {
-        canvas.drawLine(Offset(x, rect.top), Offset(x, rect.bottom), paint);
+        shine.addLine(Offset(x, rect.top), Offset(x, rect.bottom), _lineWidth);
       }
     }
+    final alpha = texture.opacity.clamp(0.0, 1.0);
+    canvas
+      ..save()
+      ..clipRect(rect);
+    lines.paint(
+      canvas,
+      Color.from(
+        alpha: alpha,
+        red: texture.light ? 1 : 0,
+        green: texture.light ? 1 : 0,
+        blue: texture.light ? 1 : 0,
+      ),
+    );
+    shine.paint(canvas, const Color(0xFFFFFFFF).withValues(alpha: alpha));
     canvas.restore();
   }
+
+  static const double _lineWidth = .65;
 }

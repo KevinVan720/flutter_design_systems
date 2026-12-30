@@ -24,6 +24,8 @@
 - The shadows of buttons and pills and the shade along a gel's rim cost a phone's browser less: the engine blurred
   each in passes of its own, again in every frame, also while a page only scrolled. They are drawn without a blur
   (`paintSoftShadow` of ui_core 3.22.0) and look the same.
+- A page of brushed metal, linen or pinstripes (`GlossPageTexture`) scrolls in a phone's browser. It drew the texture's
+  lines, up to a few thousand, one by one in every frame.
 
 ## 5.8.1
 

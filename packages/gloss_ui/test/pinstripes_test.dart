@@ -8,6 +8,11 @@ import 'state_paint.dart';
 void main() {
   for (final brightness in Brightness.values) {
     testWidgets('the page in ${brightness.name} mode', (tester) async {
+      // The picture has a pixel to a point, and lines are drawn for the screen's.
+      tester.view
+        ..physicalSize = const Size(800, 600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final color = GlossThemeData.jade(brightness).colors.page;
       const page = ValueKey('page');
       Future<StatePaint> shown(GlossPageTexture texture) async {
