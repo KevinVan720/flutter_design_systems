@@ -2215,9 +2215,7 @@ class _GlossSkeletonState extends State<GlossSkeleton>
           child: GlossSurface(
             decoration: well,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(
-                round ?? widget.height / 2,
-              ),
+              borderRadius: BorderRadius.circular(round ?? widget.height / 2),
               child: AnimatedBuilder(
                 animation: _sweep,
                 builder: (context, _) => DecoratedBox(

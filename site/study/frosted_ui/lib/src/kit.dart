@@ -1388,7 +1388,10 @@ class _FrostedKit extends StudioKit {
     builder: (context, box) => FrostedBoard<Task>(
       semanticLabel: label,
       onActivate: onOpen,
-      columnWidth: math.max(leastStage(context), ((box.maxWidth - 36) / 4).floorToDouble()),
+      columnWidth: math.max(
+        leastStage(context),
+        ((box.maxWidth - 36) / 4).floorToDouble(),
+      ),
       columns: columns,
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
