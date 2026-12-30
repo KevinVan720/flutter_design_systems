@@ -60,14 +60,17 @@ void _phone(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-// The page stands, and all that is kept has been made.
+// The page stands, and all that is kept has been made, one picture in a frame.
+// Glass the page moved under gets its own after five seconds.
 Future<void> _rest(WidgetTester tester) async {
   await tester.pumpAndSettle();
-  for (var i = 0; i < 10; i++) {
-    tester.binding.scheduleForcedFrame();
-    await tester.pump(const Duration(milliseconds: 16));
+  for (final still in const [Duration.zero, Duration(seconds: 6)]) {
+    await tester.pump(still);
+    for (var i = 0; i < 10; i++) {
+      tester.binding.scheduleForcedFrame();
+      await tester.pump(const Duration(milliseconds: 16));
+    }
   }
-  await tester.pump(const Duration(seconds: 3));
 }
 
 // A frame in which only something else changes, a caret say.
