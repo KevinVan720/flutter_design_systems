@@ -55,13 +55,26 @@ void paintSoftShadow(
   );
   if (color.a <= 0 || cast.isEmpty) return;
   if (outside && !box.isEmpty) {
-    _paintRings(
-      canvas,
-      box,
-      _SoftBox(cast, math.max(sigma, 0.01)),
-      color,
-      0.5 / pixelRatio,
-    );
+    if (sigma <= 0) {
+      if (offset.distance <= spread) {
+        canvas.drawDRRect(cast, box, Paint()..color = color);
+      } else {
+        canvas
+          ..save()
+          ..clipPath(
+            Path()
+              ..fillType = PathFillType.evenOdd
+              ..addRect(
+                cast.outerRect.expandToInclude(box.outerRect).inflate(1),
+              )
+              ..addRRect(box),
+          )
+          ..drawRRect(cast, Paint()..color = color)
+          ..restore();
+      }
+      return;
+    }
+    _paintRings(canvas, box, _SoftBox(cast, sigma), color, 0.5 / pixelRatio);
     return;
   }
   if (sigma <= 0) {

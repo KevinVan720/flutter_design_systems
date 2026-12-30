@@ -300,6 +300,41 @@ void main() {
     }
   });
 
+  test('a hard line round a box, and a hard shadow beside it', () async {
+    for (final box in _boxes.values) {
+      for (final (by, spread) in [
+        (Offset.zero, 1.0),
+        (const Offset(3, 2), 0.0),
+        (const Offset(0, 4), 2.0),
+      ]) {
+        final round = await _drawn(
+          (canvas) => paintSoftShadow(
+            canvas,
+            box,
+            color: _black,
+            sigma: 0,
+            offset: by,
+            spread: spread,
+            outside: true,
+          ),
+        );
+        final cast = box.inflate(spread).shift(by);
+        for (var i = 0; i < round.length; i++) {
+          final at = Offset(i % _side + 0.5, i ~/ _side + 0.5) / _ratio;
+          // Beyond the pixels an edge runs through.
+          if (box.inflate(0.45).contains(at) !=
+                  box.deflate(0.45).contains(at) ||
+              cast.inflate(0.45).contains(at) !=
+                  cast.deflate(0.45).contains(at)) {
+            continue;
+          }
+          final full = cast.contains(at) && !box.contains(at);
+          expect(round[i], closeTo(full ? 255 : 0, 12), reason: '$at $by');
+        }
+      }
+    }
+  });
+
   test('nothing is blurred and nothing drawn in a layer', () {
     final canvas = TestRecordingCanvas();
     for (final box in _boxes.values) {

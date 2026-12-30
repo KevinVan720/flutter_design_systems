@@ -664,9 +664,10 @@ class RawCornerBorder extends OutlinedBorder {
   };
 
   /// [s] in [rect] as a rounded rectangle, when it is one: this border with round
-  /// corners, a [RoundedRectangleBorder], a [StadiumBorder] or a full
-  /// [CircleBorder]; null for any other. A painter draws a rounded rectangle for
-  /// less than a path, its shadow above all (`paintSoftShadow`).
+  /// corners, a [RoundedRectangleBorder], a [StadiumBorder], a full
+  /// [CircleBorder], or a border of an app's own whose outline comes out as one;
+  /// null for any other. A painter draws a rounded rectangle for less than a path,
+  /// its shadow above all (`paintSoftShadow`).
   ///
   /// ```dart
   /// RawCornerBorder.maybeRRect(
@@ -679,21 +680,92 @@ class RawCornerBorder extends OutlinedBorder {
     Rect rect, {
     TextDirection? textDirection,
   }) {
-    if (s is CircleBorder) {
-      return s.eccentricity != 0
-          ? null
-          : RRect.fromRectAndRadius(
-              Rect.fromCircle(
-                center: rect.center,
-                radius: rect.shortestSide / 2,
-              ),
-              Radius.circular(rect.shortestSide / 2),
-            );
+    if (s == null || rect.isEmpty || !rect.isFinite) return null;
+    if (maybeFrom(s) case final corners?) {
+      return corners._roundOnly ? corners._rrect(rect, textDirection, 0) : null;
     }
-    final corners = maybeFrom(s);
-    return corners == null || !corners._roundOnly
-        ? null
-        : corners._rrect(rect, textDirection, 0);
+    // Flutter's others are known not to be; a border of an app's own is measured.
+    if (s is RoundedSuperellipseBorder || s is StarBorder) return null;
+    final key = (s, rect.size, textDirection);
+    final RRect? found;
+    if (_measured.containsKey(key)) {
+      found = _measured.remove(key);
+    } else {
+      found = _measure(
+        s.getOuterPath(Offset.zero & rect.size, textDirection: textDirection),
+      );
+      if (_measured.length >= 64) _measured.remove(_measured.keys.first);
+    }
+    _measured[key] = found;
+    return found?.shift(rect.topLeft);
+  }
+
+  static final Map<(ShapeBorder, Size, TextDirection?), RRect?> _measured = {};
+
+  // [path] as a rounded rectangle, by where it lies: a corner's round is read off
+  // its diagonal, and points on the round and along the sides prove it, to less
+  // than a tenth of a pixel.
+  static RRect? _measure(Path path) {
+    final box = path.getBounds(), half = box.shortestSide / 2;
+    if (box.isEmpty || !box.isFinite || !path.contains(box.center)) return null;
+    const near = 0.08;
+    final radii = <Radius>[];
+    for (final (corner, way) in [
+      (box.topLeft, const Offset(1, 1)),
+      (box.topRight, const Offset(-1, 1)),
+      (box.bottomRight, const Offset(-1, -1)),
+      (box.bottomLeft, const Offset(1, -1)),
+    ]) {
+      var outside = 0.0, inside = half;
+      if (!path.contains(corner + way * inside)) return null;
+      while (inside - outside > 0.004) {
+        final middle = (inside + outside) / 2;
+        if (path.contains(corner + way * middle)) {
+          inside = middle;
+        } else {
+          outside = middle;
+        }
+      }
+      // From the corner of the box to the round is .29 of the radius on each side.
+      var r = inside < 0.01 ? 0.0 : inside / (1 - math.sqrt1_2);
+      if (r > half + 0.1) return null;
+      if (half - r < 0.05) r = half;
+      for (final turn
+          in r == 0 ? const <double>[] : const [0.1, 0.35, 1.2, 1.5]) {
+        final on = Offset(math.cos(turn) * way.dx, math.sin(turn) * way.dy);
+        final middle = corner + way * r;
+        if (!path.contains(middle - on * math.max(0, r - near)) ||
+            path.contains(middle - on * (r + near))) {
+          return null;
+        }
+      }
+      radii.add(Radius.circular(r));
+    }
+    final [tl, tr, br, bl] = radii;
+    for (final share in const [0.02, 0.25, 0.5, 0.75, 0.98]) {
+      double at(double from, double to) => from + (to - from) * share;
+      if (!path.contains(
+            Offset(at(box.left + tl.x, box.right - tr.x), box.top + near),
+          ) ||
+          !path.contains(
+            Offset(at(box.left + bl.x, box.right - br.x), box.bottom - near),
+          ) ||
+          !path.contains(
+            Offset(box.left + near, at(box.top + tl.y, box.bottom - bl.y)),
+          ) ||
+          !path.contains(
+            Offset(box.right - near, at(box.top + tr.y, box.bottom - br.y)),
+          )) {
+        return null;
+      }
+    }
+    return RRect.fromRectAndCorners(
+      box,
+      topLeft: tl,
+      topRight: tr,
+      bottomRight: br,
+      bottomLeft: bl,
+    );
   }
 
   static RawCornerBorder _lerp(RawCornerBorder a, RawCornerBorder b, double t) {
