@@ -447,7 +447,8 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
         LayoutBuilder(
           builder: (context, constraints) {
             // The weekday heads keep a gap between them: where the widest short name fills its column (twice the
-            // text size on a phone ran "SuMoTuWe" together), each shows its first letter, as a narrow calendar does.
+            // text size on a phone ran "SuMoTuWe" together), each shows its narrow name ("S", Chinese's 一), as a
+            // narrow calendar does.
             final column =
                 math.max(
                   week - 1,
@@ -474,8 +475,10 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
               return math.max(w, width);
             });
             final heads = [
-              for (final name in weekdays)
-                widest > column - 6 ? name.characters.first : name,
+              for (final (i, name) in weekdays.indexed)
+                widest > column - 6
+                    ? names.formatNarrowWeekday(DateTime.monday + i)
+                    : name,
             ];
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,

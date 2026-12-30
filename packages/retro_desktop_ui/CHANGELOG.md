@@ -16,6 +16,8 @@
   outline.
 - A card of a `RetroDesktopBoard` has a ring while the keyboard is on it. It had none.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- A month too narrow for its weekdays' short names shows the language's own one-letter names. In Chinese all seven
+  read 周.
 
 ## 5.9.0
 
