@@ -1955,7 +1955,7 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
               ),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                  gradient: RawLinearGradient(
                     colors: [
                       const Color(0xFFFFFFFF),
                       HSVColor.fromAHSV(1, a.color.hue, 1, 1).toColor(),
@@ -1964,7 +1964,7 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
                 ),
                 child: const DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
+                    gradient: RawLinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [Color(0x00000000), Color(0xFF000000)],
@@ -2025,7 +2025,7 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
                                 ];
                           return DecoratedBox(
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
+                              gradient: RawLinearGradient(
                                 begin: AlignmentDirectional.centerStart,
                                 end: AlignmentDirectional.centerEnd,
                                 colors: colours,

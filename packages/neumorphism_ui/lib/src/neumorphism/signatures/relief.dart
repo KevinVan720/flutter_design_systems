@@ -4,11 +4,11 @@
 // exactly what this look must not do.
 
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawGradient, RawLinearGradient;
 
 import '../helpers/icon_slot.dart';
 
@@ -303,7 +303,7 @@ class _WindowPainter extends CustomPainter {
         shape,
         Paint()
           ..isAntiAlias = true
-          ..shader = ui.Gradient.radial(
+          ..shader = RawGradient.radial(
             box.topCenter + Offset(0, h * .1),
             math.max(w, h) * (.7 + lit * .4),
             [
@@ -362,7 +362,7 @@ class _BayCell extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
+                  gradient: RawLinearGradient(
                     begin: c.light,
                     end: -c.light,
                     colors: [c.pigment, c.pigmentDk],

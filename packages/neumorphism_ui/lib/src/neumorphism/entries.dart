@@ -3019,7 +3019,7 @@ class _StarPainter extends CustomPainter {
         colors,
         light: (const Offset(-1, -1) * d, 2 * d),
         dark: (const Offset(1.2, 1.2) * d, 2.4 * d),
-        surface: LinearGradient(
+        surface: RawLinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [floor, floor],
@@ -3058,7 +3058,7 @@ class _StarPainter extends CustomPainter {
         light: (const Offset(-1.2, -1.2) * d, 2.4 * d),
         dark: (const Offset(1.4, 1.4) * d, 3 * d),
         lightColor: Color.lerp(colors.highlight, colors.markHi, .35),
-        surface: LinearGradient(
+        surface: RawLinearGradient(
           begin: colors.light,
           end: -colors.light,
           colors: [

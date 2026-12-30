@@ -39,6 +39,9 @@
   only scrolled. They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
 - The lists of a `NeumorphicCombobox` and a `NeumorphicMultiSelect` are a `NeumorphicSelect`'s: rows as high, the check
   as large, and the value's row pressed no deeper as the list opens.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of its raised and pressed
+  surfaces are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look
+  the same.
 
 ## 5.10.1
 

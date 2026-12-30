@@ -5,6 +5,7 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawLinearGradient;
 
 import 'chrome_metrics.dart';
 import 'controls.dart';
@@ -414,7 +415,7 @@ class _CircleProgressPainter extends CustomPainter {
       light: (const Offset(-1, -1), 2),
       dark: (const Offset(1, 1), 2),
       // A busy action supplies its own material beneath the progress ring.
-      surface: const LinearGradient(
+      surface: const RawLinearGradient(
         colors: [Color(0x00000000), Color(0x00000000)],
       ).createShader(rect),
       flat: flat,
@@ -676,7 +677,7 @@ class _LineProgressPainter extends CustomPainter {
     canvas.drawRect(
       fill,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: tone == null
@@ -695,9 +696,10 @@ class _LineProgressPainter extends CustomPainter {
       colors,
       light: light,
       dark: dark,
-      surface: const LinearGradient(
+      // Of the bar's size, not the moving fill's: a browser keeps each gradient.
+      surface: const RawLinearGradient(
         colors: [Color(0x00000000), Color(0x00000000)],
-      ).createShader(fill),
+      ).createShader(Offset.zero & size),
       tone: tone ?? colors.mark,
       flat: flat,
       elevation: elevation,
@@ -873,7 +875,7 @@ class _SkeletonPainter extends CustomPainter {
     // One breath per turn: the wells deepen and ease back, never quite flat.
     final breath = .5 - .5 * math.cos(phase * math.pi * 2);
     final k = .55 + .45 * breath;
-    final well = LinearGradient(
+    final well = RawLinearGradient(
       begin: colors.light,
       end: -colors.light,
       colors: floor == null

@@ -1265,11 +1265,11 @@ class _RenderSinkingEdge extends RenderProxyBox {
     double at(double x) => (x / w).clamp(0.0, 1.0);
     const clear = Color(0x00000000), whole = Color(0xFF000000);
     final gradient = dx < 0
-        ? LinearGradient(
+        ? RawLinearGradient(
             colors: const [clear, whole],
             stops: [at(edge), at(edge + fade)],
           )
-        : LinearGradient(
+        : RawLinearGradient(
             colors: const [whole, clear],
             stops: [at(edge - fade), at(edge)],
           );

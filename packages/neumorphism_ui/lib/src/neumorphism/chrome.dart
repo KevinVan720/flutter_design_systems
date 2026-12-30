@@ -1485,7 +1485,7 @@ class _ActKey extends StatelessWidget {
               height: 44,
               child: Container(
                 decoration: ShapeDecoration(
-                  gradient: LinearGradient(
+                  gradient: RawLinearGradient(
                     begin: c.light,
                     end: -c.light,
                     colors: [c.pigment, c.pigmentDk],
@@ -1699,7 +1699,7 @@ class NeumorphicScaffold extends StatelessWidget {
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
+                      gradient: RawLinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [ground, ground.withValues(alpha: 0)],
