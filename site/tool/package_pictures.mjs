@@ -1,16 +1,16 @@
 // Takes the pictures on each package's page, in its README and on pub.dev: packages/<package>/screenshots/, Stint in light
 // and in dark mode, on a desktop and on a phone, the one the site draws. package_pictures.json says which page each large
-// one shows and what one sees on it; the words go into the README and the pubspec. Under them every README has the same
-// row of small phones, a page of Stint each (PAGES), which the package itself leaves out (.pubignore). Run it on a build
-// whose Stint has changed:
+// one shows, how far it is scrolled so that nothing is cut in half under a header, and what one sees on it; the words go
+// into the README and the pubspec. Under them every README has the same row of small phones, a page of Stint each (PAGES),
+// which the package itself leaves out (.pubignore). Run it on a build whose Stint has changed:
 //
 //   npm --prefix site/tool install
 //   npx --prefix site/tool playwright-core install chromium
 //   python3 site/tool/serve.py &
-//   node site/tool/package_pictures.mjs [--base URL] [--looks a,b] [--jobs 2] [--out folder] [--words]
+//   node site/tool/package_pictures.mjs [--base URL] [--looks a,b] [--jobs 2] [--out folder] [--large] [--words]
 //
 // With --out the pictures go into that folder, one for each look, and no package changes: to look at them first. With
-// --words only the words change.
+// --large the small phones are left as they are, and with --words only the words change.
 import fs from 'node:fs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
@@ -21,6 +21,7 @@ const {values: args} = parseArgs({
     ...options,
     jobs: {type: 'string', default: '2'},
     out: {type: 'string'},
+    large: {type: 'boolean'},
     words: {type: 'boolean'},
   },
 });
@@ -68,14 +69,14 @@ const folderOf = id => args.out
 
 if (!args.words) {
   const {still, drawn, close} = await camera();
-  const waiting = [...jobs];
+  const waiting = jobs.filter(({name}) => !(args.large && name in small));
   async function work() {
     for (let job; (job = waiting.shift());) {
-      const {id, name, mode, page, press} = job;
+      const {id, name, mode, page, press, scroll} = job;
       const [, frame, size, {whole, most}] = frames.find(([begins]) => begins.test(name));
       const onPhone = frame === phone.screen;
       const address = addressOf(id, `page=${page}&theme=${mode}`, args, {phone: onPhone});
-      const {shot} = await still(address, {...frame, press, night: onPhone ? mode === 'dark' : undefined});
+      const {shot} = await still(address, {...frame, press, scroll, night: onPhone ? mode === 'dark' : undefined});
       let picture;
       for (const quality of [1, .92, .86, .8, .72, .64, .56, .48]) {
         picture = Buffer.from((await drawn(shot, {...size, quality})).webp, 'base64');
