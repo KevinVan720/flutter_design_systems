@@ -17,7 +17,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `required List<HyperDestination> destinations`: The pages to switch between, each with an icon and a label.
 - `required int selectedIndex`: The index of the page shown.
 - `required ValueChanged<int>? onDestinationSelected`: Called with the index of the chosen page.
-- `String? semanticLabel`: Its name for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
@@ -34,7 +34,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
 - `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
-- `String? semanticLabel`: What a screen reader hears.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
 
 Used with it: [`HyperBackdrop`](page.md), [`HyperScene`](page.md).

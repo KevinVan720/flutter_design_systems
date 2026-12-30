@@ -14,9 +14,9 @@ A text field takes an answer of a few words on one line.
 
 `RetroDesktopTextField(…)`
 
-- `TextEditingController? controller`: An optional externally owned controller; the caller disposes it.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `String? initialValue`: The first text when no controller supplies them (Flutter's `TextFormField.initialValue`).
-- `String? hintText`: Placeholder text shown while the input has no value.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: The hint as a widget, drawn in its place; it wins over `hintText`.
 - `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
 - `ValueChanged<String>? onSubmitted`: Called when the user submits the entered text.
@@ -34,7 +34,7 @@ A text field takes an answer of a few words on one line.
 - `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
 - `bool enabled = true`: Whether the editor accepts input.
 - `FocusNode? focusNode`: Optional externally owned editor focus.
-- `bool autofocus = false`: Requests focus when mounted.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputAction? textInputAction`: The platform keyboard's action.
 - `Iterable<String>? autofillHints`: Autofill hints for the platform.
 - `List<TextInputFormatter>? inputFormatters`: Transformations applied to user edits.

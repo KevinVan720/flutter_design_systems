@@ -8,12 +8,10 @@ import 'content.dart';
 import 'corners.dart';
 import 'menu_parts.dart';
 
-/// A row of a list a field opens, a select's, a combobox's or a tag input's: its
-/// words on the row's plate, the value's in jade, semibold, with a tick at its
-/// end. The plate is lit under the pointer and where the keys are, as a menu's
-/// row is: the plate alone, no streak of light across the row.
+/// A row in the list of a select, a combobox or a tag input; the chosen one has
+/// a check mark.
 class GlossOptionRow extends StatelessWidget {
-  /// A row saying [label] in [states].
+  /// A row [label] in [states].
   const GlossOptionRow({
     super.key,
     required this.label,
@@ -22,16 +20,16 @@ class GlossOptionRow extends StatelessWidget {
     this.minHeight,
   });
 
-  /// Its words.
+  /// Its text.
   final Widget label;
 
-  /// Its states: selected is the value.
+  /// Its states; selected is the chosen one.
   final Set<WidgetState> states;
 
-  /// A glyph before the words.
+  /// An icon before the text.
   final Widget? leading;
 
-  /// The least height it takes; null: 4 less than a control's.
+  /// The least height; a control's less 4 when null.
   final double? minHeight;
 
   @override

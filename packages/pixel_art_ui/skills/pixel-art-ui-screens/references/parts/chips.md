@@ -19,8 +19,8 @@ Chips are small labels that each turn a filter on or off.
 - `ValueChanged<bool>? onSelected`: Called with its next state when pressed; null shows a plain tag.
 - `Widget? icon`: A glyph before the words when not chosen.
 - `bool enabled = true`: Whether it can be pressed; a chip turned off is dithered back.
-- `FocusNode? focusNode`: Its focus node.
-- `WidgetStatesController? statesController`: Its states, to read them or hold one on.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 

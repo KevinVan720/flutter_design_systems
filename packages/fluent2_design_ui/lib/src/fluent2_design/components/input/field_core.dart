@@ -172,7 +172,7 @@ class Fluent2FieldScope extends InheritedWidget {
   /// The field's label, the control's spoken name when it has none of its own.
   final String? label;
 
-  /// Whether the field must be filled.
+  /// Whether it has to be filled in.
   final bool required;
 
   /// Whether the field's validation is an error.
@@ -300,7 +300,7 @@ class Fluent2FieldEditor extends StatelessWidget {
          'onEditingComplete (it keeps it), never both.',
        );
 
-  /// The controller that holds the text.
+  /// The text.
   final TextEditingController controller;
 
   /// The focus node the editor takes focus with.
@@ -341,7 +341,7 @@ class Fluent2FieldEditor extends StatelessWidget {
   /// Whether the text is hidden, as a password's are.
   final bool obscureText;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Called when the editor is tapped.
@@ -883,9 +883,8 @@ class Fluent2FieldFrame extends StatefulWidget {
 
   /// The field's own look, over the text field theme.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// The field's row: its slots and its editor.
@@ -1260,7 +1259,7 @@ class Fluent2FieldButton extends StatefulWidget {
   final Widget Function(BuildContext context, bool focused, bool pressed)
   builder;
 
-  /// What a screen reader calls the button.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The chosen value's words, read with [semanticLabel].
@@ -1276,7 +1275,7 @@ class Fluent2FieldButton extends StatefulWidget {
   /// {@macro fluent2.fieldFocusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether the value it holds is wrong: the button says it is invalid.
@@ -1829,7 +1828,7 @@ class Fluent2PopoverSurface extends StatelessWidget {
   /// This menu or list surface's own look, slot by slot, over its component theme
   /// ([Fluent2ThemeData.menuTheme]): the slots its doc names.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `depth` and `shadows`.
   final Fluent2Style? style;
 
@@ -1925,7 +1924,7 @@ class Fluent2OptionRow extends StatelessWidget {
   /// Whether the keyboard's highlight is on the row.
   final bool highlighted;
 
-  /// The focus node the row takes focus with; null makes its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   @override

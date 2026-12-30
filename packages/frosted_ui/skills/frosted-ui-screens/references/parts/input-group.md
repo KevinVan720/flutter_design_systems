@@ -21,14 +21,14 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
 - `ValueChanged<String>? onSubmitted`: Called on Return.
 - `TextEditingController? controller`: The text's controller, when the caller holds it.
-- `FocusNode? focusNode`: The field's focus.
-- `String? hintText`: The placeholder.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
 - `String? helperText`
 - `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
 - `String? errorText`
 - `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.
 - `List<TextInputFormatter>? inputFormatters`: Rules the text is held to.
 - `bool autofocus = false`

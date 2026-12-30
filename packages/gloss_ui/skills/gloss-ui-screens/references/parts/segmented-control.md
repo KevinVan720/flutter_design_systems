@@ -17,8 +17,8 @@ A segmented control is a row of short options, one of which is always on.
 - `required List<GlossSegment<T>> segments`: Available reporting periods in reading order.
 - `required T selected`: Period currently selected.
 - `required ValueChanged<T>? onChanged`: Receives the chosen period.
-- `bool? expanded`: Whether it fills its row; null fills below 600 px and hugs above.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `bool? expanded`: Whether it fills its row; null does so in a window under 600 wide.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
@@ -26,8 +26,8 @@ A segmented control is a row of short options, one of which is always on.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: Its text.
-- `String? semanticLabel`: Spoken name for content that has no plain text.
-- `Widget? icon`: A glyph before its text: an `Icon` (sized and coloured by the segment), an SVG, a painted mark.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
+- `Widget? icon`: An icon before the label; an `Icon` takes the segment's size and colour.
 
 ## Choose a reporting period
 

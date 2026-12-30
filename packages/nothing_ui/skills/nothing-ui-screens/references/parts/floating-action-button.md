@@ -18,8 +18,8 @@ A floating action button stays within reach while the page scrolls.
 - `Widget? label`: The text beside the icon.
 - `String? semanticLabel`: The name of the action for a screen reader, when there is no label.
 - `bool accent = false`: Whether the button has the accent colour instead of black, or white on a dark page.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 Used with it: [`NothingIcon`](marks.md).

@@ -58,7 +58,7 @@ class AuroraTree<T extends Object> extends StatelessWidget {
   /// no others in it.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AuroraThemeData.treeStyle]: the rows' face and light, the

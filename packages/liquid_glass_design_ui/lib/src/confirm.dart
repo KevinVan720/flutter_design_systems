@@ -107,7 +107,7 @@ class GlassSlideToConfirm extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

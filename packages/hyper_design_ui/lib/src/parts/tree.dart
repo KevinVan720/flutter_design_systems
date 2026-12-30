@@ -56,7 +56,7 @@ class HyperTree<T extends Object> extends StatelessWidget {
   /// no others in it.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [HyperThemeData.treeStyle]: the feel, the rows' face,

@@ -89,7 +89,7 @@ class PolariscopeSegmentedButton<T> extends StatefulWidget {
   /// Whether it fills the width it is given, its choices sharing it evenly.
   final bool expanded;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.segmentedStyle]: `backgroundColor`
@@ -333,7 +333,7 @@ class PolariscopeTabBar extends StatefulWidget {
   /// Called with the tab chosen.
   final ValueChanged<int> onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.tabsStyle]: `backgroundColor` (the
@@ -795,7 +795,7 @@ class PolariscopeChip extends StatelessWidget {
   /// An icon before the words.
   final Widget? icon;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style over [PolariscopeThemeData.chipStyle]: `backgroundColor` (its

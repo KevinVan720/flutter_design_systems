@@ -490,7 +490,7 @@ class RawMeter extends StatelessWidget {
   /// ([RawMeterDetails.zone]); null: the middle of the scale.
   final double? optimum;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader hears as its reading; null: the reading as a

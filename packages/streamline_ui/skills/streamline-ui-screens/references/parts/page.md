@@ -17,7 +17,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `String title = ''`: The app's name for the platform.
 - `StreamlineThemeData? theme`: The light theme.
 - `StreamlineThemeData? darkTheme`: The dark theme.
-- `Brightness? brightness`: Dark or light; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `StreamlineEffects? effects`: The material's strength over the themes' own.
 - `Locale? locale`: The locale; the platform's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's localizations, before ui_core's.

@@ -47,16 +47,12 @@ class RetroDesktopNavigationDrawer extends StatelessWidget {
   /// Optional content below the main items.
   final Widget? footer;
 
-  /// The visible or accessible name of this part.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => _SideNavigation(
@@ -125,16 +121,12 @@ class RetroDesktopNavigationRail extends StatelessWidget {
   /// Optional content below the main items.
   final Widget? footer;
 
-  /// The visible or accessible name of this part.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => _SideNavigation(
@@ -310,19 +302,13 @@ class RetroDesktopPageDots extends StatefulWidget {
   /// The index of the currently selected item.
   final int selectedIndex;
 
-  /// The visible or accessible name of this part.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// {@macro retro_desktop.onChanged}
   final ValueChanged<int>? onChanged;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   State<RetroDesktopPageDots> createState() => _PageDotsState();
@@ -467,9 +453,8 @@ class RetroDesktopStepProgress extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

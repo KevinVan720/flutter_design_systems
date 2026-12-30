@@ -21,7 +21,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `VoidCallback? onTap`: Called when the row is pressed; null for a row that is only read.
 - `bool selected = false`: Whether the row is the chosen one (the note open beside the list).
 - `bool enabled = true`: Whether the row is on.
-- `WidgetStatesController? statesController`: Its states, to read them or hold one on.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Read a message
 

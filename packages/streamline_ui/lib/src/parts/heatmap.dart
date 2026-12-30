@@ -69,7 +69,7 @@ class StreamlineHeatmap extends StatelessWidget {
   /// or every third.
   final List<String> columnLabels;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The value of the palest glass; the least of [values] when null.

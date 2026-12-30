@@ -20,12 +20,12 @@ A combobox is a field that suggests matching items from a list as people type.
 - `T? value`: The answer chosen, ticked in the list.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
 - `String? labelText`: Names the field.
-- `String? helperText`: How to answer.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What to fix; null while the answer is fine.
-- `String? hintText`: Shown in the box while it is empty.
+- `String? hintText`: Shown while it is empty.
 - `TextEditingController? controller`: The text typed; the combobox's own when null, and never disposed when given.
 - `FocusNode? focusNode`
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 
 ## Find a city
 

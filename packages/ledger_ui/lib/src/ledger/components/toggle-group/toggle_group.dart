@@ -78,9 +78,7 @@ class LedgerToggleGroup<T> extends StatelessWidget {
   /// Each pill's look, over `components.toggleGroup`. A chosen pill is
   /// `selected`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

@@ -58,7 +58,7 @@ class PolariscopeRulerPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called when a drag starts.
@@ -311,7 +311,7 @@ class PolariscopeDialPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called when a drag starts.
@@ -838,7 +838,7 @@ class PolariscopeWheelPicker extends StatelessWidget {
   /// Called with each new choice; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How many items each drum shows.

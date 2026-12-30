@@ -110,7 +110,7 @@ class ClayTopBar extends StatelessWidget {
   /// This bar's own style, over [ClayThemeData.topBarStyle]: `fill` its
   /// background, `foreground` its title.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final ClayStyle? style;
 
@@ -691,10 +691,6 @@ class ClayNavigationBar extends StatelessWidget {
 
   /// The dock's own style, over [ClayThemeData.navigationBarStyle]: `fill`
   /// the current place's pill, `foreground` its text.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   /// The dock's height.
@@ -841,10 +837,6 @@ class ClayNavigationRail extends StatelessWidget {
   final Widget? leading;
 
   /// The rail's own style, over [ClayThemeData.navigationRailStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   /// The rail's width.
@@ -956,10 +948,6 @@ class ClaySidebar extends StatelessWidget {
   final Widget? footer;
 
   /// The sidebar's own style, over [ClayThemeData.sidebarStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   /// The sidebar's width at the reader's usual text size. With larger text
@@ -1473,9 +1461,7 @@ class ClayTabBar extends StatefulWidget {
   /// The tabs' own style, over [ClayThemeData.tabBarStyle]: `fill` the
   /// pill, `foreground` the current name.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   @override

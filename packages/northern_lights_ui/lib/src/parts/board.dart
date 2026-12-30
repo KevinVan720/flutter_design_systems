@@ -99,7 +99,7 @@ class AuroraBoard<T extends Object> extends StatelessWidget {
   /// Scrolls the board sideways. Yours to dispose.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// A card's look over [AuroraThemeData.boardStyle]: the light, the face, the

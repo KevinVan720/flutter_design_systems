@@ -93,15 +93,15 @@ class ExpressiveBoard<T extends Object> extends StatelessWidget {
   /// Scrolls the board sideways. Yours to dispose.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// A card's style, over [ExpressiveThemeData.boardTheme], at each of its states (`dragged`
   /// while it is held).
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
-  /// `shape`, `corners`, `borderRadius`, `padding`, `textStyle`, `elevation` and
-  /// `shadows`.
+  /// Doesn't use `overlayColor`, `minimumSize`, `iconSize`, `iconColor`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override

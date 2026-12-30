@@ -65,7 +65,7 @@ class Fluent2Composer extends StatefulWidget {
   final bool sendOnEnter;
 
   /// {@template fluent2.textController}
-  /// The controller that holds the text; null makes its own.
+  /// The text; null creates a controller.
   /// {@endtemplate}
   final TextEditingController? controller;
 
@@ -102,11 +102,11 @@ class Fluent2Composer extends StatefulWidget {
   final ValueChanged<String>? onChanged;
 
   /// {@template fluent2.fieldFocusNode}
-  /// The focus node it takes focus with; null makes its own.
+  /// The focus node; null creates one.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

@@ -100,9 +100,8 @@ class SketchAppBar extends StatelessWidget {
   /// [RawStyle.foregroundBuilder]). `shape`, `borderRadius`, `corners`
   /// and `shadows` don't apply: the bar is the page's top, ruled off.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor` and
+  /// `motion`.
   final SketchStyle? style;
 
   /// The bar's height on a phone, under the status bar; 68 from 600 wide.
@@ -586,9 +585,7 @@ class SketchNavigationBar extends StatelessWidget {
   /// [RawStyle.shadows]. `maximumSize` and `fixedSize` don't apply: the
   /// bar spans the screen, as tall as its places.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor` and `shadows`.
+  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   /// A place's height.
@@ -707,10 +704,7 @@ class SketchNavigationRail extends StatelessWidget {
   /// [RawStyle.borderRadius] or [RawStyle.corners]) and
   /// [RawStyle.shadows].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
-  /// `shadows`.
+  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   final List<Widget>? _items;
@@ -854,10 +848,7 @@ class SketchSideNavigation extends StatelessWidget {
   /// [RawStyle.borderRadius] or [RawStyle.corners]) and
   /// [RawStyle.shadows].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
-  /// `shadows`.
+  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   final List<Widget>? _items;
@@ -1122,10 +1113,7 @@ class SketchScaffold extends StatelessWidget {
   /// [SketchThemeData.navigationStyle]), as [SketchNavigationBar.style]
   /// reads them; and the spring the shell moves on ([RawStyle.motion]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   // The scaffold's own style over its theme slot, for the places' parts to
@@ -1373,7 +1361,7 @@ class SketchScreen extends StatelessWidget {
   /// `textStyle` don't apply: a page is the paper the parts stand on.
   /// `minimumSize` and `fixedSize` don't apply: a page fills the window.
   ///
-  /// Reads only `fill`, `edge`, `side`, `padding` and `maximumSize`.
+  /// Uses only `fill`, `edge`, `side`, `padding` and `maximumSize`.
   final SketchStyle? style;
 
   /// The widest a page's content stands by default.

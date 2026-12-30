@@ -1,7 +1,6 @@
-/// Gloss's other typed-in fields, each a well pressed into the porcelain:
-/// the text area, the search field, the password field, a field with its
-/// add-ons, the one-time code, the combobox, the tag input, and the field
-/// that gives any control its label, help and error.
+/// Fields: the text area, search, password, one-time code, combobox and tag
+/// input, a field with a unit, and [GlossFormField], which gives any control a
+/// label, help and error.
 library;
 
 import 'parts/part_style.dart';
@@ -33,14 +32,13 @@ import 'theme.dart';
 
 String _words(Object option) => option.toString();
 
-/// A small bead set at a well's end (clear, show, open): 32 px, its glyph
-/// 18.
+/// A small round button at the end of a field.
 const GlossStyle _wellBead = GlossStyle(
   fixedSize: WidgetStatePropertyAll(Size(32, 32)),
   iconSize: WidgetStatePropertyAll(18),
 );
 
-/// Keeps [child] rebuilt as [focusNode] gains and loses the focus.
+/// Rebuilds [child] when [focusNode] gains or loses the focus.
 class _OnFocus extends StatelessWidget {
   const _OnFocus({required this.focusNode, required this.builder});
 
@@ -54,7 +52,7 @@ class _OnFocus extends StatelessWidget {
   );
 }
 
-/// Owns a controller and a focus node when the caller gives none.
+/// Creates a controller and a focus node where none are given.
 mixin _OwnsEntry<W extends StatefulWidget> on State<W> {
   TextEditingController? get givenController;
   FocusNode? get givenFocusNode;
@@ -74,14 +72,14 @@ mixin _OwnsEntry<W extends StatefulWidget> on State<W> {
   }
 }
 
-/// A field for a few lines of words (a note, a recipe's method): the text
-/// field's well, growing from [minLines] as the text runs on.
+/// A field for several lines of text, which grows from [minLines] as they are
+/// typed.
 ///
 /// ```dart
 /// GlossTextArea(labelText: 'Notes', hintText: 'What to remember next time')
 /// ```
 class GlossTextArea extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A text area.
@@ -106,64 +104,60 @@ class GlossTextArea extends StatelessWidget {
     this.style,
   });
 
-  /// The text, when the caller reads or sets them; null: the field keeps
-  /// its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus, when the caller moves it; null: the field keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text above the well.
+  /// The label above it.
   final String? labelText;
 
   /// Custom label content.
   final Widget? label;
 
-  /// What the empty area says.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// How the text could go on: the whole text, from its first letter. What it
+  /// adds stands faintly after the caret while that is at the end. Tab takes
+  /// all of it, Alt (Ctrl on Windows) with the arrow key one word, and Escape
+  /// hides it; a phone shows a button.
   final String? suggestion;
 
   /// Custom hint content.
   final Widget? hint;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong, under the well, in the danger text colour.
+  /// The error text under it.
   final String? errorText;
 
   /// Custom error content.
   final Widget? error;
 
-  /// Each change of the text.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be read and copied but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
   /// The fewest lines it shows.
   final int minLines;
 
-  /// The most lines it grows to before it scrolls; null: no limit.
+  /// The most lines it grows to before it scrolls; null for no limit.
   final int? maxLines;
 
-  /// This area's own style, over [GlossThemeData.textFieldStyle].
+  /// Its style, over [GlossThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `mouseCursor` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -200,14 +194,13 @@ class GlossTextArea extends StatelessWidget {
   }
 }
 
-/// A search field: a round-ended well with a magnifier at its start and,
-/// once there are words, a bead that clears them.
+/// A search field, with a button that clears it once it has text.
 ///
 /// ```dart
 /// GlossSearchField(hintText: 'Search recipes', onChanged: (query) {})
 /// ```
 class GlossSearchField extends StatefulWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A search field.
@@ -225,39 +218,37 @@ class GlossSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text, when the caller reads or sets them; null: the field keeps
-  /// its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus, when the caller moves it; null: the field keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// What the empty field says; null: the platform's word for search.
+  /// Shown while the field is empty; the platform's word for search when null.
   final String? hintText;
 
   /// Custom hint content.
   final Widget? hint;
 
-  /// Each change of the query.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
   /// Enter: search now.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it; null: [hintText].
+  /// The name for a screen reader; [hintText] when null.
   final String? semanticLabel;
 
-  /// This field's own style, over [GlossThemeData.searchFieldStyle].
+  /// Its style, over [GlossThemeData.searchFieldStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `iconColor`, `alignment`, `mouseCursor` and
+  /// `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -356,14 +347,13 @@ class _GlossSearchFieldState extends State<GlossSearchField>
   }
 }
 
-/// A password field: the text field's well with a bead at its end that
-/// shows and hides the text, keeping the caret where it was.
+/// A password field, with a button that shows and hides the text.
 ///
 /// ```dart
 /// GlossPasswordField(labelText: 'Password', onChanged: (value) {})
 /// ```
 class GlossPasswordField extends StatefulWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A password field.
@@ -386,55 +376,53 @@ class GlossPasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// The text, when the caller reads or sets them; null: the field keeps
-  /// its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus, when the caller moves it; null: the field keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text above the well.
+  /// The label above it.
   final String? labelText;
 
   /// Custom label content.
   final Widget? label;
 
-  /// What the empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Custom hint content.
   final Widget? hint;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// Custom error content.
   final Widget? error;
 
-  /// Each change of the password.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
   /// Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// What autofill may offer: a password by default; give
+  /// What autofill can offer: a saved password by default. Use
   /// [AutofillHints.newPassword] where one is made.
   final Iterable<String> autofillHints;
 
-  /// This field's own style, over [GlossThemeData.textFieldStyle].
+  /// Its style, over [GlossThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `iconColor`, `alignment`, `mouseCursor` and
+  /// `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -530,14 +518,14 @@ class _GlossPasswordFieldState extends State<GlossPasswordField>
   }
 }
 
-/// A field with its add-ons, one control: a unit or a prefix engraved into
-/// the well's ends (kg, https://), or a glyph, a bead.
+/// A text field with something at its start or end: a unit, a prefix such as
+/// https://, an icon or a button.
 ///
 /// ```dart
 /// GlossInputGroup(labelText: 'Weight', suffixText: 'kg', keyboardType: TextInputType.number)
 /// ```
 class GlossInputGroup extends StatefulWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A field with add-ons.
@@ -565,53 +553,52 @@ class GlossInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The text, when the caller reads or sets them; null: the field keeps
-  /// its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus, when the caller moves it; null: the field keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text above the well.
+  /// The label above it.
   final String? labelText;
 
   /// Custom label content.
   final Widget? label;
 
-  /// What the empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Custom hint content.
   final Widget? hint;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// Custom error content.
   final Widget? error;
 
-  /// Words engraved at the well's start, behind a seam (https://).
+  /// Text at the start, such as https://.
   final String? prefixText;
 
-  /// Words engraved at the well's end, behind a seam (kg, per serving).
+  /// Text at the end, such as kg.
   final String? suffixText;
 
-  /// A glyph at the start, inside the well.
+  /// An icon at the start.
   final Widget? leading;
 
-  /// A bead at the end, inside the well.
+  /// A button at the end.
   final Widget? trailing;
 
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// What the text may be.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Each change.
@@ -620,15 +607,10 @@ class GlossInputGroup extends StatefulWidget {
   /// Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// This group's own style, over [GlossThemeData.textFieldStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.textFieldStyle].
   final GlossStyle? style;
 
   @override
@@ -773,7 +755,7 @@ class _GlossInputGroupState extends State<GlossInputGroup>
   }
 }
 
-/// An engraved seam across a well: a dark line with a light one beside it.
+/// The line between a field's text and its prefix or suffix.
 class _Seam extends StatelessWidget {
   const _Seam();
 
@@ -793,14 +775,14 @@ class _Seam extends StatelessWidget {
   }
 }
 
-/// A one-time code: a socket for each character, pressed into the
-/// porcelain, the next one ringed. Paste fills them all.
+/// A field for a one-time code, with a box for each character. Pasting fills
+/// them all.
 ///
 /// ```dart
 /// GlossOtpField(length: 6, onCompleted: (code) {})
 /// ```
 class GlossOtpField extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A code of [length] characters.
@@ -822,19 +804,19 @@ class GlossOtpField extends StatelessWidget {
   /// How many characters.
   final int length;
 
-  /// The code, for a caller that reads or sets it.
+  /// The code; null creates a controller.
   final RawOtpController? controller;
 
-  /// The focus, when the caller moves it; null: the field keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Each change of the code.
+  /// Called when the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// The whole code, once every socket is filled.
+  /// Called with the code once it is complete.
   final ValueChanged<String>? onCompleted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the code was wrong.
@@ -843,19 +825,14 @@ class GlossOtpField extends StatelessWidget {
   /// Whether the characters are hidden.
   final bool obscureText;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it; null says ui_core's word
-  /// (`RawWidgetsLocalizations.oneTimeCodeLabel`, One-time code).
+  /// The name for a screen reader; `RawWidgetsLocalizations.oneTimeCodeLabel`
+  /// when null.
   final String? semanticLabel;
 
-  /// This field's own style, over [GlossThemeData.otpFieldStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.otpFieldStyle].
   final GlossStyle? style;
 
   @override
@@ -1032,17 +1009,14 @@ Widget _failed(BuildContext context, RawSearchError error) {
   );
 }
 
-/// A field that suggests as you type: the text field's well with the
-/// options in a porcelain list under it, as wide as the field. The
-/// pointer's row and the keys' row are one row.
-///
-/// Enter takes the highlighted option and keeps the focus in the field.
+/// A text field with a list of matching options, which opens while typing.
+/// Enter takes the highlighted option.
 ///
 /// ```dart
 /// GlossCombobox<String>(labelText: 'Cuisine', options: const ['Indian', 'Italian', 'Japanese'], onSelected: (cuisine) {})
 /// ```
 class GlossCombobox<T extends Object> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A combobox over [options].
@@ -1071,11 +1045,11 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The options, filtered by the text typed.
+  /// The options, filtered by the text.
   final Iterable<T> options;
 
-  /// Finds the options for a query itself (a server's search), instead of
-  /// filtering [options].
+  /// Finds the options for a text, as from a server, in place of filtering
+  /// [options].
   final RawOptionSearch<T>? search;
 
   /// The option taken.
@@ -1084,62 +1058,59 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
   /// An option taken.
   final ValueChanged<T>? onSelected;
 
-  /// An option's words; null: its `toString`.
+  /// An option's text; its `toString` when null.
   final String Function(T option)? displayStringForOption;
 
-  /// Whether an option can be taken; null: all can.
+  /// Whether an option can be chosen; all can when null.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Whether the field must hold an option's words when it loses the focus.
+  /// Whether the field must hold an option when it loses the focus.
   final bool requireSelection;
 
-  /// How long the typing rests before [search] runs; null runs it at once.
-  /// While a search is on its way the list says so; when it fails, the list
-  /// says that and offers Try again.
+  /// How long typing has to pause before [search] runs; null runs it at once.
+  /// While it runs the list says so, and when it fails it offers "Try again".
   final Duration? debounceDuration;
 
-  /// The text, when the caller reads or sets them; null: the field keeps
-  /// its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus, when the caller moves it; null: the field keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text above the well.
+  /// The label above it.
   final String? labelText;
 
   /// Custom label content.
   final Widget? label;
 
-  /// What the empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Custom hint content.
   final Widget? hint;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// Custom error content.
   final Widget? error;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// What a screen reader calls it; null: [labelText].
+  /// The name for a screen reader; null uses [labelText].
   final String? semanticLabel;
 
-  /// This field's own style, over [GlossThemeData.comboboxStyle].
+  /// Its style, over [GlossThemeData.comboboxStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `iconColor`, `alignment`, `mouseCursor` and
+  /// `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -1246,18 +1217,17 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
   }
 }
 
-/// Values held as pearl tags in a well, with a field after them that
-/// suggests and makes more. Enter, or a comma, makes the typed words a tag
-/// and keeps the focus for the next.
+/// A field that holds several values as tags. Enter or a comma turns the text
+/// into a tag.
 ///
 /// ```dart
 /// GlossTagInput<String>(labelText: 'Pantry', values: const ['Rice'], onChanged: (values) {}, onCreate: (text) => text)
 /// ```
 class GlossTagInput<T extends Object> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A tag input over [values].
+  /// A field with the tags [values].
   const GlossTagInput({
     super.key,
     required this.values,
@@ -1287,74 +1257,71 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
   /// The tags.
   final List<T> values;
 
-  /// The new tags; a disabled input ignores it.
+  /// Called with the new tags.
   final ValueChanged<List<T>> onChanged;
 
-  /// Suggestions, filtered by the text typed.
+  /// Suggestions, filtered by the text.
   final Iterable<T> options;
 
-  /// Finds the suggestions for a query itself.
+  /// Finds the suggestions for a text, in place of filtering [options].
   final RawOptionSearch<T>? search;
 
-  /// Makes a tag of typed words; null: only suggestions become tags.
+  /// Turns text into a tag; null allows only suggestions.
   final T? Function(String text)? onCreate;
 
-  /// A value's words; null: its `toString`.
+  /// A tag's text; its `toString` when null.
   final String Function(T value)? displayStringForOption;
 
-  /// Whether a suggestion can be taken; null: all can.
+  /// Whether a suggestion can be chosen; all can when null.
   final bool Function(T option)? isOptionEnabled;
 
   /// The most tags it holds.
   final int? maxTags;
 
-  /// How long the typing rests before [search] runs; null runs it at once.
-  /// While a search is on its way the list says so; when it fails, the list
-  /// says that and offers Try again.
+  /// How long typing has to pause before [search] runs; null runs it at once.
+  /// While it runs the list says so, and when it fails it offers "Try again".
   final Duration? debounceDuration;
 
-  /// The text, when the caller reads or sets them; null: the field keeps
-  /// its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus, when the caller moves it; null: the field keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text above the well.
+  /// The label above it.
   final String? labelText;
 
   /// Custom label content.
   final Widget? label;
 
-  /// What the empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Custom hint content.
   final Widget? hint;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// Custom error content.
   final Widget? error;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// What a screen reader calls it; null: [labelText].
+  /// The name for a screen reader; null uses [labelText].
   final String? semanticLabel;
 
-  /// This input's own style, over [GlossThemeData.tagInputStyle].
+  /// Its style, over [GlossThemeData.tagInputStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `foreground`, `iconColor`, `alignment`, `iconSize`,
+  /// `mouseCursor` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -1543,20 +1510,17 @@ class _TagWellState extends State<_TagWell> {
   }
 }
 
-/// The slot a tag or the tag input's line stands in: a finger's height (the
-/// minimum touch target, on every input, so the rows keep one rhythm), so the bead that
-/// removes a tag and the line itself each take a whole tap.
+/// The room for a tag and for the line of text, tall enough for a finger.
 double _tagSlot(BuildContext context) => RawTapTargets.of(context).touch.height;
 
-/// A tag's capsule: a control's height less the space round it in the well.
+/// A tag's height: a control's less the gap around it.
 double _tagHeight(GlossThemeData theme) => theme.controlHeight - 12;
 
-/// How far a tag stands in from the well's border: the same at its start as
-/// above and below it, so the capsule sits evenly in the field's corner.
+/// The gap between a tag and the field's border.
 double _tagInset(BuildContext context, GlossThemeData theme) =>
     (math.max(theme.controlHeight, _tagSlot(context)) - _tagHeight(theme)) / 2;
 
-/// A tag: a small pearl capsule with its text and a bead that removes it.
+/// A tag with a button that removes it.
 class _Tag extends StatelessWidget {
   const _Tag({required this.label, required this.tag, required this.enabled});
 
@@ -1644,36 +1608,28 @@ class _Tag extends StatelessWidget {
   }
 }
 
-/// A form, ui_core's [RawForm]: the fields inside it ([GlossTextFormField]s,
-/// or any Flutter [FormField]) are checked together; a submit that fails
-/// shows every error, moves the focus to the first field that is wrong and
-/// tells a screen reader how many need attention, and one that passes runs
-/// each field's `onSaved`, then [RawForm.onSubmitted].
+/// A form. Submitting checks its [GlossTextFormField]s and other [FormField]s
+/// together. If one fails, all errors show and the first field with one takes
+/// the focus; otherwise each field's `onSaved` runs, then
+/// [RawForm.onSubmitted].
 ///
 /// ```dart
 /// GlossForm(onSubmitted: save, child: GlossTextFormField(labelText: 'Title', validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the title' : null))
 /// ```
 typedef GlossForm = RawForm;
 
-/// Any control with its label, help and error, as one field: the label
-/// above it names it to a screen reader, the error under it is announced
-/// as it appears. A group of controls (a row or column of them, a
-/// segmented choice, a stepper, chips) keeps each control's own node and
-/// tap, and the label names the group ([mergeSemantics]).
+/// A label, help and error text around any control. The label is also the
+/// control's name for a screen reader, or the group's when there are several
+/// controls.
 ///
 /// ```dart
 /// GlossFormField(labelText: 'Units', helperText: 'For every recipe', child: GlossSwitch(value: true, onChanged: (_) {}))
 /// ```
 class GlossFormField extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.formFieldStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.formFieldStyle].
   final GlossStyle? style;
 
   /// A field around [child].
@@ -1696,39 +1652,35 @@ class GlossFormField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// The text above it.
+  /// The label above it.
   final String? labelText;
 
   /// Custom label content.
   final Widget? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// Custom error content.
   final Widget? error;
 
-  /// Whether it must be filled: a jade mark after the label.
+  /// Whether it must be filled in, which the label shows.
   final bool isRequired;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus, which a tap on the label asks for.
+  /// The control's focus node, which a press on the label focuses.
   final FocusNode? focusNode;
 
-  /// Whether the control is one node that takes the label as its name
-  /// (true) or a group the label names (false). Left null, ui_core's
-  /// RawInputDecorator reads what the child brings to the semantics tree: one
-  /// control is one node; several (a stepper's keys, a segmented choice,
-  /// radios, chips) keep each its own node and tap, the label naming them;
-  /// and a group that already names itself is not named again.
+  /// Whether [child] is one control that takes the label as its name (true) or
+  /// a group that the label names (false). Null works it out from [child].
   final bool? mergeSemantics;
 
   @override

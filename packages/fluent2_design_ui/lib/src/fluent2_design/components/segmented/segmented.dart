@@ -101,7 +101,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
   /// Called with the value of the segment chosen; null puts it out of use.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Fluent's `size`: how large it is drawn.
@@ -117,9 +117,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
   /// pill; without one a pill under a finger and the medium corner with a
   /// pointer).
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Doesn't use `edge`, `iconSize` and `tapTargetSize`. Also uses `overlay`.
   final Fluent2Style? style;
 
   void _move(int by) {

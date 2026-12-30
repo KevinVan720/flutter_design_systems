@@ -77,7 +77,7 @@ class GlassCard extends StatefulWidget {
   /// What a screen reader says for a card that presses, in place of its words.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// {@macro design.focusNode}

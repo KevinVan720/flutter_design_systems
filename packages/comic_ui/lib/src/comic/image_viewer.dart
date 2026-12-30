@@ -69,7 +69,7 @@ class ComicThumbnail extends StatelessWidget {
 
   /// This part's own style.
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Uses only `edge`, `side`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
   @override

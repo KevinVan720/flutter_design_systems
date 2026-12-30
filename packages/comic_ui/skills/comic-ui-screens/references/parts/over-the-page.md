@@ -23,7 +23,7 @@ A setting in one row with its switch.
 - `required bool value`: Whether the switch is on.
 - `ValueChanged<bool>? onChanged`: Reports a new value; null disables changes.
 - `bool? isFirst`: No rule above: the first row of a list.
-- `FocusNode? focusNode`: Caller-owned focus for the row as one switch.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`
 
 ## `ComicContextMenu`
@@ -34,4 +34,4 @@ Commands on a right click or a long press.
 
 - `required List<RawMenuEntry> entries`: The rows, in order; `RawMenuEntry.divider` rules between groups.
 - `required Widget child`: What the menu is for.
-- `String? semanticLabel`: What a screen reader calls the menu.
+- `String? semanticLabel`: The name for a screen reader.

@@ -119,7 +119,7 @@ class GlassToolbarSearch extends StatelessWidget {
 
   final bool _button;
 
-  /// The words searched for; it keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}

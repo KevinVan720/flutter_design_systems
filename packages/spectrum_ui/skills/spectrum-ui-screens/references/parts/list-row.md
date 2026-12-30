@@ -23,9 +23,9 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `bool isSelected = false`: Whether this is the chosen row.
 - `ValueChanged<bool>? onSelectedChanged`: Called with whether it is chosen; null for a row without a check box.
 - `bool enabled = true`: Whether the row can be used.
-- `String? semanticLabel`: What a screen reader says in place of its words.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `FocusNode? focusNode`: Its focus where it is pressed; its own when null.
-- `WidgetStatesController? statesController`: Its states where it is pressed, to read or to set.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Read a message
 

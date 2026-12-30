@@ -42,13 +42,13 @@ class LedgerScrollArea extends StatelessWidget {
   /// The way it scrolls.
   final Axis axis;
 
-  /// What a screen reader calls the region.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look, over `components.scrollbar`.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `overlay`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
   final LedgerStyle? style;
 
   @override

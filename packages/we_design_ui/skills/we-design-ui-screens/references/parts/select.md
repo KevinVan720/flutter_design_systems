@@ -22,8 +22,8 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `String? helperText`: A line of help under it.
 - `String? errorText`: What is wrong, in place of `helperText`.
 - `bool required = false`: Whether a choice has to be made.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `WidgetStatesController? statesController`: The field's states, to read or to set.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 - `WeStyle? menuStyle`: The menu's look over `WeThemeData.menuStyle`.
 
 `WeSelect<T>.pill(…)`: A small button that shows `value` and opens the choices in a menu. Also takes `String? semanticLabel`. Without `labelText`, `helperText`, `errorText`, `required`.

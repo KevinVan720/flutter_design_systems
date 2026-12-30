@@ -210,10 +210,6 @@ class FrostedSwitchRow extends StatelessWidget {
 
   /// This part's style, over the theme's `components.form`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -335,10 +331,6 @@ class FrostedValueRow extends StatelessWidget {
 
   /// This part's style, over the theme's `components.form`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -425,10 +417,6 @@ class FrostedSettingsGroup extends StatelessWidget {
 
   /// This part's style, over the theme's `components.form`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -525,10 +513,6 @@ class FrostedFormRow extends StatelessWidget {
 
   /// This part's style, over the theme's `components.form`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -655,10 +639,6 @@ class FrostedFieldPair extends StatelessWidget {
 
   /// This part's style, over the theme's `components.form`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -714,10 +694,6 @@ class FrostedFormSection extends StatelessWidget {
   /// fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs; a [bare]
   /// form, with no tile, takes it on a plate round it ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override

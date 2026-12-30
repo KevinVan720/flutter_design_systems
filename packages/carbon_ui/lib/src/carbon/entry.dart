@@ -48,19 +48,19 @@ class CarbonSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text in an empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
@@ -76,20 +76,15 @@ class CarbonSearchField extends StatefulWidget {
   /// Called when the reader submits.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [CarbonThemeData.textFieldStyle], as
   /// [CarbonTextField.style] reads them: the magnifier and the clear key
   /// take its glyph slots.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -190,31 +185,31 @@ class CarbonPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// The text in an empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, under it, in place of [errorText]; given, the field is
@@ -230,7 +225,7 @@ class CarbonPasswordField extends StatelessWidget {
   /// Checks the text in a `RawForm`.
   final FormFieldValidator<String>? validator;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// What autofill may offer.
@@ -239,11 +234,6 @@ class CarbonPasswordField extends StatelessWidget {
   /// Overrides, over [CarbonThemeData.textFieldStyle], as
   /// [CarbonTextField.style] reads them: the eye at its end takes its glyph
   /// slots.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -319,31 +309,31 @@ class CarbonInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// The text in an empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, under it, in place of [errorText]; given, the field is
@@ -358,10 +348,7 @@ class CarbonInputGroup extends StatefulWidget {
   /// [RawStyle.textStyle]; the add-ons take the style, in the muted
   /// text colour) and the layers under and over it.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `iconSize` and `mouseCursor`.
   final CarbonStyle? style;
 
   /// The add-on before the text.
@@ -379,7 +366,7 @@ class CarbonInputGroup extends StatefulWidget {
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   @override
@@ -601,7 +588,7 @@ class CarbonOtpField extends StatelessWidget {
   /// Holds the figures; the field keeps its own when null.
   final RawOtpController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Called as the figures change.
@@ -621,10 +608,10 @@ class CarbonOtpField extends StatelessWidget {
   /// Whether the figures show as dots.
   final bool obscureText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a screen reader calls it; null reads
@@ -639,10 +626,7 @@ class CarbonOtpField extends StatelessWidget {
   /// them, and the figure's words ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `iconSize` and `mouseCursor`.
   final CarbonStyle? style;
 
   @override
@@ -767,29 +751,29 @@ class CarbonNumberField extends StatefulWidget {
   /// How many figures after the point it shows.
   final int? fractionDigits;
 
-  /// The text over it.
+  /// The label above it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, under it, in place of [errorText]; given, the field is
   /// wrong.
   final Widget? error;
 
-  /// What a screen reader calls it when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides, over [CarbonThemeData.numberFieldStyle] (then
@@ -801,10 +785,7 @@ class CarbonNumberField extends StatefulWidget {
   /// ([RawStyle.overlayColor], for each key's state) and their size (40 by 40 of
   /// their own, [RawStyle.fixedSize]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor`.
   final CarbonStyle? style;
 
   @override
@@ -1000,7 +981,7 @@ class CarbonSelectItem<T> {
   /// What its row in the open list shows, in place of [label]'s words.
   final Widget? child;
 
-  /// Whether it may be chosen.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
@@ -1042,32 +1023,32 @@ class CarbonSelect<T> extends StatelessWidget {
   /// Called with the value chosen; null turns it off.
   final ValueChanged<T>? onChanged;
 
-  /// The text over it.
+  /// The label above it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// Words shown while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, under it, in place of [errorText]; given, the field is
   /// wrong.
   final Widget? error;
 
-  /// Its name for a screen reader when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// Overrides for the field, over [CarbonThemeData.selectStyle] (then
@@ -1077,11 +1058,7 @@ class CarbonSelect<T> extends StatelessWidget {
   /// chevron ([RawStyle.iconColor], [RawStyle.iconSize]), its cursor and its
   /// target ([RawStyle.tapTargetSize]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final CarbonStyle? style;
 
   /// Overrides for the list it opens, over [CarbonThemeData.menuStyle]: the
@@ -1267,25 +1244,25 @@ class CarbonCombobox<T extends Object> extends StatefulWidget {
   /// narrow the list and name the option to a screen reader.
   final Widget Function(BuildContext context, T option)? optionBuilder;
 
-  /// The text over it.
+  /// The label above it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// Words shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, under it, in place of [errorText]; given, the field is
@@ -1295,10 +1272,10 @@ class CarbonCombobox<T extends Object> extends StatefulWidget {
   /// Whether the text must end as one of [options].
   final bool requireSelection;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides for the field, over [CarbonThemeData.comboboxStyle] (then
@@ -1307,10 +1284,7 @@ class CarbonCombobox<T extends Object> extends StatefulWidget {
   /// them; the typed words ([RawStyle.foregroundColor], [RawStyle.textStyle]) and
   /// the glyph at its end ([RawStyle.iconColor], [RawStyle.iconSize]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor`.
   final CarbonStyle? style;
 
   /// Overrides for the list it opens, over [CarbonThemeData.menuStyle], as
@@ -1528,25 +1502,25 @@ class CarbonTagInput<T extends Object> extends StatefulWidget {
   /// narrow the list and name the option to a screen reader.
   final Widget Function(BuildContext context, T option)? optionBuilder;
 
-  /// The text over it.
+  /// The label above it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
   final Widget? label;
 
-  /// Words shown while no words are typed.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, under it, in place of [errorText]; given, the field is
@@ -1556,7 +1530,7 @@ class CarbonTagInput<T extends Object> extends StatefulWidget {
   /// The most tags it takes.
   final int? maxTags;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides for the field, over [CarbonThemeData.tagInputStyle] (then
@@ -1566,10 +1540,7 @@ class CarbonTagInput<T extends Object> extends StatefulWidget {
   /// Its tags take [CarbonThemeData.tagStyle]: their fill, line, outline,
   /// words and the glyph of the key that removes one.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor`.
   final CarbonStyle? style;
 
   /// Overrides for the list it opens, over [CarbonThemeData.menuStyle], as
@@ -1835,7 +1806,7 @@ class CarbonFileUpload extends StatelessWidget {
   /// Called with the index of a file to take away; null shows no keys.
   final ValueChanged<int>? onRemoved;
 
-  /// The text over it.
+  /// The label above it.
   final String? labelText;
 
   /// What the field is, drawn over it in place of [labelText].
@@ -1850,13 +1821,13 @@ class CarbonFileUpload extends StatelessWidget {
   /// button's are.
   final Widget buttonLabel;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, under it, in place of [errorText]; given, the field is
@@ -1877,9 +1848,8 @@ class CarbonFileUpload extends StatelessWidget {
   /// `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
   /// apply: its dashes follow a box drawn by hand.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `mouseCursor`.
+  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override

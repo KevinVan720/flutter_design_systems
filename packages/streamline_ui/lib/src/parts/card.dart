@@ -372,7 +372,7 @@ class StreamlineProgressBar extends StatefulWidget {
   /// How far the work is, 0 to 1; null when it is not known.
   final double? value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.progressStyle]: its own light

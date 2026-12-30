@@ -62,7 +62,7 @@ class SketchThumbnail extends StatelessWidget {
   /// What a screen reader says; null: the image's title.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the keyboard's focus when it is first shown.
@@ -71,7 +71,7 @@ class SketchThumbnail extends StatelessWidget {
   /// Overrides, over [SketchThemeData.mediaStyle]: the paper round the picture
   /// and its line.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding` and `shadows`.
   final SketchStyle? style;
 

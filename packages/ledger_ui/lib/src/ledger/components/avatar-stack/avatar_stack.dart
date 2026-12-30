@@ -48,9 +48,7 @@ class LedgerAvatarStack extends StatelessWidget {
 
   /// Its look, over `components.avatar`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override

@@ -94,10 +94,10 @@ class LedgerSelect<T> extends StatefulWidget {
   /// the shared text has no such prompt).
   final String? hintText;
 
-  /// Help under the rule.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the rule in the danger red.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether a choice must be made.
@@ -111,9 +111,7 @@ class LedgerSelect<T> extends StatefulWidget {
 
   /// Its look, over `components.select`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlay`.
   final LedgerStyle? style;
 
   @override

@@ -44,7 +44,7 @@ Commands on a right click or a long press.
 
 - `required List<PolariscopeMenuEntry> entries`: The items.
 - `required Widget child`: What opens the menu.
-- `String? semanticLabel`: What a screen reader calls the menu.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

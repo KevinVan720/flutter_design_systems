@@ -13,25 +13,25 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `GlossInputGroup(…)`
 
-- `TextEditingController? controller`: The text, when the caller reads or sets them; null: the field keeps its own.
-- `FocusNode? focusNode`: The focus, when the caller moves it; null: the field keeps its own.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? label`: Custom label content.
 - `String? labelText`: Identifies the value and its unit.
 - `Widget? hint`: Custom hint content.
-- `String? hintText`: What the empty field says.
+- `String? hintText`: Shown while it is empty.
 - `Widget? helper`: Custom helper content.
-- `String? helperText`: Help under the well.
+- `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
-- `String? errorText`: What is wrong, under the well.
-- `String? prefixText`: Words engraved at the well's start, behind a seam (https://).
+- `String? errorText`: The error text under it.
+- `String? prefixText`: Text at the start, such as https://.
 - `String? suffixText`: Fixed kilogram unit beside the editable value.
-- `Widget? leading`: A glyph at the start, inside the well.
-- `Widget? trailing`: A bead at the end, inside the well.
+- `Widget? leading`: An icon at the start.
+- `Widget? trailing`: A button at the end.
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.
-- `List<TextInputFormatter>? inputFormatters`: What the text may be.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
 - `ValueChanged<String>? onSubmitted`: Enter.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 
 ## Weigh a parcel
 

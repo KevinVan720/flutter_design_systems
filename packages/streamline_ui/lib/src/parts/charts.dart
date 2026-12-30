@@ -910,7 +910,7 @@ class StreamlineLineChart extends StatelessWidget {
   /// The series.
   final List<StreamlineChartSeries> series;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What the x values are.
@@ -1018,7 +1018,7 @@ class StreamlineAreaChart extends StatelessWidget {
   /// The series.
   final List<StreamlineChartSeries> series;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What the x values are.
@@ -1131,7 +1131,7 @@ class StreamlineBarChart extends StatelessWidget {
   /// The categories, in order.
   final List<String> categories;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The category marked with the accent, a chrome cap and a bold name, such
@@ -1227,7 +1227,7 @@ class StreamlineScatterChart extends StatelessWidget {
   /// The series.
   final List<StreamlineChartSeries> series;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Writes an x value.

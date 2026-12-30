@@ -98,9 +98,7 @@ class ApplianceButton extends StatelessWidget {
 
   /// This button's style, over its kind's theme slot.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// {@macro design.focusNode}
@@ -429,9 +427,7 @@ class ApplianceIconButton extends StatelessWidget {
   /// `padding` doesn't apply: the glyph stands centred in a square key the
   /// style sizes.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Doesn't use `textStyle`. Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// {@macro design.focusNode}

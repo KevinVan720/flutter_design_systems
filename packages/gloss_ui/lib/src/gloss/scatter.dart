@@ -1,4 +1,4 @@
-/// Gloss's scatter: [GlossScatter], points as beads of gel.
+/// The scatter chart.
 library;
 
 import 'dart:math' as math;
@@ -21,24 +21,13 @@ export 'package:ui_core/ui_core.dart'
         RawChartSeries,
         RawChartValueFormat;
 
-/// Points on two number scales (weight by height, time by distance): each
-/// a small bead of gel in its series' colour (jade, then a blue, an amber,
-/// a violet and a rose turned from it) over engraved grid lines in a shallow
-/// well, each series also its own shape (round, square, a tall capsule) so
-/// colour is never the only channel. The x scale is rounded out so no bead
-/// sits on the edge; the y scale fits the data (it need not reach zero). A
-/// legend names the series when there are two or more.
+/// Points on two scales, such as weight by height, with a colour and a shape
+/// for each series and a legend when there are several. The y scale fits the
+/// data and need not start at zero.
 ///
-/// A mouse picks the nearest point in both directions, a finger scrubs, a
-/// tap holds; the picked bead swells, lit by the jade glow, and the
-/// tooltip's smoke capsule reads it. The keyboard (one tab stop): Left and
-/// Right step along x, Up and Down to the next series, Home and End, Escape
-/// lets go; while it is on the chart the well is edged in the focus jade
-/// and lit from its foot. A screen reader hears [semanticLabel] and the
-/// data in a sentence, or the picked point; "Show data table" calls
-/// [onShowTable].
-///
-/// Each series' points go in x order.
+/// The pointer, a tap or the arrow keys pick a point and show its values. A
+/// screen reader reads [semanticLabel] with a summary, or the picked point, and
+/// offers the table of [onShowTable].
 ///
 /// ```dart
 /// GlossScatter(semanticLabel: 'Steps by sleep', formatX: (h) => '$h h', series: const [RawChartSeries(label: 'Days', points: [RawChartPoint(6, 4200), RawChartPoint(7.5, 8100), RawChartPoint(8, 9600)])])
@@ -61,35 +50,35 @@ class GlossScatter extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The data: each series' points in order along x.
+  /// The series, each with its points in order of x.
   final List<RawChartSeries> series;
 
-  /// Its name, said first ("Steps by sleep").
+  /// The name for a screen reader ("Steps by sleep").
   final String semanticLabel;
 
-  /// How an x value is written on the axis and in the readout.
+  /// How x values are written.
   final String Function(double value)? formatX;
 
-  /// How a y value is written on the axis and in the readout.
+  /// How y values are written.
   final String Function(double value)? formatY;
 
-  /// How a value is written for a screen reader and the readout, in place
-  /// of [formatY].
+  /// How a value is written in the readout and for a screen reader, in place of
+  /// [formatY].
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader.
+  /// A summary of the data for a screen reader.
   final String? semanticSummary;
 
-  /// The plot's height, its axes' words included.
+  /// Its height, with the labels.
   final double height;
 
-  /// Called with the point picked, or null when none is.
+  /// Called with the picked point, or null.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
   /// Which touches and clicks pick a point.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Shows the values as a table, for a screen reader; null doesn't offer it.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -507,8 +496,7 @@ class _DotPainter extends CustomPainter {
       old.mirrored != mirrored;
 }
 
-/// Places the readout above the point it reads (below when there is no
-/// room), clear of a finger, inside the chart.
+/// Places the readout above the picked point, or below where there is no room.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -538,7 +526,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked point in words, on the tooltip's smoke capsule.
+/// The picked point's values.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.title,

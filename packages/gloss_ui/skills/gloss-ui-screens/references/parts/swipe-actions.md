@@ -22,10 +22,10 @@ Swipe actions are commands that appear when a row is pulled aside.
 `GlossSwipeAction(…)`
 
 - `required Widget label`: Its text.
-- `String? semanticLabel`: Spoken name for content that has no plain text.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
 - `required VoidCallback onPressed`: What it does.
-- `Widget? icon`: Its glyph: an `Icon` (sized and coloured by the action), an SVG, a painted mark.
-- `bool isDestructiveAction = false`: Whether it destroys something: ruby gel.
+- `Widget? icon`: An icon; an `Icon` takes the action's size and colour.
+- `bool isDestructiveAction = false`: Whether it destroys something, which makes it red.
 
 Used with it: [`GlossButton`](button.md), [`GlossListTile`](list-row.md).
 

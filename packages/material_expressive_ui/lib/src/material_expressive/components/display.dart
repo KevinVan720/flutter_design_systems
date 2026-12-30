@@ -77,7 +77,7 @@ class ExpressiveTimeline extends StatelessWidget {
   /// (textStyle, foregroundColor), the line and resting marks (outline) and
   /// the current mark (backgroundColor).
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
+  /// Uses only `backgroundColor`, `foregroundColor`, `outline`, `side`,
   /// `shape`, `corners`, `padding`, `textStyle` and `borderRadius`.
   /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: the timeline
   /// takes its parent's width and its entries' height; its markers keep their
@@ -302,7 +302,7 @@ class ExpressiveDescriptionList extends StatelessWidget {
   /// Stateful visual overrides before the description list theme: the
   /// values' text (textStyle, foregroundColor) and each row's padding.
   ///
-  /// Reads only `foregroundColor`, `padding` and `textStyle`. `minimumSize`,
+  /// Uses only `foregroundColor`, `padding` and `textStyle`. `minimumSize`,
   /// `maximumSize` and `fixedSize` don't apply: the list takes its parent's
   /// width and its entries' height.
   final ExpressiveComponentThemeData? style;

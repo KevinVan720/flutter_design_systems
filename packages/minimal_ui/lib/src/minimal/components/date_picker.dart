@@ -1433,17 +1433,17 @@ class MinimalDateTimePicker extends StatefulWidget {
   /// Null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The clock the panel offers while [value] is null; null leaves it to be
   /// typed.
   final RawTimeOfDay? initialTime;
 
-  /// Help under the box.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the box in the destructive colour; its rim turns

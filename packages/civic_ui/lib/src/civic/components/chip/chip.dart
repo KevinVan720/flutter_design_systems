@@ -85,9 +85,7 @@ class CivicChip extends StatelessWidget {
 
   /// Overrides for the surface's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `depth` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override

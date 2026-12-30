@@ -14,17 +14,17 @@ A text area takes an answer of several lines.
 `HologramTextField(…)`
 
 - `TextEditingController? controller`: The text's controller; the field keeps its own when null.
-- `FocusNode? focusNode`: The focus node; the field keeps its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The label over the field.
-- `String? hintText`: Words shown while it is empty.
-- `String? helperText`: Help under it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
 - `String? errorText`: The error under it; '' for an error with no words.
 - `Widget? leading`: A glyph at its start (a search's lens).
 - `Widget? trailing`: A glyph or button at its end.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether its text can be selected but not changed.
 - `bool obscureText = false`: Whether its text is hidden (a password).
-- `bool autofocus = false`: Whether it takes focus first.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The keyboard it asks for.
 - `TextInputAction? textInputAction`: The keyboard's action key.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalises.
@@ -37,11 +37,11 @@ A text area takes an answer of several lines.
 - `ValueChanged<String>? onChanged`: Called on every change.
 - `ValueChanged<String>? onSubmitted`: Called on the keyboard's action.
 - `VoidCallback? onEditingComplete`: Called when editing completes.
-- `String? semanticLabel`: What a screen reader calls it when there is no `labelText`.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 - `FormFieldValidator<String>? validator`: Checks its text in a form.
 - `FormFieldSetter<String>? onSaved`: Saves its text in a form.
 - `AutovalidateMode? autovalidateMode`: When the form checks it.
-- `bool required = false`: Whether a value is required.
+- `bool required = false`: Whether it has to be filled in.
 - `EditableTextContextMenuBuilder? contextMenuBuilder = HologramTextContextMenu.editable`: The menu over a selection: Hologram's (`HologramTextContextMenu`) unless given; null shows none.
 
 ## Write a note

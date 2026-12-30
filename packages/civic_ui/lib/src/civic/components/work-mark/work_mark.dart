@@ -44,7 +44,7 @@ class CivicWorkMark extends StatelessWidget {
   /// This mark's style, over [CivicThemeData.workMarkStyle]: `foregroundColor` the
   /// mark in every state, `sideColor` the ring the arc runs in.
   ///
-  /// Reads only `foregroundColor`, `sideColor` and `motion`.
+  /// Uses only `foregroundColor`, `sideColor` and `motion`.
   final CivicStyle? style;
 
   @override

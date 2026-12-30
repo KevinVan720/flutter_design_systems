@@ -287,7 +287,7 @@ class GlassTextField extends StatefulWidget {
   }) : fieldStyle = fieldStyle ?? GlassTextFieldStyle.filled,
        _named = fieldStyle != null;
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -347,7 +347,7 @@ class GlassTextField extends StatefulWidget {
   /// Called when editing is done.
   final VoidCallback? onEditingComplete;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Comes before the text, such as a small icon.
@@ -369,7 +369,7 @@ class GlassTextField extends StatefulWidget {
   /// What is wrong with the words, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
   final String? errorText;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -1122,7 +1122,7 @@ class GlassSearchField extends StatefulWidget {
     this.apart = 12,
   });
 
-  /// The words searched for; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -1156,7 +1156,7 @@ class GlassSearchField extends StatefulWidget {
   /// Regular or clear glass.
   final GlassKind kind;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// Whether it is built with its round button out already, as where it takes the place of a tab bar's search button that has opened into it.
@@ -1355,7 +1355,7 @@ class SearchPill extends StatefulWidget {
     this.caret = true,
   });
 
-  /// The words.
+  /// The text.
   final TextEditingController controller;
 
   /// The words' focus.
@@ -1892,13 +1892,13 @@ class GlassStepper extends StatefulWidget {
   /// How far one press goes.
   final double step;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How a screen reader says a value; the number when null.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// {@macro design.focusNode}
@@ -2074,7 +2074,7 @@ class GlassNumberField extends StatelessWidget {
   /// The decimals a typed number keeps; as many as [step] and [min] have when null.
   final int? fractionDigits;
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -2090,7 +2090,7 @@ class GlassNumberField extends StatelessWidget {
   /// ([GlassTextFieldStyle.filled]), when null.
   final GlassTextFieldStyle? fieldStyle;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How a screen reader says the numbers a step goes to ("3 guests"); the number when null.
@@ -2099,7 +2099,7 @@ class GlassNumberField extends StatelessWidget {
   /// What is wrong with the number, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
   final String? errorText;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   // Between the field and the stepper: ours, as between two parts side by side in a row; a Mac's as AppKit's date picker has it.
@@ -2919,13 +2919,13 @@ class GlassCheckbox extends StatefulWidget {
   /// What a screen reader calls it; its [label]'s words when null.
   final String? semanticLabel;
 
-  /// Its focus node, when the caller moves focus itself.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it is first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// Draws every checkbox and radio button as in a key window (true) or not (false), whatever the platform says; null: the platform's.
@@ -3065,10 +3065,10 @@ class GlassRadio<T> extends StatefulWidget {
   /// How large it is drawn; its [GlassRadioGroup]'s size when null, else regular.
   final GlassControlSize? size;
 
-  /// Its focus node, when the caller moves focus itself.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it is first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Light or dark; its [GlassRadioGroup]'s when null, else the platform's.
@@ -3475,7 +3475,7 @@ class GlassBarSearch extends StatefulWidget {
   /// The page under the bar.
   final Widget child;
 
-  /// The words searched for; it keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -3502,7 +3502,7 @@ class GlassBarSearch extends StatefulWidget {
   /// Regular or clear glass for the field.
   final GlassKind kind;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -3891,7 +3891,7 @@ class GlassCommandPalette extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

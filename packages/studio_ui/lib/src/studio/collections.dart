@@ -133,10 +133,7 @@ class StudioDataTable<R> extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.dataTable].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `motion`.
   final StudioStyle? style;
 
   static const double _box = 44;
@@ -519,10 +516,7 @@ class StudioScrollArea extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.scrollArea].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   /// The scroll it shows.
@@ -652,10 +646,7 @@ class StudioSplitView extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.splitView].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   /// The start (or top) pane.
@@ -797,11 +788,6 @@ class StudioCarousel extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.carousel].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// How many slides.
@@ -813,7 +799,7 @@ class StudioCarousel extends StatelessWidget {
   /// The window's shape.
   final double aspectRatio;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Drives the carousel from outside, as a [PageController] drives a
@@ -1134,10 +1120,7 @@ class StudioSwipeRow extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.swipeRow].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   /// The row.
@@ -1397,10 +1380,7 @@ class StudioTree<T extends Object> extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.tree].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   /// The nodes, open and chosen.
@@ -1420,7 +1400,7 @@ class StudioTree<T extends Object> extends StatelessWidget {
   /// Opens a node.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   // A row's wedge column, and the step each level is set in by: the line

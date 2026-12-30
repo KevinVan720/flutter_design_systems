@@ -106,7 +106,7 @@ class PolariscopeTable extends StatelessWidget {
   /// Whether every other row is tinted.
   final bool striped;
 
-  /// What a screen reader calls the table.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.tableStyle]: `foregroundColor` and
@@ -709,7 +709,7 @@ class PolariscopeSplitView extends StatelessWidget {
   /// The least the second pane keeps.
   final double minSecond;
 
-  /// What a screen reader calls the divider.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.splitViewStyle]: `sideColor` (its
@@ -986,7 +986,7 @@ class PolariscopeCarousel extends StatelessWidget {
   /// Called with the slide it turns to.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the keys and dots show under it.
@@ -1130,7 +1130,7 @@ class PolariscopeIconButtonSmall extends StatelessWidget {
   /// Called on a press; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Its glyph.
@@ -1521,7 +1521,7 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
   /// Called when a node is opened (Enter, or a tap on a leaf).
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.treeViewStyle]: `backgroundColor`

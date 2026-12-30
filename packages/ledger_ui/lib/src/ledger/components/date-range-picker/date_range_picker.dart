@@ -64,10 +64,10 @@ class LedgerDateRangePicker extends StatefulWidget {
     super.key,
   }) : assert(months >= 1);
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The span chosen; its end null while half chosen.
@@ -76,7 +76,7 @@ class LedgerDateRangePicker extends StatefulWidget {
   /// Called with the span as each end is chosen.
   final ValueChanged<LedgerDateRange>? onChanged;
 
-  /// The day ringed as today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// How many months show at once.
@@ -96,9 +96,7 @@ class LedgerDateRangePicker extends StatefulWidget {
 
   /// Its look, over `components.calendar`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   /// What is wrong, under the months in the danger ink, as a field writes

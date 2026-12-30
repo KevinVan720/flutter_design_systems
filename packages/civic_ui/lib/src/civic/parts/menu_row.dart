@@ -73,7 +73,7 @@ class CivicMenuRow extends StatelessWidget {
   /// The menu's style ([CivicThemeData.menuStyle] under it): foreground,
   /// padding and textStyle, by state.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
@@ -203,8 +203,7 @@ class CivicMenuPanel extends StatelessWidget {
 
   /// The menu's style ([CivicThemeData.menuStyle] under it): fill and edge.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
+  /// Doesn't use `foreground`, `textStyle` and `iconSize`.
   final CivicStyle? style;
 
   /// The least it stands.

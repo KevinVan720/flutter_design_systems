@@ -48,10 +48,6 @@ class ApplianceStatePlate extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.displayStyle]: fill (the window),
   /// foreground and textStyle (the title).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override

@@ -64,15 +64,13 @@ class ComicMenuBar extends StatelessWidget {
 
   /// This menu bar's style, over [ComicComponentThemes.menuStyle]: fill (the bar or the palette), side or edge (its border), padding.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `foreground`. Also uses `iconSize`.
   final ComicStyle? style;
 
   /// The menus, in order; each one's `children` are its commands.
   final List<RawMenuEntry> menus;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -392,9 +390,7 @@ class ComicCommand extends StatelessWidget {
 
   /// This command's style, over [ComicComponentThemes.menuStyle]: fill (the bar or the palette), side or edge (its border), padding, iconSize (the search glyph and each command's).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final ComicStyle? style;
 
   /// The commands, in the order they list with no query.
@@ -409,13 +405,13 @@ class ComicCommand extends StatelessWidget {
   /// Runs a chosen command; null runs its own `onPressed`.
   final ValueChanged<RawCommand>? onRun;
 
-  /// The field's text; null keeps its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// The field's focus node, if any; the palette makes its own when null.
   final FocusNode? focusNode;
 
-  /// Whether the field takes focus when built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The results' greatest height before they scroll.
@@ -559,10 +555,6 @@ class ComicDataTable<R> extends StatelessWidget {
   });
 
   /// This data table's style, over [ComicComponentThemes.tableStyle]: fill (a row; at selected, a chosen row), side or edge (the rule under the head), shape (a row's focus), foreground and textStyle (the text).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// The rows, columns, sort, page and selection.
@@ -891,7 +883,7 @@ class ComicScrollArea extends StatelessWidget {
   ///
   /// `side` doesn't apply: the thumb is a solid bar, with no border.
   ///
-  /// Reads only `shape`, `borderRadius`, `corners` and `padding`.
+  /// Uses only `shape`, `borderRadius`, `corners` and `padding`.
   final ComicStyle? style;
 
   /// The scroll view's controller.
@@ -906,7 +898,7 @@ class ComicScrollArea extends StatelessWidget {
   /// When the bar shows.
   final RawScrollbarVisibility visibility;
 
-  /// What a screen reader calls the region.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro comic.focusNode}
@@ -1023,7 +1015,7 @@ class ComicResizable extends StatelessWidget {
   ///
   /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: its panes take the space its parent gives, and the rule between them is the theme's stroke.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Doesn't use `foreground`, `padding` and `textStyle`.
   final ComicStyle? style;
 
   /// The pane before the rule.
@@ -1195,8 +1187,7 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
 
   /// This reorderable list view's style, over [ComicComponentThemes.listTileStyle]: fill (the rows' background), side or edge (the border and the rules).
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`.
   final ComicStyle? style;
 
   /// The rows, in their order.
@@ -1391,9 +1382,7 @@ class ComicSwipeActions extends StatefulWidget {
   ///
   /// `padding` doesn't apply: each action fills its share of the row, its glyph and words on its middle.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `edge`. Also uses `iconSize`.
   final ComicStyle? style;
 
   /// The row.
@@ -1687,7 +1676,7 @@ class ComicRefreshIndicator extends StatelessWidget {
 
   /// This refresh indicator's style, over [ComicComponentThemes.progressStyle]: handed to its [ComicCircularProgressIndicator], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge` and `side`.
+  /// Uses only `fill`, `foreground`, `edge` and `side`.
   final ComicStyle? style;
 
   /// Runs the refresh.
@@ -1770,8 +1759,7 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
   ///
   /// `side` doesn't apply: a row is a flat band under a pointer or a choice, with no border.
   ///
-  /// Reads only `foreground`, `shape`, `borderRadius`, `corners` and
-  /// `textStyle`.
+  /// Uses only `foreground`, `shape`, `borderRadius`, `corners` and `textStyle`.
   final ComicStyle? style;
 
   /// The nodes, what is open and what is picked.
@@ -1783,7 +1771,7 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
   /// Told when a leaf is pressed, or a row gets Enter.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

@@ -121,14 +121,12 @@ class NeumorphicDataTable<R> extends StatelessWidget {
   /// keys, open it in a groove below the row. The [controller] knows which rows are open.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// What a screen reader calls the table.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.dataTableStyle].
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `edge` and `side`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -567,7 +565,7 @@ class NeumorphicScrollArea extends StatefulWidget {
   /// The region's keyboard focus; its own when null.
   final FocusNode? focusNode;
 
-  /// Whether the region takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The scroll view's controller: give [child] the same one. The caller keeps it and disposes it. When null, the
@@ -580,7 +578,7 @@ class NeumorphicScrollArea extends StatefulWidget {
   /// The way it scrolls.
   final Axis axis;
 
-  /// What a screen reader calls the region.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the bar always shows.
@@ -589,8 +587,7 @@ class NeumorphicScrollArea extends StatefulWidget {
   /// The scroll bar's own style, over the theme's [NeumorphicThemeData.scrollbarStyle]: its thumb's fill, edge and
   /// shape, the space round the thumb, and its fixed or most width the bar's thickness.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
+  /// Doesn't use `foreground`, `edge`, `textStyle`, `iconSize` and `depth`.
   final NeumorphicStyle? style;
   @override
   State<NeumorphicScrollArea> createState() => _NeumorphicScrollAreaState();
@@ -767,10 +764,6 @@ class NeumorphicResizable extends StatelessWidget {
   final ValueChanged<double>? onChanged;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.resizableStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -910,9 +903,7 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1066,9 +1057,7 @@ class NeumorphicSwipeActions extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.swipeActionsStyle].
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `edge`, `side` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1387,14 +1376,12 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
   /// A row's glyph.
   final Widget? Function(T node)? iconOf;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.treeViewStyle].
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `edge` and `side`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

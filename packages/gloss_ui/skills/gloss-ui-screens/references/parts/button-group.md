@@ -14,18 +14,18 @@ A button group joins a few buttons that act on the same thing.
 `GlossButtonGroup(…)`
 
 - `required List<GlossButtonGroupItem> items`: Zoom commands in reading order.
-- `bool iconsOnly = false`: Whether the keys show their glyphs only (each item needs an icon).
-- `String? semanticLabel`: What a screen reader calls the toolbar.
+- `bool iconsOnly = false`: Whether only icons show; each item then needs one.
+- `String? semanticLabel`: The toolbar's name for a screen reader.
 
 ## Its pieces
 
 `GlossButtonGroupItem(…)`
 
-- `required Widget label`: What the key says; with `GlossButtonGroup.iconsOnly`, what a screen reader and the tooltip say.
-- `String? semanticLabel`: Spoken name for content that has no plain text.
-- `required VoidCallback? onPressed`: What the key does; null disables it.
-- `Widget? icon`: The key's glyph, before its text: an `Icon` (sized and coloured by the key), an SVG, a painted mark.
-- `bool? selected`: Whether the key latches: on (true) it stays sunk into the trough, as a key held down, and a screen reader hears it selected; off (false) it stands up.
+- `required Widget label`: The label.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `Widget? icon`: An icon before the label; an `Icon` takes the button's size and colour.
+- `bool? selected`: Whether the button stays down: true or false for one that toggles, null for a plain button.
 
 ## Adjust zoom
 

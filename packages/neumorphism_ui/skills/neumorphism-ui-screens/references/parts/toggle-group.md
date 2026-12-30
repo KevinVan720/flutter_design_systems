@@ -29,7 +29,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required Widget label`: The text identifying this item or control.
 - `Widget? icon`: The glyph displayed with the content.
 - `String? semanticLabel`: Spoken text when the visible abbreviation needs expansion.
-- `bool enabled = true`: Whether the control accepts user interaction.
+- `bool enabled = true`: Whether it can be used.
 
 ## Choose a layout
 

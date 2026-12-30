@@ -16,21 +16,21 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `TextEditingController? controller`: The text's controller; one you give is yours to dispose.
 - `FocusNode? focusNode`
 - `String? labelText`: Identifies the value and its unit.
-- `String? hintText`: What the well says while it is empty.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
 - `Widget? hint`: The hint as a widget, drawn over `hintText` while the field is empty: a `Text` in the hint's print, any other widget as given.
 - `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
 - `Widget? error`: The error as a widget, drawn over `errorText` beside the fault lamp; given, the field is in error.
-- `String? semanticLabel`: The field's name for a screen reader, when `labelText` is not shown.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 - `String? prefix`: What stands before the text ("£", "https://").
 - `String? suffix`: Fixed kilogram unit beside the editable value.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's action key submits the text.
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.
 - `List<TextInputFormatter>? inputFormatters`: Formatters run on every change.
-- `bool enabled = true`: Whether the field takes words.
+- `bool enabled = true`: Whether it can be used.
 
 ## Weigh a parcel
 

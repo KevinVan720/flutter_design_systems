@@ -47,7 +47,7 @@ class ApplianceWorkMark extends StatelessWidget {
   /// unlit lens, `foreground` the signs on it, `iconColor` the light of work
   /// under way.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor` and `motion`.
+  /// Uses only `fill`, `foreground`, `iconColor` and `motion`.
   final ApplianceStyle? style;
 
   @override

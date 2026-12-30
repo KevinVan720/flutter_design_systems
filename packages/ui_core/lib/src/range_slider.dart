@@ -55,7 +55,7 @@ class RawRangeSliderTrackDetails {
   /// Where the upper thumb sits.
   final double end;
 
-  /// Whether the slider takes input.
+  /// Whether it can be used.
   final bool enabled;
 }
 

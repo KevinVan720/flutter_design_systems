@@ -405,17 +405,15 @@ class KeycapCalendar extends StatelessWidget {
   /// default. They need a [controller] that chooses a range.
   final List<RawNamedDateRange> namedRanges;
 
-  /// The grid's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [KeycapThemeData.calendarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `motion`.
+  /// Also uses `motion`.
   final KeycapStyle? style;
 
   @override
@@ -815,10 +813,10 @@ class KeycapDatePicker extends StatelessWidget {
   /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text over the key.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, in place of [labelText]'s text.
@@ -834,19 +832,19 @@ class KeycapDatePicker extends StatelessWidget {
   /// English and ui_core's `datePickerHelpText` in another language.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Its name, for a screen reader, when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// Which days can be chosen; every day when null.
   final bool Function(DateTime day)? selectable;
 
-  /// Today; the clock's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether it lies in a well, as a form's text fields do, not on a key: for a
@@ -855,10 +853,7 @@ class KeycapDatePicker extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.selectStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize` and `motion`.
+  /// Also uses `mouseCursor`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -929,10 +924,10 @@ class KeycapDateField extends StatelessWidget {
   /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text over the well.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, in place of [labelText]'s text.
@@ -948,26 +943,25 @@ class KeycapDateField extends StatelessWidget {
   /// English and ui_core's `datePickerHelpText` in another language.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Its name, for a screen reader, when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// Which days can be chosen; every day when null.
   final bool Function(DateTime day)? selectable;
 
-  /// Today; the clock's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `overlay`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final KeycapStyle? style;
 
   @override
@@ -1114,26 +1108,26 @@ class KeycapDateTimePicker extends StatefulWidget {
   /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The time the panel offers while [value] is null; null leaves it to be
   /// typed.
   final RawTimeOfDay? initialTime;
 
-  /// The text over the well.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Its name, for a screen reader, when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
-  /// Today; the clock's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Which days can be chosen; every day when null.
@@ -1142,12 +1136,12 @@ class KeycapDateTimePicker extends StatefulWidget {
   /// Whether the clock runs to 24; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners` and
+  /// Uses only `fill`, `side`, `shape`, `borderRadius`, `corners` and
   /// `textStyle`.
   final KeycapStyle? style;
 
@@ -1534,10 +1528,10 @@ class KeycapDateRangePicker extends StatelessWidget {
   /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text over the key.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, in place of [labelText]'s text.
@@ -1553,16 +1547,16 @@ class KeycapDateRangePicker extends StatelessWidget {
   /// in English and ui_core's `dateRangePickerHelpText` in another language.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Its name, for a screen reader, when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
-  /// Today; the clock's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
@@ -1576,10 +1570,7 @@ class KeycapDateRangePicker extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.selectStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize` and `motion`.
+  /// Also uses `mouseCursor`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -1697,7 +1688,7 @@ class KeycapTimePicker extends StatelessWidget {
   /// Called with the time set; null turns it off.
   final ValueChanged<RawTimeOfDay>? onChanged;
 
-  /// The text over the key.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, in place of [labelText]'s text.
@@ -1713,13 +1704,13 @@ class KeycapTimePicker extends StatelessWidget {
   /// English and ui_core's `timePickerDialHelpText` in another language.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Its name, for a screen reader, when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// The minutes' step.
@@ -1731,10 +1722,7 @@ class KeycapTimePicker extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.selectStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize` and `motion`.
+  /// Also uses `mouseCursor`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override

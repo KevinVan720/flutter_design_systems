@@ -60,15 +60,13 @@ class LedgerAvatar extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// {@template ledger.autofocus}
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   /// {@endtemplate}
   final bool autofocus;
 
   /// Its look, over `components.avatar`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

@@ -24,7 +24,7 @@ A table sets the same facts of several items side by side.
 `GlossTableColumn(label, …)`
 
 - `Widget label`: Its heading.
-- `bool numeric = false`: Whether it holds figures: set at its end, in even widths.
+- `bool numeric = false`: Whether it holds numbers, which are aligned at the end.
 - `double flex = 1`: Its share of the width.
 
 Used with it: [`GlossButton`](button.md).

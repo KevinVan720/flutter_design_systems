@@ -124,7 +124,7 @@ class CivicMenu<T> extends StatelessWidget {
   /// press.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Opens and closes it from outside; null: its own.
@@ -139,9 +139,7 @@ class CivicMenu<T> extends StatelessWidget {
 
   /// Overrides for this menu's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -240,8 +238,7 @@ class CivicMenuDivider extends StatelessWidget {
 
   /// Overrides for this rule's look.
   ///
-  /// Reads only `edge`, `padding`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Uses only `edge`, `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
 
   @override

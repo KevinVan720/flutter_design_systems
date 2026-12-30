@@ -122,7 +122,7 @@ class AuroraPopover extends StatelessWidget {
   /// Builds what is on it; `close` closes it.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How it lines up with what opens it: with its start, its middle or its end.

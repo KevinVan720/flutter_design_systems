@@ -15,15 +15,15 @@ A one-time code field takes a code of a known length, with a place for each char
 
 - `int length = 6`: How many figures the code has, a well each.
 - `RawOtpController? controller`: Holds the figures; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `ValueChanged<String>? onChanged`: Called as the code changes.
 - `ValueChanged<String>? onCompleted`: Called once every well holds a figure.
 - `String? labelText`: The words over the wells.
 - `String? helperText`: Help under the wells.
 - `String? errorText`: What is wrong with the code, under the wells.
 - `bool obscureText = false`: Whether the figures show as blocks.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: Its name for a screen reader when there is no labelText.
 
 Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).

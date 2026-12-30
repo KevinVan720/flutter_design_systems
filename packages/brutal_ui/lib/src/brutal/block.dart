@@ -64,14 +64,13 @@ class BrutalBlock extends StatelessWidget {
   /// says.
   final EdgeInsetsGeometry? padding;
 
-  /// What a screen reader calls it when it is a button.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.blockStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Also uses `mouseCursor`.
   final BrutalStyle? style;
 
   @override
@@ -185,9 +184,7 @@ class BrutalTag extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.tagStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   @override

@@ -23,7 +23,7 @@ A checkbox group is one question with several answers, any number of which can b
 - `String? labelText`: The question, over the boxes.
 - `String? helperText`: Says how to answer.
 - `String? errorText`: Says what to fix in the over ink; each check prints its mark in it and says it is invalid.
-- `bool required = false`: Whether it must be answered.
+- `bool required = false`: Whether it has to be filled in.
 - `String? selectAllLabel`: Adds a box over the options that checks or clears them all.
 - `Axis direction = Axis.vertical`: Down the page (the default) or along a row.
 

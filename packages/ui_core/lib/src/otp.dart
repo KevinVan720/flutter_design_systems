@@ -180,7 +180,7 @@ class RawOtpSlot {
   /// Whether the field has focus.
   final bool focused;
 
-  /// Whether the field takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the code is wrong.
@@ -295,7 +295,7 @@ class RawOtpField extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the code is wrong: its boxes carry it ([RawOtpSlot.isError]) and

@@ -63,7 +63,7 @@ class GlassLink extends StatefulWidget {
   /// Where it goes, as a screen reader says it; its words when null.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// {@macro design.focusNode}

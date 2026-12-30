@@ -51,7 +51,7 @@ class LacquerEntryText extends StatelessWidget {
   /// The text.
   final TextEditingController controller;
 
-  /// The entry's focus.
+  /// The focus node.
   final FocusNode focusNode;
 
   /// How the text prints.
@@ -60,19 +60,19 @@ class LacquerEntryText extends StatelessWidget {
   /// The least height of the text's box.
   final double minHeight;
 
-  /// Text shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, any widget, in place of [hintText].
   final Widget? hint;
 
-  /// Its name to a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether a list it opens shows; null when it opens none.
   final bool? expanded;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its text can be read and copied but not changed.
@@ -81,7 +81,7 @@ class LacquerEntryText extends StatelessWidget {
   /// Whether its text is hidden.
   final bool obscureText;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard it asks for.
@@ -226,7 +226,7 @@ class LacquerEntryWell extends StatefulWidget {
   /// The text.
   final TextEditingController controller;
 
-  /// The entry's focus.
+  /// The focus node.
   final FocusNode focusNode;
 
   /// Overrides, over [themeStyle]: `fill` the well, `side` its border, its `shape`
@@ -236,10 +236,6 @@ class LacquerEntryWell extends StatefulWidget {
   ///
   /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`
   /// or `maximumSize` its size.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   /// The theme's style under [style]; null: the text field's.
@@ -248,19 +244,19 @@ class LacquerEntryWell extends StatefulWidget {
   /// Whether what it holds is wrong: the seal stands at its end.
   final bool error;
 
-  /// Text shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, any widget, in place of [hintText].
   final Widget? hint;
 
-  /// Its name to a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether a list it opens shows; null when it opens none.
   final bool? expanded;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its text can be read and copied but not changed.
@@ -269,7 +265,7 @@ class LacquerEntryWell extends StatefulWidget {
   /// Whether its text is hidden.
   final bool obscureText;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard it asks for.

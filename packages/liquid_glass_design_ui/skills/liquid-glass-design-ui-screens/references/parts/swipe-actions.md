@@ -20,7 +20,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 - `RawSwipeActionsController? controller`: Opens and closes it from outside.
 - `ValueChanged<bool>? onOpenChanged`: Called when a side opens and when the row closes.
 - `ValueChanged<bool>? onSwipeChanged`: Called with true when the row turns into its card and with false when it is back at rest: a list of your own hides the lines beside it meanwhile, as a `GlassListSection` does itself.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

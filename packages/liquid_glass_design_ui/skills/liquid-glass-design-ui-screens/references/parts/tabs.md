@@ -18,7 +18,7 @@ Tabs switch between the sections of one page.
 - `required Map<T, Widget> children`: What there is to choose from, in this order, and how it looks: a word or a small icon.
 - `Color? color`: What the chosen one lies on.
 - `Color? trackColor`: The trough.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls it.
 - `bool tabs = false`: Whether it changes what the page shows, rather than set a value: a screen reader then hears tabs.
 

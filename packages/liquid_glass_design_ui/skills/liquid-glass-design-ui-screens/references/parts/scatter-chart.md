@@ -21,7 +21,7 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `ValueChanged<RawChartPointRef?>? onSelected`: Called with the point picked (its series and its place in it), or null when the pick goes.
 - `GlassChartCalloutBuilder? calloutBuilder`: What the callout over a picked point shows; null: a `GlassChartCallout` of its x and value.
 - `bool enabled = true`: Whether a finger, a mouse or the keyboard picks a point.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

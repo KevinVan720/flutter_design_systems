@@ -64,9 +64,7 @@ class TermMentions extends StatelessWidget {
   /// The list's style, over the theme's [TermComponentThemes.mentions]: its
   /// pane's, as [TermPane.style] reads it.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle` and `shadows`.
+  /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;
 
   @override

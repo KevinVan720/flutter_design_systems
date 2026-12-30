@@ -18,8 +18,8 @@ An icon button is a button with a symbol in place of words.
 - `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
 - `bool? isSelected`: Whether the key is latched down; null for a key that does not latch.
 - `bool accent = false`: Whether this is the screen's main action, moulded in the accent.
-- `FocusNode? focusNode`: The key's focus node.
-- `bool autofocus = false`: Whether the key takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Add a day
 

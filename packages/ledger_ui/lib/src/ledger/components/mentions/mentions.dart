@@ -54,8 +54,8 @@ class LedgerMentions extends StatelessWidget {
 
   /// Its look, over `components.mentions` and `components.menu`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlay`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `iconSize`.
   final LedgerStyle? style;
 
   // The list's width at the reader's normal text size.

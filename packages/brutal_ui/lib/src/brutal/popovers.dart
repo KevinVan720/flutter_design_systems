@@ -94,7 +94,7 @@ class BrutalPopover extends StatelessWidget {
   /// The widest it goes.
   final double width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether its end lines up with the button's end (a button at a page's end)
@@ -102,11 +102,6 @@ class BrutalPopover extends StatelessWidget {
   final bool alignEnd;
 
   /// Its box's style, over [BrutalThemeData.popoverStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -187,11 +182,6 @@ class BrutalHoverCard extends StatelessWidget {
   final MenuController? controller;
 
   /// Its box's style, over [BrutalThemeData.popoverStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -269,7 +259,7 @@ class BrutalTooltip extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.tooltipStyle].
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 

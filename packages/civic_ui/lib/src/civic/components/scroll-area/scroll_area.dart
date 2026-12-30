@@ -58,7 +58,7 @@ class CivicScrollArea extends StatelessWidget {
   /// with nothing focusable in it).
   final bool focusable;
 
-  /// What a screen reader calls the region.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides for this region's look.
@@ -70,8 +70,7 @@ class CivicScrollArea extends StatelessWidget {
   /// the space its parent gives, and its thumb's least length is Civic's
   /// control height.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `padding`.
+  /// Doesn't use `foreground`, `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override

@@ -17,7 +17,7 @@ A command palette finds a command by its name and runs it.
 - `ValueChanged<ClayCommand>? onSelected`: A command run (after its own `ClayCommand.onPressed`).
 - `String? hintText`: What the empty field says; null: "Search".
 - `String? emptyText`: What it says when nothing matches.
-- `bool autofocus = false`: Whether the well takes the focus once built.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

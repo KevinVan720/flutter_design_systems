@@ -20,10 +20,10 @@ A button runs an action on the current screen.
 - `Widget? icon`: A glyph before the label: usually a `PolariscopeIcon`.
 - `bool isDestructiveAction = false`: Whether the action destroys something: the danger ink.
 - `bool small = false`: The compact size, for rows and bars.
-- `FocusNode? focusNode`: The button's focus node.
-- `bool autofocus = false`: Whether it takes focus when it appears.
-- `String? semanticLabel`: What a screen reader hears in place of the label.
-- `WidgetStatesController? statesController`: Its states, for a caller that drives or reads them.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 `PolariscopeButton.primary(…)`: A key with its face printed in the key ink: the screen's main action.
 

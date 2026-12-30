@@ -77,9 +77,7 @@ class ClayDialog extends StatelessWidget {
   /// This dialog's own style, over [ClayThemeData.dialogStyle]: `fill` the
   /// slab.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`.
   final ClayStyle? style;
 
   /// The widest a dialog stands.
@@ -1192,9 +1190,7 @@ class ClayToaster extends StatelessWidget {
   /// The toasts' own style, over [ClayThemeData.toastStyle]: `fill` the
   /// slab.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground` and `iconSize`.
   final ClayStyle? style;
 
   @override

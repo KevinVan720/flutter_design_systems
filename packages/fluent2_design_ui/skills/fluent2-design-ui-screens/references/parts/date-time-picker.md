@@ -15,8 +15,8 @@ A date-time picker takes a day and a time as one answer.
 
 - `required DateTime? value`: The day and the time; null while none is chosen.
 - `required ValueChanged<DateTime?>? onChanged`: Called with the day at the time once both are whole; null turns the field off.
-- `required DateTime firstDate`: The earliest day it takes.
-- `required DateTime lastDate`: The latest day it takes.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `DateTime? today`: Today, marked in the calendar.
 - `RawTimeOfDay? initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
 - `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.

@@ -110,7 +110,7 @@ class CivicSelect<T> extends StatefulWidget {
   /// What the select asks.
   final String? labelText;
 
-  /// How to answer.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix; null while the answer is fine.
@@ -141,10 +141,6 @@ class CivicSelect<T> extends StatefulWidget {
   final bool autofocus;
 
   /// Overrides for this select's look.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override

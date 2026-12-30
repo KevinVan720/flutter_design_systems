@@ -104,10 +104,6 @@ class Fluent2DescriptionList extends StatelessWidget {
   /// ([Fluent2ComponentThemes.table]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

@@ -18,9 +18,9 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required T? value`: Currently committed paper size.
 - `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `String? labelText`: Visible name of the selection field.
-- `String? hintText`: What the box says while nothing is chosen.
-- `String? helperText`: Help under the box.
-- `String? errorText`: What is wrong, under the box in red.
+- `String? hintText`: Shown while nothing is chosen.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label as a widget, over `labelText`; a `Text` reads as its text.
 - `Widget? hint`: The hint as a widget, over `hintText`.
 - `Widget? helper`: The help as a widget, over `helperText`.

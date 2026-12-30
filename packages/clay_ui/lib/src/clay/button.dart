@@ -100,10 +100,7 @@ class ClayButton extends StatelessWidget {
 
   /// This key's own style, over [ClayThemeData]'s part theme for its kind.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`
-  /// and `tapTargetSize`.
+  /// Also uses `alignment`, `mouseCursor` and `tapTargetSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -257,10 +254,7 @@ class ClayButtonSurface extends StatelessWidget {
 
   /// The key's own style, over [ClayThemeData]'s part theme for its kind.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `alignment` and `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -626,9 +620,8 @@ class ClayIconButton extends StatelessWidget {
 
   /// This ball's own style, over [ClayThemeData.iconButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `mouseCursor` and
+  /// `tapTargetSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}

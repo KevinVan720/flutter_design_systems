@@ -97,10 +97,10 @@ class HologramCheckbox extends StatelessWidget {
   /// tick), `textStyle` (the label's words).
   final RawStyle? style;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus first.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   bool? get _next => switch (value) {
@@ -542,10 +542,10 @@ class HologramSwitch extends StatelessWidget {
   /// Its style over the theme's: `sideColor` (the light), `textStyle`.
   final RawStyle? style;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus first.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

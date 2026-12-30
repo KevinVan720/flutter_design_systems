@@ -67,7 +67,7 @@ class TermThumbnail extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.imageViewer]: `fill` and
   /// `foreground` the line at its foot.
   ///
-  /// Reads only `fill`, `foreground` and `textStyle`.
+  /// Uses only `fill`, `foreground` and `textStyle`.
   final TermStyle? style;
 
   @override

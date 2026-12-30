@@ -78,25 +78,25 @@ class ClaySelect<T> extends StatelessWidget {
   /// Called with the value chosen; null turns it off.
   final ValueChanged<T>? onChanged;
 
-  /// The label above the key.
+  /// The label above it.
   final String? labelText;
 
   /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
   final Widget? label;
 
-  /// What the key says while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
   /// The hint in the empty field, as a widget. Used over [hintText].
   final Widget? hint;
 
-  /// Help under the key.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under the field, as a widget. Used over [helperText].
   final Widget? helper;
 
-  /// What is wrong, under the key in the danger text colour.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
@@ -108,10 +108,6 @@ class ClaySelect<T> extends StatelessWidget {
   /// This select's own style, over [ClayThemeData.selectStyle].
   ///
   /// Its open list takes [ClayThemeData.menuStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override

@@ -72,10 +72,10 @@ class CarbonSlideToConfirm extends StatelessWidget {
   /// Hears what [onConfirm] failed with; null: Flutter's error report does.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// This slide's style, over [CarbonThemeData.confirmStyle].
@@ -331,10 +331,10 @@ class CarbonHoldToConfirm extends StatelessWidget {
   /// Hears what [onConfirm] failed with; null: Flutter's error report does.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// This button's style, over [CarbonThemeData.confirmStyle].

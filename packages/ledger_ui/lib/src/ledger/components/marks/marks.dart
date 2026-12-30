@@ -99,9 +99,7 @@ class LedgerGlyph extends StatelessWidget {
 
   /// Its look, over `components.avatar`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `padding` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -279,9 +277,7 @@ class LedgerMonogram extends StatelessWidget {
 
   /// Its look, over `components.avatar`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -430,7 +426,7 @@ class LedgerDashedFrame extends StatelessWidget {
 
   /// Its look, over `components.card`.
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// Uses only `edge`, `side`, `shape`, `borderRadius`, `corners` and
   /// `padding`.
   final LedgerStyle? style;
 
@@ -482,9 +478,7 @@ class LedgerDateTab extends StatelessWidget {
 
   /// Its look, over `components.pill`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -608,9 +602,7 @@ class LedgerPill extends StatelessWidget {
 
   /// Its look, over `components.pill`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -735,9 +727,7 @@ class LedgerTag extends StatelessWidget {
 
   /// Its look, over `components.tag`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override

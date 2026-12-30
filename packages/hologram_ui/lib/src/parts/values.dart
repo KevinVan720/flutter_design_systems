@@ -272,13 +272,13 @@ class HologramRating extends StatelessWidget {
   /// A star's box; a target is never smaller than 40 square.
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [HologramThemeData.ratingStyle], for each state: the
@@ -519,7 +519,7 @@ class HologramMeter extends StatelessWidget {
   /// Its height.
   final double height;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The reading's words for a screen reader; its percentage when null.
@@ -918,7 +918,7 @@ class HologramCarousel extends StatelessWidget {
   /// Called with the slide shown.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the keys and pips show under the frame.

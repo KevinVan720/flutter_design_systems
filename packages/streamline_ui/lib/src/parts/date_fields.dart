@@ -307,25 +307,25 @@ class StreamlineDatePicker extends StatelessWidget {
   /// Called with the day chosen, or null when cleared; null turns it off.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The words above the window.
   final String? label;
 
-  /// Shown while no day is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help below the window.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below the window, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Today; the clock's day when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
@@ -334,7 +334,7 @@ class StreamlineDatePicker extends StatelessWidget {
   /// Whether the calendar offers a key to clear the day.
   final bool clearable;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style over [StreamlineThemeData.datePickerStyle]: `backgroundColor`
@@ -447,25 +447,25 @@ class StreamlineDateRangePicker extends StatelessWidget {
   /// Called with the span chosen; null turns it off.
   final ValueChanged<StreamlineDateRange>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The words above the window.
   final String? label;
 
-  /// Shown while no span is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help below the window.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below the window, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Today; the clock's day when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
@@ -476,7 +476,7 @@ class StreamlineDateRangePicker extends StatelessWidget {
   /// by default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style over [StreamlineThemeData.datePickerStyle]: as
@@ -703,13 +703,13 @@ class StreamlineTimePicker extends StatelessWidget {
   /// The words above the window.
   final String? label;
 
-  /// Shown while no time is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help below the window.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below the window, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The minutes between two rows of the minutes' drum; it divides 60.
@@ -718,7 +718,7 @@ class StreamlineTimePicker extends StatelessWidget {
   /// Whether it keeps a 24-hour clock; the system's choice when null.
   final bool? alwaysUse24HourFormat;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style over [StreamlineThemeData.timeFieldStyle]: as
@@ -865,25 +865,25 @@ class StreamlineDateTimePicker extends StatelessWidget {
   /// Called with the moment chosen; null turns it off.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The words above the window.
   final String? label;
 
-  /// Shown while no moment is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help below the window.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below the window, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Today; the clock's day when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
@@ -895,7 +895,7 @@ class StreamlineDateTimePicker extends StatelessWidget {
   /// Whether it keeps a 24-hour clock; the system's choice when null.
   final bool? alwaysUse24HourFormat;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   static const StreamlineTimeOfDay _noon = StreamlineTimeOfDay(
@@ -1204,10 +1204,10 @@ class StreamlineTimeField extends StatelessWidget {
   /// The words above the window.
   final String? label;
 
-  /// Help below the window.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below the window, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it takes seconds.
@@ -1216,7 +1216,7 @@ class StreamlineTimeField extends StatelessWidget {
   /// Whether it keeps a 24-hour clock; the system's choice when null.
   final bool? alwaysUse24HourFormat;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.timeFieldStyle]: `backgroundColor`
@@ -1290,22 +1290,22 @@ class StreamlineDateField extends StatelessWidget {
   /// off.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first date it takes.
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// The last date it takes.
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
   /// The words above the window.
   final String? label;
 
-  /// Help below the window.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below the window, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.timeFieldStyle]: as

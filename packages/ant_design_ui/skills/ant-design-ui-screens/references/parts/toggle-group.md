@@ -23,9 +23,9 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `bool solid = false`: Whether the chosen button is blue as a whole.
 - `AntSize? size`: How large the buttons are; their form's size when null, and the middle one outside one.
 - `bool required = false`: Whether one has to be chosen.
-- `String? labelText`: The group's name over it.
-- `String? helperText`: A line under it.
-- `String? errorText`: What is wrong, under it in place of `helperText`.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `String? semanticLabel`: What a screen reader calls it; `labelText` when null.
 
 ## Choose a layout

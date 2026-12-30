@@ -76,10 +76,8 @@ class CarbonButtonGroup extends StatelessWidget {
   /// its target ([RawStyle.tapTargetSize]) and its pointer
   /// ([RawStyle.mouseCursor]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows` and `tapTargetSize`.
+  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`. Also
+  /// uses `tapTargetSize`.
   final CarbonStyle? style;
 
   @override
@@ -330,10 +328,8 @@ class CarbonSplitButton extends StatelessWidget {
   /// part's size ([RawStyle.minimumSize], [RawStyle.maximumSize],
   /// [RawStyle.fixedSize]) and target ([RawStyle.tapTargetSize]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`. Also uses `tapTargetSize`.
   final CarbonStyle? style;
 
   /// Overrides for the menu it opens, over [CarbonThemeData.menuStyle], as
@@ -536,7 +532,7 @@ class CarbonLink extends StatelessWidget {
   /// What a press does; null turns it off.
   final VoidCallback? onPressed;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
@@ -550,9 +546,8 @@ class CarbonLink extends StatelessWidget {
   /// ([RawStyle.mouseCursor]). `fill`, `shape`, `borderRadius`,
   /// `corners` and `shadows` don't apply: a link is words in running text.
   ///
-  /// Reads only `foreground`, `edge`, `overlay`, `side`, `padding`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `mouseCursor` and
-  /// `tapTargetSize`.
+  /// Doesn't use `iconColor`, `minimumSize`, `iconSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`. Also uses `tapTargetSize`.
   final CarbonStyle? style;
 
   @override
@@ -665,7 +660,7 @@ class CarbonKbd extends StatelessWidget {
   /// with tabular figures).
   final Widget label;
 
-  /// What a screen reader says for it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.kbdStyle]: the cap's fill
@@ -676,9 +671,8 @@ class CarbonKbd extends StatelessWidget {
   /// and its figure ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   /// `overlay` doesn't apply: a cap only names a key.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -779,7 +773,7 @@ class CarbonToolbar extends StatelessWidget {
   /// Its controls, in order.
   final List<Widget> children;
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Along a row (the default) or down a column.

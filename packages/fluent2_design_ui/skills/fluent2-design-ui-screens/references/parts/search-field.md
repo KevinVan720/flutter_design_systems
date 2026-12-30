@@ -24,7 +24,7 @@ A search field narrows a list to what matches the words typed into it.
 - `String? semanticLabel`: The spoken name; null says `hintText`.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
 - `Fluent2InputSize size = Fluent2InputSize.medium`: Fluent's `size`: how large it is drawn.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

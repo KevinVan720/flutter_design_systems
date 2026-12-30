@@ -20,7 +20,7 @@ A table sets the same facts of several items side by side.
 - `bool enabled = true`: Whether titles and rows take taps.
 - `bool? background`: Whether it paints its page, white or black, under the rows.
 - `ScrollController? controller`: Scrolls the rows from outside.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

@@ -227,7 +227,7 @@ class TonesChange extends StatelessWidget {
     required this.builder,
   });
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// Builds what shows the tones; both go from 0 to 1.

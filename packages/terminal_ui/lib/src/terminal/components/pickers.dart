@@ -98,8 +98,7 @@ class TermCalendar extends StatelessWidget {
   /// chosen day), `foreground` (the days) and `edge` (the keyboard's day's
   /// brackets).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle` and `mouseCursor`.
+  /// Doesn't use `side`, `shape`, `borderRadius`, `corners` and `padding`.
   final TermStyle? style;
 
   @override
@@ -403,10 +402,10 @@ class TermDatePicker extends StatefulWidget {
   /// Called with the day chosen; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// What the date is.
@@ -418,10 +417,10 @@ class TermDatePicker extends StatefulWidget {
   /// English, from [RawWidgetsLocalizations]); a string is shown as given.
   final String? hintText;
 
-  /// Help under the frame.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of the help.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The label as a widget, in place of [labelText]'s text (see
@@ -435,14 +434,13 @@ class TermDatePicker extends StatefulWidget {
   /// while it is given.
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Overrides for the field, over the theme's [TermComponentThemes.select];
   /// the calendar reads [TermComponentThemes.calendar].
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `mouseCursor`.
+  /// Doesn't use `fill`, `foreground` and `alignment`.
   final TermStyle? style;
 
   @override
@@ -544,10 +542,10 @@ class TermDateRangePicker extends StatefulWidget {
   /// Called with the range once its end is chosen; null disables it.
   final ValueChanged<RawDateRange>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// What the range is.
@@ -559,10 +557,10 @@ class TermDateRangePicker extends StatefulWidget {
   /// (`yyyy-mm-dd → yyyy-mm-dd` in English); a string is shown as given.
   final String? hintText;
 
-  /// Help under the frame.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of the help.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The label as a widget, in place of [labelText]'s text (see
@@ -576,7 +574,7 @@ class TermDateRangePicker extends StatefulWidget {
   /// while it is given.
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
@@ -587,8 +585,7 @@ class TermDateRangePicker extends StatefulWidget {
   /// Overrides for the field, over the theme's [TermComponentThemes.select];
   /// the calendar reads [TermComponentThemes.calendar].
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `mouseCursor`.
+  /// Doesn't use `fill`, `foreground` and `alignment`.
   final TermStyle? style;
 
   @override
@@ -1044,9 +1041,7 @@ class TermTimeField extends StatefulWidget {
   /// Overrides for the field, over the theme's
   /// [TermComponentThemes.textField].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `mouseCursor`.
+  /// Doesn't use `fill` and `alignment`.
   final TermStyle? style;
 
   /// What is wrong with the time, in the frame's bottom line after a `✗`, as
@@ -1215,10 +1210,10 @@ class TermDateTimePicker extends StatelessWidget {
   /// Called with the moment typed or chosen; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The time the panel offers while [value] is null; null leaves it to be
@@ -1234,7 +1229,7 @@ class TermDateTimePicker extends StatelessWidget {
   /// What is wrong, after the `✗`.
   final String? errorText;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether the clock runs to 24 (a terminal's way); false follows the
@@ -1247,9 +1242,7 @@ class TermDateTimePicker extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.textField]: `edge`
   /// (the frame's line), `foreground` (the figures) and `textStyle`.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `fill`, `alignment` and `mouseCursor`.
   final TermStyle? style;
 
   // The figures in the frame every field draws: the one the keys are on in
@@ -1538,8 +1531,7 @@ class TermColorPicker extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.colorPicker]: `edge`
   /// (the ring on the thumbs and the swatches) and `foreground` (the hex).
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle` and `mouseCursor`.
+  /// Doesn't use `fill`, `side`, `shape`, `borderRadius` and `corners`.
   final TermStyle? style;
 
   @override

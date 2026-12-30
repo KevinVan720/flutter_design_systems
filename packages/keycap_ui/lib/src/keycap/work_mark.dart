@@ -48,7 +48,7 @@ class KeycapWorkMark extends StatelessWidget {
   /// key, `foreground` the legends on it, `iconColor` the light of work under
   /// way.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor` and `motion`.
+  /// Uses only `fill`, `foreground`, `iconColor` and `motion`.
   final KeycapStyle? style;
 
   @override

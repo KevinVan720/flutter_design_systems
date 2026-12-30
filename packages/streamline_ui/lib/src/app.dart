@@ -39,7 +39,7 @@ class StreamlineHost extends StatelessWidget {
   /// The dark theme; Streamline's own when null.
   final StreamlineThemeData? darkTheme;
 
-  /// Dark or light; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The material's strength over the theme's own, when given.
@@ -204,7 +204,7 @@ class StreamlineApp extends StatefulWidget {
   /// The dark theme.
   final StreamlineThemeData? darkTheme;
 
-  /// Dark or light; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The material's strength over the themes' own.

@@ -22,7 +22,7 @@ Resizable panels are two panes with an edge between them that people can move.
 - `double minFirst = 0`: The minimum extent of the first pane.
 - `double minSecond = 0`: The minimum extent of the second pane.
 - `FocusNode? focusNode`: The node that holds the divider's keyboard focus; null keeps one of its own.
-- `bool autofocus = false`: Whether the divider takes keyboard focus when first shown.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Resize the panes
 

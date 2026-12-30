@@ -16,17 +16,17 @@ A pie or donut chart shows how a whole is divided.
 - `required List<GlossSlice> slices`: Names each category and its share of the total.
 - `required String semanticLabel`: Names the budget and plan.
 - `double size = 168`: Sets the diameter of the chart.
-- `String? centerLabel`: What its middle says under the total; null: nothing.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the ring opens its slices as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the slices are: "Category"); none when null.
+- `String? centerLabel`: A line under the total; null for none.
+- `bool showTableToggle = false`: Whether a "Show data table" button stands under the chart.
+- `String? labelHeader`: The heading of the table's first column, such as "Category".
 
 ## Its pieces
 
 `GlossSlice(label, value, …)`
 
 - `String label`: Its name.
-- `double value`: Its share, against the others' sum.
-- `Color? color`: Its gel; null: the next in Gloss's set.
+- `double value`: Its size, as a share of all slices.
+- `Color? color`: The colour; null takes the next of Gloss's five.
 
 Used with it: [`GlossButton`](button.md).
 

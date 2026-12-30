@@ -251,12 +251,8 @@ class ExpressiveFieldFrame extends StatelessWidget {
   /// The frame's side, background, foreground and outline, resolved for
   /// [states]; the outlined text field's where it gives none.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`. A plain `side` (the same out
-  /// of error) keeps the error colour in error, at its own width.
+  /// A plain `side` (the same out of error) keeps the error colour in error, at
+  /// its own width.
   final ExpressiveComponentThemeData? style;
 
   /// Focus-within, hovered, error, disabled.
@@ -414,7 +410,7 @@ class ExpressiveBareField extends StatelessWidget {
   /// The text.
   final TextEditingController controller;
 
-  /// The input's focus.
+  /// The focus node.
   final FocusNode focusNode;
 
   /// Shown while it is empty.
@@ -431,13 +427,13 @@ class ExpressiveBareField extends StatelessWidget {
   /// Each edit.
   final ValueChanged<String>? onChanged;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the text is hidden.
   final bool obscureText;
 
-  /// Whether it takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard.

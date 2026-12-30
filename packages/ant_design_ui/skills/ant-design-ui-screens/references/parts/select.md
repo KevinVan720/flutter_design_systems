@@ -21,13 +21,13 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `String? hintText`: What stands in it while nothing is chosen.
 - `String? helperText`: A line of help under it.
 - `String? errorText`: What is wrong, in place of `helperText`.
-- `bool required = false`: Whether a choice has to be made.
+- `bool required = false`: Whether it has to be filled in.
 - `Widget? prefix`: What stands before the choice: an icon, a word.
 - `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
 - `AntFieldVariant? variant`: How its box looks; as its form says when null.
 - `bool popupMatchesWidth = true`: Whether the list is as wide as the field; as wide as its longest row otherwise.
 - `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 - `AntStyle? popupStyle`: The list's look over `AntThemeData.dropdownStyle`.
 

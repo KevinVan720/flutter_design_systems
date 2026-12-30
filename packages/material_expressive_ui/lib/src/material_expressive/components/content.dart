@@ -465,10 +465,7 @@ class ExpressiveStat extends StatelessWidget {
   /// Stateful visual overrides before the stat theme: the number's text
   /// (textStyle, foregroundColor), padding and background.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
-  /// `shape`, `corners`, `padding`, `minimumSize`, `textStyle`, `iconColor`,
-  /// `borderRadius`, `maximumSize`, `fixedSize`, `alignment`, `elevation`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `overlayColor`, `iconSize` and `motion`.
   final ExpressiveComponentThemeData? style;
 
   /// What the number counts.
@@ -976,13 +973,7 @@ class ExpressiveRating extends StatelessWidget {
 
   /// State-dependent overrides for each star target.
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The rating, 0 to [max], in halves.
@@ -1221,12 +1212,6 @@ class ExpressiveMessageBubble extends StatelessWidget {
   });
 
   /// Stateful visual overrides before the message-bubble theme.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The message.

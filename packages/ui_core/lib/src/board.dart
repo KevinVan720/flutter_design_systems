@@ -321,7 +321,7 @@ class RawBoard<T extends Object> extends StatefulWidget {
   /// Scrolls the board sideways. Yours to dispose.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The steps, across and down, in which the cards move: the one a pointer

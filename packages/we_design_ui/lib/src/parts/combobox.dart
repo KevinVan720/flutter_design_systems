@@ -73,13 +73,13 @@ class WeCombobox<T extends Object> extends StatelessWidget {
   /// Its name, before what is in it.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -95,10 +95,10 @@ class WeCombobox<T extends Object> extends StatelessWidget {
   /// Whether a choice can be made; all can when null.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Its text; its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its look over [WeThemeData.textFieldStyle]: the ground,

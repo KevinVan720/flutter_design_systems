@@ -64,13 +64,13 @@ class LedgerMultiSelect<T extends Object> extends StatefulWidget {
   /// The small capitals over the line.
   final String? labelText;
 
-  /// Text in the tertiary text colour while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The note under the rule.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the vermilion; it replaces [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Each value's text; null: its `toString`.
@@ -82,7 +82,7 @@ class LedgerMultiSelect<T extends Object> extends StatefulWidget {
   /// The most tags it takes; null: no limit.
   final int? maxTags;
 
-  /// Whether it takes tags.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro ledger.focusNode}
@@ -90,9 +90,7 @@ class LedgerMultiSelect<T extends Object> extends StatefulWidget {
 
   /// Its look, over `components.select`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `overlay` and `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

@@ -81,7 +81,7 @@ class CivicCodeField extends StatefulWidget {
   /// Called with the code when the keyboard's action key is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro civic.autofocus}
@@ -98,9 +98,7 @@ class CivicCodeField extends StatefulWidget {
 
   /// Overrides for the well's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `side`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override

@@ -63,10 +63,6 @@ class CyberdeckLineChart extends StatelessWidget {
   /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
   /// `shape`, `corners` and `padding`; the axis words' `foreground` and
   /// `textStyle`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final CyberdeckStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its
@@ -148,10 +144,6 @@ class CyberdeckBarChart extends StatelessWidget {
   /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
   /// `shape`, `corners` and `padding`; the axis words' `foreground` and
   /// `textStyle`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final CyberdeckStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its
@@ -232,10 +224,6 @@ class CyberdeckAreaChart extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.chartStyle] and
   /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
   /// `shape`, `corners` and `padding`; the axis words' `foreground` and
-  /// `textStyle`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `textStyle`.
   final CyberdeckStyle? style;
 
@@ -320,7 +308,7 @@ class CyberdeckSparkline extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.chartStyle]: `foreground` for the
   /// line (under [color]), `side` width for its stroke, `padding`.
   ///
-  /// Reads only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`
+  /// Uses only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`
   /// and `fixedSize`.
   final CyberdeckStyle? style;
 
@@ -429,9 +417,6 @@ class CyberdeckDonutChart extends StatelessWidget {
   ///
   /// `side`, `shape`, `borderRadius` and `corners` don't apply: a donut is a
   /// ring of arcs, its legend's keys the look's own.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its

@@ -68,7 +68,7 @@ class GlassTag extends StatefulWidget {
   /// The colour of its tint; the page's accent ([GlassScope.accentOf]) when null.
   final Color? color;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The cross's focus node. {@macro design.focusNode}

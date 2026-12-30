@@ -16,8 +16,8 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `ValueChanged<DateTime>? onChanged`: Called with each day chosen.
 - `int months = 1`: How many months show side by side.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as "Last 7 days", beside the months or in a row over them, the one with the days chosen marked.
-- `FocusNode? focusNode`: The grid's focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `double? maxTextScale = 2`: The most the reader's text size grows the days: past it the grid would outgrow a phone.
 
 ## Choose a day on the calendar

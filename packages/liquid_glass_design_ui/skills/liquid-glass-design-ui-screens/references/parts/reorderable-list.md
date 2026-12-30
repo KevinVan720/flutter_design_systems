@@ -23,7 +23,7 @@ A reorderable list lets people put its rows in their own order.
 - `Widget? footer`: Words under the card, as a `GlassListSection`'s.
 - `String? grabberLabel`: What a screen reader calls each grabber.
 - `EdgeInsetsGeometry? margin`: The room beside the card, as a `GlassListSection`'s.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md).
 

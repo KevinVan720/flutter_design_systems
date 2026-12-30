@@ -122,7 +122,7 @@ class RetroDesktopButton extends StatelessWidget {
   final bool? showBusy;
 
   /// {@template retro_desktop.focusNode}
-  /// An optional externally owned focus node; the caller disposes it.
+  /// The focus node; null creates one.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
@@ -144,11 +144,7 @@ class RetroDesktopButton extends StatelessWidget {
   /// [RetroDesktopThemeData.defaultButtonTheme] or [RetroDesktopThemeData.textButtonTheme]); unresolved slots keep
   /// their themed values.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
   final bool _text;
@@ -802,7 +798,7 @@ class RetroDesktopLink extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `foreground`, `textStyle` and `tapTargetSize`.
+  /// Uses only `foreground`, `textStyle` and `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {

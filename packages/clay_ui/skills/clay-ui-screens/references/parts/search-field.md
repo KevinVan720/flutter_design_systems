@@ -14,14 +14,14 @@ A search field narrows a list to what matches the words typed into it.
 
 `ClaySearchField(…)`
 
-- `TextEditingController? controller`: The text, when the caller reads or sets them; null: the field keeps its own.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? hintText`: What the empty field says; null: "Search".
 - `Widget? hint`: The hint in the empty field, as a widget.
 - `ValueChanged<String>? onChanged`: Each change of the query, and '' when it is cleared.
 - `ValueChanged<String>? onSubmitted`: Enter.
-- `bool enabled = true`: Whether it takes words.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: What a screen reader calls it; null: hint.
 
 ## Find a title

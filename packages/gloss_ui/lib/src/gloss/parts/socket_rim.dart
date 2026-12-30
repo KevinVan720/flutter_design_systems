@@ -2,9 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The fine border round a socket's mouth, so an empty one (a box not ticked,
-/// a dot not chosen, a step to come) reads on its background, in light and dark mode;
-/// fainter when off.
+/// The border of an empty checkbox, radio button or step; fainter when
+/// disabled.
 Color glossSocketBorderColor(GlossColors c, {bool disabled = false}) {
   final light = c.brightness == Brightness.light;
   if (disabled) {

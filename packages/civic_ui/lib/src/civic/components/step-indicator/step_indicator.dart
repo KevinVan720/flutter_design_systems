@@ -51,9 +51,7 @@ class CivicStepIndicator extends StatelessWidget {
 
   /// Overrides for this indicator's look.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `edge`, `padding` and `shadows`.
   final CivicStyle? style;
 
   @override

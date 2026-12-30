@@ -28,7 +28,7 @@ A segmented control is a row of short options, one of which is always on.
 - `T value`: What choosing the segment selects.
 - `Widget label`: The segment's label.
 - `Widget? icon`: A leading icon, drawn filled while selected.
-- `bool enabled = true`: Whether the segment can be chosen.
+- `bool enabled = true`: Whether it can be chosen.
 
 `ExpressiveButtonSize`: `extraSmall`, `small`, `medium`, `large`, `extraLarge`
 

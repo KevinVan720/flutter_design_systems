@@ -19,7 +19,7 @@ A tree view shows items within items, which open and close in place.
 - `Widget? Function(T)? iconOf`: A node's picture before its words.
 - `ValueChanged<T>? onActivate`: Called with a node with nothing under it that is tapped, clicked or given Enter.
 - `String? semanticLabel`: What a screen reader calls the tree.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassList`](app-and-page.md), [`GlassListSection`](section-header.md).
 

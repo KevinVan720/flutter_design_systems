@@ -54,9 +54,7 @@ class TermSideSheet extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.sheet]: `fill` (the
   /// background), `foreground` (the title) and `edge` (the box lines).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;
 
   @override
@@ -247,9 +245,7 @@ class TermActionSheet<T> extends StatelessWidget {
   /// Overrides for the sheet, over the theme's
   /// [TermComponentThemes.sheet]; its rows read [TermComponentThemes.menu].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor` and `shadows`.
+  /// Also uses `shadows`.
   final TermStyle? style;
 
   @override
@@ -386,7 +382,7 @@ class TermPopover extends StatelessWidget {
   /// a page.
   final RawPopoverAlign align;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over the theme's [TermComponentThemes.popover]: `fill`,
@@ -394,9 +390,7 @@ class TermPopover extends StatelessWidget {
   ///
   /// `mouseCursor` doesn't apply: the box takes no press; what it holds reads its own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Also uses `shadows`.
   final TermStyle? style;
 
   @override
@@ -466,9 +460,7 @@ class TermHoverCard extends StatelessWidget {
   ///
   /// `mouseCursor` doesn't apply: the card takes no press; what it holds reads its own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Also uses `shadows`.
   final TermStyle? style;
 
   @override
@@ -549,9 +541,7 @@ class TermTooltip extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.tooltip]: `fill` (the
   /// background) and `foreground` (the text).
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `iconSize`.
+  /// Doesn't use `edge` and `mouseCursor`. Also uses `iconSize`.
   final TermStyle? style;
 
   /// How long a pointer rests on [child] before the tip shows.
@@ -822,15 +812,13 @@ class TermMenu extends StatelessWidget {
   /// a page.
   final RawPopoverAlign align;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides for its rows, over the theme's
   /// [TermComponentThemes.menu]: `fill` (the highlighted row) and `foreground`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `shadows`.
+  /// Also uses `iconSize` and `shadows`.
   final TermStyle? style;
 
   @override

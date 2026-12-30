@@ -5,10 +5,9 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/settle.dart';
 import 'theme.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. Each digit that changes slides on and settles as a key does, up as
-/// the number grows and down as it falls. A screen reader hears the value it
-/// lands on alone. Under Reduce Motion it changes in place.
+/// A number whose digits move when it changes: a balance, a score, the items in
+/// a basket. A screen reader reads only the final value. With Reduce Motion on,
+/// it changes at once.
 ///
 /// ```dart
 /// const GlossCounter(value: 1204)
@@ -27,21 +26,19 @@ class GlossCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, with a unit for instance; as Dart writes it when null.
   final String Function(num value)? format;
 
-  /// How long each digit that changes waits after the one before it, from the
-  /// start of the number; zero: all change together. Nothing waits under Reduce
-  /// Motion.
+  /// How much later each changed digit starts than the one before; zero moves
+  /// them together.
   final Duration stagger;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The style of the digits, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [GlossThemeData.counterStyle].
+  /// Its style, over [GlossThemeData.counterStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final GlossStyle? style;
 
   @override

@@ -1694,7 +1694,7 @@ class PolariscopeScrollArea extends StatefulWidget {
   /// Whether the area takes focus, for the keyboard.
   final bool focusable;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.scrollAreaStyle]: its own light

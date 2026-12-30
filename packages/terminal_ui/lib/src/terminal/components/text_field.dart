@@ -177,7 +177,7 @@ class TermTextField extends StatefulWidget {
   /// On one line, the label's width in cells; null for the label's own.
   final int? labelCols;
 
-  /// The text; one given is the caller's to dispose.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro term.focusNode}
@@ -186,7 +186,7 @@ class TermTextField extends StatefulWidget {
   /// What the field is, cut into the top line and read as its name.
   final String? labelText;
 
-  /// The dim text shown while the field is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Help, cut into the bottom line.
@@ -232,7 +232,7 @@ class TermTextField extends StatefulWidget {
   /// browser the restarted input takes no more typing.
   final VoidCallback? onEditingComplete;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the text can be selected but not changed.
@@ -267,9 +267,7 @@ class TermTextField extends StatefulWidget {
   /// (the frame), `foreground` (the text typed) and `textStyle` (their
   /// colour and weight).
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `mouseCursor`.
+  /// Doesn't use `fill` and `alignment`.
   final TermStyle? style;
 
   /// The lines of text the frame holds: more than one makes it a text

@@ -60,7 +60,7 @@ class StreamlineListTile extends StatelessWidget {
   /// Whether the row is the chosen one: its plate stays latched in.
   final bool selected;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Its style over [StreamlineThemeData.listRowStyle]: `backgroundColor` (the
@@ -895,7 +895,7 @@ class StreamlineTree<T extends Object> extends StatelessWidget {
   /// A row's Enter, or a press on a leaf.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.treeViewStyle]: `foregroundColor` and

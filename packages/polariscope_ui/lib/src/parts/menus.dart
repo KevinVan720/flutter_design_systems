@@ -118,7 +118,7 @@ class PolariscopeMenuBar extends StatelessWidget {
   /// The menus, in order.
   final List<PolariscopeMenuEntry> menus;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.menuBarStyle]: `backgroundColor` (its
@@ -292,7 +292,7 @@ class PolariscopeMenu extends StatelessWidget {
   /// Builds the key that opens the menu.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How it lines up with what opens it: with its start, its middle or its end.
@@ -391,7 +391,7 @@ class PolariscopeContextMenu extends StatelessWidget {
   /// What opens the menu.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.menuStyle]: as

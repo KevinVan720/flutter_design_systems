@@ -22,7 +22,7 @@ The app itself: theme, dark theme, toasts, page motion.
 - `CivicThemeData? theme`: The theme in light mode; null, `palette` in light mode.
 - `CivicThemeData? darkTheme`: The theme in dark mode; null, `palette` in dark mode.
 - `RawNamedPalette? palette`: The palette in light and dark mode where `theme` or `darkTheme` is null: the app's own (built with `RawNamedPalette`); null, Civic's own.
-- `Brightness? brightness`: The brightness to draw in; null follows the device.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `TargetPlatform? platform`: The platform whose behaviour Civic's parts follow (scrolling, selection, the way back), as `CivicHost.platform`; null follows the device's.
 - `Locale? locale`
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`

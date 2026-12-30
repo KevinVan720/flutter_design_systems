@@ -48,11 +48,11 @@ Controls that answer one question together.
 `NeumorphicFieldset(…)`
 
 - `required List<Widget> children`: The controls.
-- `String? labelText`: The legend: what the controls answer.
-- `String? helperText`: Supporting text under the controls.
-- `String? errorText`: What is wrong with the set, in the help's place, or null.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `bool required = false`: Whether an answer is required: a mark after the legend, "required" spoken.
-- `bool enabled = true`: Whether the controls take input.
+- `bool enabled = true`: Whether it can be used.
 - `Axis direction = Axis.vertical`: Down (the default) or along, wrapping.
 
 ## `NeumorphicSwitchRow`
@@ -61,12 +61,12 @@ A setting with its switch.
 
 `NeumorphicSwitchRow(…)`
 
-- `bool autofocus = false`: Whether the control takes focus when it first appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `required Widget label`: The text identifying this item or control.
 - `Widget? subtitle`: Supporting text displayed with the primary content.
 - `required bool value`: Whether the switch is on.
 - `ValueChanged<bool>? onChanged`: Reports a user-requested value change; update the supplied value to reflect it.
-- `FocusNode? focusNode`: Focus for the whole switch row.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? leading`: A decorative mark inside the row's single activation target.
 
 `NeumorphicSwitchRow.check(…)`: The switch row with the checkbox's box in the switch's place: its words in the title type, the box on the row's end edge where a switch stands, and the whole row one target heard as one checkbox.
@@ -80,13 +80,13 @@ A day in a form.
 - `required String labelText`: The text over the groove, the field's spoken name and the calendar's title.
 - `required DateTime? value`: The day shown; null shows the `hintText`.
 - `required ValueChanged<DateTime>? onChanged`: Hands over the day chosen in the calendar.
-- `DateTime? firstDate`: The first day the calendar offers; null leaves it open.
-- `DateTime? lastDate`: The last day the calendar offers; null leaves it open.
+- `DateTime? firstDate`: The first day that can be chosen; null sets no limit.
+- `DateTime? lastDate`: The last day that can be chosen; null sets no limit.
 - `String? hintText`: What the groove says before a day is chosen ("Choose a date", by default).
-- `String? helperText`: Help under the groove.
+- `String? helperText`: The help text under it.
 - `String? errorText`: A failure under the groove, with the look's error mark at its end.
-- `FocusNode? focusNode`: An optional focus node for the field; it uses its own when null.
-- `bool autofocus = false`: Whether the field takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `NeumorphicChoices`
 
@@ -165,8 +165,8 @@ A key that goes in and fills while it is held, for what can't be undone.
 - `Widget? icon`: The glyph before the words; null: none, or a warning where it deletes something.
 - `bool isDestructiveAction = false`: Whether it deletes something: its glyph and words are in the danger text colour, and so is what fills the key.
 - `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
-- `FocusNode? focusNode`: An optional externally owned focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

@@ -115,10 +115,10 @@ class GlassRulerPicker extends StatefulWidget {
   /// The colour of the lit mark; the page's accent when null.
   final Color? color;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader hears for a value; the last [step] passed, written with as many decimals as [step] has, when null.

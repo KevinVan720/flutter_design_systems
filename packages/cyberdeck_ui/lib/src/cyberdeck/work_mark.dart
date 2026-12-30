@@ -49,7 +49,7 @@ class CyberdeckWorkMark extends StatelessWidget {
   /// block that needs its reader, `foreground` the marks without a block and
   /// the ticks that are lit, `edge` the frame and the other ticks.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side` and `motion`.
+  /// Uses only `fill`, `foreground`, `edge`, `side` and `motion`.
   final CyberdeckStyle? style;
 
   @override

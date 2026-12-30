@@ -219,7 +219,7 @@ class StudioSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; yours to dispose.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -238,7 +238,7 @@ class StudioSearchField extends StatefulWidget {
   /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro design.autofocus}
@@ -253,10 +253,7 @@ class StudioSearchField extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `alignment`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`. Also uses `tapTargetSize`.
   final StudioStyle? style;
 
   @override
@@ -372,7 +369,7 @@ class StudioPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// The text; yours to dispose.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -381,10 +378,10 @@ class StudioPasswordField extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
@@ -403,7 +400,7 @@ class StudioPasswordField extends StatelessWidget {
   /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   /// What autofill may put in it.
@@ -419,10 +416,7 @@ class StudioPasswordField extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `alignment`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`. Also uses `tapTargetSize`.
   final StudioStyle? style;
 
   @override
@@ -501,7 +495,7 @@ class StudioInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The text; yours to dispose.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -516,13 +510,13 @@ class StudioInputGroup extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What it says while empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
@@ -550,15 +544,12 @@ class StudioInputGroup extends StatefulWidget {
   /// What it lets through.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Its style, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -743,10 +734,7 @@ class StudioCodeField extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.codeField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   /// How many figures.
@@ -767,10 +755,10 @@ class StudioCodeField extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What a screen reader calls it; [labelText] when null.
+  /// The name for a screen reader; null uses [labelText].
   final String? semanticLabel;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
@@ -780,7 +768,7 @@ class StudioCodeField extends StatelessWidget {
   /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
   final Widget? error;
 
-  /// Whether it takes figures.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its figures are hidden.
@@ -918,10 +906,7 @@ class StudioStepper extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.stepper].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   /// The count.
@@ -939,7 +924,7 @@ class StudioStepper extends StatelessWidget {
   /// How much a key steps.
   final int step;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How the count reads (`'$value min'`); the figure in the reader's
@@ -1168,10 +1153,7 @@ class StudioFormField extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.formField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// The control.
@@ -1180,10 +1162,10 @@ class StudioFormField extends StatelessWidget {
   /// Its label.
   final String? labelText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the help's place.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
@@ -1199,7 +1181,7 @@ class StudioFormField extends StatelessWidget {
   /// Whether it must be filled in (a screen reader says so).
   final bool isRequired;
 
-  /// Whether the control is on.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the control is one node that takes the label as its name
@@ -1358,13 +1340,13 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What it says while empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
@@ -1387,7 +1369,7 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
   /// Whether only an option may stand in it.
   final bool requireSelection;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether `option` may be taken.
@@ -1395,9 +1377,7 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
 
   /// The window's style, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -1555,10 +1535,10 @@ class StudioTagInput<T extends Object> extends StatefulWidget {
   /// What it says while it holds nothing.
   final String? hintText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
@@ -1577,7 +1557,7 @@ class StudioTagInput<T extends Object> extends StatefulWidget {
   /// The most values it takes.
   final int? maxTags;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether `option` may be taken.
@@ -1590,10 +1570,7 @@ class StudioTagInput<T extends Object> extends StatefulWidget {
 
   /// The window's style, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconSize`. Also uses `motion`.
   final StudioStyle? style;
 
   @override

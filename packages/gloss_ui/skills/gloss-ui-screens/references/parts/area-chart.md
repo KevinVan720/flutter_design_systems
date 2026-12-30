@@ -17,17 +17,17 @@ An area chart is a line chart with the space below the line filled.
 - `required List<GlossSeries> series`: The series name and ordered measurements.
 - `required String semanticLabel`: Names the chart and period.
 - `double height = 200`: Sets the plot height.
-- `RawChartValueFormat? valueFormat`: How a value is written on the value axis and in what a screen reader hears: in the reader's digits, each tick at its scale's decimals, with a unit (`RawChartValueFormat(suffix: ' h')`); null: the figure, compact past a thousand (1.2k).
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the `labels` are: "Month"); none when null.
+- `RawChartValueFormat? valueFormat`: How values are written on the axis and for a screen reader, with a unit if you like (`RawChartValueFormat(suffix: ' h')`).
+- `bool showTableToggle = false`: Whether a "Show data table" button stands under the chart.
+- `String? labelHeader`: The heading of the table's first column, such as "Month".
 
 ## Its pieces
 
 `GlossSeries(label, values, …)`
 
-- `String label`: Its name, in the legend and for a screen reader.
+- `String label`: The name, in the legend and for a screen reader.
 - `List<double> values`: Its figures.
-- `Color? color`: Its gel; null: the next in Gloss's set (jade, then a blue, an amber, a violet and a rose turned from it).
+- `Color? color`: The colour; null takes the next of Gloss's five: jade, blue, amber, violet and rose.
 
 Used with it: [`GlossButton`](button.md).
 

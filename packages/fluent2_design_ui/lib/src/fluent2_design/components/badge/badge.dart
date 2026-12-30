@@ -332,9 +332,7 @@ class Fluent2LabelBadge extends StatelessWidget {
   /// This badge's own look, slot by slot, over its component theme
   /// ([Fluent2ThemeData.badgeTheme]): the slots its doc names.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Doesn't use `tapTargetSize`.
   final Fluent2Style? style;
 
   /// The text; null draws the glyph alone (or the dot).
@@ -635,10 +633,6 @@ class Fluent2Badge extends StatelessWidget {
   /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.badge].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -879,10 +873,6 @@ class Fluent2StatusGlyph extends StatelessWidget {
   /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.badge].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

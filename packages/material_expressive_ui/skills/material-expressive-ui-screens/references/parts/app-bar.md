@@ -39,7 +39,7 @@ An app bar names the current page and holds its main actions.
 
 `ExpressiveSearchBar(…)`
 
-- `TextEditingController? controller`: The query's text; one is made when null.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `String? hintText`: What the empty field says (the strings' `search` when null).
 - `Widget? leading`: The leading icon; the search glyph when null.
 - `List<Widget> trailing = const <Widget>[]`: Trailing icon buttons (a microphone, a filter).

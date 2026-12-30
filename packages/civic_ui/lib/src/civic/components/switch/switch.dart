@@ -66,9 +66,7 @@ class CivicSwitch extends StatelessWidget {
 
   /// Overrides for this switch's look.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `edge`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   /// The track's size.

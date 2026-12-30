@@ -82,7 +82,7 @@ class SketchMenu extends StatelessWidget {
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it lines up with the key's end rather than its start.
@@ -110,10 +110,7 @@ class SketchMenu extends StatelessWidget {
   /// [RawStyle.iconSize]), its space ([RawStyle.padding]), its height
   /// ([RawStyle.minimumSize]) and its pointer ([RawStyle.mouseCursor]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows` and `motion`.
+  /// Doesn't use `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -245,7 +242,7 @@ class SketchContextMenu extends StatelessWidget {
   /// What it is the menu of.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader calls the region the menu opens over, for a
@@ -271,10 +268,7 @@ class SketchContextMenu extends StatelessWidget {
   /// [RawStyle.iconSize]), its space ([RawStyle.padding]) and its height
   /// ([RawStyle.minimumSize]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -419,7 +413,7 @@ class SketchPopover extends StatelessWidget {
   /// Its width; null: the style's [RawStyle.fixedSize] width, else 280.
   final double? width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.popoverStyle]: the sheet's paper
@@ -431,9 +425,8 @@ class SketchPopover extends StatelessWidget {
   /// opens on ([RawStyle.motion]). `overlay` doesn't apply: a sheet of paper
   /// takes no press.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows` and `motion`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -510,7 +503,7 @@ class SketchHoverCard extends StatelessWidget {
   /// Its width; null: the style's [RawStyle.fixedSize] width, else 280.
   final double? width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.popoverStyle]: the sheet's paper
@@ -522,9 +515,8 @@ class SketchHoverCard extends StatelessWidget {
   /// floats in on ([RawStyle.motion]). `overlay` doesn't apply: a sheet of paper
   /// takes no press.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows` and `motion`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -612,9 +604,8 @@ class SketchTooltip extends StatelessWidget {
   /// text ([RawStyle.foregroundColor], [RawStyle.textStyle]). `overlay` and
   /// `motion` don't apply: the note takes no press, and fades.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

@@ -187,9 +187,6 @@ class ComicAvatar extends StatelessWidget {
   /// Appearance above the avatar component theme.
   ///
   /// `padding` doesn't apply: the part fills its frame, its letters on its middle.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Letters shown when no portrait is supplied.
@@ -409,9 +406,6 @@ class ComicAvatarGroup extends StatelessWidget {
   /// This avatar group's style, over [ComicComponentThemes.avatarStyle]: handed to its [ComicAvatar], which reads it over its part theme; each avatar takes its size properties and the members overlap by a quarter of that size.
   ///
   /// `padding`, `depth` and `shadows` don't apply: its members overlap flat in a row, each a [ComicAvatar] reading this style, with no space or relief of the row's own.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// People in reading order.
@@ -529,8 +523,7 @@ class ComicMeter extends StatelessWidget {
 
   /// This meter's style, over [ComicComponentThemes.meterStyle]: foreground and textStyle (the label and the reading); its bar reads the progress style.
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Quantity name.
@@ -643,10 +636,6 @@ class ComicCarouselView extends StatefulWidget {
   /// This carousel view's style, over [ComicComponentThemes.cardStyle]: each item's panel, as a card's (`fill` its
   /// background, `side` or `edge` its border, `foreground` and `textStyle` its lettering), and its shape (each item's cut
   /// and the focus round the view).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// The carousel's accessible name.

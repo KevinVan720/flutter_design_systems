@@ -183,7 +183,7 @@ class ClaySlider extends StatefulWidget {
   /// A drag ended.
   final ValueChanged<double>? onChangeEnd;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How a screen reader says the value (and the values a step up and down
@@ -194,15 +194,13 @@ class ClaySlider extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// This slider's own style, over [ClayThemeData.sliderStyle]: `fill` the
   /// run, `foreground` the ball.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `padding`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -420,9 +418,7 @@ class ClayRangeSlider extends StatelessWidget {
 
   /// This slider's own style, over [ClayThemeData.sliderStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `padding`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -537,7 +533,7 @@ class ClayRating extends StatefulWidget {
   /// A star's size; each stands in a finger's square.
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -546,8 +542,7 @@ class ClayRating extends StatefulWidget {
   /// This rating's own style, over [ClayThemeData.ratingStyle]: `fill` the
   /// stars given.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -887,9 +882,7 @@ class ClayFileDrop extends StatelessWidget {
 
   /// This tray's own style, over [ClayThemeData.fileDropStyle].
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`.
   final ClayStyle? style;
 
   @override

@@ -17,16 +17,16 @@ A date range picker takes a first and a last day.
 - `required ValueChanged<RawDateRange>? onChanged`: Receives the chosen interval.
 - `required DateTime firstDate`: First available day.
 - `required DateTime lastDate`: Last available day.
-- `String? labelText`: The text over the key.
+- `String? labelText`: The label above it.
 - `String? hintText`: What the key says before the days are chosen; null reads the reader's words for it ("Select date").
-- `String? helperText`: Help under the key.
-- `String? errorText`: What is wrong, under the key.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
 - `Widget? hint`: The hint as a widget, drawn over `hintText` while the field is empty: a `Text` in the hint's print, any other widget as given.
 - `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
 - `Widget? error`: The error as a widget, drawn over `errorText` beside the fault lamp; given, the field is in error.
-- `String? semanticLabel`: The picker's name for a screen reader, when `labelText` is not shown.
-- `DateTime? currentDate`: Today, for the calendar's mark; the clock's otherwise.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 
 ## Book a date range

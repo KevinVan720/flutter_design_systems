@@ -16,7 +16,7 @@ A skeleton shows the shape of content that is still loading.
 
 - `double? width`: Width of one placeholder line.
 - `double height = 16`: Thickness of that line.
-- `double? radius`: Its corner; null: a capsule.
+- `double? radius`: The corner radius; null rounds the ends fully.
 
 Used with it: [`GlossButton`](button.md).
 

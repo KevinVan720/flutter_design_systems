@@ -15,8 +15,8 @@ A checkbox answers one question with yes or no.
 
 - `required bool? value`: Whether a receipt is requested.
 - `required ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.
-- `bool tristate = false`: Whether a press steps through mixed as well.
-- `bool isError = false`: Whether its value is in error: the socket's border turns ruby, and a screen reader hears it.
+- `bool tristate = false`: Whether pressing goes through the mixed state too.
+- `bool isError = false`: Whether it has an error: the border is red, and a screen reader says so.
 - `String? semanticLabel`: Names the choice.
 - `FocusNode? focusNode`
 - `bool autofocus = false`

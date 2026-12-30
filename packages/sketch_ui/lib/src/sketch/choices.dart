@@ -111,7 +111,7 @@ class SketchCheckbox extends StatelessWidget {
   /// What a screen reader calls it; [label]'s text when null.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides, over [SketchThemeData.checkboxStyle] (then
@@ -129,11 +129,7 @@ class SketchCheckbox extends StatelessWidget {
   /// ([RawStyle.mouseCursor]) and what stands under and over the box
   /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final SketchStyle? style;
 
   @override
@@ -351,7 +347,7 @@ class SketchRadioGroup<T> extends StatelessWidget {
   /// Down the page or along a row.
   final Axis direction;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What is wrong, under the group as under a text field; every circle is
@@ -374,10 +370,7 @@ class SketchRadioGroup<T> extends StatelessWidget {
   /// [RawStyle.textStyle]); each row's space ([RawStyle.padding]) and least
   /// height ([RawStyle.minimumSize], 44 of its own).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -509,10 +502,10 @@ class SketchSwitch extends StatelessWidget {
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides, over [SketchThemeData.switchStyle] (then
@@ -522,10 +515,7 @@ class SketchSwitch extends StatelessWidget {
   /// `foreground`, `textStyle` and `padding` don't apply: a switch has no
   /// text of its own.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `mouseCursor`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final SketchStyle? style;
 
   @override
@@ -745,7 +735,7 @@ class SketchSegmentedButton<T> extends StatelessWidget {
   /// doesn't fit side by side they stack whatever this says.
   final bool expand;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.segmentedStyle]. The row's box, for
@@ -760,10 +750,7 @@ class SketchSegmentedButton<T> extends StatelessWidget {
   /// ([RawStyle.motion]), its space ([RawStyle.padding]) and its size
   /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1164,7 +1151,7 @@ class SketchChip extends StatelessWidget {
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onSelected;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// A glyph before its text, when not chosen.
@@ -1187,11 +1174,7 @@ class SketchChip extends StatelessWidget {
   /// ([RawStyle.mouseCursor]) and what stands under and over it
   /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final SketchStyle? style;
 
   @override
@@ -1438,7 +1421,7 @@ class SketchTabBar<T> extends StatefulWidget {
   /// Called with a newly chosen tab's value; null turns the row off.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.tabStyle], for each tab's state
@@ -1452,9 +1435,7 @@ class SketchTabBar<T> extends StatefulWidget {
   /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: a
   /// tab is text over the row's hairline, with no box of its own.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize` and `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1691,7 +1672,7 @@ class SketchPaletteSwatch extends StatelessWidget {
   /// `maximumSize` and `fixedSize` don't apply: the swatch is three circles
   /// of [RawStyle.iconSize] across.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `iconSize` and `shadows`.
   final SketchStyle? style;
 

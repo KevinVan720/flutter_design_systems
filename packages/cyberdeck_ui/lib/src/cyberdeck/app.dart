@@ -47,7 +47,7 @@ class CyberdeckHost extends StatelessWidget {
   /// The theme in dark mode; [palette]'s in dark mode when null.
   final CyberdeckThemeData? darkTheme;
 
-  /// Light or dark, whatever the platform says; by the platform when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// Which decorative HUD layers are painted when [theme] / [darkTheme] are

@@ -19,8 +19,8 @@ A button runs an action on the current screen.
 - `VoidCallback? onLongPress`: Called when the key is held.
 - `Widget? icon`: A glyph before the label: usually a `PixelIcon`.
 - `bool isDestructiveAction = false`: Whether the action destroys something: the danger colour.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: What a screen reader says, when the label is not enough.
 - `WidgetStatesController? statesController`: Its states, to read them or hold one on (as a state sheet does).
 

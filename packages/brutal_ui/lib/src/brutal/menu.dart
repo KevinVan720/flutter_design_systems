@@ -113,9 +113,7 @@ class BrutalMenuPanel extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.menuStyle].
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `foreground`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -240,10 +238,7 @@ class BrutalMenuRow extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.menuStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `edge`. Also uses `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -452,7 +447,7 @@ class BrutalMenu extends StatelessWidget {
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the menu's end edge lines up with the trigger's (a trigger at a
@@ -461,10 +456,7 @@ class BrutalMenu extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.menuStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize` and `mouseCursor`.
   final BrutalStyle? style;
 
   @override
@@ -621,7 +613,7 @@ class BrutalContextMenu extends StatelessWidget {
   /// What it is the menu of.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.menuStyle] (see [BrutalMenu.style]).

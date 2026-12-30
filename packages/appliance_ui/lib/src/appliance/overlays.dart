@@ -67,9 +67,7 @@ class ApplianceDialog extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.dialogStyle].
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`. Also uses `iconColor` and `iconSize`.
   final ApplianceStyle? style;
 
   /// The widest a dialog stands.
@@ -406,9 +404,7 @@ class ApplianceSheet extends StatelessWidget {
   ///
   /// `iconSize` doesn't apply: a sheet draws no glyph of its own.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `foreground`. Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The widest a sheet stands.
@@ -687,9 +683,7 @@ class ApplianceToaster extends StatelessWidget {
   ///
   /// `iconSize` doesn't apply: a toast draws no glyph of its own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -957,8 +951,7 @@ class ApplianceSideSheet extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.sheetStyle], then [ApplianceThemeData.dialogStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1211,9 +1204,7 @@ class ApplianceActionSheet extends StatelessWidget {
   ///
   /// `iconSize` doesn't apply: an action sheet draws no glyph of its own.
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `fill` and `foreground`.
   final ApplianceStyle? style;
 
   @override

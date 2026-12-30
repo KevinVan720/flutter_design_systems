@@ -410,10 +410,6 @@ class NeumorphicCalendar extends StatefulWidget {
   final int? firstWeekday;
 
   /// The day cells' own style, before the date picker's theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The narrowest a month is laid out: seven cells of 36, space for a day's well round its figure at a 1.3 text scale.
@@ -683,10 +679,6 @@ class NeumorphicDateRangePicker extends StatefulWidget {
   final String Function(int nights)? nightsLabel;
 
   /// The day cells' own style, before the date picker's theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override

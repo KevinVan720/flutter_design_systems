@@ -47,9 +47,8 @@ class BrutalDialogAction extends StatelessWidget {
   /// Its style, over [BrutalThemeData.dialogActionStyle]: `fill`,
   /// `foreground`, `side`, `shape`, `padding` and `textStyle` per state.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `edge`, `minimumSize`, `maximumSize` and `fixedSize`. Also
+  /// uses `mouseCursor`.
   final BrutalStyle? style;
 
   /// Called when pressed; null disables it.
@@ -212,10 +211,7 @@ class BrutalDialog extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.dialogStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -787,11 +783,6 @@ class BrutalSheet extends StatelessWidget {
   final List<Widget> footer;
 
   /// Its style, over [BrutalThemeData.bottomSheetStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1056,11 +1047,6 @@ class BrutalToaster extends StatelessWidget {
   final Widget child;
 
   /// Every toast's style, over [BrutalThemeData.toastStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override

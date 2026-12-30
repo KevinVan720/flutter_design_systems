@@ -21,12 +21,12 @@ A day typed in a form.
 
 - `required DateTime? value`: The date.
 - `required ValueChanged<DateTime?>? onChanged`: Called with each new date, or null when it is cleared; null turns it off.
-- `DateTime? firstDate`: The first date it takes.
-- `DateTime? lastDate`: The last date it takes.
+- `DateTime? firstDate`: The first day that can be chosen.
+- `DateTime? lastDate`: The last day that can be chosen.
 - `String? label`: The words above the window.
-- `String? helperText`: Help below the window.
-- `String? errorText`: An error below the window, in place of `helperText`.
-- `String? semanticLabel`: What a screen reader calls it; `label` when null.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 ## `StreamlineTimeField`
 
@@ -37,11 +37,11 @@ A time typed in its parts.
 - `required StreamlineTimeOfDay? value`: The time.
 - `required ValueChanged<StreamlineTimeOfDay?>? onChanged`: Called with each new time, or null when it is cleared; null turns it off.
 - `String? label`: The words above the window.
-- `String? helperText`: Help below the window.
-- `String? errorText`: An error below the window, in place of `helperText`.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `bool showSeconds = false`: Whether it takes seconds.
 - `bool? alwaysUse24HourFormat`: Whether it keeps a 24-hour clock; the system's choice when null.
-- `String? semanticLabel`: What a screen reader calls it; `label` when null.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 ## `StreamlineTagInput`
 
@@ -56,13 +56,13 @@ A field that gathers words as tags.
 - `T? Function(String)? onCreate`: Turns typed words into a tag; only `options` may be tags when null.
 - `int? maxTags`: The most tags it takes.
 - `List<String> separators = const [',']`: What ends a tag besides Enter.
-- `TextEditingController? controller`: Holds the words being typed.
-- `FocusNode? focusNode`: Its focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? label`: A label above it.
 - `String? hintText`: A hint while it has no tags.
-- `String? helperText`: A note below it.
-- `String? errorText`: An error below it, in place of the note.
-- `bool enabled = true`: Whether it takes input.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `bool enabled = true`: Whether it can be used.
 
 ## `StreamlineHoldToConfirm`
 
@@ -78,5 +78,5 @@ A key held down until it is lit through, for what can't be undone.
 - `Widget? icon`: The icon before the words; null: none.
 - `bool isDestructiveAction = false`: Whether it deletes something: a dark key with a red legend, which lights in signal red.
 - `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.

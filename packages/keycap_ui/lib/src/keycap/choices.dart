@@ -53,18 +53,17 @@ class KeycapCheckbox extends StatelessWidget {
   /// What it checks, for a screen reader.
   final String? semanticLabel;
 
-  /// The key's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the key takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides for the key, over [KeycapThemeData.checkboxStyle] and
   /// [KeycapThemeData.toggleStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `mouseCursor`, `depth`, `shadows` and `motion`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `mouseCursor` and
+  /// `motion`.
   final KeycapStyle? style;
 
   /// Whether its value is wrong, as Material's `Checkbox.isError`: the key's
@@ -178,9 +177,7 @@ class KeycapToggleKey extends StatelessWidget {
   /// square's [KeycapThemeData.checkboxStyle], a round's
   /// [KeycapThemeData.radioStyle]) and [KeycapThemeData.toggleStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth`, `shadows` and `motion`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `motion`.
   final KeycapStyle? style;
 
   @override
@@ -302,15 +299,13 @@ class KeycapRadio<T> extends StatelessWidget {
   /// What it chooses, for a screen reader.
   final String? semanticLabel;
 
-  /// The key's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides for the key, over [KeycapThemeData.radioStyle] and
   /// [KeycapThemeData.toggleStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth`, `shadows` and `motion`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `motion`.
   final KeycapStyle? style;
 
   /// Whether the choice is wrong, as [KeycapCheckbox.isError]: the key's edge
@@ -428,15 +423,13 @@ class KeycapRadioGroup<T> extends StatelessWidget {
   /// A column of choices, or a row that wraps.
   final Axis direction;
 
-  /// The group's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides for the keys, over [KeycapThemeData.radioStyle] and
   /// [KeycapThemeData.toggleStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `motion`.
+  /// Doesn't use `padding`. Also uses `motion`.
   final KeycapStyle? style;
 
   /// What is wrong, under the choices after the error glyph, as a
@@ -587,16 +580,15 @@ class KeycapSwitch extends StatelessWidget {
   /// The switch's focus node.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [KeycapThemeData.switchStyle] and
   /// [KeycapThemeData.toggleStyle]: [RawStyle.backgroundColor]
   /// the key's plastic, [RawStyle.sideColor] the slot's edge.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize` and `motion`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `mouseCursor`,
+  /// `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   /// The slot's width.
@@ -830,10 +822,7 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
 
   /// Overrides for the keys, over [KeycapThemeData.keyRowStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `tapTargetSize`
-  /// and `motion`.
+  /// Also uses `iconSize`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -1031,10 +1020,7 @@ class KeycapRowKey extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.keyRowStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `tapTargetSize`
-  /// and `motion`.
+  /// Also uses `iconSize`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -1316,15 +1302,12 @@ class KeycapTabBar<T> extends StatelessWidget {
   /// when null.
   final bool? tray;
 
-  /// The bar's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides for the keys, over [KeycapThemeData.keyRowStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `tapTargetSize`
-  /// and `motion`.
+  /// Also uses `iconSize`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -1500,8 +1483,7 @@ class KeycapSwitchListTile extends StatelessWidget {
   /// Overrides for the row, over [KeycapThemeData.switchListTileStyle] and
   /// [KeycapThemeData.listTileStyle]: as [KeycapListTile.style].
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// Doesn't use `fill`, `edge`, `overlay`, `depth` and `shadows`. Also uses
   /// `iconSize` and `mouseCursor`.
   final KeycapStyle? style;
 

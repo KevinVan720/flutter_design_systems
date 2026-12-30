@@ -19,10 +19,10 @@ Controls that answer one question together, in a group box.
 
 - `required List<Widget> children`: The controls.
 - `String? labelText`: The legend: what the controls answer, in the frame's line.
-- `String? helperText`: A note under the controls.
-- `String? errorText`: What is wrong with the set, in the note's place, or null.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `bool required = false`: Whether an answer is required: a mark after the legend, "required" spoken.
-- `bool enabled = true`: Whether the controls take input.
+- `bool enabled = true`: Whether it can be used.
 - `Axis direction = Axis.vertical`: Down (the default) or along, wrapping.
 
 ## `RetroDesktopSwitchRow`
@@ -78,7 +78,7 @@ A day in a form.
 - `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
 - `String? hintText`: What the box says while `value` is null.
 - `Widget? hint`: The hint as a widget, drawn in its place; it wins over `hintText`.
-- `String? helperText`: Supporting text under the box; an error takes their place.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
 - `String? errorText`: What is wrong, under the box after the warning sign, the box's edge heavier.
 - `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
@@ -88,8 +88,8 @@ A day in a form.
 - `FormFieldValidator<DateTime>? validator`: Checks `value` in the `RawForm` above; it is given the day shown, or null.
 - `FormFieldSetter<DateTime>? onSaved`: Called with the day shown when the `RawForm` above saves.
 - `AutovalidateMode? autovalidateMode`: When `validator` runs before the form is submitted; null: as the form says.
-- `FocusNode? focusNode`: Optional externally owned focus.
-- `bool autofocus = false`: Requests focus when mounted.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `RetroDesktopList`
 

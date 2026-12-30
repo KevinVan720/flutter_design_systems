@@ -16,13 +16,13 @@ An icon button is a button with a symbol in place of words.
 - `required VoidCallback? onPressed`: Adds one day to the current loan period.
 - `required Widget icon`: Plus symbol for extending the loan.
 - `required String tooltip`: Accessible name for the icon-only action.
-- `bool? isSelected`: Whether a toggling bead is on (latched in, its glyph jade); null for a bead that does not toggle, as `IconButton.isSelected`.
+- `bool? isSelected`: Whether a toggle button is on; null when it isn't one, as `IconButton.isSelected`.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
-`GlossIconButton.filled(…)`: A jade gel bead: a screen's one action, when it is a glyph. Without `isSelected`.
+`GlossIconButton.filled(…)`: A round button in the accent colour, for the one main action on a screen. Without `isSelected`.
 
-`GlossIconButton.plain(…)`: A bare glyph letterpressed into the surface it stands on.
+`GlossIconButton.plain(…)`: An icon without a surface, for a bar or beside a field.
 
 ## Add a day
 

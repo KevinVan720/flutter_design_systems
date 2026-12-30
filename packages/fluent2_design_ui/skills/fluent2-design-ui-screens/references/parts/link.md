@@ -17,7 +17,7 @@ A link is text that takes people somewhere else.
 - `Fluent2LinkAppearance appearance = Fluent2LinkAppearance.brand`: Fluent's `appearance`: brand or subtle.
 - `bool inline = false`: A link inside running text: underlined at rest too.
 - `int? maxLines`: The most lines its text takes; null takes as many as they need.
-- `String? semanticLabel`: What a screen reader says in place of `text`.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

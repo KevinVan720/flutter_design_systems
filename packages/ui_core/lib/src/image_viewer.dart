@@ -166,10 +166,10 @@ class RawThumbnail extends StatefulWidget {
   /// the row.
   final String? semanticLabel;
 
-  /// Its focus node. Yours to dispose.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus as it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

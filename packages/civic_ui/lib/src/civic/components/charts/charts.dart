@@ -115,7 +115,7 @@ class CivicLineChart extends StatelessWidget {
 
   /// Overrides for this chart's look.
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
@@ -214,7 +214,7 @@ class CivicAreaChart extends StatelessWidget {
 
   /// Overrides for this chart's look.
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
@@ -315,7 +315,7 @@ class CivicBarChart extends StatelessWidget {
 
   /// Overrides for this chart's look.
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 

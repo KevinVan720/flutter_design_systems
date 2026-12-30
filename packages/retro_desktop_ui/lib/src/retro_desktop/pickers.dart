@@ -78,8 +78,7 @@ class RetroDesktopDatePicker extends StatefulWidget {
   /// its days, and the month's box pads itself to keep its days on the column's edges. `minimumSize` raises a day's
   /// height.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize` and `textStyle`.
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `minimumSize` and `textStyle`.
   final RetroDesktopStyle? style;
 
   /// Whether the chosen day (or the month's first day it may take) takes the
@@ -828,10 +827,10 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
   /// Null: the box is disabled.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The time the dialog offers while [value] is null; null leaves it to be
@@ -841,7 +840,7 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
   /// The box's name, drawn above it and spoken as its name.
   final String? labelText;
 
-  /// Supporting text under the box; an error takes its place.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the box after the warning sign, the box's edge
@@ -1233,11 +1232,7 @@ class RetroDesktopTimePicker extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {

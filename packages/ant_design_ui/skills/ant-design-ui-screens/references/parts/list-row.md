@@ -23,9 +23,9 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `VoidCallback? onLongPress`: Called on a long press.
 - `bool isSelected = false`: Whether it is the one that shows beside the list.
 - `bool enabled = true`: Whether it can be used.
-- `String? semanticLabel`: What a screen reader says in place of its words.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `FocusNode? focusNode`: Its focus where it is pressed; its own when null.
-- `WidgetStatesController? statesController`: Its states where it is pressed, to read or to set.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Read a message
 

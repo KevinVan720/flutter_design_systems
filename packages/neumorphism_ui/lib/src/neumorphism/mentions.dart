@@ -44,10 +44,6 @@ class NeumorphicMentions extends StatelessWidget {
   /// The part's own style, over the theme's [NeumorphicThemeData.mentionsStyle] and then its
   /// [NeumorphicThemeData.menuStyle]: the panel's `fill`, `side`, outline and relief; its rows' `foreground` and
   /// `textStyle`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// Holds the field.

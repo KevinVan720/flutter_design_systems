@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// The text of a plain or rich label, for semantics and typeahead.
+/// A label's text, for semantics and for typing to find it.
 String glossLabelText(Widget? child) => switch (child) {
   Text() =>
     child.semanticsLabel ?? child.data ?? child.textSpan?.toPlainText() ?? '',
@@ -9,7 +9,7 @@ String glossLabelText(Widget? child) => switch (child) {
   _ => '',
 };
 
-/// Presents an app widget in the part's typography and line layout.
+/// [child] in a component's text style.
 Widget glossContent(
   Widget child, {
   TextStyle? style,

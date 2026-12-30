@@ -316,7 +316,7 @@ class AntCheckableTag extends StatelessWidget {
   /// An icon before the word.
   final Widget? icon;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// What a screen reader says in place of the word.

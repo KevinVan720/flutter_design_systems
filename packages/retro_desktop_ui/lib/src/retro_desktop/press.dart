@@ -107,7 +107,7 @@ class RetroDesktopPressable extends StatelessWidget {
   /// Optional externally managed interaction states.
   final WidgetStatesController? statesController;
 
-  /// Requests focus when mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Where the surface stands in its padded target.

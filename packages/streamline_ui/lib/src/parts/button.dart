@@ -133,16 +133,16 @@ class StreamlineButton extends StatelessWidget {
   /// A shorter key, for toolbars and dense rows.
   final bool small;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a screen reader hears instead of the legend.
   final String? semanticLabel;
 
-  /// Reports and drives the button's states.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// This button's style, over the theme's for its kind
@@ -489,13 +489,13 @@ class StreamlineIconButton extends StatelessWidget {
   /// 36 rather than 44 across.
   final bool small;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Reports and drives the button's states.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// This key's style, over [StreamlineThemeData.iconButtonStyle]: the

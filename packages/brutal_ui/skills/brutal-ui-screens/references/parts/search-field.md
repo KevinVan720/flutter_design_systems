@@ -14,14 +14,14 @@ A search field narrows a list to what matches the words typed into it.
 
 `BrutalSearchField(…)`
 
-- `TextEditingController? controller`: The text searched for.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
-- `String? labelText`: The text over the box.
+- `String? labelText`: The label above it.
 - `String? hintText`: Prompt shown before a query is entered.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's search key is pressed.
 - `bool autofocus = false`
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `String? semanticLabel`: What a screen reader calls it when `labelText` is not the name; the hint otherwise.
 - `String? clearLabel`: The clear button's name; null says the reader's word (`RawWidgetsLocalizations.clearButtonTooltip`, "Clear").
 - `VoidCallback? onEditingComplete`: Called when the search key finishes the edit, in place of the platform's.

@@ -81,10 +81,7 @@ class SketchTag extends StatelessWidget {
   /// [RawStyle.foregroundBuilder]). `overlay` doesn't apply: a tag is not
   /// a key.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `shadows`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `mouseCursor` and `motion`.
   final SketchStyle? style;
 
   @override
@@ -308,8 +305,8 @@ class SketchProgressBar extends StatelessWidget {
   /// `corners`, `shadows`, `padding` and `textStyle` don't apply: the bar
   /// is a box drawn by hand, hatched.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `motion`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

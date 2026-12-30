@@ -19,12 +19,12 @@ A combobox is a field that suggests matching items from a list as people type.
 - `T? value`: The option taken.
 - `String Function(T) displayStringForOption = _words`: An option's words.
 - `String? labelText`: Its label, over it.
-- `String? hintText`: Its hint, in it while it is empty.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it in the danger light.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `bool requireSelection = false`: Whether words that match no option go back to the option taken when the field loses focus.
-- `bool enabled = true`: Whether it takes words.
-- `FocusNode? focusNode`: The focus node.
+- `bool enabled = true`: Whether it can be used.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `RawStyle? menuStyle`: Overrides for the panel and its rows, as `HologramMenu.style`.
 
 ## Find a city

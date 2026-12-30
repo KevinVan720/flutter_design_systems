@@ -102,7 +102,7 @@ class SpectrumRulerPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called as a drag begins.
@@ -111,10 +111,10 @@ class SpectrumRulerPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [SpectrumThemeData.valuePickerStyle]: the hand, the face, the
@@ -317,7 +317,7 @@ class SpectrumDialPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called as a drag begins.
@@ -326,10 +326,10 @@ class SpectrumDialPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [SpectrumThemeData.valuePickerStyle]: the hand
@@ -537,7 +537,7 @@ class SpectrumWheelPicker extends StatelessWidget {
   /// Called with the rows as a wheel comes to rest; null turns them off.
   final ValueChanged<List<int>>? onChanged;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How many rows a wheel shows.

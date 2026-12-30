@@ -53,7 +53,7 @@ class ApplianceProgressBar extends StatefulWidget {
   /// Its style: `fill` (the slot) and `foreground` (its light), over
   /// [ApplianceThemeData.progressStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `minimumSize`, `maximumSize` and
+  /// Uses only `fill`, `foreground`, `side`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final ApplianceStyle? style;
 
@@ -242,7 +242,7 @@ class ApplianceProgressRing extends StatefulWidget {
   /// Its style: `fill` (the dark ring) and `foreground` (its lit arc), over
   /// [ApplianceThemeData.progressStyle].
   ///
-  /// Reads only `fill`, `foreground`, `minimumSize`, `maximumSize` and
+  /// Uses only `fill`, `foreground`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final ApplianceStyle? style;
 
@@ -402,7 +402,7 @@ class ApplianceSkeleton extends StatefulWidget {
   ///
   /// `depth` doesn't apply: a skeleton is pressed flat into the panel.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners` and
+  /// Uses only `fill`, `side`, `shape`, `borderRadius`, `corners` and
   /// `shadows`.
   final ApplianceStyle? style;
 
@@ -536,9 +536,7 @@ class ApplianceStatusView extends StatelessWidget {
   /// Its style: `fill` (the sunk bezel) and `foreground` (the lamp), over
   /// [ApplianceThemeData.displayStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `padding`.
   final ApplianceStyle? style;
 
   @override
@@ -734,10 +732,6 @@ class ApplianceMeter extends StatelessWidget {
 
   /// Its style: `fill` (the window) and `foreground` (the needle), over
   /// [ApplianceThemeData.displayStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override

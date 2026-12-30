@@ -90,9 +90,7 @@ class NeumorphicCodeBlock extends StatelessWidget {
   /// This part's style, over [NeumorphicThemeData.codeBlockStyle]: the well's,
   /// `textStyle` and `foreground` the code's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `padding` and `iconSize`.
   final NeumorphicStyle? style;
 
   @override

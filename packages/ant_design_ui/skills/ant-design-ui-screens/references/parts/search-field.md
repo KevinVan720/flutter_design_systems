@@ -15,7 +15,7 @@ A search field narrows a list to what matches the words typed into it.
 `AntSearch(…)`
 
 - `TextEditingController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: Its name, over it.
 - `String? hintText`: Words in the empty field.
 - `String? semanticLabel`: Its name for a screen reader, where no `labelText` shows one; "Search" in the reader's language when null.
@@ -26,7 +26,7 @@ A search field narrows a list to what matches the words typed into it.
 - `ValueChanged<String>? onChanged`: Called with the text as it changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text on Enter and by the button.
 - `bool enabled = true`: Whether it can be used.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

@@ -38,7 +38,7 @@ class HyperMenuBar extends StatelessWidget {
   /// The menus, each an entry with entries of its own.
   final List<HyperMenuEntry> menus;
 
-  /// The bar's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [HyperThemeData.menuStyle]: the feel, the menus'
@@ -140,7 +140,7 @@ class HyperContextMenu extends StatelessWidget {
   /// The menu's rows.
   final List<HyperMenuEntry> entries;
 
-  /// The menu's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [HyperThemeData.menuStyle]: the face, the rows' words and

@@ -34,7 +34,7 @@ class CivicContextMenu extends StatelessWidget {
   /// What it is the menu of.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides for the panel and its rows, as [CivicMenu.style].

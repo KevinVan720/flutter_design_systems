@@ -15,10 +15,10 @@ A password field hides what is typed into it, and shows it when asked.
 
 - `String? labelText`: Identifies the password even when the entry is concealed.
 - `String? hintText`: The tertiary text colour's text while it is empty.
-- `String? helperText`: The note under the rule.
-- `String? errorText`: What is wrong, under the rule in the vermilion; it replaces `helperText`.
-- `TextEditingController? controller`: The text typed; null: the field's own.
-- `FocusNode? focusNode`: The field's focus; null: the field's own.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool isRequired = false`: Whether the label carries the required mark.
 - `bool enabled = true`: Whether it takes text; false holds it, and its eye, in the tertiary text colour.
 - `bool hideOnBlur = false`: Whether a shown password hides when focus leaves the field.

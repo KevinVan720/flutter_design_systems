@@ -77,7 +77,7 @@ class StreamlineTable extends StatelessWidget {
   /// The rows, a widget for each column, usually a [Text].
   final List<List<Widget>> rows;
 
-  /// What a screen reader calls the table.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.tableStyle]: `backgroundColor` (its

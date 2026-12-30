@@ -65,7 +65,7 @@ class WeTable extends StatelessWidget {
   /// The rows, from the top, each with a cell for every column.
   final List<List<Widget>> rows;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [WeThemeData.tableStyle]: the cells' words, their padding and

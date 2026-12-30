@@ -52,8 +52,7 @@ class KeycapAppBar extends StatelessWidget {
   /// the title's colour, [RawStyle.textStyle] its style,
   /// [RawStyle.padding] the bar's.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   /// The bar's height, under the status bar.
@@ -526,9 +525,7 @@ class KeycapNavigationBar extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.navigationStyle]: [RawStyle.backgroundColor]
   /// the strip's colour.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final KeycapStyle? style;
 
   /// The most the reader's text size grows the places' names: past it a name prints
@@ -660,10 +657,7 @@ class KeycapNavigationRail extends StatelessWidget {
   /// [KeycapThemeData.navigationStyle]: [RawStyle.backgroundColor] the rail's background,
   /// [RawStyle.sideColor] the rule at its end.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth` and
-  /// `shadows`.
+  /// Also uses `iconSize` and `mouseCursor`.
   final KeycapStyle? style;
 
   final List<Widget>? _keys;
@@ -823,10 +817,7 @@ class KeycapSideNavigation extends StatelessWidget {
   /// background, [RawStyle.sideColor] the rule at its end, [RawStyle.padding] the
   /// space round its keys.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth` and
-  /// `shadows`.
+  /// Also uses `iconSize` and `mouseCursor`.
   final KeycapStyle? style;
 
   final List<Widget>? _keys;
@@ -1069,10 +1060,7 @@ class KeycapScaffold extends StatelessWidget {
   /// [KeycapNavigationBar.style], [KeycapNavigationRail.style] and
   /// [KeycapSideNavigation.style].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth` and
-  /// `shadows`.
+  /// Also uses `iconSize` and `mouseCursor`.
   final KeycapStyle? style;
 
   Widget _destination(
@@ -1254,8 +1242,7 @@ class KeycapScreen extends StatelessWidget {
   /// `shape`, `borderRadius` and `corners` don't apply: a screen fills its
   /// window, with no outline of its own.
   ///
-  /// Reads only `fill`, `edge`, `side`, `padding`, `minimumSize`, `maximumSize`
-  /// and `fixedSize`.
+  /// Doesn't use `foreground`, `overlay`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// The page's content.
@@ -1548,8 +1535,7 @@ class KeycapPageTitle extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.pageTitleStyle]: [RawStyle.foregroundColor]
   /// the title's colour, [RawStyle.textStyle] its style.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   /// The title.

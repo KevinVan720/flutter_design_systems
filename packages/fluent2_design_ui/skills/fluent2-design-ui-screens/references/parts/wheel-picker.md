@@ -17,7 +17,7 @@ A wheel picker turns through a list of values, one step at a time.
 - `required List<T> items`: Days available in order.
 - `required T value`: Currently selected day.
 - `required ValueChanged<T>? onChanged`: Receives the day at the selected stop.
-- `required String semanticLabel`: What a screen reader calls it.
+- `required String semanticLabel`: The name for a screen reader.
 - `String Function(T)? itemLabel`: A choice's words; null is its `toString`.
 - `int rows = 5`: How many lines show; odd, so one stands in the middle.
 - `bool looping = false`: Whether it turns past its ends.

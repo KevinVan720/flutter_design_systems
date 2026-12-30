@@ -20,7 +20,7 @@ A carousel shows a short series of items that people move through sideways.
 - `RawCarouselController? controller`: Turns it from outside and follows it.
 - `ValueChanged<int>? onPageChanged`: Called when the page shown changes.
 - `String? semanticLabel`: What a screen reader calls it; "Carousel" in the app's language when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassButton`](icon-button.md).
 

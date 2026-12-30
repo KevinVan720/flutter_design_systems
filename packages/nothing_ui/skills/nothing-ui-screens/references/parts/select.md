@@ -22,8 +22,8 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `String? helperText`: A line of help under the field.
 - `String? errorText`: An error message under the field. The edge turns red.
 - `bool required = false`: Whether a choice has to be made. The name gets a star.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `WidgetStatesController? statesController`: The field's states, to read or to set.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 - `NothingStyle? menuStyle`: The menu's look over `NothingThemeData.menuStyle`.
 
 `NothingSelect<T>.pill(…)`: A round button that shows `value` and opens the choices. Also takes `String? semanticLabel`. Without `labelText`, `helperText`, `errorText`, `required`.

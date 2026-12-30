@@ -145,7 +145,7 @@ class StudioApp extends StatefulWidget {
   /// The theme in dark mode; Studio's own ([StudioThemeData.dark]) when null.
   final StudioThemeData? darkTheme;
 
-  /// Light or dark, whatever the device says; the device's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// How tight the controls stand, in light and dark mode alike; each theme's
@@ -584,11 +584,6 @@ class StudioScreen extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.screen].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The page's content.
@@ -972,10 +967,7 @@ class StudioAppShell extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.screen].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// A shell whose places each keep a navigator of their own, starting on
@@ -1264,10 +1256,7 @@ class StudioLoadingState extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.loadingState].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// The word under the lamps, which a screen reader says too; null takes
@@ -1344,10 +1333,7 @@ class StudioErrorState extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.errorState].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// What happened, in a few words.

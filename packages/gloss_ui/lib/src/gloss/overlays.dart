@@ -1,6 +1,4 @@
-/// Gloss's overlays: the dialog, the sheets (from the foot, from the side)
-/// and the action sheet, raised porcelain panels set down over a dimmed
-/// page, and the toast, a floating pearl capsule.
+/// Dialogs, sheets, action sheets and toasts.
 library;
 
 import 'dart:math' as math;
@@ -26,10 +24,10 @@ import 'parts/corners.dart';
 import 'parts/field_room.dart';
 import 'parts/own_tones.dart';
 
-/// One of a [GlossDialog]'s keys.
+/// A button in a [GlossDialog].
 @immutable
 class GlossDialogAction {
-  /// A key reading [label].
+  /// A button [label].
   const GlossDialogAction({
     required this.label,
     this.semanticLabel,
@@ -41,34 +39,32 @@ class GlossDialogAction {
   /// Its text.
   final Widget label;
 
-  /// Spoken name for content that has no plain text.
+  /// The name for a screen reader, where the label isn't text.
   final String? semanticLabel;
 
-  /// The name used for announcements and keyboard matching.
+  /// The name that is read aloud, and that typing finds.
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// Whether it is the dialog's one action: a gel key (ruby when
-  /// [isDestructiveAction]).
+  /// Whether it is the dialog's main action, in the accent colour, or red with
+  /// [isDestructiveAction].
   final bool isDefaultAction;
 
   /// Whether it destroys something.
   final bool isDestructiveAction;
 }
 
-/// A Gloss dialog: a raised porcelain panel rounded 24, its [title], its
-/// [content] and its keys at the foot's end, the confirm last. Its text
-/// scroll under fixed keys when long; the keys stack, the confirm on top,
-/// when they do not fit side by side (a narrow phone, large text). As it
-/// opens, focus goes to the safe key (Keep, beside a Delete).
+/// A dialog with a [title], [content] and [actions], the confirming one last.
+/// Long content scrolls, and buttons that don't fit side by side stand below
+/// each other. The focus starts on the safe button, as on Keep beside Delete.
 ///
 /// ```dart
 /// GlossDialog(title: Text('Delete this week’s plan?'), content: const Text('The 7 dinners in it go back to your recipes.'), actions: [GlossDialogAction(label: Text('Keep'), onPressed: () {}), GlossDialogAction(label: Text('Delete'), onPressed: () {}, isDefaultAction: true, isDestructiveAction: true)])
 /// ```
 class GlossDialog extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A dialog titled [title].
@@ -86,21 +82,14 @@ class GlossDialog extends StatelessWidget {
   /// What it says.
   final Widget? content;
 
-  /// Its keys, in reading order; the confirm last.
+  /// The buttons, in reading order, the confirming one last.
   final List<GlossDialogAction> actions;
 
-  /// Its own style, over [GlossThemeData.dialogStyle]: a glaze on the
-  /// panel (`fill`), its border (`edge`), its corners and its padding.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.dialogStyle].
   final GlossStyle? style;
 
-  /// The widest it stands unless its style says otherwise: a style's
-  /// `fixedSize` or `maximumSize` width sets it, wider for a picture in a
-  /// viewer, still a margin in from the screen's edges.
+  /// The widest it gets, unless [style] sets a `fixedSize` or `maximumSize`, as
+  /// for a picture.
   ///
   /// ```dart
   /// GlossDialog(style: const GlossStyle(maximumSize: WidgetStatePropertyAll(Size(760, double.infinity))), title: Text(name), content: picture)
@@ -230,8 +219,7 @@ class GlossDialog extends StatelessWidget {
   }
 }
 
-/// A raised porcelain panel: a dialog's, a sheet's, glazed and rimmed as
-/// [style] and the theme's [GlossThemeData.dialogStyle] say.
+/// The panel of a dialog or a sheet, in its [style].
 GlossSurfaceDecoration _panel(GlossThemeData theme, [GlossStyle? style]) {
   final c = theme.colors;
   final layered = RawStyleOf([style, theme.dialogStyle], const {});
@@ -267,11 +255,10 @@ GlossSurfaceDecoration _panel(GlossThemeData theme, [GlossStyle? style]) {
   return face;
 }
 
-/// Shows the dialog [builder] makes over a dimmed page: it rises from 96%
-/// of its size on Gloss's panel spring and fades in. Escape or Back closes
-/// it, and a press on the page round it when [barrierDismissible] (null: a
-/// dialog yes, an alert no). An [isAlert] dialog asks for an answer: a
-/// screen reader hears an alert.
+/// Shows the dialog that [builder] builds. Escape and back close it, and so
+/// does a press outside unless [barrierDismissible] is false, which it is for
+/// an [isAlert] dialog. Use that one for a question that needs an answer; a
+/// screen reader reads it as an alert.
 ///
 /// ```dart
 /// showGlossDialog<bool>(context: context, isAlert: true, builder: (context) => const GlossDialog(title: Text('Delete?')))
@@ -313,21 +300,20 @@ Future<T?> showGlossDialog<T>({
   );
 }
 
-/// Damping of the closing spring shared by dialogs and sheets.
+/// The damping of the spring that closes dialogs and sheets.
 const double _fallDamping = 1.02;
 
-/// The stiffness of a fall over [ms] milliseconds, as the dialog's 320 falls
-/// at 640 (a spring's time goes as one over the root of its stiffness).
+/// The stiffness for closing in [ms] milliseconds.
 double _fallStiffness(int ms) => 640 * (320 / ms) * (320 / ms);
 
-/// Adapts the panel's opening spring to the route duration.
+/// The stiffness for opening in the route's time.
 double _riseStiffness(int ms) {
   final scale = _PanelCurve._span * 1000 / ms;
   return 520 * scale * scale;
 }
 
-/// The fall itself at the dialog's time: from rest at 1 toward 0. Every
-/// route's fall is this one, run faster or slower to its own time.
+/// How far a closing panel is, from 1 to 0. Every route uses it, at its own
+/// speed.
 final SpringSimulation _fall = SpringSimulation(
   SpringDescription.withDampingRatio(
     mass: 1,
@@ -339,7 +325,7 @@ final SpringSimulation _fall = SpringSimulation(
   0,
 );
 
-/// Converts a closing spring's position to the opacity animation's clock.
+/// Turns the closing spring's position into the clock of the fade.
 double _fallClock(double p) {
   const time = 0.32;
   if (p >= 1) return 1;
@@ -357,15 +343,13 @@ double _fallClock(double p) {
   return 1 - (lo + hi) / 2 / time;
 }
 
-/// How much of a dialog or a sheet shows on its way in, at [clock] of its
-/// route's time ([_Arrival]): eased out over the first half, as before
-/// ui_core ran the routes.
+/// How visible a dialog or a sheet is while it opens, at [clock] of its route's
+/// time.
 double _arriving(double clock) =>
     Curves.easeOut.transform((clock / 0.5).clamp(0.0, 1.0));
 
-/// How much of a dialog or a sheet shows at presence [t] once in (dragged):
-/// eased out by nine tenths of the way; going ([closing]), eased in on the
-/// fall's clock.
+/// How visible a dialog or a sheet is at presence [t] when open, dragged or
+/// [closing].
 double _shown(double t, {required bool closing}) {
   final p = t.clamp(0.0, 1.0);
   return closing
@@ -373,8 +357,7 @@ double _shown(double t, {required bool closing}) {
       : Curves.easeOut.transform((p / 0.9).clamp(0.0, 1.0));
 }
 
-/// A sheet fading as it slides, coming ([_arriving] over its route's [ms])
-/// and going ([_shown]).
+/// A sheet that fades as it slides in and out.
 class _Fade extends StatelessWidget {
   const _Fade({required this.animation, required this.ms, required this.child});
 
@@ -399,8 +382,7 @@ class _Fade extends StatelessWidget {
   );
 }
 
-/// A dialog rising on its route's spring presence (0 gone, 1 open): it
-/// fades as [_shown] and grows from [scaleFrom].
+/// A dialog that fades and grows from [scaleFrom] as it opens.
 class _Rise extends StatelessWidget {
   const _Rise({
     required this.animation,
@@ -434,8 +416,7 @@ class _Rise extends StatelessWidget {
   );
 }
 
-/// A curve shaped like Gloss's panel spring, settling without a bounce a
-/// person would see.
+/// A curve like Gloss's panel spring, without a bounce.
 class _PanelCurve extends Curve {
   const _PanelCurve();
 
@@ -461,8 +442,7 @@ class _PanelCurve extends Curve {
   double transformInternal(double t) => _spring.x(t * _span);
 }
 
-/// A whole page raised as a sheet ([GlossSheetPage.fullScreen]) rising from
-/// [from] (a share of its own size) on a curve shaped like the panel spring.
+/// A full-screen page that slides in from [from], a share of its size.
 class _Arrive extends StatefulWidget {
   const _Arrive({
     required this.animation,
@@ -533,11 +513,9 @@ class _ArriveState extends State<_Arrive> {
   }
 }
 
-/// Shows a sheet [builder] fills: on a phone a porcelain panel rising from
-/// the foot, its top rounded 24 with a grip pressed into it; in a window
-/// [dialogFrom] wide a panel 560 wide in the middle, as a dialog, with no grip
-/// (null keeps it at the foot there too). A drag down on the panel at the foot,
-/// a press on the dimmed page or Escape closes it.
+/// Shows a sheet with [builder]'s content: from the bottom on a phone, in the
+/// middle and 560 wide in a window at least [dialogFrom] wide. Dragging it
+/// down, pressing outside it or Escape closes it.
 ///
 /// ```dart
 /// showGlossSheet<void>(context: context, title: Text('Filters'), builder: (context) => const Text('Vegetarian'))
@@ -580,9 +558,8 @@ Future<T?> showGlossSheet<T>({
   );
 }
 
-/// The scrim fades in over [ms], follows the panel while it is dragged,
-/// and fades out with the closing transition. With less motion it comes and
-/// goes with its panel's short fade.
+/// What covers the page behind a sheet. It fades in over [ms] and follows the
+/// sheet while it is dragged.
 RawBarrierBuilder _scrim(Color color, int ms) =>
     (context, animation) => rawReduceMotionOf(context)
     ? FadeTransition(
@@ -605,8 +582,7 @@ RawBarrierBuilder _scrim(Color color, int ms) =>
         },
       );
 
-/// Supplies elapsed opening time to [builder]. While dragging or closing,
-/// the panel's position drives the scrim instead.
+/// Gives [builder] the time since the sheet began to open.
 class _Arrival extends StatefulWidget {
   const _Arrival({
     required this.animation,
@@ -693,11 +669,8 @@ class _ArrivalState extends State<_Arrival>
   );
 }
 
-/// A sheet's route: ui_core's bottom sheet on Gloss's panel spring. A tap on
-/// the scrim above or beside the sheet closes it; a screen reader closes it
-/// with its close bead, Escape or Back (and the sheet's own dismiss), so the
-/// scrim, which runs on under the sheet, is not a node of its own that would
-/// outline the sheet's controls too.
+/// The route of a sheet. A screen reader closes it with its button, Escape or
+/// back, so what covers the page isn't read.
 class _SheetRoute<T> extends RawBottomSheetRoute<T> {
   _SheetRoute({
     super.settings,
@@ -727,8 +700,7 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
   bool get semanticsDismissible => false;
 }
 
-/// A sheet narrower than the screen (framed on a desk, an action sheet): a
-/// tap on the dimmed page beside it closes it, as one above it does.
+/// Closes a sheet narrower than the window when the page beside it is pressed.
 class _TapBeside extends StatelessWidget {
   const _TapBeside({required this.close, required this.child});
 
@@ -911,14 +883,11 @@ class _Sheet extends StatelessWidget {
   }
 }
 
-/// The router's page for a route raised as a sheet: its screen on a glazed
-/// panel risen from the bottom edge, a grip pressed into its top, edge to
-/// edge on a phone; in the middle of a window [dialogFrom] wide it is framed,
-/// 560 wide, with no grip. It stands at most 88% of the screen tall, or as tall
-/// as its content when [drawer]; [fullScreen] raises a whole page instead. Its screen reads the route as
-/// a sheet ([RawRoutePresentation.sheet]), so the bar's way out is a close. A
-/// tap on the scrim above it, Escape or Back closes it. A go_router route's
-/// `pageBuilder` returns it with the route's `state.pageKey`.
+/// A page for a router that opens as a sheet: from the bottom on a phone, in
+/// the middle and 560 wide in a window at least [dialogFrom] wide. It is 88% of
+/// the screen tall, or as tall as its content with [drawer]; [fullScreen] shows
+/// a whole page. Return it from a go_router route's `pageBuilder` with
+/// `state.pageKey`.
 ///
 /// ```dart
 /// GlossSheetPage<void>(key: state.pageKey, child: const AddRecipePage())
@@ -936,18 +905,17 @@ class GlossSheetPage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// The sheet's screen, usually a `GlossScreen`.
+  /// The sheet's content, usually a `GlossScreen`.
   final Widget child;
 
-  /// Whether it stands as tall as its content rather than 88% of the
-  /// screen.
+  /// Whether it is as tall as its content.
   final bool drawer;
 
-  /// Whether it is raised as a whole page rather than a sheet.
+  /// Whether it covers the whole screen.
   final bool fullScreen;
 
-  /// The window's width from which it stands in the middle as a dialog; null: it
-  /// stands at the foot of every window.
+  /// The window width from which it opens in the middle; null always opens it
+  /// from the bottom.
   final double? dialogFrom;
 
   @override
@@ -1030,8 +998,7 @@ class _WholePageRoute<T> extends PageRouteBuilder<T> with RawPageRouteTimes<T> {
   Duration get reverseMotionDuration => const Duration(milliseconds: 300);
 }
 
-/// A [GlossSheetPage]'s panel: the glaze, the grip, and the screen under
-/// it, framed as [showGlossSheet]'s.
+/// The panel of a [GlossSheetPage].
 class _PageSheet extends StatelessWidget {
   const _PageSheet({required this.drawer, required this.child});
 
@@ -1104,10 +1071,9 @@ class _PageSheet extends StatelessWidget {
   }
 }
 
-/// Shows a side sheet [builder] fills: a porcelain panel the page's height
-/// sliding in from the reading end (or [edge]), rounded on its inner side,
-/// its [title] and a close bead at the top. A drag toward its edge, a press
-/// on the dimmed page or Escape closes it.
+/// Shows a sheet with [builder]'s content at the side, as tall as the page,
+/// with its [title] and a close button. Dragging it to its [edge], pressing
+/// outside it or Escape closes it.
 ///
 /// ```dart
 /// showGlossSideSheet<void>(context: context, title: Text('Filters'), builder: (context) => const Text('Vegetarian'))
@@ -1149,9 +1115,8 @@ Future<T?> showGlossSideSheet<T>({
   );
 }
 
-/// The side sheet's route: as the sheet's, its barrier is no node of its own
-/// for a screen reader (it would outline the whole window, past what a tap
-/// reaches); the panel's close bead and Escape close it.
+/// The route of a side sheet. A screen reader closes it with its button or
+/// Escape, so what covers the page isn't read.
 class _SideSheetRoute<T> extends RawSideSheetRoute<T> {
   _SideSheetRoute({
     required super.builder,
@@ -1267,10 +1232,10 @@ class _SidePanel extends StatelessWidget {
   }
 }
 
-/// One of an action sheet's keys.
+/// A button in an action sheet.
 @immutable
 class GlossSheetAction<T> {
-  /// A key reading [label] that closes the sheet with [value].
+  /// A button [label] that closes the sheet with [value].
   const GlossSheetAction({
     required this.label,
     this.semanticLabel,
@@ -1283,30 +1248,28 @@ class GlossSheetAction<T> {
   /// Its text.
   final Widget label;
 
-  /// Spoken name for content that has no plain text.
+  /// The name for a screen reader, where the label isn't text.
   final String? semanticLabel;
 
-  /// The name used for announcements and keyboard matching.
+  /// The name that is read aloud, and that typing finds.
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
-  /// What the sheet closes with when it is pressed.
+  /// What the sheet returns when it is pressed.
   final T value;
 
-  /// Its glyph: an [Icon] (sized and coloured by the key), an SVG, a painted
-  /// mark.
+  /// An icon; an [Icon] takes the button's size and colour.
   final Widget? icon;
 
-  /// Whether it destroys something: danger text colour.
+  /// Whether it destroys something, which makes its text red.
   final bool isDestructiveAction;
 
-  /// Whether it can be pressed.
+  /// Whether it can be used.
   final bool enabled;
 }
 
-/// Shows an action sheet: a few things to do with what was pressed, as
-/// pearl keys stacked on a porcelain panel rising from the foot, or in the
-/// middle of a window [dialogFrom] wide, a cancel key apart under them. It
-/// closes with the pressed key's value, or null.
+/// Shows a list of actions with a cancel button: from the bottom on a phone, in
+/// the middle in a window at least [dialogFrom] wide. Returns the value of the
+/// one pressed, or null.
 ///
 /// ```dart
 /// showGlossActionSheet<String>(context: context, title: Text('Lemon risotto'), actions: const [GlossSheetAction(label: Text('Add to week'), value: 'add'), GlossSheetAction(label: Text('Delete'), value: 'delete', isDestructiveAction: true)])
@@ -1512,8 +1475,8 @@ Color _readableOn(GlossSurfaceDecoration face, Color words) =>
     ? const Color(0xff7ff8c7)
     : words;
 
-/// Where Gloss's toasts float: put it once under [GlossTheme], above the
-/// navigator, and call [showGlossToast].
+/// Shows toasts. Put it once under [GlossTheme] and above the navigator, then
+/// call [showGlossToast]. [GlossApp] includes it.
 ///
 /// ```dart
 /// GlossToaster(child: child)
@@ -1661,9 +1624,9 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// Shows [message] in a toast at the foot of the screen for [duration]
-/// with an [actionLabel] key that runs [onAction]. The default duration is
-/// four seconds, or ten seconds when an action is offered.
+/// Shows [message] at the bottom of the screen for [duration], with an optional
+/// button [actionLabel] that calls [onAction]. It stays four seconds by
+/// default, ten with a button.
 ///
 /// ```dart
 /// showGlossToast(context, Text('Added to Thursday'), actionLabel: Text('Undo'))

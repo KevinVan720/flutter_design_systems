@@ -220,11 +220,8 @@ class ExpressivePressable extends StatefulWidget {
 
   /// Per-widget visual overrides, ahead of [componentStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `minimumSize`, `iconSize`,
-  /// `iconColor`, `borderRadius`, `maximumSize`, `fixedSize`, `alignment`,
-  /// `mouseCursor`, `elevation`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `mouseCursor` and
+  /// `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The containing component's theme.
@@ -343,13 +340,13 @@ class ExpressivePressable extends StatefulWidget {
   /// target growing away from it.
   final AlignmentGeometry tapTargetAlignment;
 
-  /// The focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether to take focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// A controller reporting and driving the interaction states.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// The mouse cursor; the clickable cursor when enabled.

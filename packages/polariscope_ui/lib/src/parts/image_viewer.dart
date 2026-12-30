@@ -61,10 +61,10 @@ class PolariscopeThumbnail extends StatelessWidget {
   /// What a screen reader says; null: the image's title.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [PolariscopeThemeData.mediaStyle]: `backgroundColor` (its

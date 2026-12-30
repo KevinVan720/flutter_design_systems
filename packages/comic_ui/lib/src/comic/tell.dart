@@ -81,8 +81,7 @@ class ComicBanner extends StatelessWidget {
 
   /// This banner's style, over [ComicComponentThemes.bannerStyle]: the panel (fill, side, shape, padding) and the text (foreground, textStyle).
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Message text.
@@ -190,7 +189,7 @@ class ComicCircularProgressIndicator extends StatefulWidget {
 
   /// This circular progress indicator's style, over [ComicComponentThemes.progressStyle]: foreground (the colour), fill (the track), side or edge (the contour).
   ///
-  /// Reads only `fill`, `foreground`, `edge` and `side`.
+  /// Uses only `fill`, `foreground`, `edge` and `side`.
   final ComicStyle? style;
 
   /// Completed fraction, or null while the end is unknown.
@@ -384,8 +383,7 @@ class ComicLinearProgressIndicator extends StatefulWidget {
 
   /// This linear progress indicator's style, over [ComicComponentThemes.progressStyle]: foreground (the bar), fill (the track), side or edge (its border), shape.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`
-  /// and `corners`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Completed fraction, or null while unknown.
@@ -534,8 +532,7 @@ class ComicSkeleton extends StatefulWidget {
   ///
   /// `side` doesn't apply: a placeholder is a flat block, with no border.
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `edge`, `padding` and `textStyle`.
   final ComicStyle? style;
 
   /// Its width; null fills the width it is given (160 in a [Row], which gives none).
@@ -657,10 +654,6 @@ class ComicBadge extends StatelessWidget {
     : assert(count >= 0, 'a badge\'s count is never below nothing');
 
   /// Appearance above the badge component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// Count displayed without clipping.
@@ -753,8 +746,7 @@ class ComicSuccessState extends StatelessWidget {
 
   /// This success state's style, over [ComicComponentThemes.emptyStateStyle]: as [ComicBanner] reads it, over the banner style.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`. Also uses `overlay`.
   final ComicStyle? style;
 
   /// Result heading.

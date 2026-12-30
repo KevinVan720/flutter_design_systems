@@ -16,14 +16,14 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - `String code`
 - `String? label`: The name of the file.
 - `bool lineNumbers = false`: Shows the numbers.
-- `bool wrap = false`: Whether a long line goes on under itself instead of scrolling.
-- `TextDirection? textDirection`: Which way the lines run; null: from left to right, as code does.
-- `bool copyable = true`: Whether it offers a copy.
+- `bool wrap = false`: Whether long lines wrap.
+- `TextDirection? textDirection`: The direction of the lines, left to right when null.
+- `bool copyable = true`: Whether there is a copy button.
 - `VoidCallback? onCopy`: Called after the code was copied.
-- `String? copyLabel`: The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`, in the reader's language.
-- `String? copiedLabel`: The copy button's word for a moment after a copy; null: `RawWidgetsLocalizations.copiedLabel`.
+- `String? copyLabel`: The copy button's label; ui_core's when null.
+- `String? copiedLabel`: The copy button's label just after copying; ui_core's when null.
 
-`GlossCodeBlock.lines(…)`: `lines` one by one: a change, or lines in their colours. Also takes `List<RawCodeLine> lines`. Without `code`.
+`GlossCodeBlock.lines(…)`: Code line by line, for a change or for colours. Also takes `List<RawCodeLine> lines`. Without `code`.
 
 ## Review a change
 

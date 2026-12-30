@@ -8,30 +8,28 @@ import 'popovers.dart';
 import 'theme.dart';
 import 'parts/menu_parts.dart' show glossPanelInset;
 
-/// Gloss's menu over a selection: Cut, Copy, Paste, Select all and what else
-/// the platform offers, in the app's language. On a phone or a tablet a row of
-/// menu rows above the selection, on a desktop a column of them at the pointer,
-/// both on Gloss's menu panel.
+/// The menu for selected text: Cut, Copy, Paste, Select all and what else the
+/// platform offers. It is a row above the text on a phone or a tablet, a list
+/// at the pointer on a desktop.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: GlossTextSelectionMenu.editable)
 /// ```
 class GlossTextSelectionMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const GlossTextSelectionMenu({
     super.key,
     required this.anchors,
     required this.buttonItems,
   });
 
-  /// Where the selection is ([EditableTextState.contextMenuAnchors]).
+  /// Where the selection is, from [EditableTextState.contextMenuAnchors].
   final TextSelectionToolbarAnchors anchors;
 
   /// The entries ([EditableTextState.contextMenuButtonItems]).
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection, for a field's
-  /// `contextMenuBuilder`.
+  /// The menu for a field's `contextMenuBuilder`.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,
@@ -125,9 +123,7 @@ class GlossTextSelectionMenu extends StatelessWidget {
   }
 }
 
-/// Gloss's selection handles: a glazed jade bead, lit at its top, on a
-/// stem under each end of the selection. On a desktop there are none, as a
-/// pointer selects by dragging.
+/// The handles at the ends of selected text, on a phone or a tablet.
 ///
 /// ```dart
 /// RawTextField(selectionControls: GlossTextSelectionControls.forPlatform(defaultTargetPlatform))
@@ -144,8 +140,7 @@ abstract final class GlossTextSelectionControls {
     },
   );
 
-  /// The handles for [platform]: [touch] on Android, iOS and Fuchsia, none on
-  /// macOS, Windows and Linux.
+  /// [touch] on Android, iOS and Fuchsia, none on other platforms.
   static TextSelectionControls forPlatform(TargetPlatform platform) =>
       switch (platform) {
         TargetPlatform.android ||
@@ -194,22 +189,20 @@ class _HandlePainter extends CustomPainter {
       oldDelegate.glint != glint;
 }
 
-/// Gloss's lens over the text under a drag on Android and iOS: the menu panel's
-/// corners on a soft shadow, placed and moved as the platform's own.
+/// The magnifier over the text while dragging, on Android and iOS.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: GlossTextMagnifier.configuration)
 /// ```
 class GlossTextMagnifier extends StatelessWidget {
-  /// A lens over the drag [magnifierInfo] tells of.
+  /// A magnifier for the drag in [magnifierInfo].
   const GlossTextMagnifier({
     super.key,
     required this.magnifierInfo,
     this.controller,
   });
 
-  /// The lens on Android and iOS, none elsewhere: a field's
-  /// `magnifierConfiguration`.
+  /// The magnifier for a field's `magnifierConfiguration`.
   static const TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(magnifierBuilder: _build);
 
@@ -225,10 +218,10 @@ class GlossTextMagnifier extends StatelessWidget {
     _ => null,
   };
 
-  /// Where the drag is, from the configuration's builder.
+  /// Where the drag is.
   final ValueNotifier<MagnifierInfo> magnifierInfo;
 
-  /// Shows and hides the lens, from the configuration's builder.
+  /// Shows and hides the magnifier.
   final MagnifierController? controller;
 
   @override

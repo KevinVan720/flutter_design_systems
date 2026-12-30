@@ -55,8 +55,8 @@ class BrutalMentions extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.mentionsStyle] and [BrutalThemeData.menuStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconColor`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override

@@ -14,13 +14,13 @@ A search field narrows a list to what matches the words typed into it.
 
 `StudioSearchField(…)`
 
-- `TextEditingController? controller`: The text; yours to dispose.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? hintText`: Prompt shown before a query is entered.
 - `Widget? hint`: The hint as a widget, in `hintText`'s place (the widget wins).
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
 - `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
-- `bool enabled = true`: Whether it takes text.
+- `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`
 - `String? semanticLabel`: What a screen reader calls it; its `hintText` when null.
 - `String? clearLabel`: The clear key's name; when null, the localized `RawWidgetsLocalizations.clearButtonTooltip` ("Clear").

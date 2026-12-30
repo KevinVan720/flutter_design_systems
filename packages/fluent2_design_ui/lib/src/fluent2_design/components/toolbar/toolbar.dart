@@ -178,10 +178,6 @@ class Fluent2Toolbar extends StatelessWidget {
   /// ([Fluent2ComponentThemes.toolbar]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -326,7 +322,7 @@ class Fluent2ToolbarGroup extends StatelessWidget {
   /// The group's commands, toggles and dividers, in order.
   final List<Fluent2ToolbarItem> items;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Whether the items stand one under another.
@@ -336,10 +332,6 @@ class Fluent2ToolbarGroup extends StatelessWidget {
   /// ([Fluent2ComponentThemes.toolbar]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -462,7 +454,7 @@ class Fluent2ToolbarToggleGroup<T> extends StatelessWidget {
   /// group out of use.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Whether any number may be chosen (ToolbarToggleButtons); false is one
@@ -479,10 +471,6 @@ class Fluent2ToolbarToggleGroup<T> extends StatelessWidget {
   /// ([Fluent2ComponentThemes.toolbar]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

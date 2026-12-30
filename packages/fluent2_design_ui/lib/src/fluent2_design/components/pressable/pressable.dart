@@ -202,10 +202,10 @@ class Fluent2Pressable extends StatelessWidget {
   /// no words, role or state of its own.
   final bool semantics;
 
-  /// Its focus node, when the caller moves focus itself.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a long press does (a row's context menu on a phone).
@@ -218,7 +218,7 @@ class Fluent2Pressable extends StatelessWidget {
   /// The pointer over it. Null: a click where it presses.
   final MouseCursor? mouseCursor;
 
-  /// The states, when the caller watches or drives them.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Whether, where a touch reaches it ([Fluent2Layout.padded]), the press

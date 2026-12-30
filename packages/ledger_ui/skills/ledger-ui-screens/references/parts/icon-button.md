@@ -18,7 +18,7 @@ An icon button is a button with a symbol in place of words.
 - `required VoidCallback? onPressed`: Adds one day to the current loan period.
 - `LedgerIconButtonSize size = LedgerIconButtonSize.medium`: How large it stands.
 - `bool showBadge = false`: Whether it carries the green dot.
-- `FocusNode? focusNode`: The button's focus; never disposed when given.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`
 - `AlignmentDirectional tapAlignment = AlignmentDirectional.center`: Where the surface stands in its tap target where the target is larger: centred, or on the edge a keyline runs (`AlignmentDirectional.centerStart` at the start of a column, `AlignmentDirectional.centerEnd` at its end), the target growing away from it.
 - `bool? selected`: Whether it is a toggle that is on: filled in the text colour, its glyph in the paper, as a chosen filter pill; heard as pressed.

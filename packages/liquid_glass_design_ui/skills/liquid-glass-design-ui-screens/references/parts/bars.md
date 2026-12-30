@@ -29,7 +29,7 @@ The bar at the foot of an opened page.
 `GlassToolbar(…)`
 
 - `required List<Widget> children`: Its groups, words and spacers, in reading order.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `GlassBarSpacer`
 

@@ -72,10 +72,10 @@ class CivicCheckboxGroup<T> extends StatelessWidget {
   /// keeps its state, also under [selectAllLabel]'s box.
   final bool Function(T value)? isEnabled;
 
-  /// The question: the group's name.
+  /// The label above it.
   final String? labelText;
 
-  /// How to answer.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix; null while the answers are fine.

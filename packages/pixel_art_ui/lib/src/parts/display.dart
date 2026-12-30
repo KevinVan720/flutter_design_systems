@@ -62,7 +62,7 @@ class PixelScrollArea extends StatelessWidget {
   /// Whether the area is a tab stop.
   final bool focusable;
 
-  /// What a screen reader calls the area.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [PixelThemeData.scrollAreaStyle], for the thumb's
@@ -195,7 +195,7 @@ class PixelSplitView extends StatefulWidget {
   /// The second pane's least extent.
   final double minSecond;
 
-  /// What a screen reader calls the divider.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [PixelThemeData.splitViewStyle], for the divider's
@@ -359,7 +359,7 @@ class PixelCarousel extends StatelessWidget {
   /// Called with the slide shown.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the arrows and pips show under the frame.
@@ -810,7 +810,7 @@ class PixelAvatarGroup extends StatelessWidget {
   /// is as wide as they are at every text size.
   final int size;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [PixelThemeData.avatarStyle]: the count disc's face

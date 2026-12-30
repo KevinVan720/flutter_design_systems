@@ -142,7 +142,7 @@ class GlassChatBubble extends StatelessWidget {
   /// The sentence a screen reader hears instead of the one made of the sender, [text], the time and the status.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

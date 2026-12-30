@@ -24,7 +24,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `GlassTextFieldStyle? fieldStyle`: The field: a white box with a line with a Mac's sizes and a soft grey capsule elsewhere when null; or as asked, also a capsule of glass or no box.
 - `String? semanticLabel`: What a screen reader calls the field.
 - `String? errorText`: What is wrong with the choice, in words under it, or null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

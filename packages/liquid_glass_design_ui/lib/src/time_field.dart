@@ -52,7 +52,7 @@ class TimeField extends StatefulWidget {
   /// How dark it is, and how much contrast it has.
   final double dark, strong;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -182,7 +182,7 @@ class DateField extends StatefulWidget {
   /// How dark it is, and how much contrast it has.
   final double dark, strong;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

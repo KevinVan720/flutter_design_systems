@@ -13,16 +13,16 @@ A text area takes an answer of several lines.
 
 `StreamlineTextField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: The focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? label`: The field's name, over its window.
 - `String? hintText`: Printed on the dial while the field is empty.
-- `String? helperText`: Help below the window.
-- `String? errorText`: An error below the window, in place of `helperText`.
-- `bool enabled = true`: Whether it takes input.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether its text can be selected but not changed.
 - `bool obscureText = false`: Whether its text is hidden, for passwords.
-- `bool autofocus = false`: Whether it takes the focus when first shown.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The keyboard to show.
 - `TextInputAction? textInputAction`: The keyboard's action key.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalises.

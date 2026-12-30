@@ -103,9 +103,7 @@ class Fluent2Radio<T> extends StatelessWidget {
 
   /// This radio's own look, slot by slot, over the radio theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `tapTargetSize`.
+  /// Doesn't use `iconSize`.
   final Fluent2Style? style;
 
   @override
@@ -443,10 +441,6 @@ class Fluent2RadioGroup<T> extends StatefulWidget {
   /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.radio].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

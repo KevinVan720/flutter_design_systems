@@ -1148,10 +1148,6 @@ class NeumorphicSurface extends StatelessWidget {
   final double depression;
 
   /// The widget override, read before [themeStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The owning component's theme.
@@ -1444,10 +1440,6 @@ class NeumorphicSlab extends StatelessWidget {
 
   /// Surface, outline, padding, minimum size and inherited content styling,
   /// before the card component theme. Explicit child styles keep precedence.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The space inside the card: null is [inset], 20 on a phone and 24 on a desktop.
@@ -1519,10 +1511,6 @@ class NeumorphicWell extends StatelessWidget {
 
   /// Surface, outline, padding, minimum size and inherited content styling.
   /// Explicit child styles keep precedence.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// A small well: a stat, a note, one line.

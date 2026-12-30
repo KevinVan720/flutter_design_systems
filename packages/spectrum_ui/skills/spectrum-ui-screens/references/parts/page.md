@@ -21,7 +21,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `Color? color`: The app's colour for the system; the light page's when null.
 - `SpectrumThemeData? theme`: The light theme; `SpectrumThemeData.light` when null.
 - `SpectrumThemeData? darkTheme`: The dark theme; `SpectrumThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; the system's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `Locale? locale`: The language; the system's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
@@ -91,7 +91,7 @@ An icon in one colour.
 - `SpectrumIconData icon`: The icon.
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
-- `String? semanticLabel`: What a screen reader hears.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Spectrum's own theme, it does).
 
 ## `SpectrumIllustration`

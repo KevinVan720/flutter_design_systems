@@ -13,18 +13,18 @@ A password field hides what is typed into it, and shows it when asked.
 
 `BrutalPasswordField(…)`
 
-- `TextEditingController? controller`: The password.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: Identifies the password even when the entry is concealed.
-- `String? hintText`: The grey words in the empty box.
-- `String? helperText`: Help under the box.
-- `String? errorText`: What is wrong, under the box in red.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's action key is pressed.
 - `TextInputAction? textInputAction`: The keyboard's action key.
 - `Iterable<String>? autofillHints = const [AutofillHints.password]`: What autofill may offer: a saved password, or a new one.
 - `List<TextInputFormatter>? inputFormatters`: Formatters run on every edit.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`
 - `(String, String)? revealLabels`: The eye button's names while the text is hidden and shown, in that order (pass them in the app's language); null takes ui_core's.
 - `VoidCallback? onEditingComplete`: Called when the keyboard's action key finishes the edit, in place of the platform's (which lets go of the focus): move to the next field.

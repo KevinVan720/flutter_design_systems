@@ -943,8 +943,7 @@ class KeycapLineChart extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.chartStyle]: fill (the well's background)
   /// and padding.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1035,8 +1034,7 @@ class KeycapAreaChart extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.chartStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1127,8 +1125,7 @@ class KeycapBarChart extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.chartStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1219,8 +1216,7 @@ class KeycapDonutChart extends StatefulWidget {
 
   /// Overrides, over [KeycapThemeData.chartStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1699,7 +1695,7 @@ class KeycapSparkline extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.chartStyle]: foreground (the line).
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final KeycapStyle? style;
 
   @override

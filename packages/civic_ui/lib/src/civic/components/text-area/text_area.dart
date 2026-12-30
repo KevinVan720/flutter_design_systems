@@ -62,16 +62,16 @@ class CivicTextArea extends StatefulWidget {
   }) : assert(maxLength == null || maxLength > 0),
        assert(minLines > 0 && maxLines >= minLines);
 
-  /// The text; null keeps its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// The question.
+  /// The label above it.
   final String? labelText;
 
-  /// How to answer.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix; null while the answer is fine.
@@ -89,7 +89,7 @@ class CivicTextArea extends StatefulWidget {
   /// [errorText] too.
   final Widget? error;
 
-  /// Shown while the area is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// How the text could go on, whole, from its first letter: while the caret is
@@ -120,7 +120,7 @@ class CivicTextArea extends StatefulWidget {
   /// Whether the question is the page's heading.
   final bool isPageHeading;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its text can be read and copied but not changed.
@@ -141,10 +141,6 @@ class CivicTextArea extends StatefulWidget {
   /// Overrides for the well's look.
   ///
   /// `iconSize` doesn't apply: it holds words only, no glyph.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override

@@ -749,7 +749,7 @@ class StreamlineBreadcrumb extends StatelessWidget {
   /// The pages, from the top down to the current one.
   final List<StreamlineCrumb> crumbs;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.breadcrumbStyle]: `foregroundColor`
@@ -874,7 +874,7 @@ class StreamlinePagination extends StatelessWidget {
   /// Called with the page to go to; the keys are off when null.
   final ValueChanged<int>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.paginationStyle]: `foregroundColor`

@@ -313,13 +313,13 @@ class PixelRating extends StatelessWidget {
   /// Whether it only shows a value.
   final bool readOnly;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [PixelThemeData.ratingStyle], for each state: the
@@ -516,7 +516,7 @@ class PixelMeter extends StatelessWidget {
   /// Where the reading is best; the middle of the range when null.
   final double? optimum;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The reading's words for a screen reader; its percentage when null.

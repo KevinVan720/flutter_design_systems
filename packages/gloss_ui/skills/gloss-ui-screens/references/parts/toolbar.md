@@ -21,11 +21,11 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `GlossButtonGroupItem(…)`
 
-- `required Widget label`: What the key says; with `GlossButtonGroup.iconsOnly`, what a screen reader and the tooltip say.
-- `String? semanticLabel`: Spoken name for content that has no plain text.
-- `required VoidCallback? onPressed`: What the key does; null disables it.
-- `Widget? icon`: The key's glyph, before its text: an `Icon` (sized and coloured by the key), an SVG, a painted mark.
-- `bool? selected`: Whether the key latches: on (true) it stays sunk into the trough, as a key held down, and a screen reader hears it selected; off (false) it stands up.
+- `required Widget label`: The label.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
+- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
+- `Widget? icon`: An icon before the label; an `Icon` takes the button's size and colour.
+- `bool? selected`: Whether the button stays down: true or false for one that toggles, null for a plain button.
 
 ## Format a note
 

@@ -22,6 +22,12 @@ import 'shadow.dart';
 /// [RawStyle.backgroundColor] is the paper inside the line, [RawStyle.sideColor] the
 /// line's colour, [RawStyle.foregroundColor] the text.
 ///
+/// A component uses `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
+/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+/// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
+/// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`. Where it
+/// uses others, its `style` says so.
+///
 /// ```dart
 /// final wide = SketchStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));
 /// ```

@@ -24,14 +24,14 @@ A multi-select is a field that holds several answers from a list.
 - `T? Function(String)? onCreate`: Makes a choice of what was typed, or null to refuse it; without it only `options` can be taken.
 - `int? maxCount`: The most it holds; any number when null.
 - `List<String> separators = const [',']`: The letters that end a tag, besides Enter.
-- `TextEditingController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: Its name, over it.
 - `String? hintText`: What stands in it while it is empty.
 - `String? helperText`: A line of help under it.
 - `String? errorText`: What is wrong, in place of `helperText`.
 - `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
-- `bool required = false`: Whether a choice has to be made.
+- `bool required = false`: Whether it has to be filled in.
 - `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
 - `AntFieldVariant? variant`: How its box looks; as its form says when null.
 - `AntStyle? popupStyle`: The list's look over `AntThemeData.dropdownStyle`.

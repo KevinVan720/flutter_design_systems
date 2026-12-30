@@ -132,10 +132,10 @@ class LedgerDatePicker extends StatefulWidget {
   /// How it stands.
   final LedgerDatePickerPresentation presentation;
 
-  /// The earliest day that may be chosen.
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// The latest day that may be chosen.
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
   /// The day the calendar rings; none when null.
@@ -147,9 +147,7 @@ class LedgerDatePicker extends StatefulWidget {
 
   /// Its look, over `components.calendar`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   /// What is wrong, under the picker in the danger ink, as a field writes its
@@ -532,16 +530,16 @@ class LedgerDateTimePicker extends StatelessWidget {
   /// holds the line and dims it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The label in the small capitals over the line, and its name.
   final String? labelText;
 
-  /// Help under the rule.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the rule in the danger red; the rule turns red.
@@ -1573,19 +1571,19 @@ class LedgerDateField extends StatefulWidget {
   /// date" in English) when null.
   final String? hintText;
 
-  /// Help under the rule.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the rule in the danger red.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether a day must be chosen.
   final bool isRequired;
 
-  /// The earliest day that may be chosen.
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// The latest day that may be chosen.
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
   /// The day the calendar rings; none when null.
@@ -1595,7 +1593,7 @@ class LedgerDateField extends StatefulWidget {
   /// offers Clear beside Done once a day is chosen.
   final VoidCallback? onClear;
 
-  /// Its focus; the field's own when null. The caller's to dispose.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro ledger.autofocus}
@@ -1603,9 +1601,7 @@ class LedgerDateField extends StatefulWidget {
 
   /// Its look, over `components.textField`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlay`.
   final LedgerStyle? style;
 
   @override
@@ -1781,10 +1777,10 @@ class LedgerDateRangeField extends StatefulWidget {
   /// it.
   final ValueChanged<LedgerDateRange>? onChanged;
 
-  /// The earliest day that may be chosen.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day that may be chosen.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// What the span is of, over the line in the small capitals; its spoken
@@ -1795,10 +1791,10 @@ class LedgerDateRangeField extends StatefulWidget {
   /// ("Select range" in English) when null.
   final String? hintText;
 
-  /// Help under the rule.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the rule in the danger red.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether a span must be chosen.
@@ -1820,7 +1816,7 @@ class LedgerDateRangeField extends StatefulWidget {
   /// [LedgerDateRangePicker.spanLabel] writes them.
   final String Function(int nights)? spanLabel;
 
-  /// Its focus; the field's own when null. The caller's to dispose.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro ledger.autofocus}
@@ -1828,9 +1824,7 @@ class LedgerDateRangeField extends StatefulWidget {
 
   /// Its look, over `components.textField`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlay`.
   final LedgerStyle? style;
 
   @override

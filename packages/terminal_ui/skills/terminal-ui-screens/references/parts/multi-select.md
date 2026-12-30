@@ -21,8 +21,8 @@ A multi-select is a field that holds several answers from a list.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be taken; null: every one.
 - `T? Function(String)? onCreate`: Makes a value from text typed that match no option; null: only options become tags.
 - `String? labelText`: Names the collection of selected tags.
-- `String? hintText`: The dim text while it is empty.
-- `String? helperText`: Help under the text.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
 - `Widget? label`: The label as a widget, in place of `labelText`'s text (see `TermTextField.label`).
 - `Widget? hint`: The hint as a widget, in place of `hintText`.
 - `Widget? helper`: The help as a widget, in place of `helperText`.

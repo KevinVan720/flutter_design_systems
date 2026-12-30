@@ -52,7 +52,7 @@ class TermBreadcrumb extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.breadcrumb]:
   /// `foreground` (the steps back) and `edge` (the `/` between them).
   ///
-  /// Reads only `foreground`, `edge`, `textStyle`, `mouseCursor` and
+  /// Uses only `foreground`, `edge`, `textStyle`, `mouseCursor` and
   /// `tapTargetSize`.
   final TermStyle? style;
 
@@ -200,9 +200,7 @@ class TermPagination extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.pagination]: `fill`
   /// (the current page) and `foreground` (the numbers).
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `edge`. Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
   List<int?> _shown() {
@@ -388,8 +386,8 @@ class TermPageDots extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.pagination]: `fill`
   /// (the current dot) and `foreground` (the others).
   ///
-  /// Reads only `fill`, `foreground`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor` and `tapTargetSize`.
+  /// Uses only `fill`, `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
   @override
@@ -520,8 +518,8 @@ class TermSteps extends StatelessWidget {
   /// current step's mark), `foreground` (the text) and `edge` (the rule
   /// between steps).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment` and `textStyle`.
+  /// Doesn't use `side`, `shape`, `borderRadius`, `corners`, `padding` and
+  /// `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -747,7 +745,7 @@ class TermContextMenu extends StatelessWidget {
   /// The region it opens over.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader calls the region the menu opens over, for a
@@ -764,9 +762,7 @@ class TermContextMenu extends StatelessWidget {
   /// [TermComponentThemes.menu]: the rows' `fill` (the highlighted row) and
   /// `foreground`, and the raised pane's outline, line and shadows.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `mouseCursor`.
+  /// Doesn't use `edge` and `alignment`. Also uses `iconSize`.
   final TermStyle? style;
 
   @override
@@ -838,9 +834,7 @@ class TermMenuBar extends StatelessWidget {
   /// `foreground` (the names). The menus' rows read
   /// [TermComponentThemes.menu].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `edge` and `alignment`. Also uses `tapTargetSize`.
   final TermStyle? style;
 
   @override
@@ -972,9 +966,7 @@ class TermNavigationRail extends StatelessWidget {
   /// current item), `foreground` (the glyphs) and `edge` (the rule beside
   /// the rail).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize` and `mouseCursor`.
+  /// Doesn't use `padding` and `alignment`. Also uses `iconSize`.
   final TermStyle? style;
 
   @override

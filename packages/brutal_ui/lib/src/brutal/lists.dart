@@ -37,7 +37,7 @@ class BrutalSectionHeader extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.sectionHeaderStyle].
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -121,7 +121,7 @@ class BrutalListGroup extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.listGroupStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `textStyle` and `iconSize`.
   final BrutalStyle? style;
 
@@ -235,7 +235,7 @@ class BrutalRule extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.ruleStyle].
   ///
-  /// Reads only `edge`, `side`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `edge`, `side`, `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   @override
@@ -348,10 +348,7 @@ class BrutalListTile extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.listTileStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `edge`. Also uses `iconSize` and `mouseCursor`.
   final BrutalStyle? style;
 
   /// How far a row's words stand from its start when it has a [leading]

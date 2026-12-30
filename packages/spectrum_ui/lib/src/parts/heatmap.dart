@@ -105,10 +105,10 @@ class SpectrumHeatmap extends StatelessWidget {
   /// offered.
   final VoidCallback? onShowTable;
 
-  /// Its focus; null, its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [SpectrumThemeData.chartStyle]: the words round the cells.

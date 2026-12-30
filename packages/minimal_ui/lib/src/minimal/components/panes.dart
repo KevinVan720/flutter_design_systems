@@ -56,7 +56,7 @@ class MinimalScrollArea extends StatefulWidget {
   /// The area's keyboard stop (the arrow and page keys scroll it).
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The scroll position, when the caller holds it.
@@ -74,7 +74,7 @@ class MinimalScrollArea extends StatefulWidget {
   /// Show the scrollbar whenever there is anything to scroll.
   final bool alwaysShown;
 
-  /// What a screen reader calls the region.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The outline of its focus ring and clip; `shapes.small` unstated.
@@ -240,7 +240,7 @@ class MinimalResizable extends StatelessWidget {
   /// The divider's keyboard stop (the arrows move it).
   final FocusNode? focusNode;
 
-  /// Whether the divider takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The first pane (the start side, or the top).

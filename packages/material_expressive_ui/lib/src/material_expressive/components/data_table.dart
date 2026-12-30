@@ -83,7 +83,7 @@ class ExpressiveDataTable<R> extends StatelessWidget {
   /// selected state) and the rows' background, foreground and outline (a chosen row
   /// resolves selected).
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `shape`, `corners`,
+  /// Uses only `backgroundColor`, `foregroundColor`, `shape`, `corners`,
   /// `padding`, `textStyle` and `borderRadius`. `minimumSize`, `maximumSize`
   /// and `fixedSize` don't apply: the table takes its parent's width and its
   /// lines' height.

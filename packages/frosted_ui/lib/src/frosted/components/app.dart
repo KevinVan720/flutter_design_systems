@@ -193,7 +193,7 @@ class FrostedApp extends StatefulWidget {
   /// ([FrostedThemeData.darkTwin]), else Opal's.
   final FrostedThemeData? darkTheme;
 
-  /// Pins the appearance; null follows the platform's.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The platform whose behaviour the app follows, as [FrostedHost.platform];

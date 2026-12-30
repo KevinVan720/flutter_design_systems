@@ -73,7 +73,7 @@ class LedgerWeekStrip extends StatelessWidget {
 
   /// Its look, over `components.calendar`.
   ///
-  /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// Uses only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`
   /// and `textStyle`.
   final LedgerStyle? style;
 

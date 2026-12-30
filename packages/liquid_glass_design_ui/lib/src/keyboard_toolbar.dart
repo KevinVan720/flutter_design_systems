@@ -55,7 +55,7 @@ class GlassKeyboardToolbar extends StatefulWidget {
   /// What holds the fields: a form or a page.
   final Widget child;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

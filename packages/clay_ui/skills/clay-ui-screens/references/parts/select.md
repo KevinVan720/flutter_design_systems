@@ -19,11 +19,11 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required ValueChanged<T>? onChanged`: Called with the value chosen; null turns it off.
 - `String? labelText`: The label above the key.
 - `Widget? label`: The label above the field, as a widget: a `Text` takes Clay lettering.
-- `String? hintText`: What the key says while nothing is chosen.
+- `String? hintText`: Shown while nothing is chosen.
 - `Widget? hint`: The hint in the empty field, as a widget.
-- `String? helperText`: Help under the key.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: Help under the field, as a widget.
-- `String? errorText`: What is wrong, under the key in the danger text colour.
+- `String? errorText`: The error text under it.
 - `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
 - `FocusNode? focusNode`
 

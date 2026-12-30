@@ -61,10 +61,6 @@ class LedgerCommandPalette extends StatelessWidget {
 
   /// Its look, over `components.menu`: the search line's space, height, rule,
   /// text and glyph, the group heads' text, and (in [show]) the paper's.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

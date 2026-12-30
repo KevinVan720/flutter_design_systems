@@ -170,13 +170,13 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
   /// Whether the field only ever holds an option's text.
   final bool requireSelection;
 
-  /// The field's name, over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// What the empty field shows.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A quiet line under the box; the [errorText] replaces it.
+  /// The help text under it.
   final String? helperText;
 
   /// The message under the box.
@@ -185,13 +185,13 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
   /// A glyph at the box's start (a search glass).
   final Widget? icon;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The field's text, when the caller holds it.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus, when the caller holds it.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The box's style, over `components.textField`.
@@ -413,13 +413,13 @@ class MinimalMultiSelect<T extends Object> extends StatefulWidget {
   /// The most tags it takes; null for no limit.
   final int? maxTags;
 
-  /// The field's name, over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// What the empty field shows.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A quiet line under the box; the [errorText] replaces it.
+  /// The help text under it.
   final String? helperText;
 
   /// The message under the box.

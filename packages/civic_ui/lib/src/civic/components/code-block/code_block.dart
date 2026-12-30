@@ -87,7 +87,7 @@ class CivicCodeBlock extends StatelessWidget {
   /// This part's style, over [CivicThemeData.codeBlockStyle]: the panel's
   /// `backgroundColor` and `sideColor`, the code's `textStyle`.
   ///
-  /// Reads only `backgroundColor`, `sideColor` and `textStyle`.
+  /// Uses only `backgroundColor`, `sideColor` and `textStyle`.
   final CivicStyle? style;
 
   @override

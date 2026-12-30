@@ -163,8 +163,7 @@ class Fluent2Avatar extends StatelessWidget {
   /// ([Fluent2ThemeData.avatarTheme]): the slots its doc names. `padding`
   /// doesn't apply: the picture or the initials fill the avatar's surface.
   ///
-  /// Reads only `side`, `shape`, `borderRadius`, `corners`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Doesn't use `fill`, `foreground` and `edge`.
   final Fluent2Style? style;
 
   /// The person's (or the group's) name: spoken, and the initials' source.
@@ -204,12 +203,12 @@ class Fluent2Avatar extends StatelessWidget {
   final Widget? icon;
 
   /// {@template fluent2.focusNode}
-  /// The control's focus node; null makes and disposes its own.
+  /// The focus node; null creates one.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
   /// {@template fluent2.autofocus}
-  /// Whether the control takes focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   /// {@endtemplate}
   final bool autofocus;
 
@@ -529,10 +528,6 @@ class Fluent2PresenceBadge extends StatelessWidget {
   /// ([Fluent2ComponentThemes.presenceBadge]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -783,10 +778,6 @@ class Fluent2AvatarGroup extends StatelessWidget {
   /// ([Fluent2ComponentThemes.persona]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -992,10 +983,6 @@ class Fluent2Persona extends StatelessWidget {
   /// ([Fluent2ComponentThemes.persona]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

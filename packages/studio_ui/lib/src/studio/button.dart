@@ -106,11 +106,7 @@ class StudioButton extends StatelessWidget {
 
   /// This key's style, over its kind's theme slot.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize` and `motion`.
   final StudioStyle? style;
 
   /// {@macro design.focusNode}
@@ -380,10 +376,8 @@ class StudioIconButton extends StatelessWidget {
 
   /// This key's style, over [StudioComponentThemes.iconButton].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `tapTargetSize` and
+  /// `motion`.
   final StudioStyle? style;
 
   /// {@macro design.focusNode}
@@ -508,10 +502,7 @@ class StudioTransportKey extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.transportKey].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final StudioStyle? style;
 
   /// Its glyph.

@@ -86,7 +86,7 @@ class CarbonMenu extends StatelessWidget {
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it lines up with the key's end rather than its start.
@@ -105,10 +105,7 @@ class CarbonMenu extends StatelessWidget {
   /// [RawStyle.iconSize]), its space ([RawStyle.padding]), its height
   /// ([RawStyle.minimumSize]) and its pointer ([RawStyle.mouseCursor]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows` and `motion`.
+  /// Doesn't use `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -250,7 +247,7 @@ class CarbonContextMenu extends StatelessWidget {
   /// What it is the menu of.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.menuStyle]: the sheet's fill
@@ -266,10 +263,7 @@ class CarbonContextMenu extends StatelessWidget {
   /// [RawStyle.iconSize]), its space ([RawStyle.padding]) and its height
   /// ([RawStyle.minimumSize]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -439,7 +433,7 @@ class CarbonPopover extends StatelessWidget {
   /// as what it holds, up to Carbon's 368.
   final double? width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.popoverStyle]: the sheet's fill
@@ -451,9 +445,8 @@ class CarbonPopover extends StatelessWidget {
   /// opens on ([RawStyle.motion]). `overlay` doesn't apply: a floating plane
   /// takes no press.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows` and `motion`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -549,7 +542,7 @@ class CarbonHoverCard extends StatelessWidget {
   /// as what it holds, up to Carbon's 368.
   final double? width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.popoverStyle]: the sheet's fill
@@ -561,9 +554,8 @@ class CarbonHoverCard extends StatelessWidget {
   /// floats in on ([RawStyle.motion]). `overlay` doesn't apply: a floating plane
   /// takes no press.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows` and `motion`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -653,9 +645,8 @@ class CarbonTooltip extends StatelessWidget {
   /// The caret takes the note's fill. `overlay` and
   /// `motion` don't apply: the note takes no press, and fades.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override

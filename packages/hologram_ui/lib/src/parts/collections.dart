@@ -460,7 +460,7 @@ class HologramScrollArea extends StatelessWidget {
   /// Whether the area is a tab stop.
   final bool focusable;
 
-  /// What a screen reader calls the area.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [HologramThemeData.scrollAreaStyle]: `sideColor` (the
@@ -588,7 +588,7 @@ class HologramSplitView extends StatefulWidget {
   /// The least the second pane is.
   final double minSecond;
 
-  /// What a screen reader calls the divider.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [HologramThemeData.splitViewStyle]: `sideColor` (the

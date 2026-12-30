@@ -24,9 +24,9 @@ A slider sets a value by moving a handle along a track.
 - `String Function(double)? semanticFormatterCallback`: A value in a screen reader's words, as `PixelRangeSlider`'s; null: a whole percentage of the way.
 - `ValueChanged<double>? onChangeStart`: Called when a drag starts.
 - `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
-- `WidgetStatesController? statesController`: Its states, to read them or hold one on.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 Used with it: [`PixelGapY`](page.md).
 

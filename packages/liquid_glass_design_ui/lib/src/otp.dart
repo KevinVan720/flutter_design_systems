@@ -67,7 +67,7 @@ class GlassOtpField extends StatefulWidget {
   /// Why the code was wrong; the boxes empty when it is given, and it shows below them until a character is typed.
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the characters are hidden (a PIN).
@@ -85,7 +85,7 @@ class GlassOtpField extends StatefulWidget {
   /// Regular or clear glass.
   final GlassKind kind;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

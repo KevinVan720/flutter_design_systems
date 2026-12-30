@@ -19,8 +19,8 @@ Several controls under one question.
 `CivicFieldset(…)`
 
 - `required List<Widget> children`: The controls.
-- `String? labelText`: The question: the group's name.
-- `String? helperText`: How to answer.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What to fix; null while the answers are fine.
 - `Widget? label`: The label as a widget, in place of `labelText`: a `Text` is set as the label's words are, and a screen reader hears its text.
 - `Widget? helper`: The help as a widget, in place of `helperText`.
@@ -37,7 +37,7 @@ A date in three boxes.
 - `required String dayLabel`: The day box's label, in the reader's language.
 - `required String monthLabel`: The month box's label.
 - `required String yearLabel`: The year box's label.
-- `String? labelText`: The question.
+- `String? labelText`: The label above it.
 - `String? helperText`: An example of the answer.
 - `String? errorText`: What is wrong with the date; null while it is fine.
 - `Widget? label`: The label as a widget, in place of `labelText`: a `Text` is set as the label's words are, and a screen reader hears its text.
@@ -52,7 +52,7 @@ A date in three boxes.
 - `FocusNode? monthFocusNode`: The month box's focus.
 - `FocusNode? yearFocusNode`: The year box's focus.
 - `void Function(CivicDatePart, String)? onChanged`: Called with the box and its text as they are typed.
-- `bool enabled = true`: Whether the boxes take input.
+- `bool enabled = true`: Whether it can be used.
 
 ## `CivicConfirmationPanel`
 

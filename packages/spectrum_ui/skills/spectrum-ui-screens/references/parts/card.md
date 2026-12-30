@@ -27,9 +27,9 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `VoidCallback? onPressed`: Called when the card is pressed. Without it the card is not a button.
 - `bool isSelected = false`: Whether it is chosen. A chosen card has a black edge.
 - `ValueChanged<bool>? onSelectedChanged`: Called with whether it is chosen, as its box is pressed, or the card itself where it has no `onPressed`.
-- `String? semanticLabel`: What a screen reader says in place of its words.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `FocusNode? focusNode`: Its focus where it is pressed; its own when null.
-- `WidgetStatesController? statesController`: Its states where it is pressed, to read or to set.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Its pieces
 

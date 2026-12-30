@@ -21,7 +21,7 @@ A form field puts a label, a hint and an error message around one input.
 - `String? errorText`: What is wrong, under it.
 - `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
 - `bool isRequired = false`: Whether it must be filled: a coral mark after the label.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The control's focus, which a tap on the label asks for.
 - `bool? mergeSemantics`: Whether the control is one node that takes the label as its name (true) or a group the label names (false); null: ui_core reads what the child brings.
 - `bool inset = true`: Whether its label, help and error start where a text field's words do (`ClayMetrics.fieldInset` in), on the form's one label line, as in a form that has text fields; false starts them at the control's edge, as on a page with no text field (a Settings page).

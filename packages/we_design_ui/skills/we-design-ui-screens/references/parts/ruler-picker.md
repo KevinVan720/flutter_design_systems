@@ -23,8 +23,8 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - `String? semanticLabel`: Its name for a screen reader.
 - `ValueChanged<double>? onChangeStart`: Called as a drag begins.
 - `ValueChanged<double>? onChangeEnd`: Called as a drag ends.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set your weight
 

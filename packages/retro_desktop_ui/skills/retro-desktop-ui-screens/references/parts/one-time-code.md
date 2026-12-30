@@ -20,12 +20,12 @@ A one-time code field takes a code of a known length, with a place for each char
 - `FocusNode? focusNode`
 - `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
 - `ValueChanged<String>? onSubmitted`: Called with the code when the keyboard's action key is pressed.
-- `String? helperText`: Supporting text shown below the input.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
 - `String? errorText`: The validation error, when the value needs attention.
 - `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
-- `bool enabled = true`: Whether the part accepts user interaction.
-- `bool autofocus = false`: Whether this input requests focus when first mounted.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool obscureText = false`: Whether the characters show as dots (a PIN).
 - `TextInputAction textInputAction = TextInputAction.done`: The action offered by the platform keyboard.
 - `ValueChanged<String>? onCompleted`: Called with the code each time it becomes whole.

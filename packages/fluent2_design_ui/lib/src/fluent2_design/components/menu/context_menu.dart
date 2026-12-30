@@ -37,7 +37,7 @@ class Fluent2ContextMenu extends StatelessWidget {
   /// What the menu is for.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

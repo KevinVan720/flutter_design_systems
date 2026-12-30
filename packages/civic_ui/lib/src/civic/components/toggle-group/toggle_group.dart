@@ -103,7 +103,7 @@ class CivicToggleGroup<T> extends StatelessWidget {
   /// What the group sets; a screen reader names the group with it.
   final String? labelText;
 
-  /// How to use it.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix; null while the choice is fine.
@@ -119,9 +119,7 @@ class CivicToggleGroup<T> extends StatelessWidget {
 
   /// Overrides for the surfaces' look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `depth` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -530,7 +528,7 @@ class CivicSegmentedControl<T> extends StatelessWidget {
   /// What the control sets; a screen reader names the group with it.
   final String? labelText;
 
-  /// How to use it.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix; null while the answer is fine.
@@ -543,9 +541,7 @@ class CivicSegmentedControl<T> extends StatelessWidget {
 
   /// Overrides for the surfaces' look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `depth` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override

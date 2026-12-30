@@ -98,8 +98,7 @@ class ComicSheet extends StatelessWidget {
 
   /// Appearance above the component theme.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `padding`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   @override
@@ -283,10 +282,6 @@ class ComicPopover extends StatelessWidget {
   });
 
   /// This popover's style, over [ComicComponentThemes.popoverStyle]: the raised panel (fill, side, shape) and its padding.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// Draws what opens it: call the anchor's `toggle` when pressed.
@@ -405,10 +400,6 @@ class ComicHoverCard extends StatelessWidget {
   });
 
   /// This hover card's style, over [ComicComponentThemes.popoverStyle]: the raised panel (fill, side, shape) and its padding.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// What the pointer rests on.

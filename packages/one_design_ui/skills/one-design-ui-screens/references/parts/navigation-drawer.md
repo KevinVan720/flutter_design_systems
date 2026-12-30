@@ -19,7 +19,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `bool extended = false`: Set to true to show the labels beside the icons.
 - `Widget? header`: The app's name, above the items.
 - `Widget? footer`: Content at the bottom of the drawer.
-- `String? semanticLabel`: Its name for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`OneDestination`](page.md), [`OneIcon`](page.md).
 

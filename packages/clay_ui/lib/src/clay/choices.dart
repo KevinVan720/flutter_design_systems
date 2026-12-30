@@ -64,9 +64,7 @@ class ClayCheckbox extends StatelessWidget {
   /// This checkbox's own style, over [ClayThemeData.checkboxStyle]: `fill`
   /// the checked clay, `foreground` the check, `minimumSize` its side.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Doesn't use `textStyle` and `iconSize`. Also uses `tapTargetSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -183,10 +181,10 @@ class ClayCheckboxGroup<T> extends StatelessWidget {
   /// keeps its state, also under the select-all box's press.
   final bool Function(T value)? isEnabled;
 
-  /// The question the boxes answer, over them.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under the boxes.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the boxes in the danger colour; null while the
@@ -209,9 +207,7 @@ class ClayCheckboxGroup<T> extends StatelessWidget {
 
   /// The boxes' style, over [ClayThemeData.checkboxStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -683,8 +679,7 @@ class ClayRadio<T> extends StatefulWidget {
   /// This radio's own style, over [ClayThemeData.radioStyle]: `fill` the
   /// ball, `minimumSize` the cup.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows` and
+  /// Doesn't use `foreground`, `textStyle` and `iconSize`. Also uses
   /// `tapTargetSize`.
   final ClayStyle? style;
 
@@ -813,8 +808,7 @@ class ClayRadioMark extends StatelessWidget {
 
   /// The radio's own style, over [ClayThemeData.radioStyle].
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -964,14 +958,12 @@ class ClayRadioGroup<T> extends StatelessWidget {
   /// Which way the rows run.
   final Axis direction;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The cups' style, over [ClayThemeData.radioStyle].
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`.
   final ClayStyle? style;
 
   @override
@@ -1093,9 +1085,7 @@ class ClaySwitch extends StatefulWidget {
   /// This switch's own style, over [ClayThemeData.switchStyle]: `fill` the
   /// groove when on, `foreground` the ball.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Doesn't use `textStyle` and `iconSize`. Also uses `tapTargetSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -1353,15 +1343,13 @@ class ClaySegmentedButton<T> extends StatelessWidget {
   /// Whether it fills its row; null: below 600 px of window.
   final bool? expanded;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// This button's own style, over [ClayThemeData.segmentedButtonStyle]:
   /// `fill` the thumb, `foreground` the chosen words.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -1713,9 +1701,7 @@ class ClayChip extends StatelessWidget {
 
   /// This chip's own style, over [ClayThemeData.chipStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}

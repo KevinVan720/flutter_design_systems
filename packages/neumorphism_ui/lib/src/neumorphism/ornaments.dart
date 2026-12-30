@@ -57,7 +57,7 @@ class NeumorphicLed extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.markStyle].
   ///
-  /// Reads only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -161,7 +161,7 @@ class NeumorphicLiveText extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.labelStyle].
   ///
-  /// Reads only `foreground`, `textStyle` and `iconSize`.
+  /// Uses only `foreground`, `textStyle` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -241,7 +241,7 @@ class NeumorphicShapeMark extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.markStyle].
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -304,10 +304,6 @@ class NeumorphicMonogram extends StatelessWidget {
   }) : assert(size > 0);
 
   /// Cap and initials before the avatar component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The initials shown when no usable image is available.
@@ -430,10 +426,6 @@ class NeumorphicIconWell extends StatelessWidget {
   }) : assert(size > 0);
 
   /// Mark surface before the icon-button component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The glyph displayed with the content.
@@ -521,8 +513,7 @@ class NeumorphicBrandMark extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.markStyle].
   ///
-  /// Reads only `fill`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Uses only `fill`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -597,8 +588,7 @@ class NeumorphicMark extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.markStyle].
   ///
-  /// Reads only `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Uses only `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

@@ -37,7 +37,7 @@ class ClaySectionHeader extends StatelessWidget {
 
   /// This header's own style, over [ClayThemeData.sectionHeaderStyle].
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -124,8 +124,8 @@ class ClayGroup extends StatelessWidget {
   /// outline, so a row with a fill of its own, or an open [ClaySwipeRow],
   /// keeps to its corners.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -255,7 +255,7 @@ class ClayGroove extends StatelessWidget {
   /// `shape`, `borderRadius` and `corners` don't apply: a groove is a
   /// line, with no corners.
   ///
-  /// Reads only `edge`, `side`, `padding`, `depth` and `shadows`.
+  /// Uses only `edge`, `side`, `padding`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -391,7 +391,7 @@ class ClayListTile extends StatelessWidget {
   /// Whether the row destroys something: its text in the danger text colour.
   final bool isDestructiveAction;
 
-  /// Whether the row is on.
+  /// Whether it can be used.
   final bool enabled;
 
   /// What a screen reader says for the row, when not its text.
@@ -399,9 +399,7 @@ class ClayListTile extends StatelessWidget {
 
   /// This row's own style, over [ClayThemeData.listTileStyle].
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `fill`.
   final ClayStyle? style;
 
   /// Where a row's contents start and end inside it: what else shares a
@@ -869,9 +867,7 @@ class ClayIconTile extends StatelessWidget {
   /// This tile's own style, over [ClayThemeData.iconTileStyle]: `fill` the
   /// ball (over [tint] and [color]), `foreground` the glyph.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `padding` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -952,8 +948,8 @@ class ClayCard extends StatelessWidget {
 
   /// This card's own style, over [ClayThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `iconSize`.
   final ClayStyle? style;
 
   @override

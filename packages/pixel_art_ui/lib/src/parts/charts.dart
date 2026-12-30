@@ -938,10 +938,10 @@ abstract class _SeriesChart extends StatelessWidget {
   /// Called when the picked point changes; null, none.
   final ValueChanged<PixelChartPoint?>? onActivePointChanged;
 
-  /// Its focus, to move it from outside.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [PixelThemeData.chartStyle].
@@ -1149,10 +1149,10 @@ class PixelScatterChart extends StatelessWidget {
   /// Called when the picked point changes; null, none.
   final ValueChanged<PixelChartPoint?>? onActivePointChanged;
 
-  /// Its focus, to move it from outside.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [PixelThemeData.chartStyle].
@@ -1458,10 +1458,10 @@ class PixelDonutChart extends StatelessWidget {
   /// Whether the shares are listed under the ring.
   final bool legend;
 
-  /// Its focus, to move it from outside.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [PixelThemeData.chartStyle].
@@ -1877,10 +1877,10 @@ class PixelHeatmap extends StatelessWidget {
   /// What touches and clicks do.
   final PixelChartInteraction interaction;
 
-  /// Its focus, to move it from outside.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [PixelThemeData.chartStyle].

@@ -17,7 +17,7 @@ A grouped list puts rows that belong together under one name.
 - `Widget? footer`: Words under the card, in small grey.
 - `required List<Widget> children`: The rows.
 - `EdgeInsetsGeometry? margin`: The room beside the card: 20 points on each side, as on a phone.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 `GlassListSection.column(…)`: Creates a section whose `children` lie on the page itself with no card, as iPadOS draws a list in the middle column of a `GlassSplitView`: hairlines between them, and a row that is `GlassListRow.selected` on a rounded card of its own.
 

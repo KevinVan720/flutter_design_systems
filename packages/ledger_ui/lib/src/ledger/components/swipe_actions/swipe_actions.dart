@@ -105,9 +105,7 @@ class LedgerSwipeActions extends StatelessWidget {
 
   /// Its look, over `components.swipeActions`.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `edge` and `overlay`.
   final LedgerStyle? style;
 
   @override

@@ -18,12 +18,12 @@ A date-time picker takes a day and a time as one answer.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `bool showTime = false`: Whether a time belongs to the day; it is chosen beside the calendar.
 - `bool? alwaysUse24HourFormat`: Whether the hours go to 24; as the device has it when null.
-- `DateTime? currentDate`: The day marked as today; the device's when null.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
 - `String? labelText`: Its name, over it.
 - `String? hintText`: What stands in it on a phone while it is empty; the localized "Select date" when null.
 - `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `bool required = false`: Whether it has to be filled in.
 - `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
 - `AntFieldVariant? variant`: How its box looks; as its form says when null.

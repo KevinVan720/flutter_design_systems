@@ -14,7 +14,7 @@ A segmented control is a row of short options, one of which is always on.
 
 `NeumorphicSegmentedButton<T>(…)`
 
-- `required String semanticLabel`: The text identifying this item or control.
+- `required String semanticLabel`: The name for a screen reader.
 - `required List<NeumorphicButtonSegment<T>> segments`: Available reporting periods in reading order.
 - `T? value`: Period currently selected.
 - `ValueChanged<T>? onChanged`: Receives the chosen period.
@@ -27,7 +27,7 @@ A segmented control is a row of short options, one of which is always on.
 - `required Widget label`: The text identifying this item or control.
 - `Widget? icon`: The glyph displayed with the content.
 - `String? semanticLabel`: Spoken text when the visible abbreviation needs expansion.
-- `bool enabled = true`: Whether the control accepts user interaction.
+- `bool enabled = true`: Whether it can be used.
 
 ## Choose a reporting period
 

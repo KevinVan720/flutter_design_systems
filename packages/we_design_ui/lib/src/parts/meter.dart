@@ -122,7 +122,7 @@ class WeMeter extends StatelessWidget {
   /// The best reading: it says which end of the scale is the good one.
   final double? optimum;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The reading for a screen reader; null, its share of the scale.

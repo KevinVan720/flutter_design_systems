@@ -22,18 +22,18 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 - `Widget label`: What the bar says.
 - `List<GlossMenuItem> items`: Its rows.
-- `String? semanticLabel`: Spoken name for content that has no plain text.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
 
 `GlossMenuItem(…)`
 
 - `required Widget label`: What the row says.
-- `String? semanticLabel`: Spoken name for content that has no plain text.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
 - `Widget? leading`: Custom leading adornment.
-- `required VoidCallback? onPressed`: What it does; the menu closes first.
-- `Widget? icon`: Its glyph, before its text: an `Icon` (sized and coloured by the row), an SVG, a painted mark.
-- `bool? checked`: Whether it is the choice in force: its text in jade with a tick at its end, as a select's chosen row, and a screen reader says so.
-- `String? shortcut`: The keys that do it too, written at the row's end (⌘D).
-- `bool isDestructiveAction = false`: Whether it destroys something: its text takes the danger text colour.
+- `required VoidCallback? onPressed`: Called when pressed, after the menu closes; null disables the row.
+- `Widget? icon`: An icon before the label; an `Icon` takes the row's size and colour.
+- `bool? checked`: Whether it is the option in use, which shows a check mark; null when it isn't an option.
+- `String? shortcut`: Its keyboard shortcut, shown at the end (⌘D).
+- `bool isDestructiveAction = false`: Whether it destroys something, which makes its text red.
 
 ## Run an editing command
 

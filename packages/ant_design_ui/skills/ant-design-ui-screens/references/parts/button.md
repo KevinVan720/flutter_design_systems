@@ -26,9 +26,9 @@ A button runs an action on the current screen.
 - `AntSize size = AntSize.middle`: How large it is.
 - `bool loading = false`: Whether its work goes on.
 - `bool block = false`: Whether it is as wide as its place.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `String? semanticLabel`: What a screen reader says in place of the words.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 `AntButton.icon(…)`: A button that holds one icon, as wide as it is high. Without `child`, `iconAtEnd`, `block`.

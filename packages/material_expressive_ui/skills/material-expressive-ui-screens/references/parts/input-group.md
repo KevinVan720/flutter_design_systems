@@ -13,13 +13,13 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `ExpressiveInputGroup(…)`
 
-- `TextEditingController? controller`: The text; one is made when null.
-- `FocusNode? focusNode`: The input's focus; one is made when null.
-- `String? hintText`: Shown while the input is empty.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? hintText`: Shown while it is empty.
 - `String? semanticLabel`: Identifies the value and its unit.
 - `List<Widget> leading = const <Widget>[]`: Add-ons before the input.
 - `List<Widget> trailing = const <Widget>[]`: Fixed kilogram unit beside the editable value.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool isError = false`: Whether the value is wrong: the error outline.
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.
 - `TextInputAction? textInputAction`: The keyboard's action.

@@ -127,9 +127,7 @@ class Fluent2Menu<T> extends StatefulWidget {
   /// This menu's own look, slot by slot, over the menu theme
   /// ([Fluent2ThemeData.menuTheme]): the slots this class's doc names.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `foreground`, `iconSize` and `tapTargetSize`. Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// Opens a menu under the control [context] belongs to, over the whole

@@ -324,10 +324,10 @@ class BrutalCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day that may be chosen.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The day chosen.
@@ -342,7 +342,7 @@ class BrutalCalendar extends StatefulWidget {
   /// Called once a span has both ends; null greys the days.
   final ValueChanged<BrutalDateRange>? onRangeChanged;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day inside the bounds may be chosen.
@@ -363,7 +363,7 @@ class BrutalCalendar extends StatefulWidget {
   ///
   /// `padding` doesn't apply: its days meet its frame's rules.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
   /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
   /// `tapTargetSize`.
   final BrutalStyle? style;
@@ -964,23 +964,23 @@ class BrutalDatePicker extends StatelessWidget {
   /// Called with the date chosen; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day that may be chosen.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
   /// What the empty field says; null says the reader's word for picking a
   /// date (`RawWidgetsLocalizations.datePickerHelpText`, "Select date").
   final String? hintText;
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the field in red.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, over [labelText]; a [Text] reads as its text.
@@ -992,15 +992,12 @@ class BrutalDatePicker extends StatelessWidget {
   /// The error as a widget, over [errorText]; it marks the box as an error.
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// The calendar's style, over [BrutalThemeData.calendarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   @override
@@ -1135,23 +1132,23 @@ class BrutalDateRangePicker extends StatelessWidget {
   /// Called with the span chosen; null disables it.
   final ValueChanged<BrutalDateRange>? onChanged;
 
-  /// The first day that may be chosen.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
   /// What the empty field says; null says the reader's word for picking a
   /// date (`RawWidgetsLocalizations.datePickerHelpText`, "Select date").
   final String? hintText;
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the field in red.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, over [labelText]; a [Text] reads as its text.
@@ -1163,7 +1160,7 @@ class BrutalDateRangePicker extends StatelessWidget {
   /// The error as a widget, over [errorText]; it marks the box as an error.
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
@@ -1173,10 +1170,7 @@ class BrutalDateRangePicker extends StatelessWidget {
 
   /// The calendar's style, over [BrutalThemeData.calendarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   // The span as the date field writes a day ("Dec 18, 2026"), the first
@@ -1534,7 +1528,7 @@ class BrutalWheelPicker<T> extends StatelessWidget {
   /// Each item's words.
   final String Function(T item) labelOf;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How many rows show.
@@ -1544,11 +1538,6 @@ class BrutalWheelPicker<T> extends StatelessWidget {
   final double width;
 
   /// Its style, over [BrutalThemeData.wheelPickerStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1648,7 +1637,7 @@ class BrutalTimePicker extends StatelessWidget {
   /// The minutes' step.
   final int minuteInterval;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What is wrong, under it, as a text field shows it: its rule goes red.
@@ -1657,11 +1646,6 @@ class BrutalTimePicker extends StatelessWidget {
   final String? errorText;
 
   /// Its style, over [BrutalThemeData.wheelPickerStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1811,9 +1795,7 @@ class BrutalColorPicker extends StatefulWidget {
 
   /// Its style, over [BrutalThemeData.colorPickerStyle].
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `foreground` and `padding`.
   final BrutalStyle? style;
 
   @override

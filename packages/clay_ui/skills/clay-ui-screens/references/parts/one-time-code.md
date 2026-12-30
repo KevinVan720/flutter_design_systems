@@ -18,10 +18,10 @@ A one-time code field takes a code of a known length, with a place for each char
 - `FocusNode? focusNode`
 - `ValueChanged<String>? onChanged`: Each change of the code.
 - `ValueChanged<String>? onCompleted`: The whole code, once every cup is filled.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool isError = false`: Whether the code was wrong: every cup tinted toward the danger colour.
 - `bool obscureText = false`: Whether the characters are hidden.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: What a screen reader calls it; null: "One-time code".
 
 ## Enter a code

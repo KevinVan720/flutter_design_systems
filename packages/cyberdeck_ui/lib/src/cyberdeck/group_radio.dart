@@ -37,7 +37,7 @@ class CyberdeckGroupRadios<T> extends StatelessWidget {
   /// The radios, laid out as the group likes.
   final Widget child;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

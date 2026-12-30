@@ -80,7 +80,7 @@ class CivicWheelPicker extends StatelessWidget {
   /// What it sets.
   final String? labelText;
 
-  /// How to use it.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix; null while the choice is fine.
@@ -95,7 +95,7 @@ class CivicWheelPicker extends StatelessWidget {
 
   /// Overrides for the chosen band's look.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 

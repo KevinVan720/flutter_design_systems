@@ -213,7 +213,7 @@ class GlassToaster extends StatefulWidget {
   /// What the toasts float over.
   final Widget child;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// Where the toasts lie: at the bottom, or under a bar at the top, where a swipe up sends them away.

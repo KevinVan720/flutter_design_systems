@@ -20,9 +20,9 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `Widget? suffix`: Fixed kilogram unit beside the editable value.
 - `Widget? leading`: A control or glyph before `prefix`.
 - `Widget? trailing`: A control or glyph after `suffix`.
-- `String? hintText`: Its empty words.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in its place in the placeholder's type and text colour; `hintText` (or a `Text`'s words) still names the field to a screen reader.
-- `TextEditingController? controller`: The text; null keeps its own.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
 - `ValueChanged<String>? onSubmitted`: Told the text on the keyboard's action.
 - `bool enabled = true`: False draws it out of use.

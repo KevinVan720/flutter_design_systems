@@ -20,7 +20,7 @@ Chips are small labels that each turn a filter on or off.
 - `VoidCallback? onDeleted`: Removes it; null: no remove key.
 - `String? deleteLabel`: The remove key's name for a screen reader; null says the reader's word (`RawWidgetsLocalizations.tagInputDeleteLabel`, "Remove") and `label`.
 - `Widget? icon`: A glyph before the text.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Filter saved items
 

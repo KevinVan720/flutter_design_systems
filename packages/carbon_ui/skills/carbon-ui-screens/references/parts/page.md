@@ -10,7 +10,7 @@ The app itself: theme, dark theme, toasts, page motion.
 - `Widget? home`
 - `CarbonThemeData? theme`: The theme in light mode; Carbon's own (`CarbonThemeData.light`) when null.
 - `CarbonThemeData? darkTheme`: The theme in dark mode; Carbon's own (`CarbonThemeData.dark`) when null.
-- `Brightness? brightness`: Light or dark, whatever the device says; the device's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
 - `String? initialRoute`
 - `RouteFactory? onGenerateRoute`

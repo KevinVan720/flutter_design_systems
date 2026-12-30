@@ -65,9 +65,7 @@ class ApplianceMenuRow extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.menuStyle]: fill, foreground, textStyle.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override

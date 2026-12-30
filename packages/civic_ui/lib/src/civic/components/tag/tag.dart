@@ -37,9 +37,7 @@ class CivicTag extends StatelessWidget {
 
   /// Overrides for this tag's look.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `edge` and `iconSize`.
   final CivicStyle? style;
 
   @override

@@ -10,14 +10,12 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([GlossCodeBlock.lines]). It stands in a well with its name and a copy
-/// button along the top, a line that a change adds under a jade glaze behind a
-/// `+`, one it takes away under a ruby one behind a `−`. Long lines scroll
-/// sideways together, by the arrow keys as well, or [wrap]. A screen reader
-/// hears which lines a change adds and takes away. The copy leaves out the
-/// numbers, the signs and the lines taken away. Colouring the language is the
-/// app's, through [RawCodeLine.span].
+/// Code with its name and a copy button. [GlossCodeBlock.lines] shows a change,
+/// with + and − for the lines added and taken away. Long lines scroll sideways,
+/// or wrap with [wrap].
+///
+/// Copying leaves out line numbers, signs and removed lines. For coloured code
+/// give the spans yourself, in [RawCodeLine.span].
 ///
 /// ```dart
 /// GlossCodeBlock('flutter pub add ui_core', label: 'Terminal')
@@ -38,7 +36,7 @@ class GlossCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// Code line by line, for a change or for colours.
   const GlossCodeBlock.lines(
     this.lines, {
     super.key,
@@ -56,38 +54,36 @@ class GlossCodeBlock extends StatelessWidget {
   /// The lines, in order.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// The code's name: its language or a file name.
   final String? label;
 
   /// Whether the lines are numbered.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether long lines wrap.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The direction of the lines, left to right when null. Set it for text that
+  /// isn't code.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether there is a copy button.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after copying.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The copy button's label; ui_core's when null.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// `RawWidgetsLocalizations.copiedLabel`.
+  /// The copy button's label just after copying; ui_core's when null.
   final String? copiedLabel;
 
-  /// This part's style, over [GlossThemeData.codeBlockStyle]: the well's,
-  /// `textStyle` the code's.
+  /// Its style, over [GlossThemeData.codeBlockStyle]: `textStyle` is the
+  /// code's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `depth`, `shadows` and `textStyle`.
+  /// Doesn't use `iconColor`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override

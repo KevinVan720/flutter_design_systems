@@ -23,8 +23,8 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `String? emptyLabel`: The words a chart with no points shows; null, the look's own.
 - `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called when the picked point changes; null when none is picked.
 - `VoidCallback? onShowTable`: Adds "Show data table" for a screen reader.
-- `FocusNode? focusNode`: The chart's focus node.
-- `bool autofocus = false`: Whether the chart takes the focus when it first builds.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
 
 ## Compare pets' age and weight

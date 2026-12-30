@@ -108,8 +108,8 @@ A day in a form, chosen from a calendar.
 - `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
 - `required DateTime? value`: The day shown; null shows the `hintText`.
 - `required ValueChanged<DateTime>? onChanged`: Hands over the day chosen in the calendar.
-- `DateTime? firstDate`: The first day the calendar offers; null leaves it open.
-- `DateTime? lastDate`: The last day the calendar offers; null leaves it open.
+- `DateTime? firstDate`: The first day that can be chosen; null sets no limit.
+- `DateTime? lastDate`: The last day that can be chosen; null sets no limit.
 - `String? hintText`: What the well says before a day is chosen ("Select a date", by default).
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
 - `String? helperText`
@@ -129,9 +129,9 @@ A first and a last day in a form.
 - `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
 - `required RawDateRange? value`: The span shown; null, or a span with no end, shows the `hintText`.
 - `required ValueChanged<RawDateRange>? onChanged`: Hands over the span chosen in the calendar, both its ends set.
-- `required DateTime firstDate`: The first day the calendar offers.
-- `required DateTime lastDate`: The last day the calendar offers.
-- `DateTime? currentDate`: The day the calendar rings as today; the clock's when null.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names in the calendar, "Last 7 days", the one with the days chosen now marked; none by default.
 - `String? hintText`: What the well says before a span is chosen (ui_core's `dateRangePickerHelpText`, "Select range" in English, by default).
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
@@ -148,14 +148,14 @@ Money typed into a form.
 
 `FrostedAmountField(…)`
 
-- `String? labelText`: The label over the well, and the field's spoken name.
+- `String? labelText`: The label above it.
 - `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
 - `String? value`: The figure's text, when the page owns it (500.00).
 - `ValueChanged<String>? onChanged`: Called as the figure changes.
 - `ValueChanged<String>? onSubmitted`: Called with the figure when the keyboard's done key is pressed.
 - `VoidCallback? onEditingComplete`: Called as Enter takes what is typed, the focus staying in the field (a number field's commit); null: none.
-- `TextEditingController? controller`: The figure's controller, when the page keeps one.
-- `FocusNode? focusNode`: The field's focus, when the page keeps one.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `List<TextInputFormatter>? inputFormatters`: What may be typed; null: figures and the decimal point.
 - `TextInputType? keyboardType`: The keyboard it asks for; null: figures with a decimal point.
 - `String hintText = '0'`: What the empty well shows after the sign.
@@ -166,7 +166,7 @@ Money typed into a form.
 - `FrostedAmountFieldSize size = FrostedAmountFieldSize.regular`: How large the field stands: the 64 well, or the form's 48.
 - `bool centered = false`: The sign and figure on the well's centre.
 - `bool showLabel = true`: Whether the `labelText` stands over the well; without it the label stays the spoken name.
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `FrostedFieldPair`
 
@@ -186,7 +186,7 @@ One filter out of a row of chips over a list.
 - `required List<FrostedFilterOption<T>> options`: The chips, in order.
 - `required T value`: The chosen chip's value.
 - `required ValueChanged<T>? onChanged`: Called with the chip chosen; null leaves the chips inert.
-- `String? semanticLabel`: What a screen reader calls the row.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `FrostedChoices`
 
@@ -197,7 +197,7 @@ One of a few short options as chips in a form.
 - `required List<FrostedSelectOption<T>> options`: The choices, in reading order.
 - `T? value`: The chosen value; null lights none.
 - `ValueChanged<T>? onChanged`: Hands over the value pressed.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `FrostedIconPicker`
 

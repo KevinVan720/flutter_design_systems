@@ -29,7 +29,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required T value`: What turning it on means.
 - `required Widget label`: Its text; with `LacquerToggleGroup.iconsOnly`, its name to a screen reader.
 - `Widget? icon`: A glyph before the text.
-- `bool enabled = true`: Whether it can be pressed.
+- `bool enabled = true`: Whether it can be used.
 
 ## Choose a layout
 

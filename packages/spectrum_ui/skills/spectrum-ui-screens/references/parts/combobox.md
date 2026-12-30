@@ -26,7 +26,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `String? hintText`: The hint in an empty field.
 - `String? helperText`: Help under the field.
 - `String? errorText`: An error message under the field. The outline turns red.
-- `bool required = false`: Whether a choice has to be made.
+- `bool required = false`: Whether it has to be filled in.
 - `bool enabled = true`: Whether the field can be used.
 - `bool requireSelection = false`: Whether only one of the options is accepted. Any other text is removed when you leave the field.
 - `bool Function(T)? isOptionEnabled`: Decides which options can be chosen.

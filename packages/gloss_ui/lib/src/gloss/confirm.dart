@@ -1,5 +1,4 @@
-/// Confirmations nobody gives by accident: a bead slid along a groove, and a key
-/// held until it has filled.
+/// Buttons that need a slide or a long press.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -20,26 +19,23 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
 
-/// Slide to confirm: a pearl bead in a groove, for a step that should never
-/// happen by accident, like paying. The bead goes with the finger or the mouse
-/// and the gel runs in behind it. At the end it confirms; let go before, it goes
-/// back.
+/// Slide to confirm, for a step that should never happen by accident, such as
+/// paying. Letting go before the end cancels.
 ///
-/// [onConfirm] may return a Future: the bead shows the work, then a check, or it
-/// goes back when it fails. Done stays done; to start again, give it a new key.
+/// [onConfirm] may return a Future: progress shows until it completes, then a
+/// check mark, or the start again if it fails. Give it a new key to start over.
 ///
-/// Without sliding: press the bead, then the socket that opens at the end of the
-/// groove. With the keyboard, the arrow keys and End move the bead and Enter
-/// confirms at the end. In a right-to-left page it runs to the left.
+/// It also works without sliding: press the handle, then the spot that opens at
+/// the end. With the keyboard, use the arrow keys or End, then Enter.
 ///
 /// ```dart
 /// GlossSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class GlossSlideToConfirm extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A groove that says [label] and calls [onConfirm] at its end.
+  /// Slides to call [onConfirm], with the text [label].
   const GlossSlideToConfirm({
     super.key,
     required this.label,
@@ -54,26 +50,26 @@ class GlossSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the groove: what sliding does.
+  /// The text, saying what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called at the end; null disables it.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while [onConfirm]'s Future runs; "Working" when null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; "Done" when null.
   final String? doneLabel;
 
-  /// The icon on the bead; null: an arrow.
+  /// The icon on the handle; an arrow when null.
   final Widget? icon;
 
-  /// Whether it deletes something: the gel is ruby.
+  /// Whether it destroys something, which makes it red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with what [onConfirm] failed with; when null, Flutter reports the
+  /// error.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -82,10 +78,10 @@ class GlossSlideToConfirm extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its look, over [GlossThemeData.confirmStyle].
+  /// Its style, over [GlossThemeData.confirmStyle].
   ///
-  /// Reads only `fill` (the gel), `foreground` (the words), `edge`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconColor`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -315,24 +311,24 @@ class GlossSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a pearl key that sinks as it is held, for a step that should
-/// never happen by accident, like deleting. Gel runs into it from its start;
-/// full, it confirms. Let go before, it comes back up and says to keep holding.
+/// Hold to confirm, for a step that should never happen by accident, such as
+/// deleting. The button fills while it is pressed; letting go before the end
+/// cancels.
 ///
-/// [onConfirm] may return a Future: the key shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
+/// [onConfirm] may return a Future: progress shows until it completes, then a
+/// check mark or that it failed. Give it a new key to start over.
 ///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
+/// Holding Enter or Space works too, and a screen reader gets two steps in its
 /// place.
 ///
 /// ```dart
 /// GlossHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class GlossHoldToConfirm extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A key that says [label] and calls [onConfirm] once it is full.
+  /// A button [label] that calls [onConfirm] once it is held long enough.
   const GlossHoldToConfirm({
     super.key,
     required this.label,
@@ -348,29 +344,29 @@ class GlossHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the key: what holding does.
+  /// The label, saying what holding does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called once it is full; null disables the button.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm]'s Future runs; "Working" when null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" when null.
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Whether it deletes something: its words and the gel are ruby.
+  /// Whether it destroys something, which makes it red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with what [onConfirm] failed with; when null, Flutter reports the
+  /// error.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -379,11 +375,10 @@ class GlossHoldToConfirm extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its look, over [GlossThemeData.confirmStyle].
+  /// Its style, over [GlossThemeData.confirmStyle].
   ///
-  /// Reads only `fill` (the gel), `foreground` (its icon and words), `edge`,
-  /// `side`, `shape`, `borderRadius`, `corners`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `iconColor`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override

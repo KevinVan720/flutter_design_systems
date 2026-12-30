@@ -127,7 +127,7 @@ class ApplianceSearchField extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// What the well says while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The field's name for a screen reader; null reads the reader's word
@@ -144,7 +144,7 @@ class ApplianceSearchField extends StatefulWidget {
   /// Runs the search.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether the field takes words.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro design.autofocus}
@@ -152,9 +152,7 @@ class ApplianceSearchField extends StatefulWidget {
 
   /// The well's style, over [ApplianceThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -279,10 +277,10 @@ class AppliancePasswordField extends StatelessWidget {
   /// null says [ApplianceLocalizations.passwordLabel] ("Password").
   final String? labelText;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, drawn over [labelText]: a [Text] keeps the
@@ -314,14 +312,12 @@ class AppliancePasswordField extends StatelessWidget {
   /// Whether the text hide again when the field loses the focus.
   final bool hideOnBlur;
 
-  /// Whether the field takes words.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The well's style, over [ApplianceThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -412,16 +408,16 @@ class ApplianceInputGroup extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The text over the well.
+  /// The label above it.
   final String? labelText;
 
-  /// What the well says while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, drawn over [labelText]: a [Text] keeps the
@@ -442,7 +438,7 @@ class ApplianceInputGroup extends StatefulWidget {
   /// [Text]'s words.
   final Widget? error;
 
-  /// The field's name for a screen reader, when [labelText] is not shown.
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// What stands before the text ("£", "https://").
@@ -463,14 +459,10 @@ class ApplianceInputGroup extends StatefulWidget {
   /// Formatters run on every change.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether the field takes words.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The well's style, over [ApplianceThemeData.textFieldStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -722,7 +714,7 @@ class ApplianceOtpField extends StatelessWidget {
   /// Whether the code is wrong: the cells' borders turn red.
   final bool isError;
 
-  /// Whether the field takes a code.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro design.autofocus}
@@ -733,9 +725,7 @@ class ApplianceOtpField extends StatelessWidget {
 
   /// The cells' style, over [ApplianceThemeData.displayStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `padding`.
   final ApplianceStyle? style;
 
   @override
@@ -874,7 +864,7 @@ class ApplianceField extends StatelessWidget {
   /// What the control is.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under it beside a red lamp.
@@ -917,7 +907,7 @@ class ApplianceField extends StatelessWidget {
   /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: a field takes
   /// the size of the control it frames.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final ApplianceStyle? style;
 
   // The name a select or a date picker gives its own node, seen through the

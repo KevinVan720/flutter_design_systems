@@ -85,25 +85,25 @@ class AuroraSelect<T extends Object> extends StatelessWidget {
   /// Called with the choice made; null turns it off.
   final ValueChanged<T>? onChanged;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What stands in it while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether a choice has to be made.
+  /// Whether it has to be filled in.
   final bool required;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The field's states, to read or to set.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// The field's look over [AuroraThemeData.selectStyle]: the light, the
@@ -394,7 +394,7 @@ class AuroraMenu extends StatelessWidget {
   /// Draws what opens it.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How it lines up with what opens it: with its start, its middle or its end.

@@ -991,7 +991,7 @@ class StreamlineRating extends StatelessWidget {
   /// The rating's focus node.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [StreamlineThemeData.ratingStyle]: its own light
@@ -1186,7 +1186,7 @@ class StreamlineCarousel extends StatelessWidget {
   /// Called with the slide it turns to.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the keys and lamps show under the window.

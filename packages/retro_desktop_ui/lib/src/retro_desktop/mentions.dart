@@ -54,12 +54,6 @@ class RetroDesktopMentions extends StatelessWidget {
 
   /// Its list's style, over [RetroDesktopThemeData.mentionsTheme] and
   /// [RetroDesktopThemeData.menuTheme].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   // The list's width at the reader's normal text size.

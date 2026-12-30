@@ -236,9 +236,8 @@ class TermCheckbox extends StatelessWidget {
   /// (the mark), `edge` (the brackets), `foreground` and `textStyle` (the
   /// label's colour and weight).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `padding` and `alignment`. Also uses `iconSize` and
+  /// `tapTargetSize`.
   final TermStyle? style;
 
   void _toggle() {
@@ -404,9 +403,8 @@ class TermRadio<T> extends StatelessWidget {
   /// dot), `edge` (the round brackets), `foreground` and `textStyle` (the
   /// label's colour and weight).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `padding` and `alignment`. Also uses `iconSize` and
+  /// `tapTargetSize`.
   final TermStyle? style;
 
   /// Cells after the [label], one cell between, outside the cursor (a
@@ -658,9 +656,8 @@ class TermSwitch extends StatelessWidget {
   /// on side), `edge` (the brackets), `foreground` and `textStyle` (the
   /// label's colour and weight).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `padding` and `alignment`. Also uses `iconSize` and
+  /// `tapTargetSize`.
   final TermStyle? style;
 
   @override

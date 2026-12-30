@@ -23,7 +23,7 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `Widget? label`: The text under the reading.
 - `double size = 168`: The diameter of the gauge.
 - `OneChartValueFormat? valueFormat`: How the reading is written. By default as a percentage.
-- `String? semanticLabel`: Its name for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? semanticValue`: The reading for a screen reader, where the words on it are not enough.
 
 Used with it: [`OneButton`](button.md).

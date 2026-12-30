@@ -25,15 +25,15 @@ A field with its name, checked by its form.
 - `AutovalidateMode autovalidateMode = AutovalidateMode.disabled`: When the field checks itself before a submit does; after a failed submit the form checks every field as it is edited whatever this says.
 - `String? labelText`: What it holds, over the box.
 - `Widget? label`: `labelText` as a widget of the app's own (`Fluent2FormField.label`).
-- `String? hintText`: What an empty field says.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: `hintText` as a widget of the app's own (`Fluent2TextField.hint`).
-- `String? helperText`: A quiet line under the field.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: `helperText` as a widget of the app's own (`Fluent2FormField.helper`).
 - `bool required = false`: Whether it must be filled: the asterisk and "required" said after the name.
 - `Widget? prefixIcon`: A glyph at the field's start.
 - `bool password = false`: Whether it hides what is typed, with a button that shows it.
 - `bool readOnly = false`: Whether the text can be selected and copied but not changed.
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The keyboard it asks for.
 - `TextInputAction? textInputAction`: The action the keyboard's enter key names.
 - `List<TextInputFormatter>? inputFormatters`: What the field lets through as it is typed.

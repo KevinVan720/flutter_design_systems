@@ -183,9 +183,7 @@ class ClayPagination extends StatelessWidget {
   /// This bar's own style, over [ClayThemeData.paginationStyle]: `fill`
   /// the current page.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -441,9 +439,7 @@ class ClayStepProgress extends StatelessWidget {
   /// This bar's own style, over [ClayThemeData.stepProgressStyle]: `fill`
   /// the steps done.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`.
   final ClayStyle? style;
 
   @override
@@ -698,8 +694,8 @@ class ClayPageDots extends StatelessWidget {
   /// These dots' own style, over [ClayThemeData.pageDotsStyle]: `fill` the
   /// current one.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -842,9 +838,7 @@ class ClayMenuBar extends StatelessWidget {
   /// This bar's own style, over [ClayThemeData.menuBarStyle]: `fill` the
   /// slab.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -1049,14 +1043,12 @@ class ClayCommandPalette extends StatelessWidget {
   /// What it says when nothing matches.
   final String? emptyText;
 
-  /// Whether the well takes the focus once built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// This palette's own style, over [ClayThemeData.commandPaletteStyle].
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`.
   final ClayStyle? style;
 
   RawCommandPalette _body(BuildContext context, ValueChanged<RawCommand>? run) {

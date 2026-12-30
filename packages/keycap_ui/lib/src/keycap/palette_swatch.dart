@@ -52,8 +52,8 @@ class KeycapPaletteSwatch extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.paletteSwatchStyle]: [RawStyle.sideColor]
   /// the border's colour, [RawStyle.side] its width.
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
+  /// Doesn't use `fill`, `foreground`, `overlay`, `padding`, `textStyle`,
+  /// `depth` and `shadows`. Also uses `iconSize`.
   final KeycapStyle? style;
 
   /// The colourway it draws.

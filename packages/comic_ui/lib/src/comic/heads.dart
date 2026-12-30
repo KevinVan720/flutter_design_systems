@@ -104,8 +104,7 @@ class ComicSectionHeader extends StatelessWidget {
   /// The header's style over [ComicComponentThemes.sectionHeaderStyle]: its text style and foreground letter the
   /// title, its padding is the space around the header.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -238,8 +237,7 @@ class ComicPanelHead extends StatelessWidget {
   /// The head's style over [ComicComponentThemes.sectionHeaderStyle]: its text style and foreground letter the title,
   /// its padding replaces the space below.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Space after the heading in logical pixels.
@@ -353,7 +351,7 @@ class ComicStars extends StatelessWidget {
 
   /// The stars' style over [ComicComponentThemes.ratingStyle]: the fill of a filled star and the edge of every star.
   ///
-  /// Reads only `fill`, `edge` and `side`.
+  /// Uses only `fill`, `edge` and `side`.
   final ComicStyle? style;
 
   /// The count printed in the main figure.
@@ -463,8 +461,7 @@ class ComicMoreLink extends StatelessWidget {
   /// This more link's own style (it has no part theme): `foreground` colours its word and its arrow, and `textStyle`
   /// merges over its word's.
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// {@macro comic.label}
@@ -633,9 +630,7 @@ class ComicTag extends StatelessWidget {
   /// The tag's style over [ComicComponentThemes.tagStyle]: fill, foreground, side, shape, padding, minimum size, text
   /// style and icon size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -757,7 +752,7 @@ class ComicIndicia extends StatelessWidget {
 
   /// This indicia's own style (it has no part theme): `foreground` colours the small print and `textStyle` merges over it.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final ComicStyle? style;
 
   /// The small print: a Text runs on after [lead]; any other widget is laid out as given.
@@ -855,8 +850,7 @@ class ComicRating extends StatelessWidget {
   /// The rating's style over [ComicComponentThemes.ratingStyle]: the fill of a filled star, the edge of every star and
   /// the overlay of a press.
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `tapTargetSize`.
+  /// Doesn't use `foreground`, `padding` and `textStyle`. Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The question, as a screen reader names the group. Null names it with

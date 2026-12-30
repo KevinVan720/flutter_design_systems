@@ -118,10 +118,7 @@ class BrutalDataTable<R> extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.dataTableStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`.
   final BrutalStyle? style;
 
   static const double _box = 48;
@@ -596,12 +593,12 @@ class BrutalScrollArea extends StatelessWidget {
   /// Which way it scrolls.
   final Axis axis;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.scrollAreaStyle].
   ///
-  /// Reads only `foreground`, `edge` and `side`.
+  /// Uses only `foreground`, `edge` and `side`.
   final BrutalStyle? style;
 
   @override
@@ -714,7 +711,7 @@ class BrutalSplitView extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.splitViewStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
@@ -825,7 +822,7 @@ class BrutalCarousel extends StatelessWidget {
   /// The frame's width over its height.
   final double aspectRatio;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Drives the carousel from outside, as a [PageController] drives a
@@ -850,10 +847,8 @@ class BrutalCarousel extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.carouselStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `iconSize` and
+  /// `mouseCursor`.
   final BrutalStyle? style;
 
   @override
@@ -1037,10 +1032,7 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.reorderableListStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder`
-  /// and `foregroundBuilder`.
+  /// Doesn't use `padding`. Also uses `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -1211,8 +1203,8 @@ class BrutalSwipeRow extends StatelessWidget {
   /// `shape`, `borderRadius` and `corners` don't apply: the row stands square
   /// in its list's rules, and a list group's outline cuts it.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `textStyle`
-  /// and `iconSize`.
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `padding`, `textStyle` and
+  /// `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -1362,9 +1354,7 @@ class BrutalPullToRefresh extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.pullToRefreshStyle].
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `foreground`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -1504,14 +1494,13 @@ class BrutalTree<T extends Object> extends StatelessWidget {
   /// Called when a node is chosen.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.treeStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Doesn't use `iconColor`, `edge`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`. Also uses `iconSize`.
   final BrutalStyle? style;
 
   @override

@@ -58,7 +58,7 @@ class PixelSlider extends StatelessWidget {
   /// The value's words, shown in a small window over a held thumb.
   final String? label;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// A value in a screen reader's words, as [PixelRangeSlider]'s; null: a whole
@@ -71,13 +71,13 @@ class PixelSlider extends StatelessWidget {
   /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Overrides, over [PixelThemeData.sliderStyle], for each state: the

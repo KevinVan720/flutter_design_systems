@@ -77,9 +77,7 @@ class ComicCaption extends StatelessWidget {
 
   /// Surface appearance above the badge theme.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Also uses `iconColor` and `iconSize`.
   final ComicStyle? style;
 
   /// The text displayed in this composition.
@@ -348,9 +346,7 @@ class ComicPanel extends StatelessWidget {
 
   /// Per-state frame and content style, above cardTheme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// Content placed inside this widget.
@@ -888,8 +884,7 @@ class ComicWell extends StatelessWidget {
 
   /// Per-state surface appearance above the card theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
 
   /// Content placed inside this widget.

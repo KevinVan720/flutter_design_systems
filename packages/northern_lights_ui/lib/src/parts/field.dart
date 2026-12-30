@@ -31,7 +31,7 @@ class AuroraField extends StatelessWidget {
   /// Its name.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, in place of [helperText]; an empty string marks the

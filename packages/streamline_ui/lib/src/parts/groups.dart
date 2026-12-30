@@ -264,7 +264,7 @@ class StreamlineButtonGroup extends StatelessWidget {
   /// the widest legend.
   final bool expanded;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.buttonGroupStyle]: `backgroundColor`
@@ -602,10 +602,10 @@ class StreamlineLink extends StatelessWidget {
   /// The words, usually a [Text].
   final Widget child;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a screen reader says, when not the words.
@@ -829,7 +829,7 @@ class StreamlineCheckboxGroup<T> extends StatelessWidget {
   /// The group's name, above it.
   final String? legendText;
 
-  /// A hint below the group.
+  /// The help text under it.
   final String? helperText;
 
   /// An error below the group, in place of the hint.
@@ -965,7 +965,7 @@ class StreamlineRadioGroup<T> extends StatelessWidget {
   /// The engraved legend above it.
   final String? legendText;
 
-  /// Help below it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, below it in the error ink.

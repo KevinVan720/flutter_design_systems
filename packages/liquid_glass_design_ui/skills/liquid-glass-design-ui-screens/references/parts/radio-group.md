@@ -32,8 +32,8 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `Widget? label`: Its words, after the circle (before it, right to left).
 - `bool enabled = true`: Whether it can be chosen.
 - `GlassControlSize? size`: How large it is drawn; its `GlassRadioGroup`'s size when null, else regular.
-- `FocusNode? focusNode`: Its focus node, when the caller moves focus itself.
-- `bool autofocus = false`: Whether it takes the focus when it is first shown.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Brightness? brightness`: Light or dark; its `GlassRadioGroup`'s when null, else the platform's.
 
 ## Choose a delivery method

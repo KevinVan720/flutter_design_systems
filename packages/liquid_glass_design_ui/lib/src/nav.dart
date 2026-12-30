@@ -350,7 +350,7 @@ class GlassSwipeRow extends StatefulWidget {
   /// meanwhile, as a [GlassListSection] does itself.
   final ValueChanged<bool>? onSwipeChanged;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -1200,7 +1200,7 @@ class GlassPageDots extends StatefulWidget {
   /// Its focus; the arrow keys turn the pages while it has it.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -2552,7 +2552,7 @@ class GlassSidebar<T> extends StatelessWidget {
   /// a bar's.
   final List<Widget> buttons;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// What a screen reader calls the list of places.
@@ -3594,7 +3594,7 @@ class GlassColumnItem<T> {
   /// Whether it can be chosen: at a third of its ink when not.
   final bool enabled;
 
-  /// What a screen reader says for it, in place of its words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 }
 
@@ -3639,10 +3639,10 @@ class GlassColumnList<T> extends StatelessWidget {
   /// The room around the rows; as a [ListView]'s, the [MediaQuery]'s padding when null.
   final EdgeInsetsGeometry? padding;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// What a screen reader calls the list.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -5655,10 +5655,10 @@ class GlassInspector extends StatefulWidget {
   /// The page beside it.
   final Widget child;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -5936,7 +5936,7 @@ class GlassBreadcrumb extends StatelessWidget {
   /// Called with the place above that a tap or a key chooses; the places can't be chosen when null.
   final ValueChanged<int>? onSelected;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// What a screen reader calls the path.
@@ -6224,10 +6224,10 @@ class GlassPagination extends StatelessWidget {
   /// Which pages have places around the one shown, and where "…" folds the rest.
   final RawPageWindow window;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   // The page [place] goes to: its own, or for "…" a run of pages that way, as far as the pages it folds away reach.

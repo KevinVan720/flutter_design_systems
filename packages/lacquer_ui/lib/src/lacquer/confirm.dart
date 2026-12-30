@@ -90,8 +90,7 @@ class LacquerSlideToConfirm extends StatelessWidget {
   /// `foreground` the words still ahead of the lid, `edge` or `side` the
   /// groove's border.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners` and `textStyle`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`. Also uses `edge`.
   final LacquerStyle? style;
 
   @override
@@ -319,8 +318,7 @@ class LacquerHoldToConfirm extends StatelessWidget {
   /// `foreground` its glyph and words until it is full, `edge` or `side` its
   /// border.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners` and `textStyle`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`. Also uses `edge`.
   final LacquerStyle? style;
 
   @override

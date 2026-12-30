@@ -59,8 +59,7 @@ class CarbonSpinner extends StatefulWidget {
   /// `fill`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
   /// don't apply: a spinner is a ring and no surface.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Uses only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CarbonStyle? style;
 
   @override
@@ -251,8 +250,8 @@ class CarbonTimeline extends StatelessWidget {
   /// space round it and its size. `shape`, `borderRadius`, `corners`,
   /// `depth` and `shadows` don't apply: a timeline has no surface.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -497,9 +496,8 @@ class CarbonAvatar extends StatelessWidget {
   /// [RawStyle.textStyle]), the space round the picture ([RawStyle.padding])
   /// and its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -591,9 +589,8 @@ class CarbonAvatarGroup extends StatelessWidget {
   /// shadows, words, space and size, as [CarbonAvatar.style] reads them; the
   /// count's space round its figure ([RawStyle.padding]).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -730,9 +727,8 @@ class CarbonBadge extends StatelessWidget {
   /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the space round it
   /// and its size (at least 20 by 20 of its own).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -842,9 +838,8 @@ class CarbonMedia extends StatelessWidget {
   /// ([RawStyle.padding]), the glyph shown with no picture
   /// ([RawStyle.iconColor], [RawStyle.iconSize]) and its size.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize` and `shadows`.
+  /// Doesn't use `foreground`, `overlay`, `textStyle`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -986,9 +981,7 @@ class CarbonStatusView extends StatelessWidget {
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the space round it
   /// all ([RawStyle.padding]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `overlay`, `mouseCursor`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -1147,8 +1140,8 @@ class CarbonDescriptionList extends StatelessWidget {
   /// `corners`, `depth` and `shadows` don't apply: a list of terms has no
   /// surface.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -1262,8 +1255,7 @@ class CarbonSkeleton extends StatefulWidget {
   /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
   /// [RawStyle.corners]) and its size.
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `fill`, `foreground`, `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CarbonStyle? style;
 
   @override
@@ -1526,9 +1518,7 @@ class CarbonMeter extends StatelessWidget {
   /// ([RawStyle.textStyle]) and the warning glyph ([RawStyle.iconColor],
   /// [RawStyle.iconSize]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `overlay`, `mouseCursor`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -1915,9 +1905,7 @@ class CarbonBanner extends StatelessWidget {
   /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyph
   /// ([RawStyle.iconColor], [RawStyle.iconSize]) and its size.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `overlay`, `mouseCursor`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override

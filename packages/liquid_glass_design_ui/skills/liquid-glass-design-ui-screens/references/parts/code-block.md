@@ -20,7 +20,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - `TextDirection? textDirection`: The direction of the lines. By default from left to right, as code runs.
 - `bool copyable = true`: Whether there is a button that copies the code.
 - `VoidCallback? onCopy`: Called after the code was copied.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 `GlassCodeBlock.lines(…)`: Shows `lines` one by one: a change, or lines in colours of their own. Also takes `List<RawCodeLine> lines`. Without `code`.
 

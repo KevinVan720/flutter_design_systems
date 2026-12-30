@@ -152,9 +152,7 @@ class Fluent2TextField extends StatefulWidget {
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// The spoken name; null takes the enclosing field's label.
@@ -223,7 +221,7 @@ class Fluent2TextField extends StatefulWidget {
   /// Formatters that check and shape the text as they are typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether to obscure the text. A reveal button appears when [trailing]
@@ -504,9 +502,8 @@ class Fluent2TextArea extends StatefulWidget {
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `foreground`, `iconSize` and `tapTargetSize`. Also uses
+  /// `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// What a screen reader calls the field; null reads the surrounding form
@@ -525,10 +522,10 @@ class Fluent2TextArea extends StatefulWidget {
   /// {@macro fluent2.fieldFocusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The text shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// How the text could go on, whole (as [Fluent2TextField.suggestion]).
@@ -700,9 +697,8 @@ class Fluent2SearchBox extends StatefulWidget {
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground` and `tapTargetSize`. Also uses `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
   /// The text it starts with; null starts empty.
@@ -740,7 +736,7 @@ class Fluent2SearchBox extends StatefulWidget {
   /// Fluent's `size`: how large it is drawn.
   final Fluent2InputSize size;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -960,10 +956,6 @@ class Fluent2SearchEntry extends StatelessWidget {
   /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.textField].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

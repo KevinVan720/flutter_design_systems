@@ -112,10 +112,10 @@ class StreamlineCheckbox extends StatelessWidget {
   /// What a screen reader hears; the label's words when null.
   final String? semanticLabel;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   bool? get _next => switch (value) {
@@ -228,10 +228,10 @@ class StreamlineRadio<T> extends StatefulWidget {
   /// What a screen reader hears; the label's words when null.
   final String? semanticLabel;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [StreamlineThemeData.radioStyle]: `backgroundColor` (the
@@ -410,10 +410,10 @@ class StreamlineSwitch extends StatefulWidget {
   /// What a screen reader hears; the label's words when null.
   final String? semanticLabel;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [StreamlineThemeData.switchStyle]: `backgroundColor` (the

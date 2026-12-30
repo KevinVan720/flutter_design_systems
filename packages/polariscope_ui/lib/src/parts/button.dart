@@ -102,16 +102,16 @@ class PolariscopeButton extends StatelessWidget {
   /// A smaller key, 32 high, for dense rows.
   final bool small;
 
-  /// The button's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader hears in place of the label.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// Its states, for a caller that drives or reads them.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// This button's style, over the theme's for its kind
@@ -314,7 +314,7 @@ class PolariscopeIconButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What a screen reader hears.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What a press does; null disables it.
@@ -329,10 +329,10 @@ class PolariscopeIconButton extends StatelessWidget {
   /// No moulding stress at rest (in a toolbar, a toast).
   final bool flat;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// This key's style, over [PolariscopeThemeData.iconButtonStyle]: the ink

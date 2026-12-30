@@ -24,13 +24,13 @@ A text field that is checked in a MinimalForm.
 - `ValueChanged<String>? onFieldSubmitted`: Reports the text when the keyboard's action is pressed.
 - `AutovalidateMode autovalidateMode = AutovalidateMode.disabled`: When the field checks itself before a submit does; after a failed submit the form checks every field as it is edited whatever this says.
 - `String? labelText`: What it holds, over the box.
-- `String? hintText`: What an empty field says.
-- `String? helperText`: A quiet line under the field; the error replaces it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
 - `bool required = false`: Whether it must be filled: the asterisk and "required", as `MinimalTextField.required`.
 - `Widget? icon`: A glyph at the field's start.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool obscureText = false`: Whether it hides what is typed.
 - `int maxLines = 1`: Above 1 the field becomes a notes box that grows to this many lines.
 - `int? minLines`: Where a notes box rests; unstated it is `maxLines`.
@@ -73,15 +73,15 @@ A text field inside a row of a form.
 `MinimalInputRow(…)`
 
 - `required String labelText`: What it edits.
-- `TextEditingController? controller`: The text; null keeps its own.
-- `String? hintText`: What an empty field says.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `String? hintText`: Shown while it is empty.
 - `String? errorText`: What is wrong with it; null when nothing is.
-- `FocusNode? focusNode`: Its focus; null keeps its own.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `ValueChanged<String>? onChanged`: Reports each edit.
 - `ValueChanged<String>? onSubmitted`: Reports the text when the keyboard's action is pressed.
 - `TextInputType? keyboardType`: The keyboard it asks for.
 - `TextInputAction? textInputAction`: The keyboard's action key.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether its text is shown but not edited.
 - `bool obscureText = false`: Whether it hides what is typed.
 - `int maxLines = 1`: The most lines it grows to.

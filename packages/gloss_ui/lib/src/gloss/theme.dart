@@ -1,6 +1,5 @@
-/// Gloss's theme: its glazes and text colours, its type, its spacing, its depths and
-/// corners, its motion, its density, the part themes, and the [GlossTheme]
-/// every app installs once in its `builder:`.
+/// Gloss's theme: colours, text styles, spacing, corners, motion, density and a
+/// style for each component.
 library;
 
 import 'dart:math' as math;
@@ -16,21 +15,23 @@ import 'page_transitions.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 
-/// How one part of Gloss looks, as Material's `ButtonStyle` is: every slot a
-/// `WidgetStateProperty`, read from a part's `style:` first, then from its
-/// part theme on [GlossThemeData], then from the look's own default.
+/// How one component looks, as `ButtonStyle` is in Material. A value comes from
+/// the component's `style:`, then from its style in [GlossThemeData], then from
+/// Gloss's default.
 ///
-/// A part reads `fill` as its glaze's middle colour, `foreground` as its
-/// words and glyphs, `edge` as the border round its glaze, `shape` as its
-/// outline, `padding`, `minimumSize`, `textStyle` and `iconSize` as Material's
-/// buttons do.
+/// `fill` is the middle colour of the glossy surface, `foreground` the text and
+/// icons, `edge` the border. Components use `fill`, `foreground`, `iconColor`,
+/// `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+/// `minimumSize`, `maximumSize`, `fixedSize`, `alignment`, `textStyle`,
+/// `iconSize`, `mouseCursor`, `depth`, `shadows` and `tapTargetSize`; where one
+/// uses others, its `style` says so.
 ///
 /// ```dart
 /// final roomy = GlossStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));
 /// ```
 typedef GlossStyle = RawStyle;
 
-/// Creates the normal, disabled and interactive styles for a moulded part.
+/// A [GlossStyle] from plain values, as `ButtonStyle.styleFrom`.
 GlossStyle glossStyleFrom({
   Color? fill,
   Color? foreground,
@@ -78,78 +79,72 @@ GlossStyle glossStyleFrom({
   tones: const RawStateTones.tone(),
 );
 
-/// How tight Gloss's controls stand: [RawDensity.standard] (a 48 px
-/// control), [RawDensity.comfortable] (44) or [RawDensity.compact] (40).
-/// The default adapts: compact on a desktop, standard on touch. A control's
-/// tap target stays at the minimum for the input whatever the density.
+/// How tall controls are: [RawDensity.standard] (48), [RawDensity.comfortable]
+/// (44) or [RawDensity.compact] (40). By default compact on a desktop and
+/// standard on touch. The tap target keeps its minimum size at any density.
 typedef GlossDensity = RawDensity;
 
-/// The look's constants: its sizes, its depths and its light. They are not
-/// settings: one light from the top and parts moulded at these depths are
-/// what Gloss is. Its corners are on the theme
-/// ([GlossThemeData.shapeScheme]), using the app's scale.
+/// Gloss's fixed sizes. Corners belong to the theme:
+/// [GlossThemeData.shapeScheme].
 abstract final class GlossMetrics {
-  /// A control's height at [RawDensity.standard], before density.
+  /// The height of a control at [RawDensity.standard].
   static const double controlHeight = 48;
 
-  /// A list row's least height at [RawDensity.standard].
+  /// The least height of a list row at [RawDensity.standard].
   static const double rowHeight = 52;
 
-  /// How far a key sinks when pressed home.
+  /// How far a button moves down when pressed.
   static const double keyTravel = 1.5;
 
-  /// How much of a raised part's height its specular lens covers, from the
-  /// top: it ends above the capitals of a centred label at every size, so a
-  /// label never sits on the shine.
+  /// How much of a raised surface its highlight covers, from the top. It ends
+  /// above the capitals of a centred label.
   static const double lensFraction = 0.34;
 
-  /// The space needed outside a focused part.
+  /// The room a focused control needs round it.
   static const double focusReach = 0;
 
-  /// The space a bead, a fill, a picture or a ring keeps from the border round
-  /// it: enough for the border's light and shade to show between them.
+  /// The gap between a border and what it holds: a thumb, a fill or a picture.
   static const double borderPadding = 2;
 
-  /// A sunken frame's border (a carousel's, a picture's, a colour area's, the
-  /// menu bar's strip): what the frame shows of itself round what it holds.
+  /// The width of the frame round a carousel, a picture, a colour area and the
+  /// menu bar.
   static const double frameBorderWidth = 3;
 
-  /// The seam between two halves of one moulding (a split key's): a key's
-  /// travel wide, so the halves read as one part with a cut in it.
+  /// The gap between the two halves of a split button.
   static const double seam = 1.5;
 
-  /// Between a line of words and the line under it that belongs to it (a
-  /// term and its value, a title and its message): a breath, not a gap.
+  /// The gap between a line of text and the line that belongs to it: a title
+  /// and its message.
   static const double lineGap = 2;
 
-  /// A border's hairline: how far a fill stands in from the socket it fills.
+  /// The width of a thin border.
   static const double hairline = 1;
 
-  /// The widest a form, a dialog's words or a reading column stands.
+  /// The widest a form, a dialog's text or a reading column gets.
   static const double readingWidth = 640;
 
-  /// Where the navigation turns from the bottom bar to the rail.
+  /// The window width where the bottom bar becomes the rail.
   static const double railBreakpoint = 600;
 
-  /// Where the navigation turns from the rail to the sidebar.
+  /// The window width where the rail becomes the sidebar.
   static const double sidebarBreakpoint = 1024;
 }
 
-/// Gloss's spacing, on a 4 px grid ([RawSpacingScope] declares it).
+/// Gloss's spacing, on a 4 px grid.
 abstract final class GlossSpacing {
-  /// The grid every gap, inset and offset stands on.
+  /// The grid that every gap and margin follows.
   static const double grid = 4;
 
-  /// Inside a control: an icon and its text.
+  /// Inside a control: between an icon and its text.
   static const double tight = 4;
 
-  /// Between a label and its field, between lines of one item.
+  /// Between a label and its field, or the lines of one item.
   static const double small = 8;
 
-  /// A short gap in a row; a key's space round its text, vertically.
+  /// A short gap in a row, and a button's padding above and below its text.
   static const double medium = 12;
 
-  /// A row's inset in its well, and the page margin on a phone.
+  /// A row's inset, and the page margin on a phone.
   static const double regular = 16;
 
   /// Between groups, and the page margin on a tablet.
@@ -169,25 +164,21 @@ abstract final class GlossSpacing {
       ? large
       : regular;
 
-  /// The widest a page's words stand on a wide screen: a [GlossScreen]'s
-  /// column, inside its margins.
+  /// The widest a [GlossScreen]'s content gets, inside its margins.
   static const double pageMeasure = 1080;
 
-  /// How far in from its sides a page's words start in a space [extent]
-  /// wide, in a window [width] wide: the page margin, or on a wide screen
-  /// the space either side of [pageMeasure], whichever is more. A bar or a
-  /// footer over a page keeps to it, so its title and its keys line up with
-  /// the page's words.
+  /// How far from the sides a page's content starts, in a space [extent] wide
+  /// of a window [width] wide: the page margin, or more where [pageMeasure]
+  /// leaves room. Bars use it to line up with the page.
   static double pageInset(double width, double extent) =>
       math.max(pageMargin(width), (extent - pageMeasure) / 2);
 }
 
-/// Gloss's motion: springs, run through `RawMotionPolicy`, which honours
-/// Reduce Motion. Moulded parts settle: a key returns with a small give, a
-/// bead snaps through and settles, a panel rises and stops.
+/// Gloss's motion: springs that settle quickly. With Reduce Motion on, changes
+/// happen at once.
 @immutable
 class GlossMotion {
-  /// Springs for the key, the bead, colour changes and panel arrivals.
+  /// Springs for buttons, thumbs, colours and panels.
   const GlossMotion({
     this.press = const RawMotion.spring(dampingRatio: .78, stiffness: 2200),
     this.snap = const RawMotion.spring(dampingRatio: .72, stiffness: 700),
@@ -195,10 +186,10 @@ class GlossMotion {
     this.panel = const RawMotion.spring(dampingRatio: .9, stiffness: 520),
   });
 
-  /// Published springs.
+  /// Gloss's own springs.
   static const standard = GlossMotion();
 
-  /// Land every part immediately.
+  /// No motion: every change happens at once.
   static const none = GlossMotion(
     press: RawMotion.none,
     snap: RawMotion.none,
@@ -206,20 +197,20 @@ class GlossMotion {
     panel: RawMotion.none,
   );
 
-  /// Press and return.
+  /// A button pressed and released.
   final RawMotion press;
 
-  /// Bead movement.
+  /// A thumb moving to its place, as in a switch.
   final RawMotion snap;
 
-  /// A light or a word changing colour.
+  /// A change of colour.
   final RawMotion colour;
 
-  /// Panel arrival and departure.
+  /// A panel opening and closing.
   final RawMotion panel;
 
-  /// Spring parameters for ui_core panels that expose a physics controller.
-  /// A timed panel settles over its requested duration; a spring retains both coefficients.
+  /// [panel] as spring parameters, for a physics controller. With a set
+  /// duration the panel settles within it.
   RawSpringMotion get panelSpring {
     final value = panel;
     if (value is RawSpringMotion) return value;
@@ -231,7 +222,7 @@ class GlossMotion {
     );
   }
 
-  /// Copies the selected motions.
+  /// A copy with the given motions replaced.
   GlossMotion copyWith({
     RawMotion? press,
     RawMotion? snap,
@@ -254,7 +245,7 @@ class GlossMotion {
   @override
   int get hashCode => Object.hash(press, snap, colour, panel);
 
-  /// Interpolate between two sets of springs.
+  /// Between [a] and [b] at [t].
   static GlossMotion lerp(GlossMotion a, GlossMotion b, double t) =>
       identical(a, b)
       ? a
@@ -266,17 +257,14 @@ class GlossMotion {
         );
 }
 
-/// Gloss's colours, by role: the glazes its parts are moulded in, and the
-/// text colours on them.
-///
-/// The page is [page] porcelain; chrome bars run [barTop] to [barBottom];
-/// wells are [well]; neutral parts are pearl ([pearlTop] to [pearlBottom]);
-/// the one action and what is on are jade ([jadeTop], [jade], [jadeBottom]),
-/// with [onJade] words. [text] and [textSecondary] are the text.
+/// Gloss's colours by role. The page and panels are off-white ([page], [well]),
+/// plain controls are pearl ([pearlTop] to [pearlBottom]), and the main action
+/// and what is on are jade ([jadeTop], [jade], [jadeBottom]) with [onJade]
+/// text. A theme made from another colour puts it in place of jade.
 @immutable
 class GlossColors with Diagnosticable {
-  /// Colours given one by one; [GlossColors.light] and [GlossColors.dark] are
-  /// the look's own.
+  /// Colours given one by one; Gloss's own are [GlossColors.light] and
+  /// [GlossColors.dark].
   const GlossColors({
     required this.brightness,
     required this.page,
@@ -313,7 +301,7 @@ class GlossColors with Diagnosticable {
     required this.letterpress,
   });
 
-  /// The look in light mode: a cool porcelain page, white wells, pearl and jade.
+  /// Light mode: a cool off-white page with jade.
   const GlossColors.light()
     : brightness = Brightness.light,
       page = const Color(0xFFE6E9ED),
@@ -352,8 +340,7 @@ class GlossColors with Diagnosticable {
       scrim = const Color(0x6610181F),
       letterpress = const Color(0xE6FFFFFF);
 
-  /// The same objects in low light: a graphite glaze, deeper wells, dark
-  /// pearl; the jade keeps its colour.
+  /// Dark mode: graphite surfaces with the same jade.
   const GlossColors.dark()
     : brightness = Brightness.dark,
       page = const Color(0xFF1B1E22),
@@ -397,108 +384,106 @@ class GlossColors with Diagnosticable {
   /// Light or dark.
   final Brightness brightness;
 
-  /// The porcelain page: level, smooth, the background everything sits on.
+  /// The page background.
   final Color page;
 
-  /// A chrome bar's glaze at its top edge.
+  /// The top of a navigation bar's surface.
   final Color barTop;
 
-  /// A chrome bar's glaze at its middle.
+  /// The middle of a navigation bar's surface.
   final Color barMiddle;
 
-  /// A chrome bar's glaze at its foot.
+  /// The bottom of a navigation bar's surface.
   final Color barBottom;
 
-  /// The line under a chrome bar where it meets the page.
+  /// The line between a bar and the page.
   final Color barEdge;
 
-  /// A well's base: where rows, fields and readings sit.
+  /// The background of recessed surfaces: lists, fields and charts.
   final Color well;
 
-  /// The shade a well's border casts on its base, from the light above.
+  /// The shadow along the top of a recessed surface.
   final Color wellShade;
 
-  /// The engraved line between a well's rows.
+  /// The line between the rows of a list.
   final Color hairline;
 
-  /// The light caught along a sunken part's lower border, and under an engraved
-  /// line.
+  /// The light line along the bottom of a recessed surface and under a divider.
   final Color lip;
 
-  /// A pearl part's glaze at its top.
+  /// The top of a plain (pearl) control.
   final Color pearlTop;
 
-  /// A pearl part's glaze at its foot.
+  /// The bottom of a plain (pearl) control.
   final Color pearlBottom;
 
-  /// The border round a pearl part.
+  /// The border of a plain (pearl) control.
   final Color pearlEdge;
 
-  /// The jade gel at its top.
+  /// The top of a surface in the accent colour, jade by default.
   final Color jadeTop;
 
-  /// The jade gel at its middle, where a label sits: words on it are
-  /// [onJade], at 4.5:1 or more.
+  /// The accent colour, at the middle of a filled surface. [onJade] text can be
+  /// read on it.
   final Color jade;
 
-  /// The jade gel at its foot.
+  /// The bottom of a surface in the accent colour.
   final Color jadeBottom;
 
-  /// The border round a jade part.
+  /// The border of a surface in the accent colour.
   final Color jadeEdge;
 
-  /// The light inside the jade gel, glowing up from its foot.
+  /// The light at the bottom of a surface in the accent colour.
   final Color jadeGlow;
 
-  /// Words and glyphs on jade.
+  /// Text and icons on the accent colour.
   final Color onJade;
 
-  /// Jade for text and icons on a well or the page: a selected row's icon, a
-  /// link, the current destination.
+  /// The accent colour for text and icons: a link, the selected row's icon, the
+  /// current destination.
   final Color jadeText;
 
-  /// The colour of text and icons on the page and on wells.
+  /// Text and icons.
   final Color text;
 
-  /// The colour of supporting text: a row's second line, a value, a caption.
+  /// Supporting text: a row's second line, a value, a caption.
   final Color textSecondary;
 
-  /// The colour of text and icons on a disabled part.
+  /// Text and icons of a disabled control.
   final Color textDisabled;
 
-  /// Words of what destroys or is wrong.
+  /// Text and icons of a destructive action or an error.
   final Color danger;
 
-  /// The ruby gel of a destructive confirm, at its top.
+  /// The top of a destructive button.
   final Color dangerTop;
 
-  /// The ruby gel at its middle, where its label sits.
+  /// The middle of a destructive button, behind its label.
   final Color dangerFill;
 
-  /// The ruby gel at its foot.
+  /// The bottom of a destructive button.
   final Color dangerBottom;
 
-  /// The border round the ruby gel.
+  /// The border of a destructive button.
   final Color dangerEdge;
 
-  /// Words on the ruby gel.
+  /// Text on a destructive button.
   final Color onDanger;
 
-  /// The tint used when a glazed part catches the light.
+  /// The light on a focused control.
   final Color focus;
 
-  /// The colour of every drop shadow (its strength is the part's).
+  /// The colour of shadows; each component sets how strong.
   final Color shadow;
 
-  /// The page behind a dialog or a sheet.
+  /// What covers the page behind a dialog or a sheet.
   final Color scrim;
 
-  /// The letterpress line: light under pressed words in light mode, dark over them
+  /// The thin line that makes text look pressed in: light in light mode, dark
   /// in dark mode.
   final Color letterpress;
 
-  /// Whether pressed words carry their line below (light mode) or above (dark
-  /// mode).
+  /// Whether that line is below the text (light mode) or above it (dark mode).
   bool get letterpressBelow => brightness == Brightness.light;
 
   /// A copy with the given colours replaced.
@@ -705,8 +690,8 @@ class GlossColors with Diagnosticable {
   }
 }
 
-/// The `wght` axis of Gloss's variable typeface set to [weight]: pass it with
-/// every `fontWeight` a style changes, so the typeface draws that weight.
+/// The `wght` axis of Gloss's variable typeface at [weight]. Pass it with every
+/// `fontWeight` you change, or the weight isn't drawn.
 ///
 /// ```dart
 /// style.copyWith(fontWeight: FontWeight.w700, fontVariations: glossWeightAxis(FontWeight.w700))
@@ -715,11 +700,10 @@ List<FontVariation> glossWeightAxis(FontWeight weight) => [
   FontVariation.weight(weight.value.toDouble()),
 ];
 
-/// Gloss's type: one typeface, Plus Jakarta Sans, in seven roles. A screen uses
-/// four at most.
+/// Gloss's text styles: Plus Jakarta Sans in seven roles.
 @immutable
 class GlossTextTheme with Diagnosticable {
-  /// Styles given one by one; [GlossTextTheme.from] is the look's own.
+  /// Styles given one by one; Gloss's own come from [GlossTextTheme.from].
   const GlossTextTheme({
     required this.display,
     required this.headline,
@@ -730,9 +714,9 @@ class GlossTextTheme with Diagnosticable {
     required this.caption,
   });
 
-  /// The look's type in [colors]' text colours, set in [fontFamily] (from
-  /// [fontPackage]) when given: a brand's typeface, or one for a script Plus
-  /// Jakarta Sans does not carry.
+  /// Gloss's styles in [colors]' text colours. [fontFamily] (from
+  /// [fontPackage]) sets another typeface: a brand's, or one for a script that
+  /// Plus Jakarta Sans lacks.
   factory GlossTextTheme.from(
     GlossColors colors, {
     String? fontFamily,
@@ -786,25 +770,25 @@ class GlossTextTheme with Diagnosticable {
     );
   }
 
-  /// The one big thing on a screen: a recipe's name on its page.
+  /// The largest text on a screen: a recipe's name on its page.
   final TextStyle display;
 
-  /// A page's object, a section's lead.
+  /// A section's introduction or an object's name.
   final TextStyle headline;
 
-  /// Bars, dialogs, cards' names.
+  /// The title of a bar, a dialog or a card.
   final TextStyle title;
 
-  /// Reading: steps, notes, a row's words.
+  /// Text to read, and the text of a row.
   final TextStyle body;
 
-  /// Controls' words: keys, tabs, rows' names.
+  /// The text of buttons, tabs and other controls.
   final TextStyle label;
 
-  /// Supporting lines: a row's second line, a value, help under a field.
+  /// Supporting text: a row's second line, a value, help under a field.
   final TextStyle secondary;
 
-  /// Section heads letterpressed on the page, tags, small counts.
+  /// Section headers, tags and small counts.
   final TextStyle caption;
 
   /// A copy with the given styles replaced.
@@ -841,9 +825,8 @@ class GlossTextTheme with Diagnosticable {
     );
   }
 
-  /// These styles moved from [from]'s colours to [to]'s: a style in one of
-  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
-  /// other colour stay.
+  /// These styles with [from]'s two text colours replaced by [to]'s. Everything
+  /// else stays.
   GlossTextTheme _recoloured(GlossColors from, GlossColors to) {
     TextStyle on(TextStyle style, {bool quiet = false}) =>
         switch (style.color) {
@@ -897,15 +880,14 @@ class GlossTextTheme with Diagnosticable {
   }
 }
 
-/// Everything Gloss's parts read: [colors], [textTheme], [density], and one
-/// part theme ([GlossStyle]) per part, each applied under a part's own
-/// `style:`.
-/// Gloss's own is jade ([GlossThemeData.light] and
-/// [GlossThemeData.dark]); a brand's own is [GlossThemeData.from].
+/// What Gloss's components read: [colors], [textTheme], [density] and a
+/// [GlossStyle] for each component, which a component's own `style:` overrides.
+/// Use [GlossThemeData.light] and [GlossThemeData.dark], or
+/// [GlossThemeData.from] for your own colour.
 @immutable
 class GlossThemeData with Diagnosticable {
-  /// A theme of [colors] (and [textTheme], set from them when null) at
-  /// [density] (the platform's when null: compact on a desktop).
+  /// A theme of [colors]. A null [textTheme] is made from them; a null
+  /// [density] follows the platform.
   GlossThemeData({
     required this.colors,
     GlossTextTheme? textTheme,
@@ -1046,22 +1028,23 @@ class GlossThemeData with Diagnosticable {
        density = density ?? GlossDensity.adaptivePlatformDensity,
        shapeScheme = shapeScheme ?? defaultShapeScheme;
 
-  /// Gloss's own, jade, in light mode.
+  /// Gloss's own theme, jade, in light mode.
   factory GlossThemeData.light({GlossDensity? density}) =>
       GlossThemeData(colors: const GlossColors.light(), density: density);
 
-  /// Gloss's own, jade, in dark mode.
+  /// Gloss's own theme, jade, in dark mode.
   factory GlossThemeData.dark({GlossDensity? density}) =>
       GlossThemeData(colors: const GlossColors.dark(), density: density);
 
-  /// Gloss's own, jade, by [brightness].
+  /// Gloss's own theme, jade, in [brightness].
   factory GlossThemeData.jade(Brightness brightness, {GlossDensity? density}) =>
       brightness == Brightness.dark
       ? GlossThemeData.dark(density: density)
       : GlossThemeData.light(density: density);
 
-  /// Moulds the gel in the colour given and tints the porcelain with [finish].
-  /// [bodyTone] shifts the porcelain's lightness in HCT tone units.
+  /// A theme from your own colour: [gel] is the accent colour, and [finish]
+  /// tints the page and panels. [bodyTone] makes them lighter or darker, in
+  /// steps of HCT tone.
   ///
   /// ```dart
   /// final plum = GlossThemeData.from(gel: const Color(0xFF7A3E8E));
@@ -1139,24 +1122,24 @@ class GlossThemeData with Diagnosticable {
     );
   }
 
-  /// The glazes and text colours.
+  /// The colours.
   final GlossColors colors;
 
-  /// The type.
+  /// The text styles.
   final GlossTextTheme textTheme;
 
-  /// How tight the controls stand.
+  /// How tall the controls are.
   final GlossDensity density;
 
-  /// The corners an app can change. Each part takes
-  /// the step that fits its size. A part style can set its own outline and border.
+  /// The corners, in steps: each component uses the one for its size. A
+  /// component's style can set its own.
   ///
   /// ```dart
   /// GlossThemeData.jade(Brightness.light).copyWith(shapeScheme: GlossThemeData.defaultShapeScheme.copyWith(corners: GlossThemeData.defaultShapeScheme.corners.scaled(1.25)))
   /// ```
   final RawShapeScheme shapeScheme;
 
-  /// Gloss's own corners: round fillets of 7, 12, 16, 18 and 24.
+  /// Gloss's own corners: 7, 12, 16, 18 and 24.
   static const RawShapeScheme defaultShapeScheme = RawShapeScheme(
     corners: RawCornerScale(
       extraSmall: 7,
@@ -1167,7 +1150,7 @@ class GlossThemeData with Diagnosticable {
     ),
   );
 
-  /// The published round mould's usual sizes, for design reference.
+  /// The range each step was drawn for.
   static const shapeRanges = RawShapeRanges(
     extraSmall: RawBand(5, 9),
     small: RawBand(8, 16),
@@ -1176,56 +1159,56 @@ class GlossThemeData with Diagnosticable {
     extraLarge: RawBand(18, 32),
   );
 
-  /// The material highlight on moulded surfaces.
+  /// The highlight on glossy surfaces.
   final GlossGlaze glaze;
 
-  /// Depth of recessed surfaces relative to the published wells.
+  /// How deep recessed surfaces are, as a multiple of Gloss's own.
   final double wellDepth;
 
-  /// The texture over the porcelain background.
+  /// A texture over the page background.
   final GlossPageTexture pageTexture;
 
-  /// How keys, beads and panels move.
+  /// How buttons, thumbs and panels move.
   final GlossMotion motion;
 
-  /// App glyphs by role, over the moulded defaults.
+  /// Your own icons, by role, in place of Gloss's.
   final RawGlyphs glyphs;
 
-  /// Minimum interaction areas.
+  /// The minimum tap targets.
   final RawTapTargets tapTargets;
 
-  /// The family and its cap-height metrics.
+  /// The typeface and how tall its capitals are.
   final RawTypeface typeface;
 
-  /// App tokens installed in this theme.
+  /// Your app's own theme values.
   final RawThemeExtensions extensions;
 
-  /// The app token of type [T].
+  /// Your app's own theme value of type [T].
   T? extension<T>() => extensions.get<T>();
   final double? _controlHeight;
 
-  /// The pearl key's part theme ([GlossButton]).
+  /// Style for [GlossButton].
   final GlossStyle? buttonStyle;
 
-  /// The gel key's part theme ([GlossButton.filled]).
+  /// Style for [GlossButton.filled].
   final GlossStyle? filledButtonStyle;
 
-  /// The letterpressed words' part theme ([GlossButton.text]).
+  /// Style for [GlossButton.text].
   final GlossStyle? textButtonStyle;
 
-  /// The bead's part theme (`GlossIconButton`).
+  /// Style for `GlossIconButton`.
   final GlossStyle? iconButtonStyle;
 
-  /// The field's part theme (`GlossTextField`).
+  /// Style for `GlossTextField`.
   final GlossStyle? textFieldStyle;
 
-  /// The select's part theme (`GlossSelect`).
+  /// Style for `GlossSelect`.
   final GlossStyle? selectStyle;
 
-  /// The checkbox's part theme (`GlossCheckbox`).
+  /// Style for `GlossCheckbox`.
   final GlossStyle? checkboxStyle;
 
-  /// The radio's part theme (`GlossRadio`).
+  /// Style for `GlossRadio`.
   final GlossStyle? radioStyle;
 
   /// The thumb of a value or range slider.
@@ -1282,136 +1265,136 @@ class GlossThemeData with Diagnosticable {
   /// Style for the text form field.
   final GlossStyle? textFormFieldStyle;
 
-  /// The switch's part theme (`GlossSwitch`).
+  /// Style for `GlossSwitch`.
   final GlossStyle? switchStyle;
 
-  /// The segmented control's part theme (`GlossSegmentedButton`).
+  /// Style for `GlossSegmentedButton`.
   final GlossStyle? segmentedButtonStyle;
 
-  /// The slider's part theme (`GlossSlider`).
+  /// Style for `GlossSlider`.
   final GlossStyle? sliderStyle;
 
-  /// The stepper's part theme (`GlossStepper`).
+  /// Style for `GlossStepper`.
   final GlossStyle? stepperStyle;
 
-  /// The chip's part theme (`GlossChip`).
+  /// Style for `GlossChip`.
   final GlossStyle? chipStyle;
 
-  /// The list row's part theme (`GlossListTile`).
+  /// Style for `GlossListTile`.
   final GlossStyle? listTileStyle;
 
-  /// The card's part theme (`GlossCard`).
+  /// Style for `GlossCard`.
   final GlossStyle? cardStyle;
 
-  /// The tab bar's part theme (`GlossTabBar`).
+  /// Style for `GlossTabBar`.
   final GlossStyle? tabBarStyle;
 
-  /// The navigation's part theme (bar, rail and sidebar).
+  /// Style for `GlossNavigationBar`, `GlossNavigationRail` and `GlossSidebar`
+  /// together; each has its own as well.
   final GlossStyle? navigationStyle;
 
-  /// The dialog's and the sheet's part theme: a glaze on the panel
-  /// (`fill`) and its border (`edge`); on a [GlossDialog], its corners and
-  /// padding too.
+  /// Style for `GlossDialog` and the sheets: `fill` is the background, `edge`
+  /// the border. A dialog also takes corners and padding.
   final GlossStyle? dialogStyle;
 
-  /// The toast's part theme: a glaze on the pearl (`fill`), its border
-  /// (`edge`) and its padding.
+  /// Style for toasts: `fill` is the background, `edge` the border.
   final GlossStyle? toastStyle;
 
-  /// The button group's part theme (its keys).
+  /// Style for `GlossButtonGroup`.
   final GlossStyle? buttonGroupStyle;
 
-  /// The toggle group's part theme (its toggles).
+  /// Style for `GlossToggleGroup`.
   final GlossStyle? toggleGroupStyle;
 
-  /// The split key's part theme (both halves).
+  /// Style for `GlossSplitButton`.
   final GlossStyle? splitButtonStyle;
 
-  /// The link's part theme.
+  /// Style for `GlossLink`.
   final GlossStyle? linkStyle;
 
-  /// The keycap's part theme.
+  /// Style for `GlossKbd`.
   final GlossStyle? kbdStyle;
 
-  /// The search field's part theme.
+  /// Style for `GlossSearchField`.
   final GlossStyle? searchFieldStyle;
 
-  /// The one-time code's part theme (each socket).
+  /// Style for `GlossOtpField`.
   final GlossStyle? otpFieldStyle;
 
-  /// The combobox field's part theme.
+  /// Style for `GlossCombobox`.
   final GlossStyle? comboboxStyle;
 
-  /// The tag input's part theme (its well).
+  /// Style for `GlossTagInput`.
   final GlossStyle? tagInputStyle;
 
-  /// The menu rows' part theme (menus, the menubar, the split key's list).
+  /// Style for the rows of every menu: `GlossMenu`, `GlossMenuBar` and
+  /// `GlossSplitButton`.
   final GlossStyle? menuStyle;
 
-  /// The popover's and hover card's part theme (the panel).
+  /// Style for `GlossPopover` and `GlossHoverCard`.
   final GlossStyle? popoverStyle;
 
-  /// The tooltip's part theme (the capsule).
+  /// Style for `GlossTooltip`.
   final GlossStyle? tooltipStyle;
 
-  /// The breadcrumb's part theme (its links).
+  /// Style for `GlossBreadcrumb`.
   final GlossStyle? breadcrumbStyle;
 
-  /// The pagination's part theme (its keys).
+  /// Style for `GlossPagination`.
   final GlossStyle? paginationStyle;
 
-  /// The step progress's part theme (fill: the gel).
+  /// Style for `GlossStepProgress`; `fill` is the completed steps.
   final GlossStyle? stepProgressStyle;
 
-  /// The page dots' part theme (fill: the gel).
+  /// Style for `GlossPageDots`; `fill` is the current dot.
   final GlossStyle? pageDotsStyle;
 
-  /// The menubar's part theme (the strip and its top items).
+  /// Style for `GlossMenuBar`.
   final GlossStyle? menuBarStyle;
 
-  /// The command palette's part theme (its panel).
+  /// Style for `GlossCommandPalette`.
   final GlossStyle? commandPaletteStyle;
 
-  /// The disclosure's part theme (its title row).
+  /// Style for `GlossDisclosure`.
   final GlossStyle? disclosureStyle;
 
-  /// The table's part theme (fill: the card).
+  /// Style for `GlossTable`; `fill` is its background.
   final GlossStyle? tableStyle;
 
-  /// The avatar's part theme (fill: the bead).
+  /// Style for `GlossAvatar`; `fill` is its background.
   final GlossStyle? avatarStyle;
 
-  /// The badge's part theme (fill: the gel).
+  /// Style for `GlossBadge`; `fill` is its background.
   final GlossStyle? badgeStyle;
 
-  /// The tag's part theme (fill: the glaze).
+  /// Style for `GlossTag`; `fill` is its background.
   final GlossStyle? tagStyle;
 
-  /// The meter's part theme (fill: the gel).
+  /// Style for `GlossMeter`; `fill` is the filled part.
   final GlossStyle? meterStyle;
 
-  /// The banner's part theme (fill: the plate).
+  /// Style for `GlossBanner`; `fill` is its background.
   final GlossStyle? bannerStyle;
 
-  /// The progress bar's part theme (fill: the gel).
+  /// Style for `GlossProgressBar`, under [progressBarStyle].
   final GlossStyle? progressStyle;
 
-  /// The charts' part theme (fill: the tray).
+  /// Style for all charts; `fill` is their background.
   final GlossStyle? chartStyle;
 
-  /// The calendar's part theme (its days; fill: the chosen bead).
+  /// Style for `GlossCalendar`; `fill` is the selected day.
   final GlossStyle? calendarStyle;
 
-  /// The data table: fill glazes the card and a chosen row; foreground its text.
+  /// Style for `GlossDataTable`: `fill` is its background and a selected row's.
   final GlossStyle? dataTableStyle;
 
-  /// The scroll area: fill glazes the thumb bead.
+  /// Style for `GlossScrollArea`: `fill` is the thumb.
   final GlossStyle? scrollAreaStyle;
 
-  /// The split view: fill glazes the grip.
+  /// Style for `GlossSplitView`: `fill` is the handle.
   final GlossStyle? splitViewStyle;
 
-  /// The tree: fill glazes a chosen row; foreground its text.
+  /// Style for `GlossTree`: `fill` is a selected row.
   final GlossStyle? treeStyle;
 
   /// Style for [GlossTopBar].
@@ -1465,8 +1448,8 @@ class GlossThemeData with Diagnosticable {
   /// Style for the cards of a `GlossBoard`.
   final GlossStyle? boardStyle;
 
-  /// Style for `showGlossImageViewer`: `fill` its page, `foreground` and
-  /// `textStyle` an image's title.
+  /// Style for `showGlossImageViewer`: `fill` is the background, `foreground`
+  /// and `textStyle` the title.
   final GlossStyle? imageViewerStyle;
 
   /// Style for [GlossRating].
@@ -1562,16 +1545,15 @@ class GlossThemeData with Diagnosticable {
   /// Light or dark.
   Brightness get brightness => colors.brightness;
 
-  /// A control's height at this [density].
+  /// The height of a control at this [density].
   double get controlHeight =>
       _controlHeight ?? density.height(GlossMetrics.controlHeight);
 
-  /// A list row's least height at this [density].
+  /// The least height of a list row at this [density].
   double get rowHeight => density.height(GlossMetrics.rowHeight);
 
-  /// A copy with the given fields replaced. New [colors] with no [textTheme]
-  /// recolour the text and keep its sizes, weights and typeface; a new
-  /// [typeface] sets the type anew in it.
+  /// A copy with the given fields replaced. New [colors] without a [textTheme]
+  /// recolour the text; a new [typeface] sets all of it.
   GlossThemeData copyWith({
     GlossColors? colors,
     GlossTextTheme? textTheme,
@@ -2082,7 +2064,7 @@ class GlossThemeData with Diagnosticable {
     'engravedLineStyle',
   ];
 
-  /// Between [a] and [b] at [t]. Part themes switch half way.
+  /// Between [a] and [b] at [t]. Component styles change halfway.
   static GlossThemeData lerp(GlossThemeData a, GlossThemeData b, double t) {
     if (identical(a, b)) return a;
     return GlossThemeData(
@@ -2415,9 +2397,8 @@ class GlossThemeData with Diagnosticable {
   }
 }
 
-/// Gloss, installed: its theme, its minimum tap targets, its spacing grid and its
-/// words for everything below. Put it once in an app's `builder:`, above the
-/// navigator, with a `GlossToaster` inside it.
+/// Provides [data] to every Gloss component below. [GlossApp] includes it; in
+/// another app put it in the `builder:`, with a `GlossToaster` inside.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: glossPageTransitions)), builder: (context, child) => GlossTheme(data: GlossThemeData.jade(Brightness.light), child: GlossToaster(child: child!)), home: const Placeholder())
@@ -2434,7 +2415,7 @@ class GlossTheme extends StatelessWidget {
 
   static final GlossThemeData _fallback = GlossThemeData.light();
 
-  /// The theme above [context], or Gloss's own, jade, in light mode when there is none.
+  /// The theme above [context], or [GlossThemeData.light] when there is none.
   static GlossThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
@@ -2494,11 +2475,10 @@ class _InheritedGlossTheme extends InheritedTheme
       theme.data != old.theme.data;
 }
 
-/// [GlossTheme] that moves to each new [data] over [duration], as
-/// `AnimatedTheme` does: light to dark, one gel to another. Under Reduce
-/// Motion it changes at once.
+/// A [GlossTheme] that changes to new [data] over [duration], as
+/// `AnimatedTheme` does. With Reduce Motion on, it changes at once.
 class AnimatedGlossTheme extends ImplicitlyAnimatedWidget {
-  /// [child] under a theme that moves to [data].
+  /// [child] in a theme that changes to [data].
   const AnimatedGlossTheme({
     super.key,
     required this.data,
@@ -2508,7 +2488,7 @@ class AnimatedGlossTheme extends ImplicitlyAnimatedWidget {
     super.onEnd,
   });
 
-  /// The theme to arrive at.
+  /// The theme to change to.
   final GlossThemeData data;
 
   /// What the theme is for.
@@ -2546,15 +2526,15 @@ class _GlossThemeTween extends Tween<GlossThemeData> {
   GlossThemeData lerp(double t) => GlossThemeData.lerp(begin!, end!, t);
 }
 
-/// Reads the [GlossThemeData] above a context as `context.glossTheme`.
+/// Reads the theme as `context.glossTheme`.
 extension GlossThemeContext on BuildContext {
   /// The [GlossThemeData] above this context ([GlossTheme.of]).
   GlossThemeData get glossTheme => GlossTheme.of(this);
 }
 
-/// Gloss's page change on every platform, for an app's own `ThemeData`:
-/// `PageTransitionsTheme(builders: glossPageTransitions)`. On iOS the swipe
-/// from the screen's edge still pops a page, round Gloss's own push.
+/// Gloss's page transition on every platform, for a `ThemeData`:
+/// `PageTransitionsTheme(builders: glossPageTransitions)`. On iOS, swiping back
+/// from the edge still works.
 const Map<TargetPlatform, PageTransitionsBuilder> glossPageTransitions = {
   TargetPlatform.android: GlossPageTransitionsBuilder(),
   TargetPlatform.fuchsia: GlossPageTransitionsBuilder(),

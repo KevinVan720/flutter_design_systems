@@ -66,7 +66,7 @@ class FrostedTabBar extends StatefulWidget {
   /// What choosing a tab does with its index; null makes the row inert.
   final ValueChanged<int>? onChanged;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the tabs share the row's width rather than keeping their own:
@@ -106,9 +106,7 @@ class FrostedTabBar extends StatefulWidget {
   /// )
   /// ```
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override

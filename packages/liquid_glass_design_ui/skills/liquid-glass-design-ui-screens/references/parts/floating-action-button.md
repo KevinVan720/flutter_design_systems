@@ -26,7 +26,7 @@ A floating action button stays within reach while the page scrolls.
 - `Color? tint`: The button's colour; the page's accent when null.
 - `Color? color`: The colour of the `icon`; white when null.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

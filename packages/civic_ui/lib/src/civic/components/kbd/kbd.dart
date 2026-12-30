@@ -50,8 +50,8 @@ class CivicKbd extends StatelessWidget {
 
   /// Overrides for the caps' look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize`, `iconSize` and
+  /// `shadows`.
   final CivicStyle? style;
 
   @override

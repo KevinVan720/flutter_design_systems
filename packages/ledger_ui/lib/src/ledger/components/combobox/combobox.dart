@@ -70,13 +70,13 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
   /// The small capitals over the line.
   final String? labelText;
 
-  /// Text in the tertiary text colour while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The note under the rule.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the vermilion; it replaces [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The option taken, ticked on the paper.
@@ -94,13 +94,13 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
   /// Whether the text must be an option's.
   final bool requireSelection;
 
-  /// Its text; null: its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro ledger.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   String _words(T option) =>
@@ -108,9 +108,7 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
 
   /// Its look, over `components.select`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlay`.
   final LedgerStyle? style;
 
   @override

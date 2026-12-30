@@ -65,10 +65,7 @@ class FrostedListSection extends StatelessWidget {
   /// ([FrostedStyled.isSurface]), and its text and glyphs; a chosen row's plate
   /// runs concentric inside the outline.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
-  /// `shadows`.
+  /// Also uses `overlay`.
   final FrostedStyle? style;
 
   @override

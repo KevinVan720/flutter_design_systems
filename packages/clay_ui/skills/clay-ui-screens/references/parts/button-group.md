@@ -15,7 +15,7 @@ A button group joins a few buttons that act on the same thing.
 
 - `required List<ClayButtonGroupItem> items`: The keys, in order.
 - `bool iconsOnly = false`: Whether the keys show their glyphs only (each item needs an icon).
-- `String? semanticLabel`: What a screen reader calls the toolbar.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

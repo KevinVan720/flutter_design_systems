@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showGlossActionSheet<T>(…)` gives `Future<T?>`: Shows an action sheet: a few things to do with what was pressed, as pearl keys stacked on a porcelain panel rising from the foot, or in the middle of a window `dialogFrom` wide, a cancel key apart under them.
+`showGlossActionSheet<T>(…)` gives `Future<T?>`: Shows a list of actions with a cancel button: from the bottom on a phone, in the middle in a window at least `dialogFrom` wide.
 
 - `required BuildContext context`
 - `required List<GlossSheetAction<T>> actions`: Lists the choices in reading order.
@@ -26,11 +26,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 `GlossSheetAction<T>(…)`
 
 - `required Widget label`: Its text.
-- `String? semanticLabel`: Spoken name for content that has no plain text.
-- `required T value`: What the sheet closes with when it is pressed.
-- `Widget? icon`: Its glyph: an `Icon` (sized and coloured by the key), an SVG, a painted mark.
-- `bool isDestructiveAction = false`: Whether it destroys something: danger text colour.
-- `bool enabled = true`: Whether it can be pressed.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
+- `required T value`: What the sheet returns when it is pressed.
+- `Widget? icon`: An icon; an `Icon` takes the button's size and colour.
+- `bool isDestructiveAction = false`: Whether it destroys something, which makes its text red.
+- `bool enabled = true`: Whether it can be used.
 
 Used with it: [`GlossButton`](button.md).
 

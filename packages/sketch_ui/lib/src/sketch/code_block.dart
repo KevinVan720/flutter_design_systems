@@ -88,7 +88,7 @@ class SketchCodeBlock extends StatelessWidget {
   /// This part's style, over [SketchThemeData.codeBlockStyle]: `backgroundColor` the sheet, `side` or `sideColor` its
   /// frame, `borderRadius` its corners, `textStyle` the code.
   ///
-  /// Reads only `fill`, `edge`, `side`, `borderRadius` and `textStyle`.
+  /// Uses only `fill`, `edge`, `side`, `borderRadius` and `textStyle`.
   final SketchStyle? style;
 
   @override

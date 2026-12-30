@@ -17,7 +17,7 @@ A menu is a list of commands or choices that opens from a button.
 - `required List<GlassMenuItem> items`: The rows. `checked` marks the one in force.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass for the button.
 - `GlassShape shape = const GlassShape.capsule()`: The outline of the button.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls the button and the menu.
 - `bool fixedOrder = false`: Keeps the rows from the top down where the menu opens upwards. Without it the first row is the one nearest the button, on phones and iPads.
 - `required Widget child`: What is on the button.

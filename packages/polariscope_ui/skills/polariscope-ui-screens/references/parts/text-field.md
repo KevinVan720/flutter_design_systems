@@ -14,15 +14,15 @@ A text field takes an answer of a few words on one line.
 `PolariscopeTextField(…)`
 
 - `TextEditingController? controller`: The text; null keeps its own.
-- `FocusNode? focusNode`: Its focus node.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? label`: The field's name, over its window.
 - `String? hintText`: Words in an empty window.
 - `String? helperText`: Help under the field.
 - `String? errorText`: An error under the field; the window's rim takes a notch of stress where the label sits.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether its text can be selected but not changed.
 - `bool obscureText = false`: Whether it hides what is typed (a password).
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The keyboard it asks for.
 - `TextInputAction? textInputAction`: The keyboard's action key.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How it capitalises.

@@ -19,15 +19,15 @@ A password field hides what is typed into it, and shows it when asked.
 - `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
 - `ValueChanged<String>? onSubmitted`: Called on Return.
 - `TextEditingController? controller`: The text's controller, when the caller holds it.
-- `FocusNode? focusNode`: The field's focus.
-- `String? hintText`: The placeholder.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
 - `String? helperText`
 - `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
 - `String? errorText`
 - `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus on its first frame.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool newPassword = false`: Whether it is a new password (autofill offers to make one).
 
 ## Check your typing

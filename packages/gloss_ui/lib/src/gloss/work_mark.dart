@@ -11,22 +11,17 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. A bead in a socket: the empty socket with three dots waits, a pearl
-/// bead with two bars is a pause, an amber one with a question mark needs its
-/// reader, a jade one with a check is done and a ruby one with a cross has
-/// failed. At work it is the spinner's drop in its groove.
+/// A small mark for the state of some work, such as an upload or a step of a
+/// plan: waiting, working, paused, needing an answer, done or failed.
 ///
-/// When [state] changes, the bead sinks and the next one comes up. Under Reduce
-/// Motion only their colours pass into each other and the drop stands still. A
-/// screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// A screen reader reads the state, or [semanticLabel]. Give an empty label
+/// where the text beside it says so already.
 ///
 /// ```dart
 /// const GlossWorkMark(state: RawWorkState.working)
 /// ```
 class GlossWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for [state].
   const GlossWorkMark({
     super.key,
     required this.state,
@@ -38,18 +33,17 @@ class GlossWorkMark extends StatelessWidget {
   /// Where the work stands.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// Its size at normal text size; it grows with the text.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// The name for a screen reader; the state in words when null, nothing when
+  /// empty.
   final String? semanticLabel;
 
-  /// This part's style, over [GlossThemeData.workMarkStyle]: `fill` the bead of
-  /// a finished piece of work, `iconColor` the drop of one at work,
-  /// `foreground` the signs on pearl.
+  /// Its style, over [GlossThemeData.workMarkStyle]: `fill` is the colour of
+  /// finished work, `iconColor` the moving part, `foreground` the icons.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor` and `motion`.
+  /// Uses only `fill`, `foreground`, `iconColor` and `motion`.
   final GlossStyle? style;
 
   @override

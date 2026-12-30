@@ -21,7 +21,7 @@ The app itself: theme, dark theme, toasts, page motion.
 - `Color? color`: The app's colour for the system; the look's blue when null.
 - `HyperThemeData? theme`: The light theme; `HyperThemeData.light` when null.
 - `HyperThemeData? darkTheme`: The dark theme; `HyperThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; the system's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `HyperFeel? feel`: The look's feel in both themes, in place of their own.
 - `Locale? locale`: The language; the system's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.
@@ -85,7 +85,7 @@ The look in a MaterialApp or another app widget, in its builder.
 - `required Widget child`: The app's pages.
 - `HyperThemeData? theme`: The light theme; `HyperThemeData.light` when null.
 - `HyperThemeData? darkTheme`: The dark theme; `HyperThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; the system's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `HyperFeel? feel`: The look's feel in both themes, in place of their own.
 - `ScrollBehavior scrollBehavior = const HyperScrollBehavior()`: How the scroll views in it scroll.
 

@@ -9,7 +9,7 @@ Large tiles to choose from, one or several.
 - `required List<ExpressiveChoiceOption<T>> options`: The options, in order.
 - `required T? value`
 - `required ValueChanged<T> onChanged`
-- `String? semanticLabel`: What a screen reader calls the group.
+- `String? semanticLabel`: The name for a screen reader.
 
 `ExpressiveChoiceGroup<T>.multi(…)`: Any of `options`: `onChanged` reports the new set. Also takes `required Set<T> values`. Without `value`.
 
@@ -37,8 +37,8 @@ A button that fills while it is held, for what can't be undone.
 - `Widget? icon`: The icon before the words; null: none.
 - `bool isDestructiveAction = false`: Whether it deletes something: its words, and what fills it, are in the danger colour.
 - `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 
@@ -48,4 +48,4 @@ A button that fills while it is held, for what can't be undone.
 - `required Widget title`: The tile's title.
 - `Widget? icon`: The tile's leading glyph.
 - `Widget? supportingText`: The tile's second line.
-- `bool enabled = true`: Whether the option can be chosen.
+- `bool enabled = true`: Whether it can be chosen.

@@ -59,7 +59,7 @@ class CivicDetails extends StatefulWidget {
 
   /// Overrides for this fold's look.
   ///
-  /// Reads only `foreground`, `padding`, `textStyle` and `tapTargetSize`.
+  /// Uses only `foreground`, `padding`, `textStyle` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override

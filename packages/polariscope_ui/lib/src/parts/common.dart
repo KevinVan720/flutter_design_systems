@@ -93,7 +93,7 @@ class ListArrow extends StatelessWidget {
   /// Whether the list is open.
   final bool up;
 
-  /// Whether the field can be used.
+  /// Whether it can be used.
   final bool enabled;
 
   @override

@@ -56,10 +56,10 @@ class Fluent2PasswordField extends StatelessWidget {
     this.size = Fluent2InputSize.medium,
   });
 
-  /// The field's name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Placeholder text shown when the field is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
@@ -70,10 +70,10 @@ class Fluent2PasswordField extends StatelessWidget {
   /// The text, when the page holds it with [onChanged].
   final String? value;
 
-  /// The text, when a controller holds it.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Called when the user edits the password.
@@ -82,7 +82,7 @@ class Fluent2PasswordField extends StatelessWidget {
   /// Called when the user submits the password.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard's action key.
@@ -109,10 +109,6 @@ class Fluent2PasswordField extends StatelessWidget {
   /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.textField].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -250,7 +246,7 @@ class Fluent2InputGroup extends StatefulWidget {
     this.appearance = Fluent2InputAppearance.outline,
   });
 
-  /// The field's name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Fixed words before the text.
@@ -265,7 +261,7 @@ class Fluent2InputGroup extends StatefulWidget {
   /// A control or glyph after [suffix].
   final Widget? trailing;
 
-  /// Its empty words.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
@@ -273,7 +269,7 @@ class Fluent2InputGroup extends StatefulWidget {
   /// the field to a screen reader.
   final Widget? hint;
 
-  /// The text; null keeps its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// Told each edit.
@@ -301,10 +297,6 @@ class Fluent2InputGroup extends StatefulWidget {
   /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.textField].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -491,10 +483,6 @@ class Fluent2RangeSlider extends StatelessWidget {
   /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.slider].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -721,10 +709,6 @@ class Fluent2FileUpload extends StatelessWidget {
   /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -900,10 +884,6 @@ class Fluent2DateRangePicker extends StatelessWidget {
   /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -1520,7 +1500,7 @@ class Fluent2TimePicker extends StatelessWidget {
   /// Told the time pressed; null draws it out of use.
   final ValueChanged<Fluent2Time>? onChanged;
 
-  /// Its name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The minutes between the times it lists.
@@ -1543,10 +1523,6 @@ class Fluent2TimePicker extends StatelessWidget {
   /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -1732,7 +1708,7 @@ class Fluent2WheelPicker<T> extends StatefulWidget {
   /// Told each choice it settles on; null draws it out of use.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// A choice's words; null is its `toString`.
@@ -1748,10 +1724,6 @@ class Fluent2WheelPicker<T> extends StatefulWidget {
   /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -1884,9 +1856,7 @@ class Fluent2ColorPicker extends StatelessWidget {
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
   @override

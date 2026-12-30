@@ -28,10 +28,10 @@ export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 /// | [textStyle] | the text's style, merged over Fluent's (its colour comes from [foreground]) |
 /// | [iconSize] | an icon's size |
 ///
-/// Each part's doc says which slots it reads. Its shape animates when a state changes it, as a Material 3 button's
-/// does. It is ui_core's [RawStyle], so every look's parts take the same
-/// style, read the same way: build one as `Fluent2Style(...)` or
-/// `RawStyle(...)`.
+/// A component uses `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+/// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`. Where it uses others, its `style` says so.
+/// Its shape animates when a state changes it, as a Material 3 button's does. It is ui_core's [RawStyle], so every
+/// look's parts take the same style, read the same way: build one as `Fluent2Style(...)` or `RawStyle(...)`.
 ///
 /// ```dart
 /// Fluent2Button(

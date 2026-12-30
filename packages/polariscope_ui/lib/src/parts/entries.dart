@@ -26,7 +26,7 @@ class PolariscopeFieldButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What a screen reader hears.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What a press does; null turns it off.
@@ -72,16 +72,16 @@ class PolariscopeSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its name, above it.
   final String? label;
 
-  /// What shows while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// What a screen reader calls it; "Search" when there is no [label].
@@ -93,10 +93,10 @@ class PolariscopeSearchField extends StatefulWidget {
   /// Called on the keyboard's search key.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [PolariscopeThemeData.textFieldStyle]: as
@@ -207,19 +207,19 @@ class PolariscopePasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its name, above it.
   final String? label;
 
-  /// What shows while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under it; puts it in error.
@@ -231,10 +231,10 @@ class PolariscopePasswordField extends StatefulWidget {
   /// Called on the keyboard's action.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether a shown password hides when focus leaves the field.
@@ -351,16 +351,16 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
   /// Its name, above it.
   final String? label;
 
-  /// What shows while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the field keeps only an option's words when focus leaves.
@@ -372,7 +372,7 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
   /// The field's text; the combobox keeps its own when null.
   final TextEditingController? controller;
 
-  /// The field's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style over [PolariscopeThemeData.textFieldStyle]: as

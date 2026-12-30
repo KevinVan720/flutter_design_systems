@@ -17,7 +17,7 @@ Circular progress shows in a small space that a task is running.
 - `GlassSpinnerSize size = GlassSpinnerSize.regular`: How big it is.
 - `Widget? label`: What is coming, under it.
 - `String? semanticLabel`: What a screen reader says for it; 'In progress' without it or a `label`.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

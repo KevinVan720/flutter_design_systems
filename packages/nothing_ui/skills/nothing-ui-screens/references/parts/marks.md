@@ -10,7 +10,7 @@ An icon in the look's weight.
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
 - `double weight = 1.5`: How thick its lines are, in the 24 of its box; a Material Symbol keeps its own.
-- `String? semanticLabel`: What a screen reader hears.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Nothing's own theme, it does).
 
 ## `NothingDotPicture`

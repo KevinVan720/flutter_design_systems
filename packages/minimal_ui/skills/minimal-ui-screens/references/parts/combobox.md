@@ -22,13 +22,13 @@ A combobox is a field that suggests matching items from a list as people type.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
 - `bool requireSelection = false`: Whether the field only ever holds an option's text.
 - `String? labelText`: Names the field.
-- `String? hintText`: What the empty field shows.
-- `String? helperText`: A quiet line under the box; the `errorText` replaces it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
 - `String? errorText`: The message under the box.
 - `Widget? icon`: A glyph at the box's start (a search glass).
-- `bool enabled = true`: Whether it takes input.
-- `TextEditingController? controller`: The field's text, when the caller holds it.
-- `FocusNode? focusNode`: The field's focus, when the caller holds it.
+- `bool enabled = true`: Whether it can be used.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `MinimalStyle? listStyle`: The list's panel style, over `components.menu`.
 - `bool autofocus = false`
 

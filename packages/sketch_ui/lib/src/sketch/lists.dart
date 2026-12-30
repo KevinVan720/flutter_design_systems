@@ -44,8 +44,8 @@ class SketchSectionHeader extends StatelessWidget {
   /// ([RawStyle.alignment]). `fill`, `shape`, `borderRadius`, `corners`,
   /// `depth` and `shadows` don't apply: a heading has no surface of its own.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment` and `textStyle`.
+  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`. Also uses `alignment`.
   final SketchStyle? style;
 
   @override
@@ -187,7 +187,7 @@ class SketchDivider extends StatelessWidget {
   /// box's height. `fill`, `shape`, `borderRadius`, `corners`, `depth`
   /// and `shadows` don't apply: a rule has no surface.
   ///
-  /// Reads only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
+  /// Uses only `edge`, `side`, `padding`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final SketchStyle? style;
 
@@ -267,9 +267,8 @@ class SketchListGroup extends StatelessWidget {
   /// ([RawStyle.padding]), its size, and its note's text
   /// ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -430,7 +429,7 @@ class SketchListTile extends StatelessWidget {
   /// Whether it is the chosen row.
   final bool selected;
 
-  /// Whether it takes presses.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether a chevron stands at its end; a row that opens a page shows
@@ -446,9 +445,7 @@ class SketchListTile extends StatelessWidget {
   /// `borderRadius`, `corners`, `depth` and `shadows` don't apply: a row
   /// has no line of its own (its group's wall draws it).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `edge` and `motion`.
   final SketchStyle? style;
 
   Widget _face(BuildContext context, Set<WidgetState> states) {
@@ -674,11 +671,6 @@ class SketchSwitchListTile extends StatelessWidget {
   /// layers under and over it. The switch at its end takes [switchStyle].
   /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
   /// don't apply: a row has no line of its own.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   /// Overrides for the switch at its end, over
@@ -851,7 +843,7 @@ class SketchCard extends StatelessWidget {
   /// Whether it is the one to look at first.
   final bool featured;
 
-  /// Its name for a screen reader, when it is a key.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.cardStyle]: its paper
@@ -863,11 +855,7 @@ class SketchCard extends StatelessWidget {
   /// the space inside its line, its size, its cursor, the spring its overlay
   /// runs on and the layers under and over it.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `alignment`.
   final SketchStyle? style;
 
   Widget _face(BuildContext context, Set<WidgetState> states) {
@@ -1059,11 +1047,7 @@ class SketchStat extends StatelessWidget {
   /// shadows, space and size, as [SketchCard.style] reads them, and the
   /// figure's text ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `alignment`.
   final SketchStyle? style;
 
   /// How much the figure moved, unsigned ("12%", "4"): drawn signed after

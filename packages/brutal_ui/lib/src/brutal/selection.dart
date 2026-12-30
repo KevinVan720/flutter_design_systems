@@ -175,7 +175,7 @@ class BrutalSlider extends StatefulWidget {
   /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How a screen reader says a value.
@@ -183,9 +183,7 @@ class BrutalSlider extends StatefulWidget {
 
   /// Its style, over [BrutalThemeData.sliderStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`.
   final BrutalStyle? style;
 
   /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
@@ -445,9 +443,7 @@ class BrutalRangeSlider extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.sliderStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -538,7 +534,7 @@ class BrutalChip extends StatelessWidget {
   /// Called with the new state; null disables it.
   final ValueChanged<bool>? onSelected;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// A glyph before the text.
@@ -546,10 +542,7 @@ class BrutalChip extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.chipStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   /// Its height at the reader's own text size; it grows with larger text.
@@ -727,15 +720,13 @@ class BrutalRating extends StatelessWidget {
   /// The most it can be.
   final int max;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.ratingStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `iconSize` and
+  /// `tapTargetSize`.
   final BrutalStyle? style;
 
   @override
@@ -898,7 +889,7 @@ class BrutalFileDrop extends StatelessWidget {
   /// Takes a file out.
   final ValueChanged<BrutalFile>? onRemove;
 
-  /// The text over the box.
+  /// The label above it.
   final String? labelText;
 
   /// What it takes, under the call to action.
@@ -916,10 +907,7 @@ class BrutalFileDrop extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.fileDropStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   static const String _dot = ' · ';

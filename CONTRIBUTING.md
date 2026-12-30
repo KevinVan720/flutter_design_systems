@@ -33,6 +33,9 @@ the workspace fails: add it to the members in the root `pubspec.yaml`. CI also r
   has light and dark mode called that wherever somebody reads of them;
 - `dart tool/doc_examples.dart`, which compiles every example in the packages' doc comments, READMEs and guides, and
   looks up the members their sentences name (`dart tool/doc_examples.dart packages/ui_core` for one package);
+- `dart tool/comments.dart`, which counts what the doc comments have too much of, such as contrast numbers, words that
+  only this repository uses and comments of more than eight lines, and holds the packages in `tool/comments_done.txt` to
+  none (`--list packages/gloss_ui` lists them);
 - `bash tool/readme_counts.sh`, which holds the README's numbers against `packages/`: the looks and ui_core's version;
 - `ui_core_test` resolved outside the workspace at the lowest versions its ranges allow (`flutter pub downgrade`),
   then analyzed;

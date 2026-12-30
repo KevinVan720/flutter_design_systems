@@ -87,8 +87,7 @@ class ClaySlideToConfirm extends StatelessWidget {
   /// This slide's own style, over [ClayThemeData.confirmStyle]: `fill` the run
   /// behind the lump, `foreground` the words.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -347,8 +346,7 @@ class ClayHoldToConfirm extends StatelessWidget {
   /// This key's own style, over [ClayThemeData.confirmStyle]: `fill` the clay
   /// that fills it, `foreground` its glyph and words.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final ClayStyle? style;
 
   @override

@@ -24,7 +24,7 @@ A number field takes a number, typed or changed in steps.
 - `String? helperText`: How to answer: the limits, in words.
 - `String? errorText`: What to fix; null while the number is fine.
 - `int widthInCharacters = 5`: Sizes the box for the number.
-- `TextEditingController? controller`: The typed text, when the caller holds it.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

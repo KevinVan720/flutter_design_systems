@@ -4,9 +4,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme.dart';
 
-/// An icon from the part's mould, replaced when the app supplies that role.
+/// An icon that an app can replace by its role.
 class GlossRoleIcon extends StatelessWidget {
-  /// Builds the role with its Gloss fallback.
+  /// The icon for a role, or Gloss's own.
   const GlossRoleIcon(
     this.icon, {
     super.key,
@@ -19,7 +19,7 @@ class GlossRoleIcon extends StatelessWidget {
   /// The fallback icon.
   final IconData icon;
 
-  /// The role when its meaning depends on context.
+  /// The role, where it depends on the place.
   final RawGlyph? role;
 
   /// The requested icon size.
@@ -31,7 +31,7 @@ class GlossRoleIcon extends StatelessWidget {
   /// Shadows for the role.
   final List<Shadow>? shadows;
 
-  /// Roles implied by Gloss icons.
+  /// The roles of Gloss's icons.
   static final roles = <IconData, RawGlyph>{
     LucideIcons.search: RawGlyph.search,
     LucideIcons.x: RawGlyph.close,

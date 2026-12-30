@@ -70,9 +70,8 @@ class CarbonAppBar extends StatelessWidget {
   /// [RawStyle.foregroundBuilder]). `shape`, `borderRadius`, `corners`
   /// and `shadows` don't apply: the bar is the page's top, ruled off.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor` and
+  /// `motion`.
   final CarbonStyle? style;
 
   /// The bar's height under the status bar, on a phone and a desk alike.
@@ -538,9 +537,7 @@ class CarbonNavigationBar extends StatelessWidget {
   /// [RawStyle.shadows]. `maximumSize` and `fixedSize` don't apply: the
   /// bar spans the screen, as tall as its places.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor` and `shadows`.
+  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   /// A place's height.
@@ -663,10 +660,7 @@ class CarbonNavigationRail extends StatelessWidget {
   /// [RawStyle.borderRadius] or [RawStyle.corners]) and
   /// [RawStyle.shadows].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
-  /// `shadows`.
+  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   final List<Widget>? _items;
@@ -813,10 +807,7 @@ class CarbonSideNavigation extends StatelessWidget {
   /// [RawStyle.borderRadius] or [RawStyle.corners]) and
   /// [RawStyle.shadows].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
-  /// `shadows`.
+  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   final List<Widget>? _items;
@@ -1080,10 +1071,7 @@ class CarbonScaffold extends StatelessWidget {
   /// [CarbonThemeData.navigationStyle]), as [CarbonNavigationBar.style]
   /// reads them; and the spring the shell moves on ([RawStyle.motion]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   // The scaffold's own style over its theme slot, for the places' parts to
@@ -1331,7 +1319,7 @@ class CarbonScreen extends StatelessWidget {
   /// `textStyle` don't apply: a page is the background the parts stand on.
   /// `minimumSize` and `fixedSize` don't apply: a page fills the window.
   ///
-  /// Reads only `fill`, `edge`, `side`, `padding` and `maximumSize`.
+  /// Uses only `fill`, `edge`, `side`, `padding` and `maximumSize`.
   final CarbonStyle? style;
 
   /// The widest a page's content stands by default.

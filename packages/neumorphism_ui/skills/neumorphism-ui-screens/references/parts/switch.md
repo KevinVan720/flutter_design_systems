@@ -13,10 +13,10 @@ A switch turns one setting on or off, at once.
 
 `NeumorphicSwitch(…)`
 
-- `bool autofocus = false`: Whether the control takes focus when it first appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `required bool value`: Whether reminders are on.
 - `ValueChanged<bool>? onChanged`: Applies the new setting immediately.
-- `FocusNode? focusNode`: An optional externally owned focus node.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? semanticLabel`: Names the setting in both states.
 
 ## Set reminders

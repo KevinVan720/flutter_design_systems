@@ -37,9 +37,11 @@ export 'package:ui_core/ui_core.dart'
 /// | [textStyle] | the text's style, merged over the look's (its colour comes from [foreground]) |
 /// | [iconSize] | an icon's size |
 ///
-/// Each part's doc says which slots it reads. Its shape animates when a state changes it, as a Material 3 button's
-/// does. It is ui_core's [RawStyle] under the look's name, so every look's parts take the same style, read the
-/// same way; [RawStyle.layered] forwards a part's style and its theme to a part inside it.
+/// A component uses `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+/// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`. Where it uses others, its `style` says
+/// so. Its shape animates when a state changes it, as a Material 3 button's does. It is ui_core's [RawStyle] under the
+/// look's name, so every look's parts take the same style, read the same way; [RawStyle.layered] forwards a part's
+/// style and its theme to a part inside it.
 ///
 /// ```dart
 /// NeumorphicChip(

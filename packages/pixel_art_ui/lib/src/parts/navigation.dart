@@ -1827,7 +1827,7 @@ class PixelMenuBar extends StatelessWidget {
   /// The menus.
   final List<PixelMenuBarMenu> menus;
 
-  /// The bar's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [PixelThemeData.menuBarStyle]: the bar's face and line

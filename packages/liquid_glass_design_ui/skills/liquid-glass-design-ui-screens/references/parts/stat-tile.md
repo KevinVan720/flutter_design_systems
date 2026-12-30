@@ -27,7 +27,7 @@ A stat tile shows one figure with its name, and often its change.
 - `EdgeInsetsGeometry? padding`: The room between the card's edge and what it says; 18 all round when null, and 12 with a Mac's sizes (`GlassSizes`).
 - `VoidCallback? onPressed`: Called after a tap, Enter or Space; the stat is a button when it is set.
 - `bool enabled = true`: Whether it can be used: at half its strength when not, and it takes no press.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

@@ -1043,7 +1043,7 @@ class PolariscopePagination extends StatelessWidget {
   /// Called with the page chosen; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.paginationStyle]: `backgroundColor`

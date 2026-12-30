@@ -163,7 +163,7 @@ class NothingApp extends StatefulWidget {
   /// The dark theme; [NothingThemeData.dark] when null.
   final NothingThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The language; the system's when null.
@@ -347,7 +347,7 @@ class NothingHost extends StatefulWidget {
   /// The dark theme; [NothingThemeData.dark] when null.
   final NothingThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// How the scroll views in it scroll.

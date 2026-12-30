@@ -46,7 +46,7 @@ class ComicHost extends StatelessWidget {
   /// The theme in dark mode; null builds [palette]'s at [density].
   final ComicThemeData? dark;
 
-  /// The requested light or dark appearance; null follows the platform.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// How tight controls stand in the themes this host builds from [palette], one of [ComicDensity.standard] (the
