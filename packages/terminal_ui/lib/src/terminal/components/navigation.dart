@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -1601,6 +1602,13 @@ class _MarkedScrollState extends State<_MarkedScroll> {
   bool _after = false;
 
   bool _seen(ScrollMetrics m) {
+    // A scroll can end while the strip is laid out, as when its tabs go in the
+    // middle of a fling: no build may be asked for then, and the notice of its
+    // new size, which follows, says the same.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      return false;
+    }
     final before = m.extentBefore > 0.5;
     final after = m.extentAfter > 0.5;
     if (before != _before || after != _after) {

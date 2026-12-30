@@ -23,8 +23,10 @@
 - A `TermCombobox` has the `▾` of a list at its end, as a `TermSelect` has.
 - A hint of two lines, in large text, no longer holds a field that grows two lines high once something is written.
 - A `TermTextField` tells a screen reader, and a browser, the frame it draws. It told them half a line more over it and
-  under it, so that a field at the foot of a page counted as covered by a phone's keyboard.
+  under it.
 - The example of `TermSlideToConfirm` compiles.
+- The tabs of a `TermTabBar` may go while the strip still runs from a fling. In a debug build that was the error "Build
+  scheduled during frame."
 
 ## 5.11.0
 
