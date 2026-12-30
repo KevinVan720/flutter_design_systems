@@ -7,8 +7,8 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  spectrum_ui: ^1.0.0
-  ui_core: ^3.19.0
+  spectrum_ui: ^1.1.1
+  ui_core: ^3.21.0
   stint_core:
     path: ../stint_core
 dev_dependencies:
