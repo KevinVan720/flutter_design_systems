@@ -20,6 +20,8 @@
   `NeumorphicToggleGroup`, a `NeumorphicButtonGroup`, a `NeumorphicLatchGroup` and a `NeumorphicTabBar`, and the lift
   under the focus and a pointer nests in it. In most of them the lift alone took the shape, and the body kept the look's.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- The `trailing` of a `NeumorphicTextField` with several lines, a send button say, keeps to the last line. It stayed at
+  the top while the field grew.
 - The options in the open list of a `NeumorphicSelect`, a `NeumorphicCombobox` and a `NeumorphicMultiSelect` start under
   the field's value whatever the field's shape and padding are, and the chosen one's words stand clear of its well's rim:
   the list keeps 3 round its rows. In a field with round ends they began at the rim.

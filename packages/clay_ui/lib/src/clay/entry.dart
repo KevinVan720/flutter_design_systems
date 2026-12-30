@@ -1194,11 +1194,14 @@ class ClayNumberField extends StatelessWidget {
 }
 
 /// The panel a field's options float in: the menu's clay, as wide as the
-/// field.
+/// field and as far from it as a select's, over it and under it.
 Widget _optionPanel(BuildContext context, Widget list) {
-  return ClaySurface(
-    decoration: clayMenuDecoration(ClayTheme.of(context)),
-    child: Padding(padding: const EdgeInsets.all(clayMenuInset), child: list),
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: ClaySpacing.small),
+    child: ClaySurface(
+      decoration: clayMenuDecoration(ClayTheme.of(context)),
+      child: Padding(padding: const EdgeInsets.all(clayMenuInset), child: list),
+    ),
   );
 }
 

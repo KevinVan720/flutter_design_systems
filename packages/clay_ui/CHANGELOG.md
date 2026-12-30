@@ -7,6 +7,10 @@
   steps, a `ClayIconTile`, the dock of a `ClayNavigationBar` and the chosen row of a drum, goes along. A switch, a
   slider, a progress bar, a radio button and a person's picture stay round.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- The `suffix` of a `ClayTextField` with several lines, a send button say, keeps to the last line, and one line stands in
+  the middle beside it. It stayed at the top while the field grew.
+- The list of a `ClayCombobox` and a `ClayTagInput` stands 8 clear of its field, over it too, as a `ClaySelect`'s. It
+  touched the field.
 - What stands in a `ClayCard` and a `ClayGroup` keeps its room above the seam along their foot, in a theme that has a
   crisp one (`ClayRelief.edgeSoftness`). The seam took its height from the room below. In Clay's own theme nothing changes.
 - The glow round what has the focus has the corners of a style's own shape as far out as it reaches, and square ones
