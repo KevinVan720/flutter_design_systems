@@ -112,7 +112,7 @@ export 'neumorphism/format.dart';
 export 'neumorphism/chrome_metrics.dart';
 export 'neumorphism/component_themes.dart';
 export 'neumorphism/knobs.dart';
-export 'neumorphism/shapes.dart';
+export 'neumorphism/shapes.dart' hide neumorphicChipPill;
 export 'neumorphism/styled.dart'
     hide neumorphicBorderSide, NeumorphicStatesScope;
 

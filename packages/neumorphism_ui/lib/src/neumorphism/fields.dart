@@ -1056,17 +1056,20 @@ class _NeumorphicMultiSelectState<T extends Object>
         widget.displayStringForOption ?? (T value) => value.toString();
     final off = widget.onChanged == null;
     Widget chip(BuildContext context, T value, VoidCallback? onDeleted) =>
-        NeumorphicChip(
-          style: t.chipStyle?.shape == null
-              ? NeumorphicStyle(
-                  shape: WidgetStatePropertyAll(_chipShape(context)),
-                )
-              : null,
-          label: Text(words(value)),
-          dense: true,
-          isEnabled: !off,
-          onDeleted: onDeleted,
-          deleteLabel: local.remove(words(value)),
+        NeumorphicInField(
+          most: neumorphicFieldHeight(context) - 8,
+          child: NeumorphicChip(
+            style: t.chipStyle?.shape == null
+                ? NeumorphicStyle(
+                    shape: WidgetStatePropertyAll(_chipShape(context)),
+                  )
+                : null,
+            label: Text(words(value)),
+            dense: true,
+            isEnabled: !off,
+            onDeleted: onDeleted,
+            deleteLabel: local.remove(words(value)),
+          ),
         );
     // Its list stands clear of the well, and while it is up the well rests.
     return NeumorphicFieldListOwner(
@@ -2287,17 +2290,10 @@ class _RenderTagFlow extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// A chip's pill in a field. Its end is half of the chip's height: a rounder one's words keep further from it, and
-/// the chip would be higher.
-OutlinedBorder _chipShape(BuildContext context) {
-  final t = NeumorphicTheme.of(context);
-  return NeumorphicStadiumBorder(
-    maxRadius: math.min(
-      t.shapes.corners.fullMaxRadius ?? double.infinity,
-      MediaQuery.textScalerOf(context).scale(16),
-    ),
-  );
-}
+/// A chip's pill in a field.
+OutlinedBorder _chipShape(BuildContext context) => neumorphicChipPill(
+  NeumorphicTheme.of(context).shapes.corners.fullMaxRadius ?? 24,
+);
 
 /// The space a line of a field's flow leaves above and below a chip's surface.
 double _chipAir(BuildContext context) {
@@ -2307,8 +2303,11 @@ double _chipAir(BuildContext context) {
       .vertical;
   final words = math.max(
     neumorphicLineHeight(context, t.textTheme.caption),
-    MediaQuery.textScalerOf(context)
-        .scale(math.max(0, t.density.height(32) - cut)),
+    math.min(
+      MediaQuery.textScalerOf(context)
+          .scale(math.max(0, t.density.height(32) - cut)),
+      neumorphicFieldHeight(context) - 8 - cut,
+    ),
   );
   return math.max(0.0, neumorphicFieldHeight(context) - words - cut) / 2;
 }

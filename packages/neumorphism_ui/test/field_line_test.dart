@@ -1,4 +1,6 @@
 // The words of every field stand in its middle, and what stands beside them on the same line does too.
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:ui_core_test/field_height.dart';
@@ -133,69 +135,74 @@ void main() {
       ),
     },
   );
-  testWidgets(
-    'a button and a chip in a field leave its edge free',
-    (tester) async {
-      await tester.pumpWidget(
-        NeumorphicApp(
-          home: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              NeumorphicTextField(
-                controller: _words('Hall'),
-                trailing: NeumorphicIconButton(
-                  _sign,
-                  semanticLabel: 'Send',
-                  onPressed: () {},
+  for (final letters in const [1.0, 2.0]) {
+    testWidgets(
+      'a button and a chip in a field leave its edge free, letters ${letters}x',
+      (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = letters;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(
+          NeumorphicApp(
+            home: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                NeumorphicTextField(
+                  controller: _words('Hall'),
+                  trailing: NeumorphicIconButton(
+                    _sign,
+                    semanticLabel: 'Send',
+                    onPressed: () {},
+                  ),
                 ),
-              ),
-              NeumorphicInputGroup(
-                controller: _words('Hall'),
-                trailing: NeumorphicIconButton(
-                  _sign,
-                  semanticLabel: 'Send',
-                  onPressed: () {},
+                NeumorphicInputGroup(
+                  controller: _words('Hall'),
+                  trailing: NeumorphicIconButton(
+                    _sign,
+                    semanticLabel: 'Send',
+                    onPressed: () {},
+                  ),
                 ),
-              ),
-              NeumorphicMultiSelect<String>(
-                values: const ['Hall'],
-                onChanged: (_) {},
-              ),
-            ],
+                NeumorphicMultiSelect<String>(
+                  values: const ['Hall'],
+                  onChanged: (_) {},
+                ),
+              ],
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      for (final (field, part) in [
-        (NeumorphicTextField, NeumorphicIconButton),
-        (NeumorphicInputGroup, NeumorphicIconButton),
-        (NeumorphicMultiSelect<String>, NeumorphicChip),
-      ]) {
-        final well = tester.getRect(find.byType(field));
-        final face = tester.getRect(
-          find
-              .descendant(
-                of: find.descendant(
-                  of: find.byType(field),
-                  matching: find.byType(part),
-                ),
-                matching: find.byType(NeumorphicSurface),
-              )
-              .first,
         );
-        expect(face.top - well.top, greaterThanOrEqualTo(4), reason: '$field');
-        expect(
-          well.bottom - face.bottom,
-          greaterThanOrEqualTo(4),
-          reason: '$field',
-        );
-      }
-    },
-    variant: const TargetPlatformVariant({
-      TargetPlatform.android,
-      TargetPlatform.macOS,
-    }),
-  );
+        await tester.pumpAndSettle();
+        for (final (field, part) in [
+          (NeumorphicTextField, NeumorphicIconButton),
+          (NeumorphicInputGroup, NeumorphicIconButton),
+          (NeumorphicMultiSelect<String>, NeumorphicChip),
+        ]) {
+          final well = tester.getRect(find.byType(field));
+          final face = tester.getRect(
+            find
+                .descendant(
+                  of: find.descendant(
+                    of: find.byType(field),
+                    matching: find.byType(part),
+                  ),
+                  matching: find.byType(NeumorphicSurface),
+                )
+                .first,
+          );
+          final room = [
+            face.top - well.top,
+            well.bottom - face.bottom,
+            face.left - well.left,
+            well.right - face.right,
+          ].reduce(math.min);
+          expect(room, greaterThan(3.99), reason: '$field');
+        }
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.macOS,
+      }),
+    );
+  }
 }
 
 TextEditingController _words(String text) {

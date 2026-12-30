@@ -3481,9 +3481,18 @@ class NeumorphicChip extends StatelessWidget {
       );
       final band = math.max(
         words.height,
-        MediaQuery.textScalerOf(context).scale(
-          math.max(0.0, t.density.height(dense ? 32 : 36) - dims.vertical),
-        ),
+        // In a field it stands clear of the edge.
+        NeumorphicInField.heightOf(
+              context,
+              MediaQuery.textScalerOf(context).scale(
+                    math.max(
+                      0.0,
+                      t.density.height(dense ? 32 : 36) - dims.vertical,
+                    ),
+                  ) +
+                  dims.vertical,
+            ) -
+            dims.vertical,
       );
       words.dispose();
       // The chip is laid out at its target's height, and a press anywhere in it (above or below the face, or on its
