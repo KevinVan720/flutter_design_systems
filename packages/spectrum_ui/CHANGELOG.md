@@ -18,6 +18,8 @@
   top. The small one now comes when the large one has gone.
 - The ring of a picked point in a line or area chart is open: it shows the card or the colour the chart stands on,
   where it was filled with the page's colour.
+- A `SpectrumPromptField` is a stop of its own for a screen reader. Words that stood beside it, the name over a talk
+  say, were read as part of its name.
 
 ## 1.1.1
 

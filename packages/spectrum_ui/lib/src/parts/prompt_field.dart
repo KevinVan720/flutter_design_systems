@@ -313,7 +313,9 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
     onKeyEvent: _key,
     canRequestFocus: false,
     skipTraversal: true,
+    // A stop of its own: words beside the field don't run into its name.
     child: Semantics(
+      container: true,
       label: widget.semanticLabel,
       child: RawTextField(
         controller: _text,
