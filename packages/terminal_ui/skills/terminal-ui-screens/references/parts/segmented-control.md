@@ -16,11 +16,11 @@ A segmented control is a row of short options, one of which is always on.
 - `required List<T> options`: Available reporting periods.
 - `required Set<T> selected`: A set containing the chosen period.
 - `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
-- `required String Function(T) labelOf`: The text for an option: what a screen reader hears, and what the group measures to decide whether it fits on one line.
-- `Widget Function(T)? labelBuilder`: An option's surface in place of `labelOf`'s text: an icon, an icon and text.
-- `bool multiSelectionEnabled = false`: Whether each toggles on its own.
-- `bool emptySelectionAllowed = false`: Whether the last chosen one may be pressed off.
-- `bool Function(T)? isEnabled`: Whether an option can be pressed; null: every one.
+- `required String Function(T) labelOf`: The label of an option; a screen reader reads it too.
+- `Widget Function(T)? labelBuilder`: Builds what is shown for an option in place of its label, such as an icon.
+- `bool multiSelectionEnabled = false`: Whether several can be chosen.
+- `bool emptySelectionAllowed = false`: Whether pressing the only chosen one clears it.
+- `bool Function(T)? isEnabled`: Whether an option can be chosen; null allows all.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## Choose a reporting period

@@ -1,6 +1,4 @@
-/// How a screen stands while it can't show its content yet: lines of
-/// shade where the text will be, and the loading, failed and done states
-/// of a whole view; and a field for files.
+/// What is shown while a page loads or when it fails, and a field for files.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -20,15 +18,13 @@ import 'chips.dart';
 import 'feedback.dart';
 import 'pane.dart';
 
-/// Where text will be: [lines] lines of shade a font's height tall, in
-/// whole cells, the last one shorter, still (a terminal doesn't shimmer);
-/// a screen reader hears [semanticLabel] once.
+/// Grey lines in the place of a text that is loading.
 ///
 /// ```dart
 /// const TermSkeleton(lines: 3)
 /// ```
 class TermSkeleton extends StatelessWidget {
-  /// [lines] lines of shade.
+  /// A place for [lines] lines.
   const TermSkeleton({
     super.key,
     this.lines = 3,
@@ -37,22 +33,18 @@ class TermSkeleton extends StatelessWidget {
     this.style,
   });
 
-  /// How many lines.
+  /// How many lines there are.
   final int lines;
 
-  /// The lines' width in cells; null: the space there is.
+  /// Their width in cells; null takes the whole width.
   final int? cols;
 
-  /// What a screen reader hears.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.loadingLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// The name for a screen reader; null takes [TermLocalizations.loadingLabel].
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermComponentThemes.skeleton]: `fill`
-  /// (the shade).
+  /// Its style, over [TermComponentThemes.skeleton].
   ///
-  /// Uses only `fill`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// Uses only `backgroundColor`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `alignment`.
   final TermStyle? style;
 
@@ -105,22 +97,22 @@ class TermSkeleton extends StatelessWidget {
   }
 }
 
-/// How a [TermStatusView] stands.
+/// What a [TermStatusView] is about.
 enum TermStatus {
-  /// Working: the spinner.
+  /// Something is loading.
   loading,
 
-  /// It failed: `✗` in red.
+  /// It failed.
   error,
 
-  /// It worked: `✓` in green.
+  /// It is done.
   success,
 }
 
-/// A whole view's state, in the middle of its space: the spinner (or `✗`,
-/// or `✓`) and [title] on one line, [message] dim under it, and [action]
-/// (a retry, say) under that. A screen reader hears the change as it
-/// happens.
+/// What is shown in place of a page while it loads, or when it failed or is
+/// done.
+///
+/// For an empty list, use a [TermEmptyState].
 ///
 /// ```dart
 /// TermStatusView(
@@ -131,7 +123,7 @@ enum TermStatus {
 /// )
 /// ```
 class TermStatusView extends StatelessWidget {
-  /// A view [status], saying [title].
+  /// A page that says [title].
   const TermStatusView({
     super.key,
     required this.status,
@@ -141,22 +133,21 @@ class TermStatusView extends StatelessWidget {
     this.style,
   });
 
-  /// Where it stands.
+  /// Whether it is loading, failed or done.
   final TermStatus status;
 
   /// What is happening, or what happened.
   final Widget title;
 
-  /// More, dim.
+  /// The text below the title.
   final Widget? message;
 
-  /// What to do about it.
+  /// A button below the text.
   final Widget? action;
 
-  /// Overrides, over the theme's [TermComponentThemes.emptyState]:
-  /// `foreground` (the title).
+  /// Its style, over [TermComponentThemes.emptyState].
   ///
-  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// Uses only `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `alignment` and `textStyle`.
   final TermStyle? style;
 
@@ -234,11 +225,9 @@ class TermStatusView extends StatelessWidget {
   }
 }
 
-/// A field for files: a framed box titled [labelText] saying where they
-/// come from, a `browse` button that calls [onBrowse] (the app opens its
-/// own picker), and each file chosen as a tag with `×` to take it away. An
-/// app that takes drops sets [dragging] while a file is over the box, and
-/// its frame doubles in the accent, as a field's does with focus.
+/// A field for files, with a button to choose them.
+///
+/// You open the file dialog yourself in [onBrowse].
 ///
 /// ```dart
 /// TermFileField(
@@ -249,7 +238,7 @@ class TermStatusView extends StatelessWidget {
 /// )
 /// ```
 class TermFileField extends StatelessWidget {
-  /// A field holding [files].
+  /// A field that holds [files].
   const TermFileField({
     super.key,
     required this.files,
@@ -266,52 +255,45 @@ class TermFileField extends StatelessWidget {
     this.dragging = false,
   });
 
-  /// The files' names.
+  /// The names of the files.
   final List<String> files;
 
-  /// Opens the app's picker; null disables the field.
+  /// Called when its button is pressed; null disables it.
   final VoidCallback? onBrowse;
 
-  /// Takes the file at an index away; null: they stay.
+  /// Called with the index of the file whose remove button is pressed; null
+  /// shows none.
   final ValueChanged<int>? onRemoved;
 
-  /// What the field is for, cut into its top line.
+  /// The label, in the top of the frame.
   final String? labelText;
 
-  /// What it says with no file.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.noFileLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// Shown while there is no file; null takes [TermLocalizations.noFileLabel].
   final String? hintText;
 
-  /// Help, dim, under the box.
+  /// The help text under it.
   final String? helperText;
 
-  /// The label as a widget, in place of [labelText]'s text (see
-  /// [TermTextField.label]).
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in place of [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// Overrides, over the theme's [TermComponentThemes.textField]: `edge`
-  /// (the frame) and `foreground` (the names).
+  /// Its style, over [TermComponentThemes.textField]. `sideColor` is the colour
+  /// of the frame.
   ///
   /// Also uses `shadows`.
   final TermStyle? style;
 
-  /// What is wrong, under the box after a `✗` in place of the help, the box
-  /// in the danger colour, as a field's error; a screen reader hears the
-  /// field as invalid. A field round it in error (a `RawInputDecorator`)
-  /// turns it the same, its message the field's.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Whether a dragged file is over the box: its frame doubles in the
-  /// accent, as a field's does with focus, until the file leaves or is let
-  /// go. A field that is off stays as it is.
+  /// Whether a file is being dragged over it. Set it yourself, if your app lets
+  /// files be dropped.
   final bool dragging;
 
   @override

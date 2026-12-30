@@ -21,7 +21,7 @@ A button runs an action on the current screen.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`TermButton.filled(…)`: The screen's primary button: the cells between its brackets filled in the accent (or, destructive, the danger colour).
+`TermButton.filled(…)`: A filled button, for the main action of a page.
 
 ## Save a draft
 

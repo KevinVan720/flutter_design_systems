@@ -20,10 +20,10 @@ A timeline lists events in the order they happened.
 `TermTimelineEntry(…)`
 
 - `required Widget title`: What happened.
-- `String? time`: When, as the app writes it (`14:02`, `2m ago`).
-- `String? detail`: More, dim, under the title.
-- `TermTone tone = TermTone.neutral`: Its mark: the tone's glyph in its text colour.
-- `Widget? mark`: A mark of one cell in place of the `tone`'s: a `TermWorkMark`.
+- `String? time`: When it was, as text.
+- `String? detail`: The text below the title.
+- `TermTone tone = TermTone.neutral`: What it means, which sets its mark and its colour.
+- `Widget? mark`: A mark of your own, one cell wide, such as a `TermWorkMark`; null shows the one of `tone`.
 
 `TermTone`: `neutral`, `info`, `success`, `warning`, `error`
 

@@ -17,13 +17,13 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required T value`: Value represented by this radio.
 - `T? groupValue`: Value currently shared by the group.
 - `ValueChanged<T?>? onChanged`: Updates the current delivery method.
-- `bool? enabled`: Whether it can be chosen.
+- `bool? enabled`: Whether it can be chosen; null: it can in a `RadioGroup`, or if it has an `onChanged`.
 - `Widget? label`: Spoken name of this option.
-- `String? semanticLabel`: What a screen reader calls it in place of `label`: for a control whose text stands elsewhere on the line, such as a config file's key.
+- `String? semanticLabel`: The name for a screen reader, in place of the `label`.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `Widget? trailing`: Cells after the `label`, one cell between, outside the cursor (a palette's colour, `██` in its text colour): what the label names, seen.
-- `bool isError = false`: Whether the choice shows an error (one left unmade), as `TermCheckbox.isError`: a `✗` in the danger colour after it, its brackets in that colour while it is enabled, and heard as invalid.
+- `Widget? trailing`: What is after the `label`, such as a colour.
+- `bool isError = false`: Whether it is shown as wrong.
 
 ## Choose a delivery method
 

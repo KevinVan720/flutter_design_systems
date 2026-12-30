@@ -16,11 +16,11 @@ A meter shows how much of a limited amount is in use.
 - `required double value`: Occupied fraction between zero and one.
 - `required Widget label`: Names the measured quantity.
 - `Widget? reading`: Supplies a reading in people.
-- `int cols = 20`: The bar's width in cells.
-- `double high = 0.7`: From here the bar warns.
-- `double full = 0.9`: From here the bar is in danger.
+- `int cols = 20`: The width of the bar, in cells.
+- `double high = 0.7`: From this value on it is a warning.
+- `double full = 0.9`: From this value on it is an error.
 
-`TermMeter.parts(…)`: A meter of several `parts`, as wide as its line: each part's cells in a fill and a colour of its own (`████ ▒▒▒ ╱╱ ·····`), and a line for each under them with its fill, its name and its value. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `cols`, `high`, `full`.
+`TermMeter.parts(…)`: A bar divided into `parts`, with a legend. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `cols`, `high`, `full`.
 
 Used with it: [`TermButton`](button.md).
 

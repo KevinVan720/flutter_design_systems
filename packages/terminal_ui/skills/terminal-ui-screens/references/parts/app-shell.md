@@ -14,15 +14,15 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `TermScaffold(…)`
 
-- `required Widget body`: The screen's content; null with `branches`.
-- `Widget? topBar`: Over the body.
-- `Widget? statusLine`: Under the body: a `TermStatusLine`.
+- `required Widget body`: The content; null with `branches`.
+- `Widget? topBar`: What is above the content, usually a `TermTopBar`.
+- `Widget? statusLine`: What is below the content, usually a `TermStatusLine`.
 - `List<TermNavigationDestination> destinations = const []`: The destinations, each an icon and a label, in reading order.
 - `int selectedIndex = 0`: The place on screen.
 - `ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
 - `Widget? title`: Names the app beside its navigation on wider windows.
 
-`TermScaffold.branches(…)`: A shell whose `destinations` each keep their own stack of screens, starting on its `branches` screen: a screen pushed with `Navigator.of(context).push` stands over its place, the rail or the side pane still beside it while a phone's window list steps away (`hideBarOnPush`), and back (Escape, the system's back) pops it. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`TermScaffold.branches(…)`: A frame whose `destinations` each keep their own pages. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 Used with it: [`TermNavigationDestination`](screen.md), [`TermScreen`](screen.md).
 

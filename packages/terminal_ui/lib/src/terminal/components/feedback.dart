@@ -1,5 +1,4 @@
-/// What a terminal says while it works and when it is done: the braille
-/// spinner, the block progress bar, the blinking caret and the toast.
+/// Spinners, progress bars, the cursor and toasts.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -20,26 +19,24 @@ import 'button.dart';
 import 'key_hint.dart';
 import 'pane.dart';
 
-/// What a message means, each with its glyph so it reads without colour:
-/// `i`, `✓`, `!`, `✗`.
+/// What a message or a mark means. Each has its own colour and character.
 enum TermTone {
-  /// Plain news, dim `·`.
+  /// Nothing special, `·`.
   neutral,
 
-  /// Worth knowing, `i` in the info text colour.
+  /// Information, `i`.
   info,
 
-  /// Done and well, `✓` in green.
+  /// Success, `✓`.
   success,
 
-  /// Look at it, `!` in yellow.
+  /// A warning, `!`.
   warning,
 
-  /// Failed, `✗` in red.
+  /// An error, `✗`.
   error;
 
-  /// The glyph written before the text, from [glyphs]: a dot, `i`, a
-  /// check, `!` or a cross by default.
+  /// Its character in [glyphs].
   String glyphOf(TermGlyphs glyphs) => switch (this) {
     neutral => glyphs.dot,
     info => glyphs.info,
@@ -48,7 +45,7 @@ enum TermTone {
     error => glyphs.cross,
   };
 
-  /// The tone's colour in [theme].
+  /// Its colour in [theme].
   Color colorIn(TermThemeData theme) => switch (this) {
     neutral => theme.dim,
     info => theme.info,
@@ -58,11 +55,7 @@ enum TermTone {
   };
 }
 
-/// A spinner, one cell, stepping through the theme's [TermSpinnerFrames]: by
-/// default braille, `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`, a frame every 80 ms, painted rather than
-/// drawn from the font so every platform shows the same dots. It holds still
-/// under Reduce Motion. A screen reader hears
-/// [semanticLabel] (the localized "loading" when null), never the dots.
+/// A small animation for something that is loading, one character wide.
 ///
 /// ```dart
 /// const TermSpinner()
@@ -71,19 +64,16 @@ class TermSpinner extends StatelessWidget {
   /// A spinner.
   const TermSpinner({super.key, this.color, this.semanticLabel, this.style});
 
-  /// Overrides, over the theme's [TermComponentThemes.spinner]:
-  /// `foreground` (the dots), under [color]. Its size slots size the
-  /// spinner's cell. `textStyle` doesn't apply: each frame is fit to its
-  /// cell.
+  /// Its style, over [TermComponentThemes.spinner].
   ///
-  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// Uses only `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `alignment`.
   final TermStyle? style;
 
-  /// The dots' colour; null: the accent.
+  /// Its colour; null takes the accent colour.
   final Color? color;
 
-  /// The name for a screen reader.
+  /// The name for a screen reader; null says "loading" in the app's language.
   final String? semanticLabel;
 
   @override
@@ -129,16 +119,13 @@ class TermSpinner extends StatelessWidget {
   }
 }
 
-/// A progress bar of block glyphs, [cols] cells wide, filled in eighths of
-/// a cell (`█▉▊▋▌▍▎▏`), with the percentage after it. [value] null is a
-/// three-cell block that steps back and forth. A screen reader hears the
-/// percentage as its value.
+/// A bar that shows how far something is, with a percentage after it.
 ///
 /// ```dart
 /// const TermProgressBar(value: 0.42, cols: 20)
 /// ```
 class TermProgressBar extends StatelessWidget {
-  /// A bar at [value].
+  /// A bar filled to [value].
   const TermProgressBar({
     super.key,
     required this.value,
@@ -149,26 +136,26 @@ class TermProgressBar extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.progress]: `fill` (the
-  /// blocks, under [color]) and `edge` (the dots of the cells left).
+  /// Its style, over [TermComponentThemes.progress]. `backgroundColor` is what
+  /// is done, `sideColor` the dots of the rest.
   ///
-  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment` and `textStyle`.
+  /// Uses only `backgroundColor`, `sideColor`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment` and `textStyle`.
   final TermStyle? style;
 
-  /// 0 to 1, or null while the amount is unknown.
+  /// How far it is, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// Preferred track width in cells. The track shortens to leave the percentage visible.
+  /// The width of the bar in cells, if there is room.
   final int cols;
 
-  /// Whether the percentage is written after it.
+  /// Whether the percentage is shown.
   final bool showPercent;
 
-  /// The bar's colour; null: the accent.
+  /// The colour of the bar; null takes the accent colour.
   final Color? color;
 
-  /// The name for a screen reader.
+  /// What is going on, as the name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -394,28 +381,23 @@ class _SpinnerFrame extends CustomPainter {
       old.style != style;
 }
 
-/// The caret after a prompt that waits for input, in the theme's
-/// [TermCursor]: by default a block a cell wide, blinking at the terminal's
-/// half-second. It stays lit under Reduce Motion. A screen reader skips it.
+/// A blinking cursor, as after a prompt. It is only a picture; text fields have
+/// their own.
 ///
 /// ```dart
 /// const TermCaret()
 /// ```
 class TermCaret extends StatelessWidget {
-  /// The theme's cursor.
+  /// A cursor.
   const TermCaret({super.key, this.color, this.style});
 
-  /// Its text colour; null: its style's `fill`, else the theme's
-  /// [TermThemeData.cursorColor].
+  /// Its colour; null takes [TermThemeData.cursorColor].
   final Color? color;
 
-  /// Overrides, over the theme's [TermComponentThemes.caret]: `fill` (its
-  /// text colour, under [color]), its size slots (the mark's box; a cell by a line
-  /// by default, the mark the surface's height in it) and `shape`,
-  /// `borderRadius`, `corners` and `side` (a block's outline and line).
+  /// Its style, over [TermComponentThemes.caret].
   ///
-  /// Doesn't use `foreground`, `edge`, `padding`, `alignment`, `textStyle` and
-  /// `mouseCursor`.
+  /// Doesn't use `foregroundColor`, `sideColor`, `padding`, `alignment`,
+  /// `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -512,13 +494,7 @@ class _CaretMark extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// Hosts Terminal's toasts over [child] (`TermApp` and [TermHost] put one
-/// above the navigator) for [showTermToast].
-///
-/// A toast is a raised pane over the foot of the screen: the tone's glyph,
-/// the message, the action as a bracketed button, and `esc` to dismiss
-/// (F6 moves the keyboard's focus to it and back). It rises a line as it
-/// enters.
+/// What toasts are shown in. [TermApp] and [TermHost] have one already.
 ///
 /// ```dart
 /// showTermToast(
@@ -528,7 +504,7 @@ class _CaretMark extends CustomPainter {
 /// );
 /// ```
 class TermToaster extends StatelessWidget {
-  /// Toasts over [child].
+  /// Shows toasts over [child].
   const TermToaster({super.key, required this.child});
 
   /// The app.
@@ -551,11 +527,11 @@ class TermToaster extends StatelessWidget {
   }
 }
 
-/// Shows a toast reading [message] in [tone] under the nearest [TermToaster],
-/// with an action when [actionLabel] and [onAction] are given; it goes after
-/// [duration], never under 4 s, or under 10 s with an action, so it can be
-/// read and reached (null: when it is dismissed). The handle dismisses it
-/// early.
+/// Shows a toast with [message], and a button if [actionLabel] and [onAction]
+/// are given.
+///
+/// It closes after [duration], but never before 4 seconds, or 10 seconds with a
+/// button; null keeps it open. The result can close it earlier.
 ///
 /// ```dart
 /// showTermToast(context, message: 'saved', tone: TermTone.success)
@@ -589,18 +565,18 @@ RawToastController showTermToast(
 const Duration _toastLeast = Duration(seconds: 4);
 const Duration _toastWithAction = Duration(seconds: 10);
 
-/// One toast's surface, as [TermToaster] paints it from [details].
+/// A toast, as a [TermToaster] draws it. To show one, use [showTermToast].
 class TermToast extends StatelessWidget {
-  /// The surface of [details]' toast.
+  /// The toast of [details].
   const TermToast({super.key, required this.details, this.style});
 
-  /// Overrides, over the theme's [TermComponentThemes.toast]: `fill` (the
-  /// background), `foreground` (the title) and `edge` (the box lines).
+  /// Its style, over [TermComponentThemes.toast]. `sideColor` is the colour of
+  /// the frame.
   ///
   /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;
 
-  /// What the toaster says about the toast.
+  /// What the [TermToaster] knows about it.
   final RawToastDetails details;
 
   @override

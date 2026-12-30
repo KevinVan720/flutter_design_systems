@@ -1,5 +1,4 @@
-/// The text field: one line of input in a box-drawn frame, its label cut
-/// into the top line and its help or error into the bottom one.
+/// Text fields.
 library;
 
 import 'dart:async';
@@ -22,20 +21,10 @@ import 'editing.dart';
 import 'key_hint.dart';
 import '../primitives/style_slots.dart';
 
-/// A text field drawn as a terminal form draws one: three lines tall, a
-/// frame whose top line carries [labelText] and whose bottom line carries
-/// [helperText] or, while there is one, [errorText] after a `✗`; the text
-/// typed on the line between, after an optional [prompt] (`$`, `>`, `~/`).
+/// A text field in a frame, for one line or, with [lines], for several.
 ///
-/// The frame doubles in the accent while the field has focus, and draws in
-/// the danger colour while it has an error. The caret is a block on the cell
-/// after the text (before them, right to left), behind the character it
-/// is on, blinking between solid and hollow so it always shows where the
-/// next key lands; under Reduce Motion it holds still.
-/// A note too long for the frame's line drops under the frame, wrapped.
-///
-/// It takes ui_core's [RawTextField] arguments by their names; [controller]
-/// and [focusNode], when given, are the caller's to dispose.
+/// [TermTextField.inline] has no frame around its label. It has no `validator`:
+/// check the text yourself and give the result to [errorText].
 ///
 /// ```dart
 /// TermTextField(
@@ -46,12 +35,6 @@ import '../primitives/style_slots.dart';
 /// )
 /// ```
 ///
-/// A form checks its answers where `TextFormField` takes a `validator`:
-/// when the reader saves, give each problem to its field's [errorText], as
-/// text (`titleError = title.text.trim().isEmpty ? 'enter a title' : null`),
-/// and move the focus to the first one (`titleFocus.requestFocus()`); clear
-/// it as they type.
-///
 /// ```dart
 /// TermTextField(
 ///   labelText: 'title',
@@ -61,11 +44,8 @@ import '../primitives/style_slots.dart';
 ///   onChanged: (_) => setState(() => titleError = null),
 /// )
 /// ```
-///
-/// Reads [TermStyle]'s `edge` (the frame), `foreground` (the text typed)
-/// and `textStyle`.
 class TermTextField extends StatefulWidget {
-  /// A one-line text field in a three-line frame.
+  /// A field in a frame.
   const TermTextField({
     super.key,
     this.controller,
@@ -113,10 +93,9 @@ class TermTextField extends StatefulWidget {
        inline = false,
        labelCols = null;
 
-  /// A text field on one line, as a config file lays one out: the label,
-  /// then the text typed in brackets, `name [ atlas-api ]`, the help or
-  /// the error on the line under them. [labelCols] gives the label a width
-  /// in cells, so the brackets of a column of fields line up.
+  /// A field on one line, with the label before it.
+  ///
+  /// Give several the same [labelCols], so that they line up.
   ///
   /// ```dart
   /// TermTextField.inline(
@@ -163,139 +142,119 @@ class TermTextField extends StatefulWidget {
        maxLines = null,
        lines = 1;
 
-  /// Whether it stands on one line ([TermTextField.inline]) rather than in
-  /// a three-line frame.
+  /// Whether it is on one line.
   final bool inline;
 
-  /// Whether it draws its own frame; false: its text alone on one line
-  /// (the minimum tap target's height), for a part that frames them with more, as
-  /// [TermTagInput] frames its tags and its text together. Its label and
-  /// its help are then what a screen reader reads on it, drawn by the part
-  /// round it.
+  /// Whether it draws its frame. If false, draw it yourself, with the label and
+  /// the help text.
   final bool framed;
 
-  /// On one line, the label's width in cells; null for the label's own.
+  /// The width of the label in cells, for one on one line; null takes the
+  /// label's own.
   final int? labelCols;
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// {@macro term.focusNode}
   final FocusNode? focusNode;
 
-  /// What the field is, cut into the top line and read as its name.
+  /// The label, in the top of the frame.
   final String? labelText;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Help, cut into the bottom line.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the value, cut into the bottom line in place of
-  /// [helperText]; null while it is fine.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]'s text: a [Text] is cut
-  /// into the top line as [labelText] is; any other widget (an icon and
-  /// text) stands in the line as laid out. A screen reader reads
-  /// [labelText], or a [Text]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in place of [hintText], dim while the field is
-  /// empty.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, in place of [helperText]: a [Text] goes into the
-  /// bottom line while it fits; any other widget stands under the frame.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, in place of [errorText]: the field is in error
-  /// while it is given, and it shows after the `✗` as [helper] does.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// A glyph or two before the input, dim: `Text('$')`, `Text('>')`, an
-  /// icon.
+  /// What is before the text, such as a "$" or an icon.
   final Widget? prompt;
 
-  /// Called on every edit.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called on Return, the field then giving up its focus. A field that
-  /// keeps the focus after Return takes it in [onEditingComplete] instead.
+  /// Called with the text when Enter is pressed. The field then loses the
+  /// focus; to keep it, use [onEditingComplete] instead.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called on Return in place of giving up the focus: a field that keeps
-  /// it after Return (a tag input's, a combobox's, an add-another field)
-  /// takes Return here, with no [onSubmitted]. Given both, Flutter
-  /// restarts the text input of a field that kept its focus, and in a
-  /// browser the restarted input takes no more typing.
+  /// Called when Enter is pressed. The field keeps the focus then. Don't give
+  /// it together with [onSubmitted].
   final VoidCallback? onEditingComplete;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the text can be selected but not changed.
+  /// Whether the text can only be read and copied.
   final bool readOnly;
 
-  /// Whether the text is hidden, each character written `*`.
+  /// Whether the text is hidden, as for a password.
   final bool obscureText;
 
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Whether the platform corrects spelling as you type.
+  /// Whether the device corrects the spelling.
   final bool autocorrect;
 
-  /// The keyboard a phone shows.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// The action key a phone shows.
+  /// The keyboard's action button.
   final TextInputAction? textInputAction;
 
-  /// Rules each edit passes through.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// What autofill may put here.
+  /// What autofill can offer.
   final Iterable<String>? autofillHints;
 
-  /// The direction the text runs in, when not the app's: left to right
-  /// for a path, a command or a config value in a right-to-left app.
+  /// The direction of the text; null takes the app's. Set it for a path or a
+  /// command.
   final TextDirection? textDirection;
 
-  /// Overrides, over the theme's [TermComponentThemes.textField]: `edge`
-  /// (the frame), `foreground` (the text typed) and `textStyle` (their
-  /// colour and weight).
+  /// Its style, over [TermComponentThemes.textField]. `sideColor` is the colour
+  /// of the frame.
   ///
-  /// Doesn't use `fill` and `alignment`.
+  /// Doesn't use `backgroundColor` and `alignment`.
   final TermStyle? style;
 
-  /// The lines of text the frame holds: more than one makes it a text
-  /// area, Return starting a new line.
+  /// The number of lines. With more than one, Enter starts a new line.
   final int lines;
 
-  /// The most lines the frame grows to: it is as high as its words from
-  /// [lines] up to here, and scrolls from there on. A message that starts on
-  /// one line has `maxLines: 6`; its [prompt] keeps to the first line and its
-  /// [suffix] to the last. Null: the frame keeps its [lines].
+  /// The number of lines it grows to before it scrolls; null keeps it at
+  /// [lines].
   final int? maxLines;
 
-  /// An add-on before the text typed, dim, ruled off from them:
-  /// `https://`. It is not part of the value.
+  /// A fixed text before what is typed, such as "https://".
   final String? prefixText;
 
-  /// An add-on after the text typed, dim, ruled off from them:
-  /// `.slipway.dev`, `MB`.
+  /// A fixed text after what is typed, such as "MB".
   final String? suffixText;
 
-  /// A control at the end of the line, inside the frame: a `[show]` that
-  /// reveals a password, a `[×]` that clears.
+  /// A button at the end, such as one to clear the text.
   final Widget? suffix;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands dim after it, as a shell shows the command
-  /// it remembers. Tab takes it all, Alt (Ctrl on Windows) with the arrow key one
-  /// word, Escape hides it; typing the same letters goes on with it. Null: none.
+  /// The whole text as it could go on; what is still missing is shown after the
+  /// caret, in grey.
+  ///
+  /// Tab takes all of it, Alt or Ctrl with the arrow key one word, and Escape
+  /// hides it.
   final String? suggestion;
 
   @override
@@ -824,8 +783,7 @@ class _Caret extends CustomPainter {
     return found;
   }
 
-  /// Where the block stands in [root]'s box, or null while there is no
-  /// caret to show.
+  /// Where the cursor is; null while there is none.
   static Rect? place(
     RenderObject? root, {
     required double width,

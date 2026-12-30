@@ -1,4 +1,4 @@
-/// What a list says while its search runs, and when it failed.
+/// What a list shows while it searches, and when that failed.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -8,13 +8,12 @@ import '../components/feedback.dart';
 import '../theme.dart';
 import 'menu.dart';
 
-/// A search's list while it looks: the spinner and the words, a cell in
-/// from the frame as the words that nothing matches are.
+/// What a list shows while it searches.
 class TermSearching extends StatelessWidget {
-  /// The spinner and [text].
+  /// A list that says [text].
   const TermSearching({super.key, required this.text});
 
-  /// The words.
+  /// The text.
   final String text;
 
   @override
@@ -41,10 +40,9 @@ class TermSearching extends StatelessWidget {
   }
 }
 
-/// A search's list when it failed: the words in the danger colour over a row
-/// that runs it again, lit while the keys are on it (Down from the field).
+/// What a list shows when the search failed, with a row to try again.
 class TermSearchFailed extends StatelessWidget {
-  /// [text] over [retryText].
+  /// A list that says [text].
   const TermSearchFailed({
     super.key,
     required this.error,
@@ -52,13 +50,13 @@ class TermSearchFailed extends StatelessWidget {
     required this.retryText,
   });
 
-  /// What failed, and how to run it again.
+  /// What failed, and how to try again.
   final RawSearchError error;
 
-  /// The words for the failure.
+  /// The text.
   final String text;
 
-  /// The row that runs it again.
+  /// The label of the row that tries again.
   final String retryText;
 
   @override

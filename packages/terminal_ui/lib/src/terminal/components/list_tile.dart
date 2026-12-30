@@ -1,5 +1,4 @@
-/// Rows: a list's line, chosen in inverse video, and the header that heads
-/// a run of them.
+/// Rows of a list, and the heading above them.
 library;
 
 import 'dart:math' as math;
@@ -26,35 +25,12 @@ import '../theme.dart';
 import 'containers.dart';
 import 'pane.dart';
 
-/// A row of a list, as a terminal program lists things: [title] in the
-/// text colour, [subtitle] dim, [leading] (a status glyph) before them and
-/// [trailing] (a time, a count, a key) at the end.
+/// A row of a list, with a title, a second text, and something at its start and
+/// its end.
 ///
-/// From [besideCols] cells wide (a desk's pane) it is one line, [subtitle]
-/// beside [title] as a column (where it starts: [titleCols]); narrower (a
-/// phone, a narrow window or pane, whatever the pointer) it is two lines,
-/// [subtitle] under [title]; [stacked] decides it whatever the width. Under a
-/// finger it is two lines tall either way, its minimum. [trailing] takes at most half the row; in a two-line row with
-/// a [subtitle] it stands at the end of the second line, in every row, and
-/// where the subtitle and it don't both fit (an author on a phone at large
-/// text), on a third line of its own, at the end, as it goes under the
-/// title of a row without a subtitle. An end of plain `Text`, a
-/// [TermAvatar], a [TermAvatarGroup] or a `SizedBox` with a width is measured
-/// for this; another stays beside the subtitle. So is what leads the row:
-/// another widget there counts as one cell. In a narrow row a [title] or
-/// [subtitle] of plain `Text` longer than its line wraps at whole words, a
-/// line more for each, and keeps its line breaks, as Material's `ListTile`
-/// does (on a row of one line, two cells between them); a word longer than
-/// the line is cut after its last whole letter, with `…`, and a screen
-/// reader hears the text whole. Where the text wraps, [trailing] stands at
-/// the end of their last line if it fits there, else on a line of its own.
-/// The row runs from edge to edge (put rows in a [TermPane.list]) and keeps a
-/// one-cell gutter at each end. The keyboard's focus is the cursor over the
-/// whole row, a pair of brackets cut out of its gutters (on a chosen row,
-/// hollow). [selected] draws the row in inverse video, and a screen reader
-/// hears it selected; a press fills it the same way. An [action] (the
-/// row's menu key) stands at its end, on the chosen bar, on the title's
-/// first line.
+/// From [besideCols] cells wide the texts are side by side, in a narrower row
+/// below each other. Put rows into a [TermPane.list], so that they reach its
+/// edges. For a row that chooses one option, set [selected].
 ///
 /// ```dart
 /// TermListTile(
@@ -66,15 +42,11 @@ import 'pane.dart';
 ///   onTap: () {},
 /// )
 /// ```
-///
-/// Reads [TermStyle]'s `fill` (the row's background), `foreground` (the
-/// text), `edge` (the focus block) and `textStyle`.
 class TermListTile extends StatelessWidget {
-  /// The cells from which a row stands on one line, its [subtitle] a
-  /// column beside its [title].
+  /// The width in cells from which the texts of a row are side by side.
   static const int besideCols = 56;
 
-  /// A list row.
+  /// A row with [title].
   const TermListTile({
     super.key,
     this.leading,
@@ -94,25 +66,20 @@ class TermListTile extends StatelessWidget {
     this.action,
   });
 
-  /// Before the text: a status glyph, a marker, a [TermAvatar]. A narrow
-  /// row's words wrap in the room after it; another widget counts a cell.
+  /// What is at its start, such as a mark or a [TermAvatar].
   final Widget? leading;
 
-  /// What the row is.
+  /// The title.
   final Widget title;
 
-  /// More about it, dim: beside [title] under a pointer, under it under a
-  /// finger.
+  /// The second text, beside or below the title.
   final Widget? subtitle;
 
-  /// At the end: a time, a count, a key.
+  /// What is at its end, such as a time or a number.
   final Widget? trailing;
 
-  /// A control after the row's end (the row's menu key). It stands on the
-  /// chosen row's bar, drawn in inverse video with it, but is its own
-  /// target and its own node, apart from the row's press and the text
-  /// reads with it. In a row of more than one line it stands on the title's
-  /// first line.
+  /// A button after the end, such as one that opens a menu. It is pressed
+  /// separately from the row.
   ///
   /// ```dart
   /// TermListTile(
@@ -128,34 +95,27 @@ class TermListTile extends StatelessWidget {
   /// ```
   final Widget? action;
 
-  /// The cells [leading] and [title] take on a row whose [subtitle] stands
-  /// beside them; null: three fifths of the row. Give a list's rows one
-  /// number, so their subtitles start in one column: a list of short names
-  /// with long messages gives the messages the space.
+  /// The width in cells of [leading] and [title] where [subtitle] is beside
+  /// them; null takes three fifths of the row.
+  ///
+  /// Give all rows of a list the same, so that their second texts line up.
   final int? titleCols;
 
-  /// Whether the [subtitle] stands under the [title], on a row as wide as
-  /// this one is; null: under it where the row has fewer than [besideCols]
-  /// cells. A list whose subtitles have several lines says true, so that they
-  /// keep them on a tablet, their ends at the frame's.
+  /// Whether [subtitle] is always below [title]; null puts it there only in a
+  /// row narrower than [besideCols].
   final bool? stacked;
 
-  /// Called on a press, Return or Space; null: the row only shows.
+  /// Called when pressed; null makes the row only text.
   final VoidCallback? onTap;
 
-  /// Whether the row is the chosen one, drawn in inverse video.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Whether the row is an option in a list a field opens (a
-  /// [TermSelect]'s): the pointer over it marks it as the keys on it do,
-  /// its text in the accent, so the row a press would take shows before
-  /// the press, apart from the chosen one's bar; the keys add the cursor. A
-  /// row in a page's list keeps its text, and only the keys mark it.
-  /// In a list the pointer opened, the keys' mark waits for a key
-  /// ([TermMenuMarks]).
+  /// Whether it is an option in a list that a field opens, which shows a mouse
+  /// over it more clearly.
   final bool option;
 
-  /// Whether it takes presses; a disabled row is drawn in the rule's colour.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro term.focusNode}
@@ -164,12 +124,11 @@ class TermListTile extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// What a screen reader says in place of the row's text.
+  /// The name for a screen reader; null reads the row's text.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermComponentThemes.listTile]: `fill`
-  /// (selected or pressed), `foreground` (the text), `edge` (the
-  /// keyboard's cursor) and `textStyle` (the title's colour and weight).
+  /// Its style, over [TermComponentThemes.listTile]. `backgroundColor` is that
+  /// of a selected or a pressed row.
   ///
   /// Doesn't use `alignment`.
   final TermStyle? style;
@@ -1183,15 +1142,13 @@ class _RowPainter extends CustomPainter {
       old.ground != ground || cursor.shouldRepaint(old.cursor);
 }
 
-/// The heading over a run of rows: [title] in bold, then a rule to the end
-/// of the line, then [trailing] dim (a count, a key), as `runs ──── 12`.
-/// A screen reader hears [title] as a heading.
+/// The heading of a group of rows, with a line after it.
 ///
 /// ```dart
 /// const TermSectionHeader(title: Text('recent runs'), trailing: Text('12'))
 /// ```
 class TermSectionHeader extends StatelessWidget {
-  /// A heading with a rule.
+  /// A heading that says [title].
   const TermSectionHeader({
     super.key,
     required this.title,
@@ -1199,17 +1156,17 @@ class TermSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.sectionHeader]:
-  /// `foreground` (the title) and `edge` (the rule).
+  /// Its style, over [TermComponentThemes.sectionHeader]. `sideColor` is the
+  /// colour of the line.
   ///
-  /// Uses only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment` and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment` and `textStyle`.
   final TermStyle? style;
 
-  /// What the rows below are.
+  /// Its text.
   final Widget title;
 
-  /// Dim text at the line's end.
+  /// The text at its end, such as a number.
   final Widget? trailing;
 
   @override

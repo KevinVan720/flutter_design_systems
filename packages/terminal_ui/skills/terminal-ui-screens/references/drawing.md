@@ -11,25 +11,26 @@ Paint a widget only when nothing else shows what the screen needs. Take the firs
 
 ## What it stands on
 
-The screen's own cells: no ground, no frame. Every place and size is whole cells of `context.termGrid`: `grid.cols(…)`
-across, `grid.lines(…)` down. `TermSnap`, its `fill` on, takes all there is room for. A frame with a name is a
-`TermPane` with its `title:`.
+The page: a drawing is directly on it, without a background or a frame. Every position and size is in whole cells of
+`context.termGrid`: `grid.cols(…)` across, `grid.lines(…)` down. `TermSnap` with its `fill` on takes the whole width. A
+frame with a title is a `TermPane` with its `title:`.
 
 ## Colours
 
-- Main shape: `theme.accent`. Where one of many is chosen, or is today, it alone takes the accent and the others are
-  `theme.dim`.
+- Main shape: `theme.accent`. Where one of many is chosen, or is today, only that one has the accent colour and the others
+  are `theme.dim`.
 - A second kind: `theme.palette.magenta`. A third: `theme.palette.yellow`.
-- Empty part: a dot in `theme.rule` for each cell.
-- Now: the slider's block in `theme.foreground`. In a plot its column, a cell wide, is shaded in `theme.rule` at .35.
-- Good: `theme.success`. Late or low: `theme.warning`. Bad: `theme.danger`. A sign stands beside them:
+- What is empty: a dot in `theme.rule` for each cell.
+- Now: a block in `theme.foreground`, like the thumb of a `TermSlider`. In a chart its column, a cell wide, is shaded in
+  `theme.rule` at .35.
+- Good: `theme.success`. Late or low: `theme.warning`. Bad: `theme.danger`. A character is beside them:
   `context.termGlyphs.check`, `context.termGlyphs.warning`, `context.termGlyphs.cross`.
 - Grid and axis: `theme.rule`.
-- Words: `theme.foreground` for figures, `theme.dim` for the rest.
+- Text: `theme.foreground` for numbers, `theme.dim` for the rest.
 
 ## Line, ends, corners, fill
 
-All is blocks, a cell each, or braille dots, two across and four down a cell:
+Everything is made of blocks, one for a cell, or of braille dots, two across and four down in a cell:
 
 ```dart
 /// A line of cells: a block in each one's colour, or the dot of an empty one.
@@ -120,24 +121,24 @@ void marked(Canvas canvas, TermThemeData theme, TermGrid grid, Offset at) {
 }
 ```
 
-- Bars lie, one a line, between name and figure, never stand: hours and amounts run across.
+- Bars are horizontal, one on a line, between the label and the number, never vertical.
 - Kinds in one bar differ in their character too, `█`, `▒`, `╱`, a cell apart. A value in a grid is `░`, `▒`, `▓` or `█`
-  in `theme.foreground`. `termPaintGlyphCell(…)` sets one.
-- An axis runs along start and foot, `termStrokeWidth(theme, context.termGrid)` wide. A grid is dots, two a cell.
-- A ring is `dotted` with `inner` 1, half a line deep, one `arcTo` on and one back, open by a quarter at the foot
-  unless it is a day's. Its empty part is `theme.rule`, now a block on it.
+  in `theme.foreground`. `termPaintGlyphCell(…)` paints one.
+- An axis is at the start and at the bottom, `termStrokeWidth(theme, context.termGrid)` wide. A grid is dots, two in a cell.
+- A ring is `dotted` with `inner` 1, half a line thick, one `arcTo` forward and one back, open by a quarter at the bottom
+  unless it is for a day. What is empty in it is `theme.rule`, and now is a block on it.
 
 ## Words
 
-- Large figure: `theme.displayStyle`. In a ring `theme.boldStyle` in the main colour, between `[` and `]`.
-- Label, above the figure, and a scale, on the next line: `theme.dimStyle`. Lines follow without a gap.
+- Large number: `theme.displayStyle`. In a ring `theme.boldStyle` in the main colour, between `[` and `]`.
+- Label, above the number, and a scale, on the next line: `theme.dimStyle`. There is no gap between lines.
 
 ## Foreign here
 
-- A smooth curve, a slanting line, a round corner.
-- A pie, a needle, a standing bar.
-- A gradient, a shadow, a paler block.
-- Smaller words, capitals, words at an angle.
+- A smooth curve, a diagonal line, a round corner.
+- A pie, a needle, a vertical bar.
+- A gradient, a shadow, a lighter block.
+- Smaller text, capitals, text at an angle.
 
 ## In every drawing
 

@@ -1,39 +1,30 @@
-/// The text Terminal's own parts say, beyond ui_core's
-/// [RawWidgetsLocalizations]: what a screen reader hears for a pager, a path, a
-/// step or a group of people, and the few labels its parts write themselves.
+/// The texts of Terminal's components.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The text Terminal's parts say and write. Each counted one takes its
-/// count whole, so a language text its own plural forms (one, few,
-/// many, …) rather than having a word added to a number.
+/// The texts of Terminal's components that ui_core doesn't have.
 ///
-/// Terminal speaks English, Arabic and German ([supportedLocales]). [of]
-/// reads the nearest [Localizations]' instance; when there is none, it
-/// takes the text for the app's locale ([forLocale]), English for a
-/// language Terminal does not speak, so nothing needs setting up. An app in
-/// another language extends [DefaultTermLocalizations], overriding the
-/// text it says, and adds a delegate for its subclass to its
-/// `localizationsDelegates`, as it does for [RawWidgetsLocalizations].
+/// They are in English, Arabic and German, without any setup. For another
+/// language, extend [DefaultTermLocalizations] and add a delegate for your
+/// class to the app's `localizationsDelegates`.
 ///
 /// ```dart
 /// Text(TermLocalizations.of(context).avatarGroupLabel(const ['Ada Lovelace', 'Alan Turing']))
 /// ```
 abstract class TermLocalizations {
-  /// Abstract const constructor, for subclasses.
+  /// For classes that extend it.
   const TermLocalizations();
 
-  /// The text for [context]: the nearest [Localizations]'
-  /// [TermLocalizations], else Terminal's own for the app's locale.
+  /// The texts at [context].
   static TermLocalizations of(BuildContext context) =>
       Localizations.of<TermLocalizations>(context, TermLocalizations) ??
       forLocale(Localizations.maybeLocaleOf(context));
 
-  /// Terminal's own text for [locale]: Arabic, German, else English, its
-  /// counts and places as ui_core says them in the language.
+  /// Terminal's texts in the language of [locale], or in English if it doesn't
+  /// have them.
   static TermLocalizations forLocale(Locale? locale) =>
       switch (locale?.languageCode) {
         'ar' => const _ArabicTermLocalizations(),
@@ -44,178 +35,169 @@ abstract class TermLocalizations {
         ),
       };
 
-  /// The languages Terminal speaks.
+  /// The languages Terminal has texts in.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('ar'),
     Locale('de'),
   ];
 
-  /// A delegate that loads Terminal's text for the app's locale
-  /// ([forLocale]), for an app's `localizationsDelegates`.
+  /// A delegate for an app's `localizationsDelegates`, which loads the texts in
+  /// the app's language.
   static const LocalizationsDelegate<TermLocalizations> delegate =
       _TermLocalizationsDelegate();
 
-  /// What a screen reader hears for a `TermAvatarGroup` of [names]: how many
-  /// people, then who ("2 people: Ada Lovelace, Alan Turing").
+  /// A `TermAvatarGroup` of [names] for a screen reader: "2 people: Ada
+  /// Lovelace, Alan Turing".
   String avatarGroupLabel(List<String> names);
 
-  /// What a screen reader calls a `TermPagination` ("pages").
+  /// The name of a `TermPagination` for a screen reader: "pages".
   String get paginationLabel;
 
-  /// A pager's button to the page before ("previous page").
+  /// The button to the page before: "previous page".
   String get previousPageLabel;
 
-  /// A pager's button to the page after ("next page").
+  /// The button to the page after: "next page".
   String get nextPageLabel;
 
-  /// One page of a pager or of `TermPageDots`, from 1 ("page 3").
+  /// A page, from 1: "page 3".
   String pageLabel(int page);
 
-  /// Where a pager or `TermPageDots` stands: [page] from 1 of [count]
-  /// ("page 2 of 5").
+  /// The current page, from 1: "page 2 of 5".
   String pagePositionLabel(int page, int count);
 
-  /// What a screen reader calls a `TermBreadcrumb` ("path").
+  /// The name of a `TermBreadcrumb` for a screen reader: "path".
   String get breadcrumbLabel;
 
-  /// One of `TermSteps`: [step] from 1 of [count], its [label] and its
-  /// [state], one of the four text below ("step 2 of 4, test, current").
+  /// A step of `TermSteps`, from 1, with one of the four texts below as its
+  /// [state]: "step 2 of 4, test, current".
   String stepLabel(int step, int count, String label, String state);
 
-  /// A step still to come ("to come").
+  /// A step that is still to come: "to come".
   String get stepUpcomingLabel;
 
-  /// The step under way ("current").
+  /// The open step: "current".
   String get stepCurrentLabel;
 
-  /// A step done ("done").
+  /// A step that is done: "done".
   String get stepDoneLabel;
 
-  /// A step that failed ("failed").
+  /// A step that failed: "failed".
   String get stepFailedLabel;
 
-  /// A tag's remove button, for the tag [label] ("remove production").
+  /// The remove button of a tag: "remove production".
   String removeLabel(String label);
 
-  /// A `TermDataTable`'s box that chooses every row on the page
-  /// ("select page").
+  /// The checkbox for all rows of a `TermDataTable`'s page: "select page".
   String get selectPageLabel;
 
-  /// A `TermFileField`'s button that opens the files ("browse").
+  /// The button of a `TermFileField`: "browse".
   String get browseLabel;
 
-  /// The question a `TermConfirmDialog` asks before its `[y/N]`
-  /// ("proceed?").
+  /// The question of a `TermConfirmDialog`: "proceed?".
   String get confirmPrompt;
 
-  /// What a screen reader hears for that question and its `[y/N]`
-  /// ("proceed? yes or no, no by default").
+  /// The same question for a screen reader, with its answers: "proceed? yes or
+  /// no, no by default".
   String get confirmPromptLabel;
 
-  /// What a `TermConfirmDialog` asks to have typed, [word]
-  /// ("type production to confirm"). [word] stands in it as given, so the
-  /// dialog can set it in bold.
+  /// What a `TermConfirmDialog` asks to type: "type production to confirm".
+  /// Keep [word] as it is given.
   String typedConfirmationLabel(String word);
 
-  /// The field's label for that word when the text above say what to
-  /// type ("confirm").
+  /// The label of the field for that word: "confirm".
   String get typedConfirmationFieldLabel;
 
-  /// The key that cancels a dialog or a sheet, shown under it
-  /// ("esc cancel").
+  /// The text below a dialog that Escape cancels: "esc cancel".
   String get cancelKeyHint;
 
-  /// A `TermPullToRefresh` pulled, not yet far enough ("pull to refresh").
+  /// A `TermPullToRefresh` that isn't pulled far enough yet: "pull to refresh".
   String get pullToRefreshLabel;
 
-  /// A `TermPullToRefresh` pulled far enough ("let go to refresh").
+  /// A `TermPullToRefresh` that is pulled far enough: "let go to refresh".
   String get releaseToRefreshLabel;
 
-  /// A `TermPullToRefresh` at work ("refreshing").
+  /// A `TermPullToRefresh` that is loading: "refreshing".
   String get refreshingLabel;
 
-  /// A `TermPullToRefresh` done ("up to date").
+  /// A `TermPullToRefresh` that is done: "up to date".
   String get refreshedLabel;
 
-  /// What a screen reader hears for a `TermSparkline`'s values: where they
-  /// start and end, their least and their most, each written already
-  /// ("from 3 to 9, least 3, most 9").
+  /// The values of a `TermSparkline` for a screen reader: "from 3 to 9, least
+  /// 3, most 9".
   String sparklineLabel(String first, String last, String least, String most);
 
-  /// A `TermSparkline` with no values ("no values").
+  /// A `TermSparkline` without values: "no values".
   String get noValuesLabel;
 
-  /// The name of a terminal palette's colour [index], 0 to 15 ("black",
-  /// "red", … "bright white"), as a `TermColorPicker` swatch says it.
+  /// The name of the colour at [index], from 0 to 15, for a screen reader:
+  /// "bright red".
   String paletteColorName(int index);
 
-  /// A sheet's way out, a `TermActionSheet`'s last row ("cancel").
+  /// The last row of a `TermActionSheet`: "cancel".
   String get cancelLabel;
 
-  /// A `TermConfirmDialog`'s answer no ("no").
+  /// The answer no of a `TermConfirmDialog`: "no".
   String get noLabel;
 
-  /// The key that closes a sheet, shown under it ("esc close").
+  /// The text below a sheet that Escape closes: "esc close".
   String get closeKeyHint;
 
-  /// What a screen reader hears for a `TermSkeleton` ("loading").
+  /// A `TermSkeleton` for a screen reader: "loading".
   String get loadingLabel;
 
-  /// A `TermFileField` with no file yet ("no file chosen").
+  /// A `TermFileField` without a file: "no file chosen".
   String get noFileLabel;
 
-  /// A search's options on their way ("searching").
+  /// A search that is going on: "searching".
   String get searchingLabel;
 
-  /// A search that failed ("search failed").
+  /// A search that failed: "search failed".
   String get searchFailedLabel;
 
-  /// The button that searches again ("try again").
+  /// The button that searches again: "try again".
   String get retryLabel;
 
-  /// A `TermCombobox` whose text match nothing ("no match").
+  /// A `TermCombobox` that finds nothing: "no match".
   String get noMatchLabel;
 
-  /// A `TermCommandPalette`'s title ("commands").
+  /// The title of a `TermCommandPalette`: "commands".
   String get commandsLabel;
 
-  /// A `TermCommandPalette`'s empty field ("type a command").
+  /// The empty field of a `TermCommandPalette`: "type a command".
   String get commandHint;
 
-  /// A `TermCommandPalette` whose text match no command, before them
-  /// ("no command matches").
+  /// A `TermCommandPalette` that finds nothing: "no command matches".
   String get noCommandLabel;
 
-  /// A password field's button that shows what is typed ("show").
+  /// The button that shows a password: "show".
   String get showLabel;
 
-  /// A password field's button that hides it again ("hide").
+  /// The button that hides a password: "hide".
   String get hideLabel;
 
-  /// What a screen reader calls a `TermOtpField` ("one-time code").
+  /// The name of a `TermOtpField` for a screen reader: "one-time code".
   String get oneTimeCodeLabel;
 
-  /// The keys a `TermCommandPalette` takes, shown under it
-  /// ("↑↓ move · ⏎ run · esc close").
+  /// The text about the keys below a `TermCommandPalette`: "↑↓ move · ⏎ run ·
+  /// esc close".
   String get paletteKeysHint;
 }
 
-/// The text in English, with no localizations package.
+/// The English texts. Extend it for another language.
 ///
 /// ```dart
 /// const DefaultTermLocalizations().avatarGroupLabel(const ['Ada Lovelace'])
 /// ```
 class DefaultTermLocalizations implements TermLocalizations {
-  /// English, the text [TermLocalizations.of] falls back to.
+  /// The English texts.
   const DefaultTermLocalizations();
 
-  /// Makes the English text: what [delegate] loads for any locale.
+  /// Loads the English texts, whatever [locale] is.
   static Future<TermLocalizations> load(Locale locale) =>
       SynchronousFuture<TermLocalizations>(const DefaultTermLocalizations());
 
-  /// A delegate that loads English for every locale, for an app's
-  /// `localizationsDelegates`.
+  /// A delegate that loads the English texts in every language.
   static const LocalizationsDelegate<TermLocalizations> delegate =
       _DefaultTermLocalizationsDelegate();
 
@@ -391,8 +373,7 @@ class _SharedTermLocalizations extends DefaultTermLocalizations {
   ].join(_shared.listSeparator);
 }
 
-/// Colour [index] of the 16: one of [names] (0 to 7), or its bright form
-/// (8 to 15).
+/// The name of the colour at [index].
 String _palette(
   int index,
   List<String> names,
@@ -405,15 +386,12 @@ String _palette(
 /// The right-to-left mark.
 const String _rtl = '\u200F';
 
-/// [value] in Arabic-Indic digits ("١٢").
+/// [value] in Arabic digits.
 String _arabicDigits(int value) => String.fromCharCodes(
   '$value'.codeUnits.map((c) => c >= 0x30 && c <= 0x39 ? c - 0x30 + 0x660 : c),
 );
 
-/// The text in Arabic, its figures in Arabic-Indic digits as ui_core's
-/// Arabic dates are. A line of keys opens with a right-to-left mark
-/// ([_rtl]): it starts with a key's Latin letters, and a frame isolates its
-/// text by their first strong letter, which would set it left to right.
+/// The Arabic texts.
 class _ArabicTermLocalizations extends DefaultTermLocalizations {
   const _ArabicTermLocalizations();
 
@@ -572,7 +550,7 @@ class _ArabicTermLocalizations extends DefaultTermLocalizations {
   String get paletteKeysHint => '$_rtl↑↓ تنقّل · ⏎ تشغيل · esc إغلاق';
 }
 
-/// The text in German.
+/// The German texts.
 class _GermanTermLocalizations extends DefaultTermLocalizations {
   const _GermanTermLocalizations();
 

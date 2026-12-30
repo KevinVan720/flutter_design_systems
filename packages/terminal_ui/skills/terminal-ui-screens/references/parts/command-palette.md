@@ -14,15 +14,15 @@ A command palette finds a command by its name and runs it.
 `TermCommandPalette(…)`
 
 - `required List<RawCommand> commands`: Searchable action names and callbacks.
-- `ValueChanged<RawCommand>? onSelected`: Takes a chosen command; null runs its own `RawCommand.onPressed`.
+- `ValueChanged<RawCommand>? onSelected`: Called with the command that is chosen; null calls its own `RawCommand.onPressed`.
 - `String? hintText`: Prompt in the search field.
-- `String? emptyText`: What it says when nothing matches.
-- `String? title`: Cut into the frame's top line.
-- `int maxLines = 10`: The most lines of results before they scroll.
-- `TextEditingController? controller`: The query's text: the caller's to dispose; null: the palette's own.
-- `FocusNode? focusNode`: The field's focus: the caller's to dispose; null: the palette's own.
-- `bool autofocus = false`: Whether the field takes focus once built: true over a screen, false standing on a page.
-- `bool raised = false`: Whether it stands over the screen: filled and shaded, as `showTermCommandPalette` shows it.
+- `String? emptyText`: Shown when nothing is found; null takes `TermLocalizations.noCommandLabel`.
+- `String? title`: The title in the frame; null takes `TermLocalizations.commandsLabel`.
+- `int maxLines = 10`: The most lines it shows before the list scrolls.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool raised = false`: Whether it has the background and the shadow of something over the page.
 
 Used with it: [`TermButton`](button.md).
 

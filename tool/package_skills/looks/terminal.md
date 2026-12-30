@@ -2,8 +2,8 @@
 look: terminal
 topic: screens
 description: >-
-  Builds, changes and checks Flutter screens with the terminal_ui package, the Terminal design system: which part to use for
-  what, its exact names and parameters, how a page is put together on a phone and a desktop, in light and dark, and a
+  Builds, changes and checks Flutter screens with the terminal_ui package, the Terminal design system: which component to
+  use for what, its exact names and parameters, how a page is laid out on a phone and a desktop, in light and dark, and a
   checklist to finish with. Use it whenever a Flutter app depends on terminal_ui or imports
   package:terminal_ui/terminal_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard, navigation
   or theme is to be made, changed or reviewed.
@@ -14,8 +14,9 @@ lists:
 
 ## Intro
 
-Terminal is a well-made terminal program: everything stands on a grid of characters, frames are drawn in lines with their
-names cut into the top one, buttons stand in brackets, the chosen row is turned inside out, and every act shows its key.
+Terminal looks like a good terminal program: everything is on a grid of characters, frames are drawn in lines with the title in
+the top one, buttons are in brackets, the chosen row has its text and background colours exchanged, and every action shows its
+shortcut.
 
 ## Set up
 
@@ -36,11 +37,11 @@ void main() => runApp(
 );
 ```
 
-`TermApp` is the whole app: a dark screen or paper after the device, the change of screens, toasts, the words of every part.
-Put no other app widget around it. A brand's colour is the one accent: `TermThemeData.dark(accent: …)` as `darkTheme:` and
+`TermApp` is the whole app: light and dark as the device is set, page transitions, toasts and the components' texts. Put no
+other app widget around it. For your own accent colour give it `TermThemeData.dark(accent: …)` as `darkTheme:` and
 `TermThemeData.light(accent: …)` as `theme:`.
 
-A glyph is a character in a `Text`, such as `Text('≡')`; no icon package is needed.
+An icon is a character in a `Text`, such as `Text('≡')`; no icon package is needed.
 
 ## A page
 
@@ -131,7 +132,7 @@ class _BackupsPageState extends State<BackupsPage> {
         ],
       ),
     );
-    // A button shows its key; the page makes the key work.
+    // A button only shows its shortcut; the page sets it up.
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyR): () {
@@ -193,57 +194,57 @@ class _BackupsPageState extends State<BackupsPage> {
 }
 ```
 
-- The body scrolls by itself: put no `ListView` or `SingleChildScrollView` round it. For hundreds of rows make the
+- The body scrolls by itself: put no `ListView` or `SingleChildScrollView` around it. For hundreds of rows make the
   `body:` of `TermScaffold` a `Column` of a `TermTopBar` and an `Expanded` `ListView.builder`.
-- Because the body scrolls, its height has no end: a `Row` in it keeps `crossAxisAlignment: CrossAxisAlignment.start`.
-- The act of a screen is a `TermButton.filled` in the `actions:` of `TermScreen`, with its `shortcut:`, and its key in the
-  `TermStatusLine`. A form has it under its last field. Nothing floats over the text.
-- Two to five main places: `TermScaffold.branches` with a screen for each. It is a line of windows on a phone, a rail from
-  600 and a pane down the side from 1100.
-- Another screen: `Navigator.of(context).push(TermPageRoute<void>(builder: (context) => const BackupsPage()))`. The title line
-  shows its way back by itself.
-- A form is checked when it is sent, not while someone types: the button looks at the answers and gives `TermTextField`
-  its `errorText:`; the next edit takes it away.
+- Because the body scrolls, it has no limit to its height: a `Row` in it needs `crossAxisAlignment: CrossAxisAlignment.start`.
+- The main action of a page is a `TermButton.filled` in the `actions:` of `TermScreen`, with its `shortcut:`, which the
+  `TermStatusLine` shows too. A form has it below its last field. Nothing floats over the text.
+- Two to five main pages: `TermScaffold.branches` with a `TermScreen` for each. It shows them in a bar at the bottom of a
+  phone, in a rail from 600 wide and in a side bar from 1100.
+- Another page: `Navigator.of(context).push(TermPageRoute<void>(builder: (context) => const BackupsPage()))`. The back
+  button comes by itself.
+- A form is checked when it is sent, not while someone types: the button checks the values and gives `TermTextField`
+  its `errorText:`; the next change removes it.
 
 ## Choices
 
-| Something set apart | `TermPane` with its `title:` | a heading over plain text |
+| A section of a page | `TermPane` with its `title:` | a heading above plain text |
 | Rows | `TermPane.list` with `TermListTile` | `TermPane` with a `Column` of texts |
-| A share or a level | `TermMeter`, with its figure as `reading:` | `TermGauge` |
+| How full something is | `TermMeter`, with its number as `reading:` | `TermGauge` |
 | Values of a week | `TermBarChart`; `TermSparkline` in one line | `TermLineChart` for five numbers |
-| Can this really go? | `showTermConfirmDialog`: a y/N question | `TermDialog` with buttons of your own |
-| Fields of a form | `TermTextField.inline`: name and answer on one line, as in a config file; `TermFieldset` round others | `TermTextField` in several columns |
-| Where am I and what works here | `TermStatusLine` | a line of small text under the title |
-| What someone may do from the keyboard | `TermCommandPalette` | a page of buttons |
+| A question before something is deleted | `showTermConfirmDialog`: a yes or no question | `TermDialog` with buttons of your own |
+| Fields of a form | `TermTextField.inline`: label and value on one line, as in a config file; `TermFieldset` around others | `TermTextField` in several columns |
+| What is going on, and the shortcuts | `TermStatusLine` | a line of small text below the title |
+| All actions, for the keyboard | `TermCommandPalette` | a page of buttons |
 
 ## Rules
 
 Each rule has a way to check it.
 
-1. **Everything on the grid.** Widths are `grid.cols(…)`, heights `grid.lines(…)`, from `context.termGrid`. *Check: no
+1. **Everything is on the grid.** Widths are `grid.cols(…)`, heights `grid.lines(…)`, from `context.termGrid`. *Check: no
    number of pixels in a `SizedBox`, a `Padding` or a `Row`.*
-2. **One size of type.** Weight, dimness and turning inside out say what matters: `theme.textStyle`, `theme.boldStyle`,
-   `theme.dimStyle`; `theme.displayStyle` for one large figure at most. *Check: no `TextStyle(`, no `fontSize:`.*
-3. **Small letters.** Names, buttons and messages are in small letters and short; capitals are for the `mode:` of
+2. **One text size.** Bold and grey say what matters: `theme.textStyle`, `theme.boldStyle`,
+   `theme.dimStyle`; `theme.displayStyle` for one large number at most. *Check: no `TextStyle(`, no `fontSize:`.*
+3. **Lower case.** Titles, buttons and messages are short and in lower case; capitals are for the `mode:` of
    `TermStatusLine`. *Check: read the buttons; none begins with a capital.*
-4. **Every act has a key.** `shortcut:` on a `TermButton` shows the key and the `keys:` of `TermStatusLine` name it,
-   written as the button writes it (`^S` for Ctrl and S); what makes it work is a `CallbackShortcuts` round the screen,
-   as above. A letter alone is a key only where nothing is typed: beside a field take Ctrl. *Check: do the screen's act
-   without the mouse.*
-5. **One filled button.** `TermButton.filled` is the screen's act; every other is `TermButton` in its brackets.
-   *Check: at most one can be seen; an open question counts as a screen of its own.*
-6. **Never by colour alone.** A state has its sign: `✓`, `✗`, `!`, `i`. A `TermTone` on `TermTag`, `TermBanner` and
-   `showTermToast` brings it. *Check: turn the screen grey in your mind; it still reads.*
-7. **One frame, not two.** No `TermPane` stands in a `TermPane`. *Check: follow each frame down.*
-8. **Nothing slides.** Structure appears and goes in one step. *Check: no `AnimatedContainer`, no slide of your own, no
+4. **Every action has a shortcut.** `shortcut:` on a `TermButton` and the `keys:` of `TermStatusLine` only show it,
+   both written in the same way (`^S` for Ctrl and S); a `CallbackShortcuts` around the page makes it work,
+   as above. Use a letter alone only where nothing is typed; on a page with a field add Ctrl. *Check: do the page's main
+   action without the mouse.*
+5. **One filled button.** `TermButton.filled` is the main action of the page; all others are a `TermButton`.
+   *Check: at most one can be seen; an open dialog counts as a page.*
+6. **Never by colour alone.** A state has a character too: `✓`, `✗`, `!`, `i`. A `TermTone` on `TermTag`, `TermBanner` and
+   `showTermToast` adds it. *Check: the page can be understood without its colours.*
+7. **No frame in a frame.** Put no `TermPane` into a `TermPane`. *Check: look inside each `TermPane`.*
+8. **Nothing slides.** What opens or closes does so in place. *Check: no `AnimatedContainer`, no slide of your own, no
    floating button, no carousel.*
-9. **A width for reading.** `maxCols: 132` on `TermScreen` for a screen of several panes, `maxCols: TermScreen.formCols` for
-   a form, settings or one list. *Check at 1440 and 2560: no line of words runs across the whole window.*
+9. **A limited width.** `maxCols: 132` on `TermScreen` for a page of several panes, `maxCols: TermScreen.formCols` for
+   a form, settings or one list. *Check at 1440 and 2560: no line of text is as wide as the window.*
 
 ## Never
 
-- No round corners, no shadows, no icons drawn in curves, no pictures as decoration.
-- No green rain, no typing effect on text people wait for, no tube glow without being asked for one.
+- No round corners, no shadows, no icons with curves, no pictures as decoration.
+- No falling green characters, no typing animation for text people wait for, no effects of an old screen unless asked for.
 
 ## Check
 
@@ -258,30 +259,30 @@ context.termTheme
 ## More parts
 
 ### Screen
-- TermApp: The app itself: the look in light and dark mode, screen change, toasts.
-- TermScreen: One screen: its title line and its scrolling body.
-- TermPageRoute: Pushes a screen.
-- TermNavigationDestination: One place of the app shell, with the key that goes there.
-- TermStatusLine: The line at the foot: where you are, what counts, which keys work.
-- TermStatusSegment: One stretch of the status line.
-- TermGrid: The size of a cell, for every distance.
+- TermApp: The app itself: light and dark theme, page transitions, toasts.
+- TermScreen: Every page: its top bar and its scrolling body.
+- TermPageRoute: Pushes a page.
+- TermNavigationDestination: A page of the app in a TermScaffold, with its shortcut.
+- TermStatusLine: The line at the bottom: what is going on, and the shortcuts.
+- TermStatusSegment: A text in the status line.
+- TermGrid: The size of a cell, for all widths and heights.
 
 ### Rows and forms
-- TermFieldset: Controls that answer one question, under one label.
-- TermTimeField: A time typed in its parts.
-- TermHoldToConfirm: A button that fills cell by cell while it is held, for what can't be undone.
+- TermFieldset: Controls that belong together, under one label.
+- TermTimeField: A field to type a time.
+- TermHoldToConfirm: A button that has to be held, for what can't be undone.
 
-### Over the screen
-- showTermConfirmDialog: Asks a y/N question and waits for the answer.
+### Over the page
+- showTermConfirmDialog: Asks a yes or no question and waits for the answer.
 - showTermDialog: Opens a dialog of your own.
-- showTermSheet: Opens a sheet at the foot.
-- showTermActionSheet: A short list of commands on one thing.
-- TermContextMenu: Commands on a right click or a long press.
+- showTermSheet: Opens a sheet at the bottom.
+- showTermActionSheet: A few actions for one thing.
+- TermContextMenu: A menu on a right click or a long press.
 
 ### Drawing
-- TermBracketSet: The brackets round buttons, boxes and chips, for the whole app.
-- TermSpinnerFrames: The signs a wait runs through.
-- TermBarGlyphs: What bars are drawn in.
-- TermCrt: A tube's glow and lines over the screen; off by itself.
-- TermPagePattern: Bars printed across the page, under what stands on it; none by itself.
-- TermPageGround: The page's ground with its bars, for a page of your own that is no screen or scaffold.
+- TermBracketSet: The brackets around buttons, checkboxes and chips, for the whole app.
+- TermSpinnerFrames: The characters of the loading animation.
+- TermBarGlyphs: The characters of progress bars and meters.
+- TermCrt: The effects of an old screen; none by default.
+- TermPagePattern: Bars across the background of the page; none by default.
+- TermPageGround: The background of a page with its bars, for a page that is no TermScreen or TermScaffold.

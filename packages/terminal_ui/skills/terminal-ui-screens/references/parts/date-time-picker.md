@@ -19,10 +19,10 @@ A date-time picker takes a day and a time as one answer.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time a day picked without one takes: 9:00.
 - `String? labelText`: The field's name: Call starts.
-- `String? helperText`: Help in the frame's bottom line.
-- `String? errorText`: What is wrong, after the `✗`.
-- `DateTime? currentDate`: The day marked as today; null takes the device's date.
-- `bool alwaysUse24HourFormat = true`: Whether the clock runs to 24 (a terminal's way); false follows the platform.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `DateTime? currentDate`: The day that is marked as today; null takes the device's date.
+- `bool alwaysUse24HourFormat = true`: Whether it has 24 hours; false follows the device.
 - `bool autofocus = false`
 
 ## Schedule a call

@@ -1,6 +1,4 @@
-/// Whether the list a field opens is up: the field then stands on the
-/// list's raised background, so the field and its list read as one block on the
-/// same cells.
+/// Whether the list of a field is open.
 library;
 
 import 'dart:async';
@@ -11,13 +9,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// What a press on a field that opens a list does ([anchor] null: an off
-/// field, nothing): the field takes the focus first, as a select does, so
-/// the list, once closed (Escape, a choice), gives the focus back to the
-/// field and not to whatever had it before the press. The focus moves at
-/// the end of the press's turn; the list opens after it, so it knows where
-/// to give it back. Pressed while it has the focus (Return, Space, Down) or
-/// open, it opens or closes at once.
+/// What a press on a field that opens a list does: it moves the focus to the
+/// field and opens or closes the list. Null for a field that is disabled.
 VoidCallback? termOpener(FocusNode field, RawOverlayAnchor? anchor) {
   if (anchor == null) return null;
   return () {
@@ -33,19 +26,19 @@ VoidCallback? termOpener(FocusNode field, RawOverlayAnchor? anchor) {
   };
 }
 
-/// Tells the field frames under it ([open]) that their list is up.
+/// Tells the frame of a field whether its list is open.
 class TermListOpen extends InheritedWidget {
-  /// Marks the fields under [child] open while [open].
+  /// Tells all in [child] whether the list is open.
   const TermListOpen({super.key, required this.open, required super.child});
 
-  /// Whether the field's list is up.
+  /// Whether the list is open.
   final bool open;
 
-  /// Whether the list of the field at [context] is up.
+  /// Whether the list of the field at [context] is open.
   static bool of(BuildContext context) => maybeOf(context) ?? false;
 
-  /// Whether the list of the field at [context] is up, or null for a field
-  /// that opens no list.
+  /// Whether the list of the field at [context] is open; null for a field
+  /// without a list.
   static bool? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<TermListOpen>()?.open;
 
@@ -53,16 +46,9 @@ class TermListOpen extends InheritedWidget {
   bool updateShouldNotify(TermListOpen oldWidget) => open != oldWidget.open;
 }
 
-/// [list], what a framed field opens, its upper line on the field's own lower one
-/// where it hangs on [side] below: it covers the row under the field whole, where
-/// a line further down it would run through the next field's label. Over the
-/// field it keeps off the label in the field's upper line, and where the field
-/// [hasWords] in its lower line, help or an error, it keeps off those.
-///
-/// The rows its frame ends in are its own whole, as cells on a screen are: a label
-/// standing in one isn't cut in half.
+/// Puts the list of a field right at its frame.
 class TermOnFieldEdge extends StatelessWidget {
-  /// [list] on [side] of its field.
+  /// Puts [list] on the [side] of its field.
   const TermOnFieldEdge({
     super.key,
     required this.side,
@@ -70,13 +56,13 @@ class TermOnFieldEdge extends StatelessWidget {
     required this.list,
   });
 
-  /// The side of the field it is on.
+  /// The side of the field.
   final RawPopoverSide? side;
 
-  /// Whether the field has help or an error under it.
+  /// Whether the field has a help text or an error text.
   final bool hasWords;
 
-  /// What the field opens.
+  /// The list.
   final Widget list;
 
   @override
@@ -127,20 +113,16 @@ class _EndRows extends CustomPainter {
       old.color != color || old.line != line || old.first != first;
 }
 
-/// Calls [onChanged] with true once [child], a field's list, is built and
-/// with false once it is gone: for a list whose host says nothing of its
-/// being open (a combobox's). Each call waits for the frame to end, as the
-/// list mounts and unmounts while the tree is being built; the field checks
-/// it is still there.
+/// Tells whether [child] is shown, for a list that doesn't tell it itself.
 class TermListOpenMark extends StatefulWidget {
-  /// Reports [child] showing to [onChanged].
+  /// Tells [onChanged] whether [child] is shown.
   const TermListOpenMark({
     super.key,
     required this.onChanged,
     required this.child,
   });
 
-  /// What the field hears.
+  /// Called with true when the list opens, and with false when it has closed.
   final ValueChanged<bool> onChanged;
 
   /// The list.
@@ -174,14 +156,13 @@ class _TermListOpenMarkState extends State<TermListOpenMark> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Builds a field whose host says nothing of its list being open: [builder]
-/// gets whether the list is up, and `mark`, to put round the list it hands
-/// the host.
+/// Builds a field that has to know whether its list is open.
 class TermListUp extends StatefulWidget {
-  /// A field built by [builder].
+  /// A field that [builder] builds.
   const TermListUp({super.key, required this.builder});
 
-  /// The field: `up` while its list shows; `mark` goes round the list.
+  /// Builds the field with `up`, which is whether the list is open; put `mark`
+  /// around the list.
   final Widget Function(
     BuildContext context,
     bool up,
@@ -210,23 +191,16 @@ class _TermListUpState extends State<TermListUp> {
   );
 }
 
-/// Which side of its field a combobox's list opens on. ui_core's anchored
-/// lists (a select's, a menu's) move over their anchor when the space under
-/// it is less than they want and the space over it is more; its combobox
-/// opens on the side it is told and stays there, so near the foot of the
-/// screen its list was held to the sliver left under the field. This keeps
-/// the anchored lists' rule for it: [builder] is told whether the list goes
-/// `above`, read from where the field stood whenever its text or its focus
-/// change (what opens the list), and puts `watch` round the field.
+/// Decides whether the list of a field opens above it or below it.
 class TermListSide extends StatefulWidget {
-  /// A field built by [builder], whose list wants [wanted] of space.
+  /// A field that [builder] builds.
   const TermListSide({super.key, required this.wanted, required this.builder});
 
-  /// The space the list wants under the field before it goes over it.
+  /// The space below the field that the list needs; with less, it opens above.
   final double wanted;
 
-  /// The field: `above` while its list opens over it; `watch` goes round
-  /// the text's input, with its controller and its focus.
+  /// Builds the field with `above`, which is whether the list opens above it;
+  /// put `watch` around the text field.
   final Widget Function(
     BuildContext context,
     bool above,

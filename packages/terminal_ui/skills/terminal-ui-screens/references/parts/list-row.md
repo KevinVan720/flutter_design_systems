@@ -14,20 +14,20 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `TermListTile(…)`
 
-- `Widget? leading`: Before the text: a status glyph, a marker, a `TermAvatar`.
+- `Widget? leading`: What is at its start, such as a mark or a `TermAvatar`.
 - `required Widget title`: The main heading or row label.
 - `Widget? subtitle`: Adds supporting text to the row.
-- `Widget? trailing`: At the end: a time, a count, a key.
+- `Widget? trailing`: What is at its end, such as a time or a number.
 - `VoidCallback? onTap`: Runs when the reader activates the row.
-- `bool selected = false`: Whether the row is the chosen one, drawn in inverse video.
-- `bool enabled = true`: Whether it takes presses; a disabled row is drawn in the rule's colour.
+- `bool selected = false`: Whether it is selected.
+- `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 - `String? semanticLabel`: Names the component for a screen reader.
-- `int? titleCols`: The cells `leading` and `title` take on a row whose `subtitle` stands beside them; null: three fifths of the row.
-- `bool? stacked`: Whether the `subtitle` stands under the `title`, on a row as wide as this one is; null: under it where the row has fewer than `besideCols` cells.
-- `bool option = false`: Whether the row is an option in a list a field opens (a `TermSelect`'s): the pointer over it marks it as the keys on it do, its text in the accent, so the row a press would take shows before the press, apart from the chosen one's bar; the keys add the cursor.
-- `Widget? action`: A control after the row's end (the row's menu key).
+- `int? titleCols`: The width in cells of `leading` and `title` where `subtitle` is beside them; null takes three fifths of the row.
+- `bool? stacked`: Whether `subtitle` is always below `title`; null puts it there only in a row narrower than `besideCols`.
+- `bool option = false`: Whether it is an option in a list that a field opens, which shows a mouse over it more clearly.
+- `Widget? action`: A button after the end, such as one that opens a menu.
 
 ## Read a message
 

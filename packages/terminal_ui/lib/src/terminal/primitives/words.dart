@@ -1,7 +1,4 @@
-/// A part's text given as a widget: a [Text] keeps Terminal's treatment (the font on the grid, the part's colour and
-/// weight); any other widget is laid out as given, in the part's text's style and with icons a line's size, its box
-/// grown to whole cells so the frame round it still meets the grid. And the reader's text where the app leaves
-/// Terminal's default ([TermCloseHint]).
+/// Labels that are given as widgets.
 library;
 
 import 'package:flutter/rendering.dart';
@@ -11,10 +8,11 @@ import '../grid.dart';
 import '../localizations.dart';
 import '../theme.dart';
 
-/// The reader's text for the key that closes a sheet (`esc close`, [TermLocalizations.closeKeyHint]): a sheet's
-/// and a side sheet's footer by default.
+/// The text "esc close" in the app's language ([TermLocalizations.closeKeyHint]).
+///
+/// A sheet has it at its bottom by itself.
 class TermCloseHint extends StatelessWidget {
-  /// The reader's `esc close`.
+  /// The text for the key that closes a sheet.
   const TermCloseHint({super.key});
 
   @override
@@ -22,30 +20,26 @@ class TermCloseHint extends StatelessWidget {
       Text(TermLocalizations.of(context).closeKeyHint);
 }
 
-/// [label], with a [TermCloseHint] given as the reader's text in a [Text], so a frame measures and cuts them as
-/// text.
+/// [label], or its text if it is a [TermCloseHint].
 Widget? termResolveHint(BuildContext context, Widget? label) =>
     label is TermCloseHint
     ? Text(TermLocalizations.of(context).closeKeyHint)
     : label;
 
-/// [word], one of ui_core's, as Terminal's own words stand: lower case in English, as it is in any other language.
+/// [word] in lower case if the app is in English.
 String termSmall(BuildContext context, String word) =>
     (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
     ? word.toLowerCase()
     : word;
 
-/// The plain text of [widget] when it is a [Text] (its data, or its span's plain text); null for any other widget.
-/// What a part reads out, matches typing against, or measures in cells.
+/// The text of [widget] if it is a [Text]; null for any other widget.
 String? termTextOf(Widget? widget) => switch (widget) {
   Text(data: final data?) => data,
   Text(textSpan: final span?) => span.toPlainText(),
   _ => null,
 };
 
-/// [label] as a part shows it: a [Text] in [style] (its own style merged over it, its own alignment, lines and
-/// overflow kept where it sets them); any other widget in [style] and an [IconTheme] of [iconSize] (a part's style's
-/// `iconSize`, else a line's size), snapped to whole cells ([TermCellSnap]).
+/// [label] in [style], on whole cells.
 Widget termLabel(
   BuildContext context,
   Widget label, {
@@ -111,15 +105,13 @@ Widget termLabel(
   );
 }
 
-/// Lines as tall as [style]'s own, whatever face draws a glyph: Arabic comes from a fallback face whose line is a
-/// pixel taller, which would take a whole line of the grid more.
+/// Keeps all lines as high as those of [style], in every script.
 StrutStyle termStrut(TextStyle style) =>
     StrutStyle.fromTextStyle(style, forceStrutHeight: true);
 
-/// [child] laid out as given, its box grown to whole cells across and whole lines down, the child at its start
-/// and in the middle of its lines: a widget that is not text still meets the grid the frames round it are drawn on.
+/// Makes [child] whole cells wide and whole lines high.
 class TermCellSnap extends SingleChildRenderObjectWidget {
-  /// [child] on whole cells.
+  /// Puts [child] on whole cells.
   const TermCellSnap({super.key, super.child});
 
   @override
@@ -210,13 +202,12 @@ class _RenderCellSnap extends RenderShiftedBox {
   }
 }
 
-/// [child] as laid out, its width written to [width] at each layout: for a part whose painting depends on a widget's
-/// width (a frame's gap cut round a title).
+/// Tells how wide [child] is.
 class TermReportWidth extends SingleChildRenderObjectWidget {
-  /// [child], its width reported to [width].
+  /// Tells [width] how wide [child] is.
   const TermReportWidth({super.key, required this.width, super.child});
 
-  /// Where the width is written.
+  /// Is given the width.
   final ValueNotifier<double> width;
 
   @override

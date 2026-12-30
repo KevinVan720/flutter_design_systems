@@ -17,8 +17,8 @@ A disclosure hides a detail under a line that opens it.
 - `required Widget child`: Supplies the contents of the component.
 - `bool initiallyExpanded = false`: Sets the initial open state for an uncontrolled disclosure.
 - `ValueChanged<bool>? onExpansionChanged`: Receives the updated open state.
-- `Object? value`: Which section of a `TermAccordion` it is: the accordion keeps its open state by this value.
-- `int? headingLevel`: The title's level as a heading (1 to 6), as the page's outline places it; a `TermAccordion`'s sections take the accordion's.
+- `Object? value`: What a `TermAccordion` knows this section by; null keeps it out of the accordion's open sections.
+- `int? headingLevel`: The level of the title as a heading for a screen reader, from 1 to 6; null takes that of the `TermAccordion`.
 
 ## Read pickup instructions
 

@@ -16,11 +16,11 @@ A time picker takes a time of day.
 - `required TermTime? value`: Selected reminder time.
 - `required ValueChanged<TermTime>? onChanged`: Receives the parsed time, or null for an incomplete value.
 - `String? labelText`: Names the time entry.
-- `String? helperText = _timeHelp`: Help under the frame; by default the times it takes and, where keys are shown (`termKeysShown`), the keys that step it, `00:00–23:59 · ↑↓`, in the reader's digits.
-- `Widget? label`: The label as a widget, in place of `labelText`'s text (see `TermTextField.label`).
-- `Widget? helper`: The help as a widget, in place of `helperText`.
-- `int step = 15`: How many minutes an arrow steps it.
-- `String? errorText`: What is wrong with the time, in the frame's bottom line after a `✗`, as `TermTextField.errorText`.
+- `String? helperText = _timeHelp`: The help text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `int step = 15`: How many minutes the up and down keys change it by.
+- `String? errorText`: The error text under it.
 
 ## Its pieces
 

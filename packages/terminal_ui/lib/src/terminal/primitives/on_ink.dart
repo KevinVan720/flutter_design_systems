@@ -1,4 +1,4 @@
-/// What stands on an inverse bar, and what opens from it.
+/// The theme of what is on a bar in the text colour.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -7,22 +7,19 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import 'control.dart';
 
-/// Internal, not exported: keeps the [page]'s theme for what opens over the
-/// page from a control on an inverse bar, whose own theme is turned over.
+/// Keeps the [page]'s theme for menus that open from such a bar.
 class TermInkScope extends InheritedWidget {
-  /// Keeps [page] for [child].
+  /// Keeps [page] for all in [child].
   const TermInkScope({super.key, required this.page, required super.child});
 
-  /// The theme round the bar.
+  /// The theme of the page.
   final TermThemeData page;
 
   @override
   bool updateShouldNotify(TermInkScope old) => page != old.page;
 }
 
-/// Internal, not exported: [builder] in the page's theme, for a menu or a
-/// pane that opens over the page. Opened from a control on an inverse bar
-/// ([TermInkScope]), it would come up in the control's.
+/// Builds a menu in the page's theme and not in that of the bar.
 Widget termOnPage(BuildContext context, WidgetBuilder builder) {
   final page = context.dependOnInheritedWidgetOfExactType<TermInkScope>()?.page;
   return page == null
@@ -37,11 +34,8 @@ Widget termOnPage(BuildContext context, WidgetBuilder builder) {
 // bar's own colour: a frame of the springs works out none again.
 final _inverses = Expando<(Color?, TermThemeData)>();
 
-/// Internal, not exported: [theme] in inverse video on a bar of [ground], or of
-/// the words' ink: the words' ink and the ground swapped, and each colour that
-/// says something (the accent of a tick, of a held or a pointed bracket and of
-/// the cursor; a status; the palette's sixteen, a person's block among them) at
-/// the tone of its hue that reads as words there.
+/// [theme] with the text and the background exchanged, for what is on such a
+/// bar.
 TermThemeData termInverseOf(TermThemeData theme, Color? ground) {
   if (_inverses[theme] case (final on, final inverse) when on == ground) {
     return inverse;

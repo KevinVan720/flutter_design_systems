@@ -1,6 +1,4 @@
-/// The surfaces several controls share: a menu's row and its reveal, a pair
-/// of brackets one line tall round a row of cells, and the surfaces drawn in
-/// them.
+/// The rows of menus, and the brackets around controls.
 library;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -20,19 +18,9 @@ import 'words.dart';
 import 'box.dart';
 import 'control.dart';
 
-/// A menu's row: [label] (and [trailing], a key or a count, dim at the
-/// end). The chosen row ([checked], or [WidgetState.selected] in [states])
-/// stands in inverse video, as a press does; under the pointer the row's
-/// text takes the accent, and where the keys are the cursor stands on it
-/// ([TermCursorCells]: the row in the accent, a pair of brackets cut out
-/// of its end cells; on the chosen row, hollow), so neither reads as a
-/// second choice. In an open menu ([TermMenuMarks] round it) one row is
-/// current: the keys' row, which the pointer moves as it moves onto a row,
-/// shown once the keys or the pointer have moved in a menu the pointer
-/// opened. In the rule's colour when disabled. One line for a pointer, two
-/// for a finger.
+/// A row of a menu or a list.
 class TermMenuRow extends StatelessWidget {
-  /// A row saying [label] in [states].
+  /// A row with [label].
   const TermMenuRow({
     super.key,
     required this.label,
@@ -45,36 +33,31 @@ class TermMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.menu]: `fill` (the
-  /// chosen or pressed row's bar) and `foreground` (the text at rest).
+  /// Its style, over [TermComponentThemes.menu]. `backgroundColor` is that of
+  /// the chosen or pressed row.
   ///
-  /// `mouseCursor` doesn't apply: a row takes no press of its own; the menu it stands in gives
-  /// the pointer its cursor.
-  ///
-  /// Doesn't use `edge` and `alignment`. Also uses `iconSize`.
+  /// Doesn't use `sideColor` and `alignment`. Also uses `iconSize`.
   final TermStyle? style;
 
-  /// The text.
+  /// Its label.
   final Widget label;
 
-  /// Its states: selected or pressed fill it, focused or hovered mark it.
+  /// Its states, such as selected, pressed or disabled.
   final Set<WidgetState> states;
 
-  /// A sign before the text, in its colour.
+  /// The icon before its label.
   final Widget? leading;
 
-  /// Dim text at the end: a key, a count.
+  /// A text at its end, such as a shortcut.
   final String? trailing;
 
-  /// For a choice, whether it is the one chosen (in inverse video, `•`
-  /// before it); null for an action.
+  /// Whether it is the chosen one; null for a row that isn't a choice.
   final bool? checked;
 
-  /// Whether it destroys something: in the danger colour, `✗` before the
-  /// text where it has no [leading].
+  /// Whether it deletes something: it is red.
   final bool danger;
 
-  /// The lines it takes; null: one, two for a finger.
+  /// The number of lines; null takes one, and two for a finger.
   final int? lines;
 
   @override
@@ -252,14 +235,12 @@ class TermMenuRow extends StatelessWidget {
   }
 }
 
-/// A menu opening from its anchor: revealed from the anchor's side, the
-/// menu itself never moving, as wide as it is from its first frame and the
-/// same tree once open.
+/// Opens a menu from its button, with a short animation.
 class TermMenuReveal extends StatelessWidget {
-  /// Reveals [child] by [info]'s presence.
+  /// Opens [child] with [info].
   const TermMenuReveal({super.key, required this.info, required this.child});
 
-  /// The overlay's place and presence.
+  /// Where the menu is and how far it has opened.
   final RawPopoverInfo info;
 
   /// The menu.
@@ -273,12 +254,9 @@ class TermMenuReveal extends StatelessWidget {
   );
 }
 
-/// A pair of brackets one line tall round [child], in the rule's colour, at
-/// its middle line however tall the targets inside make it. Under the
-/// keyboard's [focus] the cursor stands on the brackets' cells, the
-/// brackets cut out of it.
+/// A pair of brackets around several controls, such as those of a toggle group.
 class TermBracketBand extends StatelessWidget {
-  /// Brackets round [child].
+  /// Brackets around [child].
   const TermBracketBand({
     super.key,
     required this.child,
@@ -287,19 +265,16 @@ class TermBracketBand extends StatelessWidget {
     this.style,
   });
 
-  /// The group's resolved style: its `shape`, `borderRadius` or
-  /// `corners` drawn round the band in place of the brackets (the cells'
-  /// fills clipped to it, so a chosen end follows the outer corner), its
-  /// `side` the line. The cells read the rest.
+  /// The style of the group; null takes Terminal's brackets.
   final RawStyleOf? style;
 
-  /// The brackets' colour at rest; null: the rule's.
+  /// The colour of the brackets; null takes the theme's.
   final Color? edge;
 
-  /// What sits in the brackets.
+  /// What is between the brackets.
   final Widget child;
 
-  /// How far the keyboard's focus has come, 0 to 1.
+  /// How far the focus has arrived, from 0 to 1.
   final double focus;
 
   @override
@@ -383,12 +358,9 @@ class _InsideLine extends CustomClipper<Rect> {
   bool shouldReclip(_InsideLine oldClipper) => oldClipper.by != by;
 }
 
-/// One choice's cells inside brackets: [label] a cell either side, in
-/// inverse video when [on], the press filling in, the keyboard's focus the
-/// cursor on its cells ([TermCursorCells]; on a chosen one, hollow: its end
-/// cells in the accent, its fill cleared, its text in the accent).
+/// An option between brackets, such as in a toggle group.
 class TermCellLabel extends StatelessWidget {
-  /// A surface saying [label].
+  /// An option called [label].
   const TermCellLabel({
     super.key,
     required this.label,
@@ -402,17 +374,16 @@ class TermCellLabel extends StatelessWidget {
     this.style,
   });
 
-  /// The cell's resolved style: its `padding` (else [padCols] cells each
-  /// side), `textStyle`, `iconSize` and size slots (a line tall, else).
+  /// The option's style.
   final RawStyleOf? style;
 
-  /// The chosen fill; null: the text colour (inverse video).
+  /// The background of a chosen option; null takes the text colour.
   final Color? fill;
 
-  /// The text at rest; null: the theme's.
+  /// The colour of its text; null takes the theme's.
   final Color? foreground;
 
-  /// The text.
+  /// Its label.
   final Widget label;
 
   /// Whether it is chosen.
@@ -421,13 +392,13 @@ class TermCellLabel extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// How far a press has come, 0 to 1.
+  /// How far the press has arrived, from 0 to 1.
   final double press;
 
-  /// How far the keyboard's focus has come, 0 to 1.
+  /// How far the focus has arrived, from 0 to 1.
   final double focus;
 
-  /// The cells either side of the text.
+  /// The space on each side of the label, in cells.
   final int padCols;
 
   @override
@@ -489,12 +460,9 @@ class TermCellLabel extends StatelessWidget {
   }
 }
 
-/// A button's surface: [label] in brackets one line tall, [padCols] either
-/// side, filled in the accent when [filled], the press filling in, the
-/// keyboard's focus the cursor over it, its brackets cut out (hollow when
-/// [filled]).
+/// What a button looks like: a label between brackets.
 class TermBracketLabel extends StatelessWidget {
-  /// A surface saying [label].
+  /// A button called [label].
   const TermBracketLabel({
     super.key,
     required this.label,
@@ -511,43 +479,40 @@ class TermBracketLabel extends StatelessWidget {
     this.style,
   });
 
-  /// The part's resolved style, for the slots past the colours: its
-  /// `shape`, `borderRadius` or `corners` in place of the brackets, its
-  /// `side`, `padding` (else [padCols] cells each side), `iconSize` and
-  /// size slots.
+  /// The button's style.
   final RawStyleOf? style;
 
-  /// The fill between the brackets; null: the look's.
+  /// The background between the brackets; null takes the theme's.
   final Color? fill;
 
-  /// The text; null: the look's.
+  /// The colour of the label; null takes the theme's.
   final Color? foreground;
 
-  /// The brackets; null: the look's.
+  /// The colour of the brackets; null takes the theme's.
   final Color? edge;
 
-  /// The text's colour and weight.
+  /// The text style of the label.
   final TextStyle? textStyle;
 
-  /// The text in the brackets.
+  /// The label.
   final Widget label;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// How far a press has come, 0 to 1.
+  /// How far the press has arrived, from 0 to 1.
   final double press;
 
-  /// How far the keyboard's focus has come, 0 to 1.
+  /// How far the focus has arrived, from 0 to 1.
   final double focus;
 
-  /// Whether it is filled in the accent.
+  /// Whether it has the accent colour as its background.
   final bool filled;
 
-  /// The cells between a bracket and the text.
+  /// The space on each side of the label, in cells.
   final int padCols;
 
-  /// Whether it destroys something: the danger colour, `✗` before the text.
+  /// Whether it deletes something: it is red.
   final bool danger;
 
   @override

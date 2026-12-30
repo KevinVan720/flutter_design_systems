@@ -1,20 +1,8 @@
 part of 'data_views.dart';
 
-/// A value picked on a ruler set on the grid: a 1 px rule a cell, a whole
-/// line tall where a number stands every [majorEvery] steps, the value over
-/// the scale and the block cursor over the middle.
+/// A ruler to pick a number from, such as a weight.
 ///
-/// The picker is ui_core's [RawRulerPicker]. A drag moves the scale, a fling
-/// coasts on and settles on a step, a mouse wheel or a trackpad scrolls it,
-/// and each step crossed is felt where the platform gives feedback. It is one
-/// Tab stop: the arrows move a step (Right and Up raise it; Left in right to
-/// left), Page Up and Page Down [majorEvery] steps, Home and End the ends. A
-/// screen reader hears a slider: [semanticLabel] (else [label]) and the value
-/// as [valueFormat] writes it. Inside a field in error it reads as invalid and
-/// takes the error ink. Right to left, the values grow to the left.
-///
-/// It fills the width it is given and stands as tall as its words need, the
-/// ticks' numbers written without the unit the value carries.
+/// It takes the whole width it is given.
 ///
 /// ```dart
 /// TermRulerPicker(
@@ -27,7 +15,7 @@ part of 'data_views.dart';
 /// )
 /// ```
 class TermRulerPicker extends StatelessWidget {
-  /// A ruler picking [value] from [min] to [max] in steps of [step].
+  /// A ruler from [min] to [max].
   const TermRulerPicker({
     super.key,
     required this.value,
@@ -47,39 +35,38 @@ class TermRulerPicker extends StatelessWidget {
        assert(step > 0, 'a step moves'),
        assert(majorEvery > 0, 'a major tick comes round');
 
-  /// The value under the indicator, from [min] to [max].
+  /// The value.
   final double value;
 
-  /// Called with each step the scale settles on; null turns the picker off.
+  /// Called with the new value at every step; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The least value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The greatest value.
   final double max;
 
-  /// The step the scale settles on.
+  /// The distance from one value to the next.
   final double step;
 
-  /// How many steps from one labelled tick to the next.
+  /// How many steps there are between two numbers of the scale.
   final int majorEvery;
 
-  /// What it sets, over the value; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// The label above the value.
   final String? label;
 
-  /// How the value and the ticks are written, with their unit; null, the
-  /// reader's numbers.
+  /// How numbers are written, with their unit; null writes them in the app's
+  /// language.
   final RawChartValueFormat? valueFormat;
 
-  /// The name for a screen reader; null uses [label].
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Called with the value when a drag or a key starts to move it.
+  /// Called with the value when one starts to move it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value the scale settles on when a move ends.
+  /// Called with the value when one lets go.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -414,21 +401,7 @@ class _TermRulerFade extends StatelessWidget {
   );
 }
 
-/// A value picked on a dial drawn in the screen's cells: a ring of braille
-/// dots round three quarters of a turn, dim on the track and lit from the
-/// least value to the picked one, the picked cell in inverse video, and the reading in brackets
-/// in the middle (`[21.5 °C]`) with [label] under it. The scale's ends stand
-/// under the ring's ends. While the keyboard's focus is on it the reading
-/// stands in inverse video, as a terminal selection does.
-///
-/// The dial is ui_core's [RawDialPicker]: a press or a drag anywhere on it
-/// points the value at the pointer's angle (past the ring's ends, the nearer
-/// end), snapped to [step]. It is one Tab stop: the arrows move a step,
-/// Page Up and Page Down [pageStep] (a tenth of the scale when null), Home
-/// and End the ends. A screen reader hears a slider: [semanticLabel] (else
-/// [label]) and the value as [valueFormat] writes it. Inside a field in error
-/// it takes the error ink. The ring runs from the reading start, the other
-/// way round right to left.
+/// A round dial to pick a number from, such as a temperature.
 ///
 /// ```dart
 /// TermDialPicker(
@@ -442,7 +415,7 @@ class _TermRulerFade extends StatelessWidget {
 /// )
 /// ```
 class TermDialPicker extends StatelessWidget {
-  /// A dial picking [value] from [min] to [max] in steps of [step].
+  /// A dial from [min] to [max].
   const TermDialPicker({
     super.key,
     required this.value,
@@ -463,47 +436,45 @@ class TermDialPicker extends StatelessWidget {
   }) : assert(min < max, 'min reaches max'),
        assert(step > 0, 'a step moves');
 
-  /// The value the dial points at, from [min] to [max].
+  /// The value.
   final double value;
 
-  /// Called with each step the dial is pointed at; null turns it off.
+  /// Called with the new value at every step; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The least value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The greatest value.
   final double max;
 
-  /// The step the dial snaps to.
+  /// The distance from one value to the next.
   final double step;
 
-  /// How far Page Up and Page Down move it; null, a tenth of the scale.
+  /// How far Page Up and Page Down move it; null is a tenth of the scale.
   final double? pageStep;
 
-  /// What it sets, under the value; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// The label under the value.
   final String? label;
 
-  /// How the value and the scale's ends are written, with their unit; null,
-  /// the reader's numbers.
+  /// How numbers are written, with their unit; null writes them in the app's
+  /// language.
   final RawChartValueFormat? valueFormat;
 
-  /// How many labelled ticks stand round the scale, its ends included.
+  /// How many numbers there are around the scale, with its two ends.
   final int tickCount;
 
-  /// The dial's width and height at the reader's text size; it grows with
-  /// the text, as the figures round it do, and stands smaller in a narrower
-  /// box.
+  /// The width and the height. It grows with the device's text size and is
+  /// smaller where there isn't room.
   final double size;
 
-  /// The name for a screen reader; null uses [label].
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Called with the value when a drag or a key starts to move it.
+  /// Called with the value when one starts to move it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value when a move ends.
+  /// Called with the value when one lets go.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.

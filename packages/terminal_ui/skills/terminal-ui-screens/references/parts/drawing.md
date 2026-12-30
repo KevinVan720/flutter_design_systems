@@ -2,70 +2,70 @@
 
 ## `TermBracketSet`
 
-The brackets round buttons, boxes and chips, for the whole app.
+The brackets around buttons, checkboxes and chips, for the whole app.
 
 `TermBracketSet(…)`
 
-- `TermBrackets button = TermBrackets.square`: A button's, an icon button's, a split button's and a toggle group's.
-- `TermBrackets checkbox = TermBrackets.square`: A checkbox's.
-- `TermBrackets radio = TermBrackets.round`: A radio's.
-- `TermBrackets chip = TermBrackets.round`: A chip's.
-- `TermBrackets toggle = TermBrackets.square`: A switch's.
-- `TermBrackets cell = TermBrackets.square`: The cells a control marks within it: a code field's characters, a calendar's days, a field's and a menu's ends.
+- `TermBrackets button = TermBrackets.square`: Those of buttons, also of icon buttons, split buttons and toggle groups.
+- `TermBrackets checkbox = TermBrackets.square`: Those of checkboxes.
+- `TermBrackets radio = TermBrackets.round`: Those of radio buttons.
+- `TermBrackets chip = TermBrackets.round`: Those of chips.
+- `TermBrackets toggle = TermBrackets.square`: Those of switches.
+- `TermBrackets cell = TermBrackets.square`: Those inside a control, such as around a day of a calendar or a digit of a code.
 
 ## `TermSpinnerFrames`
 
-The signs a wait runs through.
+The characters of the loading animation.
 
 `TermSpinnerFrames(frames, …)`
 
-- `List<String> frames`: The frames, in order; at least one.
-- `Duration interval = const Duration(milliseconds: 80)`: How long each frame shows.
+- `List<String> frames`: The characters; at least one.
+- `Duration interval = const Duration(milliseconds: 80)`: How long each one is shown.
 
 ## `TermBarGlyphs`
 
-What bars are drawn in.
+The characters of progress bars and meters.
 
 `TermBarGlyphs(…)`
 
-- `required String full`: A filled cell's glyph; null for the painted `blocks`.
-- `required String empty`: A cell left's glyph; null for the painted `blocks`.
-- `List<String> partials = const []`: The glyphs of a cell part filled, from least to most.
+- `required String full`: The character for what is done; null for drawn blocks.
+- `required String empty`: The character for what is left; null for drawn blocks.
+- `List<String> partials = const []`: The characters for a cell that is partly done, from the least to the most.
 
 ## `TermCrt`
 
-A tube's glow and lines over the screen; off by itself.
+The effects of an old screen; none by default.
 
 `TermCrt(…)`
 
-- `double glow = 0`: How strongly bright text and fills bleed light round them, 0 to 1.
-- `double glowRadius = 3`: How far the glow reaches, in logical pixels.
-- `double scanlines = 0`: How dark the lines across the screen are, 0 to 1.
-- `double scanlinePitch = 3`: The lines' pitch, in logical pixels: one line every this many.
-- `Color? tint`: The phosphor's colour: the screen turns to its shades, each colour as bright as it was; null keeps the app's colours.
-- `double vignette = 0`: How much the corners fall into shade, 0 to 1.
+- `double glow = 0`: How strong the glow of light text and backgrounds is, from 0 to 1.
+- `double glowRadius = 3`: How far the glow reaches.
+- `double scanlines = 0`: How dark the lines across the screen are, from 0 to 1.
+- `double scanlinePitch = 3`: The distance from one line to the next.
+- `Color? tint`: The one colour of the screen, in shades; null keeps the app's colours.
+- `double vignette = 0`: How dark the corners of the screen are, from 0 to 1.
 
 ## `TermPagePattern`
 
-Bars printed across the page, under what stands on it; none by itself.
+Bars across the background of the page; none by default.
 
 `TermPagePattern(…)`
 
-- `required Color color`: The bars' colour, over the page's own ground.
-- `double lines = 1`: How high a bar is, in lines of the grid.
-- `double gap = 2`: The plain page between two bars, in lines of the grid; the page begins with it.
+- `required Color color`: The colour of the bars.
+- `double lines = 1`: The height of a bar, in lines of the grid.
+- `double gap = 2`: The space between two bars, in lines of the grid.
 
 ## `TermPageGround`
 
-The page's ground with its bars, for a page of your own that is no screen or scaffold.
+The background of a page with its bars, for a page that is no TermScreen or TermScaffold.
 
 `TermPageGround(…)`
 
-- `required Widget child`: What stands on the page.
+- `required Widget child`: What is on the page.
 
 ## Its pieces
 
 `TermBrackets.glyphs(open, close)`
 
-- `String open`: The character set in the first cell, for a pair of `TermBrackets.glyphs`; null for a painted pair.
-- `String close`: The character set in the last cell, for a pair of `TermBrackets.glyphs`; null for a painted pair.
+- `String open`: The character at the start; null for one of the pairs above.
+- `String close`: The character at the end; null for one of the pairs above.

@@ -1,13 +1,11 @@
-/// The brackets a control stands in: [TermBrackets], one pair, and [TermBracketSet], the pair for each kind of
-/// control.
+/// The brackets around controls.
 library;
 
 import 'package:flutter/foundation.dart';
 
 enum _Kind { square, round, angle, none, glyphs }
 
-/// One pair of brackets, drawn in the first and the last cell of a control: `[ ]`, `( )`, `< >`, none, or
-/// characters of the app's own. Painted on the grid, so a bracket's stem doubles as focus comes.
+/// The brackets around a control, such as `[ ]`.
 ///
 /// ```dart
 /// const curly = TermBrackets.glyphs('{', '}');
@@ -16,40 +14,40 @@ enum _Kind { square, round, angle, none, glyphs }
 class TermBrackets with Diagnosticable {
   const TermBrackets._(this._kind) : open = null, close = null;
 
-  /// [open] set in the first cell and [close] in the last, in the control's text's font.
+  /// Characters of your own before and after the control.
   const TermBrackets.glyphs(String this.open, String this.close)
     : _kind = _Kind.glyphs;
 
-  /// `[ ]`: a button's and a checkbox's.
+  /// `[ ]`.
   static const square = TermBrackets._(_Kind.square);
 
-  /// `( )`: a radio's and a chip's.
+  /// `( )`.
   static const round = TermBrackets._(_Kind.round);
 
   /// `< >`.
   static const angle = TermBrackets._(_Kind.angle);
 
-  /// None: the cells stay, empty, so the text keeps their column.
+  /// None. Their space stays empty.
   static const none = TermBrackets._(_Kind.none);
 
   final _Kind _kind;
 
-  /// The character set in the first cell, for a pair of [TermBrackets.glyphs]; null for a painted pair.
+  /// The character at the start; null for one of the pairs above.
   final String? open;
 
-  /// The character set in the last cell, for a pair of [TermBrackets.glyphs]; null for a painted pair.
+  /// The character at the end; null for one of the pairs above.
   final String? close;
 
-  /// Whether this is `[ ]`.
+  /// Whether it is `[ ]`.
   bool get isSquare => _kind == _Kind.square;
 
-  /// Whether this is `( )`.
+  /// Whether it is `( )`.
   bool get isRound => _kind == _Kind.round;
 
-  /// Whether this is `< >`.
+  /// Whether it is `< >`.
   bool get isAngle => _kind == _Kind.angle;
 
-  /// Whether no bracket is drawn.
+  /// Whether there are none.
   bool get isNone => _kind == _Kind.none;
 
   @override
@@ -72,7 +70,7 @@ class TermBrackets with Diagnosticable {
   };
 }
 
-/// The brackets of each kind of control: what [TermThemeData.brackets] carries.
+/// The brackets for each kind of control, as [TermThemeData.brackets].
 ///
 /// ```dart
 /// final theme = TermThemeData.dark(
@@ -81,7 +79,7 @@ class TermBrackets with Diagnosticable {
 /// ```
 @immutable
 class TermBracketSet with Diagnosticable {
-  /// Terminal's own, with the given kinds replaced.
+  /// Terminal's brackets, with the given ones replaced.
   const TermBracketSet({
     this.button = TermBrackets.square,
     this.checkbox = TermBrackets.square,
@@ -91,28 +89,28 @@ class TermBracketSet with Diagnosticable {
     this.cell = TermBrackets.square,
   });
 
-  /// Terminal's own: `[ ]` for buttons, checkboxes, switches and cells, `( )` for radios and chips.
+  /// Terminal's brackets: `( )` for radio buttons and chips, and `[ ]` for everything else.
   static const standard = TermBracketSet();
 
-  /// A button's, an icon button's, a split button's and a toggle group's.
+  /// Those of buttons, also of icon buttons, split buttons and toggle groups.
   final TermBrackets button;
 
-  /// A checkbox's.
+  /// Those of checkboxes.
   final TermBrackets checkbox;
 
-  /// A radio's.
+  /// Those of radio buttons.
   final TermBrackets radio;
 
-  /// A chip's.
+  /// Those of chips.
   final TermBrackets chip;
 
-  /// A switch's.
+  /// Those of switches.
   final TermBrackets toggle;
 
-  /// The cells a control marks within it: a code field's characters, a calendar's days, a field's and a menu's ends.
+  /// Those inside a control, such as around a day of a calendar or a digit of a code.
   final TermBrackets cell;
 
-  /// A copy with the given kinds replaced.
+  /// A copy with the given values replaced.
   TermBracketSet copyWith({
     TermBrackets? button,
     TermBrackets? checkbox,
