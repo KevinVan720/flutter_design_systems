@@ -1861,6 +1861,12 @@ class _ControlRow extends StatelessWidget {
                 ),
             ],
           );
+    final rows = role == ExpressivePressRole.radio
+        ? t.listTileTheme
+        : _notChosen(t.listTileTheme);
+    // A theme's line round its list rows needs room inside. A row whose words
+    // or control stand on its own edge lies bare in a column and has none.
+    final bare = contentPadding != null && (start <= 0 || end <= 0);
     final hung = start >= 0 && end >= 0
         ? control
         : ExpressiveReach(
@@ -1876,9 +1882,9 @@ class _ControlRow extends StatelessWidget {
       // A radio's row is chosen among others, as a list's row is. A row whose
       // checkbox or switch is on is not: the list's colours for what is chosen
       // are not for it.
-      componentStyle: role == ExpressivePressRole.radio
-          ? t.listTileTheme
-          : _notChosen(t.listTileTheme),
+      componentStyle: bare && rows.side != null
+          ? rows.copyWith(side: const WidgetStatePropertyAll(BorderSide.none))
+          : rows,
       // ListItemShapes.shapeForInteraction, as ExpressiveListTile: no
       // selected shape (a checked control is not a selected item).
       shapes: expressiveListItemPressShapes(t.shapes),
