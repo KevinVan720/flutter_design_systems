@@ -1,4 +1,5 @@
-/// An image viewer, and the small pictures it opens from.
+/// Pictures over the whole app: [CyberdeckThumbnail] and
+/// [showCyberdeckImageViewer].
 library;
 
 import 'dart:math' as math;
@@ -17,17 +18,13 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
 
-/// A small picture that opens the image viewer at itself: one of [images], as
-/// large as the box it is given.
-///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// A small picture that opens [showCyberdeckImageViewer] when it is pressed.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: CyberdeckThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
 /// ```
 class CyberdeckThumbnail extends StatelessWidget {
-  /// The small picture of `images[index]`.
+  /// The picture `images[index]`.
   const CyberdeckThumbnail({
     super.key,
     required this.images,
@@ -40,19 +37,19 @@ class CyberdeckThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// All pictures that the viewer shows.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// The place of this one in [images].
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// A widget in place of the picture.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when pressed; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; null reads the picture's title.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -61,8 +58,9 @@ class CyberdeckThumbnail extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// This part's style, over [CyberdeckThemeData.mediaStyle]: `fill`, `edge`, `side`, `shape`,
-  /// `borderRadius` and `corners`.
+  /// Its style, over [CyberdeckThemeData.mediaStyle]. Uses only
+  /// `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius` and
+  /// `corners`.
   final CyberdeckStyle? style;
 
   @override
@@ -149,14 +147,11 @@ class CyberdeckThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Shows [images] over the whole app, one at a time, from [initialIndex] on.
+/// They can be swiped and zoomed; pulling down or Escape closes them. It
+/// completes with the index of the last picture shown.
 ///
-/// The picture stands between brackets on the screen's own background, and a
-/// strip under it reads what it shows and its place in the row.
-/// [actionsBuilder] adds buttons to the bar (share, delete) for the image shown.
+/// [actionsBuilder] adds buttons for the picture, such as share or delete.
 ///
 /// ```dart
 /// showCyberdeckImageViewer(context, images: const [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')])

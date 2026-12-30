@@ -19,7 +19,7 @@ A meter shows how much of a limited amount is in use.
 - `double warningAt = 0.7`: Threshold above which the gauge turns to `CyberdeckColors.warning`.
 - `double dangerAt = 0.9`: Threshold above which the gauge turns to `CyberdeckColors.danger`.
 
-`CyberdeckMeter.parts(…)`: A meter of several `parts`: segments in the chart's colours in one row, and under it each one's name and amount. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `warningAt`, `dangerAt`.
+`CyberdeckMeter.parts(…)`: A meter with a piece for each of `parts`, and their names and values below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `warningAt`, `dangerAt`.
 
 Used with it: [`CyberdeckButton`](button.md).
 

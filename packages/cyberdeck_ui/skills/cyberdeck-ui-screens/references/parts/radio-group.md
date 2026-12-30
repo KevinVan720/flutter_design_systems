@@ -18,20 +18,20 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required T? groupValue`: The chosen one.
 - `required String Function(T) labelOf`: A choice's label.
 - `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the group off.
-- `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds a choice's content beside its radio in its states; `labelOf`'s words in the body style when null.
+- `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds what is beside the radio button; null shows the `labelOf` text.
 - `bool Function(T)? isEnabled`: Whether a choice can be chosen.
-- `Widget? Function(T)? secondaryOf`: What shows after an option's words, as `RadioListTile.secondary` does (a palette's `CyberdeckPaletteSwatch`); null, or null for an option, shows nothing.
+- `Widget? Function(T)? secondaryOf`: What is after the label of an option, such as a `CyberdeckPaletteSwatch`; null for nothing.
 - `Axis direction = Axis.vertical`: A column of choices, or a row that wraps.
 - `String? semanticLabel`: The group's name, for a screen reader.
-- `String? errorText`: What is wrong, under the group; it draws each radio in error and each says it is invalid.
+- `String? errorText`: The error text under it.
 
 ## Its pieces
 
 `CyberdeckFieldLabel(label, …)`
 
-- `Widget label`: The label's words: a `Text` is set in small tracked capitals; any other widget is laid out as given.
-- `bool enabled = true`: Whether the field it names is on.
-- `bool isError = false`: Whether the field it names is wrong.
+- `Widget label`: The label.
+- `bool enabled = true`: Whether the field can be used.
+- `bool isError = false`: Whether the field has an error.
 
 ## Choose a delivery method
 

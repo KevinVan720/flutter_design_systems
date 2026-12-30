@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showCyberdeckSideSheet<T>(…)` gives `Future<T?>`: Shows a modal `CyberdeckSideSheet` on ui_core's `RawSideSheetRoute`, running down to the shell's navigation bar only and covering any page footer below it.
+`showCyberdeckSideSheet<T>(…)` gives `Future<T?>`: Shows a `CyberdeckSideSheet`.
 
 - `required BuildContext context`: The context the sheet opens over.
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

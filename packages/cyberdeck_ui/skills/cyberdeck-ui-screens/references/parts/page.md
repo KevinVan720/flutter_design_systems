@@ -2,62 +2,62 @@
 
 ## `CyberdeckApp`
 
-The app itself: theme, dark theme, toasts, page motion.
+The whole app, with light and dark mode and toasts.
 
 `CyberdeckApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`: The key of the app's `Navigator`, to push from outside the tree.
-- `Widget? home`: The first page, at `/`.
-- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The pages by name; each is pushed with Cyberdeck's page change.
-- `String? initialRoute`: The name of the first page shown.
-- `RouteFactory? onGenerateRoute`: Makes the route for a name `routes` does not hold.
-- `InitialRouteListFactory? onGenerateInitialRoutes`: Makes the first routes from `initialRoute`.
-- `RouteFactory? onUnknownRoute`: Makes the route for a name nothing else knows.
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: Called when the app's navigator reports a change, before the platform is told whether it can pop.
-- `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`: Watch the app's navigator.
-- `TransitionBuilder? builder`: Builds over the app's pages, under Cyberdeck: read `CyberdeckTheme` here.
-- `String? title`: The app's name for the platform's task switcher.
-- `GenerateAppTitle? onGenerateTitle`: The app's name in the reader's language, read under the app's localizations.
-- `Color? color`: The app's colour in the platform's task switcher; null is the theme's fill text colour.
-- `CyberdeckThemeData? theme`: The theme in light mode; null is `palette`'s in light mode.
-- `CyberdeckThemeData? darkTheme`: The theme in dark mode; null is `palette`'s in dark mode.
-- `RawNamedPalette? palette`: The palette in light and dark mode where `theme` or `darkTheme` is null (`CyberdeckThemeData.fromPalette`); null is Cyberdeck's own, `CyberdeckThemeData.defaultPalette`.
-- `Brightness? brightness`: Light or dark; null follows the platform.
-- `CyberdeckEffects effects = CyberdeckEffects.full`: Which decorative HUD layers a theme built from `palette` paints.
-- `Locale? locale`: The app's language; null is the device's, resolved against `supportedLocales`.
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own localizations, before Cyberdeck's: the first delegate of a type wins.
-- `LocaleListResolutionCallback? localeListResolutionCallback`: Chooses the app's language from the device's list.
-- `LocaleResolutionCallback? localeResolutionCallback`: Chooses the app's language from the device's first.
-- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages the app speaks.
-- `bool showPerformanceOverlay = false`: Shows the performance overlay.
-- `bool showSemanticsDebugger = false`: Shows the semantics tree in place of the app.
-- `bool debugShowCheckedModeBanner = true`: Shows the debug banner in a debug build.
+- `GlobalKey<NavigatorState>? navigatorKey`: The key of the app's `Navigator`, for opening a page from outside.
+- `Widget? home`: The first page.
+- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The pages by their names.
+- `String? initialRoute`: The name of the first page.
+- `RouteFactory? onGenerateRoute`: Builds a page whose name isn't in `routes`.
+- `InitialRouteListFactory? onGenerateInitialRoutes`: Builds the first pages from `initialRoute`.
+- `RouteFactory? onUnknownRoute`: Builds a page for a name that nothing else knows.
+- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: Called when it changes whether the app can go back.
+- `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`: Observers of the app's `Navigator`.
+- `TransitionBuilder? builder`: Builds what is around every page.
+- `String? title`: The app's name for the system, such as in the list of open apps.
+- `GenerateAppTitle? onGenerateTitle`: The app's name in the app's language, in place of `title`.
+- `Color? color`: The app's colour for the system; null takes `CyberdeckColors.fill`.
+- `CyberdeckThemeData? theme`: The light theme; null takes that of the `palette`.
+- `CyberdeckThemeData? darkTheme`: The dark theme; null takes that of the `palette`.
+- `RawNamedPalette? palette`: The palette of both themes; null takes `CyberdeckThemeData.defaultPalette`.
+- `Brightness? brightness`: Whether the app is light or dark; null follows the device.
+- `CyberdeckEffects effects = CyberdeckEffects.full`: The decorations of the themes that are made from the `palette`.
+- `Locale? locale`: The language; null takes the device's, if it is one of `supportedLocales`.
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's texts.
+- `LocaleListResolutionCallback? localeListResolutionCallback`: Chooses the language from those of the device.
+- `LocaleResolutionCallback? localeResolutionCallback`: Chooses the language from the first one of the device.
+- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages the app has.
+- `bool showPerformanceOverlay = false`: Whether the performance overlay is shown.
+- `bool showSemanticsDebugger = false`: Whether the semantics are shown in place of the app.
+- `bool debugShowCheckedModeBanner = true`: Whether the debug banner is shown in a debug build.
 - `Map<ShortcutActivator, Intent>? shortcuts`: The app's keyboard shortcuts, in place of `WidgetsApp.defaultShortcuts`.
 - `Map<Type, Action<Intent>>? actions`: The app's actions, in place of `WidgetsApp.defaultActions`.
-- `String? restorationScopeId`: The id that restores the app's state.
-- `ScrollBehavior? scrollBehavior`: How the app's lists scroll; null stretches at the end on Android, with no glow, and gives each scroll view Cyberdeck's bar on a desktop.
+- `String? restorationScopeId`: The id for restoring the state of the app.
+- `ScrollBehavior? scrollBehavior`: How scroll views scroll; null has a thin scroll bar on a desktop, and stretches at the ends on Android.
 
-`CyberdeckApp.router(…)`: An app whose `Router` shows its pages, from `routerConfig` or from `routerDelegate` and its parser and provider. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`CyberdeckApp.router(…)`: An app whose pages come from a router, given as `routerConfig` or as `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
 
 ## `CyberdeckScreen`
 
-Every page: its bar, its scrolling body, its footer.
+A page with its bar, its scrolling content and its footer.
 
 `CyberdeckScreen(…)`
 
-- `required Widget body`: The page's content.
-- `Widget? topBar`: Its top bar.
-- `Widget? footer`: Buttons at its foot (a form's Save).
-- `bool scroll = true`: Whether the body scrolls.
-- `bool showHudFrame = true`: Whether to paint the cached HUD coordinate grid, viewport corner brackets (tablet/desktop), and start-edge bus scope around the content region.
-- `bool? showBus`: Whether to show the start-edge vertical bus spine and node taps.
-- `double maxWidth = pageWidth`: The widest the body stands; pass `double.infinity` for full viewport width.
-- `AlignmentGeometry alignment = Alignment.topCenter`: Where the page's column stands in a window wider than it, its top bar's title and keys and its `footer` with it: in the middle by default, `AlignmentDirectional.topStart` at the start.
-- `ScrollController? scrollController`: The body's scroll controller.
+- `required Widget body`: The content.
+- `Widget? topBar`: The bar at the top.
+- `Widget? footer`: Buttons at the bottom.
+- `bool scroll = true`: Whether the content scrolls.
+- `bool showHudFrame = true`: Whether there is the grid, with a frame around the page.
+- `bool? showBus`: Whether there is the line at the start.
+- `double maxWidth = pageWidth`: The largest width of the content; `double.infinity` for the whole window.
+- `AlignmentGeometry alignment = Alignment.topCenter`: Where the content is in a wider window.
+- `ScrollController? scrollController`: The scroll controller of the content.
 
 ## `CyberdeckPageRoute`
 
-Pushes a page.
+Opens a page with the `Navigator`.
 
 `CyberdeckPageRoute<T>(…)`
 
@@ -68,33 +68,33 @@ Pushes a page.
 
 ## `CyberdeckReadout`
 
-One value with its name, in a CyberdeckAppBar.
+A value with its label, in a CyberdeckAppBar.
 
 `CyberdeckReadout(…)`
 
-- `required Widget label`: The datum's key (e.g.
-- `required Widget value`: The datum's value (e.g.
-- `CyberdeckTagTone tone = CyberdeckTagTone.neutral`: Visual emphasis; `CyberdeckTagTone.fill` inverts the cell into fill text colour.
+- `required Widget label`: The label.
+- `required Widget value`: The value.
+- `CyberdeckTagTone tone = CyberdeckTagTone.neutral`: What it means; it decides the colour.
 
 ## `CyberdeckHazard`
 
-A band of stripes over something that destroys.
+Warning stripes above something dangerous.
 
 `CyberdeckHazard(…)`
 
-- `Color? color`: The stripes' text colour: the style's `fill`, then the theme's stripes' own, then the fill text colour, when null.
+- `Color? color`: The colour of the stripes; null takes that of the style, then that of the theme's stripes, then the main colour.
 
 ## Its pieces
 
 `CyberdeckEffects(…)`
 
-- `CyberdeckGrid grid = CyberdeckGrid.on`: `CyberdeckScreen`'s background grid.
-- `bool frameBrackets = true`: Armored corner L-brackets on the viewport frame, corner-lock clamps on cards, data frames, dialogs, fields, and outlined buttons, button plinth rails, and top-bar accent crowns.
-- `bool connectors = true`: Connecting bus traces and junction nodes: `CyberdeckScreen`'s start-edge vertical bus spine, block tap lines, the selected sidebar plate's bridge trace into the page frame, and dialog rule end nodes.
-- `bool hazardStripes = true`: Diagonal 45° hazard stripe bands on hero cards and dialogs.
-- `bool rulerTicks = true`: Graduated calibration ticks along app-bar, section, tab, sidebar, slider, progress-bar, and open-bay rails, plus section telemetry tail blocks.
-- `bool sectionIndices = true`: Inverted tabular index boxes (`01`, `02`, …) on `CyberdeckSectionHeader`.
-- `bool readoutCasing = true`: Chamfered box casings, fills, and vertical accent bars around `CyberdeckStatusStrip` readouts; when false, readouts render inline.
-- `CyberdeckStripes stripes = CyberdeckStripes.standard`: The hazard stripes' pattern, where `hazardStripes` draws them.
+- `CyberdeckGrid grid = CyberdeckGrid.on`: The grid behind a `CyberdeckScreen`.
+- `bool frameBrackets = true`: The brackets at the corners of pages, cards, dialogs, fields and buttons with an outline.
+- `bool connectors = true`: The line at the start of a `CyberdeckScreen` that connects its sections, and the diamonds on it.
+- `bool hazardStripes = true`: The warning stripes on cards and dialogs.
+- `bool rulerTicks = true`: The marks of a ruler along bars, titles, tabs and sliders.
+- `bool sectionIndices = true`: The number of a `CyberdeckSectionHeader`.
+- `bool readoutCasing = true`: The boxes around the values of a `CyberdeckStatusStrip`.
+- `CyberdeckStripes stripes = CyberdeckStripes.standard`: The pattern of the warning stripes.
 
 `CyberdeckTagTone`: `neutral`, `info`, `success`, `warning`, `danger`, `fill`

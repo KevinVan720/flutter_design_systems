@@ -16,7 +16,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - `required RawChatSide side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
 - `required String text`: The words.
-- `Widget? child`: What the message holds, in `text`'s place (a photo); `text` still names it for a screen reader.
+- `Widget? child`: What is shown in place of the `text`, such as a photo.
 - `RawChatRunPosition position = RawChatRunPosition.single`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
 - `String? sender`: Who sent an incoming message, over the first of a run.
 - `DateTime? time`: When it was sent, under the last of a run, in the reader's clock.
@@ -27,10 +27,10 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `CyberdeckContextMenu(…)`
 
-- `required List<RawMenuEntry> entries`: Menu entries.
-- `required Widget child`: Target region that opens the context menu on secondary click or long press.
-- `MenuController? controller`: Optional menu controller.
-- `String? semanticLabel`: Semantic menu name.
+- `required List<RawMenuEntry> entries`: The rows in their order.
+- `required Widget child`: What has the menu.
+- `MenuController? controller`: Opens and closes it from outside.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`CyberdeckButton`](button.md), [`CyberdeckIconButton`](icon-button.md).
 

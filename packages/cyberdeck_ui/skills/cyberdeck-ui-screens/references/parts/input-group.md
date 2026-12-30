@@ -21,11 +21,11 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `String? hintText`: Hint text inside the input field.
 - `String? helperText`: Optional helper copy.
 - `String? errorText`: Optional error message.
-- `Widget? label`: The label, any widget, in place of `labelText`.
-- `Widget? helper`: Help under the group, any widget, in place of `helperText`.
-- `Widget? error`: What is wrong, any widget, in place of `errorText`.
+- `Widget? label`: A widget above it, in place of `labelText`.
+- `Widget? helper`: A widget under it for help, in place of `helperText`.
+- `Widget? error`: A widget under it for an error, in place of `errorText`.
 - `ValueChanged<String>? onChanged`: Called as the text changes.
-- `TextInputType? keyboardType`: The keyboard a phone shows for it (`TextInputType.number` for a figure); the text keyboard when null.
+- `TextInputType? keyboardType`: The kind of keyboard.
 - `bool enabled = true`: Whether input is enabled.
 
 ## Weigh a parcel

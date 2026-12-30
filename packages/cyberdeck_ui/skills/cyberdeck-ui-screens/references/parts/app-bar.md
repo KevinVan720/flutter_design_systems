@@ -15,7 +15,7 @@ An app bar names the current page and holds its main actions.
 `CyberdeckAppBar(…)`
 
 - `required Widget title`: The page's name.
-- `Widget? leading`: At the bar's start, in place of the back button (`onBack` is then not shown) and the masthead bar: an icon button, a logo.
+- `Widget? leading`: What is at the start in place of the back button, such as a menu button or a logo.
 - `VoidCallback? onBack`: Called by the back button; null for a page with none.
 - `String? backLabel`: What a screen reader calls the back button.
 - `List<Widget> actions = const []`: Icon buttons at the bar's end.

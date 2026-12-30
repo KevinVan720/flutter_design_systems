@@ -23,11 +23,11 @@ A segmented control is a row of short options, one of which is always on.
 
 `CyberdeckSegment<T>(…)`
 
-- `required T value`: What choosing it chooses.
-- `required Widget label`: Its text: a `Text` is set in capitals; any other widget is laid out as given.
-- `Widget? icon`: A glyph before the text.
+- `required T value`: The value it stands for.
+- `required Widget label`: Its label.
+- `Widget? icon`: The icon before the label.
 - `bool enabled = true`: Whether it can be chosen.
-- `String? semanticLabel`: What a screen reader calls it: `label`'s words when null.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 
 ## Choose a reporting period
 

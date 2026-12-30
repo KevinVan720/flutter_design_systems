@@ -4,71 +4,71 @@
 
 ## `CyberdeckTextTheme`: `theme.textTheme.secondary`
 
-- `lettering`: How the capitals' styles are lettered: `CyberdeckLettering.capitals` tells the parts whether to case their labels.
-- `typeface`: The surface the styles are set in (`saira` by default): its family, its fallbacks, and its capitals' height, which `RawCapCenter` centres a label by.
-- `display`: A screen's title on a tablet or a desktop: condensed capitals.
-- `title`: A screen's title in a phone's top bar.
-- `headline`: A dialog's or a sheet's title; a pane's heading.
-- `figure`: The one figure a screen leads with: a balance, a count.
-- `heading`: A card's or an object's name, at the body's width.
-- `body`: Reading text.
-- `bodyStrong`: A row's first line.
-- `secondary`: A row's second line, a supporting sentence.
-- `label`: A button's label: condensed, tracked capitals.
-- `labelSmall`: A small button's or a chip's label.
-- `tab`: A tab's label.
-- `caption`: A field's label, a label tab's words, a table's head.
-- `tag`: A tag's word.
-- `nav`: A navigation bar's labels.
-- `mono`: A read-out: a code, a time, a count in a fixed width.
+- `lettering`: How titles, labels and buttons are written.
+- `typeface`: The font of all styles.
+- `display`: The title of a page on a tablet or a desktop.
+- `title`: The title of a page on a phone.
+- `headline`: The title of a dialog or a sheet.
+- `figure`: The most important number of a page.
+- `heading`: The title of a card.
+- `body`: Text.
+- `bodyStrong`: The first line of a row.
+- `secondary`: The second line of a row, and less important text.
+- `label`: The label of a button.
+- `labelSmall`: The label of a small button or a chip.
+- `tab`: The label of a tab.
+- `caption`: The label of a field, the title of a section, and the titles of a table's columns.
+- `tag`: The text of a tag.
+- `nav`: The labels of the navigation.
+- `mono`: Codes, times and numbers, with all digits equally wide.
 
 ## `CyberdeckColors`: `theme.colors.textMuted`
 
-- `brightness`: Dark or light.
-- `background`: The page.
-- `surface`: A card or a panel on the page.
-- `raised`: What lies over the page: a dialog, a sheet, a menu, a toast.
-- `well`: A field's base, a switch's track.
-- `rule`: A divider between rows, and round a quiet card.
-- `edge`: A control's outline: a field, a chip, a switch's track.
-- `text`: The text.
-- `textMuted`: Supporting words: a row's second line, a field's label.
-- `textFaint`: Words that step back: a hint, a disabled part's words.
-- `disabled`: A disabled part's surface.
-- `scrim`: The veil under a dialog or a sheet.
-- `fill`: The fill text colour: the primary action, a selection, a label tab.
-- `onFill`: Words and marks on `fill`.
-- `fillEdge`: A filled part's edge, and the rule under a label tab or a tab bar: the fill text colour in dark mode; in light mode, where a light fill would vanish on paper, the text colour that holds it.
-- `line`: The line text colour: a secondary action's outline, a text field's caret.
-- `lineText`: The line text colour as words: a text button, a link.
-- `mark`: The mark text colour: a chart's second series.
-- `focus`: The keyboard's focus as a block: an outlined button or a chip while pressed.
-- `focusMark`: The keyboard focus's marks: the pips, the outline or the brackets (`CyberdeckThemeData.focusIndicator`).
-- `focusOnFill`: The focus marks where they fall on a block of the fill text colour (a chosen row, a part on one).
-- `onFocus`: Words and marks on a `focus` block.
+- `brightness`: Whether they are for light or dark mode.
+- `background`: The background of a page.
+- `surface`: The background of a card.
+- `raised`: The background of what is above a page, such as a dialog, a menu or a toast.
+- `well`: The background of a text field and of a switch.
+- `rule`: Lines between rows, and the outline of a card.
+- `edge`: The outline of a control, such as a text field.
+- `text`: Text.
+- `textMuted`: Less important text, such as the second line of a row.
+- `textFaint`: Hints and disabled text.
+- `disabled`: The background of a disabled control.
+- `scrim`: What covers the page behind a dialog.
+- `fill`: The main colour, for the most important button and for what is chosen.
+- `onFill`: Text and icons on `fill`.
+- `fillEdge`: The outline of something in `fill`: the same colour in dark mode, and one that can be seen on a light page in light mode.
+- `line`: The second colour, for the outline of a button.
+- `lineText`: The second colour for text, such as a link.
+- `mark`: The third colour, for the second series of a chart.
+- `focus`: The background of a button while it is pressed.
+- `focusMark`: The keyboard focus.
+- `focusOnFill`: The keyboard focus on `fill`.
+- `onFocus`: Text and icons on `focus`.
 - `info`: Information.
-- `success`: Done, paid, delivered.
-- `warning`: Due, delayed, needs a look.
-- `danger`: Failed, overdue, a loss.
-- `onDanger`: Words on `danger`.
+- `success`: Done, or good.
+- `warning`: Needs attention.
+- `danger`: Failed, or deletes something.
+- `onDanger`: Text and icons on `danger`.
 
 ## `CyberdeckSpacing`: `CyberdeckSpacing.large`
 
-- `grid`: The grid.
-- `tight`: The least gap.
-- `small`: Between a label and its control; between parts in a row.
-- `medium`: Inside a compact group.
-- `regular`: A card's padding; between the rows of a form.
+- `grid`: The step.
+- `tight`: The smallest distance.
+- `small`: Between a label and its control.
+- `medium`: In a small group.
+- `regular`: Inside a card, and between the fields of a form.
 - `large`: Between groups.
 - `extraLarge`: Between sections.
-- `huge`: Above a page's first section on a desktop.
-- `pageMargin(width)`: A page's margin at `width`: 16 on a phone, 24 on a tablet, 32 on a desktop.
+- `huge`: Above the first section of a page on a desktop.
+- `pageMargin(width)`: The margin of a page in a window that is `width` wide.
 
 ## `CyberdeckTagTone`: `CyberdeckTagTone.success`
 
-- `neutral`: A plain fact: a dash.
-- `info`: Information: a hollow square.
-- `success`: Done: a solid square.
-- `warning`: Needs a look: a solid diamond.
-- `danger`: Failed, overdue: a hollow diamond.
-- `fill`: Chosen or new: a block of the fill text colour.
+- `neutral`: Nothing special.
+- `info`: Information.
+- `success`: Done, or good.
+- `warning`: Needs attention.
+- `danger`: Failed, or late.
+- `fill`: Chosen, or new.

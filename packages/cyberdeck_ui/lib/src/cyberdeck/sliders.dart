@@ -1,6 +1,5 @@
-/// Cyberdeck's sliders and meters: [CyberdeckSlider], a tick ruler with a
-/// bar for a thumb, and [CyberdeckProgressBar], a run of segments that fill
-/// with the fill text colour.
+/// Sliders and progress: [CyberdeckSlider], [CyberdeckRangeSlider], [CyberdeckProgressBar], [CyberdeckRating] and
+/// [CyberdeckMeter].
 library;
 
 import 'dart:math' as math;
@@ -21,25 +20,20 @@ import 'touched.dart';
 // The width a finger reaches the thumb by.
 const double _reach = 40;
 
-/// A value as a screen reader hears it, in the reader's digits.
+/// Writes a value for a screen reader, in the digits of the app's language.
 String Function(double value) _plain(BuildContext context) {
   final words = RawWidgetsLocalizations.of(context);
   return (v) =>
       words.formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 2);
 }
 
-/// A slider: a ruler, its centre line ticked every tenth, filled from its
-/// start to the value with a 4 px bar of the fill text colour, the value held by a
-/// 10 by 26 bar. Drag it, tap the ruler, or use the arrows once it has the
-/// focus, which fills the thumb's corners with pips. Reads
-/// [CyberdeckThemeData.sliderStyle] (`fill` for the bar and the thumb,
-/// `edge` for the ruler).
+/// A slider, for a value between two others, such as the volume.
 ///
 /// ```dart
 /// CyberdeckSlider(value: pace, min: 5, max: 60, divisions: 11, semanticLabel: 'Pages a day', onChanged: (v) => setState(() => pace = v))
 /// ```
 class CyberdeckSlider extends StatefulWidget {
-  /// A slider at [value].
+  /// A slider with the value [value].
   const CyberdeckSlider({
     super.key,
     required this.value,
@@ -58,31 +52,28 @@ class CyberdeckSlider extends StatefulWidget {
     this.mouseCursor,
   }) : assert(min < max, 'min is less than max');
 
-  /// Where the thumb is.
+  /// The value, from [min] to [max].
   final double value;
 
-  /// Called as it moves; null turns the slider off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The most.
+  /// The highest value.
   final double max;
 
-  /// How many steps it moves in; null for any value.
+  /// How many steps there are; null allows every value.
   final int? divisions;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The value as a screen reader says it.
+  /// The value for a screen reader.
   final String Function(double value)? valueText;
 
-  /// The value as it shows over the thumb while the thumb is held (dragged
-  /// or pressed), as Material's `Slider.label`: a plate of the fill text colour,
-  /// any widget, set in the read-out surface. Null shows none. A screen reader
-  /// hears [valueText] instead.
+  /// What is shown above the handle while it is dragged, as Material's `Slider.label`; null for nothing.
   ///
   /// ```dart
   /// CyberdeckSlider(value: goal, min: 1, max: 52, divisions: 51, label: Text('${goal.round()} books'), onChanged: (v) => setState(() => goal = v))
@@ -101,22 +92,13 @@ class CyberdeckSlider extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [CyberdeckThemeData.sliderStyle]: `fill` for the
-  /// run and the thumb, `edge` or `side` for the track, `minimumSize`
-  /// height (the control height, 44 at least, by default), `textStyle` for
-  /// the value plate.
-  ///
-  /// `padding` doesn't apply: the track runs half the thumb's reach in from
-  /// each end, so the thumb meets both.
-  ///
-  /// Doesn't use `foreground`.
+  /// Its style, over [CyberdeckThemeData.sliderStyle]: `backgroundColor` is for the handle and the line up to it,
+  /// `sideColor` or `side` for the rest of the line, and `textStyle` for the [label]. The height of `minimumSize` is
+  /// that of a button by default. Doesn't use `foregroundColor` and `padding`.
   final CyberdeckStyle? style;
 
-  /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the track, a grab over the
-  /// thumb, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse pointer; a [WidgetStateMouseCursor] can change with the states. Null shows a hand that grabs over the
+  /// handle.
   final MouseCursor? mouseCursor;
 
   @override
@@ -587,16 +569,13 @@ class _RulerPainter extends CustomPainter {
       old.showTicks != showTicks;
 }
 
-/// A progress bar: a run of 6 px segments 2 px apart, 8 high, the done part
-/// in the fill text colour. A screen reader hears it as a percentage. Reads
-/// [CyberdeckThemeData.progressStyle] (`fill` for the done segments,
-/// `edge` for the rest).
+/// How much of something is done, such as an upload.
 ///
 /// ```dart
 /// CyberdeckProgressBar(value: 0.62, semanticLabel: 'Read')
 /// ```
 class CyberdeckProgressBar extends StatelessWidget {
-  /// A bar [value] done, from 0 to 1.
+  /// A bar for [value], from 0 to 1.
   const CyberdeckProgressBar({
     super.key,
     required this.value,
@@ -611,14 +590,11 @@ class CyberdeckProgressBar extends StatelessWidget {
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The done segments' text colour, in place of the fill text colour (a status's).
+  /// The colour of what is done; null takes that of the style.
   final Color? color;
 
-  /// Overrides, over [CyberdeckThemeData.progressStyle]: `fill` for the
-  /// done segments, `edge` for the rest, `side` for the frame,
-  /// `minimumSize` height.
-  ///
-  /// Uses only `fill`, `edge`, `side`, `minimumSize`, `maximumSize`,
+  /// Its style, over [CyberdeckThemeData.progressStyle]: `backgroundColor` is for what is done, `sideColor` for the
+  /// rest and `side` for the frame. Uses only `backgroundColor`, `sideColor`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `motion`.
   final CyberdeckStyle? style;
 
@@ -741,15 +717,13 @@ class _SegmentsPainter extends CustomPainter {
       old.showTicks != showTicks;
 }
 
-/// A two-thumb range slider built on ui_core's [RawRangeSlider] with twin
-/// hollow-to-solid diamond thumbs on Cyberdeck's tick ruler. Reads
-/// [CyberdeckThemeData.sliderStyle].
+/// A slider with two handles, for a range such as a price from and to.
 ///
 /// ```dart
 /// CyberdeckRangeSlider(values: const RawRangeValues(0.2, 0.8), onChanged: (_) {})
 /// ```
 class CyberdeckRangeSlider extends StatelessWidget {
-  /// A range slider holding [values].
+  /// A slider with [values].
   const CyberdeckRangeSlider({
     super.key,
     required this.values,
@@ -762,33 +736,30 @@ class CyberdeckRangeSlider extends StatelessWidget {
     this.style,
   });
 
-  /// Current start and end values.
+  /// The start and the end of the range.
   final RawRangeValues values;
 
-  /// Called as either thumb moves; null disables the range slider.
+  /// Called with the new range; null disables it.
   final ValueChanged<RawRangeValues>? onChanged;
 
-  /// Minimum bound.
+  /// The lowest value.
   final double min;
 
-  /// Maximum bound.
+  /// The highest value.
   final double max;
 
-  /// Optional discrete step count.
+  /// How many steps there are; null allows every value.
   final int? divisions;
 
-  /// Semantic label for the start thumb.
+  /// The name of the first handle for a screen reader.
   final String? startLabel;
 
-  /// Semantic label for the end thumb.
+  /// The name of the second handle for a screen reader.
   final String? endLabel;
 
-  /// Overrides, over [CyberdeckThemeData.sliderStyle]: `fill` for the
-  /// run and the thumbs, `edge` or `side` for the track, `minimumSize`
-  /// height (44 by default).
-  ///
-  /// Uses only `fill`, `edge`, `side`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Its style, over [CyberdeckThemeData.sliderStyle]: `backgroundColor` is for the handles and the line between them,
+  /// `sideColor` or `side` for the rest of the line. The height of `minimumSize` is 44 by default. Uses only
+  /// `backgroundColor`, `sideColor`, `side`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -917,13 +888,13 @@ class _RangeTrackPainter extends CustomPainter {
       old.showTicks != showTicks;
 }
 
-/// A 4-point chamfered diamond rating control built on ui_core's [RawRating].
+/// A rating, such as of a film, to give or to read.
 ///
 /// ```dart
 /// CyberdeckRating(value: 4, onChanged: (_) {})
 /// ```
 class CyberdeckRating extends StatelessWidget {
-  /// A rating control showing [value] out of [itemCount].
+  /// A rating of [value] out of [itemCount].
   const CyberdeckRating({
     super.key,
     required this.value,
@@ -935,33 +906,27 @@ class CyberdeckRating extends StatelessWidget {
     this.style,
   });
 
-  /// Current rating value.
+  /// The rating.
   final double value;
 
-  /// Called when the rating changes; null disables interaction.
+  /// Called with the new rating; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// Total number of diamond marks.
+  /// How many marks there are.
   final int itemCount;
 
-  /// Whether half-step ratings are allowed.
+  /// Whether a half is possible.
   final bool allowHalf;
 
-  /// Whether the control is display-only.
+  /// Whether it only shows a rating.
   final bool readOnly;
 
-  /// What a screen reader calls the rating.
-  ///
-  /// Null: the reader's word for it ([RawWidgetsLocalizations.ratingLabel]),
-  /// in any of ui_core's languages; a string is shown as given.
+  /// The name for a screen reader; null takes [RawWidgetsLocalizations.ratingLabel], in the app's language.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.ratingStyle]: `fill` for the
-  /// marks given, `edge` or `side` for their outline, `minimumSize` for a
-  /// mark (24 square by default).
-  ///
-  /// Uses only `fill`, `edge`, `side`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Its style, over [CyberdeckThemeData.ratingStyle]: `backgroundColor` is for the marks that are given, `sideColor`
+  /// or `side` for their outline, and `minimumSize` is the size of a mark, 24 by 24 by default. Uses only
+  /// `backgroundColor`, `sideColor`, `side`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -1072,19 +1037,15 @@ class _RatingDiamondPainter extends CustomPainter {
       old.hasAppRim != hasAppRim;
 }
 
-/// A segmented threshold gauge / meter with mono numeric readout and optional
-/// warning/danger thresholds. Reads [CyberdeckThemeData.progressStyle].
+/// How much of something is used, such as a disk. With [CyberdeckMeter.parts] it shows what uses it.
 ///
-/// It reads "more is worse", as storage does: the gauge turns to the warning
-/// text colour at [warningAt] (0.7) and the danger text colour at [dangerAt] (0.9). For a goal
-/// where more is better use [CyberdeckProgressBar], or keep the meter in the
-/// fill text colour with thresholds past 1 (`warningAt: 2, dangerAt: 2`).
+/// It changes its colour at [warningAt] and at [dangerAt]. Where more is better, use a [CyberdeckProgressBar].
 ///
 /// ```dart
 /// const CyberdeckMeter(label: Text('Storage'), value: 0.72, valueText: '72%')
 /// ```
 class CyberdeckMeter extends StatelessWidget {
-  /// A meter measuring normalized [value] (`0` to `1`).
+  /// A meter for [value], from 0 to 1.
   const CyberdeckMeter({
     super.key,
     required this.value,
@@ -1100,11 +1061,8 @@ class CyberdeckMeter extends StatelessWidget {
        legend = false,
        onActivePartChanged = null;
 
-  /// A meter of several [parts]: segments in the chart's colours in one row, and
-  /// under it each one's name and amount.
-  ///
-  /// The pointer, a tap or the arrow keys pick a part: its segments stand at their
-  /// full height, and the others drop.
+  /// A meter with a piece for each of [parts], and their names and values below it. Pointing at one, a tap or the arrow
+  /// keys choose it.
   ///
   /// ```dart
   /// CyberdeckMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256)
@@ -1124,50 +1082,42 @@ class CyberdeckMeter extends StatelessWidget {
        warningAt = 1,
        dangerAt = 1;
 
-  /// The parts, in order ([CyberdeckMeter.parts]); null: it measures one thing.
+  /// What the meter is made of, for [CyberdeckMeter.parts].
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The total. Null, or a smaller number than their sum, takes the sum of [parts].
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty track.
+  /// The label of what is free, which can then be chosen too; null shows none.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes a value, for example with a unit; null writes only the number.
   final String Function(double value)? formatValue;
 
-  /// Whether each part's name and value stand under the row.
+  /// Whether the names and values are shown below it.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the chosen one in [parts]; the length of [parts] is for what is free, and null for none.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// Current meter level from 0 to 1.
+  /// How much is used, from 0 to 1.
   final double value;
 
-  /// Optional label above the bar: a [Text] is set in condensed capitals;
-  /// any other widget is laid out as given.
+  /// The label above it. A [Text] is written in capitals.
   final Widget? label;
 
-  /// Optional right-aligned mono readout; defaults to percentage.
+  /// The value as text; null is a percentage.
   final String? valueText;
 
-  /// Threshold above which the gauge turns to [CyberdeckColors.warning].
+  /// The value from which it has the colour [CyberdeckColors.warning].
   final double warningAt;
 
-  /// Threshold above which the gauge turns to [CyberdeckColors.danger].
+  /// The value from which it has the colour [CyberdeckColors.danger].
   final double dangerAt;
 
-  /// Overrides, over [CyberdeckThemeData.meterStyle] and
-  /// [CyberdeckThemeData.progressStyle]: the bar's slots as
-  /// [CyberdeckProgressBar.style], `foreground` for the label, `textStyle`
-  /// for the read-out.
-  ///
-  /// Doesn't use `shape`, `borderRadius`, `corners` and `padding`. Also uses
-  /// `motion`.
+  /// Its style, over [CyberdeckThemeData.meterStyle] and [CyberdeckThemeData.progressStyle], as
+  /// [CyberdeckProgressBar.style]. `foregroundColor` is for the label and `textStyle` for the value. Doesn't use
+  /// `shape`, `borderRadius`, `corners` and `padding`. Also uses `motion`.
   final CyberdeckStyle? style;
 
   @override

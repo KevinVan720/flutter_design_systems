@@ -18,7 +18,7 @@ A sparkline is a small line without axes that shows where a value is heading.
 - `double width = 120`: Width in logical pixels.
 - `double height = 36`: Height in logical pixels.
 - `Color? color`: Optional stroke color override.
-- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What reads a point out: a tap or a drag along it, the default; on a card that is a button, `RawChartInteraction.hoverOnly`, so a tap is the card's.
+- `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks show a value.
 
 Used with it: [`CyberdeckButton`](button.md).
 

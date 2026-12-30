@@ -1,5 +1,4 @@
-/// Cyberdeck's chat bubble: [CyberdeckMessageBubble], one message on a cut
-/// block.
+/// A message in a chat: [CyberdeckMessageBubble].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,28 +14,18 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChatMessage, RawChatRunPosition, RawChatSide, RawChatStatus;
 
-/// One chat message on a flat cut block: the surface on a rule for an
-/// incoming message at the reading start, the fill text colour for the app
-/// user's own at the end, at most four fifths of the width.
+/// A message in a chat. Your own are at the end, the others' at the start.
 ///
-/// A run of one sender's messages ([position]; work it out from a list with
-/// [RawChatMessage.runPositionsOf]) stands close together: the [sender]'s
-/// name over the first incoming one in the caption's capitals, the time as
-/// a read-out and the [status] (its glyph and words) under the last, and a
-/// step of space after it. A message that could not be sent is edged in the
-/// danger text colour and says "Not sent" under it, with a Try again button
-/// when [onRetry] is given.
-///
-/// A screen reader hears one node: "Ana, On my way, 9:41 AM" or "You, See
-/// you at six, 9:41 AM, Read"; a failed message with [onRetry] has a Try
-/// again action. Wrap it in a [CyberdeckContextMenu] for Copy, Reply and
-/// Delete on a long press, a right click or the menu key.
+/// Give each its [position] among several messages of one person, from
+/// [RawChatMessage.runPositionsOf]. A message that failed has a button that
+/// sends it again, if there is an [onRetry]. For actions such as copy and
+/// delete, put a [CyberdeckContextMenu] around it.
 ///
 /// ```dart
 /// CyberdeckMessageBubble(side: RawChatSide.outgoing, text: 'See you at six', time: sentAt, status: RawChatStatus.read)
 /// ```
 class CyberdeckMessageBubble extends StatelessWidget {
-  /// A message reading [text], sent from [side].
+  /// A message with [text], sent from [side].
   const CyberdeckMessageBubble({
     super.key,
     required this.side,
@@ -50,36 +39,32 @@ class CyberdeckMessageBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Who sent it: [RawChatSide.outgoing] is the app user's.
+  /// Who sent it: [RawChatSide.outgoing] is the person who uses the app.
   final RawChatSide side;
 
-  /// The message's words: drawn, and read.
+  /// The text of the message, which a screen reader reads.
   final String text;
 
-  /// What the message holds, in [text]'s place (a photo); [text] still
-  /// names it for a screen reader.
+  /// What is shown in place of the [text], such as a photo.
   final Widget? child;
 
-  /// Where it sits in its sender's run.
+  /// Where it is among several messages of one person.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, over the first of a run; an outgoing
-  /// one is the user's ("You").
+  /// The name of the sender, above the first of several messages.
   final String? sender;
 
-  /// When it was sent, under the last of a run on the reader's clock.
+  /// When it was sent, below the last of several messages.
   final DateTime? time;
 
-  /// What became of an outgoing message.
+  /// Whether a message of your own was sent, delivered or read, or failed.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again button under it.
+  /// Called to send it again, if it failed.
   final VoidCallback? onRetry;
 
-  /// The block's style.
-  ///
-  /// Doesn't use `edge`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// The style of the box. Doesn't use `sideColor`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override

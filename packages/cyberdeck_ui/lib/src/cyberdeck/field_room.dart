@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// How tall a field with its label stands at the reader's text size: the least
-/// a dialog, a sheet or a popover leaves what it holds before all of it
-/// scrolls.
+/// How much height a dialog, a sheet or a popover keeps for a field with its
+/// label before all of it scrolls. It grows with the text size.
 double cyberdeckFieldRoom(BuildContext context) =>
     30 + 38 * MediaQuery.textScalerOf(context).scale(16) / 16;

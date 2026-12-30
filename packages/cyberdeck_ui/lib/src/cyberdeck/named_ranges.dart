@@ -7,11 +7,10 @@ import 'label.dart';
 import 'theme.dart';
 import 'touched.dart';
 
-/// A calendar with ranges to choose by their names, "Last 7 days": in a list
-/// beside its months, or in a row over them where there is no room for it. Not
-/// exported.
+/// A calendar with ranges that have a name, such as "Last 7 days", beside it,
+/// or above it on a narrow window. Not exported.
 class CyberdeckNamedRanges extends StatelessWidget {
-  /// The [ranges] of [calendar], whose [months] months are [width] wide.
+  /// The [ranges] of [calendar], which has [months] months of [width] each.
   const CyberdeckNamedRanges({
     super.key,
     required this.controller,
@@ -22,16 +21,16 @@ class CyberdeckNamedRanges extends StatelessWidget {
     required this.calendar,
   });
 
-  /// What the calendar shows and has chosen.
+  /// The controller of the calendar.
   final RawCalendarController controller;
 
   /// The ranges.
   final List<RawNamedDateRange> ranges;
 
-  /// How many months show.
+  /// How many months are shown.
   final int months;
 
-  /// How wide they are at the least beside the list.
+  /// How wide the months are at least beside the list.
   final double width;
 
   /// Called with the range that is pressed.
@@ -40,7 +39,7 @@ class CyberdeckNamedRanges extends StatelessWidget {
   /// The months.
   final Widget calendar;
 
-  /// The room the list takes beside the months.
+  /// The width of the list.
   static const double room = 200;
 
   static const double _gap = 16;
