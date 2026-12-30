@@ -1600,16 +1600,12 @@ class _DonutPainter extends CustomPainter {
       final rect = Rect.fromCircle(center: pie.centre, radius: r);
       final from = s.startAngle + 0.03 * sign;
       if (at == i) {
-        canvas.drawArc(
-          rect,
-          from,
-          sweep * sign,
-          false,
-          Paint()
-            ..color = keycapSeriesGlow(cap)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = width + 2
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+        paintSoftShadow(
+          canvas,
+          RRect.fromRectAndRadius(rect.inflate(width / 2 + 1), Radius.zero),
+          shape: _SliceShape(from, sweep * sign, width + 2),
+          color: keycapSeriesGlow(cap),
+          sigma: 7,
         );
       }
       canvas
@@ -1782,4 +1778,40 @@ class _SparkPainter extends CustomPainter {
       old.cap != cap ||
       old.corner != corner ||
       old.rtl != rtl;
+}
+
+// The outline of a slice of a ring [width] wide, for a glow that needs no blur.
+class _SliceShape extends ShapeBorder {
+  const _SliceShape(this.start, this.sweep, this.width);
+
+  final double start, sweep, width;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => Path()
+    ..arcTo(rect, start, sweep, true)
+    ..arcTo(rect.deflate(width), start + sweep, -sweep, false)
+    ..close();
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _SliceShape &&
+      other.start == start &&
+      other.sweep == sweep &&
+      other.width == width;
+
+  @override
+  int get hashCode => Object.hash(start, sweep, width);
 }
