@@ -25,6 +25,8 @@
 - A `WeTooltip` stands clear of that ring, and the list of a `WeBoard`'s column no longer cuts it off its first card.
 - One's own message is on the light green in care mode too, `WeColors.careLight.lightGreen`. Black on the dark green was
   hard to read.
+- The figures of a `WeTimeField` and a `WeDateField` stand as close as in a written time and date. With a finger there was
+  wide room round each, and an hour of one figure stood away from its colon.
 - The words of a `WeButton` in a bar stand on the line of its title. They hung 2 under it, and 6 with large text.
 - The arrow after a short word in a `WeBreadcrumb` stands in the middle between two words, and the first word on the edge
   of what is above and below it.

@@ -79,20 +79,35 @@ void main() {
     );
   });
 
-  testWidgets('an hour of one figure stands at its colon under a pointer', (
-    tester,
-  ) async {
-    await show(
-      tester,
-      WeTimeField(
-        value: const WeTimeOfDay(hour: 9, minute: 30),
-        onChanged: (_) {},
-      ),
-    );
-    final hour = tester.getRect(find.text('9'));
-    final colon = tester.getRect(find.text(':'));
-    expect(colon.left - hour.right, lessThan(5));
-  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+  testWidgets(
+    'the figures of a time and a date stand as close as in a written one',
+    (tester) async {
+      await show(
+        tester,
+        Column(
+          children: [
+            WeTimeField(
+              value: const WeTimeOfDay(hour: 9, minute: 30),
+              onChanged: (_) {},
+            ),
+            WeDateField(value: DateTime(2026, 5, 4), onChanged: (_) {}),
+          ],
+        ),
+      );
+      double gap(Finder before, Finder after) =>
+          tester.getRect(after).left - tester.getRect(before).right;
+      expect(gap(find.text('9'), find.text(':')), lessThan(5));
+      expect(gap(find.text(':'), find.text('30')), lessThan(5));
+      expect(gap(find.text('5'), find.text('/').first), lessThan(5));
+      expect(gap(find.text('/').first, find.text('4')), lessThan(5));
+      expect(gap(find.text('4'), find.text('/').last), lessThan(5));
+      expect(gap(find.text('/').last, find.text('2026')), lessThan(5));
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+    }),
+  );
 
   for (final scale in [1.0, 2.0]) {
     testWidgets('segments keep the corner of one, also under one another, '

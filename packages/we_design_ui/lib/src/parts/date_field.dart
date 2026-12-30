@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -87,7 +85,6 @@ class WeDateField extends StatelessWidget {
     final layers = [style, WeTheme.of(context).textFieldStyle];
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
-    final first = _firstOfDate(context, words, value);
     return weField(
       labelText: labelText,
       helperText: helperText,
@@ -117,17 +114,11 @@ class WeDateField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first: first.text,
               ),
               literalBuilder: (context, literal) =>
                   weDateLiteral(context, layers, literal, enabled: enabled),
-              segmentBuilder: (context, segment) => weDateSegment(
-                context,
-                layers,
-                segment,
-                enabled: enabled,
-                first: value == null ? null : first.type,
-              ),
+              segmentBuilder: (context, segment) =>
+                  weDateSegment(context, layers, segment, enabled: enabled),
             ),
       ),
     );
@@ -246,7 +237,6 @@ class WeTimeField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first: weFirstOfTime(context, words, value, long: long),
               ),
               literalBuilder: (context, literal) =>
                   weDateLiteral(context, layers, literal, enabled: enabled),
@@ -268,68 +258,7 @@ class WeTimeField extends StatelessWidget {
   }
 }
 
-// The part of a date that stands first in its field, and what it is as wide as.
-({RawDateSegmentType type, String text}) _firstOfDate(
-  BuildContext context,
-  RawWidgetsLocalizations words,
-  DateTime? value,
-) {
-  final pattern = words.dateFieldPattern;
-  final parts = RegExp('y+|M+|d+').allMatches(pattern).toList();
-  var at = 0;
-  if (Directionality.of(context) == TextDirection.rtl) {
-    // Figures with a plain sign between them run left to right in any language,
-    // so from right to left the last of them stands first.
-    while (at + 1 < parts.length &&
-        RegExp(r'^[./,:-]$')
-            .hasMatch(pattern.substring(parts[at].end, parts[at + 1].start))) {
-      at++;
-    }
-  }
-  final letters = parts[at][0]!;
-  final (type, empty, figure) = switch (letters[0]) {
-    'y' => (
-      RawDateSegmentType.year,
-      words.dateFieldYearPlaceholder,
-      value?.year,
-    ),
-    'M' => (
-      RawDateSegmentType.month,
-      words.dateFieldMonthPlaceholder,
-      value?.month,
-    ),
-    _ => (RawDateSegmentType.day, words.dateFieldDayPlaceholder, value?.day),
-  };
-  return (
-    type: type,
-    text: figure == null
-        ? empty
-        : '0' * math.max(letters.length.clamp(1, 2), '$figure'.length),
-  );
-}
-
-/// What the first part of a time field that shows [value] is as wide as. Not
-/// exported.
-String weFirstOfTime(
-  BuildContext context,
-  RawWidgetsLocalizations words,
-  WeTimeOfDay? value, {
-  required bool long,
-}) {
-  // The figures run left to right in any language, so from right to left the
-  // minutes stand first.
-  if (Directionality.of(context) == TextDirection.rtl) return '00';
-  final pattern = words.timeFieldPattern(alwaysUse24HourFormat: long);
-  if (pattern.startsWith('a')) return words.anteMeridiemAbbreviation;
-  if (value == null || !RegExp('^[hHkK](?![hHkK])').hasMatch(pattern)) {
-    return '00';
-  }
-  final hour = long ? value.hour : (value.hour + 11) % 12 + 1;
-  return hour < 10 ? '0' : '00';
-}
-
-/// The box round the parts of a date or a time, the first of which is as wide
-/// as [first]. Not exported.
+/// The box round the parts of a date or a time. Not exported.
 Widget weSegmentWell(
   BuildContext context,
   List<WeStyle?> layers,
@@ -339,31 +268,7 @@ Widget weSegmentWell(
   VoidCallback? onOpen,
   bool enabled = true,
   bool wrong = false,
-  String first = '00',
 }) {
-  final part = WePart(context, layers, {if (!enabled) WidgetState.disabled});
-  // The first part's words stand where a field's do, whatever room to hit the
-  // part has round it.
-  final painter = TextPainter(
-    text: TextSpan(
-      text: first.replaceAll(
-        '0',
-        RawWidgetsLocalizations.of(context).formatDecimal(0),
-      ),
-      style: DefaultTextStyle.of(context).style
-          .merge(_segmentText(part, part.colors.ink)),
-    ),
-    textDirection: TextDirection.ltr,
-    textScaler: MediaQuery.textScalerOf(context),
-  )..layout();
-  final target = RawTapTargets.of(context).sizeOn().width;
-  final one = first.length == 1, pointed = _isPointed(context);
-  // A part has 3 round its words, as [weDateSegment] sets them.
-  final double inset = one && !pointed ? 6 : 3;
-  final box = math.max(one && !pointed ? 24 : 0, painter.width + inset + 3);
-  painter.dispose();
-  final room = math.max(0, target - box);
-  final before = inset + (one && pointed ? room : room / 2);
   final under = weNameIsOver(context);
   return WeWell(
     layers: layers,
@@ -371,7 +276,8 @@ Widget weSegmentWell(
     isError: wrong,
     writes: true,
     whole: true,
-    lead: before,
+    // The first part's words stand where a field's do.
+    lead: _segmentPad,
     padding: EdgeInsetsDirectional.fromSTEB(
       weSide,
       under ? 0 : 1,
@@ -400,9 +306,8 @@ Widget weSegmentWell(
   );
 }
 
-// Whether a pointer picks the parts, and not a finger, which needs more room.
-bool _isPointed(BuildContext context) =>
-    RawTapTargets.of(context).inputOn() != RawInput.touch;
+// The room at both sides of a part's words.
+const double _segmentPad = 3;
 
 TextStyle _segmentText(WePart part, Color ink) => part.text(
   part.type.body.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
@@ -423,60 +328,35 @@ Widget weDateLiteral(
   );
 }
 
-/// One part of a date or a time: the day, the hour. [first] is the part that
-/// begins the line. Not exported.
+/// One part of a date or a time: the day, the hour. Not exported.
 Widget weDateSegment(
   BuildContext context,
   List<WeStyle?> layers,
   RawDateSegmentDetails segment, {
   bool enabled = true,
-  RawDateSegmentType? first,
 }) {
   final part = WePart(context, layers, {if (!enabled) WidgetState.disabled});
   final c = part.colors;
   final here = segment.states.contains(WidgetState.focused);
-  // An hour and a first part of one figure stand at the sign after them, not in
-  // the middle of the room for two. Under a finger that room is wide: they stand
-  // no further in it than a field's words do from its edge.
-  final begins = segment.type == first;
-  final one =
-      (begins || segment.type == RawDateSegmentType.hour) &&
-      segment.text.length == 1;
-  final narrow = one && _isPointed(context), wide = one && !narrow;
   return RawTapTargetPadding(
-    alignment: !narrow
-        ? Alignment.center
-        : begins
-        ? AlignmentDirectional.centerEnd
-        : Alignment.centerRight,
+    // No room beside a part: it would spread the figures. A press beside them all
+    // goes to the first.
+    minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
     child: WeWellSpot(
       active: here,
-      child: ConstrainedBox(
-        // One figure is as wide to hit as two.
-        constraints: BoxConstraints(minWidth: narrow ? 0 : 24),
-        child: Padding(
-          padding: wide
-              ? const EdgeInsetsDirectional.fromSTEB(6, 2, 3, 2)
-              : EdgeInsets.symmetric(
-                  // Four figures fill a finger's room: the stroke before them
-                  // keeps its distance.
-                  horizontal: segment.text.length > 3 && !_isPointed(context)
-                      ? 8
-                      : 3,
-                  vertical: 2,
-                ),
-          child: Align(
-            alignment: wide
-                ? AlignmentDirectional.centerStart
-                : Alignment.center,
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Text(
-              segment.text,
-              style: _segmentText(
-                part,
-                segment.isPlaceholder ? c.inkFaint : c.ink,
-              ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: _segmentPad,
+          vertical: 2,
+        ),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            segment.text,
+            style: _segmentText(
+              part,
+              segment.isPlaceholder ? c.inkFaint : c.ink,
             ),
           ),
         ),
