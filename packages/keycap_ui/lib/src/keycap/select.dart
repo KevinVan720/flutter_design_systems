@@ -324,11 +324,14 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
                               ),
                             ),
                             const SizedBox(width: KeycapSpacing.small),
-                            keycapGlyph(
-                              context,
-                              RawGlyph.dropdown,
-                              size: layered.iconSize ?? 18,
-                              color: enabled ? c.textMuted : c.textDisabled,
+                            KeycapListArrow(
+                              open: open,
+                              child: keycapGlyph(
+                                context,
+                                RawGlyph.dropdown,
+                                size: layered.iconSize ?? 18,
+                                color: enabled ? c.textMuted : c.textDisabled,
+                              ),
                             ),
                           ],
                         ),
@@ -369,6 +372,9 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
                 items: items,
                 value: value,
                 rowHeight: height,
+                inset: widget.well
+                    ? keycapListInset(KeycapTheme.of(context))
+                    : KeycapSpacing.medium,
                 lightChosen: !_byPointer,
                 maxHeight: info.maxSize.height,
                 onChosen: (v) {
@@ -495,11 +501,15 @@ class KeycapChoiceWell extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: KeycapSpacing.small),
-                  keycapGlyph(
-                    context,
-                    icon,
-                    size: layered.iconSize ?? iconSize,
-                    color: enabled ? c.textMuted : c.textDisabled,
+                  // The sign of a calendar or a clock stays as it is.
+                  KeycapListArrow(
+                    open: open && icon == RawGlyph.dropdown,
+                    child: keycapGlyph(
+                      context,
+                      icon,
+                      size: layered.iconSize ?? iconSize,
+                      color: enabled ? c.textMuted : c.textDisabled,
+                    ),
                   ),
                 ],
               ),
@@ -507,6 +517,31 @@ class KeycapChoiceWell extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The arrow of a field that opens a list, turned up while the list is [open].
+class KeycapListArrow extends StatelessWidget {
+  /// An arrow, [child] while the list is shut.
+  const KeycapListArrow({super.key, required this.open, required this.child});
+
+  /// Whether the list shows.
+  final bool open;
+
+  /// The arrow, pointing down.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final turns = open ? .5 : 0.0;
+    Widget turned(double turns) =>
+        Transform.rotate(angle: turns * 2 * math.pi, child: child);
+    if (rawReduceMotionOf(context)) return turned(turns);
+    return KeycapSpringValue(
+      value: turns,
+      spring: KeycapTheme.of(context).motion.panel,
+      builder: (context, turns, _) => turned(turns),
     );
   }
 }
@@ -617,6 +652,11 @@ class KeycapMenuPanel extends StatelessWidget {
     );
   }
 }
+
+/// The inset of a row in a list that a well opens: its words stand on the well's,
+/// the well's inset less the panel's own.
+double keycapListInset(KeycapThemeData theme) =>
+    KeycapSpacing.medium + theme.density.paddingDelta / 2 - KeycapSpacing.tight;
 
 /// One row of an open list: its text on the panel, the [highlighted] row on a
 /// plate inset in it (modifier plastic in light mode; in dark mode, when the
@@ -850,6 +890,7 @@ class _SelectList<T> extends StatefulWidget {
     required this.items,
     required this.value,
     required this.rowHeight,
+    required this.inset,
     required this.lightChosen,
     required this.maxHeight,
     required this.onChosen,
@@ -858,6 +899,7 @@ class _SelectList<T> extends StatefulWidget {
   final List<KeycapSelectItem<T>> items;
   final T? value;
   final double rowHeight;
+  final double inset;
   final bool lightChosen;
   final double maxHeight;
   final ValueChanged<T> onChosen;
@@ -950,6 +992,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                   builder: (context, states, _) => KeycapMenuRow(
                     label: item.label,
                     height: rowHeight,
+                    inset: widget.inset,
                     enabled: item.enabled,
                     chosen: item.value == widget.value,
                     highlighted:

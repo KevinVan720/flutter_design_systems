@@ -1008,11 +1008,14 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
                               ),
                             ),
                             const SizedBox(width: LacquerSpacing.small),
-                            lacquerGlyph(
-                              context,
-                              RawGlyph.dropdown,
-                              size: look.iconSize ?? 18,
-                              color: enabled ? c.textMuted : c.textDisabled,
+                            LacquerListArrow(
+                              open: open,
+                              child: lacquerGlyph(
+                                context,
+                                RawGlyph.dropdown,
+                                size: look.iconSize ?? 18,
+                                color: enabled ? c.textMuted : c.textDisabled,
+                              ),
                             ),
                           ],
                         ),
@@ -1071,6 +1074,27 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
       child: box,
     );
   }
+}
+
+/// The arrow of a field that opens a list, turned up while the list is [open].
+class LacquerListArrow extends StatelessWidget {
+  /// An arrow, [child] while the list is shut.
+  const LacquerListArrow({super.key, required this.open, required this.child});
+
+  /// Whether the list shows.
+  final bool open;
+
+  /// The arrow, pointing down.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedRotation(
+    turns: open ? .5 : 0,
+    duration: rawReduceMotionOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 180),
+    child: child,
+  );
 }
 
 /// How an open menu arrives: it fades in and settles the last few pixels

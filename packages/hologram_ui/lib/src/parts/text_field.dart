@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -435,7 +437,29 @@ class _HologramTextFieldState extends State<HologramTextField> {
         final end = details.isError
             ? HologramTheme.glyph(context, RawGlyph.error)
             : widget.trailing;
-        final min = look.minimumSize;
+        final height =
+            look.minimumSize?.height ??
+            theme.density.height(theme.controlHeight);
+        final padding = look.padding(Directionality.of(context));
+        final oneLine = widget.maxLines == 1;
+        final air = padding == null ? 9.0 : 0.0;
+        // A line is laid out on whole pixels.
+        final line =
+            (MediaQuery.textScalerOf(context).scale(text.fontSize ?? 15) *
+                    (text.height ?? 1.4))
+                .roundToDouble();
+        // Over several lines what stands at the start is on the first line and what
+        // stands at the end on the last: each has the middle of a field of one line.
+        final least = math.max(
+          height - (padding?.vertical ?? 0),
+          line + 2 * air,
+        );
+        Widget beside(Widget child) => oneLine
+            ? child
+            : ConstrainedBox(
+                constraints: BoxConstraints(minHeight: least),
+                child: Center(widthFactor: 1, heightFactor: 1, child: child),
+              );
         return HologramSurface(
           kind: HologramSurfaceKind.control,
           states: {
@@ -447,42 +471,48 @@ class _HologramTextFieldState extends State<HologramTextField> {
           effects: look.effects,
           radius: theme.controlRadius,
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight:
-                  min?.height ?? theme.density.height(theme.controlHeight),
-            ),
+            constraints: BoxConstraints(minHeight: height),
             // The words keep their padding above and below; a key at either
             // end may reach into it, so its tap target grows without making
             // the field taller.
             child: Padding(
               padding:
-                  look.padding(Directionality.of(context)) ??
+                  padding ??
                   EdgeInsetsDirectional.only(
                     start: widget.leading == null ? 14 : 10,
                     end: end == null ? 14 : 10,
                   ),
               child: Row(
-                crossAxisAlignment: widget.maxLines == 1
+                crossAxisAlignment: oneLine
                     ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
+                    : CrossAxisAlignment.end,
                 children: [
-                  if (widget.leading case final lead?) ...[
-                    IconTheme.merge(
-                      data: IconThemeData(
-                        color: glyph,
-                        size: hologramGlyphSize(context, 18),
-                      ),
-                      child: lead,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
                   Expanded(
-                    child: look.padding(Directionality.of(context)) == null
-                        ? Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 9),
-                            child: body,
-                          )
-                        : body,
+                    child: Row(
+                      crossAxisAlignment: oneLine
+                          ? CrossAxisAlignment.center
+                          : CrossAxisAlignment.start,
+                      children: [
+                        if (widget.leading case final lead?) ...[
+                          IconTheme.merge(
+                            data: IconThemeData(
+                              color: glyph,
+                              size: hologramGlyphSize(context, 18),
+                            ),
+                            child: beside(lead),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              vertical: oneLine ? air : (least - line) / 2,
+                            ),
+                            child: RawCapCenter(child: body),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   if (end != null) ...[
                     const SizedBox(width: 8),
@@ -491,7 +521,7 @@ class _HologramTextFieldState extends State<HologramTextField> {
                         color: details.isError ? c.danger : glyph,
                         size: hologramGlyphSize(context, 18),
                       ),
-                      child: end,
+                      child: beside(end),
                     ),
                   ],
                 ],

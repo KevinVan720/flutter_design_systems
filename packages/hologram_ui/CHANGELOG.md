@@ -13,6 +13,13 @@
 
 ### Fixed
 
+- With several lines in a `HologramTextField` the `trailing` keeps to the last one, and the words stand in the middle of
+  the field. The `trailing` stayed on the first. In large text one line of words stands in the middle too; it was 1 over
+  it.
+- The list of a `HologramCombobox` and a `HologramTagInput` that opens upwards is as far from its field as one that
+  opens downwards. It touched the field.
+- The value in the list of a `HologramCombobox` is marked as in a `HologramSelect`'s, and one row at most is lit. In a
+  `HologramSelect` opened with a press the first arrow key goes on from the value; it went to the value.
 - With square panels a dialog, a sheet, an action sheet, a command palette, a board's cards and a toolbar are square too.
   They kept corners of 2 to 6.
 - A `HologramCheckbox` is no rounder than its own corner of 5 where `controlRadius` is over 10. With 26 it was a circle and

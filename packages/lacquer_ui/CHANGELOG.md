@@ -2,6 +2,14 @@
 
 ### Fixed
 
+- With several lines in a `LacquerTextField` the `trailing` keeps to the last one, and the words stand in the middle of
+  the field. The `trailing` stayed on the first.
+- The list of a `LacquerCombobox` and a `LacquerTagInput` is as far from its field as a `LacquerSelect`'s, below it and
+  above. It was 6 closer and touched the field from below.
+- The value in the list of a `LacquerCombobox` is marked as in a `LacquerSelect`'s: lit only once the pointer or an
+  arrow key is on it.
+- The arrow of a `LacquerSelect` turns up while its list is open, as a `LacquerCombobox`'s does. With less motion both are
+  there at once.
 - A `LacquerTag`'s pointed ends are cut, and a `LacquerBadge` is round, at most as deep as the theme's corner scale's
   `fullMaxRadius`. They kept their own cut, whatever the scale.
 - With smaller medium corners than the look's own a `LacquerWorkMark` is cut less, as a card is, and the tight corners of

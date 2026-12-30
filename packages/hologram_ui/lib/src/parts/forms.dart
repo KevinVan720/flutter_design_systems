@@ -406,6 +406,8 @@ class _HologramTagInputState<T extends Object>
         onCreate: widget.onCreate,
         maxTags: widget.maxTags,
         separators: widget.separators,
+        highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         controller: widget.controller,
         focusNode: _focus,
         semanticLabel: widget.labelText,
@@ -429,7 +431,8 @@ class _HologramTagInputState<T extends Object>
           style: widget.menuStyle,
         ),
         surfaceBuilder: (context, list) => Padding(
-          padding: const EdgeInsets.only(top: 6),
+          // On both sides: the list may open upwards.
+          padding: const EdgeInsets.symmetric(vertical: 6),
           child: HologramPanel(
             buildDown: true,
             style: widget.menuStyle,

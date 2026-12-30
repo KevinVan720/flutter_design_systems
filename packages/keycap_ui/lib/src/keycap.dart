@@ -77,10 +77,12 @@ export 'keycap/pickers.dart';
 export 'keycap/select.dart'
     hide
         KeycapChoiceWell,
+        KeycapListArrow,
         KeycapMenuLayer,
         KeycapMenuPanel,
         KeycapMenuReveal,
-        KeycapMenuRow;
+        KeycapMenuRow,
+        keycapListInset;
 export 'keycap/sheets.dart';
 export 'keycap/sliders.dart';
 export 'keycap/sound_bars.dart';

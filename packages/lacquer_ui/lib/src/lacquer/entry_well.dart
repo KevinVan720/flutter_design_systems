@@ -402,6 +402,14 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
     // field round it draws: a tap or a long press anywhere in it reaches the
     // text field, as on Flutter's text field's decoration.
     final outer = LacquerTextFieldFrame.of(context, widget.focusNode);
+    // Over several lines what stands at the start is on the first line and what
+    // stands at the end on the last: each has the middle of a field of one line.
+    Widget beside(Widget child) => oneLine
+        ? child
+        : ConstrainedBox(
+            constraints: BoxConstraints(minHeight: height),
+            child: Center(widthFactor: 1, heightFactor: 1, child: child),
+          );
     Widget frame(Widget named) {
       final Widget well = MouseRegion(
         cursor: enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
@@ -433,33 +441,41 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
                   child: Row(
                     crossAxisAlignment: oneLine
                         ? CrossAxisAlignment.center
-                        : CrossAxisAlignment.start,
+                        : CrossAxisAlignment.end,
                     children: [
-                      if (widget.leading != null)
-                        Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            start: pad,
-                            top: oneLine ? 0 : pad,
-                          ),
-                          child: IconTheme.merge(
-                            data: IconThemeData(
-                              size: layered.iconSize ?? 18,
-                              color: enabled ? c.textMuted : c.textDisabled,
-                            ),
-                            child: widget.leading!,
-                          ),
-                        ),
                       Expanded(
-                        child: Padding(
-                          padding:
-                              layered.padding(Directionality.of(context)) ??
-                              EdgeInsets.symmetric(horizontal: pad),
-                          child: oneLine
-                              ? RawCapCenter(
+                        child: Row(
+                          crossAxisAlignment: oneLine
+                              ? CrossAxisAlignment.center
+                              : CrossAxisAlignment.start,
+                          children: [
+                            if (widget.leading != null)
+                              Padding(
+                                padding: EdgeInsetsDirectional.only(start: pad),
+                                child: IconTheme.merge(
+                                  data: IconThemeData(
+                                    size: layered.iconSize ?? 18,
+                                    color: enabled
+                                        ? c.textMuted
+                                        : c.textDisabled,
+                                  ),
+                                  child: beside(widget.leading!),
+                                ),
+                              ),
+                            Expanded(
+                              child: Padding(
+                                padding:
+                                    layered.padding(
+                                      Directionality.of(context),
+                                    ) ??
+                                    EdgeInsets.symmetric(horizontal: pad),
+                                child: RawCapCenter(
                                   capHeightFactor: lacquerCapHeightFactor,
                                   child: named,
-                                )
-                              : named,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       if (widget.trailing != null)
@@ -470,7 +486,7 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
                               size: layered.iconSize ?? 18,
                               color: c.textMuted,
                             ),
-                            child: widget.trailing!,
+                            child: beside(widget.trailing!),
                           ),
                         ),
                     ],

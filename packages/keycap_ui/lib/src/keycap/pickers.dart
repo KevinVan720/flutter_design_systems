@@ -19,7 +19,6 @@ import 'cap.dart';
 import 'localizations.dart';
 import 'parts/backlight.dart';
 import 'parts/search_lines.dart';
-import 'parts/spring_value.dart';
 import 'select.dart';
 import 'fields.dart' show KeycapField;
 import 'text_field.dart';
@@ -129,9 +128,12 @@ class _BareField extends StatelessWidget {
   }
 }
 
-/// The panel an open list of suggestions stands on.
-Widget _panel(BuildContext context, Widget list) =>
-    KeycapMenuPanel(scroll: false, child: list);
+/// The panel an open list of suggestions stands on, as far from its field as a
+/// select's: on both sides, as the list may open upwards.
+Widget _panel(BuildContext context, Widget list) => Padding(
+  padding: const EdgeInsets.symmetric(vertical: KeycapSpacing.tight + 2),
+  child: KeycapMenuPanel(scroll: false, child: list),
+);
 
 /// A suggestion's row.
 Widget _row(
@@ -145,11 +147,7 @@ Widget _row(
   return KeycapMenuRow(
     label: Text(label),
     height: theme.controlHeight - KeycapSpacing.tight,
-    // On the well's words: the well's inset, less the panel's own.
-    inset:
-        KeycapSpacing.medium +
-        theme.density.paddingDelta / 2 -
-        KeycapSpacing.tight,
+    inset: keycapListInset(theme),
     chosen: chosen,
     enabled: enabled,
     highlighted:
@@ -364,6 +362,7 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
         displayStringForOption: _words,
         requireSelection: widget.requireSelection,
         highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         controller: widget.controller,
         focusNode: _focus,
         semanticLabel:
@@ -436,13 +435,8 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
                   // turned up while the list shows.
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: pad),
-                    child: KeycapSpringValue(
-                      value: field.isOpen ? 0.5 : 0,
-                      spring: KeycapTheme.of(context).motion.panel,
-                      builder: (context, turns, chevron) => Transform.rotate(
-                        angle: turns * 2 * math.pi,
-                        child: chevron,
-                      ),
+                    child: KeycapListArrow(
+                      open: field.isOpen,
                       child: keycapGlyph(
                         context,
                         RawGlyph.dropdown,
@@ -642,6 +636,7 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
           onCreate: widget.onCreate,
           displayStringForOption: _words,
           highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           maxTags: widget.maxTags,
           focusNode: _focus,
           semanticLabel:
