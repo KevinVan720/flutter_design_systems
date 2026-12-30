@@ -25,7 +25,6 @@ Choose a day in November, then browse to December and choose another. The date b
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});

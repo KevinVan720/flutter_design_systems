@@ -26,7 +26,6 @@ Expand Files to reveal Notes and Maps. Move to Maps, then return to Files and cl
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BrowseFolders extends StatefulWidget {
   const BrowseFolders({super.key});

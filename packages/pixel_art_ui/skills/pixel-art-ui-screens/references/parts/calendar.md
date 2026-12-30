@@ -36,7 +36,6 @@ Used with it: [`PixelGapY`](page.md).
 Choose a day in November, then browse to December and choose another. The date below the calendar follows the selection.
 
 ```dart
-import 'package:pixel_art_ui/pixel_art_parts.dart' show RawWidgetsLocalizations;
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 class PickDay extends StatefulWidget {

@@ -41,7 +41,6 @@ Choose the first and last days of a stay. Try another pair to replace the origin
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -89,7 +88,6 @@ A report asks for the same few periods again and again. Press Last 7 days: both 
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});

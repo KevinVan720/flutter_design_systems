@@ -36,7 +36,6 @@ Used with it: [`PixelGapY`](page.md).
 Set a due date in November. Some design systems open a calendar from a field, others display it in place, and Civic takes the date as three numbers.
 
 ```dart
-import 'package:pixel_art_ui/pixel_art_parts.dart' show RawWidgetsLocalizations;
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 class SetDueDate extends StatefulWidget {

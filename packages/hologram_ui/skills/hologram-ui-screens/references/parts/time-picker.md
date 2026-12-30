@@ -28,7 +28,6 @@ Move the reminder from 09:30 to another time. Some design systems present the ho
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetReminder extends StatefulWidget {
   const SetReminder({super.key});

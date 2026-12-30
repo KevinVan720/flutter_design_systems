@@ -33,7 +33,6 @@ Choose the first and last days of a stay. Try another pair to replace the origin
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -83,7 +82,6 @@ A report asks for the same few periods again and again. Press Last 7 days: both 
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});
